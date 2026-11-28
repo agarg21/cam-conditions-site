@@ -1,7 +1,7 @@
 {
  "budget_usd": 40.0,
- "spent_usd": 4.1523,
- "images": 1513,
+ "spent_usd": 6.7586,
+ "images": 2513,
  "jobs": [
   {
    "date": "2026-11-28",
@@ -28,6 +28,20 @@
    "kind": "eval",
    "note": "human-check re-test v4, 2026-11-28",
    "usd": 0.2104
+  },
+  {
+   "date": "2026-11-28",
+   "model": "sonnet",
+   "prompt": "pass-v4",
+   "side": 640,
+   "images_ok": 1000,
+   "audit": 100,
+   "usd_main": 2.0772,
+   "usd_audit": 0.5291,
+   "batches": {
+    "sonnet-0": "msgbatch_01R1HLtNFFVcFNTWoGEiP3fk",
+    "opus-0": "msgbatch_0136HKaEyVCMP54W4yQFxh15"
+   }
   }
  ]
 }
