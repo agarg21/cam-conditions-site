@@ -1,5 +1,5 @@
 # State
-run: none
+run: 2026-11-28T22:18Z operator (scheduled)
 active: Q6a (daily label installments); Q14 storm report after the Teton window (~06:00Z 11-29)
 live: 46 passes (WA 7, OR 14, CA 5, ID 13, MT 6, WY 1) + Iowa corridors /roads/{i-80-iowa,i-35-iowa}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
