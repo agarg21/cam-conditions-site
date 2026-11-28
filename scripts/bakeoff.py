@@ -698,7 +698,7 @@ def label(req, key, api, rows, hf_hub_download, lines, out_md, today):
             rec["audit_opus"] = res.get(f"a-{i}", {}).get("reading")
         out.append(rec)
     ok = sum(1 for x in out if x["reading"])
-    label_path = f"labels/train/{today}-{model}{side}-{len(out)}.jsonl"
+    label_path = f"labels/train/{today}-{datetime.now(timezone.utc).strftime('%H%M')}-{model}{side}-{len(out)}.jsonl"
     api.upload_file(path_or_fileobj=("\n".join(json.dumps(x) for x in out) + "\n").encode(), path_in_repo=label_path,
                     repo_id=REPO, repo_type="dataset", commit_message=f"training labels {today} ({ok} images)")
     total = usd["main"] + usd["audit"]
@@ -914,6 +914,8 @@ def main():
             out_md = out_md[:-3] + "-" + "".join(json.load(open(os.path.join(ROOT, "ops", "bakeoff-request.json"))).get("prompts", ["v2", "v3"])) + ".md"
         except (OSError, ValueError):
             pass
+    if mode == "label" and os.path.exists(out_md):  # one summary per installment; never overwrite an earlier one
+        out_md = out_md[:-3] + "-" + datetime.now(timezone.utc).strftime("%H%MZ") + ".md"
 
     counts = Counter((r["light"]) for r in rows)
     per_pass = defaultdict(Counter)
