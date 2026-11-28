@@ -283,6 +283,109 @@
    "between": "Lee Vining and Bridgeport"
   },
   {
+   "slug": "black-butte-summit",
+   "name": "Black Butte Summit (I-5)",
+   "state": "CA",
+   "source": "caltrans-cwwp2-d2",
+   "cams": [
+    {
+     "title": "I-5 at Black Butte",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/blackbutte/blackbutte.jpg"
+    },
+    {
+     "title": "I-5 at Abrams Lake NB",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/abramslakenb/abramslakenb.jpg"
+    }
+   ],
+   "lat": 41.3546,
+   "lon": -122.3539,
+   "elev_ft": 3945,
+   "route": "I-5",
+   "cc_route": "I-5",
+   "cc_km": 5,
+   "between": "Mount Shasta and Weed"
+  },
+  {
+   "slug": "snowmans-hill-summit",
+   "name": "Snowmans Hill Summit (SR 89)",
+   "state": "CA",
+   "source": "caltrans-cwwp2-d2",
+   "cams": [
+    {
+     "title": "SR 89 at Snowman",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/snowman/snowman.jpg"
+    }
+   ],
+   "lat": 41.26849,
+   "lon": -122.2139,
+   "elev_ft": 4481,
+   "route": "SR 89",
+   "cc_route": "SR-89",
+   "cc_km": 6,
+   "between": "Mount Shasta and McCloud"
+  },
+  {
+   "slug": "hatchet-mountain-pass",
+   "name": "Hatchet Mountain Pass (SR 299)",
+   "state": "CA",
+   "source": "caltrans-cwwp2-d2",
+   "cams": [
+    {
+     "title": "SR 299 at Hatchet Mountain",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/hatchetmtn/hatchetmtn.jpg"
+    }
+   ],
+   "lat": 40.85238,
+   "lon": -121.76694,
+   "elev_ft": 4325,
+   "route": "SR 299",
+   "cc_route": "SR-299",
+   "cc_km": 6,
+   "between": "Redding and Burney"
+  },
+  {
+   "slug": "fredonyer-pass",
+   "name": "Fredonyer Pass (SR 36)",
+   "state": "CA",
+   "source": "caltrans-cwwp2-d2",
+   "cams": [
+    {
+     "title": "SR 36 at Fredonyer Summit",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/fredonyersmt/fredonyersmt.jpg"
+    },
+    {
+     "title": "SR 36 at Fredonyer East",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/fredonyereast/fredonyereast.jpg"
+    }
+   ],
+   "lat": 40.35961,
+   "lon": -120.86746,
+   "elev_ft": 5754,
+   "route": "SR 36",
+   "cc_route": "SR-36",
+   "cc_km": 6,
+   "between": "Westwood and Susanville"
+  },
+  {
+   "slug": "brockway-summit",
+   "name": "Brockway Summit (SR 267)",
+   "state": "CA",
+   "source": "caltrans-cwwp2-d3",
+   "cams": [
+    {
+     "title": "Hwy 267 at Brockway Summit",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267atbrockwaysummit/hwy267atbrockwaysummit.jpg"
+    }
+   ],
+   "lat": 39.26102,
+   "lon": -120.0713,
+   "elev_ft": 7202,
+   "route": "SR 267",
+   "cc_route": "SR-267",
+   "cc_km": 8,
+   "between": "Truckee and Kings Beach"
+  },
+  {
    "slug": "santiam-pass",
    "name": "Santiam Pass (US 20)",
    "state": "OR",

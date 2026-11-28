@@ -37,7 +37,7 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
              "WY": ("WYDOT", "https://www.wyoroad.info/"),
              "IA": ("Iowa DOT", "https://511ia.org")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
 # Who publishes the camera images, for the credit line under each camera grid.
-CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
+CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
               "odot-tripcheck": "Oregon Department of Transportation (TripCheck)",
               "idaho-511": "Idaho Transportation Department (Idaho 511)",
               "mdt-rwis": "Montana Department of Transportation (MDT)"}
