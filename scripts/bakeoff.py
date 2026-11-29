@@ -661,10 +661,108 @@ def batch_results(key, status):
     return got
 
 
+HINT_GAP = 1200  # seconds: an official check or live reading this close to the frame time counts for it
+STORM_TAIL = 12 * 3600  # storm mode lasts 12 h after its last trigger (read_cams.STORM_AFTER)
+SNOWY_S = ("partly", "covered", "ice")
+
+
+def snow_hints(days, hf_hub_download):
+    """Signals that a frame may show snow, for picking label images (selection only; never a label):
+    official = the DOT report at that pass said snow/ice/compact/slush (drift.official 'snow' or 'partial') at a check
+    within 20 min; reading = our live reading of the same camera within 20 min said snow on the lanes or snow falling
+    (any confidence); storm = inside a read_cams storm window for the pass (NWS alert or >= 2 in forecast, +12 h).
+    Returns (official {pass: [epoch]}, reads {(pass, cam): [epoch]}, storms {pass: [(start, end)]}); missing files = empty."""
+    import drift  # lazy: drift imports this module
+    tok = os.environ.get("HF_TOKEN")
+    off, reads, storms = defaultdict(list), defaultdict(list), defaultdict(list)
+
+    def lines_of(path):
+        try:
+            for x in open(hf_hub_download(REPO, path, repo_type="dataset", token=tok)):
+                try:
+                    yield json.loads(x)
+                except ValueError:
+                    continue
+        except Exception as e:  # noqa: BLE001 (404 before the file existed, network): no hints from it
+            print(f"snow hints: no {path} ({type(e).__name__})", flush=True)
+
+    def ts(s):
+        return datetime.fromisoformat(s).astimezone(timezone.utc).timestamp()
+
+    for d in days:
+        for r in lines_of(f"status/{d}.jsonl"):
+            try:
+                if drift.official(r.get("road")) in ("snow", "partial"):
+                    off[r["p"]].append(ts(r["t"]))
+            except (KeyError, ValueError, TypeError):
+                continue
+        for r in lines_of(f"readings/{d}.jsonl"):
+            try:
+                if r.get("s") in SNOWY_S or r.get("f") == "y":
+                    reads[(r["p"], int(r["c"]))].append(ts(r["t"]))
+            except (KeyError, ValueError, TypeError):
+                continue
+    try:
+        st = json.load(open(hf_hub_download(REPO, "readings/storms.json", repo_type="dataset", token=tok)))
+        for slug, hist in st.items():
+            for h in hist:
+                storms[slug].append((ts(h["since"]), ts(h["last"]) + STORM_TAIL))
+    except Exception as e:  # noqa: BLE001
+        print(f"snow hints: no readings/storms.json ({type(e).__name__})", flush=True)
+    for v in list(off.values()) + list(reads.values()):
+        v.sort()
+    return off, reads, storms
+
+
+def hint_of(r, hints):
+    """'official' | 'reading' | 'storm' | '' for one inventory row (first match in that order)."""
+    import bisect
+    off, reads, storms = hints
+    t = datetime.fromisoformat(r["when"]).timestamp()
+
+    def near(xs):
+        i = bisect.bisect_left(xs, t - HINT_GAP)
+        return i < len(xs) and xs[i] <= t + HINT_GAP
+    if near(off.get(r["pass"], [])):
+        return "official"
+    if near(reads.get((r["pass"], r["cam"]), [])):
+        return "reading"
+    if any(a <= t <= b for a, b in storms.get(r["pass"], [])):
+        return "storm"
+    return ""
+
+
+def round_robin(rows, n, rnd):
+    """Up to n rows spread round-robin over cameras (shuffled within each camera)."""
+    by = defaultdict(list)
+    for r in rows:
+        by[(r["pass"], r["cam"])].append(r)
+    for g in by.values():
+        rnd.shuffle(g)
+    picked = []
+    while len(picked) < n and any(by.values()):
+        for k in sorted(by):
+            if by[k] and len(picked) < n:
+                picked.append(by[k].pop())
+    return picked, len(by)
+
+
+def pick_for_label(pool, n, rnd, favour=0.0, hints=None):
+    """favour = share of n (0..1) taken first from frames with a snow hint, then the rest round-robin as before."""
+    for r in pool:
+        r["hint"] = hint_of(r, hints) if hints else ""
+    hinted = [r for r in pool if r["hint"]]
+    first, _ = round_robin(hinted, int(n * favour), rnd) if favour > 0 else ([], 0)
+    taken = {r["path"] for r in first}
+    rest, _ = round_robin([r for r in pool if r["path"] not in taken], n - len(first), rnd)
+    return first + rest, Counter(r["hint"] for r in hinted)
+
+
 def label(req, key, api, rows, hf_hub_download, lines, out_md, today):
     """D8 labeling job (Q6a): prompt v4 (default since 2026-11-28 owner check; "prompt": "v2" for the old one) via Message Batches on day + twilight images not labeled before and not in
     the bake-off set (kept as the eval set), spread round-robin over cameras; a random audit share also goes to
-    Opus. Per-image labels -> private HF labels/train/; spend -> docs/bakeoff/label-ledger.json (aggregate)."""
+    Opus. Optional "favour_snow" (0..1): that share of n comes first from frames with a snow hint (snow_hints: official
+    report snow, live reading snow, storm window), the rest round-robin as before. Per-image labels -> private HF labels/train/; spend -> docs/bakeoff/label-ledger.json (aggregate)."""
     model, side = req.get("model", "sonnet"), int(req.get("side", 640))
     audit, n, cap = float(req.get("audit", 0.1)), int(req.get("n", 1000)), float(req.get("max_usd", 10))
     lights = set(req.get("lights", ["day", "twilight"]))
@@ -679,24 +777,25 @@ def label(req, key, api, rows, hf_hub_download, lines, out_md, today):
     cap = min(cap, room)
     done = labeled_paths(api, hf_hub_download)
     pool = [r for r in rows if r["light"] in lights and r["path"] not in done]
-    by = defaultdict(list)
-    for r in pool:
-        by[(r["pass"], r["cam"])].append(r)
+    by = {(r["pass"], r["cam"]) for r in pool}
     rnd = random.Random(int(req.get("seed", 11)))
-    for g in by.values():
-        rnd.shuffle(g)
-    picked = []
-    while len(picked) < n and any(by.values()):
-        for k in sorted(by):
-            if by[k] and len(picked) < n:
-                picked.append(by[k].pop())
+    favour = min(max(float(req.get("favour_snow", 0)), 0.0), 1.0)
+    hints = snow_hints(sorted({r["when"][:10] for r in pool}), hf_hub_download) if favour > 0 else None
+    picked, hcount = pick_for_label(pool, n, rnd, favour, hints)
+    hint_line = []
+    if favour > 0:
+        hint_line = ["", f"Snow-favoured pick (favour_snow {favour:.2f}): pool frames with a snow hint "
+                  f"{sum(hcount.values())} (official report snow {hcount['official']}, live reading snow "
+                  f"{hcount['reading']}, storm window {hcount['storm']}); picked "
+                  f"{sum(1 for r in picked if r['hint'])} hinted + {sum(1 for r in picked if not r['hint'])} others. "
+                  "Hints only choose images; labels come from the model as before."]
     est_per = float(req.get("est_usd_per_image", 0.003))  # from the v2 test; Opus ~2x Sonnet
     n_audit = int(len(picked) * audit)
     projected = len(picked) * est_per + n_audit * est_per * 2
     lines += ["", f"## Labeling job {today}: {model} {side}px, prompt {pname}, Message Batches", "",
               f"Pool: {len(pool)} unlabeled {'/'.join(sorted(lights))} images over {len(by)} cameras; picked {len(picked)}; "
               f"audit {n_audit} with Opus. Projected ${projected:.2f}; cap ${cap:.2f} (D8 ledger: ${ledger['spent_usd']:.2f} "
-              f"of ${ledger['budget_usd']:.0f} spent)."]
+              f"of ${ledger['budget_usd']:.0f} spent)."] + hint_line
     if not picked or projected > cap:
         lines += ["", "Nothing submitted (empty pool or projected cost over cap).", ""]
         open(out_md, "w").write("\n".join(lines) + "\n")
@@ -762,7 +861,14 @@ def label(req, key, api, rows, hf_hub_download, lines, out_md, today):
               f"Cost: {model} ${usd['main']:.2f} (${usd['main'] / max(ok, 1) * 1000:.2f} per 1,000), Opus audit "
               f"${usd['audit']:.2f}; total **${total:.2f}**. D8 ledger now ${ledger['spent_usd']:.2f} of $40.",
               f"Opus audit, road surface collapsed: {agree}/{len(aud)} agree" + (f" ({agree / len(aud):.0%})." if aud else "."),
-              "Road surface (collapsed): " + ", ".join(f"{k} {v}" for k, v in surf.most_common()) + ".", ""]
+              "Road surface (collapsed): " + ", ".join(f"{k} {v}" for k, v in surf.most_common()) + "."]
+    if favour > 0:
+        for h in ("official", "reading", "storm", ""):
+            sub = [collapse_v2(x["reading"]["s"]) for x in out if x["reading"] and x.get("hint") == h]
+            if sub:
+                lines.append(f"- {h or 'no hint'}: {len(sub)} labelled, snow {sub.count('snow')} "
+                             f"({sub.count('snow') / len(sub):.0%}), bare {sub.count('bare')}.")
+    lines.append("")
     open(out_md, "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
 
@@ -980,6 +1086,13 @@ def main():
         pool = Counter(r["light"] for r in rows if r["light"] in ("day", "twilight") and r["path"] not in done)
         lines += ["", f"Unlabeled pool for the next label installment (Q6a): **{sum(pool.values())}** "
                   f"(day {pool['day']}, twilight {pool['twilight']}); {len(done)} images labelled so far."]
+        prow = [r for r in rows if r["light"] in ("day", "twilight") and r["path"] not in done]
+        hints = snow_hints(sorted({r["when"][:10] for r in prow}), hf_hub_download)
+        hc = Counter(hint_of(r, hints) for r in prow)
+        hp = Counter(r["pass"] for r in prow if hint_of(r, hints))
+        lines += ["", f"Snow hints in that pool (for `favour_snow` in a label request): official report snow "
+                  f"{hc['official']}, live reading snow {hc['reading']}, storm window {hc['storm']}; none {hc['']}.",
+                  "Passes with the most hinted frames: " + (", ".join(f"{p} {c}" for p, c in hp.most_common(8)) or "none") + "."]
         open(out_md, "w").write("\n".join(lines) + "\n")
         print("\n".join(lines))
         return
