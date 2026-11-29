@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Drift check (Q18, owner 2026-11-29: "use such good ones to make sure our system doesn't drift or read too different").
+
+Pairs each confident camera reading (Sonnet, k >= 0.7, lanes bare or snow; readings/<date>.jsonl in the private HF
+dataset) with the official report for the same pass at the same collector check (status/<date>.jsonl, nearest row
+within 30 min), and counts the pair as "fresh" only when the report says it was updated <= 2 h before the reading.
+The report's road wording maps to lanes:
+  bare    = bare / dry / wet wording with no snow or ice words ("Bare and wet", "Dry", "Bare and dry, wet in places")
+  snow    = snow, ice, icy, compact, slush, packed ("Compact snow and ice", "Snow covered")
+  partial = those words with "in places", "patches", "spots" ("Snow and ice in places", "Icy Patches"): reported
+            separately; the report covers the whole pass and a camera one spot, so a bare camera is not an error
+  skip    = anything else (no report, chain-control wording, frost only, closed)
+Only reports that carry an updated time can be fresh: WSDOT, Idaho 511 and ODOT do; MDT and Caltrans chain controls
+do not (shown under "all pairs" only).
+
+Writes aggregates only (no per-image readings) to docs/bakeoff/drift-<YYYY-MM>.md, rolling DAYS days: per pass and per
+camera agreement on fresh firm pairs, "we say snow / report bare", "we say bare / report snow", partial pairs, the
+minutes the cameras led or trailed each report change, and flags (pooled agreement < 85% over the last 3 days with
+>= 10 pairs; one camera well below the other).
+
+Trigger: push ops/drift-request.json (bump "requested"), or the daily schedule in .github/workflows/drift.yml.
+Env: HF_TOKEN. DRIFT_LOCAL=1 skips the download and reads readings/ and history/ as they are (for tests).
+"""
+import json
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bakeoff as b  # noqa: E402  (collapse_v2; stdlib-only at import)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.environ.get("HF_DATASET", "agarg20/conditionsnow-cams")
+RDIR, HDIR = os.path.join(ROOT, "readings"), os.path.join(ROOT, "history")
+DAYS = 7
+SHOW_K = 0.7
+FRESH = timedelta(hours=2)
+PAIR_GAP = timedelta(minutes=30)
+FLAG_PCT, FLAG_N, FLAG_DAYS = 0.85, 10, 3
+LEAD_WINDOW = timedelta(hours=6)
+
+SNOW = re.compile(r"\b(snow|ice|icy|compact(ed)?|slush|slushy|packed)\b")
+PART = re.compile(r"\b(in places|patches|patchy|spots|spotty|areas)\b")
+BARE = re.compile(r"\b(bare|dry|wet)\b")
+
+
+def official(road):
+    """Map one report's road wording to bare / snow / partial / skip (see the module docstring)."""
+    t = (road or "").lower()
+    if not t or re.search(r"no report|chain control|closed|closure|seasonal", t):
+        return "skip"
+    if SNOW.search(t):
+        # "Bare and wet, with frost and ice in places" -> partial; "Snow and ice in places" -> partial
+        return "partial" if PART.search(t) else "snow"
+    if BARE.search(t):
+        return "bare"
+    return "skip"
+
+
+def pull(ds):
+    from huggingface_hub import hf_hub_download
+    try:
+        from huggingface_hub.errors import RemoteEntryNotFoundError as Missing
+    except ImportError:
+        from huggingface_hub.utils import EntryNotFoundError as Missing
+    tok = os.environ["HF_TOKEN"]
+    os.makedirs(RDIR, exist_ok=True)
+    os.makedirs(HDIR, exist_ok=True)
+    got = Counter()
+    for d in ds:
+        for path, local_dir, dest in ((f"readings/{d}.jsonl", RDIR, os.path.join(RDIR, f"{d}.jsonl")),
+                                      (f"status/{d}.jsonl", HDIR, os.path.join(HDIR, f"{d}.jsonl"))):
+            try:
+                p = hf_hub_download(REPO, path, repo_type="dataset", token=tok, local_dir=local_dir)
+                if os.path.abspath(p) != os.path.abspath(dest):
+                    os.replace(p, dest)
+                got[path.split("/")[0]] += 1
+            except Missing:
+                pass
+    print("pulled", dict(got))
+
+
+def rows(path):
+    out = []
+    try:
+        for line in open(path):
+            try:
+                r = json.loads(line)
+                r["_t"] = datetime.fromisoformat(r["t"])
+                out.append(r)
+            except (ValueError, KeyError, TypeError):
+                pass
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def up_time(r):
+    try:
+        return datetime.fromisoformat(r["up"]).astimezone(timezone.utc) if r.get("up") else None
+    except (ValueError, TypeError):
+        return None
+
+
+def cam_title(passes, slug, c):
+    cams = passes.get(slug, {}).get("cams", [])
+    return cams[c].get("title", f"camera {c}") if isinstance(c, int) and 0 <= c < len(cams) else f"camera {c}"
+
+
+def pct(a, n):
+    return f"{a}/{n} ({a / n:.0%})" if n else "–"
+
+
+def build(now, passes):
+    a = now - timedelta(days=DAYS)
+    ds = sorted({(a + timedelta(days=i)).date().isoformat() for i in range(DAYS + 1)} | {now.date().isoformat()})
+    reads = [r for d in ds for r in rows(os.path.join(RDIR, f"{d}.jsonl")) if a <= r["_t"] <= now]
+    stats = [r for d in ds for r in rows(os.path.join(HDIR, f"{d}.jsonl")) if a - PAIR_GAP <= r["_t"] <= now]
+    by_pass = defaultdict(list)
+    seen = set()
+    for r in stats:
+        if (r["t"], r.get("p")) in seen:
+            continue
+        seen.add((r["t"], r.get("p")))
+        by_pass[r.get("p")].append(r)
+    for v in by_pass.values():
+        v.sort(key=lambda r: r["_t"])
+
+    pairs = []  # one per confident reading that found a status row
+    n_conf = 0
+    for r in reads:
+        lanes = b.collapse_v2(r.get("s"))
+        if float(r.get("k") or 0) < SHOW_K or lanes == "unknown":
+            continue
+        n_conf += 1
+        cand = [s for s in by_pass.get(r.get("p"), []) if abs(s["_t"] - r["_t"]) <= PAIR_GAP]
+        if not cand:
+            continue
+        s = min(cand, key=lambda s: abs(s["_t"] - r["_t"]))
+        up = up_time(s)
+        fresh = up is not None and timedelta(minutes=-10) <= r["_t"] - up <= FRESH
+        pairs.append({"p": r.get("p"), "c": r.get("c"), "t": r["_t"], "we": lanes, "raw": r.get("s"),
+                      "off": official(s.get("road")), "fresh": fresh, "has_up": up is not None})
+    return reads, n_conf, pairs, by_pass, ds
+
+
+def agree_row(ps):
+    firm = [x for x in ps if x["off"] in ("bare", "snow")]
+    part = [x for x in ps if x["off"] == "partial"]
+    return (len(firm), sum(x["we"] == x["off"] for x in firm),
+            sum(x["we"] == "snow" and x["off"] == "bare" for x in firm),
+            sum(x["we"] == "bare" and x["off"] == "snow" for x in firm),
+            len(part), sum(x["we"] == "snow" for x in part))
+
+
+def leads(slug, by_pass, reads):
+    """Minutes from each official bare<->snow change to the cameras' own change to the same state (negative = cameras
+    first). Official change time = the report's updated time when it has one, else the check that first saw it."""
+    seq, last = [], None
+    for s in by_pass.get(slug, []):
+        v = official(s.get("road"))
+        if v not in ("bare", "snow"):
+            continue
+        if last is not None and v != last:
+            seq.append((up_time(s) or s["_t"], v))
+        last = v
+    runs = defaultdict(Counter)  # reading run -> confident lanes answers of its cameras
+    for r in reads:
+        if r.get("p") == slug and float(r.get("k") or 0) >= SHOW_K and b.collapse_v2(r.get("s")) != "unknown":
+            runs[r["_t"].replace(second=0, microsecond=0)][b.collapse_v2(r.get("s"))] += 1
+    cam = []  # one state per run: the cameras' majority; runs where they split are left out
+    for t in sorted(runs):
+        (w, n), *rest = runs[t].most_common()
+        if not rest or rest[0][1] < n:
+            cam.append((t, w))
+    # a camera change counts once two runs in a row show the new state (one odd reading is not a change)
+    flips = [(cam[i][0], cam[i][1]) for i in range(1, len(cam) - 1)
+             if cam[i][1] != cam[i - 1][1] and cam[i + 1][1] == cam[i][1]]
+    out = []
+    for T, v in seq:
+        near = [t for t, w in flips if w == v and abs(t - T) <= LEAD_WINDOW]
+        if near:
+            t = min(near, key=lambda t: abs(t - T))
+            out.append((T, v, round((t - T).total_seconds() / 60)))
+        else:
+            before = [w for t, w in cam if T - LEAD_WINDOW <= t <= T]
+            after = [w for t, w in cam if T < t <= T + LEAD_WINDOW]
+            note = ("cameras already showed it" if before and all(w == v for w in before[-2:]) else
+                    "no confident readings near it" if not before and not after else "cameras did not change to it")
+            out.append((T, v, note))
+    return out
+
+
+def report(now, passes):
+    reads, n_conf, pairs, by_pass, ds = build(now, passes)
+    fresh = [x for x in pairs if x["fresh"]]
+    L = [f"# Drift check: our camera readings vs official reports, {ds[0]} to {now:%Y-%m-%d %H:%MZ}", "",
+         f"Rolling {DAYS} days, made {now:%Y-%m-%d %H:%MZ} by scripts/drift.py (Q18). Aggregates only; per-image readings "
+         "stay in the private dataset. Readings run in daylight and twilight only.", "",
+         "A pair = one confident reading (Sonnet pass-v4, k >= 0.7, lanes bare or snow) and the official report at the same "
+         f"check. Fresh = the report says it was updated <= {FRESH.seconds // 3600} h before the reading. The report covers "
+         "the whole pass and a camera one spot: partial wording (\"in places\", \"patches\") is listed apart, not scored.", "",
+         "## Totals", "",
+         f"- Readings in the window: {len(reads)}; confident: {n_conf}; paired with a status check: {len(pairs)}; "
+         f"fresh: {len(fresh)}.",
+         "- Official wording of fresh pairs: "
+         + (", ".join(f"{k} {v}" for k, v in Counter(x["off"] for x in fresh).most_common()) or "none") + ".",
+         "- Report wording of all pairs: "
+         + (", ".join(f"{k} {v}" for k, v in Counter(x["off"] for x in pairs).most_common()) or "none") + ".", ""]
+    n, ok, sb, bs, np_, ps = agree_row(fresh)
+    L += [f"**Agreement on fresh firm pairs: {pct(ok, n)}** (we say snow / report bare {sb}; we say bare / report snow {bs}). "
+          f"Partial wording: {np_} pairs, we said snow in {ps}.", ""]
+    n2, ok2, sb2, bs2, _, _ = agree_row(pairs)
+    L += [f"All pairs, fresh or not (includes MDT and stale reports): {pct(ok2, n2)} (snow/bare {sb2}, bare/snow {bs2}).", ""]
+
+    L += ["## Per pass (fresh pairs)", "",
+          "| pass | firm pairs | agree | we snow / report bare | we bare / report snow | partial pairs (we snow) | all pairs agree |",
+          "|---|---:|---:|---:|---:|---:|---:|"]
+    flags = []
+    names = {p["slug"]: p["name"].split(" (")[0] for p in passes.values()}
+    slugs = sorted({x["p"] for x in pairs}, key=lambda s: names.get(s, s))
+    for slug in slugs:
+        f_ = [x for x in fresh if x["p"] == slug]
+        a_ = [x for x in pairs if x["p"] == slug]
+        n, ok, sb, bs, np_, ps = agree_row(f_)
+        n2, ok2, _, _, _, _ = agree_row(a_)
+        L.append(f"| {names.get(slug, slug)} | {n} | {pct(ok, n)} | {sb} | {bs} | {np_} ({ps}) | {pct(ok2, n2)} |")
+        recent = [x for x in f_ if x["t"] >= now - timedelta(days=FLAG_DAYS)]
+        rn, rok, *_ = agree_row(recent)
+        if rn >= FLAG_N and rok / rn < FLAG_PCT:
+            flags.append(f"{names.get(slug, slug)}: {pct(rok, rn)} on fresh firm pairs over the last {FLAG_DAYS} days "
+                         f"(below {FLAG_PCT:.0%}).")
+        cams = {}
+        for c in sorted({x["c"] for x in f_}, key=str):
+            cn, cok, *_ = agree_row([x for x in f_ if x["c"] == c])
+            if cn:
+                cams[c] = (cn, cok)
+        good = {c: v for c, v in cams.items() if v[0] >= FLAG_N}
+        if len(good) >= 2:
+            rates = {c: v[1] / v[0] for c, v in good.items()}
+            lo, hi = min(rates, key=rates.get), max(rates, key=rates.get)
+            if rates[hi] - rates[lo] >= 0.20 and rates[lo] < FLAG_PCT:
+                flags.append(f"{names.get(slug, slug)}: camera {lo} ({cam_title(passes, slug, lo)}) agrees {rates[lo]:.0%} vs {rates[hi]:.0%} "
+                             "for the other: check its angle or lens.")
+    if not slugs:
+        L.append("| (no pairs yet) | | | | | | |")
+    L += ["", "## Per camera (fresh firm pairs)", "", "| pass | camera | pairs | agree |", "|---|---|---:|---:|"]
+    for slug in slugs:
+        for c in sorted({x["c"] for x in fresh if x["p"] == slug}, key=str):
+            cn, cok, *_ = agree_row([x for x in fresh if x["p"] == slug and x["c"] == c])
+            if cn:
+                L.append(f"| {names.get(slug, slug)} | {cam_title(passes, slug, c)} | {cn} | {pct(cok, cn)} |")
+    L += ["", "## Daily (fresh firm pairs, all passes)", "", "| UTC day | pairs | agree |", "|---|---:|---:|"]
+    for d in ds:
+        dn, dok, *_ = agree_row([x for x in fresh if x["t"].date().isoformat() == d])
+        if dn:
+            L.append(f"| {d} | {dn} | {pct(dok, dn)} |")
+    L += ["", "## Lead time (official bare <-> snow changes)", ""]
+    any_change = False
+    for slug in sorted(by_pass, key=lambda s: names.get(s, s)):
+        if slug not in names:
+            continue
+        for T, v, m in leads(slug, by_pass, reads):
+            any_change = True
+            when = f"{T:%Y-%m-%d %H:%MZ}"
+            L.append(f"- {names[slug]}: report changed to {v} at {when}; "
+                     + (f"cameras {abs(m)} min {'before' if m < 0 else 'after'}" if isinstance(m, int) else m) + ".")
+    if not any_change:
+        L.append("- No official change between bare and snow wording in the window.")
+    L += ["", "## Flags", ""] + ([f"- {f}" for f in flags] or ["- None."]) + [""]
+    L += ["Agreeing fresh pairs are extra checks for the student model (Q6), not training labels.", ""]
+    return L, flags
+
+
+def main():
+    now = datetime.now(timezone.utc)
+    if os.environ.get("DRIFT_LOCAL") != "1":
+        a = now - timedelta(days=DAYS)
+        pull(sorted({(a + timedelta(days=i)).date().isoformat() for i in range(DAYS + 1)} | {now.date().isoformat()}))
+    with open(os.path.join(ROOT, "config", "passes.json")) as f:
+        passes = {p["slug"]: p for p in json.load(f)["ready"]}
+    L, flags = report(now, passes)
+    os.makedirs(os.path.join(ROOT, "docs", "bakeoff"), exist_ok=True)
+    path = os.path.join(ROOT, "docs", "bakeoff", f"drift-{now:%Y-%m}.md")
+    open(path, "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

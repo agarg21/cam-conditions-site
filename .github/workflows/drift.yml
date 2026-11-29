@@ -1,0 +1,33 @@
+name: Drift check (Q18)
+
+on:
+  push:
+    branches: [main]
+    paths: ['ops/drift-request.json']
+  schedule:
+    - cron: '20 3 * * *'   # after the US West's last daylight readings; GitHub cron may run late
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet huggingface_hub
+      - name: Readings vs official reports, rolling 7 days (aggregates only)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/drift.py
+      - name: Commit
+        run: |
+          git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
+          git add docs/bakeoff/drift-*.md
+          git commit -m "Drift check report" || exit 0
+          git pull --no-rebase -q && git push
