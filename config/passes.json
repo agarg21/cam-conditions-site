@@ -1007,6 +1007,94 @@
    ]
   },
   {
+   "slug": "border-summit",
+   "name": "Border Summit (US 30)",
+   "state": "ID",
+   "source": "idaho-511",
+   "route": "US 30",
+   "tz": "America/Denver",
+   "lat": 42.210775,
+   "lon": -111.1094599,
+   "elev_ft": 6361,
+   "between": "Montpelier, Idaho and the Wyoming line",
+   "cams": [
+    {
+     "title": "US 30 at Border Summit, eastbound",
+     "image": "https://511.idaho.gov/map/Cctv/391"
+    },
+    {
+     "title": "US 30 at Border Summit, pavement view",
+     "image": "https://511.idaho.gov/map/Cctv/392"
+    }
+   ]
+  },
+  {
+   "slug": "willow-creek-summit",
+   "name": "Willow Creek Summit (US 93)",
+   "state": "ID",
+   "source": "idaho-511",
+   "route": "US 93",
+   "tz": "America/Denver",
+   "lat": 44.230596,
+   "lon": -113.974804,
+   "elev_ft": 7178,
+   "between": "Mackay and Challis",
+   "cams": [
+    {
+     "title": "US 93 at Willow Creek Summit, southbound",
+     "image": "https://511.idaho.gov/map/Cctv/370"
+    },
+    {
+     "title": "US 93 at Willow Creek Summit, pavement view",
+     "image": "https://511.idaho.gov/map/Cctv/369"
+    }
+   ]
+  },
+  {
+   "slug": "highland-valley-summit",
+   "name": "Highland Valley Summit (ID 21)",
+   "state": "ID",
+   "source": "idaho-511",
+   "route": "ID 21",
+   "tz": "America/Denver",
+   "lat": 43.570962,
+   "lon": -116.029319,
+   "elev_ft": 3766,
+   "between": "Boise and Idaho City",
+   "cams": [
+    {
+     "title": "ID 21 at Highland Valley Summit, northbound",
+     "image": "https://511.idaho.gov/map/Cctv/981"
+    },
+    {
+     "title": "ID 21 at Highland Valley Summit, southbound",
+     "image": "https://511.idaho.gov/map/Cctv/983"
+    }
+   ]
+  },
+  {
+   "slug": "midvale-hill",
+   "name": "Midvale Hill (US 95)",
+   "state": "ID",
+   "source": "idaho-511",
+   "route": "US 95",
+   "tz": "America/Denver",
+   "lat": 44.444948,
+   "lon": -116.799153,
+   "elev_ft": 3153,
+   "between": "Weiser and Cambridge",
+   "cams": [
+    {
+     "title": "US 95 at Midvale Hill, northbound",
+     "image": "https://511.idaho.gov/map/Cctv/388"
+    },
+    {
+     "title": "US 95 at Midvale Hill, southbound",
+     "image": "https://511.idaho.gov/map/Cctv/390"
+    }
+   ]
+  },
+  {
    "slug": "bozeman-pass",
    "name": "Bozeman Pass (I-90)",
    "state": "MT",
