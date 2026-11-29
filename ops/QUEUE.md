@@ -143,6 +143,12 @@
    thumbs/ + status/, same conditions as the old steps), if: always() so raw is saved even when the build fails; 2 tries, then the old
    one-commit-per-part fallback. Live: runs 46278816134 and 46280359877 each 1 commit (raw 143, status 1, ~30 s); status rows
    loaded next run (4,509 -> 4,547). Left: confirm a run with due readings commits readings + thumbs in the same commit (~18:10Z).
+   Q12b part 1 SHIPPED 2026-11-29 16:21Z (5ec5726): scripts/archive_index.py + archive.yml (daily 04:40Z, or push
+   ops/archive-request.json) indexes complete days from the raw/ tree (no per-file downloads) into HF index/<YYYY-MM>.parquet
+   (+ index/days.json) and writes docs/plan/archive-measure.md. First run: 11-28 = 98 runs, 5,308 frames, 267 MB images (mean
+   50 KB) + 70 MB JSON; biggest JSON is Idaho (56 MB/day), not Iowa (4 MB, added late); only 1% duplicate frames; the policy
+   would keep 34% of frames (hourly 25% + status-change windows). 11-29 is the first full day at ~136 cams (indexed 12-01 04:40Z).
+   Left: switch bakeoff.py inventory() to the index; nightly tar pack waits for D16(a); store Idaho/Iowa JSON only hourly.
 3. **Q4 History.** Shipped 2026-11-27: per-run official status rows in HF `status/<UTC date>.jsonl` (baa1f9a); pass pages show
    "Last 24 hours" (verified accruing 18:18Z: 108 rows loaded, section live on all pages); home board notes each pass whose report
    changed in 24 h plus an "N passes changed" line (7422dcc). Left: none; reopen only for a defect.

@@ -81,3 +81,7 @@ months. At 1,000 cameras 30 days of full frames alone (~180 GB) exceed the free 
 2. Q12b index + nightly pack job; first measure a full day from HF manifests and confirm this plan's numbers.
 3. Q12c thinning at 30 days, then monthly squash once D16 is approved.
 4. Drop the Iowa feed (403 KB/run, ~39 MB/day) from `raw/` uploads or store it only when it changes.
+   Measured 2026-11-29 (docs/plan/archive-measure.md, 11-28): the Idaho 511 feed is the largest JSON (56 MB/day);
+   store Idaho and Iowa feeds once an hour (or only when changed) rather than every run.
+
+Step 2 index shipped 2026-11-29 (scripts/archive_index.py, daily 04:40Z): HF index/<YYYY-MM>.parquet and index/days.json.
