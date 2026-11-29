@@ -1,4 +1,89 @@
 
+=== WSDOT MountainPassConditions: HTTP 200
+  1 | Blewett Pass US 97 | 47.335298205,-120.581068216 | elev 4102 | road Bare and wet. | /Date(1795907157520-0800)/
+  2 | Cayuse Pass SR 123 | 46.865575,-121.53611 | elev 4675 | road SR 123 Cayuse Pass is closed for the season. For outdoor recreational information visit the Mount Rainier National Park road status page: https://www.nps.gov/mora/planyourvisit/road-status.htm | /Date(1795025831200-0800)/
+  3 | Chinook Pass SR 410 | 46.8717,-121.515483 | elev 5430 | road SR 410 Chinook Pass is closed for the season due to adverse conditions and avalanche risk. Eastbound closure is at milepost 57, Crystal Mountain Boulevard, 12 miles west of the summit. Westbound closure is at milepost 74.5, Morse Creek, 5 miles east of the summit. | /Date(1795233310420-0800)/
+  5 | Crystal to Greenwater SR 410 | 47.073008417,-121.577912874 | elev 2600 | road Bare and Wet. | /Date(1795036915087-0800)/
+  15 | Disautel Pass SR 155 | 48.281757946,-119.143406439 | elev 3252 | road Mostly bare and dry, with frost and ice in places.  | /Date(1795874480093-0800)/
+  14 | Loup Loup Pass SR 20 | 48.387763059,-119.889745723 | elev 4020 | road Bare and dry, with frost and ice in places.  | /Date(1795873874453-0800)/
+  13 | Manastash Ridge I-82 | 46.881665326,-120.424877484 | elev 2672 | road Bare and dry | /Date(1795906878943-0800)/
+  6 | Mt. Baker Hwy SR 542 | 48.864609918,-121.668538475 | elev 4250 | road Bare & wet with slush, snow & ice in places. | /Date(1795612498503-0800)/
+  7 | North Cascade Hwy SR 20 | 48.503490448,-120.711911906 | elev 5477 | road SR 20 is closed due to heavy snow fall and concerns of avalanche(s). Monday 11/30/26 crews will survey the highway for reassessment for re-opening. | /Date(1795754186527-0800)/
+  8 | Satus Pass US 97 | 45.984722,-120.653611 | elev 3107 | road Bare and Wet | /Date(1795878442020-0800)/
+  9 | Sherman Pass SR 20 | 48.606667,-118.48 | elev 5575 | road  | /Date(1795875713573-0800)/
+  11 | Snoqualmie Pass I-90 | 47.41,-121.405833 | elev 3022 | road Bare and dry | /Date(1795906878930-0800)/
+  10 | Stevens Pass US 2 | 47.745,-121.093333 | elev 4061 | road Bare and wet. | /Date(1795892960570-0800)/
+  17 | Tiger Mountain SR18 | 47.465743292,-121.926995269 | elev 1377 | road Reports have ended for this season. Traditionally weather and road conditions are reported from November 1 to April 1. Should adverse weather occur that will impact travel, updates will be provided as information is available | /Date(1794987953827-0800)/
+  16 | Wauconda Pass SR 20 | 48.726184869,-118.959520117 | elev 4310 | road Bare and wet.  | /Date(1795643488500-0800)/
+  12 | White Pass  US 12 | 46.638333,-121.39 | elev 4500 | road Bare and wet | /Date(1795906878930-0800)/
+
+=== WSDOT HighwayCameras: HTTP 200
+  1635 cameras; active 1635
+  shape: {"CameraID": "int", "CameraLocation": {"Description": "NoneType", "Direction": "str", "Latitude": "float", "Longitude": "float", "MilePost": "int", "RoadName": "str"}, "CameraOwner": "str", "Description": "NoneType", "DisplayLatitude": "float", "DisplayLongitude": "float", "ImageHeight": "int", "ImageURL": "str", "ImageWidth": "int", "IsActive": "bool", "OwnerURL": "str", "Region": "str", "SortOrder": "int", "Title": "str"}
+
+  -- near Blewett Pass US 97 (elev 4102)
+      0.2 km | 1138 | active True | US 97 at MP 163.8: Blewett Pass Summit | US 97 MP 164 | 47.33498,-120.57840 | https://images.wsdot.wa.gov/nc/097vc16375.jpg | owner None
+
+  -- near Cayuse Pass SR 123 (elev 4675)
+
+  -- near Chinook Pass SR 410 (elev 5430)
+
+  -- near Crystal to Greenwater SR 410 (elev 2600)
+
+  -- near Disautel Pass SR 155 (elev 3252)
+
+  -- near Loup Loup Pass SR 20 (elev 4020)
+      0.8 km | 4030 | active True | SR 20 at MP 214.5: Loup Loup (Looking East) | SR 20 MP 214 | 48.39040,-119.87925 | https://images.wsdot.wa.gov/nc/020vc21450.jpg | owner None
+
+  -- near Manastash Ridge I-82 (elev 2672)
+      1.5 km | 1127 | active True | I-82 at MP 7.7: Manastash Ridge Summit | I-82 MP 8 | 46.89184,-120.43773 | https://images.wsdot.wa.gov/rweather/UMRidge_medium.jpg | owner None
+     10.0 km | 9795 | active True | I-90 at MP 115.4: Kittitas | I-90 MP 115 | 46.97119,-120.41323 | https://images.wsdot.wa.gov/sc/090vc11547.jpg | owner None
+     10.4 km | 10297 | active True | I-90 MP 112.91: I-90 @ Olmstead State Park | I-90 MP 113 | 46.97063,-120.46692 | https://images.wsdot.wa.gov/sc/090vc11291.jpg | owner None
+
+  -- near Mt. Baker Hwy SR 542 (elev 4250)
+
+  -- near North Cascade Hwy SR 20 (elev 5477)
+
+  -- near Satus Pass US 97 (elev 3107)
+      0.1 km | 1137 | active True | US 97 at MP 27.1: Satus Pass | US 97 MP 27 | 45.98381,-120.65381 | https://images.wsdot.wa.gov/sw/097vc02711.jpg | owner None
+      8.4 km | 8095 | active True | US 97 at MP 34.5: Yakima County Line | US 97 MP 35 | 46.03854,-120.57795 | https://images.wsdot.wa.gov/rweather/Medium_Us97@YakimaCountyLine.jpg | owner None
+
+  -- near Sherman Pass SR 20 (elev 5575)
+      0.1 km | 1161 | active True | SR 20 at MP 319.5: Sherman Pass | SR 20 MP 320 | 48.60719,-118.47872 | https://images.wsdot.wa.gov/rweather/ShermanPass-1.jpg | owner None
+      0.1 km | 9962 | active True |  SR 20 at MP 319.5: Sherman Pass | SR 20 MP 320 | 48.60719,-118.47872 | https://images.wsdot.wa.gov/rweather/ShermanPass-2.jpg | owner None
+
+  -- near Snoqualmie Pass I-90 (elev 3022)
+      0.4 km | 9428 | active True | I-90 at MP 53.4: East Snoqualmie Summit | I-90 MP 53 | 47.41122,-121.41013 | https://images.wsdot.wa.gov/sc/090VC05347.jpg | owner None
+      1.3 km | 10296 | active True | I-90 at MP 54.5: Hyak Hill | I-90 MP 55 | 47.39900,-121.39913 | https://images.wsdot.wa.gov/sc/090vc05450.jpg | owner None
+      2.3 km | 1100 | active True | I-90 at MP 52: Snoqualmie Summit | I-90 MP 52 | 47.42840,-121.41966 | https://images.wsdot.wa.gov/sc/090VC05200.jpg | owner None
+      2.3 km | 1102 | active True | I-90 at MP 55.1: Hyak | I-90 MP 55 | 47.39281,-121.38891 | https://images.wsdot.wa.gov/sc/090VC05517.jpg | owner None
+      2.4 km | 10070 | active True | I-90 at MP 55.2:  | I-90 MP 55 | 47.39253,-121.38793 | https://images.wsdot.wa.gov/sc/090vc05520.jpg | owner None
+      2.5 km | 10071 | active True | Hyak Looking West-Northwest | Airports MP 18 | 47.39088,-121.38857 | https://images.wsdot.wa.gov/airports/hyakwnw.jpg | owner None
+      2.5 km | 9971 | active True | Hyak Looking East | Airports MP 18 | 47.39088,-121.38857 | https://images.wsdot.wa.gov/airports/hyakeast.jpg | owner None
+      2.7 km | 1099 | active True | I-90 at MP 51.3: Franklin Falls | I-90 MP 51 | 47.42569,-121.43314 | https://images.wsdot.wa.gov/sc/090VC05130.jpg | owner None
+
+  -- near Stevens Pass US 2 (elev 4061)
+      0.2 km | 8063 | active True | US 2 at MP 64.3: West Stevens Pass - Ski Lodge | US 2 MP 64 | 47.74519,-121.09029 | https://images.wsdot.wa.gov/nc/002vc06430.jpg | owner None
+      0.4 km | 8062 | active True | US 2 at MP 64.6: East Stevens Pass Summit | US 2 MP 64 | 47.74612,-121.08870 | https://images.wsdot.wa.gov/nc/002vc06458.jpg | owner None
+      2.1 km | 9437 | active True | US 2 at MP 63: Big Windy | US 2 MP 63 | 47.74610,-121.12122 | https://images.wsdot.wa.gov/nc/002vc06300.jpg | owner None
+      3.3 km | 9145 | active True | US 2 at MP 61.9: Old Faithful Avalanche Zone | US 2 MP 62 | 47.73266,-121.13381 | https://images.wsdot.wa.gov/nc/002vc06190.jpg | owner None
+
+  -- near Tiger Mountain SR18 (elev 1377)
+      0.3 km | 5010 | active True | SR 18 at MP 23.5: Tiger Mountain | SR 18 MP 24 | 47.46632,-121.93145 | https://images.wsdot.wa.gov/nw/018vc02357.jpg | owner None
+      3.5 km | 10275 | active True | SR 18 @ MP 26.1: Raging River | SR 18 MP 26 | 47.48367,-121.88857 | https://images.wsdot.wa.gov/nw/018vc02612.jpg | owner None
+      4.4 km | 10276 | active True | SR 18 @ MP 26.9: SE 118th St | SR 18 MP 27 | 47.49442,-121.88636 | https://images.wsdot.wa.gov/nw/018vc02691.jpg | owner None
+      4.9 km | 9995 | active True | I-90 at MP 24.9 | I-90 MP 25 | 47.50593,-121.89870 | https://images.wsdot.wa.gov/nw/090vc02495.jpg | owner None
+      5.2 km | 9578 | active True | SR 18 at Mp 20.3: Issaquah-Hobart Rd | SR 18 MP 20 | 47.43450,-121.97877 | https://images.wsdot.wa.gov/nw/018vc02031.jpg | owner None
+      5.3 km | 10278 | active True | SR 18 @ MP 27.5: Lake Creek | SR 18 MP 27 | 47.50374,-121.88517 | https://images.wsdot.wa.gov/nw/018vc02748.jpg | owner None
+      5.7 km | 10231 | active True | I-90 at MP 25.66: Eastbound at SR 18 | I-90 MP 26 | 47.50843,-121.88391 | https://images.wsdot.wa.gov/nw/090vc02566.jpg | owner WSDOT
+      5.8 km | 9753 | active True | I-90 at MP 25.65: Westbound at SR 18 | I-90 MP 26 | 47.50924,-121.88402 | https://images.wsdot.wa.gov/nw/090vc02567.jpg | owner None
+
+  -- near Wauconda Pass SR 20 (elev 4310)
+      0.3 km | 9921 | active True | SR 20 at MP 289: Wauconda (View East) | SR 20 MP 289 | 48.72777,-118.96287 | https://images.wsdot.wa.gov/nc/020vc28872.jpg | owner None
+
+  -- near White Pass  US 12 (elev 4500)
+      0.3 km | 9464 | active True | US 12 at MP 150.9: White Pass Summit | US 12 MP 151 | 46.63726,-121.39299 | https://images.wsdot.wa.gov/sc/012vc15095.jpg | owner None
+
 === Idaho mountainpasses: HTTP 200
   101 | Fourth of July Pass | I-90 | 47.619315,-116.520554 | elev 3173 | cam RWIS 246.C1
   102 | White Bird Hill | US 95 | 45.844929,-116.237867 | elev 4383 | cam None None
@@ -187,9 +272,9 @@
    {'Id': 694, 'LocationDescription': 'Banks/Alder Creek Rd. from MP 0 to MP 12', 'Overall Status': 'No Report', 'Weather Conditions': None, 'Special Conditions': None, 'AreaName': 'Local', 'RoadwayName': 'CO-17', 'LastUpdated': 1795729695}
 
 === Idaho winterroads nearest each mountain pass (same route; build_site uses <= 3 km)
-  Fourth of July Pass (I-90): 0.0 km | I-90 | Wolf Lodge/Kingston from MP 22 to MP 43 | Icy Patches | updated 1795884039
+  Fourth of July Pass (I-90): 0.0 km | I-90 | Wolf Lodge/Kingston from MP 22 to MP 43 | Icy Patches | updated 1795907460
   White Bird Hill (US 95): 0.0 km | US-95 | White Bird/White Bird Hill from MP 223 to MP 234 | Wet | updated 1795872179
-  Geneva (US 89): 0.0 km | US-89 | Montpelier/Wyoming LIne from MP 25 to MP 44 | Wet | updated 1795884316
+  Geneva (US 89): 0.0 km | US-89 | Montpelier/Wyoming LIne from MP 25 to MP 44 | Dry | updated 1795906467
   Georgetown (US 30): 0.0 km | US-30 | Soda Yard/Georgetown Summit from MP 399 to MP 419 | Dry | updated 1795895119
   Lewiston Hill (US 95): 0.0 km | US-95 | Lewiston/Genesee from MP 312 to MP 330 | No Report | updated 1795879037
   Fish Creek (US 30): 0.0 km | US-30 | Fish Creek Summit/Jct SH-34 from MP 376 to MP 387 | Dry | updated 1795895119
@@ -198,19 +283,19 @@
   Lookout Pass (I-90): 0.0 km | I-90 | Wallace/Montana Line (Lookout Pass) from MP 62 to MP 74 | Dry | updated 1795896957
   Lost Trail Pass (US 93): 0.3 km | US-93 | Salmon/Montana Line (Lost Trail Pass) from MP 304 to MP 351 | Icy Patches | updated 1795877876
   Malad (I-15): 0.0 km | I-15 | Jct SH-36/Downey (Malad Summit) from MP 17 to MP 27 | Dry | updated 1795894372
-  Midvale Hill (US 95): 0.0 km | US-95 | Weiser/Cambridge from MP 84 to MP 113 | Wet | updated 1795870909
+  Midvale Hill (US 95): 0.0 km | US-95 | Weiser/Cambridge from MP 84 to MP 113 | Dry | updated 1795899621
   Monida Pass (I-15): 0.0 km | I-15 | Dubois/Montana Line (Monida Pass) from MP 167 to MP 196 | Wet | updated 1795895056
   Nevada Line Pass (US 93): 0.0 km | US-93 | Nevada Line/Rogerson from MP 0 to MP 17 | Dry | updated 1795872157
   Sweetzer (I-84): 0.0 km | I-84 | Sublett Rd IC/Utah line (Sweetzer Summit) from MP 245 to MP 276 | Wet | updated 1795871074
-  Willow Creek (US 93): 0.0 km | US-93 | Mackay/McGowan Creek (willow creek summit) | Wet | updated 1795888327
+  Willow Creek (US 93): 0.0 km | US-93 | Mackay/McGowan Creek (willow creek summit) | Dry | updated 1795905723
   Cat Creek (US 20): 0.0 km | US-20 | Cat Creek Summit/Fairfield from MP 125 to MP 152 | Dry | updated 1795872108
   Targee Pass (US 20): 0.0 km | US-20 | Chick Creek/Montana Line (Targee Pass) from MP 385 to MP 406 | Wet | updated 1795892275
   Banner Creek (SH 21): 0.0 km | SH-21 | Grandjean Road/Banner Summit from MP 94 to MP 105 | Icy Patches | updated 1795872873
   Bannock Pass (SH 29): 0.0 km | SH-29 | Leadore/Montana Line (Bannock Pass) | Snow Covered | updated 1795875578
   Brownlee (SH 71): 0.0 km | SH-71 | Oregon Line/Cambridge from MP 0 to MP 29 | Dry | updated 1795872894
-  Emigration Pass (SH 36): 0.0 km | SH-36 | Snowmobile Pullout/Ovid from MP 20 to MP 34 | Wet | updated 1795884364
+  Emigration Pass (SH 36): 0.0 km | SH-36 | Snowmobile Pullout/Ovid from MP 20 to MP 34 | Wet | updated 1795906480
   Galena (SH 75): 0.0 km | SH-75 | Ketchum/Sawtooth City from MP 128 to MP 165 | Icy Patches | updated 1795873623
-  Gilmore (SH 28): 0.4 km | SH-28 | Lone Pine/Leadore (Gilmore Summit) | Icy Patches | updated 1795890327
+  Gilmore (SH 28): 0.4 km | SH-28 | Lone Pine/Leadore (Gilmore Summit) | Dry | updated 1795897932
   Highland Valley (SH 21): 0.0 km | SH-21 | Lucky Peak Dam/Robie Creek from MP 11 to MP 22 | Wet | updated 1795868137
   Holbrook (SH 38): 0.0 km | SH-38 | Malad/Holbrook (Holbrook Summit) from MP 0 to MP 24 | Dry | updated 1795894372
   Horseshoe Bend Hill (SH 55): 0.0 km | SH-55 | Spring Valley/Horseshoe Bend from MP 54 to MP 65 | Dry | updated 1795872320
@@ -218,7 +303,7 @@
   Pine Creek Pass (SH 31): 0.0 km | SH-31 | Swan Valley/Victor (Pine Cr. Pass) from MP 0 to MP 21 | Slush | updated 1795888853
   Reynolds Pass (SH 87): 0.0 km | SH-87 | Henry’s Lake/Montana Line (Raynolds Pass) from MP 0 to MP 9 | Wet | updated 1795892275
   Teton Pass (SH 33): 8.9 km | SH-33 | Driggs/Wyoming Line (Teton Pass) from MP 140 to MP 155 | Slush | updated 1795888853
-  Border (US 30): 0.0 km | US-30 | Montpelier/Wyoming Line (Border Summit) from MP 435 to MP 455 | Wet | updated 1795884298
+  Border (US 30): 0.0 km | US-30 | Montpelier/Wyoming Line (Border Summit) from MP 435 to MP 455 | Dry | updated 1795906467
 
 === ODOT Cctv/Inventory: HTTP 200
   1134 cameras; first: {'device-id': 277, 'device-name': 'AstoriaUS101MeglerBrNB', 'latitude': 46.18785, 'longitude': -123.85347, 'hwy-id': '009', 'route-id': 'US101', 'milepoint': 3.7, 'cctv-url': 'http://www.TripCheck.com/roadcams/cams/AstoriaUS101MeglerBrNB_pid392.jpg', 'cctv-other': 'US101 at Astoria - ODOT District Office', 'last-update-time': '2026-11-28T03:41:45.027-08:00'}
@@ -281,42 +366,42 @@
       0.6 km | 521 | HayesHillSummit | 42.32996,-123.59136 | US199 MP 16.0 | http://www.TripCheck.com/roadcams/cams/HayesHillSummit_pid2523.JPG | US199 at Hayes Hill
 
 === ODOT RW/Reports nearest each pass above (build_site uses same route <= 10 km)
-  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-28T10:04:12.637-08:00
-  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-28T10:04:06.363-08:00
-  Smith Hill Summit I-5: 0.7 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-28T10:04:12.637-08:00
-  Smith Hill Summit I-5: 0.8 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-28T10:04:06.363-08:00
-  Stage Road Pass I-5: 0.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-28T10:04:12.637-08:00
-  Stage Road Pass I-5: 0.1 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-28T10:04:06.363-08:00
-  Canyon Creek Pass I-5: 0.6 km | CANYON CREEK PASS | I5 MP 87.4-99.1 | road 1.0 | entry 2026-11-28T10:03:49.88-08:00
-  Canyon Creek Pass I-5: 12.5 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-28T10:04:12.637-08:00
-  Bennett Pass OR 35: 0.3 km | BENNETT PASS/MT HOOD MEADOWS | OR35 MP 62.0-68.0 | road 2.0 | entry 2026-11-28T10:03:02.11-08:00
-  Bennett Pass OR 35: 2.0 km | WHITE RIVER | OR35 MP 60.0-62.0 | road 1.0 | entry 2026-11-28T10:04:03.103-08:00
+  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-28T15:28:50.82-08:00
+  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-28T15:28:44.3-08:00
+  Smith Hill Summit I-5: 0.7 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-28T15:28:50.82-08:00
+  Smith Hill Summit I-5: 0.8 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-28T15:28:44.3-08:00
+  Stage Road Pass I-5: 0.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-28T15:28:50.82-08:00
+  Stage Road Pass I-5: 0.1 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-28T15:28:44.3-08:00
+  Canyon Creek Pass I-5: 0.6 km | CANYON CREEK PASS | I5 MP 87.4-99.1 | road 1.0 | entry 2026-11-28T15:28:17.64-08:00
+  Canyon Creek Pass I-5: 12.5 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-28T15:28:50.82-08:00
+  Bennett Pass OR 35: 0.3 km | BENNETT PASS/MT HOOD MEADOWS | OR35 MP 62.0-68.0 | road 1.0 | entry 2026-11-28T15:31:15.483-08:00
+  Bennett Pass OR 35: 2.0 km | WHITE RIVER | OR35 MP 60.0-62.0 | road 1.0 | entry 2026-11-28T15:26:18.62-08:00
   Ochoco Pass US 26: 0.1 km | OCHOCO SUMMIT | US26 MP 57.3-50.0 | road 2.0 | entry 2026-11-28T09:39:11.187-08:00
-  Ochoco Pass US 26: 47.8 km | CONDON | OR19 MP 22.1-73.6 | road 1.0 | entry 2026-11-28T09:31:38.403-08:00
+  Ochoco Pass US 26: 47.8 km | CONDON | OR19 MP 22.1-73.6 | road 1.0 | entry 2026-11-28T15:03:05.41-08:00
   Dixie Summit US 26: 8.4 km | AUSTIN | US26 MP 190.47-191.3 | road 2.0 | entry 2026-11-28T09:48:40.67-08:00
   Dixie Summit US 26: 8.8 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 2.0 | entry 2026-11-28T09:48:44.767-08:00
   Blue Mountain Summit US 26: 8.6 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 2.0 | entry 2026-11-28T09:48:44.767-08:00
   Blue Mountain Summit US 26: 11.5 km | AUSTIN | US26 MP 190.47-191.3 | road 2.0 | entry 2026-11-28T09:48:40.67-08:00
-  Battle Mountain Summit US 395: 0.5 km | BATTLE MT SUMMIT | US395 MP 33.6-42.5 | road 2.0 | entry 2026-11-28T09:40:03.403-08:00
-  Battle Mountain Summit US 395: 26.4 km | PENDLETON SOUTH | US395 MP 3.0-15.0 | road 1.0 | entry 2026-11-28T09:41:16.47-08:00
-  Ritter Butte Summit US 395: 0.8 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-11-28T09:40:14.443-08:00
+  Battle Mountain Summit US 395: 0.5 km | BATTLE MT SUMMIT | US395 MP 33.6-42.5 | road 2.0 | entry 2026-11-28T15:00:26.75-08:00
+  Battle Mountain Summit US 395: 26.4 km | PENDLETON SOUTH | US395 MP 3.0-15.0 | road 1.0 | entry 2026-11-28T15:01:37.91-08:00
+  Ritter Butte Summit US 395: 0.8 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-11-28T15:00:32.973-08:00
   Ritter Butte Summit US 395: 14.3 km | LONG CREEK MT | US395 MP 90.49-97.18 | road 2.0 | entry 2026-11-28T09:51:36.73-08:00
   Beech Creek Summit US 395: 8.8 km | LONG CREEK MT | US395 MP 90.49-97.18 | road 2.0 | entry 2026-11-28T09:51:36.73-08:00
-  Beech Creek Summit US 395: 27.1 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-11-28T09:40:14.443-08:00
-  Tombstone Pass US 20: 2.0 km | TOMBSTONE | US20 MP 52.5-71.59 | road 1.0 | entry 2026-11-28T09:48:50.413-08:00
-  Tombstone Pass US 20: 11.6 km | SANTIAM PASS SMT | US20 MP 71.59-88.0 | road 1.0 | entry 2026-11-28T10:10:11.08-08:00
-  Stinkingwater Pass US 20: 1.1 km | STINKINGWATER SUMMIT | US20 MP 154.2-166.6 | road 1.0 | entry 2026-11-28T07:08:33.123-08:00
+  Beech Creek Summit US 395: 27.1 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-11-28T15:00:32.973-08:00
+  Tombstone Pass US 20: 2.0 km | TOMBSTONE | US20 MP 52.5-71.59 | road 1.0 | entry 2026-11-28T15:19:46.937-08:00
+  Tombstone Pass US 20: 11.6 km | SANTIAM PASS SMT | US20 MP 71.59-88.0 | road 1.0 | entry 2026-11-28T15:20:38.91-08:00
   Stinkingwater Pass US 20: 36.2 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 2.0 | entry 2026-11-28T09:52:49.55-08:00
-  Drinkwater Pass US 20: 16.1 km | STINKINGWATER SUMMIT | US20 MP 154.2-166.6 | road 1.0 | entry 2026-11-28T07:08:33.123-08:00
+  Stinkingwater Pass US 20: 42.2 km | BURNS | US20 MP 132.51-132.51 | road 1.0 | entry 2026-11-28T09:52:38.85-08:00
   Drinkwater Pass US 20: 53.3 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 2.0 | entry 2026-11-28T09:52:49.55-08:00
-  Hayes Hill Summit US 199: 0.2 km | HAYES HILL SMT | US199 MP 14.0-17.0 | road 1.0 | entry 2026-11-28T10:04:50.557-08:00
-  Hayes Hill Summit US 199: 30.9 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-28T10:04:06.363-08:00
+  Drinkwater Pass US 20: 62.4 km | ELDORADO PASS | US26 MP 218.43-225.23 | road 2.0 | entry 2026-11-28T09:48:56.873-08:00
+  Hayes Hill Summit US 199: 0.2 km | HAYES HILL SMT | US199 MP 14.0-17.0 | road 1.0 | entry 2026-11-28T15:29:05.737-08:00
+  Hayes Hill Summit US 199: 30.9 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-28T15:28:44.3-08:00
 
 === ODOT RW/Reports: HTTP 200
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "road-weather-reports": [{"station-id": "int", "entry-time": "str", "expiry-time": "str", "location": {"location-name": "str", "route-id": "str", "hwy-id": "str", "start-location": "dict", "end-location": "dict"}, "air-temperature": "float", "snowfall-accum-rate": "float", "adjacent-snow-depth": "float", "weather-conditions": {"weather-id": "float"}, "road-conditions": {"road-cond-id": "float"}, "commercial-vehicle-restriction": {"restriction-id": "float", "restriction-type": "str"}, "driving-restriction": {"restriction-id": "str", "restriction-start-milepost": "float", "restriction-end-milepost": "float"}, "comments": "str"}]}
-  100 items
+  97 items
    {"station-id": 170, "entry-time": "2026-11-28T09:39:40.653-08:00", "expiry-time": "2026-11-28T17:39:40.457-08:00", "location": {"location-name": "MT BACHELOR", "route-id": "HWY372", "hwy-id": "372", "start-location": {"start-lat": 43.99031, "start-long": -121.43015, "start-milepost": 9.0}, "end-location": {"end-lat": 44.00237, "end-long": -121.66622, "end-milepost": 21.98}}, "air-temperature": -1.7, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 6.0, "weather-conditions": {"weather-id": 3.0}, "road-conditions": {"road-cond-id": 2.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
-   {"station-id": 41, "entry-time": "2026-11-28T10:02:50.45-08:00", "expiry-time": "2026-11-28T18:02:00-08:00", "location": {"location-name": "N DOUGLAS COUNTY LINE", "route-id": "I5", "hwy-id": "1", "start-location": {"start-lat": 43.68094, "start-long": -123.19749, "start-milepost": 160.0}, "end-location": {"end-lat": 43.75373, "end-long": -123.13819, "end-milepost": 168.0}}, "air-temperature": 7.8, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 0.0, "weather-conditions": {"weather-id": 3.0}, "road-conditions": {"road-cond-id": 1.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
+   {"station-id": 41, "entry-time": "2026-11-28T15:25:50.213-08:00", "expiry-time": "2026-11-28T23:25:00-08:00", "location": {"location-name": "N DOUGLAS COUNTY LINE", "route-id": "I5", "hwy-id": "1", "start-location": {"start-lat": 43.68094, "start-long": -123.19749, "start-milepost": 160.0}, "end-location": {"end-lat": 43.75373, "end-long": -123.13819, "end-milepost": 168.0}}, "air-temperature": 8.9, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 0.0, "weather-conditions": {"weather-id": 3.0}, "road-conditions": {"road-cond-id": 1.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
 
 === ODOT RW/Metadata: HTTP 200
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "road-weather-items": {"weather-condition-list": [{"weather-id": "int", "weather-desc": "str"}], "road-condition-list": [{"road-cond-id": "int", "road-cond-desc": "str"}], "commercial-vehicle-restriction-list": [{"restriction-id": "int", "restriction-desc": "str", "restriction-type": "str"}], "driving-restriction-list": [{"restriction-id": "str", "restriction-desc": "str"}]}}
