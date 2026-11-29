@@ -37,7 +37,9 @@
 - D12 (2026-11-28 17:46Z, owner "yes - keep on indexing") Search Console "Request indexing" for new pass and state pages,
   at most 10 URLs a day. Only Claude in chat does this (in the owner's Chrome); the operator never does. The operator lists
   each new public URL on the `to_index:` line in ops/STATE.md; Claude in chat requests them and clears the line.
-  Done 2026-11-28 17:45Z: /passes/tejon-pass/, /passes/deadman-summit/, /passes/conway-summit/.
+  Done 2026-11-28 17:45Z: /passes/tejon-pass/, /passes/deadman-summit/, /passes/conway-summit/. 2026-11-29 03:45Z: Google had
+  already indexed /states/montana/, /states/iowa/, /passes/bozeman-pass/ on its own (sitemap); requested /roads/big-bear/.
+  So: inspect first, request only pages Google doesn't know yet.
 
 - D13 (2026-11-28 18:03Z, Iowa DOT written consent, S. Sinclair Stolle, Traffic Management Systems Engineer, reply to the
   2026-11-28 01:25Z request) Iowa is approved: Iowa DOT camera stills (unmodified, no video streams) and road-condition
