@@ -98,7 +98,7 @@
    "NWS forecast for this spot, updated {time}", hidden when gridpoint data is missing or > 12 h old. Gridpoint values are single
    numbers (no ranges), shown as "about N in". Road pages SHIPPED 2026-11-29 ~11:45Z (873a068): Big Bear, Lake Tahoe, US 395 get the card after the verdict, "Next 12 hours at <spot>" at the
    config forecast point (elevation USGS 3DEP, fc.elev_ft/spot); Iowa corridors skipped (one NWS point can't stand for ~300 mi; Iowa DOT's
-   per-segment 6 h forecast already shows). Left: the home board; check the wording in the first real snow forecast. Q14 already uses NWS alerts/snowfall for storm mode (read_cams.storm_trigger).
+   per-segment 6 h forecast already shows). Home board SHIPPED 2026-11-29 ~12:25Z (b28384a): pass rows on home and hubs add a plain note when the card has an NWS alert, new snow or freezing rain ("NWS forecast: under 1 in of new snow in the next 12 h, starting around 10 AM" / "NWS Wind Advisory until 1 PM Mon"), intro "NWS alerts, snow or freezing rain in the next 12 hours at N passes"; calm rows add nothing (first build: 7 of 59). Left: road-page rows on the board; check the wording in the first real snow forecast. Q14 already uses NWS alerts/snowfall for storm mode (read_cams.storm_trigger).
    Original ask: pages show the NWS text
    forecast but don't use it. Add a "Next 12 hours" line in the camera block and the verdict area, from NWS gridpoint data
    (snowfallAmount, snowLevel vs pass elevation, temperature crossing 32F, probabilityOfPrecipitation) and active NWS alerts for
