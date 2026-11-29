@@ -14,6 +14,11 @@
    rather than guess. New passes get camera readings automatically (D11).
 00b. **Q6 student v0 now, not at 5,000 labels (owner 2026-11-28: "do this sooner").** Train a first student on the labels we
    have (k>=0.7 or Opus-agreed), test on the owner's 100, report; retrain as installments land. See Q6 below for the plan.
+   Retrain i3 2026-11-29 20:33Z (engine 9336f48 -> run 46305757932, reports/student-v0-2026-11-29-i3.md; request 'tag' keeps
+   same-day reports): 3,513 labels (confident snow 87, was 68). Owner's 100 day+twilight at gate 0.9: 89% answering 73% (was 90%
+   answering 67%); unseen-pass lanes vs teacher 96.9% (was 95.8%), twilight 94.5% (89.1%). More bare labels barely move it:
+   snow examples are the bottleneck. Next: installment 4 should favour snow (storm-mode / NWS-snow images) if bakeoff.py can
+   select them; retrain after each installment with a new tag.
    Code shipped 2026-11-28 17:25Z in cam-conditions-engine (6ed3432: train/student_v0.py, .github/workflows/student.yml,
    trigger = push requests/student.json; report -> engine reports/student-v0-<date>.md; CPU, no API spend). BLOCKED: engine
    Actions has no HF_TOKEN secret (OWNER D12). When it exists: bump "requested" in requests/student.json, push, read the report.
