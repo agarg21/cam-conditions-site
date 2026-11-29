@@ -1,5 +1,5 @@
 # State
-run: 2026-11-29T23:20Z operator (claimed)
+run: none
 active: Q6a (daily label installments); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
@@ -12,4 +12,4 @@ holds:
 - Q12: plan done; D16 open (pack/thin/squash). Q12a shipped; Q12b index shipped (daily 04:40Z); feed JSON hourly in raw/ (bb2a714, 18:0x run saved them: raw 143); bakeoff inventory from the index (2c954a8); packing waits for D16(a).
 - Q6 student v0: DONE 2026-11-29 (HF_TOKEN added by owner; run 46221816174, reports/student-v0-2026-11-29.md in the engine repo). Owner's 100 day+twilight: 77% at gate 0.5, 90% at 0.9 answering 67% (Sonnet: 98% at k>=0.7 answering 63%). Only 68 confident snow labels: needs storm labels before it can replace Sonnet.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-29T22:17-22:40Z Q11 ski-area links (35e0139): '<Pass> snow report' section links out to the resort's own snow/lift page on 11 passes (config/ski-areas.json). No new URLs, no spend. Q16 needs a new batch source; Q6a installment 4 due 11-30; Q14 owner answers: none yet (artifact db empty).
+last_run: 2026-11-29T23:17-23:35Z Q11 ski links part 2 (4b6b39f): Mt Hood Meadows (Bennett), Timberline (Gov Camp), Sierra-at-Tahoe (Echo), Sugar Bowl (Donner), Mt Ashland (Siskiyou); 14 passes linked, live 23:30Z. Spout Springs has no resort page. No new URLs, no spend. Q6a installment 4 due 11-30; Q14 owner answers: none yet (artifact db empty).

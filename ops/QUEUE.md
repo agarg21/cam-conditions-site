@@ -129,8 +129,9 @@
    ?t= decided: keep it on visible images (Pages max-age=600 would show an image up to 10 min older than its time label);
    og:image and JSON-LD already use the stable URL. WY rules shipped 2026-11-28 14:25Z (75c8e3f, WYDOT chain law page: Level 1/2, fines). Ski-area links SHIPPED 2026-11-29 ~22:30Z (35e0139):
    "<Pass> snow report" h2 after the facts on 11 passes (config/ski-areas.json: resort's own snow/lift page, URL seen in a
-   search of the resort's domain; we never report ski conditions). Not linked yet (no official URL seen): Mt Hood Meadows
-   (Bennett), Timberline, Sierra-at-Tahoe (Echo), Sugar Bowl, Mt Ashland, Spout Springs. Left: typical closure causes and
+   search of the resort's domain; we never report ski conditions). More SHIPPED 2026-11-29 ~23:30Z (4b6b39f): Mt Hood Meadows (Bennett),
+   Timberline (Government Camp), Sierra-at-Tahoe (Echo), Sugar Bowl (Donner), Mt Ashland (Siskiyou); 14 passes now. Not linked:
+   Spout Springs (Tollgate; searches show only third-party snow sites, no resort page). Left: typical closure causes and
    nearest towns only with a source per pass. Original notes: gaps found on /passes/snoqualmie-pass/: (1) the word
    "webcam" is nowhere, though "<pass> webcam" is the biggest search (~98K/mo across 12 passes): title "<Pass> Road
    Conditions, Webcams & Chain Status", H2 "<Pass> webcams"; (2) H1 is the bare name: make it "<Pass> road conditions"
