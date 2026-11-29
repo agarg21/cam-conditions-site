@@ -53,7 +53,7 @@
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
    labels, $3.55, Opus audit 95% (143/151); D8 ledger docs/bakeoff/label-ledger.json $3.55 of $40. Installment 2 done 22:34Z (docs/bakeoff/2026-11-28-label-2217Z.md): 1,000 labels, $2.61, Opus audit 90% (90/100), bare 785 / snow 177 / unknown 38; ledger $6.76 of $40, 2,513 images labelled. Left: one installment per
    day (push ops/bakeoff-request.json mode "label", same settings, bump "requested") until ~5,000 images; next when the
-   unlabeled day+twilight pool is ≥1,000 (~1,500/day collected). 2026-11-29 18:19Z count: pool 3,403, so installment 3 is due (mode 'label' in ops/bakeoff-request.json, bump 'requested'). Label job now defaults to prompt pass-v4 (35eb012; "prompt": "v2" for the old one). Non-JPEG fix done 2026-11-28 04:25Z: the bad file was
+   unlabeled day+twilight pool is ≥1,000 (~1,500/day collected). Installment 3 done 2026-11-29 19:36Z (docs/bakeoff/2026-11-29-label.md, run 46300121936): 1,000 labels, $2.58, Opus audit 92% (92/100), bare 839 / snow 127 / unknown 34; ledger $9.33 of $40, 3,513 labelled; pool left ~2,739, so installment 4 is due 2026-11-30 (same settings). Label job now defaults to prompt pass-v4 (35eb012; "prompt": "v2" for the old one). Non-JPEG fix done 2026-11-28 04:25Z: the bad file was
    raw/2026-11-28/0002/blewett-pass/0.jpg; collect.py now saves only complete JPEGs (SOI + EOI), else `problem` in manifest.
 
 0b. **Q13 Claude readings on the top 5 passes (D9).** SHIPPED 2026-11-28 ~11:40Z by Claude in chat (scripts/read_cams.py in collect.yml;
