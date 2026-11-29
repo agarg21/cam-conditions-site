@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-off discovery for keyed feeds (Idaho 511, ODOT TripCheck).
+"""One-off discovery for keyed feeds (Idaho 511, ODOT TripCheck, WSDOT Traveler API).
 
 Writes to docs/discovery/feeds.txt (committed by the workflow), what each feed returns near the passes we plan to
 add: pass records, nearby cameras with their image URLs, and the shape of the
@@ -176,6 +176,46 @@ def oregon():
             print("  ", body[:200])
 
 
+def wsdot():
+    """WSDOT Traveler API: every mountain pass report (coordinates, elevation) and the cameras near each one.
+
+    The public ArcGIS camera layer lacks cameras near several reported passes (Q16, 2026-11-28); the Traveler
+    API camera list is WSDOT's full inventory. Image URLs carry no access code."""
+    code = os.environ.get("WSDOT_ACCESS_CODE")
+    if not code:
+        print("WSDOT_ACCESS_CODE not set; skipping WSDOT")
+        return
+    base = "https://wsdot.wa.gov/Traffic/api/"
+    st, body = get(base + "MountainPassConditions/MountainPassConditionsREST.svc/GetMountainPassConditionsAsJson?AccessCode=" + code)
+    print(f"\n=== WSDOT MountainPassConditions: HTTP {st}")
+    passes = json.loads(body) if st == 200 else []
+    for p in passes:
+        print(f"  {p.get('MountainPassId')} | {p.get('MountainPassName')} | {p.get('Latitude')},{p.get('Longitude')}"
+              f" | elev {p.get('ElevationInFeet')} | road {p.get('RoadCondition')} | {p.get('DateUpdated')}")
+    st, body = get(base + "HighwayCameras/HighwayCamerasREST.svc/GetCamerasAsJson?AccessCode=" + code, timeout=60)
+    print(f"\n=== WSDOT HighwayCameras: HTTP {st}")
+    cams = json.loads(body) if st == 200 else []
+    print(f"  {len(cams)} cameras; active {sum(1 for c in cams if c.get('IsActive'))}")
+    if cams:
+        print("  shape:", json.dumps(shape(cams[0]))[:600])
+    for p in passes:
+        lat, lon = p.get("Latitude"), p.get("Longitude")
+        if not lat or not lon:
+            continue
+        near = []
+        for c in cams:
+            loc = c.get("CameraLocation") or {}
+            if loc.get("Latitude") and loc.get("Longitude"):
+                near.append((km(lat, lon, loc["Latitude"], loc["Longitude"]), c))
+        near.sort(key=lambda x: x[0])
+        print(f"\n  -- near {p.get('MountainPassName')} (elev {p.get('ElevationInFeet')})")
+        for d, c in [x for x in near if x[0] < 12][:8]:
+            loc = c["CameraLocation"]
+            print(f"     {d:4.1f} km | {c.get('CameraID')} | active {c.get('IsActive')} | {c.get('Title')} | {loc.get('RoadName')}"
+                  f" MP {loc.get('MilePost')} | {loc.get('Latitude'):.5f},{loc.get('Longitude'):.5f} | {c.get('ImageURL')}"
+                  f" | owner {c.get('CameraOwner')}")
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -184,7 +224,7 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
-    for fn in (idaho, oregon):
+    for fn in (wsdot, idaho, oregon):
         try:
             fn()
         except Exception as e:

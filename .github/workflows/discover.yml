@@ -1,4 +1,4 @@
-name: Discover keyed feeds (Idaho, Oregon)
+name: Discover keyed feeds (WSDOT, Idaho, Oregon)
 
 on:
   workflow_dispatch:
@@ -19,11 +19,12 @@ jobs:
         env:
           IDAHO511_KEY: ${{ secrets.IDAHO511_KEY }}
           ODOT_KEY: ${{ secrets.ODOT_KEY }}
+          WSDOT_ACCESS_CODE: ${{ secrets.WSDOT_ACCESS_CODE }}
         run: |
           mkdir -p docs/discovery
           python3 scripts/discover.py docs/discovery/feeds.txt
           # safety: never commit a key
-          if grep -qF "$IDAHO511_KEY" docs/discovery/feeds.txt || grep -qF "$ODOT_KEY" docs/discovery/feeds.txt; then
+          if grep -qF "$IDAHO511_KEY" docs/discovery/feeds.txt || grep -qF "$ODOT_KEY" docs/discovery/feeds.txt || { [ -n "$WSDOT_ACCESS_CODE" ] && grep -qF "$WSDOT_ACCESS_CODE" docs/discovery/feeds.txt; }; then
             echo "key found in output; not committing"; exit 1; fi
       - name: Commit the listing
         run: |
