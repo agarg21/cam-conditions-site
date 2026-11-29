@@ -419,7 +419,7 @@ OUTLOOK_HOURS = 12
 OUTLOOK_MAX_AGE_H = 12  # an older gridpoint forecast is not shown
 
 
-def outlook(nws, elev_ft, now, tz):
+def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
     """Q15 "Next 12 hours" lines from NWS gridpoint data and alerts. Returns (label, lines, updated) or None.
 
     Only NWS numbers, converted and rounded (mm -> in, degC -> F, m -> ft to the nearest 100). Never changes the
@@ -486,11 +486,11 @@ def outlook(nws, elev_ft, now, tz):
         hi = int(round(max(v for _, _, v in lvl) * 3.28084, -2))
         rng = f"{lo:,} ft" if lo == hi else f"{lo:,} to {hi:,} ft"
         if hi < elev_ft:
-            where = f"below the pass ({elev_ft:,} ft): any rain or snow falls as snow at the top"
+            where = f"below {place} ({elev_ft:,} ft): any rain or snow falls as snow {there}"
         elif lo > elev_ft:
-            where = f"above the pass ({elev_ft:,} ft): rain more likely than snow at the top"
+            where = f"above {place} ({elev_ft:,} ft): rain more likely than snow {there}"
         else:
-            where = f"near the pass ({elev_ft:,} ft): rain or snow at the top"
+            where = f"near {place} ({elev_ft:,} ft): rain or snow {there}"
         lines.append(f"Snow level {rng}, {where}.")
     # freezing line (0 C = 32 F)
     cur = temp[0][2]
@@ -520,19 +520,19 @@ def outlook(nws, elev_ft, now, tz):
     return label, lines, updated
 
 
-def outlook_html(nws, p, now, tz):
-    o = outlook(nws, p["elev_ft"], now, tz)
+def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="the answers above", at="", spot="for this spot"):
+    o = outlook(nws, p["elev_ft"], now, tz, place, there)
     if not o:
         return ""
     label, lines, updated = o
     link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"
     body = "".join(f"<li>{e(x)}</li>" for x in lines)
     return (f'<section class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast">'
-            f'<h2 class="outlook__ask">Next {OUTLOOK_HOURS} hours</h2>'
+            f'<h2 class="outlook__ask">Next {OUTLOOK_HOURS} hours{e(at)}</h2>'
             f'<p class="outlook__label">{e(label)}</p><ul class="outlook__lines">{body}</ul>'
-            f'<p class="outlook__meta">National Weather Service forecast for this spot, updated '
-            f'{updated.astimezone(tz).strftime("%-I:%M %p %Z")}. A forecast, not a road report: it doesn’t change the '
-            f'answers above. <a href="{link}">NWS forecast</a></p></section>')
+            f'<p class="outlook__meta">National Weather Service forecast {e(spot)}, updated '
+            f'{updated.astimezone(tz).strftime("%-I:%M %p %Z")}. A forecast, not a road report: it doesn’t change '
+            f'{above}. <a href="{link}">NWS forecast</a></p></section>')
 
 
 
@@ -1362,7 +1362,11 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
         f'<figcaption><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
         f'<a class="cam__live" href="{e(m["url"])}" rel="noopener">Newest image from Caltrans</a></figcaption></figure>'
         for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
-    fc = nws_forecast(fcp["lat"], fcp["lon"]) if fcp else []
+    nws = nws_bundle(fcp["lat"], fcp["lon"]) if fcp else {}
+    fc = nws.get("periods") or []
+    # Q15: "Next 12 hours" card at the forecast point; needs that point's elevation (config fc.elev_ft, USGS 3DEP)
+    out_html = (outlook_html(nws, fcp, datetime.now(timezone.utc), tz, place=fcp["spot"], there="there",
+                             above="the chain controls above", at=f' at {fcp["spot"]}', spot=fcp["note"]) if fcp.get("elev_ft") and fcp.get("spot") else "")
     fc_html = "".join(
         f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
         f'<div class="forecast__text">{e(x["shortForecast"])}</div>{snow_note(x)}</div>'
@@ -1376,6 +1380,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
 <h1 class="page-title">{e(short)} road conditions</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(route_words)} between {e(c['between'])}</span></p>
 {verdict_html}
+{out_html}
 <h2>Chain controls on {e(on)}</h2>
 {seg_html}
 <p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each route. Wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>

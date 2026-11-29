@@ -145,6 +145,9 @@
     "lat": 34.2436,
     "lon": -116.9115,
     "name": "Big Bear Lake",
+    "spot": "Big Bear Lake",
+    "elev_ft": 6756,
+    "elev_src": "USGS 3DEP elevation at the forecast point, read 2026-11-29",
     "note": "at the Caltrans chain-control point on SR 18 at Pine Knot Ave, Big Bear Lake"
    },
    "cams": [
@@ -210,6 +213,9 @@
     "lat": 38.8495,
     "lon": -120.0255,
     "name": "South Lake Tahoe",
+    "spot": "Meyers",
+    "elev_ft": 6332,
+    "elev_src": "USGS 3DEP elevation at the forecast point, read 2026-11-29",
     "note": "at the Caltrans chain-control point on US 50 at Meyers, just south of South Lake Tahoe"
    },
    "scope_note": "Nevada roads around the lake (US 50 Spooner Summit, SR 28 on the east shore, SR 431 Mount Rose) are run by NDOT and are not on this page.",
@@ -282,6 +288,9 @@
     "lat": 37.639,
     "lon": -118.9125,
     "name": "Mammoth Lakes",
+    "spot": "the SR 203 exit",
+    "elev_ft": 7283,
+    "elev_src": "USGS 3DEP elevation at the forecast point, read 2026-11-29",
     "note": "at the Caltrans chain-control point on US 395 at the SR 203 (Mammoth Lakes) exit"
    },
    "scope_note": "US 395 south of Johannesburg and in Nevada, and side roads such as SR 120 (Tioga Pass) and SR 158 (June Lake Loop), are not on this page.",
