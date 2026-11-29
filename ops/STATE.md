@@ -1,9 +1,9 @@
 # State
-run: 2026-11-29T06:19Z Q16 MT batch (Big Hole, Flesher + others from MDT RWIS)
+run: none
 active: Q6a (daily label installments); Q16 leftovers
-live: 57 passes (WA 9, OR 14, CA 10, ID 17, MT 6, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
+live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
-to_index: /passes/homestake-pass/ /passes/macdonald-pass/ /passes/rogers-pass/ /passes/kings-hill-pass/ /passes/raynolds-pass/ /passes/lewiston-hill/ /passes/horseshoe-bend-hill/ /passes/malad-summit/ /passes/sweetzer-summit/ /passes/pine-creek-pass/ /passes/fish-creek-summit/ /passes/georgetown-summit/ /passes/geneva-summit/ /passes/sexton-summit/ /passes/stage-road-pass/ /passes/canyon-creek-pass/ /passes/bennett-pass/ /passes/ochoco-pass/ /passes/battle-mountain-summit/ /passes/tombstone-pass/ /passes/stinkingwater-pass/ /roads/i-80-iowa/ /roads/i-35-iowa/ /passes/black-butte-summit/ /passes/snowmans-hill-summit/ /passes/hatchet-mountain-pass/ /passes/fredonyer-pass/ /passes/brockway-summit/ /passes/manastash-ridge/ /passes/wauconda-pass/ /passes/border-summit/ /passes/willow-creek-summit/ /passes/highland-valley-summit/ /passes/midvale-hill/ (D12: Claude in chat requests indexing and clears)
+to_index: /passes/homestake-pass/ /passes/macdonald-pass/ /passes/rogers-pass/ /passes/kings-hill-pass/ /passes/raynolds-pass/ /passes/lewiston-hill/ /passes/horseshoe-bend-hill/ /passes/malad-summit/ /passes/sweetzer-summit/ /passes/pine-creek-pass/ /passes/fish-creek-summit/ /passes/georgetown-summit/ /passes/geneva-summit/ /passes/sexton-summit/ /passes/stage-road-pass/ /passes/canyon-creek-pass/ /passes/bennett-pass/ /passes/ochoco-pass/ /passes/battle-mountain-summit/ /passes/tombstone-pass/ /passes/stinkingwater-pass/ /roads/i-80-iowa/ /roads/i-35-iowa/ /passes/black-butte-summit/ /passes/snowmans-hill-summit/ /passes/hatchet-mountain-pass/ /passes/fredonyer-pass/ /passes/brockway-summit/ /passes/manastash-ridge/ /passes/wauconda-pass/ /passes/border-summit/ /passes/willow-creek-summit/ /passes/highland-valley-summit/ /passes/midvale-hill/ /passes/big-hole-pass/ /passes/flesher-pass/ (D12: Claude in chat requests indexing and clears)
 holds:
 - Q8 Colorado: waiting for CDOT reply (sent 2026-11-27 09:40Z from apoorv20@gmail.com, cc hello@).
 - Q9 Search Console: no cloud access.
@@ -11,4 +11,4 @@ holds:
 - Q14: Teton final report + owner set done 05:17Z (review/storm-2026-11-28-teton-pass/, 98 images); waiting for the owner to answer it.
 - Q6 student v0: code ready in cam-conditions-engine (6ed3432); its Actions has no HF_TOKEN secret (run 141057455735: "HF_TOKEN missing"). Owner D14.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-29T05:20-05:30Z Q14 final Teton report + 98-image owner set (5e63038, storm run 46228517621). Next run: MT Big Hole or another CA road page (or Q6 student step if D14 answered); Q6a installment 3 this evening ET.
+last_run: 2026-11-29T06:19-06:45Z Q16 MT batch 2: Big Hole Pass + Flesher Pass (89d5dab). Next run: a CA road page (SR 2 Wrightwood / Idyllwild) if demand supports, or Q15/Q18 (or Q6 student if D14 answered); Q6a installment 3 this evening ET; Q17 daylight thumbnail check ~16:00Z.
