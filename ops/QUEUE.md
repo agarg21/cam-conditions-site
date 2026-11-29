@@ -18,7 +18,9 @@
    same-day reports): 3,513 labels (confident snow 87, was 68). Owner's 100 day+twilight at gate 0.9: 89% answering 73% (was 90%
    answering 67%); unseen-pass lanes vs teacher 96.9% (was 95.8%), twilight 94.5% (89.1%). More bare labels barely move it:
    snow examples are the bottleneck. Next: installment 4 should favour snow (storm-mode / NWS-snow images) if bakeoff.py can
-   select them; retrain after each installment with a new tag.
+   select them; retrain after each installment with a new tag. Selection SHIPPED 2026-11-29 21:40Z (32d2d19): label request
+   "favour_snow" (0..1) takes that share first from hinted frames; count run: 823 of 3,523 pool frames hinted (official snow 715,
+   reading 96, storm 12; Tollgate, Fourth of July, Raynolds, Teton lead). Installment 4: favour_snow 0.5; its report splits snow % by hint.
    Code shipped 2026-11-28 17:25Z in cam-conditions-engine (6ed3432: train/student_v0.py, .github/workflows/student.yml,
    trigger = push requests/student.json; report -> engine reports/student-v0-<date>.md; CPU, no API spend). BLOCKED: engine
    Actions has no HF_TOKEN secret (OWNER D12). When it exists: bump "requested" in requests/student.json, push, read the report.
