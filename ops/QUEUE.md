@@ -32,7 +32,13 @@
    unmodified, mirrored, which ODOT requires). Needs the design review (first phone screen, hierarchy, polish) and the
    390/1280 Playwright check; skip it if it clutters the page.
 00d. **Q18 Drift check against good official reports (owner 2026-11-29: "use such good ones to make sure our system doesn't
-   drift or read too different").** WSDOT's reports are frequent and specific, so use them as a reference. Daily job
+   drift or read too different").** SHIPPED 2026-11-29 ~09:40Z (c798030, 0ad1ed1): scripts/drift.py + drift.yml (daily 03:20Z
+   cron, or push ops/drift-request.json) writes docs/bakeoff/drift-<YYYY-MM>.md, rolling 7 days, aggregates only; WSDOT, ODOT
+   and Idaho reports carry an updated time (MDT and Caltrans don't: "all pairs" only). Road wording -> bare / snow / partial
+   ("in places", "patches", scored apart) / skip (frost only, chain controls, no report). First report 09:35Z: 208 confident
+   readings, 56 fresh pairs, 42/44 (95%) agree on fresh firm pairs, both misses Pine Creek Pass (we bare / Idaho snow);
+   no flags. Left: each run after the daily report, copy any Flags line to OWNER.md; look at Pine Creek if it repeats
+   (segment vs camera spot); lead time needs a storm on a WSDOT/ODOT/Idaho pass. Original spec: WSDOT's reports are frequent and specific, so use them as a reference. Daily job
    (scripts/drift.py, run from the labeling workflow or its own, reads HF readings/ and status/): pair each confident
    reading (k >= 0.7) with the official report for the same pass at the same check, only when that report was updated
    <= 2 h before. Map report to lanes: "bare and dry/bare and wet/wet" = bare; "snow", "ice", "compact", "slush",
