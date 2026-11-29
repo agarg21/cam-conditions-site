@@ -1,5 +1,5 @@
 # State
-run: 2026-11-29T13:20Z Q15 road-page rows on the board
+run: none
 active: Q6a (daily label installments); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
@@ -11,4 +11,4 @@ holds:
 - Q14: Teton final report + owner set done 05:17Z (review/storm-2026-11-28-teton-pass/, 98 images). Owner check page built by Claude in chat 07:09Z: artifact 7189e39a-5c45-41b0-8d7d-a42983d2eb7b ("Storm check: Teton Pass"; answers in its db, collection answers/<id> {road: bare|partly|covered|unknown, side}); owner will do it in 1-2 days. Finding: Sonnet sure on only 2/16 storm readings (Opus said snow 12/16; Sonnet and Opus agreed 13/16), so the k>=0.7 gate shows "can't tell" most of a storm. Proposal after the owner check: in storm mode show the reading when Sonnet and Opus agree.
 - Q6 student v0: DONE 2026-11-29 (HF_TOKEN added by owner; run 46221816174, reports/student-v0-2026-11-29.md in the engine repo). Owner's 100 day+twilight: 77% at gate 0.5, 90% at 0.9 answering 67% (Sonnet: 98% at k>=0.7 answering 63%). Only 68 confident snow labels: needs storm labels before it can replace Sonnet.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-29T12:18-12:35Z Q15 home board shipped (b28384a): NWS alert/new snow/freezing rain note on pass rows (home + hubs) and an intro count; live (7 of 59 passes now). Next run: Q17 daylight thumbnail check ~16:00Z; Q6a installment 3 this evening ET; Q16 needs a new batch source or demand receipt.
+last_run: 2026-11-29T13:20-13:50Z Q15 road-area rows shipped (06267e3): NWS note on Caltrans road-area board rows (Tahoe, US 395 Wind Advisory), intro "7 passes and 2 road areas"; live. Next run: Q17 daylight thumbnail check ~16:00Z; Q6a installment 3 this evening ET; Q16 needs a new batch source or demand receipt; Q12 archive plan is open.
