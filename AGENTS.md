@@ -36,6 +36,9 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 6. Final message (owner's phone): ≤4 short lines: what shipped (URL), what was learned (one number), any owner question.
 
 ## Rules that never relax
+- Email (Claude in chat only): the Gmail connector turned bare https:// links into google.com/url redirect links in what
+  recipients got (Iowa DOT noticed, 2026-11-28). Write sites without a scheme (511ia.org), or send htmlBody with explicit
+  <a href> links, and check the sent copy.
 - External actions need an Approved row in `ops/OWNER.md`: emails, outreach, posting, accounts, sign-ups, form submissions,
   Search Console changes, purchases, paid API spend beyond approved budgets, new data-source terms.
 - Data sources: credit every agency; ODOT terms: mirror images (never hotlink) and keep ODOT's disclaimer on Oregon pages and
