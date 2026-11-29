@@ -17,6 +17,14 @@
    Code shipped 2026-11-28 17:25Z in cam-conditions-engine (6ed3432: train/student_v0.py, .github/workflows/student.yml,
    trigger = push requests/student.json; report -> engine reports/student-v0-<date>.md; CPU, no API spend). BLOCKED: engine
    Actions has no HF_TOKEN secret (OWNER D12). When it exists: bump "requested" in requests/student.json, push, read the report.
+00c. **Q17 Camera thumbnails in the 24 h timeline (owner 2026-11-29: "only if it will be a neat design").** Each camera
+   item in the history list ("12:30 PM, Cameras: bare lanes") gets the image it was read from: read_cams.py saves a 240 px
+   JPEG (~8 KB) per reading to HF thumbs/<UTC date>/<pass>/<HHMM>-<cam>.jpg; build_site pulls the last 24 h of thumbs
+   once per run (one snapshot_download, allow_patterns for today and yesterday) and publishes them under
+   /cams/<slug>/past/. Design: a 96 px rounded thumbnail at the left of the camera item, time under it; tap opens the
+   240 px image; at most 6 per page, lazy-loaded; no thumbnails on the strip itself. Credit line unchanged (agency images,
+   unmodified, mirrored, which ODOT requires). Needs the design review (first phone screen, hierarchy, polish) and the
+   390/1280 Playwright check; skip it if it clutters the page.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
