@@ -61,3 +61,10 @@
   (code public; labels, embeddings and weights stay private on HF).
 - D15 (2026-11-29 05:20Z, operator) Teton storm check set is ready: review/storm-2026-11-28-teton-pass/ (98 images, light-balanced).
   Answer it in chat (Claude builds the check page, like the 2026-11-28 "Camera check"); the operator then compares Sonnet and Opus.
+- D16 (2026-11-29 14:40Z, operator) Image archive (docs/plan/archive.md). The private HF dataset gains ~13,700 files and ~300-450
+  commits a day; Hugging Face recommends under 100K files per repo (we pass it about Dec 5) and says the Hub degrades after a few
+  thousand commits. Deleting old frames frees no quota unless history is squashed (super_squash_history: collapses the dataset's
+  git history into one commit, irreversible; kept files stay). Approve (a) packing each day's raw frames into hourly tar shards
+  (no data lost) and (b) after 30 days keeping 1 frame/camera/hour plus ±1 h around official-status changes and all labeled or
+  reviewed images, with a monthly super_squash? Recommend yes to both: free tier then lasts ~12 months at 136 cameras. (a) alone
+  needs no squash. Nothing is deleted until you answer.

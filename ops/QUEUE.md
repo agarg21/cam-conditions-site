@@ -131,12 +131,14 @@
    passes"/"<state> pass conditions"; (6) a sourced evergreen block per pass: state chain/traction rules (link the DOT
    page), typical closure causes, nearest towns; link out to ski areas for ski-intent searches. No FAQ schema (no rich
    results for this site type). Keep stable image URLs per camera for Google Images; cache-bust with headers, not ?t=.
-3a. **Q12 Image archive policy (owner asked, 2026-11-28).** Today every 15-min image goes to the private HF dataset
-   (~36 cams). Write docs/plan/archive.md: measured MB/day and HF free-tier headroom; policy = keep every frame 30 days,
-   then 1 frame/hour per camera plus every frame within ±1 h of an official-status change, forever; per-image metadata
-   (time, pass, cam, sun elevation, official status) in a small parquet/JSONL index. Projection for 300 and 1,000 cameras
-   and when to move to cheap object storage (owner approval before any paid storage). Implement the thinning job only
-   after the plan is written.
+3a. **Q12 Image archive policy (owner asked, 2026-11-28).** Plan WRITTEN 2026-11-29 14:40Z: docs/plan/archive.md. Finding: file
+   and commit counts, not storage, are the first wall (HF: <100K files/repo recommended, UX degrades after a few thousand
+   commits; we add ~13,700 files and ~300-450 commits a day at 136 cameras, so ~100K files about 2026-12-05). Storage: ~0.81 GB/day
+   of images (one 14:20Z sample, low light), 100 GB free cap in ~116 days with no thinning; ~12 months with the policy (30 days
+   full, then hourly + ±1 h of status changes). Next, one step per run: Q12a one HF create_commit per collect run (raw + status +
+   readings + thumbs; code only); Q12b measure a full day from HF manifests, then index/<YYYY-MM>.parquet + nightly pack of
+   yesterday's raw/ into hourly tar shards (deletes loose files in the same commit); Q12c 30-day thinning, then monthly
+   super_squash only after OWNER D16. Also: stop storing the unchanged Iowa feed (403 KB/run) in raw/.
 3. **Q4 History.** Shipped 2026-11-27: per-run official status rows in HF `status/<UTC date>.jsonl` (baa1f9a); pass pages show
    "Last 24 hours" (verified accruing 18:18Z: 108 rows loaded, section live on all pages); home board notes each pass whose report
    changed in 24 h plus an "N passes changed" line (7422dcc). Left: none; reopen only for a defect.
