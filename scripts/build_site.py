@@ -416,8 +416,11 @@ def shield(route):
     """Inline SVG route marker: interstate shield for I-xx, US shield for US xx, plain oval for state routes."""
     num = route.split()[-1].replace("I-", "")
     prefix = route.split()[0]
-    if prefix in STATE_ROUTE or prefix == "SR":
-        label = f"{STATE_ROUTE[prefix]} Route" if prefix in STATE_ROUTE else "State Route"
+    if route.startswith("S-"):  # Montana secondary highways, written "S-278" in MDT's feed
+        num, prefix = route[2:], "S"
+    if prefix in STATE_ROUTE or prefix in ("SR", "S"):
+        label = (f"{STATE_ROUTE[prefix]} Route" if prefix in STATE_ROUTE
+                 else "Secondary Route" if prefix == "S" else "State Route")
         return (f'<svg class="shield" viewBox="0 0 36 36" role="img" aria-label="{label} {e(num)}">'
                 '<ellipse cx="18" cy="18" rx="16" ry="13" fill="#fff" stroke="#1e2328" stroke-width="2"/>'
                 f'<text x="18" y="23" text-anchor="middle" font-family="Overpass,Arial" font-weight="800" '

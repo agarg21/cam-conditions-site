@@ -1262,6 +1262,58 @@
    ]
   },
   {
+   "slug": "big-hole-pass",
+   "name": "Big Hole Pass (S-278)",
+   "state": "MT",
+   "source": "mdt-rwis",
+   "route": "S-278",
+   "tz": "America/Denver",
+   "lat": 45.3302,
+   "lon": -113.24077,
+   "elev_ft": 7381,
+   "between": "Dillon (I-15) and Wisdom",
+   "mdt_segments": [
+    "10678"
+   ],
+   "mdt_where": "the Polaris turnoff over Big Hole Pass to Wisdom",
+   "cams": [
+    {
+     "title": "S-278 at Big Hole Pass, looking southeast",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267050-00-01.jpg"
+    },
+    {
+     "title": "S-278 at Big Hole Pass, looking northwest",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267052-00-03.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "flesher-pass",
+   "name": "Flesher Pass (S-279)",
+   "state": "MT",
+   "source": "mdt-rwis",
+   "route": "S-279",
+   "tz": "America/Denver",
+   "lat": 46.97587,
+   "lon": -112.35791,
+   "elev_ft": 6132,
+   "between": "Helena and MT 200 near Lincoln",
+   "mdt_segments": [
+    "10680"
+   ],
+   "mdt_where": "the bottom of Flesher Pass (MP 24.5) to the junction with MT 200",
+   "cams": [
+    {
+     "title": "S-279 at Flesher Pass, looking north",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301130-00-01.jpg"
+    },
+    {
+     "title": "S-279 at Flesher Pass, looking east",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301132-00-03.jpg"
+    }
+   ]
+  },
+  {
    "slug": "teton-pass",
    "name": "Teton Pass (WY 22)",
    "state": "WY",
