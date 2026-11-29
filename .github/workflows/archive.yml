@@ -1,0 +1,33 @@
+name: Archive index (Q12b)
+
+on:
+  push:
+    branches: [main]
+    paths: ['ops/archive-request.json']
+  schedule:
+    - cron: '40 4 * * *'   # after midnight UTC, so yesterday is complete; GitHub cron may run late
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet huggingface_hub pyarrow
+      - name: Index complete days of raw/ and measure them (aggregates only; nothing moved or deleted)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/archive_index.py $(python3 -c "import json;print('--rebuild' if json.load(open('ops/archive-request.json')).get('rebuild') else '')" 2>/dev/null)
+      - name: Commit
+        run: |
+          git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
+          git add docs/plan/archive-measure.md
+          git commit -m "Archive measurement" || exit 0
+          git pull --no-rebase -q && git push
