@@ -577,6 +577,9 @@ def verdict(st, level, state, tz=TZ, name=""):
     for d, t in other:
         extra.append(f"<dt>{e(d or 'Restrictions')}</dt><dd>{e(t)}</dd>")
     when = f", updated {local(st['updated'], tz)}" if st.get("updated") else ""
+    if st.get("updated") and st.get("age_h") is not None and not st.get("stale_h"):
+        h = st["age_h"]
+        when += " (under an hour ago)" if h < 1 else f" ({int(h)} hour{'s' if int(h) != 1 else ''} ago)"
     stale = (f'<p class="verdict__stale">Old report: {dot} last updated it {age_words(st["stale_h"])} ago. '
              f'Conditions may have changed; check the cameras below and <a href="{link}">{dot}</a>.</p>'
              if st.get("stale_h") else "")
@@ -860,7 +863,7 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             lines.append("When it’s calm we read the cameras about every 3 hours; hourly when snow is forecast or seen.")
         elif clear:
             r = clear[-1]
-            lines.append(f"Last clear look: {hm(r['_t'])}{'' if r['_t'].date() == fetched.date() else ' yesterday'}, "
+            lines.append(f"Last clear look: {hm(r['_t'])}{'' if r['_t'].astimezone(tz).date() == fetched.astimezone(tz).date() else ' yesterday'}, "
                          f"{LANE_WORDS[r['s']]}.")
         if dark:
             lines.append("Next reading after first light.")
@@ -1113,6 +1116,7 @@ def build():
         level = classify(st)
         if st and st.get("updated"):
             age_h = (fetched - st["updated"]).total_seconds() / 3600
+            st["age_h"] = age_h
             if age_h >= STALE_HOURS:
                 st["stale_h"] = age_h
         if st and level == "caution" and not st.get("label") and any(
