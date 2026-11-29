@@ -468,7 +468,12 @@ FOOT = """</main><footer class="site-footer"><div class="wrap">
 <p>Camera images and official reports belong to the state transportation departments that publish them.
 Conditions change fast: always check official closures and chain rules before you drive.</p>
 <p><a href="/sources/">Data sources and disclaimers</a> · Questions or corrections: <a href="mailto:hello@conditionsnow.com">hello@conditionsnow.com</a></p>
-</div></footer></body></html>
+</div></footer>
+<script>/* keep "x hours ago" true while the page stays open (the page itself is rebuilt every ~15 min) */
+(function(){function u(){var n=Date.now();document.querySelectorAll("[data-ago]").forEach(function(el){
+var h=(n-Date.parse(el.getAttribute("data-ago")))/36e5;if(!(h>=0))return;
+el.textContent=h<1?"under an hour ago":Math.floor(h)+" hour"+(Math.floor(h)===1?"":"s")+" ago";});}
+u();setInterval(u,6e4);})();</script></body></html>
 """
 
 
@@ -579,7 +584,8 @@ def verdict(st, level, state, tz=TZ, name=""):
     when = f", updated {local(st['updated'], tz)}" if st.get("updated") else ""
     if st.get("updated") and st.get("age_h") is not None and not st.get("stale_h"):
         h = st["age_h"]
-        when += " (under an hour ago)" if h < 1 else f" ({int(h)} hour{'s' if int(h) != 1 else ''} ago)"
+        ago = "under an hour ago" if h < 1 else f"{int(h)} hour{'s' if int(h) != 1 else ''} ago"
+        when += f' (<span data-ago="{st["updated"].isoformat()}">{ago}</span>)'
     stale = (f'<p class="verdict__stale">Old report: {dot} last updated it {age_words(st["stale_h"])} ago. '
              f'Conditions may have changed; check the cameras below and <a href="{link}">{dot}</a>.</p>'
              if st.get("stale_h") else "")
