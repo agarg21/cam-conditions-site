@@ -1,9 +1,9 @@
 # State
-run: 2026-11-29T01:20Z operator (Q16 Idaho leftovers batch)
+run: none
 active: Q6a (daily label installments); Q14 storm report after the Teton window (~06:00Z 11-29)
-live: 53 passes (WA 9, OR 14, CA 10, ID 13, MT 6, WY 1) + Iowa corridors /roads/{i-80-iowa,i-35-iowa}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
+live: 57 passes (WA 9, OR 14, CA 10, ID 17, MT 6, WY 1) + Iowa corridors /roads/{i-80-iowa,i-35-iowa}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
-to_index: /passes/bozeman-pass/ /passes/homestake-pass/ /passes/macdonald-pass/ /passes/rogers-pass/ /passes/kings-hill-pass/ /passes/raynolds-pass/ /states/montana/ /passes/lewiston-hill/ /passes/horseshoe-bend-hill/ /passes/malad-summit/ /passes/sweetzer-summit/ /passes/pine-creek-pass/ /passes/fish-creek-summit/ /passes/georgetown-summit/ /passes/geneva-summit/ /passes/sexton-summit/ /passes/stage-road-pass/ /passes/canyon-creek-pass/ /passes/bennett-pass/ /passes/ochoco-pass/ /passes/battle-mountain-summit/ /passes/tombstone-pass/ /passes/stinkingwater-pass/ /states/iowa/ /roads/i-80-iowa/ /roads/i-35-iowa/ /passes/black-butte-summit/ /passes/snowmans-hill-summit/ /passes/hatchet-mountain-pass/ /passes/fredonyer-pass/ /passes/brockway-summit/ /passes/manastash-ridge/ /passes/wauconda-pass/ (D12: Claude in chat requests indexing and clears)
+to_index: /passes/bozeman-pass/ /passes/homestake-pass/ /passes/macdonald-pass/ /passes/rogers-pass/ /passes/kings-hill-pass/ /passes/raynolds-pass/ /states/montana/ /passes/lewiston-hill/ /passes/horseshoe-bend-hill/ /passes/malad-summit/ /passes/sweetzer-summit/ /passes/pine-creek-pass/ /passes/fish-creek-summit/ /passes/georgetown-summit/ /passes/geneva-summit/ /passes/sexton-summit/ /passes/stage-road-pass/ /passes/canyon-creek-pass/ /passes/bennett-pass/ /passes/ochoco-pass/ /passes/battle-mountain-summit/ /passes/tombstone-pass/ /passes/stinkingwater-pass/ /states/iowa/ /roads/i-80-iowa/ /roads/i-35-iowa/ /passes/black-butte-summit/ /passes/snowmans-hill-summit/ /passes/hatchet-mountain-pass/ /passes/fredonyer-pass/ /passes/brockway-summit/ /passes/manastash-ridge/ /passes/wauconda-pass/ /passes/border-summit/ /passes/willow-creek-summit/ /passes/highland-valley-summit/ /passes/midvale-hill/ (D12: Claude in chat requests indexing and clears)
 holds:
 - Q8 Colorado: waiting for CDOT reply (sent 2026-11-27 09:40Z from apoorv20@gmail.com, cc hello@).
 - Q9 Search Console: no cloud access.
@@ -11,4 +11,4 @@ holds:
 - Q14: Teton Pass storm mode on since 16:39Z 11-28 (Winter Storm Warning to 11:00 MST); report once the window closes.
 - Q6 student v0: code ready in cam-conditions-engine (6ed3432); its Actions has no HF_TOKEN secret (run 141057455735: "HF_TOKEN missing"). Owner D12.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-29T00:18-00:45Z Q16 WSDOT batch (2 passes; Traveler API has no cameras near the other WA reported passes). Next sprint run: Idaho leftovers or Caltrans D8 Big Bear; Q14 Teton report after ~06:00Z.
+last_run: 2026-11-29T01:20-01:45Z Q16 Idaho leftovers batch (4 passes, 6ff5e9c). Next sprint run: Caltrans D8 Big Bear road page (or Q6 student step if D12 answered); Q14 Teton report after ~06:00Z.
