@@ -9,6 +9,6 @@ holds:
 - Q9 Search Console: no cloud access.
 - Q6a: installment 2 done 22:34Z (1,000 labels, $2.61, audit 90%; ledger $6.76 of $40, 2,513 labelled). Installment 3 ~2026-11-29 evening ET when the unlabeled day+twilight pool is >=1,000.
 - Q14: Teton Pass storm mode on since 16:39Z 11-28 (Winter Storm Warning to 11:00 MST); report once the window closes.
-- Q6 student v0: code ready in cam-conditions-engine (6ed3432); its Actions has no HF_TOKEN secret (run 141057455735: "HF_TOKEN missing"). Owner D12.
+- Q6 student v0: code ready in cam-conditions-engine (6ed3432); its Actions has no HF_TOKEN secret (run 141057455735: "HF_TOKEN missing"). Owner D14.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-29T03:20-03:45Z Q17 camera pictures in "Last 24 hours" (06b0a8e, live in run 46220622278; pictures start with the first daylight readings ~15:00Z). Next sprint run: Q14 Teton storm report after ~06:00Z; else MT Big Hole or another CA road page (or Q6 student step if D12 answered).
+last_run: 2026-11-29T03:20-03:45Z Q17 camera pictures in "Last 24 hours" (06b0a8e, live in run 46220622278; pictures start with the first daylight readings ~15:00Z). Next sprint run: Q14 Teton storm report after ~06:00Z; else MT Big Hole or another CA road page (or Q6 student step if D14 answered).
