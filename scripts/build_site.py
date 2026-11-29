@@ -646,20 +646,33 @@ def history_html(rows, tz, dot, reads=None):
             segs.append(f'<span class="history__gap" style="flex-grow:{(a["_t"] - prev_end).total_seconds() / total:.4f}"></span>')
         segs.append(f'<span class="{LEVELS[key[0]][0]}" style="flex-grow:{max((end - a["_t"]).total_seconds(), 60) / total:.4f}"></span>')
         prev_end = end
-    hm = lambda t: t.astimezone(tz).strftime("%-I:%M %p")
-    day = lambda t: t.astimezone(tz).strftime("%a ")
+    def r30(t):  # owner 2026-11-29: times on the half hour are easier to read (our checks are ~15 min apart anyway)
+        t = t.astimezone(tz)
+        m = (t.hour * 60 + t.minute + 15) // 30 * 30
+        return t.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(minutes=m)
+    hm = lambda t: r30(t).strftime("%-I:%M %p")
+    day = lambda t: r30(t).strftime("%a ")
+    today = r30(t1).date()
+    at = lambda t: (day(t) if r30(t).date() != today else "") + hm(t)
     cam_row, cam_note = ("", "") if reads is None else cam_strip_html(reads, t0, t1)
-    items = []
+    items = []  # (time, html), newest first after sorting: official report spans and our camera reading runs together
     for i, (key, a, b) in enumerate(reversed(spans)):
         lv, lb, op, ch, sn = key
-        start = (day(a["_t"]) if a["_t"].astimezone(tz).date() != t1.astimezone(tz).date() else "") + hm(a["_t"])
-        when = f"Since {start}" if i == 0 else f"{start} to {hm(b['_t'])}"
+        when = f"Since {at(a['_t'])}" if i == 0 else (
+            at(a["_t"]) if hm(a["_t"]) == hm(b["_t"]) and r30(a["_t"]).date() == r30(b["_t"]).date()
+            else f"{at(a['_t'])} to {hm(b['_t'])}")
         bits = [f"{q}: {x}" for q, x in (("Chains", ch), ("Snow on the road", sn))
                 if x and x not in ("Not reported", "Not in this feed", "Unknown")]  # the label already says closed
-        items.append(f'<li><span class="history__when">{when}</span>'
-                     f'<span class="status-mark {LEVELS[lv][0]}">{e(lb)}</span>'
-                     f'<span class="history__answers">{e(" · ".join(bits))}</span></li>')
-    shown, more = items[:8], len(items) - 8
+        items.append((a["_t"], f'<li><span class="history__when">{when}</span>'
+                     f'<span class="status-mark {LEVELS[lv][0]}">{e(dot)}: {e(lb)}</span>'
+                     f'<span class="history__answers">{e(" · ".join(bits))}</span></li>'))
+    for a, b, cls, words in cam_runs(reads or [], t0, t1):
+        when = at(a) if hm(a) == hm(b) else f"{at(a)} to {hm(b)}"
+        items.append((a, f'<li class="history__cam"><span class="history__when">{when}</span>'
+                     f'<span class="status-mark {cls}">Cameras: {e(words)}</span>'
+                     f'<span class="history__answers">Our reading of the camera images, not an official report</span></li>'))
+    items = [h for _, h in sorted(items, key=lambda x: x[0], reverse=True)]
+    shown, more = items[:12], len(items) - 12
     start_note = (f" Our history for this pass starts {day(t0)}{hm(t0)}." if (t1 - t0).total_seconds() < 23 * 3600 else "")
     changes = sum(spans[i][0] != spans[i - 1][0] for i in range(1, len(spans)))
     lead = "No change in the official report." if changes == 0 else f"{changes} change{'s' if changes > 1 else ''} in the official report."
@@ -667,13 +680,15 @@ def history_html(rows, tz, dot, reads=None):
     if cam_row:
         strip = f'<p class="history__row-label" aria-hidden="true">Official report</p>{strip}{cam_row}'
     label = "Official report and our camera readings, last 24 hours" if cam_row else "Official report, last 24 hours"
+    ticks = [t0 + (t1 - t0) * k / 4 for k in range(5)]
+    axis = "".join(f"<span>{'Now' if k == 4 else at(t)}</span>" for k, t in enumerate(ticks))
     return (f'<h2>Last 24 hours</h2><section class="history" aria-label="{label}">'
             f'<p class="history__lead">{lead}</p>'
             f'{strip}'
-            f'<p class="history__axis" aria-hidden="true"><span>{day(t0)}{hm(t0)}</span><span>Now</span></p>'
+            f'<p class="history__axis" aria-hidden="true">{axis}</p>'
             f'<ol class="history__list">{"".join(shown)}</ol>'
             + (f'<p class="note">{more} earlier change{"s" if more > 1 else ""} not shown.</p>' if more > 0 else "")
-            + f'<p class="note">What {e(dot)}\'s report said at each of our checks (about every 15 minutes). '
+            + f'<p class="note">What {e(dot)}\'s report said at our checks (about every 15 minutes), with times rounded to the half hour. '
               f'Blank stretches are times we have no check.{start_note}</p>{cam_note}</section>')
 
 
@@ -902,6 +917,27 @@ def camread_html(p, rows, cams, fetched, tz, credit):
     return block, caps
 
 
+def cam_runs(reads, t0, t1):
+    """Runs of the same camera answer for the history list: (start, end, status class, words). Can't-tell runs are skipped."""
+    groups = {}
+    for r in reads:
+        if t0 <= r["_t"] <= t1:
+            groups.setdefault(r["t"], []).append(r)
+    runs = []
+    for g in sorted(groups.values(), key=lambda g: g[0]["_t"]):
+        sure = [r for r in g if confident(r)]
+        if not sure:
+            continue
+        w = max(sure, key=lambda r: SEV[r["s"]])
+        cls, words = ("is-snowice" if SEV[w["s"]] else "is-clear"), LANE_WORDS[w["s"]]
+        t = g[0]["_t"]
+        if runs and runs[-1][3] == words and (t - runs[-1][1]).total_seconds() <= 4 * 3600:
+            runs[-1][1] = t
+        else:
+            runs.append([t, t, cls, words])
+    return runs
+
+
 def cam_strip_html(reads, t0, t1):
     """The "Cameras" row of the 24 h history (Q13): our readings on the same time axis as the official strip.
 
@@ -935,7 +971,7 @@ def cam_strip_html(reads, t0, t1):
            f'<div class="history__strip" aria-hidden="true">{"".join(segs)}</div>')
     counts = ", ".join(f"{w} {k}" for k, w in ((n["is-clear"], "bare lanes"), (n["is-snowice"], "snow or ice"),
                                                 (n["is-unknown"], "can\u2019t tell")) if k)
-    note = (f'<p class="note">Cameras row: our hourly daylight reading of the camera images, not an official report. '
+    note = (f'<p class="note">Cameras row: our reading of the camera images every 1 to 3 hours in daylight, not an official report. '
             f'Green is bare lanes, red is snow or ice on the lanes, grey is can\u2019t tell; blank is dark or no reading. '
             f'Readings shown: {counts}.</p>')
     return row, note
