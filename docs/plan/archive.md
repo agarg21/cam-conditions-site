@@ -83,5 +83,8 @@ months. At 1,000 cameras 30 days of full frames alone (~180 GB) exceed the free 
 4. Drop the Iowa feed (403 KB/run, ~39 MB/day) from `raw/` uploads or store it only when it changes.
    Measured 2026-11-29 (docs/plan/archive-measure.md, 11-28): the Idaho 511 feed is the largest JSON (56 MB/day);
    store Idaho and Iowa feeds once an hour (or only when changed) rather than every run.
+   Done 2026-11-29 (scripts/hf_push.py): Idaho, Iowa, ODOT (reports + metadata) and MDT feeds go into raw/ once per UTC
+   hour (first run of the hour whose earlier same-hour folders lack that feed); manifest.json and WSDOT every run. Pages
+   still build from each run's own out/, and status/ keeps every run's official status. Listing failure = keep all.
 
 Step 2 index shipped 2026-11-29 (scripts/archive_index.py, daily 04:40Z): HF index/<YYYY-MM>.parquet and index/days.json.

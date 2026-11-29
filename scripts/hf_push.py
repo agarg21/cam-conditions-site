@@ -9,12 +9,18 @@ history.py push status/). HF degrades after a few thousand commits (docs/plan/ar
   thumbs/<date>/<pass>/...    this run's 240 px thumbnails (same condition)
   status/<date>.jsonl         the status file build_site.py appended to (only if history.py pull succeeded)
 
+Feed JSON (Q12b): the big public/keyed feeds (Idaho 511 is ~56 MB/day) go into raw/ once per UTC hour, by the
+first run of the hour whose folder does not already have that feed; manifest.json and WSDOT's reports go every run.
+The pages are built from this run's out/ either way, and official statuses are kept every run in status/.
+If the hourly check cannot list the dataset, every feed is kept (never saves less than before).
+
 If the single commit fails twice, it falls back to one commit per part, so a failure never saves less than
 the old per-step uploads did. Needs HF_TOKEN (fine-grained, write access to the dataset only).
   hf_push.py            commit
   hf_push.py --dry-run  list what would be committed
 """
 import os
+import re
 import sys
 import time
 
@@ -26,6 +32,11 @@ READ_PULLED, READ_DIRTY = os.path.join(READ, ".pulled"), os.path.join(READ, ".di
 THUMBS, THUMBS_DIRTY = os.path.join(READ, "thumbs"), os.path.join(READ, ".thumbs-dirty")
 HIST = os.path.join(ROOT, "history")
 HIST_PULLED, HIST_DIRTY = os.path.join(HIST, ".pulled"), os.path.join(HIST, ".dirty")
+
+
+HOURLY = ("idaho_winterroads.json", "iowa_winter_driving.json", "odot_rw_reports.json",
+          "odot_rw_metadata.json", "mdt_road_conditions.json")
+RUN_DIR = re.compile(r"raw/(\d{4}-\d{2}-\d{2})/(\d{4})/([^/]+)$")
 
 
 def words(path):
@@ -50,6 +61,38 @@ def parts():
     return p
 
 
+def stored_this_hour(api, day, hhmm):
+    """Feed names already in raw/<day>/<HH??>/ for earlier runs of this UTC hour; None if the listing fails."""
+    try:
+        runs = sorted(x.path.rsplit("/", 1)[-1] for x in api.list_repo_tree(REPO, f"raw/{day}", repo_type="dataset"))
+        have = set()
+        for r in runs:
+            if r[:2] == hhmm[:2] and r < hhmm:
+                have |= {x.path.rsplit("/", 1)[-1] for x in
+                         api.list_repo_tree(REPO, f"raw/{day}/{r}", repo_type="dataset")}
+        return have
+    except Exception as ex:  # noqa: BLE001 (new day folder missing, network): keep everything
+        if "404" in str(ex) or type(ex).__name__ in ("EntryNotFoundError", "RepositoryNotFoundError"):
+            return set()
+        print("hourly feed check failed, keeping all feeds:", type(ex).__name__, str(ex)[:120])
+        return None
+
+
+def hourly_feeds(api, raw):
+    """Drop HOURLY feeds an earlier run this hour already stored. Returns (kept raw, dropped names)."""
+    runs = {}
+    for r, _ in raw:
+        m = RUN_DIR.match(r)
+        if m and m.group(3) in HOURLY:
+            runs.setdefault((m.group(1), m.group(2)), set()).add(m.group(3))
+    drop = set()
+    for (day, hhmm), names in runs.items():
+        have = stored_this_hour(api, day, hhmm)
+        if have:
+            drop |= {f"raw/{day}/{hhmm}/{n}" for n in names & have}
+    return [(r, l) for r, l in raw if r not in drop], sorted(d.rsplit("/", 1)[-1] for d in drop)
+
+
 def commit(api, files, message):
     from huggingface_hub import CommitOperationAdd
     return api.create_commit(repo_id=REPO, repo_type="dataset", commit_message=message,
@@ -59,6 +102,13 @@ def commit(api, files, message):
 def main():
     p = parts()
     run = os.environ.get("GITHUB_RUN_ID", "local")
+    api = None
+    if os.environ.get("HF_TOKEN"):
+        from huggingface_hub import HfApi
+        api = HfApi(token=os.environ["HF_TOKEN"])
+        p["raw"], dropped = hourly_feeds(api, p["raw"])
+        if dropped:
+            print("feeds already stored this hour, not re-saved:", ", ".join(dropped))
     summary = ", ".join(f"{k} {len(v)}" for k, v in p.items())
     files = [x for v in p.values() for x in v]
     if "--dry-run" in sys.argv:
@@ -66,14 +116,12 @@ def main():
         for r, _ in files:
             print(" ", r)
         return 0
-    if not os.environ.get("HF_TOKEN"):
+    if api is None:
         print("HF_TOKEN not set; skipping upload")
         return 0
     if not files:
         print("nothing to upload")
         return 0
-    from huggingface_hub import HfApi
-    api = HfApi(token=os.environ["HF_TOKEN"])
     for attempt in (1, 2):
         try:
             info = commit(api, files, f"run {run}: {summary}")
