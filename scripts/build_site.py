@@ -1044,6 +1044,17 @@ def rules_html(state, chain_rules):
             f'The signs on the road and the official report decide what applies today.</p>')
 
 
+def ski_html(slug, name, ski):
+    """'<Pass> snow report': link out to the ski area's own page (config/ski-areas.json); we never report ski conditions."""
+    areas = ski.get("passes", {}).get(slug)
+    if not areas:
+        return ""
+    links = [f'<a href="{e(u)}" rel="noopener">{e(n)}</a>' for n, u in areas]
+    joined = links[0] if len(links) == 1 else ", ".join(links[:-1]) + " or " + links[-1]
+    return (f'<h2>{e(name)} snow report</h2>'
+            f'<p>We cover the road, not the ski runs. For the snow report and lift status, see {joined}.</p>')
+
+
 # ------------------------------------------------------------------ our camera readings (Q13, D9)
 
 SEV = {"bare": 0, "partly": 1, "covered": 2, "ice": 2}
@@ -1573,6 +1584,11 @@ def build():
         passes = json.load(f)["ready"]
     with open(os.path.join(ROOT, "config", "chain-rules.json")) as f:
         chain_rules = json.load(f)
+    path_ski = os.path.join(ROOT, "config", "ski-areas.json")
+    ski = {}
+    if os.path.exists(path_ski):
+        with open(path_ski) as f:
+            ski = json.load(f)
     run_dir, manifest = latest_run()
     fetched = datetime.fromisoformat(manifest["fetched_at"]) if manifest else datetime.now(timezone.utc)
     checked = fetched.astimezone(TZ).strftime("%-I:%M %p %Z")
@@ -1705,6 +1721,7 @@ def build():
 <dt>Highway</dt><dd>{e(p["route"])}, {STATE_NAMES[p["state"]]}</dd>
 <dt>Between</dt><dd>{e(p["between"])}</dd>
 <dt>Official reports</dt><dd><a href="{dot_link}">{dot_name}</a></dd></dl>
+{ski_html(p["slug"], name, ski)}
 {rules_html(p["state"], chain_rules)}
 <!--RELATED-->
 <h2>Before you go</h2>

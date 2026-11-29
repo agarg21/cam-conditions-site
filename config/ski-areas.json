@@ -1,0 +1,17 @@
+{
+  "checked": "2026-11-29",
+  "note": "Ski areas on or at a pass we cover, each linked to the resort's own snow/conditions page (URL seen in a 2026-11-29 web search of the resort's own domain). Link out only: we never report ski conditions (docs/research/search-intent-2026-11-27.md item 5; QUEUE Q11).",
+  "passes": {
+    "snoqualmie-pass": [["The Summit at Snoqualmie", "https://www.summitatsnoqualmie.com/mountain-report"]],
+    "stevens-pass": [["Stevens Pass Resort", "https://www.stevenspass.com/the-mountain/about-the-mountain/mountain-info.aspx"]],
+    "white-pass": [["White Pass Ski Area", "https://skiwhitepass.com/the-mountain/snow-report"]],
+    "loup-loup-pass": [["Loup Loup Ski Bowl", "https://skitheloup.com/conditions/"]],
+    "donner-pass": [["Boreal", "https://www.rideboreal.com/explore/status-conditions/recent-snowfall/"], ["Soda Springs", "https://www.skisodasprings.com/the-mountain/trail-lift-info/full-trail-report/"]],
+    "santiam-pass": [["Hoodoo Ski Area", "https://hoodoo.com/the-mountain/mountain-lift-status/"]],
+    "willamette-pass": [["Willamette Pass Resort", "https://www.willamettepass.ski/weather-conditions-webcams"]],
+    "government-camp": [["Mt. Hood Skibowl", "https://skibowl.com/winter-condition-and-lift-status/"]],
+    "lookout-pass": [["Lookout Pass Ski & Recreation Area", "https://skilookout.com/snow-report/"]],
+    "lost-trail-pass": [["Lost Trail Powder Mountain", "https://losttrail.com/snow-report/"]],
+    "kings-hill-pass": [["Showdown Montana", "https://www.showdownmontana.com/snow-report"]]
+  }
+}
