@@ -33,13 +33,9 @@ jobs:
           IDAHO511_KEY: ${{ secrets.IDAHO511_KEY }}
           ODOT_KEY: ${{ secrets.ODOT_KEY }}
         run: python3 scripts/collect.py
-      - name: Upload to Hugging Face dataset
+      - name: Install Hugging Face client
         continue-on-error: true
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          pip install --quiet huggingface_hub
-          python3 scripts/upload_hf.py
+        run: pip install --quiet huggingface_hub pillow
       - name: Load the last day of official status history
         continue-on-error: true
         env:
@@ -60,16 +56,14 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}   # only to download the camera pictures shown in "Last 24 hours" (Q17)
         run: python3 scripts/build_site.py
-      - name: Save camera readings
+      # Q12a: one HF commit per run (raw images + readings + thumbs + status), even if the build failed.
+      - name: Save to Hugging Face (one commit)
+        if: always()
         continue-on-error: true
+        timeout-minutes: 4
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python3 scripts/read_cams.py push
-      - name: Save official status history
-        continue-on-error: true
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python3 scripts/history.py push
+        run: python3 scripts/hf_push.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

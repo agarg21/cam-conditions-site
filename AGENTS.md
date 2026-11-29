@@ -15,7 +15,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 
 ## Repo map
 - `scripts/collect.py` (every ~15 min via `.github/workflows/collect.yml`, self-chaining), `scripts/build_site.py`,
-  `scripts/upload_hf.py`, `scripts/discover.py` (+ discover.yml), `scripts/bakeoff.py` (+ bakeoff.yml; trigger by pushing
+  `scripts/hf_push.py` (one HF commit per collect run; upload_hf.py kept for manual use), `scripts/discover.py` (+ discover.yml), `scripts/bakeoff.py` (+ bakeoff.yml; trigger by pushing
   `ops/bakeoff-request.json`).
 - `config/passes.json` (ready passes), `config/SOURCES.md`, `docs/design/design-system.md` (tokens; no raw colours or sizes).
 - Secrets: ANTHROPIC_API_KEY, WSDOT_ACCESS_CODE, HF_TOKEN, IDAHO511_KEY, ODOT_KEY. Never print, commit or move them.

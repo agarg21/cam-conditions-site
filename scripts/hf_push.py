@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Save everything a collect run produced to the private Hugging Face dataset in ONE commit (Q12a).
+
+Replaces the 3-5 commits a run used to make (upload_hf.py raw/, read_cams.py push readings/ and thumbs/,
+history.py push status/). HF degrades after a few thousand commits (docs/plan/archive.md), so one per run.
+
+  raw/<date>/<HHMM>/...       every file collect.py wrote under out/
+  readings/<file>             the readings files read_cams.py read appended to (only if its pull succeeded)
+  thumbs/<date>/<pass>/...    this run's 240 px thumbnails (same condition)
+  status/<date>.jsonl         the status file build_site.py appended to (only if history.py pull succeeded)
+
+If the single commit fails twice, it falls back to one commit per part, so a failure never saves less than
+the old per-step uploads did. Needs HF_TOKEN (fine-grained, write access to the dataset only).
+  hf_push.py            commit
+  hf_push.py --dry-run  list what would be committed
+"""
+import os
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.environ.get("HF_DATASET", "agarg20/conditionsnow-cams")
+OUT = os.path.join(ROOT, "out")
+READ = os.path.join(ROOT, "readings")
+READ_PULLED, READ_DIRTY = os.path.join(READ, ".pulled"), os.path.join(READ, ".dirty")
+THUMBS, THUMBS_DIRTY = os.path.join(READ, "thumbs"), os.path.join(READ, ".thumbs-dirty")
+HIST = os.path.join(ROOT, "history")
+HIST_PULLED, HIST_DIRTY = os.path.join(HIST, ".pulled"), os.path.join(HIST, ".dirty")
+
+
+def words(path):
+    return open(path).read().split() if os.path.exists(path) else []
+
+
+def parts():
+    """{part: [(path_in_repo, local_path)]}; each part keeps the condition its old step had."""
+    p = {"raw": [], "readings": [], "thumbs": [], "status": []}
+    if os.path.isdir(OUT):
+        for d, _, files in os.walk(OUT):
+            for f in sorted(files):
+                local = os.path.join(d, f)
+                p["raw"].append(("raw/" + os.path.relpath(local, OUT).replace(os.sep, "/"), local))
+    if os.path.exists(READ_PULLED) and os.path.exists(READ_DIRTY):
+        p["readings"] = [(f"readings/{n}", os.path.join(READ, n)) for n in words(READ_DIRTY)]
+        p["thumbs"] = [(f"thumbs/{r}", os.path.join(THUMBS, r)) for r in words(THUMBS_DIRTY)]
+    if os.path.exists(HIST_PULLED) and os.path.exists(HIST_DIRTY):
+        p["status"] = [(f"status/{n}", os.path.join(HIST, n)) for n in words(HIST_DIRTY)]
+    for k in p:  # a listed file that is missing would fail the whole commit
+        p[k] = [(r, l) for r, l in p[k] if os.path.isfile(l)]
+    return p
+
+
+def commit(api, files, message):
+    from huggingface_hub import CommitOperationAdd
+    return api.create_commit(repo_id=REPO, repo_type="dataset", commit_message=message,
+                             operations=[CommitOperationAdd(r, l) for r, l in files])
+
+
+def main():
+    p = parts()
+    run = os.environ.get("GITHUB_RUN_ID", "local")
+    summary = ", ".join(f"{k} {len(v)}" for k, v in p.items())
+    files = [x for v in p.values() for x in v]
+    if "--dry-run" in sys.argv:
+        print("would commit:", summary)
+        for r, _ in files:
+            print(" ", r)
+        return 0
+    if not os.environ.get("HF_TOKEN"):
+        print("HF_TOKEN not set; skipping upload")
+        return 0
+    if not files:
+        print("nothing to upload")
+        return 0
+    from huggingface_hub import HfApi
+    api = HfApi(token=os.environ["HF_TOKEN"])
+    for attempt in (1, 2):
+        try:
+            info = commit(api, files, f"run {run}: {summary}")
+            print("one commit:", summary, getattr(info, "oid", ""))
+            return 0
+        except Exception as ex:  # noqa: BLE001 (network, 5xx, rate limit)
+            print(f"single commit failed (try {attempt}):", type(ex).__name__, str(ex)[:200])
+            time.sleep(15)
+    failed = []
+    for k, v in p.items():  # old behaviour: one commit per part, each independent
+        if not v:
+            continue
+        try:
+            commit(api, v, f"{k} {run}")
+            print("pushed", k, len(v))
+        except Exception as ex:  # noqa: BLE001
+            print(f"{k} push failed:", type(ex).__name__, str(ex)[:200])
+            failed.append(k)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
