@@ -53,7 +53,7 @@
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
    labels, $3.55, Opus audit 95% (143/151); D8 ledger docs/bakeoff/label-ledger.json $3.55 of $40. Installment 2 done 22:34Z (docs/bakeoff/2026-11-28-label-2217Z.md): 1,000 labels, $2.61, Opus audit 90% (90/100), bare 785 / snow 177 / unknown 38; ledger $6.76 of $40, 2,513 images labelled. Left: one installment per
    day (push ops/bakeoff-request.json mode "label", same settings, bump "requested") until ~5,000 images; next when the
-   unlabeled day+twilight pool is ≥1,000 (~1,500/day collected). Label job now defaults to prompt pass-v4 (35eb012; "prompt": "v2" for the old one). Non-JPEG fix done 2026-11-28 04:25Z: the bad file was
+   unlabeled day+twilight pool is ≥1,000 (~1,500/day collected). 2026-11-29 18:19Z count: pool 3,403, so installment 3 is due (mode 'label' in ops/bakeoff-request.json, bump 'requested'). Label job now defaults to prompt pass-v4 (35eb012; "prompt": "v2" for the old one). Non-JPEG fix done 2026-11-28 04:25Z: the bad file was
    raw/2026-11-28/0002/blewett-pass/0.jpg; collect.py now saves only complete JPEGs (SOI + EOI), else `problem` in manifest.
 
 0b. **Q13 Claude readings on the top 5 passes (D9).** SHIPPED 2026-11-28 ~11:40Z by Claude in chat (scripts/read_cams.py in collect.yml;
@@ -149,7 +149,7 @@
    50 KB) + 70 MB JSON; biggest JSON is Idaho (56 MB/day), not Iowa (4 MB, added late); only 1% duplicate frames; the policy
    would keep 34% of frames (hourly 25% + status-change windows). 11-29 is the first full day at ~136 cams (indexed 12-01 04:40Z).
    Feed JSON hourly SHIPPED 2026-11-29 17:19Z (bb2a714): hf_push.py saves Idaho/Iowa/ODOT/MDT feeds to raw/ once per UTC hour
-   (manifest + WSDOT every run; fail-open). Live run 46289660486 (17:27Z): skipped all 5 feeds (17:10 run had them), raw 138 = 136 JPEG + 2 JSON. Check an :0x run saves them once (~18:0x). Left: switch bakeoff.py inventory() to the index; nightly tar pack waits for D16(a).
+   (manifest + WSDOT every run; fail-open). Live run 46289660486 (17:27Z): skipped all 5 feeds (17:10 run had them), raw 138 = 136 JPEG + 2 JSON. Check an :0x run saves them once (~18:0x). 18:0x check done (run 46292758610: raw 143 = 136 JPEG + manifest + WSDOT + 5 feeds). bakeoff inventory() from the index SHIPPED 2026-11-29 18:25Z (2c954a8): complete days from index/<YYYY-MM>.parquet, un-indexed days (today) by one tree listing each, labels/ listed alone, full listing on any error; count mode reports the unlabeled pool; live count run 19 s (16,249 images, pool 3,403). When D16(a) packing ships, the index paths must point into the shards (bakeoff downloads by path). Left: nightly tar pack waits for D16(a).
 3. **Q4 History.** Shipped 2026-11-27: per-run official status rows in HF `status/<UTC date>.jsonl` (baa1f9a); pass pages show
    "Last 24 hours" (verified accruing 18:18Z: 108 rows loaded, section live on all pages); home board notes each pass whose report
    changed in 24 h plus an "N passes changed" line (7422dcc). Left: none; reopen only for a defect.
