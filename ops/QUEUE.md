@@ -22,7 +22,7 @@
    only the pictures behind the 6 newest camera runs per pass (hf_hub_download per file, not snapshot_download: the repo tree is
    huge) and serves them at /cams/<slug>/past/. Design review (subagent): SHIP after P1 "time first in every row" (fixed: time,
    then picture under it; phones: time line, picture left of the reading). Pictures appear as new readings land (older readings
-   have none). Left: check a daylight page ~16:00Z 11-29 (thumbnail count, sizes); P3 idea "Our reading, not official" not done.
+   have none). Daylight check 2026-11-29 15:45Z: 36 of 59 pass pages show 1 thumbnail (15:12Z readings), 240x135, ~8.6 KB, 200, alt text with time. Left: P3 idea "Our reading, not official" not done.
    Original spec: each camera
    item in the history list ("12:30 PM, Cameras: bare lanes") gets the image it was read from: read_cams.py saves a 240 px
    JPEG (~8 KB) per reading to HF thumbs/<UTC date>/<pass>/<HHMM>-<cam>.jpg; build_site pulls the last 24 h of thumbs
@@ -139,6 +139,10 @@
    readings + thumbs; code only); Q12b measure a full day from HF manifests, then index/<YYYY-MM>.parquet + nightly pack of
    yesterday's raw/ into hourly tar shards (deletes loose files in the same commit); Q12c 30-day thinning, then monthly
    super_squash only after OWNER D16. Also: stop storing the unchanged Iowa feed (403 KB/run) in raw/.
+   Q12a SHIPPED 2026-11-29 15:24Z (377ce60): scripts/hf_push.py makes ONE create_commit per collect run (raw/ + readings/ +
+   thumbs/ + status/, same conditions as the old steps), if: always() so raw is saved even when the build fails; 2 tries, then the old
+   one-commit-per-part fallback. Live: runs 46278816134 and 46280359877 each 1 commit (raw 143, status 1, ~30 s); status rows
+   loaded next run (4,509 -> 4,547). Left: confirm a run with due readings commits readings + thumbs in the same commit (~18:10Z).
 3. **Q4 History.** Shipped 2026-11-27: per-run official status rows in HF `status/<UTC date>.jsonl` (baa1f9a); pass pages show
    "Last 24 hours" (verified accruing 18:18Z: 108 rows loaded, section live on all pages); home board notes each pass whose report
    changed in 24 h plus an "N passes changed" line (7422dcc). Left: none; reopen only for a defect.
