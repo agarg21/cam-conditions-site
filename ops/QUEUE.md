@@ -17,7 +17,13 @@
    Code shipped 2026-11-28 17:25Z in cam-conditions-engine (6ed3432: train/student_v0.py, .github/workflows/student.yml,
    trigger = push requests/student.json; report -> engine reports/student-v0-<date>.md; CPU, no API spend). BLOCKED: engine
    Actions has no HF_TOKEN secret (OWNER D12). When it exists: bump "requested" in requests/student.json, push, read the report.
-00c. **Q17 Camera thumbnails in the 24 h timeline (owner 2026-11-29: "only if it will be a neat design").** Each camera
+00c. **Q17 Camera thumbnails in the 24 h timeline (owner 2026-11-29: "only if it will be a neat design").** SHIPPED 2026-11-29
+   ~03:40Z (06b0a8e): read_cams saves a 240 px copy of each read image (HF thumbs/, one commit per run); build_site downloads
+   only the pictures behind the 6 newest camera runs per pass (hf_hub_download per file, not snapshot_download: the repo tree is
+   huge) and serves them at /cams/<slug>/past/. Design review (subagent): SHIP after P1 "time first in every row" (fixed: time,
+   then picture under it; phones: time line, picture left of the reading). Pictures appear as new readings land (older readings
+   have none). Left: check a daylight page ~16:00Z 11-29 (thumbnail count, sizes); P3 idea "Our reading, not official" not done.
+   Original spec: each camera
    item in the history list ("12:30 PM, Cameras: bare lanes") gets the image it was read from: read_cams.py saves a 240 px
    JPEG (~8 KB) per reading to HF thumbs/<UTC date>/<pass>/<HHMM>-<cam>.jpg; build_site pulls the last 24 h of thumbs
    once per run (one snapshot_download, allow_patterns for today and yesterday) and publishes them under
