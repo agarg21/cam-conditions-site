@@ -91,7 +91,14 @@
    share answered at k >= 0.7, and lead time = when cameras first showed snow/bare vs when the official report changed (from
    status/ history); (3) export a 100-image storm review set (review_export.py, light-balanced) and tell the owner it is ready;
    Claude in chat builds the owner check page. Write docs/bakeoff/storm-<date>.md (aggregates only).
-0d. **Q15 Driver outlook from the forecast (owner 2026-11-28: "incorporate weather predictions").** Pages show the NWS text
+0d. **Q15 Driver outlook from the forecast (owner 2026-11-28: "incorporate weather predictions").** SHIPPED 2026-11-29 (377f16c) on all
+   pass pages: "Next 12 hours" card under the camera reading (design system 5c; neutral rule, not a status colour): label = NWS alert,
+   else new snow (under 1 in / about N in, start), else freezing rain, else 32F crossing, else chance of rain (snow level above the
+   pass) or "little or no new snow"; lines for the rest (chance, snow level vs pass elevation when chance >= 30%, 32F crossing);
+   "NWS forecast for this spot, updated {time}", hidden when gridpoint data is missing or > 12 h old. Gridpoint values are single
+   numbers (no ranges), shown as "about N in". Left: road pages (Tahoe, US 395, Big Bear, Iowa) and the home board; check the
+   wording in the first real snow forecast. Q14 already uses NWS alerts/snowfall for storm mode (read_cams.storm_trigger).
+   Original ask: pages show the NWS text
    forecast but don't use it. Add a "Next 12 hours" line in the camera block and the verdict area, from NWS gridpoint data
    (snowfallAmount, snowLevel vs pass elevation, temperature crossing 32F, probabilityOfPrecipitation) and active NWS alerts for
    the point: e.g. "Forecast: 3-5 in of snow after 4 PM; below freezing tonight, wet roads may ice." Labeled "NWS forecast", with
