@@ -40,6 +40,8 @@
   Done 2026-11-28 17:45Z: /passes/tejon-pass/, /passes/deadman-summit/, /passes/conway-summit/. 2026-11-29 03:45Z: Google had
   already indexed /states/montana/, /states/iowa/, /passes/bozeman-pass/ on its own (sitemap); requested /roads/big-bear/.
   So: inspect first, request only pages Google doesn't know yet.
+  2026-11-29 15:45Z: already indexed on their own: homestake-pass, lake-tahoe, midvale-hill (pages >~1 day old are indexed
+  from the sitemap); requested: /roads/us-395-eastern-sierra/, /passes/flesher-pass/, /passes/big-hole-pass/ (all <1 day old).
 
 - D13 (2026-11-28 18:03Z, Iowa DOT written consent, S. Sinclair Stolle, Traffic Management Systems Engineer, reply to the
   2026-11-28 01:25Z request) Iowa is approved: Iowa DOT camera stills (unmodified, no video streams) and road-condition
