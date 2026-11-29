@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included.",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z.",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -252,6 +252,86 @@
      "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy28athwy267kingsbeach/hwy28athwy267kingsbeach.jpg",
      "lat": 39.237831,
      "lon": -120.03157
+    }
+   ]
+  },
+  {
+   "slug": "us-395-eastern-sierra",
+   "name": "US 395 in the Eastern Sierra",
+   "short": "US 395 Eastern Sierra",
+   "on": "US 395 and SR 203",
+   "state": "CA",
+   "route": "US 395",
+   "source": "caltrans-cc",
+   "district": 9,
+   "tz": "America/Los_Angeles",
+   "between": "Johannesburg, Lone Pine, Bishop, Mammoth Lakes, Lee Vining, Bridgeport and the Nevada line",
+   "cc_routes": [
+    {
+     "route": "US-395",
+     "name": "US 395",
+     "via": "Johannesburg, Lone Pine, Bishop, Lee Vining, Bridgeport, Nevada line"
+    },
+    {
+     "route": "SR-203",
+     "name": "SR 203",
+     "via": "Mammoth Mountain, Mammoth Lakes, US 395"
+    }
+   ],
+   "fc": {
+    "lat": 37.639,
+    "lon": -118.9125,
+    "name": "Mammoth Lakes",
+    "note": "at the Caltrans chain-control point on US 395 at the SR 203 (Mammoth Lakes) exit"
+   },
+   "scope_note": "US 395 south of Johannesburg and in Nevada, and side roads such as SR 120 (Tioga Pass) and SR 158 (June Lake Loop), are not on this page.",
+   "cam_note": "These cameras are spread along about 200 miles of US 395, south to north. Deadman Summit and Conway Summit cameras are on their pass pages.",
+   "related": [
+    {
+     "slug": "deadman-summit",
+     "name": "Deadman Summit (US 395)"
+    },
+    {
+     "slug": "conway-summit",
+     "name": "Conway Summit (US 395)"
+    }
+   ],
+   "cams": [
+    {
+     "title": "US 395 at the Coso rest area",
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395cosorestarea/us395cosorestarea.jpg",
+     "lat": 36.04605,
+     "lon": -117.946836
+    },
+    {
+     "title": "US 395 at Lone Pine",
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395lonepine1/us395lonepine1.jpg",
+     "lat": 36.61399,
+     "lon": -118.06649
+    },
+    {
+     "title": "US 395 at Tom's Place",
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395tomsplace/us395tomsplace.jpg",
+     "lat": 37.56213,
+     "lon": -118.6774
+    },
+    {
+     "title": "US 395 at Crowley Lake",
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395crowleylake/us395crowleylake.jpg",
+     "lat": 37.574298,
+     "lon": -118.731969
+    },
+    {
+     "title": "SR 203 at Mammoth Lakes",
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/sr203mammothmountain/sr203mammothmountain.jpg",
+     "lat": 37.64111,
+     "lon": -118.91848
+    },
+    {
+     "title": "US 395 at SR 108 (Sonora Junction)",
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395sr108sonorajunction/us395sr108sonorajunction.jpg",
+     "lat": 38.35058,
+     "lon": -119.45038
     }
    ]
   }

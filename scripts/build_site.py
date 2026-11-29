@@ -1084,6 +1084,8 @@ def caltrans_segments(cc_rows, c):
             loc = cc["location"]
             if loc.get("route") != spec["route"] or cc.get("inService") != "true":
                 continue
+            if c.get("district") and str(loc.get("district", "")) != str(c["district"]):
+                continue  # US 395 also runs through District 2 (Modoc, Lassen)
             if spec.get("box"):
                 s, w, n, east = spec["box"]
                 try:
@@ -1096,6 +1098,9 @@ def caltrans_segments(cc_rows, c):
             desc = (cc["statusData"].get("statusDescription") or "").strip()
             where = re.sub(r"\s+thru to\s+", " to ", re.sub(r"\s+", " ", loc.get("locationName") or "")).strip()
             where = re.sub(r"\s*\(unselect for split control\)", "", where, flags=re.I)  # Caltrans operator note
+            where = re.sub(r"\s*_(?:[\s_(]).*$", "", where)  # D9 pads names with "_ _ _ (10)1"
+            if where.endswith(")") and "(" not in where:  # stray bracket left by that padding
+                where = where[:-1].rstrip()
             try:  # milepost runs along the whole route; postmile restarts at each county line
                 pm = float(loc.get("milepost") or loc.get("postmile") or 0)
             except ValueError:
@@ -1129,7 +1134,9 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
     route_words = ", ".join(names[:-1]) + " and " + names[-1]
     title = f"{short} Road Conditions, Chain Controls & Webcams | Conditions Now"
     fcp = c.get("fc") or {}
-    desc = (f"Are chains required to {short}? Caltrans chain controls for every checkpoint on {route_words}, "
+    on = c.get("on") or f"the roads to {short}"  # e.g. "US 395 and SR 203" for a highway page
+    ask = f"Are chains required on {c['on']}?" if c.get("on") else f"Are chains required to {short}?"
+    desc = (f"{ask} Caltrans chain controls for every checkpoint on {route_words}, "
             f"live Caltrans cameras and the {fcp.get('name', short)} forecast, checked every 15 minutes.")
     by_kind = {}
     for s_ in segs:
@@ -1144,7 +1151,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
             f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"])}</li>'
             for s in active[:8]) + "</ul>"
     verdict_html = (f'<section class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
-                    f'<p class="verdict__source">Right now, on the roads to {e(short)}, from {dot}</p>'
+                    f'<p class="verdict__source">Right now, on {e(on)}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>'
                     f'<ul class="tally">{tally}</ul>{where_now}'
                     f'<p class="verdict__meta">Chain-control wording as published by Caltrans. Closures, crashes and '
@@ -1188,7 +1195,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
 <h1 class="page-title">{e(short)} road conditions</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(route_words)} between {e(c['between'])}</span></p>
 {verdict_html}
-<h2>Chain controls on the roads to {e(short)}</h2>
+<h2>Chain controls on {e(on)}</h2>
 {seg_html}
 <p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each route. Wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 <h2>{e(short)} road webcams</h2>
