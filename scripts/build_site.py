@@ -1387,8 +1387,12 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
     nws = nws_bundle(fcp["lat"], fcp["lon"]) if fcp else {}
     fc = nws.get("periods") or []
     # Q15: "Next 12 hours" card at the forecast point; needs that point's elevation (config fc.elev_ft, USGS 3DEP)
-    out_html = (outlook_html(nws, fcp, datetime.now(timezone.utc), tz, place=fcp["spot"], there="there",
-                             above="the chain controls above", at=f' at {fcp["spot"]}', spot=fcp["note"]) if fcp.get("elev_ft") and fcp.get("spot") else "")
+    has_fc = bool(fcp.get("elev_ft") and fcp.get("spot"))
+    now_utc = datetime.now(timezone.utc)
+    out_html = (outlook_html(nws, fcp, now_utc, tz, place=fcp["spot"], there="there",
+                             above="the chain controls above", at=f' at {fcp["spot"]}', spot=fcp["note"]) if has_fc else "")
+    # board note from the same outlook() and clock as the card, so the row and the page agree
+    note = fc_note(outlook(nws, fcp["elev_ft"], now_utc, tz, place=fcp["spot"], there="there")) if has_fc else ""
     fc_html = "".join(
         f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
         f'<div class="forecast__text">{e(x["shortForecast"])}</div>{snow_note(x)}</div>'
@@ -1424,7 +1428,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
           "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
           "breadcrumb": crumbs_ld([(n, f"{BASE}{u or path}") for n, u in trail])}
     page = head(title, desc, path, social(title, desc, path, img, f"{short} road webcam") + json_ld(ld)) + body + FOOT
-    return page, worst, label
+    return page, worst, label, note
 
 
 def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_rules=None):
@@ -1449,7 +1453,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
             for m in cams:
                 m["site_url"] = mirror(m)
-            page, worst, label = build_caltrans_area(c, segs, cams, fetched, chain_rules or {})
+            page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {})
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
@@ -1461,7 +1465,9 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                 f'<span class="pass-row__name">{e(c["short"])} roads</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
-                f'<span class="pass-row__road">{len(segs)} Caltrans chain-control checkpoints</span></span>{thumb}</a></li>')))
+                f'<span class="pass-row__road">{len(segs)} Caltrans chain-control checkpoints</span>'
+                + (f'<span class="pass-row__fc">{e(note)}</span>' if note else "")
+                + f'</span>{thumb}</a></li>'), note))
             continue
         try:
             segs = iowa_segments(run_dir, c) if run_dir else []
@@ -1559,7 +1565,7 @@ shown with Iowa DOT's permission. Closures, crashes and construction: check <a h
     with open(os.path.join(SITE, "states", "iowa", "index.html"), "w") as f:
         f.write(head(title, desc, hub, social(title, desc, hub) + json_ld(ld)) + body + FOOT)
     urls.append(hub)
-    return {"IA": rows_html, **{st: "".join(r for *_, r in v) for st, v in other.items()}}, other
+    return {"IA": rows_html, **{st: "".join(r for *_, r, _n in v) for st, v in other.items()}}, other
 
 
 def build():
@@ -1742,12 +1748,18 @@ def build():
         return (f'<p class="board-intro__changed">{n} pass{"es" if n > 1 else ""} changed {"their" if n > 1 else "its"} official '
                 f'report in the last 24 hours.</p>' if n else "")
 
-    def fc_line(items):
-        n = sum(1 for q, *_ in items if fc_notes.get(q["slug"]))
-        return (f'<p class="board-intro__fc">NWS alerts, snow or freezing rain in the next {OUTLOOK_HOURS} hours '
-                f'at {n} pass{"es" if n > 1 else ""}.</p>' if n else "")
+    corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules)
 
-    tally, changed_line = tally_html(summary), changed_html(summary) + fc_line(summary)
+    def fc_line(items, roads=()):
+        n = sum(1 for q, *_ in items if fc_notes.get(q["slug"]))
+        m = sum(1 for *_, note in roads if note)  # road pages (Caltrans chain-control areas) with a note
+        where = " and ".join(x for x in (f'{n} pass{"es" if n > 1 else ""}' if n else "",
+                                         f'{m} road area{"s" if m > 1 else ""}' if m else "") if x)
+        return (f'<p class="board-intro__fc">NWS alerts, snow or freezing rain in the next {OUTLOOK_HOURS} hours '
+                f'at {where}.</p>' if where else "")
+
+    all_roads = [r for v in road_items.values() for r in v]
+    tally, changed_line = tally_html(summary), changed_html(summary) + fc_line(summary, all_roads)
     def fc_tag(slug):
         return f'<span class="pass-row__fc">{e(fc_notes[slug])}</span>' if fc_notes.get(slug) else ""
 
@@ -1762,7 +1774,6 @@ def build():
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
 
-    corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules)
     groups = ""
     for state in sorted(dict.fromkeys(p["state"] for p, *_ in summary), key=STATE_ORDER.index):
         h = (f'<a href="/states/{hub_slug(state)}/">{STATE_NAMES[state]}</a>' if state in hubs else STATE_NAMES[state])
@@ -1802,13 +1813,13 @@ def build():
               "mainEntity": {"@type": "ItemList", "itemListElement": [
                   {"@type": "ListItem", "position": i, "name": n, "url": f'{BASE}{u}'}
                   for i, (n, u) in enumerate([(n, f'/passes/{q["slug"]}/') for n, (q, *_) in zip(names, items)]
-                                             + [(f"{sh} roads", rp) for rp, sh, _ in road_items.get(state, [])], 1)]}}
+                                             + [(f"{sh} roads", rp) for rp, sh, *_ in road_items.get(state, [])], 1)]}}
         disclaimer = odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in items) else ""
         body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} mountain pass conditions</h1>
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes, checked every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
-<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}{fc_line(items)}</div>
+<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}{fc_line(items, road_items.get(state, []))}</div>
 <section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road reports{" and camera images" if credits == [dot_name] else ""} from <a href="{dot_link}">{e(dot_name)}</a>{"" if credits == [dot_name] else "; camera images from " + e(" and ".join(credits))}; forecasts on each pass page from the
