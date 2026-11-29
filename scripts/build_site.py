@@ -557,10 +557,11 @@ def answers(st, level, state):
 SHOWN_Q = {"Chains?": "Do I need chains?"}  # display wording; history keys keep the short form
 
 
-def verdict(st, level, state, tz=TZ, name=""):
+def verdict(st, level, state, tz=TZ, name="", official=None):
     cls, label = LEVELS[level]
     label = (st or {}).get("label") or label
     dot, link = DOT_NAMES[state]
+    link = official or link  # the agency's page for this pass when it has one (owner 2026-11-29)
     rows, other = answers(st, level, state)
     def shown(q):
         if q == "Open?" and name:
@@ -1445,10 +1446,11 @@ def build():
                 f'<div class="summit-sign"><div class="summit-sign__face"><p class="summit-sign__name">{e(name)}</p>'
                 f'<p class="summit-sign__sub">{"<span>Summit</span>" if summit else ""}<span>Elev {p["elev_ft"]:,} ft</span></p></div></div>')
         dot_name, dot_link = DOT_NAMES[p["state"]]
+        dot_link = p.get("official_url") or dot_link
         body = f"""
 {sign}
 <p class="route-line">{shield(p['route'])}<span>{e(p['route'])} between {e(p['between'])}</span></p>
-{verdict(st, level, p['state'], tz, name)}
+{verdict(st, level, p['state'], tz, name, p.get('official_url'))}
 {camread}
 <h2>{e(name)} webcams</h2>
 <div class="cams">{cam_html}</div>

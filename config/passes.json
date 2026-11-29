@@ -21,7 +21,8 @@
    "route": "I-90",
    "wsdot_name": "Snoqualmie Pass I-90",
    "between": "Seattle and Ellensburg",
-   "read": true
+   "read": true,
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/snoqualmie"
   },
   {
    "slug": "stevens-pass",
@@ -44,7 +45,8 @@
    "route": "US 2",
    "wsdot_name": "Stevens Pass US 2",
    "between": "Everett and Leavenworth",
-   "read": true
+   "read": true,
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/stevens"
   },
   {
    "slug": "white-pass",
@@ -62,7 +64,8 @@
    "elev_ft": 4500,
    "route": "US 12",
    "wsdot_name": "White Pass US 12",
-   "between": "Packwood and Yakima"
+   "between": "Packwood and Yakima",
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/white"
   },
   {
    "slug": "blewett-pass",
@@ -80,7 +83,8 @@
    "elev_ft": 4102,
    "route": "US 97",
    "wsdot_name": "Blewett Pass US 97",
-   "between": "Cle Elum and Wenatchee"
+   "between": "Cle Elum and Wenatchee",
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/blewett"
   },
   {
    "slug": "sherman-pass",
@@ -102,7 +106,8 @@
    "elev_ft": 5575,
    "route": "SR 20",
    "wsdot_name": "Sherman Pass SR 20",
-   "between": "Republic and Kettle Falls"
+   "between": "Republic and Kettle Falls",
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/sherman"
   },
   {
    "slug": "loup-loup-pass",
@@ -120,7 +125,8 @@
    "elev_ft": 4020,
    "route": "SR 20",
    "wsdot_name": "Loup Loup Pass SR 20",
-   "between": "Twisp and Okanogan"
+   "between": "Twisp and Okanogan",
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/loup-loup"
   },
   {
    "slug": "satus-pass",
@@ -142,7 +148,8 @@
    "elev_ft": 3107,
    "route": "US 97",
    "wsdot_name": "Satus Pass US 97",
-   "between": "Goldendale and Toppenish"
+   "between": "Goldendale and Toppenish",
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/satus"
   },
   {
    "slug": "manastash-ridge",
@@ -160,7 +167,8 @@
    "elev_ft": 2672,
    "route": "I-82",
    "wsdot_name": "Manastash Ridge I-82",
-   "between": "Ellensburg and Yakima"
+   "between": "Ellensburg and Yakima",
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/manastash-ridge"
   },
   {
    "slug": "wauconda-pass",
@@ -178,7 +186,8 @@
    "elev_ft": 4310,
    "route": "SR 20",
    "wsdot_name": "Wauconda Pass SR 20",
-   "between": "Tonasket and Republic"
+   "between": "Tonasket and Republic",
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/wauconda"
   },
   {
    "slug": "donner-pass",

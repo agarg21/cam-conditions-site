@@ -9,7 +9,7 @@
    (3) Oregon TripCheck (Sexton, Bennett Pass OR 35, Ochoco, Battle Mountain, Dixie, Tombstone, Blue Mountain summit);
    (4) Caltrans (Cajon/I-15 once the summit elevation has one consistent source, Kingvale/Emigrant Gap, Spooner-side SR 28,
    US 395 Sherwin once elevation is settled, Big Bear SR 18/330 as a road page, Mount Shasta I-5 Black Butte Summit);
-   (5) WSDOT (Mt. Baker Hwy, Wauconda, Disautel). Per pass: elevation and coordinates from one consistent source (skip and
+   (5) WSDOT (Mt. Baker Hwy, Wauconda, Disautel). Per pass: "official_url" = the agency's page for that pass when one exists (WSDOT has them), elevation and coordinates from one consistent source (skip and
    note when sources disagree), 2 cameras that fetch, status source checked, page built and Playwright-checked. Skip a pass
    rather than guess. New passes get camera readings automatically (D11).
 00b. **Q6 student v0 now, not at 5,000 labels (owner 2026-11-28: "do this sooner").** Train a first student on the labels we
