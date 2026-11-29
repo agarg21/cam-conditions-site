@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself.",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included.",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -159,6 +159,99 @@
      "image": "https://cwwp2.dot.ca.gov/data/d8/cctv/image/sr138393nohwy18/sr138393nohwy18.jpg",
      "lat": 34.231026,
      "lon": -117.29109
+    }
+   ],
+   "cam_note": "These are the only Caltrans cameras on these climbs, both in Crestline on the west side; Caltrans has no camera at Big Bear Lake itself."
+  },
+  {
+   "slug": "lake-tahoe",
+   "name": "Roads to Lake Tahoe",
+   "short": "Lake Tahoe",
+   "state": "CA",
+   "route": "I-80",
+   "source": "caltrans-cc",
+   "district": 3,
+   "tz": "America/Los_Angeles",
+   "between": "Colfax, Placerville, Truckee and the California shore of Lake Tahoe",
+   "cc_routes": [
+    {
+     "route": "I-80",
+     "name": "I-80",
+     "via": "Applegate, Donner Summit, Truckee, Nevada line"
+    },
+    {
+     "route": "US-50",
+     "name": "US 50",
+     "via": "Placerville, Echo Summit, Meyers"
+    },
+    {
+     "route": "SR-89",
+     "name": "SR 89",
+     "via": "Luther Pass, Meyers, Emerald Bay, Tahoe City, Truckee",
+     "box": [
+      38.7,
+      -120.35,
+      39.35,
+      -119.9
+     ]
+    },
+    {
+     "route": "SR-28",
+     "name": "SR 28",
+     "via": "Tahoe City, Kings Beach, Nevada line"
+    },
+    {
+     "route": "SR-267",
+     "name": "SR 267",
+     "via": "Truckee, Brockway Summit, Kings Beach"
+    }
+   ],
+   "fc": {
+    "lat": 38.8495,
+    "lon": -120.0255,
+    "name": "South Lake Tahoe",
+    "note": "at the Caltrans chain-control point on US 50 at Meyers, just south of South Lake Tahoe"
+   },
+   "scope_note": "Nevada roads around the lake (US 50 Spooner Summit, SR 28 on the east shore, SR 431 Mount Rose) are run by NDOT and are not on this page.",
+   "cam_note": "These cameras are on the California shore of the lake. Donner Summit, Echo Summit and Brockway Summit cameras are on their pass pages.",
+   "related": [
+    {
+     "slug": "donner-pass",
+     "name": "Donner Pass (I-80)"
+    },
+    {
+     "slug": "echo-summit",
+     "name": "Echo Summit (US 50)"
+    },
+    {
+     "slug": "brockway-summit",
+     "name": "Brockway Summit (SR 267)"
+    }
+   ],
+   "cams": [
+    {
+     "title": "US 50 at Meyers",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atmeyers/hwy50atmeyers.jpg",
+     "lat": 38.850899,
+     "lon": -120.022959
+    },
+    {
+     "title": "US 50 at Ski Run Blvd, South Lake Tahoe",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atskirun/hwy50atskirun.jpg",
+     "lat": 38.948564,
+     "lon": -119.95724
+    },
+    {
+     "title": "SR 89 at SR 28, Tahoe City",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89athwy28/hwy89athwy28.jpg",
+     "lat": 39.16774,
+     "lon": -120.14546
+    },
+    {
+     "title": "SR 28 at SR 267, Kings Beach",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy28athwy267kingsbeach/hwy28athwy267kingsbeach.jpg",
+     "lat": 39.237831,
+     "lon": -120.03157
     }
    ]
   }

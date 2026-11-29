@@ -1095,14 +1095,22 @@ def caltrans_segments(cc_rows, c):
             code = cc["statusData"].get("status", "")
             desc = (cc["statusData"].get("statusDescription") or "").strip()
             where = re.sub(r"\s+thru to\s+", " to ", re.sub(r"\s+", " ", loc.get("locationName") or "")).strip()
-            try:
-                pm = float(loc.get("postmile") or 0)
+            where = re.sub(r"\s*\(unselect for split control\)", "", where, flags=re.I)  # Caltrans operator note
+            try:  # milepost runs along the whole route; postmile restarts at each county line
+                pm = float(loc.get("milepost") or loc.get("postmile") or 0)
             except ValueError:
                 pm = 0
             rows.append({"ri": ri, "pm": pm, "route": spec["name"], "where": where,
                          "dir": DIRS.get(loc.get("direction", ""), ""), "cond": desc.rstrip(".") or "No report",
                          "kind": CC_KIND.get(code, "No report"), "lv": cc_level(code, desc)})
-    return sorted(rows, key=lambda r: (r["ri"], r["pm"], r["dir"]))
+    # Caltrans lists some checkpoints twice (index "...-192" and "...-192a"): one row each, the worse status wins.
+    order = ["closed", "snowice", "caution", "clear", "unknown"]
+    best = {}
+    for r in rows:
+        k = (r["ri"], r["pm"], r["dir"], r["where"])
+        if k not in best or order.index(r["lv"]) < order.index(best[k]["lv"]):
+            best[k] = r
+    return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
 
 
 def build_caltrans_area(c, segs, cams, fetched, chain_rules):
@@ -1171,6 +1179,9 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
         f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
         f'<div class="forecast__text">{e(x["shortForecast"])}</div>{snow_note(x)}</div>'
         for x in pick_periods(fc, tz))
+    rel = c.get("related") or []
+    related_html = (f'<h2>Pass pages on these roads</h2><ul class="checklist">' + "".join(
+        f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
     trail = [("All passes", "/"), ("California", "/states/california/"), (short, None)]
     body = f"""
 {crumbs_html(trail)}
@@ -1179,11 +1190,11 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
 {verdict_html}
 <h2>Chain controls on the roads to {e(short)}</h2>
 {seg_html}
-<p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in postmile order. Wording from <a href="{link}">{dot}</a>, checked {checked}.</p>
+<p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each route. Wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 <h2>{e(short)} road webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from Caltrans. These are the only Caltrans cameras on these climbs, both in Crestline on the
-west side; Caltrans has no camera at {e(fcp.get("name", short))} itself.</p>
+<p class="note">Camera images from Caltrans. {e(c.get("cam_note", ""))}</p>
+{related_html}
 <h2>{e(fcp.get("name", short))} weather</h2>
 {f'<div class="forecast">{fc_html}</div><p class="note">Forecast from the National Weather Service, {e(fcp.get("note", ""))}.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
 {rules_html("CA", chain_rules)}
