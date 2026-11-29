@@ -25,6 +25,17 @@
    240 px image; at most 6 per page, lazy-loaded; no thumbnails on the strip itself. Credit line unchanged (agency images,
    unmodified, mirrored, which ODOT requires). Needs the design review (first phone screen, hierarchy, polish) and the
    390/1280 Playwright check; skip it if it clutters the page.
+00d. **Q18 Drift check against good official reports (owner 2026-11-29: "use such good ones to make sure our system doesn't
+   drift or read too different").** WSDOT's reports are frequent and specific, so use them as a reference. Daily job
+   (scripts/drift.py, run from the labeling workflow or its own, reads HF readings/ and status/): pair each confident
+   reading (k >= 0.7) with the official report for the same pass at the same check, only when that report was updated
+   <= 2 h before. Map report to lanes: "bare and dry/bare and wet/wet" = bare; "snow", "ice", "compact", "slush",
+   "packed" = snow; anything else = skip. Per pass and per camera: agreement %, "we say snow / report bare", "we say bare /
+   report snow", and minutes the camera change led or trailed the report change. Write aggregates only to
+   docs/bakeoff/drift-<YYYY-MM>.md (rolling 7 days). Flag in ops/OWNER.md when agreement on fresh reports is < 85% over 3
+   days for any pass, or one camera is the outlier (bad angle, lens). Remember the report covers the whole pass and cameras
+   one spot: "snow in places" vs one bare camera is not an error; report those separately. Also extend to ODOT/Idaho/MDT
+   where reports carry an updated time. Agreeing pairs become extra checks for the student model (Q6), not labels.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
