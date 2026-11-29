@@ -536,6 +536,28 @@ def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="t
 
 
 
+def fc_note(o):
+    """Q15 home-board note from outlook(): only an NWS alert, new snow or freezing rain (the things that change a drive);
+    empty for "no new snow" and plain temperature lines, so calm days add nothing to the board."""
+    if not o:
+        return ""
+    label, lines, _ = o
+    win = f"in the next {OUTLOOK_HOURS} h"
+
+    def snow_words(t):  # "About 3 in of new snow, starting around 4 PM" -> "about 3 in of new snow in the next 12 h, starting ..."
+        amt, _, start = t.rstrip(".").partition(", ")
+        return f"{amt[0].lower()}{amt[1:]} {win}" + (f", {start}" if start else "")
+
+    if label.startswith("NWS "):
+        snow = next((x for x in lines if "of new snow" in x), None)
+        return label + (f"; {snow_words(snow)}" if snow else "")
+    if "of new snow" in label:
+        return f"NWS forecast: {snow_words(label)}"
+    if label.startswith("Freezing rain: "):
+        return f"NWS forecast: freezing rain {win}, {label.split(': ', 1)[1]}"
+    return ""
+
+
 # ---------------------------------------------------------------- status
 
 LEVELS = {
@@ -1564,7 +1586,7 @@ def build():
     shutil.copy(os.path.join(ROOT, "site", "styles.css"), os.path.join(SITE, "styles.css"))
     urls, summary, pages = ["/"], [], []
     hubs = hub_states(passes)
-    past, new_rows, changes = {}, [], {}
+    past, new_rows, changes, fc_notes = {}, [], {}, {}
     for r in hist.load(fetched):
         past.setdefault(r["p"], []).append(r)
     reads = {}
@@ -1624,6 +1646,8 @@ def build():
             c["site_url"] = mirror(c)
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
         nws = bundles.get(p["slug"]) or {}
+        now_utc = datetime.now(timezone.utc)
+        fc_notes[p["slug"]] = fc_note(outlook(nws, p["elev_ft"], now_utc, tz))
         fc = nws.get("periods") or []
         name = p["name"].split(" (")[0]
         title = f"{name} Road Conditions, Webcams & Chain Status | Conditions Now"
@@ -1663,7 +1687,7 @@ def build():
 <p class="route-line">{shield(p['route'])}<span>{e(p['route'])} between {e(p['between'])}</span></p>
 {verdict(st, level, p['state'], tz, name, p.get('official_url'))}
 {camread}
-{outlook_html(nws, p, datetime.now(timezone.utc), tz)}
+{outlook_html(nws, p, now_utc, tz)}
 <h2>{e(name)} webcams</h2>
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from {e(credit)}.{" The line under each image is our own reading, not " + e(credit) + "’s." if p.get("read", True) else " Soon each camera will get its own reading: snow on the road, visibility and traffic."}</p>
@@ -1718,14 +1742,23 @@ def build():
         return (f'<p class="board-intro__changed">{n} pass{"es" if n > 1 else ""} changed {"their" if n > 1 else "its"} official '
                 f'report in the last 24 hours.</p>' if n else "")
 
-    tally, changed_line = tally_html(summary), changed_html(summary)
+    def fc_line(items):
+        n = sum(1 for q, *_ in items if fc_notes.get(q["slug"]))
+        return (f'<p class="board-intro__fc">NWS alerts, snow or freezing rain in the next {OUTLOOK_HOURS} hours '
+                f'at {n} pass{"es" if n > 1 else ""}.</p>' if n else "")
+
+    tally, changed_line = tally_html(summary), changed_html(summary) + fc_line(summary)
+    def fc_tag(slug):
+        return f'<span class="pass-row__fc">{e(fc_notes[slug])}</span>' if fc_notes.get(slug) else ""
+
     def board_rows(state):
         return "".join(
             f'<li><a class="pass-row" href="/passes/{p["slug"]}/">{shield(p["route"])}'
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{(st or {}).get("label") or LEVELS[lv][1]}</span>'
             f'<span class="pass-row__road">{"" if (st or {}).get("label") else e((st or {}).get("road") or "")}</span>'
-            f'{stale_tag(st)}{changes.get(p["slug"], "")}</span>'
+            f'{stale_tag(st)}{changes.get(p["slug"], "")}'
+            f'{fc_tag(p["slug"])}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
 
@@ -1775,7 +1808,7 @@ def build():
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} mountain pass conditions</h1>
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes, checked every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
-<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}</div>
+<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}{fc_line(items)}</div>
 <section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road reports{" and camera images" if credits == [dot_name] else ""} from <a href="{dot_link}">{e(dot_name)}</a>{"" if credits == [dot_name] else "; camera images from " + e(" and ".join(credits))}; forecasts on each pass page from the
