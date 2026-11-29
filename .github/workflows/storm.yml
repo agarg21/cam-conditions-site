@@ -1,0 +1,31 @@
+name: Storm check report (Q14)
+
+on:
+  push:
+    branches: [main]
+    paths: ['ops/storm-request.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: storm
+  cancel-in-progress: false
+
+jobs:
+  storm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet huggingface_hub pillow
+      - name: Report (aggregates only) and optional owner check set
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/storm_report.py
+      - name: Commit
+        run: |
+          git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
+          git add docs/bakeoff/ review/
+          git commit -m "Storm check report" || exit 0
+          git pull --no-rebase -q && git push
