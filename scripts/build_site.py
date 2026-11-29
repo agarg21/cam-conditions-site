@@ -945,21 +945,183 @@ def cap_line(caps, c):
     return f'<span class="cam__reading">{e(caps[c["cam"]])}</span>' if c["cam"] in caps else ""
 
 CORRIDOR_TZ = ZoneInfo("America/Chicago")
+CC_KIND = {"R-0": "No chain controls", "R-1": "Chain controls R-1", "R-2": "Chain controls R-2", "R-3": "Chain controls R-3"}
+DIRS = {"North": "northbound", "South": "southbound", "East": "eastbound", "West": "westbound"}
 
 
-def build_corridors(run_dir, manifest, fetched, mirror, urls):
-    """Iowa road-corridor pages (/roads/<slug>/) and the /states/iowa/ hub, from Iowa DOT segments and cameras (D13).
-    Returns the home-board rows for the corridors ("" when there are none)."""
+def cc_level(code, desc):
+    """Caltrans chain-control code -> status level. R-0 = no controls (as on our CA pass pages); R-1..R-3 = chains."""
+    if re.search(r"\bclosed\b|closure", desc, re.I):
+        return "closed"
+    if code in ("R-1", "R-2", "R-3"):
+        return "snowice"
+    if code == "R-0":
+        return "clear"
+    return "unknown"
+
+
+def caltrans_segments(cc_rows, c):
+    """In-service Caltrans chain-control points on the area's routes (optional box s,w,n,e), by route then postmile."""
+    rows = []
+    for ri, spec in enumerate(c["cc_routes"]):
+        for r in cc_rows:
+            cc = r["cc"]
+            loc = cc["location"]
+            if loc.get("route") != spec["route"] or cc.get("inService") != "true":
+                continue
+            if spec.get("box"):
+                s, w, n, east = spec["box"]
+                try:
+                    la, lo = float(loc["latitude"]), float(loc["longitude"])
+                except (KeyError, ValueError):
+                    continue
+                if not (s <= la <= n and w <= lo <= east):
+                    continue
+            code = cc["statusData"].get("status", "")
+            desc = (cc["statusData"].get("statusDescription") or "").strip()
+            where = re.sub(r"\s+thru to\s+", " to ", re.sub(r"\s+", " ", loc.get("locationName") or "")).strip()
+            try:
+                pm = float(loc.get("postmile") or 0)
+            except ValueError:
+                pm = 0
+            rows.append({"ri": ri, "pm": pm, "route": spec["name"], "where": where,
+                         "dir": DIRS.get(loc.get("direction", ""), ""), "cond": desc.rstrip(".") or "No report",
+                         "kind": CC_KIND.get(code, "No report"), "lv": cc_level(code, desc)})
+    return sorted(rows, key=lambda r: (r["ri"], r["pm"], r["dir"]))
+
+
+def build_caltrans_area(c, segs, cams, fetched, chain_rules):
+    """A Caltrans chain-control area page (e.g. /roads/big-bear/): every chain-control point on the routes in,
+    wording as published, plus the Caltrans cameras on the climbs and the NWS forecast. Returns (html, worst, label)."""
+    tz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
+    checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
+    dot, link = DOT_NAMES["CA"]
+    order = ["closed", "snowice", "caution", "clear", "unknown"]
+    worst = min((s["lv"] for s in segs), key=order.index) if segs else "unknown"
+    kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
+    label = ("No chain controls now" if worst == "clear" else
+             (kinds[0] if len(kinds) == 1 and worst == "snowice" else LEVELS[worst][1]))
+    name, short, path = c["name"], c["short"], f"/roads/{c['slug']}/"
+    names = [x["name"] for x in c["cc_routes"]]
+    route_words = ", ".join(names[:-1]) + " and " + names[-1]
+    title = f"{short} Road Conditions, Chain Controls & Webcams | Conditions Now"
+    fcp = c.get("fc") or {}
+    desc = (f"Are chains required to {short}? Caltrans chain controls for every checkpoint on {route_words}, "
+            f"live Caltrans cameras and the {fcp.get('name', short)} forecast, checked every 15 minutes.")
+    by_kind = {}
+    for s_ in segs:
+        by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
+    tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} checkpoints: '
+                    f'{e(kind[:1].lower() + kind[1:])}</span></li>'
+                    for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
+    active = [s for s in segs if s["lv"] in ("closed", "snowice")]
+    where_now = ""
+    if active:
+        where_now = '<ul class="checklist">' + "".join(
+            f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"])}</li>'
+            for s in active[:8]) + "</ul>"
+    verdict_html = (f'<section class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
+                    f'<p class="verdict__source">Right now, on the roads to {e(short)}, from {dot}</p>'
+                    f'<h2 class="verdict__label">{e(label)}</h2>'
+                    f'<ul class="tally">{tally}</ul>{where_now}'
+                    f'<p class="verdict__meta">Chain-control wording as published by Caltrans. Closures, crashes and '
+                    f'construction are not included here: check <a href="{link}">QuickMap</a> right before you drive.</p></section>')
+    seg_html = ""
+    for spec in c["cc_routes"]:
+        rs = [s for s in segs if s["route"] == spec["name"]]
+        if not rs:
+            continue
+        def li(s):
+            return (f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
+                    f'<span class="segments__where">{e(s["where"])}{" (" + e(s["dir"]) + ")" if s["dir"] else ""}</span></li>')
+        hot = [s for s in rs if s["lv"] != "clear"]
+        calm = len(rs) - len(hot)
+        top = "".join(li(s) for s in hot)
+        if calm:
+            top += (f'<li class="is-clear"><span class="status-mark">No chain controls at '
+                    f'{"any of the " if not hot and calm > 1 else ""}{calm} {"other " if hot else ""}checkpoint{"s" if calm > 1 else ""}</span></li>')
+        seg_html += (f'<h3>{e(spec["name"])}: {e(spec["via"])}</h3><ul class="segments">{top}</ul>'
+                     f'<details class="segments-more"><summary>All {len(rs)} {e(spec["name"])} checkpoints</summary>'
+                     f'<ul class="segments">{"".join(li(s) for s in rs)}</ul></details>')
+    if not seg_html:
+        seg_html = '<ul class="segments"><li class="is-unknown"><span class="status-mark">No current report</span></li></ul>'
+    cam_html = "".join(
+        f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} road webcam: {e(m["title"])}" '
+        f'width="640" height="480" {LAZY if i else ""}decoding="async">'
+        f'<figcaption><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+        f'<a class="cam__live" href="{e(m["url"])}" rel="noopener">Newest image from Caltrans</a></figcaption></figure>'
+        for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
+    fc = nws_forecast(fcp["lat"], fcp["lon"]) if fcp else []
+    fc_html = "".join(
+        f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
+        f'<div class="forecast__text">{e(x["shortForecast"])}</div>{snow_note(x)}</div>'
+        for x in pick_periods(fc, tz))
+    trail = [("All passes", "/"), ("California", "/states/california/"), (short, None)]
+    body = f"""
+{crumbs_html(trail)}
+<h1 class="page-title">{e(short)} road conditions</h1>
+<p class="route-line">{shield(c['route'])}<span>{e(route_words)} between {e(c['between'])}</span></p>
+{verdict_html}
+<h2>Chain controls on the roads to {e(short)}</h2>
+{seg_html}
+<p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in postmile order. Wording from <a href="{link}">{dot}</a>, checked {checked}.</p>
+<h2>{e(short)} road webcams</h2>
+<div class="cams">{cam_html}</div>
+<p class="note">Camera images from Caltrans. These are the only Caltrans cameras on these climbs, both in Crestline on the
+west side; Caltrans has no camera at {e(fcp.get("name", short))} itself.</p>
+<h2>{e(fcp.get("name", short))} weather</h2>
+{f'<div class="forecast">{fc_html}</div><p class="note">Forecast from the National Weather Service, {e(fcp.get("note", ""))}.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
+{rules_html("CA", chain_rules)}
+<h2>Before you go</h2>
+<ul class="checklist"><li>Check chain controls and closures on <a href="{link}">{dot}</a> right before you leave.</li>
+<li>Carry chains from November to April. Controls can start within the hour once snow falls.</li></ul>
+"""
+    img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
+          "name": title, "description": desc, "inLanguage": "en-US",
+          "dateModified": fetched.isoformat(timespec="seconds"),
+          "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
+          "breadcrumb": crumbs_ld([(n, f"{BASE}{u or path}") for n, u in trail])}
+    page = head(title, desc, path, social(title, desc, path, img, f"{short} road webcam") + json_ld(ld)) + body + FOOT
+    return page, worst, label
+
+
+def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_rules=None):
+    """Road pages (/roads/<slug>/): Iowa corridors and the /states/iowa/ hub from Iowa DOT segments and cameras (D13),
+    and Caltrans chain-control area pages (Big Bear). Returns {state: home-board rows} ({} when there are none)."""
     path_cfg = os.path.join(ROOT, "config", "corridors.json")
     if not os.path.exists(path_cfg):
-        return ""
+        return {}, {}
     with open(path_cfg) as f:
         corridors = json.load(f)["ready"]
-    tz, out, rows_html = CORRIDOR_TZ, [], ""
+    tz, out, rows_html, other = CORRIDOR_TZ, [], "", {}
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
     dot, link = DOT_NAMES["IA"]
     order = ["closed", "snowice", "caution", "clear", "unknown"]
     for c in corridors:
+        if c.get("source") == "caltrans-cc":
+            try:
+                segs = caltrans_segments(cc_rows, c)
+            except Exception as ex:  # a feed changing shape must never stop the deploy
+                print(f"status failed for {c['slug']}: {type(ex).__name__}: {ex}")
+                segs = []
+            cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
+            for m in cams:
+                m["site_url"] = mirror(m)
+            page, worst, label = build_caltrans_area(c, segs, cams, fetched, chain_rules or {})
+            path = f"/roads/{c['slug']}/"
+            os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
+            with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
+                f.write(page)
+            urls.append(path)
+            thumb = (f'<img class="pass-row__thumb" src="{cams[0]["site_url"]}" alt="" width="112" height="84" '
+                     f'loading="lazy" decoding="async">') if cams else ""
+            other.setdefault(c["state"], []).append((path, c["short"], (
+                f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
+                f'<span class="pass-row__name">{e(c["short"])} roads</span>'
+                f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
+                f'<span class="pass-row__road">{len(segs)} Caltrans chain-control checkpoints</span></span>{thumb}</a></li>')))
+            continue
         try:
             segs = iowa_segments(run_dir, c) if run_dir else []
         except Exception as ex:  # a feed changing shape must never stop the deploy
@@ -1056,7 +1218,7 @@ shown with Iowa DOT's permission. Closures, crashes and construction: check <a h
     with open(os.path.join(SITE, "states", "iowa", "index.html"), "w") as f:
         f.write(head(title, desc, hub, social(title, desc, hub) + json_ld(ld)) + body + FOOT)
     urls.append(hub)
-    return rows_html
+    return {"IA": rows_html, **{st: "".join(r for *_, r in v) for st, v in other.items()}}, other
 
 
 def build():
@@ -1068,7 +1230,12 @@ def build():
     fetched = datetime.fromisoformat(manifest["fetched_at"]) if manifest else datetime.now(timezone.utc)
     checked = fetched.astimezone(TZ).strftime("%-I:%M %p %Z")
     cc_rows = []
-    for d in sorted({int(p["source"].rsplit("-d", 1)[1]) for p in passes if p.get("source", "").startswith("caltrans-cwwp2-d")}):
+    cc_districts = {int(p["source"].rsplit("-d", 1)[1]) for p in passes if p.get("source", "").startswith("caltrans-cwwp2-d")}
+    path_cor = os.path.join(ROOT, "config", "corridors.json")
+    if os.path.exists(path_cor):
+        with open(path_cor) as f:
+            cc_districts |= {c["district"] for c in json.load(f)["ready"] if c.get("source") == "caltrans-cc"}
+    for d in sorted(cc_districts):
         try:
             cc_rows += get_json(CC_URL.format(d=d), timeout=30)["data"]
         except Exception:
@@ -1236,13 +1403,13 @@ def build():
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
 
+    corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules)
     groups = ""
     for state in sorted(dict.fromkeys(p["state"] for p, *_ in summary), key=STATE_ORDER.index):
         h = (f'<a href="/states/{hub_slug(state)}/">{STATE_NAMES[state]}</a>' if state in hubs else STATE_NAMES[state])
-        groups += f"<h2>{h}</h2><ul>{board_rows(state)}</ul>"
-    corridor_rows = build_corridors(run_dir, manifest, fetched, mirror, urls)
-    if corridor_rows:
-        groups += f'<h2><a href="/states/iowa/">Iowa</a></h2><ul>{corridor_rows}</ul>'
+        groups += f"<h2>{h}</h2><ul>{board_rows(state)}{corridor_rows.get(state, '')}</ul>"
+    if corridor_rows.get("IA"):
+        groups += f'<h2><a href="/states/iowa/">Iowa</a></h2><ul>{corridor_rows["IA"]}</ul>'
     home = f"""
 <div class="board-intro"><h1>Mountain passes right now</h1>
 <p>Live DOT cameras and official road reports, checked every 15 minutes. Last check {checked}.</p>
@@ -1274,15 +1441,16 @@ def build():
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
               "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{path}")]),
               "mainEntity": {"@type": "ItemList", "itemListElement": [
-                  {"@type": "ListItem", "position": i, "name": n, "url": f'{BASE}/passes/{q["slug"]}/'}
-                  for i, (n, (q, *_)) in enumerate(zip(names, items), 1)]}}
+                  {"@type": "ListItem", "position": i, "name": n, "url": f'{BASE}{u}'}
+                  for i, (n, u) in enumerate([(n, f'/passes/{q["slug"]}/') for n, (q, *_) in zip(names, items)]
+                                             + [(f"{sh} roads", rp) for rp, sh, _ in road_items.get(state, [])], 1)]}}
         disclaimer = odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in items) else ""
         body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} mountain pass conditions</h1>
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes, checked every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
 <ul class="tally">{tally_html(items)}</ul>{changed_html(items)}</div>
-<section class="board" id="passes"><ul>{board_rows(state)}</ul></section>
+<section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road reports{" and camera images" if credits == [dot_name] else ""} from <a href="{dot_link}">{e(dot_name)}</a>{"" if credits == [dot_name] else "; camera images from " + e(" and ".join(credits))}; forecasts on each pass page from the
 <a href="https://www.weather.gov/">National Weather Service</a>. Conditions change fast: check the official report right before you drive.</p>

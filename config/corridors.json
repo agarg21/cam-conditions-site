@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names.",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself.",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -94,6 +94,71 @@
      "image": "https://atmsqf.iowadot.gov/snapshots/Public/Rural/D2TV08.jpg",
      "lat": 42.67369,
      "lon": -93.45523
+    }
+   ]
+  },
+  {
+   "slug": "big-bear",
+   "name": "Roads to Big Bear",
+   "short": "Big Bear",
+   "state": "CA",
+   "route": "SR 18",
+   "source": "caltrans-cc",
+   "district": 8,
+   "tz": "America/Los_Angeles",
+   "between": "San Bernardino, Redlands, Lucerne Valley and Big Bear Lake",
+   "cc_routes": [
+    {
+     "route": "SR-330",
+     "name": "SR 330",
+     "via": "Highland to Running Springs"
+    },
+    {
+     "route": "SR-18",
+     "name": "SR 18",
+     "via": "San Bernardino, Crestline, Running Springs, Big Bear Lake, Lucerne Valley",
+     "box": [
+      34.15,
+      -117.32,
+      34.4,
+      -116.75
+     ]
+    },
+    {
+     "route": "SR-38",
+     "name": "SR 38",
+     "via": "Mentone, Angelus Oaks, Onyx Summit, Big Bear City, Fawnskin"
+    },
+    {
+     "route": "SR-138",
+     "name": "SR 138",
+     "via": "Cleghorn (I-15) to Crestline",
+     "box": [
+      34.22,
+      -117.36,
+      34.3,
+      -117.28
+     ]
+    }
+   ],
+   "fc": {
+    "lat": 34.2436,
+    "lon": -116.9115,
+    "name": "Big Bear Lake",
+    "note": "at the Caltrans chain-control point on SR 18 at Pine Knot Ave, Big Bear Lake"
+   },
+   "cams": [
+    {
+     "title": "SR 18 at Lake Gregory, Crestline",
+     "image": "https://cwwp2.dot.ca.gov/data/d8/cctv/image/sr18125lakegregory/sr18125lakegregory.jpg",
+     "lat": 34.22803,
+     "lon": -117.25165
+    },
+    {
+     "title": "SR 138 north of SR 18, Crestline",
+     "image": "https://cwwp2.dot.ca.gov/data/d8/cctv/image/sr138393nohwy18/sr138393nohwy18.jpg",
+     "lat": 34.231026,
+     "lon": -117.29109
     }
    ]
   }
