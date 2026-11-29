@@ -145,6 +145,42 @@
    "between": "Goldendale and Toppenish"
   },
   {
+   "slug": "manastash-ridge",
+   "name": "Manastash Ridge (I-82)",
+   "state": "WA",
+   "source": "wsdot-arcgis",
+   "cams": [
+    {
+     "title": "I-82 at MP 7.7: Upper Manastash Ridge",
+     "image": "https://images.wsdot.wa.gov/rweather/UMRidge_medium.jpg"
+    }
+   ],
+   "lat": 46.8817,
+   "lon": -120.4249,
+   "elev_ft": 2672,
+   "route": "I-82",
+   "wsdot_name": "Manastash Ridge I-82",
+   "between": "Ellensburg and Yakima"
+  },
+  {
+   "slug": "wauconda-pass",
+   "name": "Wauconda Pass (SR 20)",
+   "state": "WA",
+   "source": "wsdot-arcgis",
+   "cams": [
+    {
+     "title": "SR 20 at MP 289: Wauconda (looking east)",
+     "image": "https://images.wsdot.wa.gov/nc/020vc28872.jpg"
+    }
+   ],
+   "lat": 48.7262,
+   "lon": -118.9595,
+   "elev_ft": 4310,
+   "route": "SR 20",
+   "wsdot_name": "Wauconda Pass SR 20",
+   "between": "Tonasket and Republic"
+  },
+  {
    "slug": "donner-pass",
    "name": "Donner Pass (I-80)",
    "state": "CA",
