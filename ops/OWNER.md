@@ -58,3 +58,5 @@
   as cam-conditions-site, with write access to agarg20/conditionsnow-cams for the student/ cache)? Recommend yes. Cost: private-repo
   Actions minutes, ~10-15 min per training run (free tier 2,000 min/month). Alternative: allow training in the public site repo
   (code public; labels, embeddings and weights stay private on HF).
+- D15 (2026-11-29 05:20Z, operator) Teton storm check set is ready: review/storm-2026-11-28-teton-pass/ (98 images, light-balanced).
+  Answer it in chat (Claude builds the check page, like the 2026-11-28 "Camera check"); the operator then compares Sonnet and Opus.
