@@ -354,6 +354,187 @@ def nws_forecast(lat, lon):
         return []
 
 
+def nws_bundle(lat, lon):
+    """Text periods, gridpoint data and active alerts for one point (Q15). Missing parts come back empty."""
+    out = {"periods": [], "grid": None, "alerts": None}
+    ll = f"{lat:.4f},{lon:.4f}"
+    try:
+        pt = get_json(f"https://api.weather.gov/points/{ll}")["properties"]
+    except Exception:
+        return out
+    try:
+        out["periods"] = get_json(pt["forecast"])["properties"]["periods"][:14]
+    except Exception:
+        pass
+    try:
+        out["grid"] = get_json(pt["forecastGridData"])["properties"]
+    except Exception:
+        pass
+    try:
+        out["alerts"] = get_json(f"https://api.weather.gov/alerts/active?point={ll}").get("features", [])
+    except Exception:
+        pass
+    return out
+
+
+def iso_dur(s):
+    m = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?", s)
+    if not m:
+        raise ValueError(s)
+    d, h, mi = (int(x or 0) for x in m.groups())
+    return timedelta(days=d, hours=h, minutes=mi)
+
+
+def grid_series(grid, key):
+    """[(start, end, value)] for one NWS gridpoint layer; values keep NWS's units (mm, degC, m, percent)."""
+    out = []
+    for v in (grid.get(key) or {}).get("values", []):
+        if v.get("value") is None:
+            continue
+        a, d = v["validTime"].split("/")
+        start = datetime.fromisoformat(a)
+        out.append((start, start + iso_dur(d), float(v["value"])))
+    return out
+
+
+def window(series, t0, t1):
+    return [(max(a, t0), min(b, t1), v) for a, b, v in series if b > t0 and a < t1]
+
+
+def total(series, t0, t1):
+    """Sum of an amount layer over [t0, t1), each interval counted by the share that falls inside."""
+    s = 0.0
+    for a, b, v in series:
+        lo, hi = max(a, t0), min(b, t1)
+        if hi > lo:
+            s += v * (hi - lo) / (b - a)
+    return s
+
+
+def f_of(c):
+    return round(c * 9 / 5 + 32)
+
+
+OUTLOOK_HOURS = 12
+OUTLOOK_MAX_AGE_H = 12  # an older gridpoint forecast is not shown
+
+
+def outlook(nws, elev_ft, now, tz):
+    """Q15 "Next 12 hours" lines from NWS gridpoint data and alerts. Returns (label, lines, updated) or None.
+
+    Only NWS numbers, converted and rounded (mm -> in, degC -> F, m -> ft to the nearest 100). Never changes the
+    official answer or our camera reading; it sits below them, labelled as the NWS forecast."""
+    grid = (nws or {}).get("grid")
+    if not grid:
+        return None
+    try:
+        updated = datetime.fromisoformat(grid["updateTime"])
+    except (KeyError, ValueError):
+        return None
+    if (now - updated).total_seconds() > OUTLOOK_MAX_AGE_H * 3600:
+        return None
+    t0, t1 = now, now + timedelta(hours=OUTLOOK_HOURS)
+    hm = lambda t: t.astimezone(tz).strftime("%-I %p") if t.astimezone(tz).minute == 0 else t.astimezone(tz).strftime("%-I:%M %p")
+    lines, label = [], None
+    # alerts at the point, as NWS names them
+    for f in (nws.get("alerts") or [])[:3]:
+        pr = f.get("properties", {})
+        if pr.get("status") != "Actual" or pr.get("messageType") == "Cancel" or not pr.get("event"):
+            continue
+        end = pr.get("ends") or pr.get("expires")
+        try:
+            end = datetime.fromisoformat(end)
+            day = "" if end.astimezone(tz).date() == now.astimezone(tz).date() else end.astimezone(tz).strftime(" %a")
+            until = f" until {hm(end)}{day}"
+        except (TypeError, ValueError):
+            until = ""
+        if label:
+            lines.append(f"NWS {pr['event']}{until}.")
+        else:
+            label = f"NWS {pr['event']}{until}"
+    try:
+        snow = grid_series(grid, "snowfallAmount")
+        temp = window(grid_series(grid, "temperature"), t0, t1)
+        lvl = window(grid_series(grid, "snowLevel"), t0, t1)
+        pop = window(grid_series(grid, "probabilityOfPrecipitation"), t0, t1)
+        ice = grid_series(grid, "iceAccumulation")
+    except (ValueError, KeyError, TypeError):
+        return None
+    if not temp or not pop:
+        return None
+    sn_in = total(snow, t0, t1) / 25.4
+    if sn_in >= 0.1:
+        first = min(max(a, t0) for a, b, v in snow if v > 0 and b > t0 and a < t1)
+        when = "" if first <= t0 + timedelta(minutes=30) else f", starting around {hm(first)}"
+        amt = "Under 1 in" if sn_in < 1 else f"About {round(sn_in)} in"
+        if label:
+            lines.append(f"{amt} of new snow{when}.")
+        else:
+            label = f"{amt} of new snow{when}"
+    ice_in = total(ice, t0, t1) / 25.4
+    if ice_in >= 0.01:
+        if label:
+            lines.append(f"Freezing rain: about {ice_in:.2f} in of ice.")
+        else:
+            label = f"Freezing rain: about {ice_in:.2f} in of ice"
+    p_max = round(max(v for _, _, v in pop))
+    lvl_above = bool(lvl) and min(v for _, _, v in lvl) * 3.28084 > elev_ft
+    pop_line = f"Chance of rain or snow: up to {p_max}%." if p_max >= 10 else "Dry: chance of rain or snow under 10%."
+    pop_at = len(lines)  # the chance line goes here unless it becomes the label (no snow, ice or freezing headline)
+    if lvl and p_max >= 30:
+        lo = int(round(min(v for _, _, v in lvl) * 3.28084, -2))
+        hi = int(round(max(v for _, _, v in lvl) * 3.28084, -2))
+        rng = f"{lo:,} ft" if lo == hi else f"{lo:,} to {hi:,} ft"
+        if hi < elev_ft:
+            where = f"below the pass ({elev_ft:,} ft): any rain or snow falls as snow at the top"
+        elif lo > elev_ft:
+            where = f"above the pass ({elev_ft:,} ft): rain more likely than snow at the top"
+        else:
+            where = f"near the pass ({elev_ft:,} ft): rain or snow at the top"
+        lines.append(f"Snow level {rng}, {where}.")
+    # freezing line (0 C = 32 F)
+    cur = temp[0][2]
+    lo_f, hi_f = f_of(min(v for _, _, v in temp)), f_of(max(v for _, _, v in temp))
+    if cur > 0:
+        cross = next((a for a, _, v in temp if v <= 0), None)
+        if cross:
+            if label:
+                lines.append(f"Down to 32°F or colder around {hm(cross)}: wet roads can ice.")
+            else:
+                label = f"32°F or colder from around {hm(cross)}: wet roads can ice"
+        else:
+            lines.append(f"Above freezing: {lo_f}°F to {hi_f}°F.")
+    else:
+        cross = next((a for a, _, v in temp if v > 0), None)
+        if cross:
+            lines.append(f"32°F or colder until around {hm(cross)}, then above freezing (up to {hi_f}°F).")
+        else:
+            lines.append(f"32°F or colder all {OUTLOOK_HOURS} hours ({lo_f}°F to {hi_f}°F).")
+    if label or p_max < 30:
+        lines.insert(pop_at, pop_line)
+        label = label or "No new snow forecast"
+    elif lvl_above:
+        label = f"No new snow forecast; up to {p_max}% chance of rain"
+    else:
+        label = f"Little or no new snow forecast; up to {p_max}% chance of rain or snow"
+    return label, lines, updated
+
+
+def outlook_html(nws, p, now, tz):
+    o = outlook(nws, p["elev_ft"], now, tz)
+    if not o:
+        return ""
+    label, lines, updated = o
+    link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"
+    body = "".join(f"<li>{e(x)}</li>" for x in lines)
+    return (f'<section class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast">'
+            f'<h2 class="outlook__ask">Next {OUTLOOK_HOURS} hours</h2>'
+            f'<p class="outlook__label">{e(label)}</p><ul class="outlook__lines">{body}</ul>'
+            f'<p class="outlook__meta">National Weather Service forecast for this spot, updated '
+            f'{updated.astimezone(tz).strftime("%-I:%M %p %Z")}. A forecast, not a road report: it doesn’t change the '
+            f'answers above. <a href="{link}">NWS forecast</a></p></section>')
+
+
 
 # ---------------------------------------------------------------- status
 
@@ -1386,6 +1567,9 @@ def build():
         reads.setdefault(r["p"], []).append(r)
     stamp = int(fetched.timestamp())
     history_thumbs({p["slug"]: reads[p["slug"]] for p in passes if p.get("read", True) and p["slug"] in reads}, fetched)
+    import concurrent.futures as cf
+    with cf.ThreadPoolExecutor(6) as ex:  # Q15: NWS text, gridpoint and alerts per pass, fetched side by side
+        bundles = dict(zip([p["slug"] for p in passes], ex.map(lambda p: nws_bundle(p["lat"], p["lon"]), passes)))
 
     def mirror(c):
         """Copy the collected image into the site and return its URL (we serve our own copies)."""
@@ -1434,7 +1618,8 @@ def build():
         for c in cams:
             c["site_url"] = mirror(c)
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
-        fc = nws_forecast(p["lat"], p["lon"])
+        nws = bundles.get(p["slug"]) or {}
+        fc = nws.get("periods") or []
         name = p["name"].split(" (")[0]
         title = f"{name} Road Conditions, Webcams & Chain Status | Conditions Now"
         desc = (f"Is {name} open? Are chains required? Live webcams, the official "
@@ -1473,6 +1658,7 @@ def build():
 <p class="route-line">{shield(p['route'])}<span>{e(p['route'])} between {e(p['between'])}</span></p>
 {verdict(st, level, p['state'], tz, name, p.get('official_url'))}
 {camread}
+{outlook_html(nws, p, datetime.now(timezone.utc), tz)}
 <h2>{e(name)} webcams</h2>
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from {e(credit)}.{" The line under each image is our own reading, not " + e(credit) + "’s." if p.get("read", True) else " Soon each camera will get its own reading: snow on the road, visibility and traffic."}</p>
