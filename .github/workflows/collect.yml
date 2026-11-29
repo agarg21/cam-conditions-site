@@ -57,6 +57,8 @@ jobs:
           pip install --quiet pillow
           python3 scripts/read_cams.py pull && python3 scripts/read_cams.py read
       - name: Build site
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}   # only to download the camera pictures shown in "Last 24 hours" (Q17)
         run: python3 scripts/build_site.py
       - name: Save camera readings
         continue-on-error: true

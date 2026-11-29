@@ -625,14 +625,17 @@ def snow_note(x):
 
 # ---------------------------------------------------------------- build
 
+THUMBS_MAX = 6  # Q17: camera pictures per pass page in "Last 24 hours"
 GAP = 50 * 60  # seconds between checks before we call it a gap in our history
 
 
-def history_html(rows, tz, dot, reads=None):
+def history_html(rows, tz, dot, reads=None, thumb=None):
     """Last 24 hours of the official report for one pass: a colour strip plus the changes, newest first.
 
     rows: this pass's history rows, oldest first, ending with the current run. Each span is a run of checks
     where the status, label and the three answers stayed the same. Gaps (no check for 50+ min) are left blank.
+    thumb(reading row) -> (url, width, height, alt) or None: the image a camera item was read from (Q17); at most
+    THUMBS_MAX of the shown camera items get one.
     """
     if len(rows) < 2:
         return ""
@@ -672,13 +675,27 @@ def history_html(rows, tz, dot, reads=None):
         items.append((a["_t"], f'<li><span class="history__when">{when}</span>'
                      f'<span class="status-mark {LEVELS[lv][0]}">{e(dot)}: {e(lb)}</span>'
                      f'<span class="history__answers">{e(" · ".join(bits))}</span></li>'))
-    for a, b, cls, words in cam_runs(reads or [], t0, t1):
+    for a, b, cls, words, rep in cam_runs(reads or [], t0, t1):
         when = at(a) if hm(a) == hm(b) else f"{at(a)} to {hm(b)}"
-        items.append((a, f'<li class="history__cam"><span class="history__when">{when}</span>'
+        items.append((a, (when, cls, words, rep)))
+    items = sorted(items, key=lambda x: x[0], reverse=True)
+    shown, more, n_thumbs = [], len(items) - 12, 0
+    for _, it in items[:12]:
+        if isinstance(it, str):
+            shown.append(it)
+            continue
+        when, cls, words, rep = it
+        tb = thumb(rep) if thumb and n_thumbs < THUMBS_MAX else None
+        side = f'<span class="history__when">{when}</span>'
+        if tb:
+            n_thumbs += 1
+            url, w, h, alt = tb
+            dims = f' width="{w}" height="{h}"' if w else ""
+            side += (f'<a class="history__thumb" href="{url}">'
+                     f'<img src="{url}" alt="{e(alt)}"{dims} loading="lazy" decoding="async"></a>')
+        shown.append(f'<li class="history__cam{" has-thumb" if tb else ""}">{side}'
                      f'<span class="status-mark {cls}">Cameras: {e(words)}</span>'
-                     f'<span class="history__answers">Our reading of the camera images, not an official report</span></li>'))
-    items = [h for _, h in sorted(items, key=lambda x: x[0], reverse=True)]
-    shown, more = items[:12], len(items) - 12
+                     f'<span class="history__answers">Our reading of the camera images, not an official report</span></li>')
     start_note = (f" Our history for this pass starts {day(t0)}{hm(t0)}." if (t1 - t0).total_seconds() < 23 * 3600 else "")
     changes = sum(spans[i][0] != spans[i - 1][0] for i in range(1, len(spans)))
     lead = "No change in the official report." if changes == 0 else f"{changes} change{'s' if changes > 1 else ''} in the official report."
@@ -924,7 +941,8 @@ def camread_html(p, rows, cams, fetched, tz, credit):
 
 
 def cam_runs(reads, t0, t1):
-    """Runs of the same camera answer for the history list: (start, end, status class, words). Can't-tell runs are skipped."""
+    """Runs of the same camera answer for the history list: (start, end, status class, words, reading row whose image
+    stands for the run: the worst confident camera at the run's newest reading). Can't-tell runs are skipped."""
     groups = {}
     for r in reads:
         if t0 <= r["_t"] <= t1:
@@ -938,9 +956,9 @@ def cam_runs(reads, t0, t1):
         cls, words = ("is-snowice" if SEV[w["s"]] else "is-clear"), LANE_WORDS[w["s"]]
         t = g[0]["_t"]
         if runs and runs[-1][3] == words and (t - runs[-1][1]).total_seconds() <= 4 * 3600:
-            runs[-1][1] = t
+            runs[-1][1], runs[-1][4] = t, w  # the run's picture is its newest reading (Q17)
         else:
-            runs.append([t, t, cls, words])
+            runs.append([t, t, cls, words, w])
     return runs
 
 
@@ -981,6 +999,57 @@ def cam_strip_html(reads, t0, t1):
             f'Green is bare lanes, red is snow or ice on the lanes, grey is can\u2019t tell; blank is dark or no reading. '
             f'Readings shown: {counts}.</p>')
     return row, note
+
+
+def jpeg_size(path):
+    """(width, height) from a JPEG's SOF marker, or (None, None)."""
+    try:
+        with open(path, "rb") as f:
+            b = f.read()
+        i = 2
+        while i + 9 < len(b):
+            if b[i] != 0xFF:
+                i += 1
+                continue
+            m, n = b[i + 1], int.from_bytes(b[i + 2:i + 4], "big")
+            if m in (0xC0, 0xC1, 0xC2):
+                return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
+            i += 2 + n
+    except OSError:
+        pass
+    return None, None
+
+
+def history_thumbs(reads_by_pass, fetched):
+    """Q17: make sure the pictures behind the newest camera-reading runs are local (downloads the missing ones)."""
+    rels = []
+    for slug, rows in reads_by_pass.items():
+        runs = cam_runs(rows, fetched - timedelta(hours=24), fetched)
+        rels += [read_cams.thumb_rel(rep["_t"], slug, rep["c"]) for *_, rep in runs[-THUMBS_MAX:]]
+    try:
+        n = read_cams.fetch_thumbs(rels)
+        print(f"thumbs: {n} of {len(rels)} history pictures available")
+    except Exception as ex:  # no huggingface_hub locally, HF down: pages build without pictures
+        print("thumbs skipped:", type(ex).__name__)
+
+
+def thumb_maker(p, name):
+    """Returns thumb(reading row) for history_html: copies the local thumbnail into the site, or None if there is none."""
+    def thumb(rep):
+        rel = read_cams.thumb_rel(rep["_t"], p["slug"], rep["c"])
+        src = os.path.join(read_cams.THUMBS, rel)
+        if not os.path.exists(src):
+            return None
+        t = rep["_t"].astimezone(timezone.utc)
+        out = f'/cams/{p["slug"]}/past/{t:%Y-%m-%d-%H%M}-{rep["c"]}.jpg'
+        os.makedirs(os.path.dirname(os.path.join(SITE, out.lstrip("/"))), exist_ok=True)
+        shutil.copy(src, os.path.join(SITE, out.lstrip("/")))
+        w, h = jpeg_size(src)
+        cams = p.get("cams", [])
+        cam = cams[rep["c"]]["title"] if isinstance(rep.get("c"), int) and rep["c"] < len(cams) else "camera"
+        when = rep["_t"].astimezone(ZoneInfo(p.get("tz", "America/Los_Angeles"))).strftime("%-I:%M %p")
+        return out, w, h, f"{name} webcam image at {when}, {cam}"
+    return thumb
 
 
 def cap_line(caps, c):
@@ -1294,6 +1363,7 @@ def build():
     for r in read_cams.load(fetched):
         reads.setdefault(r["p"], []).append(r)
     stamp = int(fetched.timestamp())
+    history_thumbs({p["slug"]: reads[p["slug"]] for p in passes if p.get("read", True) and p["slug"] in reads}, fetched)
 
     def mirror(c):
         """Copy the collected image into the site and return its URL (we serve our own copies)."""
@@ -1385,7 +1455,7 @@ def build():
 <p class="note">Camera images from {e(credit)}.{" The line under each image is our own reading, not " + e(credit) + "’s." if p.get("read", True) else " Soon each camera will get its own reading: snow on the road, visibility and traffic."}</p>
 <h2>{e(name)} weather</h2>
 {f'<div class="forecast">{fc_html}</div><p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
-{history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None)}
+{history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name))}
 <h2>About {e(name)}</h2>
 <dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>
 <dt>Highway</dt><dd>{e(p["route"])}, {STATE_NAMES[p["state"]]}</dd>

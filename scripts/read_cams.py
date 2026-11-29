@@ -19,6 +19,10 @@ while the month's spend is under pace for the cap. Both count in the same D9 led
   read_cams.py pull   download today's and yesterday's readings and this month's ledger (missing = empty)
   read_cams.py read   read the cameras that are due in the latest collector run, append rows
   read_cams.py push   upload what `read` changed, only if `pull` succeeded
+
+Thumbnails (Q17, owner 2026-11-29): each reading also keeps the image it was read from as a 240 px wide JPEG
+(aspect kept, no crop, agency overlay intact), readings/thumbs/<UTC date>/<pass>/<HHMM>-<cam>.jpg locally and
+thumbs/... in the dataset (one commit per run). build_site.py shows a few of them in the 24 h history.
 """
 import base64
 import concurrent.futures as cf
@@ -62,6 +66,45 @@ def audit_file(d):
 
 
 STORMS = os.path.join(DIR, "storms.json")
+THUMBS = os.path.join(DIR, "thumbs")
+THUMBS_DIRTY = os.path.join(DIR, ".thumbs-dirty")
+THUMB_W = 240
+
+
+def thumb_rel(t, p, c):
+    """Dataset-relative name of the thumbnail for the reading at time t (aware datetime) of pass p, camera c."""
+    t = t.astimezone(timezone.utc)
+    return f"{t:%Y-%m-%d}/{p}/{t:%H%M}-{c}.jpg"
+
+
+def make_thumb(raw):
+    from PIL import Image
+    import io
+    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    if im.width > THUMB_W:
+        im = im.resize((THUMB_W, max(1, round(im.height * THUMB_W / im.width))), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=80, optimize=True)
+    return buf.getvalue()
+
+
+def fetch_thumbs(rels, token=None):
+    """Download missing thumbnails (dataset-relative names) into THUMBS; best effort, returns how many are local."""
+    token = token or os.environ.get("HF_TOKEN")
+    missing = [r for r in dict.fromkeys(rels) if not os.path.exists(os.path.join(THUMBS, r))]
+    if missing and token:
+        from huggingface_hub import hf_hub_download
+
+        def get(rel):
+            try:
+                hf_hub_download(REPO, f"thumbs/{rel}", repo_type="dataset", token=token, local_dir=DIR)
+                return 1
+            except Exception:  # not there (older readings have none) or HF down: the item shows without a picture
+                return 0
+        with cf.ThreadPoolExecutor(8) as ex:
+            got = sum(ex.map(get, missing))
+        print(f"thumbs: {got} of {len(missing)} downloaded")
+    return sum(os.path.exists(os.path.join(THUMBS, r)) for r in rels)
 
 
 def nws(url):
@@ -251,7 +294,7 @@ def read():
                 "b": r.get("b"), "f": r.get("f"), "v": r.get("v"), "u": r.get("u"),
                 "k": round(float(r.get("k") or 0), 2), "m": f"{model}-{PROMPT}"}
 
-    rows, audits, usd, ausd = [], [], 0.0, 0.0
+    rows, audits, usd, ausd, thumbs = [], [], 0.0, 0.0, []
     with cf.ThreadPoolExecutor(4) as ex:
         for c, out, aud in ex.map(one, due):
             usd += b.cost(MODEL, out.get("usage", {}))
@@ -260,6 +303,14 @@ def read():
                 print("reading failed:", c["pass"], c["cam"], out.get("error"))
                 continue
             rows.append(row(c, r, MODEL))
+            try:  # Q17: keep the image this reading came from, small
+                rel = thumb_rel(now, c["pass"], c["cam"])
+                os.makedirs(os.path.dirname(os.path.join(THUMBS, rel)), exist_ok=True)
+                with open(os.path.join(THUMBS, rel), "wb") as f:
+                    f.write(make_thumb(open(os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg'), "rb").read()))
+                thumbs.append(rel)
+            except Exception as ex2:
+                print("thumb failed:", c["pass"], c["cam"], type(ex2).__name__)
             if aud:
                 why, aout = aud
                 ausd += b.cost(AUDIT_MODEL, aout.get("usage", {}))
@@ -284,6 +335,8 @@ def read():
     json.dump(led, open(led_path, "w"), indent=1)
     with open(DIRTY, "w") as f:
         f.write("\n".join(dirty))
+    with open(THUMBS_DIRTY, "w") as f:
+        f.write("\n".join(thumbs))
     print(f"read {len(rows)}/{len(due)} cameras, ${usd:.3f}; opus re-reads {len(audits)} (storm: "
           f"{', '.join(sorted(storm)) or 'none'}), ${ausd:.3f}; month ${led['spent_usd']:.2f} of ${MONTH_CAP_USD:.0f}")
     return 0
@@ -299,6 +352,16 @@ def push():
         api.upload_file(path_or_fileobj=os.path.join(DIR, name), path_in_repo=f"readings/{name}", repo_id=REPO,
                         repo_type="dataset", commit_message=f"readings {os.environ.get('GITHUB_RUN_ID', 'local')}")
         print("pushed", name)
+    rels = open(THUMBS_DIRTY).read().split() if os.path.exists(THUMBS_DIRTY) else []
+    if rels:
+        from huggingface_hub import CommitOperationAdd
+        try:  # one commit for this run's thumbnails; failing here must not hide the readings already pushed
+            api.create_commit(repo_id=REPO, repo_type="dataset",
+                              operations=[CommitOperationAdd(f"thumbs/{r}", os.path.join(THUMBS, r)) for r in rels],
+                              commit_message=f"thumbs {os.environ.get('GITHUB_RUN_ID', 'local')}")
+            print("pushed", len(rels), "thumbs")
+        except Exception as ex:
+            print("thumbs push failed:", type(ex).__name__)
     return 0
 
 

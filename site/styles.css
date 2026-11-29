@@ -36,6 +36,7 @@
   --r-sign: 12px;   /* the summit sign only */
   --w-page: 64rem;
   --w-read: 60ch;
+  --w-thumb: 6rem;  /* 96 px camera pictures in the 24 h history (Q17) */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -237,6 +238,18 @@ p, li { max-width: var(--w-read); }
 .related__route { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
 .related li > span:last-child { flex-basis: 100%; }
 .board h2 a { color: inherit; }
+
+/* Camera items in the 24 h history show the image the reading came from (Q17): time first, picture under it */
+.history__list li.has-thumb { grid-template-areas: "time mark" "thumb ans"; grid-template-rows: auto 1fr; align-items: start; }
+.has-thumb .history__when { grid-area: time; grid-row: auto; }
+.has-thumb .history__thumb { grid-area: thumb; }
+.has-thumb .status-mark { grid-area: mark; }
+.has-thumb .history__answers { grid-area: ans; }
+.history__thumb { display: block; width: var(--w-thumb); line-height: 0; border-radius: var(--r-photo); }
+.history__thumb img { display: block; width: 100%; height: auto; border: 1px solid var(--c-line); border-radius: var(--r-photo); background: var(--c-line); }
+@media (max-width: 479px) {
+  .history__list li.has-thumb { grid-template-columns: var(--w-thumb) 1fr; grid-template-areas: "time time" "thumb mark" "thumb ans"; grid-template-rows: auto auto 1fr; }
+}
 
 /* Two-row history on passes with camera readings (Q13): "Official report" and "Cameras (our reading)" */
 .history__row-label { margin: var(--s-2) 0 var(--s-1); max-width: none; font-size: var(--t-xs); font-weight: 600; color: var(--c-asphalt-muted); }
