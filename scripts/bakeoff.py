@@ -116,10 +116,63 @@ def load_passes():
         return {p["slug"]: p for p in json.load(f)["ready"]}
 
 
+def raw_paths(api):
+    """Every file path under raw/. Complete days come from the nightly archive index (index/<YYYY-MM>.parquet,
+    scripts/archive_index.py); days it has not reached yet (today, or a missed night) get one tree listing each.
+    Avoids listing the whole dataset (~14K new files a day). Any index trouble: fall back to the full listing."""
+    try:
+        from huggingface_hub import hf_hub_download
+        days = sorted(f.path.split("/")[1] for f in api.list_repo_tree(REPO, "raw", repo_type="dataset")
+                      if re.fullmatch(r"raw/\d{4}-\d{2}-\d{2}", f.path))
+        indexed = defaultdict(list)
+        try:
+            import pyarrow.parquet as pq
+        except ImportError:
+            pq = None
+        for month in sorted({d[:7] for d in days}) if pq else []:
+            try:
+                t = pq.read_table(hf_hub_download(REPO, f"index/{month}.parquet", repo_type="dataset",
+                                                  token=os.environ.get("HF_TOKEN")), columns=["date", "path"])
+            except Exception as e:  # noqa: BLE001 (no index for this month yet)
+                print(f"inventory: no index/{month}.parquet ({type(e).__name__})", flush=True)
+                continue
+            for d, path in zip(t.column("date").to_pylist(), t.column("path").to_pylist()):
+                indexed[d].append(path)
+        out, listed = [], []
+        for d in days:
+            if indexed.get(d):
+                out += indexed[d]
+            else:
+                out += [f.path for f in api.list_repo_tree(REPO, f"raw/{d}", recursive=True, repo_type="dataset")
+                        if hasattr(f, "size")]
+                listed.append(d)
+        print(f"inventory: {sum(1 for d in days if indexed.get(d))} days from index/, listed {listed}", flush=True)
+        return out
+    except Exception as e:  # noqa: BLE001
+        print(f"inventory: index path failed ({type(e).__name__}: {e}); full listing", flush=True)
+        return list(api.list_repo_files(REPO, repo_type="dataset"))
+
+
+def labeled_paths(api, hf_hub_download):
+    """Image paths that already have a label (bake-off eval set and training installments), from labels/ only."""
+    done = set()
+    try:
+        files = [f.path for f in api.list_repo_tree(REPO, "labels", recursive=True, repo_type="dataset")]
+    except Exception as e:  # noqa: BLE001
+        print(f"labels/ listing failed ({type(e).__name__}); full listing", flush=True)
+        files = list(api.list_repo_files(REPO, repo_type="dataset"))
+    for f in files:
+        if f.startswith("labels/") and f.endswith(".jsonl"):
+            for x in open(hf_hub_download(REPO, f, repo_type="dataset", token=os.environ["HF_TOKEN"])):
+                if x.strip():
+                    done.add(json.loads(x).get("path"))
+    return done
+
+
 def inventory(api, passes):
     """Every collected image with its time, pass and light bucket."""
     rows = []
-    for path in api.list_repo_files(REPO, repo_type="dataset"):
+    for path in raw_paths(api):
         m = re.match(r"raw/(\d{4}-\d{2}-\d{2})/(\d{4})/([^/]+)/(\d+)\.jpg$", path)
         if not m or m.group(3) not in passes:
             continue
@@ -624,12 +677,7 @@ def label(req, key, api, rows, hf_hub_download, lines, out_md, today):
         ledger = {"budget_usd": 40.0, "spent_usd": 0.0, "images": 0, "jobs": []}
     room = ledger["budget_usd"] - ledger["spent_usd"]
     cap = min(cap, room)
-    done = set()
-    for f in api.list_repo_files(REPO, repo_type="dataset"):
-        if f.startswith("labels/") and f.endswith(".jsonl"):
-            for x in open(hf_hub_download(REPO, f, repo_type="dataset", token=os.environ["HF_TOKEN"])):
-                if x.strip():
-                    done.add(json.loads(x).get("path"))
+    done = labeled_paths(api, hf_hub_download)
     pool = [r for r in rows if r["light"] in lights and r["path"] not in done]
     by = defaultdict(list)
     for r in pool:
@@ -928,6 +976,10 @@ def main():
         c = per_pass[s]
         lines.append(f"| {s} | {c['day']} | {c['twilight']} | {c['night']} |")
     if mode == "count":
+        done = labeled_paths(api, hf_hub_download)
+        pool = Counter(r["light"] for r in rows if r["light"] in ("day", "twilight") and r["path"] not in done)
+        lines += ["", f"Unlabeled pool for the next label installment (Q6a): **{sum(pool.values())}** "
+                  f"(day {pool['day']}, twilight {pool['twilight']}); {len(done)} images labelled so far."]
         open(out_md, "w").write("\n".join(lines) + "\n")
         print("\n".join(lines))
         return

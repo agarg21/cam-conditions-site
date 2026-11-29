@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --quiet huggingface_hub pillow
+      - run: pip install --quiet huggingface_hub pillow pyarrow
       - name: Bake-off
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
