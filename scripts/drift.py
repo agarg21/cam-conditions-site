@@ -218,7 +218,7 @@ def report(now, passes):
     L += ["## Per pass (fresh pairs)", "",
           "| pass | firm pairs | agree | we snow / report bare | we bare / report snow | partial pairs (we snow) | all pairs agree |",
           "|---|---:|---:|---:|---:|---:|---:|"]
-    flags = []
+    flags, stale_miss = [], []
     names = {p["slug"]: p["name"].split(" (")[0] for p in passes.values()}
     slugs = sorted({x["p"] for x in pairs}, key=lambda s: names.get(s, s))
     for slug in slugs:
@@ -226,6 +226,10 @@ def report(now, passes):
         a_ = [x for x in pairs if x["p"] == slug]
         n, ok, sb, bs, np_, ps = agree_row(f_)
         n2, ok2, _, _, _, _ = agree_row(a_)
+        if not f_:
+            if n2 and ok2 < n2:
+                stale_miss.append(f"{names.get(slug, slug)} {pct(ok2, n2)}")
+            continue
         L.append(f"| {names.get(slug, slug)} | {n} | {pct(ok, n)} | {sb} | {bs} | {np_} ({ps}) | {pct(ok2, n2)} |")
         recent = [x for x in f_ if x["t"] >= now - timedelta(days=FLAG_DAYS)]
         rn, rok, *_ = agree_row(recent)
@@ -244,8 +248,10 @@ def report(now, passes):
             if rates[hi] - rates[lo] >= 0.20 and rates[lo] < FLAG_PCT:
                 flags.append(f"{names.get(slug, slug)}: camera {lo} ({cam_title(passes, slug, lo)}) agrees {rates[lo]:.0%} vs {rates[hi]:.0%} "
                              "for the other: check its angle or lens.")
-    if not slugs:
-        L.append("| (no pairs yet) | | | | | | |")
+    if not fresh:
+        L.append("| (no fresh pairs yet) | | | | | | |")
+    L += ["", f"Passes with pairs but no fresh ones: {len({x['p'] for x in pairs} - {x['p'] for x in fresh})}"
+          + (f"; their all-pairs misses: {', '.join(stale_miss)}." if stale_miss else ".")]
     L += ["", "## Per camera (fresh firm pairs)", "", "| pass | camera | pairs | agree |", "|---|---|---:|---:|"]
     for slug in slugs:
         for c in sorted({x["c"] for x in fresh if x["p"] == slug}, key=str):
