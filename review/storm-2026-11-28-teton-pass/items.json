@@ -1,0 +1,786 @@
+[
+ {
+  "id": "001",
+  "path": "raw/2026-11-28/1723/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T17:23:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "002",
+  "path": "raw/2026-11-28/2158/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T21:58:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "003",
+  "path": "raw/2026-11-28/1653/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T16:53:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "004",
+  "path": "raw/2026-11-28/1824/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T18:24:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "005",
+  "path": "raw/2026-11-29/0432/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T04:32:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "006",
+  "path": "raw/2026-11-28/1708/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T17:08:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "007",
+  "path": "raw/2026-11-28/2041/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T20:41:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "008",
+  "path": "raw/2026-11-28/1639/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T16:39:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "009",
+  "path": "raw/2026-11-28/1839/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T18:39:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "010",
+  "path": "raw/2026-11-29/0037/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T00:37:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "011",
+  "path": "raw/2026-11-29/0416/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T04:16:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "012",
+  "path": "raw/2026-11-29/0005/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T00:05:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "013",
+  "path": "raw/2026-11-28/1824/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T18:24:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "014",
+  "path": "raw/2026-11-29/0345/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T03:45:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "015",
+  "path": "raw/2026-11-29/0243/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T02:43:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "016",
+  "path": "raw/2026-11-28/2143/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T21:43:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "017",
+  "path": "raw/2026-11-29/0330/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T03:30:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "018",
+  "path": "raw/2026-11-28/1808/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T18:08:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "019",
+  "path": "raw/2026-11-29/0211/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T02:11:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "020",
+  "path": "raw/2026-11-28/1639/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T16:39:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "021",
+  "path": "raw/2026-11-29/0259/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T02:59:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "022",
+  "path": "raw/2026-11-28/1940/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T19:40:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "023",
+  "path": "raw/2026-11-28/2231/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T22:31:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "024",
+  "path": "raw/2026-11-29/0020/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T00:20:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "025",
+  "path": "raw/2026-11-29/0416/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T04:16:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "026",
+  "path": "raw/2026-11-28/2246/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T22:46:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "027",
+  "path": "raw/2026-11-28/2026/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T20:26:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "028",
+  "path": "raw/2026-11-28/1925/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T19:25:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "029",
+  "path": "raw/2026-11-28/2056/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T20:56:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "030",
+  "path": "raw/2026-11-28/2231/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T22:31:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "031",
+  "path": "raw/2026-11-28/2302/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T23:02:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "032",
+  "path": "raw/2026-11-28/1909/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T19:09:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "033",
+  "path": "raw/2026-11-29/0243/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T02:43:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "034",
+  "path": "raw/2026-11-28/1854/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T18:54:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "035",
+  "path": "raw/2026-11-28/2011/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T20:11:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "036",
+  "path": "raw/2026-11-28/1955/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T19:55:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "037",
+  "path": "raw/2026-11-29/0020/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T00:20:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "038",
+  "path": "raw/2026-11-29/0259/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T02:59:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "039",
+  "path": "raw/2026-11-29/0109/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T01:09:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "040",
+  "path": "raw/2026-11-29/0053/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T00:53:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "041",
+  "path": "raw/2026-11-29/0330/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T03:30:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "042",
+  "path": "raw/2026-11-29/0156/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T01:56:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "043",
+  "path": "raw/2026-11-29/0156/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T01:56:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "044",
+  "path": "raw/2026-11-28/1839/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T18:39:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "045",
+  "path": "raw/2026-11-28/1738/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T17:38:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "046",
+  "path": "raw/2026-11-28/1925/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T19:25:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "047",
+  "path": "raw/2026-11-28/1723/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T17:23:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "048",
+  "path": "raw/2026-11-28/2127/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T21:27:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "049",
+  "path": "raw/2026-11-29/0125/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T01:25:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "050",
+  "path": "raw/2026-11-29/0005/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T00:05:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "051",
+  "path": "raw/2026-11-28/2143/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T21:43:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "052",
+  "path": "raw/2026-11-28/2215/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T22:15:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "053",
+  "path": "raw/2026-11-28/2112/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T21:12:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "054",
+  "path": "raw/2026-11-29/0504/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T05:04:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "055",
+  "path": "raw/2026-11-29/0314/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T03:14:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "056",
+  "path": "raw/2026-11-28/1854/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T18:54:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "057",
+  "path": "raw/2026-11-28/2246/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T22:46:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "058",
+  "path": "raw/2026-11-29/0504/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T05:04:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "059",
+  "path": "raw/2026-11-28/2041/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T20:41:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "060",
+  "path": "raw/2026-11-28/2026/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T20:26:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "061",
+  "path": "raw/2026-11-29/0401/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T04:01:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "062",
+  "path": "raw/2026-11-28/1955/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T19:55:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "063",
+  "path": "raw/2026-11-29/0448/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T04:48:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "064",
+  "path": "raw/2026-11-29/0140/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T01:40:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "065",
+  "path": "raw/2026-11-28/2056/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T20:56:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "066",
+  "path": "raw/2026-11-28/2127/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T21:27:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "067",
+  "path": "raw/2026-11-28/2333/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T23:33:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "068",
+  "path": "raw/2026-11-29/0211/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T02:11:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "069",
+  "path": "raw/2026-11-29/0109/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T01:09:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "070",
+  "path": "raw/2026-11-28/2318/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T23:18:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "071",
+  "path": "raw/2026-11-28/2333/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T23:33:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "072",
+  "path": "raw/2026-11-29/0314/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T03:14:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "073",
+  "path": "raw/2026-11-28/1909/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T19:09:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "074",
+  "path": "raw/2026-11-28/2349/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T23:49:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "075",
+  "path": "raw/2026-11-28/1940/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T19:40:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "076",
+  "path": "raw/2026-11-29/0345/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T03:45:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "077",
+  "path": "raw/2026-11-29/0125/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T01:25:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "078",
+  "path": "raw/2026-11-29/0432/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T04:32:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "079",
+  "path": "raw/2026-11-28/2158/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T21:58:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "080",
+  "path": "raw/2026-11-29/0037/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T00:37:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "081",
+  "path": "raw/2026-11-28/1753/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T17:53:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "082",
+  "path": "raw/2026-11-29/0401/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T04:01:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "083",
+  "path": "raw/2026-11-28/2011/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T20:11:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "084",
+  "path": "raw/2026-11-28/2349/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T23:49:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "085",
+  "path": "raw/2026-11-28/1808/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T18:08:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "086",
+  "path": "raw/2026-11-28/1708/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T17:08:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "087",
+  "path": "raw/2026-11-28/1653/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T16:53:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "088",
+  "path": "raw/2026-11-28/2318/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T23:18:00+00:00",
+  "light": "twilight"
+ },
+ {
+  "id": "089",
+  "path": "raw/2026-11-28/2302/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T23:02:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "090",
+  "path": "raw/2026-11-29/0448/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T04:48:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "091",
+  "path": "raw/2026-11-29/0053/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T00:53:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "092",
+  "path": "raw/2026-11-28/1753/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T17:53:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "093",
+  "path": "raw/2026-11-28/2112/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T21:12:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "094",
+  "path": "raw/2026-11-29/0227/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-29T02:27:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "095",
+  "path": "raw/2026-11-29/0227/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T02:27:00+00:00",
+  "light": "night"
+ },
+ {
+  "id": "096",
+  "path": "raw/2026-11-28/2215/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-28T22:15:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "097",
+  "path": "raw/2026-11-28/1738/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "cam": 1,
+  "when": "2026-11-28T17:38:00+00:00",
+  "light": "day"
+ },
+ {
+  "id": "098",
+  "path": "raw/2026-11-29/0140/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "cam": 0,
+  "when": "2026-11-29T01:40:00+00:00",
+  "light": "night"
+ }
+]
