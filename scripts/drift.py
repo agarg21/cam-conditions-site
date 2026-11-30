@@ -13,7 +13,8 @@ The report's road wording maps to lanes:
 Only reports that carry an updated time can be fresh: WSDOT, Idaho 511 and ODOT do; MDT and Caltrans chain controls
 do not (shown under "all pairs" only).
 
-Writes aggregates only (no per-image readings) to docs/bakeoff/drift-<YYYY-MM>.md, rolling DAYS days: per pass and per
+Writes aggregates only (no per-image readings) to docs/bakeoff/drift-<YYYY-MM>.md, rolling DAYS days: snow and bare
+precision / recall and the confusion table (Q19; every reading at any confidence, can't tell = a miss), per pass and per
 camera agreement on fresh firm pairs, "we say snow / report bare", "we say bare / report snow", partial pairs, the
 minutes the cameras led or trailed each report change, and flags (pooled agreement < 85% over the last 3 days with
 >= 10 pairs; one camera well below the other).
@@ -128,22 +129,60 @@ def build(now, passes):
     for v in by_pass.values():
         v.sort(key=lambda r: r["_t"])
 
-    pairs = []  # one per confident reading that found a status row
+    allp = []  # one per reading (any confidence) that found a status row; Q19 per-class tables use all of them
     n_conf = 0
     for r in reads:
         lanes = b.collapse_v2(r.get("s"))
-        if float(r.get("k") or 0) < SHOW_K or lanes == "unknown":
-            continue
-        n_conf += 1
+        k = float(r.get("k") or 0)
+        conf = k >= SHOW_K and lanes != "unknown"
+        n_conf += conf
         cand = [s for s in by_pass.get(r.get("p"), []) if abs(s["_t"] - r["_t"]) <= PAIR_GAP]
         if not cand:
             continue
         s = min(cand, key=lambda s: abs(s["_t"] - r["_t"]))
         up = up_time(s)
         fresh = up is not None and timedelta(minutes=-10) <= r["_t"] - up <= FRESH
-        pairs.append({"p": r.get("p"), "c": r.get("c"), "t": r["_t"], "we": lanes, "raw": r.get("s"),
-                      "off": official(s.get("road")), "fresh": fresh, "has_up": up is not None})
-    return reads, n_conf, pairs, by_pass, ds
+        allp.append({"p": r.get("p"), "c": r.get("c"), "t": r["_t"], "we": lanes, "k": k, "conf": conf,
+                     "raw": r.get("s"), "off": official(s.get("road")), "fresh": fresh, "has_up": up is not None})
+    pairs = [x for x in allp if x["conf"]]  # the agreement tables score confident readings only, as before
+    return reads, n_conf, pairs, by_pass, ds, allp
+
+
+GATES = ((SHOW_K, f"k >= {SHOW_K} (live)"), (0.5, "k >= 0.5"), (0.0, "no gate"))
+
+
+def per_class(ps, gate):
+    """Official firm wording as truth. Our answer at this gate: snow / bare, else can't tell (k below the gate or lanes
+    unknown). Precision counts only answers; recall counts can't tell as a miss (Q19)."""
+    firm = [x for x in ps if x["off"] in ("bare", "snow")]
+    ans = lambda x: x["we"] if x["we"] in ("bare", "snow") and x["k"] >= gate else "cant"
+    m = Counter((x["off"], ans(x)) for x in firm)
+    out = {"n": len(firm), "m": m}
+    for c in ("snow", "bare"):
+        said = m[("snow", c)] + m[("bare", c)]
+        truth = m[(c, "snow")] + m[(c, "bare")] + m[(c, "cant")]
+        out[c] = (m[(c, c)], said, truth)
+    out["answered"] = len(firm) - m[("snow", "cant")] - m[("bare", "cant")]
+    return out
+
+
+def class_section(title, ps):
+    L = [f"### {title}", ""]
+    firm = [x for x in ps if x["off"] in ("bare", "snow")]
+    if not firm:
+        return L + ["- No pairs with firm official wording yet.", ""]
+    L += ["| gate | snow precision | snow recall | bare precision | bare recall | answered |",
+          "|---|---:|---:|---:|---:|---:|"]
+    for g, name in GATES:
+        r = per_class(ps, g)
+        (sh, ss, st), (bh, bs, bt) = r["snow"], r["bare"]
+        L.append(f"| {name} | {pct(sh, ss)} | {pct(sh, st)} | {pct(bh, bs)} | {pct(bh, bt)} | {pct(r['answered'], r['n'])} |")
+    m = per_class(ps, SHOW_K)["m"]
+    L += ["", f"Confusion at the live gate (rows = official report, columns = our reading):", "",
+          "| official \\ ours | snow | bare | can't tell |", "|---|---:|---:|---:|"]
+    for o in ("snow", "bare"):
+        L.append(f"| {o} | {m[(o, 'snow')]} | {m[(o, 'bare')]} | {m[(o, 'cant')]} |")
+    return L + [""]
 
 
 def agree_row(ps):
@@ -194,7 +233,7 @@ def leads(slug, by_pass, reads):
 
 
 def report(now, passes):
-    reads, n_conf, pairs, by_pass, ds = build(now, passes)
+    reads, n_conf, pairs, by_pass, ds, allp = build(now, passes)
     fresh = [x for x in pairs if x["fresh"]]
     L = [f"# Drift check: our camera readings vs official reports, {ds[0]} to {now:%Y-%m-%d %H:%MZ}", "",
          f"Rolling {DAYS} days, made {now:%Y-%m-%d %H:%MZ} by scripts/drift.py (Q18). Aggregates only; per-image readings "
@@ -263,7 +302,14 @@ def report(now, passes):
         dn, dok, *_ = agree_row([x for x in fresh if x["t"].date().isoformat() == d])
         if dn:
             L.append(f"| {d} | {dn} | {pct(dok, dn)} |")
-    L += ["", "## Lead time (official bare <-> snow changes)", ""]
+    L += ["", "## Per class: snow and bare (Q19)", "",
+          "Every reading paired with a firm official report (bare or snow wording), at any confidence. Precision = of our "
+          "snow (bare) answers, how many the report agrees with; recall = of the report's snow (bare) checks, how many we "
+          "answered the same; \"can't tell\" counts as a miss. A report covers the whole pass and a camera one spot, so "
+          "this is a check on drift, not ground truth. Partial wording is left out.", ""]
+    L += class_section("Fresh pairs (report updated <= 2 h before)", [x for x in allp if x["fresh"]])
+    L += class_section("All pairs (includes MDT and stale reports)", allp)
+    L += ["## Lead time (official bare <-> snow changes)", ""]
     any_change = False
     for slug in sorted(by_pass, key=lambda s: names.get(s, s)):
         if slug not in names:

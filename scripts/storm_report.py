@@ -147,6 +147,18 @@ def report(w, passes, now):
                      f"| {sum(lanes(s) == 'snow' and lanes(o) == 'bare' for s, o in ps)} "
                      f"| {sum(lanes(s) == 'bare' and lanes(o) == 'snow' for s, o in ps)} "
                      f"| {pct(sum(s.get('f') == o.get('f') for s, o in ps), n)} |")
+        firm = [(s, o) for s, o in pairs if lanes(o) in ("bare", "snow")]
+        L += ["", "Per class, Opus re-read as reference (Q19; pairs where Opus says bare or snow; Sonnet below the gate or "
+              "unknown = can't tell, a miss for recall):", "",
+              "| Sonnet gate | snow precision | snow recall | bare precision | bare recall | answered |",
+              "|---|---:|---:|---:|---:|---:|"]
+        for g, name in ((SHOW_K, f"k >= {SHOW_K} (live)"), (0.5, "k >= 0.5"), (0.0, "no gate")):
+            ans = [(lanes(s) if lanes(s) != "unknown" and float(s.get("k") or 0) >= g else "cant", lanes(o)) for s, o in firm]
+            cells = []
+            for c in ("snow", "bare"):
+                hit = sum(a == c and o == c for a, o in ans)
+                cells += [pct(hit, sum(a == c for a, _ in ans)), pct(hit, sum(o == c for _, o in ans))]
+            L.append(f"| {name} | " + " | ".join(cells) + f" | {pct(sum(a != 'cant' for a, _ in ans), len(ans))} |")
         L += ["", f"Opus lanes on all pairs: {', '.join(f'{k} {v}' for k, v in Counter(lanes(o) for _, o in pairs).most_common())}. "
               f"Readings without a re-read: {len(son) - len(pairs)} (re-read failed or ran out of budget pace).", ""]
     else:
