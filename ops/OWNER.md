@@ -94,7 +94,7 @@
   The owner buys credits in the Anthropic Console (Plans & Billing); auto-reload optional. Once topped up, re-push
   ops/bakeoff-request.json (Sonnet then Opus humantest on the storm set) and carry on.
   ANSWERED 2026-11-30 04:17Z, owner: credits added.
-- D18 (2026-11-30 06:40Z, operator; restates the Q19 storm proposal made in chat) Storm display: show "snow on the lanes" when
+- D22 (was a second D18; 2026-11-30 06:40Z, operator; restates the Q19 storm proposal made in chat) Storm display: show "snow on the lanes" when
   Sonnet k>=0.7 OR Sonnet and Opus both say snow (Opus re-reads every Sonnet snow call under 0.7, inside D11's $40/month)?
   On your Teton set that finds ~48/61 storm images vs 10/61 today; calm-day snow precision 17/21 on your 100. Recommend yes.
   Evidence against using the student here instead: it finds 51/61 only when trained on Teton labels; with no Teton labels it
