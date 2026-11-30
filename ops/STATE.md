@@ -1,5 +1,5 @@
 # State
-run: 2026-11-30T02:20Z operator (Q6 student default head + Q19 per-class snow/bare metrics)
+run: none
 active: Q6a (daily label installments); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
@@ -12,4 +12,4 @@ holds:
 - Q12: plan done; D16 open (pack/thin/squash). Q12a shipped; Q12b index shipped (daily 04:40Z); feed JSON hourly in raw/ (bb2a714, 18:0x run saved them: raw 143); bakeoff inventory from the index (2c954a8); packing waits for D16(a).
 - Q6 student v0: DONE 2026-11-29 (HF_TOKEN added by owner; run 46221816174, reports/student-v0-2026-11-29.md in the engine repo). Owner's 100 day+twilight: 77% at gate 0.5, 90% at 0.9 answering 67% (Sonnet: 98% at k>=0.7 answering 63%). Only 68 confident snow labels: needs storm labels before it can replace Sonnet.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-30T01:20-01:58Z Q6 false-snow study (engine 13a182d -> report student-v0-2026-11-30-i4-ablate.md): dropping class balancing cuts owner's-100 false snow 17 -> 3 at gate 0.5 (73% -> 89%), false bare 2 -> 5. No site change, no new URLs, no spend (CPU).
+last_run: 2026-11-30T02:20-02:35Z Q6 default lanes head + Q19 per-class metrics (engine 63986bf -> reports/student-v0-2026-11-30-i4-f1.md): lanes weight+threshold picked by unseen-pass snow F1 (balanced, t=0.75); owner's 100 gate 0.9 snow precision 16/20, recall 16/20 (Sonnet live gate recall 3/20). No site change, no new URLs, no spend (CPU).
