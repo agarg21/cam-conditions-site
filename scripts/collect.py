@@ -10,6 +10,7 @@ Writes to out/<UTC date>/<UTC time>/:
   odot_rw_metadata.json         ODOT code lists for those reports
   mdt_road_conditions.json      MDT (511MT) road-condition code per highway segment (public, no key)
   iowa_winter_driving.json      Iowa DOT (511ia.org) winter driving segments for the corridors' routes (public, no key; D13)
+  wsdot_road_alerts.json        WSDOT road reports, incidents, construction and closures (public ArcGIS layer, no key)
 
 Standard library only, so it runs on a bare GitHub Actions runner.
 """
@@ -47,6 +48,14 @@ IDAHO_ROADS = "https://511.idaho.gov/api/v3/get/winterroads?key={key}&format=jso
 ODOT_API = "https://api.odot.state.or.us/tripcheck/{path}"
 
 
+# WSDOT Travel Center alerts: "Road Report" rows ("I-90 FROM RITZVILLE TO SR 904: The road is bare and wet."), incidents,
+# construction and closures, statewide (~55 rows, ~30 KB). Public layer, same terms as the camera layer (D3).
+WSDOT_ALERTS = (
+    "https://data.wsdot.wa.gov/arcgis/rest/services/TravelInformation/"
+    "TravelInfoRoadAlerts/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json"
+)
+
+
 MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 511mt.net's map reads (D7a)
 
 
@@ -67,6 +76,8 @@ def public_feeds(passes):
     feeds = {}
     if any(p.get("source") == "mdt-rwis" for p in passes):
         feeds["mdt_road_conditions.json"] = (MDT_ROADS, {})
+    if any(p.get("source") == "wsdot-alerts" for p in passes):
+        feeds["wsdot_road_alerts.json"] = (WSDOT_ALERTS, {})
     if any(p.get("source") == "iowa-511" for p in passes):
         feeds["iowa_winter_driving.json"] = (IOWA_GRAPHQL, {"Content-Type": "application/json"}, iowa_body())
     return feeds

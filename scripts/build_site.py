@@ -362,6 +362,62 @@ def idaho_segments(run_dir, c):
     return sorted(rows, key=lambda r: (r["mp"], r["mp2"]))
 
 
+def wsdot_alert_rows(run_dir, c):
+    """WSDOT Travel Center alerts on the corridor's route (public TravelInfoRoadAlerts layer), west to east."""
+    data = load_run_json(run_dir, "wsdot_road_alerts.json") or {}
+    rows = []
+    for f in data.get("features") or []:
+        a, g = f.get("attributes") or {}, f.get("geometry") or {}
+        if norm_route(a.get("Road")) != norm_route(c["route"]):
+            continue
+        ms = a.get("LastModifiedDate")
+        rows.append({"cat": txt(a.get("EventCategoryDescription")), "dir": txt(a.get("RoadDirection")),
+                     "msg": " ".join(txt(a.get("HeadlineMessage")).split()), "closed": a.get("RoadClosedFlag") == 1,
+                     "lon": g.get("x") if isinstance(g.get("x"), (int, float)) else 0.0,
+                     "updated": datetime.fromtimestamp(ms / 1000, timezone.utc) if isinstance(ms, (int, float)) else None})
+    return sorted(rows, key=lambda r: r["lon"])
+
+
+WSDOT_REPORT_CATS = ("Road Report", "Pass Report")  # condition reports; every other category is listed as an alert
+WSDOT_SKIP_CATS = ("Rest Area",)  # rest-area notices are not about driving the road
+
+
+def wsdot_segments(run_dir, c):
+    """WSDOT's own condition reports on the corridor (Q20a, /roads/i-90-washington/): the mountain pass report for each pass
+    on the route (c["wsdot_passes"]: [{name, where, lon}]) plus every "Road Report" alert on the route, west to east.
+    Wording as WSDOT publishes it ("I-90 FROM RITZVILLE TO SR 904: The road is bare and wet.")."""
+    rows = []
+    for wp in c.get("wsdot_passes", []):
+        st = wsdot_status(run_dir, wp["name"])
+        if not st:
+            continue
+        restr = [f"{d}: {t}" if d else t for d, t in st.get("restrictions", [])]
+        road = st.get("road") or ""
+        cond = "; ".join(x for x in [road] + restr if x) or "No report"
+        lv = classify(st)
+        rows.append({"mp": None, "mp2": None, "dir": "", "where": wp["where"], "lon": wp["lon"], "cond": cond,
+                     "kind": (road[:1].upper() + road[1:].lower()) if road else "No report", "lv": lv,
+                     "updated": st.get("updated"), "expired": False})
+    for r in wsdot_alert_rows(run_dir, c):
+        if r["cat"] not in WSDOT_REPORT_CATS:
+            continue
+        m = re.match(r"\s*\S+\s+\S+\s+(FROM\s+.+?|[A-Z][^:]*?)\s*:\s*(.+)$", r["msg"])
+        where, cond = (m.group(1), m.group(2)) if m else ("", r["msg"])
+        where = re.sub(r"\b([A-Z][A-Z ]+)\b", lambda x: x.group(1).title(), where)
+        where = re.sub(r"\b(SR|US|I)[ -]?(\d+)\b", lambda x: {"sr": "SR ", "us": "US ", "i": "I-"}[x.group(1).lower()] + x.group(2),
+                       where, flags=re.I)
+        where = re.sub(r"\b(From|To|The)\b", lambda x: x.group(1).lower(), where)
+        where = where[:1].upper() + where[1:]
+        st = {"road": cond, "restrictions": []}
+        lv = classify(st)
+        kind = re.sub(r"^the road is\s+", "", cond.rstrip(". "), flags=re.I)
+        rows.append({"mp": None, "mp2": None, "dir": "" if r["dir"] == "Both Directions" else r["dir"].lower(),
+                     "where": where or c["route"], "lon": r["lon"], "cond": cond,
+                     "kind": (kind[:1].upper() + kind[1:]) if kind else "No report", "lv": lv,
+                     "updated": r["updated"], "expired": False})
+    return sorted(rows, key=lambda r: r["lon"])
+
+
 # Agency wording for report-list road pages (build_report_corridor). ODOT's expiry is its own field; Idaho's "expired"
 # is our flag for a segment report older than IDAHO_STALE_H hours.
 CORRIDOR_AGENCY = {
@@ -377,7 +433,14 @@ CORRIDOR_AGENCY = {
                   "cams": "the Idaho Transportation Department",
                   "wording": "Road wording here is the Idaho Transportation Department’s own and can change within the hour once snow falls.",
                   "desc": "every Idaho 511 road-condition segment on {route}"},
+    "wsdot-alerts": {"state": "WA", "agency": "WSDOT", "reports": "WSDOT pass report and road report", "site": "wsdot.com",
+                     "meta": "WSDOT writes these reports by hand and covers only some sections, so check the cameras for the rest",
+                     "expired": "", "expired_one": "",
+                     "cams": "WSDOT",
+                     "wording": "Road and traction wording here is WSDOT’s own and can change within the hour once snow falls.",
+                     "desc": "the WSDOT Snoqualmie Pass report, WSDOT road reports and alerts on {route}"},
 }
+CORRIDOR_SEGMENTS = {"odot-rw": odot_segments, "idaho-511": idaho_segments, "wsdot-alerts": wsdot_segments}
 
 
 # 511MT map legend wording for each road-condition code (511mt.net legend, read 2026-11-28).
@@ -1562,7 +1625,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
     return page, worst, label, note
 
 
-def build_report_corridor(c, segs, cams, fetched):
+def build_report_corridor(c, segs, cams, fetched, alerts=()):
     """A report-list road page (Q20a): every official report on the route, wording as published, plus the agency's cameras
     along it. ODOT TripCheck road & weather reports (/roads/i-84-oregon/; "order": west-east for US 26, south-north for
     I-5) or Idaho 511 road-condition segments (/roads/i-84-idaho/). Returns (html, worst, label)."""
@@ -1589,6 +1652,8 @@ def build_report_corridor(c, segs, cams, fetched):
                     for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
 
     def where(s):
+        if s["mp"] is None:  # WSDOT reports name their section in words, with no mileposts
+            return s["where"] + (f' ({s["dir"]})' if s["dir"] else "")
         mp = f'MP {s["mp"]:g}' + (f'–{s["mp2"]:g}' if s["mp2"] != s["mp"] else "")
         return f'{s["where"]}, {mp}' + (f' ({s["dir"]})' if s["dir"] else "")
 
@@ -1601,19 +1666,40 @@ def build_report_corridor(c, segs, cams, fetched):
     where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{e(where(s))}</strong>: {e(s["cond"])}</li>'
                                                     for s in hot[:8]) + "</ul>") if hot else ""
     n_exp, exp_txt = sum(1 for s in segs if s["expired"]), ag["expired"]
+    n_closed = sum(1 for a in alerts if a["closed"])
+    if n_closed:  # WSDOT closure alerts go at the top of the verdict, wording as published
+        where_now = ('<ul class="checklist">' + "".join(f'<li><strong>WSDOT closure</strong>: {e(a["msg"])}</li>'
+                                                        for a in [x for x in alerts if x["closed"]][:3]) + "</ul>") + where_now
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
                     f'<p class="verdict__source">Right now, worst {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>'
                     f'<ul class="tally">{tally}</ul>{where_now}'
                     f'<p class="verdict__meta">Wording as published by {ag["agency"]}. {ag["meta"]}'
                     f'{f"; {n_exp} of {len(segs)} {exp_txt}, so trust the cameras more" if n_exp else ""}. '
-                    f'Crashes, closures and construction are not included here: check <a href="{link}">{ag["site"]}</a> right '
-                    f'before you drive.</p></section>')
+                    + (f'WSDOT lists {len(alerts)} other alert{"s" if len(alerts) != 1 else ""} on {e(c["route"])} now'
+                       + (f' ({n_closed} marked as a closure)' if n_closed else "")
+                       + f', below; check <a href="{link}">{ag["site"]}</a> right before you drive.</p></section>'
+                       if c["source"] == "wsdot-alerts" else
+                       f'Crashes, closures and construction are not included here: check <a href="{link}">{ag["site"]}</a> right '
+                       f'before you drive.</p></section>'))
     seg_html = "".join(
         f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
         f'<span class="segments__where">{e(where(s))}</span>'
         + (f'<span class="segments__fc">{e(when(s))}</span>' if when(s) else "") + '</li>'
         for s in segs) or '<li class="is-unknown"><span class="status-mark">No current report</span></li>'
+    def alert_when(a):
+        return f'WSDOT updated {a["updated"].astimezone(tz).strftime("%-I:%M %p %Z, %b %-d, %Y")}' if a["updated"] else ""
+    alerts_html = ""
+    if c["source"] == "wsdot-alerts":
+        alerts_html = (f'<h2>WSDOT alerts on {e(short)}</h2><ul class="segments">' + "".join(
+            f'<li class="{"is-closed" if a["closed"] else "is-unknown"}"><span class="status-mark">{e(a["cat"])}'
+            f'{" (WSDOT flags a road closure)" if a["closed"] and a["cat"] != "Closure" else ""}</span>'
+            f'<span class="segments__where">{e(a["msg"])}</span>'
+            f'<span class="segments__fc">{e("; ".join(x for x in (a["dir"], alert_when(a)) if x))}</span></li>'
+            for a in alerts) + (f'' if alerts else '<li class="is-unknown"><span class="status-mark">No WSDOT alerts on '
+                                f'{e(c["route"])} right now</span></li>') + '</ul>'
+            f'<p class="note">Incidents, collisions, construction and closures as WSDOT lists them, west to east, checked {checked}. '
+            f'Rest-area notices are left out.</p>')
     cam_html = "".join(
         f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
         f'width="640" height="{389 if c["source"] == "idaho-511" else 480}" {LAZY if i else ""}decoding="async">'
@@ -1633,7 +1719,7 @@ def build_report_corridor(c, segs, cams, fetched):
 <h2>{e(short)} road {"conditions" if noun == "segments" else "reports"} by section</h2>
 <ul class="segments">{seg_html}</ul>
 <p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
-<h2>{e(short)} {stname} webcams</h2>
+{alerts_html}<h2>{e(short)} {stname} webcams</h2>
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {"south to north" if c.get("order") == "south-north" else "west to east"}. {e(c.get("cam_note", ""))}</p>
 {related_html}
@@ -1667,14 +1753,21 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         if c.get("source") in CORRIDOR_AGENCY:
             ag = CORRIDOR_AGENCY[c["source"]]
             try:
-                segs = ((odot_segments if c["source"] == "odot-rw" else idaho_segments)(run_dir, c)) if run_dir else []
+                segs = CORRIDOR_SEGMENTS[c["source"]](run_dir, c) if run_dir else []
             except Exception as ex:  # a feed changing shape must never stop the deploy
                 print(f"status failed for {c['slug']}: {type(ex).__name__}: {ex}")
                 segs = []
             cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
             for m in cams:
                 m["site_url"] = mirror(m)
-            page, worst, label = build_report_corridor(c, segs, cams, fetched)
+            alerts = []
+            if c["source"] == "wsdot-alerts" and run_dir:
+                try:
+                    alerts = [a for a in wsdot_alert_rows(run_dir, c)
+                              if a["cat"] not in WSDOT_REPORT_CATS + WSDOT_SKIP_CATS]
+                except Exception as ex:
+                    print(f"alerts failed for {c['slug']}: {type(ex).__name__}: {ex}")
+            page, worst, label = build_report_corridor(c, segs, cams, fetched, alerts)
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
