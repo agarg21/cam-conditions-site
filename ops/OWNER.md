@@ -115,3 +115,22 @@
   ($0.0153 vs $0.0055) and alone it called 12/60 Teton storm-snow images bare; Sonnet catches snow (61/61), Opus confirms. Refinement
   (owner: "that's wasteful?"): Opus re-reads ONLY Sonnet's unsure readings (k < 0.7), in storm mode too; confident Sonnet readings
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
+
+## Open questions
+- D25 (2026-11-30 17:30Z, operator, under D23) Wyoming: send WYDOT a permission request before building I-80 Wyoming? Recommend YES.
+  Why ask: WYDOT publishes no reuse terms (wyoroad.info disclaimer: data "as is", "The user assumes the entire risk"; footer
+  "Copyright State of Wyoming"; contact wyoroad@wyo.gov). No public feed: cameras and the Closures/Advisories page are HTML only;
+  WYDOT's machine feed goes to navigation companies (Google) through SDX/Trihydro agreements. Demand: "i-80 wyoming" 8,100/mo,
+  peak 74,000 (docs/research/expansion-demand-2026-11-30.md). After a yes + their reply: /roads/i-80-wyoming/ (closures and
+  advisories by segment as WYDOT publishes them, credited cameras Evanston to Cheyenne), then Togwotee and South Pass.
+  Cost: no readings on road pages, so $0 recurring (D24). Draft (Claude in chat sends from apoorv20@gmail.com, cc hello@; no
+  https:// in links):
+  To: wyoroad@wyo.gov. Subject: Permission to show WYDOT camera images and road reports on conditionsnow.com
+  "Hello, I run Conditions Now (conditionsnow.com), a free site that puts each mountain road's official DOT report, the DOT's
+  camera images and the NWS forecast on one page. It is free today and may later show ads. We would like to add Wyoming,
+  starting with I-80. May we (1) copy WYDOT camera stills, unmodified, checking at most every 15 minutes, credited "WYDOT"
+  with a direct link to wyoroad.info, and (2) quote WYDOT's closures, advisories and road conditions as published, with their
+  time and a link back? We already show WYDOT's Teton Pass camera (via Idaho 511) with credit. If you have a data feed or
+  terms we should use instead, please point us to it; we will follow any rules you set on credit, disclaimers or polling.
+  Thank you, Apoorva, hello@conditionsnow.com"
+  Until a reply: Wyoming stays as today (Teton Pass only).

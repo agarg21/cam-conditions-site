@@ -102,6 +102,12 @@
    (a) is done except I-90 Montana (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s).
    Next: (b) under D23: Wyoming I-80 first (read WYDOT's camera/road-report terms and feed; build if terms allow public reuse, else
    draft the request in OWNER.md).
+   (b) Wyoming read 2026-11-30 17:20Z: terms unclear (no reuse terms, "Copyright State of Wyoming", no public feed; machine feed only
+   to navigation companies via SDX/Trihydro) -> request drafted as OWNER D25 (Claude in chat sends after a yes); config/SOURCES.md WY row.
+   North Dakota partly read: travel.dot.nd.gov is a JS app ("ND Roads"; /cameras 302s to wa-dot-travel-prd.azurewebsites.net, not
+   followed); dot.nd.gov/travel has no reuse terms (footer "Copyright | North Dakota Department of Transportation"); an AmeriGEOSS
+   catalog entry lists the travel map as CC-BY but is third-party metadata, not NDDOT terms. NDDOT's policies-and-disclaimer page
+   could not be fetched this run (fetch refused). Next run: ND feed (the app's JSON behind travel.dot.nd.gov) + terms, then the D-row.
 00. **Q16 leftovers.** The sprint is done (59 passes live 2026-11-30). Remaining passes where a source exists, one batch per run;
    full sprint notes (sources tried, skipped passes and why) in ops/queue-done-2026-11.md under Q16.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt

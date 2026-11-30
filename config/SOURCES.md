@@ -12,7 +12,7 @@
 | IA | 511ia.org (CARS `/api/graphql`), data.iowadot.gov traffic cameras | Public, no key | Terms 2026-11-27: incorporating content needs written consent. Consent given 2026-11-28 by Iowa DOT (Traffic Operations & Safety Bureau): camera stills (no video streams) and road-condition wording as published; credit "Iowa DOT" with a direct link to https://511ia.org (OWNER D13). |
 | SD | sd511.org (Iteris GeoJSON) | Public, no key | Terms 2026-11-27: none published. Stopped (D7). |
 | NE | 511.nebraska.gov (CARS `/api/graphql`) | Public, no key | Terms 2026-11-27: camera images "for transportation purposes only, unless otherwise approved". Stopped (D7). |
-| WY | wyoroad.info camera pages (226 cams, new image every 5 min) | Public pages, no API | Map image URLs per pass. |
+| WY | wyoroad.info camera pages (226 cams, new image every 5 min) | Unclear (read 2026-11-30): no reuse terms; disclaimer "as is", user assumes risk; footer "Copyright State of Wyoming"; contact wyoroad@wyo.gov. No public API/feed (cameras and Closures/Advisories are HTML; WYDOT's machine feed goes to navigation companies via SDX/Trihydro agreements). No robots.txt. | Ask first (OWNER D25). Teton Pass shows WYDOT cam 71.C1 via Idaho 511. |
 
 Notes
 - Night images are hard (headlight glare, infrared). Use a sun-angle "dark" rule like snowcam-feed and show "no clear view" rather than guess.
