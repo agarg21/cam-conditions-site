@@ -96,3 +96,36 @@ v4 center line (cl) vs the person's lane answer, all lights:
 | hid | 0 | 12 | 0 |
 | none | 0 | 65 | 17 |
 | u | 0 | 2 | 1 |
+
+## Human-check re-test 2026-11-30: opus, prompts v4, set storm-2026-11-28-teton-pass
+
+98 images the owner answered. Cost $0.60 (Message Batches). Failed readings: {'v4': 0}.
+
+| light | prompt | agrees (person sure) | says snow, person bare | says bare, person snow | model unknown, person sure |
+|---|---|---:|---:|---:|---:|
+| day | v4 | 45/51 (88%) | 0 | 6 | 0 |
+| twilight | v4 | 3/10 (30%) | 0 | 6 | 1 |
+| night | v4 | 11/19 (58%) | 0 | 0 | 8 |
+
+Snow beside the road, lanes bare (person), 0 images; model says snow on lanes:
+- v4: 0/0 (0%)
+
+Day + twilight, person sure: answer only when confidence k >= threshold, else "can't tell":
+
+| prompt | k >= | answered | right when answered | says snow, person bare |
+|---|---:|---:|---:|---:|
+| v4 | 0.0 | 60/61 | 48/60 (80%) | 0 |
+| v4 | 0.6 | 46/61 | 39/46 (85%) | 0 |
+| v4 | 0.7 | 23/61 | 22/23 (96%) | 0 |
+| v4 | 0.8 | 16/61 | 16/16 (100%) | 0 |
+| v4 | 0.9 | 0/61 | 0/1 (0%) | 0 |
+
+v4 center line (cl) vs the person's lane answer, all lights:
+
+| cl | person bare | person snow | person can't tell |
+|---|---:|---:|---:|
+| vis | 0 | 0 | 0 |
+| part | 0 | 1 | 0 |
+| hid | 0 | 34 | 1 |
+| none | 0 | 0 | 0 |
+| u | 0 | 45 | 17 |
