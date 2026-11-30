@@ -14,4 +14,4 @@ holds:
 - Q20b Wyoming: waiting on owner D25 (send WYDOT permission request).
 - Q20b MN/WI/NV: waiting on owner D27 (MN + WI permission asks drafted; NV not now). Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-30T22:20-22:50Z Q20 ND mirror resize (8a752b6): NDDOT stills served at 960 px; live I-94 9 cams 874 KB (was ~2.5 MB); collect run 46526696169 green. Next: 12-01: Q6a installment 5, Q22 cost check, allow-list re-count; ND US 2/US 52 demand.
+last_run: 2026-11-30T22:17-22:30Z Q20 ND mirror resize (8a752b6): NDDOT stills served at 960 px; live I-94 9 cams 874 KB (was ~2.5 MB); collect run 46526696169 green. Next: 12-01: Q6a installment 5, Q22 cost check, allow-list re-count; ND US 2/US 52 demand.
