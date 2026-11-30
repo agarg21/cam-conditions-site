@@ -22,7 +22,7 @@ RDIR = os.path.join(ROOT, "readings")
 DAYS = 14
 SONNET_READ, OPUS_READ = 0.0055, 0.0153   # fallback USD per read (measured 2026-11-29: 8 reads $0.044, 3 re-reads $0.046)
 CAP = 40.0                                 # D11 readings cap, USD/month (scripts/read_cams.py MONTH_CAP_USD)
-TOTAL_CAP = 50.0                           # D24 owner: steady-state Anthropic bill for Conditions Now <= $50/month, all uses
+TOTAL_CAP = 50.0                           # D24 owner: recurring (steady-state) running cost <= $50/month; one-time costs separate
 
 
 def pull(now):
@@ -111,9 +111,9 @@ def main():
          f"- Live readings: **${spent:.2f}** of ${CAP:.0f} (Opus re-reads ${a_usd:.2f}), {m_s} Sonnet reads, {m_o} Opus re-reads.",
          f"- Measured price per read: Sonnet ${s_read:.4f}, Opus ${o_read:.4f}.",
          f"- Labels and tests this month: ${lab_month:.2f}; all time ${float(lab.get('spent_usd', 0)):.2f} of ${float(lab.get('budget_usd', 40)):.0f}.", "",
-         f"- **Total this month (readings + labels + tests): ${spent + lab_month:.2f} of ${TOTAL_CAP:.0f}** (D24).",
-         (f"- Projected month: ${avg * 30 + lab_month:.0f} (readings at the 7-day rate + labels so far): OVER ${TOTAL_CAP:.0f}, optimise before adding spend."
-          if avg * 30 + lab_month > TOTAL_CAP else f"- Projected month: ${avg * 30 + lab_month:.0f}, under ${TOTAL_CAP:.0f}."), "",
+         f"- **Recurring running cost (live readings) projected: ${avg * 30:.0f}/month of the ${TOTAL_CAP:.0f} ceiling** (D24)"
+         + (": OVER, optimise before adding spend." if avg * 30 > TOTAL_CAP else "."),
+         f"- One-time costs (labels, tests) are outside the ceiling; any single one over $5 needs the owner's OK (D24).", "",
          "## Steady state", "",
          f"- Last {len(last7)} full days: **${avg:.2f}/day, about ${avg * 30:.0f}/month** for live readings at today's settings.",
          (f"- Calm days ({len(calm_days)}): ${sum(usd(d) for d in calm_days) / len(calm_days):.2f}/day." if calm_days else "- Calm days: none yet."),

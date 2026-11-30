@@ -43,8 +43,9 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
   Search Console changes, purchases, paid API spend beyond approved budgets, new data-source terms.
 - Data sources: credit every agency; ODOT terms: mirror images (never hotlink) and keep ODOT's disclaimer on Oregon pages and
   /sources/. Poll keyed APIs within their limits (Idaho 511: 10 calls/60 s). Never bypass blocks, robots.txt or CAPTCHAs.
-- Budget (D24): all Conditions Now Anthropic spend <= $50 per calendar month (readings cap $40, D11). Check docs/costs.md before
-  anything that adds spend; if the projection passes $50, optimise before expanding. New states per D23.
+- Budget (D24): recurring running cost <= $50/month (readings cap $40, D11); check docs/costs.md before anything that adds
+  recurring spend and optimise first if it would pass $50. One-time costs are fine, but any new one over $5 needs the owner's yes.
+  New states per D23. Owner questions: write them in OWNER.md; Claude in chat pings the owner on WhatsApp (his own chat).
 - Honesty: never present a model reading as an official report; label it "our reading" with its confidence. Never invent
   conditions, closures, elevations or numbers; every figure has a source and date. "Unknown" beats a guess.
 - The repo is public: no secrets, no per-image labels, no personal data. Aggregates only in `docs/`.

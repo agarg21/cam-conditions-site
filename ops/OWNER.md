@@ -73,17 +73,14 @@
   the terms in config/SOURCES.md). Where the terms need permission or are unclear, draft the request in OWNER.md; Claude in chat
   sends it after the owner's yes. Order: Q20 (Wyoming I-80, North Dakota, Minnesota, Wisconsin, Nevada, Arizona). Keyed APIs that
   need an account are owner sign-ups.
-- D24 (2026-11-30, owner: "our steady state bill shouldn't go above $50 a month, if it goes - lets keep on finding ways to
-  optimize it as we expand") RULE: all Conditions Now Anthropic spend (readings + labels + tests) <= $50 per calendar month.
-  Readings cap stays $40 (D11). docs/costs.md shows the month total and projection against $50 daily. Before adding passes, states,
-  cadence or Opus use, check the projection; if it would pass $50, optimise first (student gate and coverage, Opus only on unsure,
-  fewer cameras per pass, batch API for calm reads, smaller images) and say what was done in the run note. December holds the last
-  of D8's one-time label budget: pace the daily installments so December's total stays <= $50.
-
-## Not approved (ask first)
-- Any email or outreach (CDOT reply handling, B2B pitches), new sign-ups, Search Console changes, paid spend beyond D2.
-
-## Open questions
+- D24 (2026-11-30, owner: "our steady state bill shouldn't go above $50 a month ... keep on finding ways to optimize it as we
+  expand"; clarified 17:13Z: "the $50 ceiling is for the steady state cost of running the website - one time costs are fine, you
+  should ask for approval for more than $5 kind of expenses") RULE: recurring running cost (live readings and anything else that
+  repeats every month) <= $50/month; readings cap stays $40 (D11). docs/costs.md shows the projection daily. Before adding passes,
+  states, cadence or Opus use, check it; if it would pass $50, optimise first (student gate and coverage, Opus only on unsure, fewer
+  cameras per pass, batch API for calm reads, smaller images) and say what was done. One-time costs (labels, tests, training,
+  research) are outside the ceiling, but any new one-time expense over $5 needs the owner's yes first (ask in OWNER.md; Claude in
+  chat pings the owner on WhatsApp). Already approved: the rest of D8's $40 label budget.
 - D8 (2026-11-28, owner) Training labels APPROVED with the Q6a optimizations, no second vendor: Batch API, prompt v2
   with short output, Haiku pre-screen only if the test shows it keeps snow recall. Up to USD 40 total (expect ~$8);
   Sonnet labels ~5,000 images, Opus audits ~500. No re-ask needed unless the measured cost would pass $40.
