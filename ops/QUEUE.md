@@ -75,8 +75,11 @@
    (b) New states need a D-row first: read each feed's terms (free reading is fine) and draft the ask for OWNER.md: Wyoming beyond Teton
    (WY 25.1K/mo; I-80 Summit/Elk Mountain, Togwotee, Sherman Hill), North Dakota (74.6K, feed not measured), Minnesota (50.8K, API blocked
    to us), Wisconsin (20K), Utah canyons (Little/Big Cottonwood, Parleys), Nevada (Mt Rose Hwy, I-80). Colorado waits on CDOT (Q8), NE/SD on D7b.
-   (c) Keyword demand batch for (a)+(b) (100 keywords, 12 SERPs) drafted 2026-11-30; withdrawn because the family-tripwise workflow needs a
-   valid action ID and the owner's OK to run Conditions Now batches there (D4). Waiting on owner.
+   (c) Demand landed 2026-11-30 (D18, docs/research/expansion-demand-2026-11-30.md). Order for (a): Highway 50 (4.4K/mo, peak 74K),
+   I-84 Oregon(+Idaho), Highway 88, US 26 Mt Hood, I-90 Montana, I-5 Oregon, I-90 Washington, I-80 California. Order for (b) yes/no rows:
+   Wyoming I-80 (8.1K, peak 74K; WYDOT pages, no API: check terms), North Dakota (74K), Minnesota (49.5K), Wisconsin (18K), Nevada,
+   Arizona (Flagstaff). Utah canyons are small (110-260). Each new page adds ~$1.5/month of readings at today's settings: check
+   docs/costs.md and the D20 rule before turning readings on for new pages.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
