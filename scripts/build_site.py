@@ -1180,10 +1180,10 @@ def confident(r):
 
 
 def two_readers(r):
-    """Q22 (owner D22): Sonnet unsure (k < SHOW_K) but Sonnet and Opus both see snow on the lanes -> shown as "snow on the
-    lanes" (no finer split, since the two may differ on how much), marked _two. Bare never comes from this rule."""
+    """Q22 (owner D22): Sonnet unsure (k < SHOW_K) but Sonnet and Opus both see snow on the lanes -> shown as the milder
+    of the two answers (some snow vs snow-covered), marked _two. Bare never comes from this rule."""
     if float(r.get("k") or 0) < read_cams.SHOW_K and read_cams.two_say_snow(r):
-        r["s"], r["_two"] = "snow", True
+        r["s"], r["_two"] = min((r["s"], r["o"]), key=lambda x: SEV[x]), True
     return r
 
 

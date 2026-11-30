@@ -60,6 +60,7 @@ SHOW_K = 0.7                      # below this a reading is "can't tell" on the 
 READ_CAMS = [0, 1]                # D9: 2 cameras per pass; a pass can name its two with "read_cams" in passes.json
 AUDIT_MODEL = "opus"
 AUDIT_SHARE = 0.10                # routine Opus re-reads outside storms (only while spend is under pace)
+UNSURE_DAY_MAX = 30               # Q22: Opus second looks at unsure snow calls outside storms, per UTC day (~$0.42/day max)
 STORM_EVENTS = {"Winter Storm Warning", "Winter Weather Advisory", "Blizzard Warning", "Ice Storm Warning"}
 STORM_SNOW_MM = 50.8              # NWS forecast of >= 2 in of snow in the next 24 h also starts storm mode
 STORM_AFTER = timedelta(hours=12) # storm mode lasts this long after the last trigger
@@ -269,17 +270,18 @@ def cascade_split(due, run_dir, now, storm, snow6, cfg, answer_fn=None):
     return student, sonnet, extra, tally
 
 
-def second_look(r, in_storm, routine_ok, picked):
+def second_look(r, in_storm, routine_ok, picked, daylight=True, unsure_ok=True):
     """Why Opus re-reads this Sonnet reading, or "" (Q22, owner D22 2026-11-30). Only Sonnet's unsure readings
     (k < SHOW_K) get one: in storm mode always ("storm"); outside storms when Sonnet says snow on the lanes ("unsure"),
-    while the month's spend is under pace. Confident Sonnet readings get no Opus, except the routine ~AUDIT_SHARE
-    audit sample while under pace (drift check)."""
+    in daylight only (sun >= 0: on the Teton storm set Opus confirmed 3/10 twilight snow images vs 45/51 by day), while
+    the month's spend is under pace and today's unsure looks are under UNSURE_DAY_MAX. Confident Sonnet readings get no
+    Opus, except the routine ~AUDIT_SHARE audit sample while under pace (drift check)."""
     if not r:
         return ""
     unsure = float(r.get("k") or 0) < SHOW_K
     if in_storm:
         return "storm" if unsure else ""
-    if unsure and r.get("s") in SNOW_S and routine_ok:
+    if unsure and r.get("s") in SNOW_S and routine_ok and daylight and unsure_ok:
         return "unsure"
     return "audit" if routine_ok and picked else ""
 
@@ -419,6 +421,13 @@ def read():
     month_days = ((now.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)).day
     pace = MONTH_CAP_USD * ((now.day - 1) + now.hour / 24) / month_days
     routine_ok = led["spent_usd"] < pace
+    import threading
+    lock, unsure_used = threading.Lock(), [0]
+    try:  # Q22: today's unsure-snow second looks so far (the audit file was pulled with the readings)
+        with open(audit_file(now.date())) as f:
+            unsure_used[0] = sum(1 for line in f if '"why":"unsure"' in line)
+    except OSError:
+        pass
 
     def call(model, b64):
         try:
@@ -430,7 +439,13 @@ def read():
         raw = open(os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg'), "rb").read()
         b64 = base64.b64encode(b.shrink(raw)[0]).decode()
         out = call(MODEL, b64)
-        why = second_look(out.get("reading"), c["pass"] in storm, routine_ok, audit_pick(now, c))
+        p = passes[c["pass"]]
+        r = out.get("reading")
+        with lock:
+            why = second_look(r, c["pass"] in storm, routine_ok, audit_pick(now, c),
+                              b.sun_elevation(p["lat"], p["lon"], now) >= 0, unsure_used[0] < UNSURE_DAY_MAX)
+            if why == "unsure":
+                unsure_used[0] += 1
         return c, out, (why, call(AUDIT_MODEL, b64)) if why else None
 
     def row(c, r, model, opus=None):
