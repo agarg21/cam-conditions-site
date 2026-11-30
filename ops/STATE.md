@@ -1,9 +1,9 @@
 # State
-run: 2026-11-30T19:20Z Q20b North Dakota feed + terms
+run: none
 active: Q22 cost check from 12-01 docs/costs.md ('Opus unsure snow' column); Q21 daily spot-check (D21 rollback rule); Q6a (daily label installments); Q16 leftovers
-live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
+live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
-to_index: /roads/i-90-washington/ (added 2026-11-30 ~15:45Z, after batch 3 was requested 15:35Z), /roads/i-80-california/ (added 2026-11-30 ~16:35Z) (D12: list only pages added in the last 24 h)
+to_index: /roads/i-94-north-dakota/, /roads/i-29-north-dakota/, /states/north-dakota/ (added 2026-11-30 ~19:45Z), /roads/i-90-washington/ (added 2026-11-30 ~15:45Z, after batch 3 was requested 15:35Z), /roads/i-80-california/ (added 2026-11-30 ~16:35Z) (D12: list only pages added in the last 24 h)
 holds:
 - Q8 Colorado: waiting for CDOT reply (sent 2026-11-27 09:40Z from apoorv20@gmail.com, cc hello@).
 - Q9 Search Console: no cloud access.
@@ -13,4 +13,4 @@ holds:
 - Q6 student v0: DONE 2026-11-29 (HF_TOKEN added by owner; run 46221816174, reports/student-v0-2026-11-29.md in the engine repo). Owner's 100 day+twilight: 77% at gate 0.5, 90% at 0.9 answering 67% (Sonnet: 98% at k>=0.7 answering 63%). Only 68 confident snow labels: needs storm labels before it can replace Sonnet.
 - Q20b Wyoming: waiting on owner D25 (send WYDOT permission request).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-30T18:20-18:55Z Q21 cascade check automated in the drift report: 0 student-bare answers alone today; allow-list blocks 101/102 confident bare (Sonnet snow 0/102). Next: Q20b ND feed + terms.
+last_run: 2026-11-30T19:20-19:50Z Q20b North Dakota live (D23): I-94 + I-29 road pages and /states/north-dakota/ from NDDOT's published GeoJSON (ETL terms). Next: Q20b Minnesota/Wisconsin/Nevada terms; 12-01: Q6a installment 5, Q22 cost check.

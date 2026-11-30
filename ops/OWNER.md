@@ -117,6 +117,10 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D26 (2026-11-30 19:45Z, operator, FYI under D23, no action needed) North Dakota is live: /roads/i-94-north-dakota/,
+  /roads/i-29-north-dakota/, /states/north-dakota/. NDDOT publishes its feeds with terms on its Web Map Services page (ETL use,
+  >= 5 min, as-is statement, NDDOT name not in our title); camera stills are not mentioned separately, so we treated the
+  cameras feed's image links as covered. Want a courtesy note to NDDOT anyway? Recommend NO (published terms followed).
 - D25 (2026-11-30 17:30Z, operator, under D23) Wyoming: send WYDOT a permission request before building I-80 Wyoming? Recommend YES.
   Why ask: WYDOT publishes no reuse terms (wyoroad.info disclaimer: data "as is", "The user assumes the entire risk"; footer
   "Copyright State of Wyoming"; contact wyoroad@wyo.gov). No public feed: cameras and the Closures/Advisories page are HTML only;

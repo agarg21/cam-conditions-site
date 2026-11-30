@@ -115,6 +115,13 @@
    followed); dot.nd.gov/travel has no reuse terms (footer "Copyright | North Dakota Department of Transportation"); an AmeriGEOSS
    catalog entry lists the travel map as CC-BY but is third-party metadata, not NDDOT terms. NDDOT's policies-and-disclaimer page
    could not be fetched this run (fetch refused). Next run: ND feed (the app's JSON behind travel.dot.nd.gov) + terms, then the D-row.
+   SHIPPED 2026-11-30 ~19:35Z (371a5b4) North Dakota under D23: NDDOT's Web Map Services page publishes GeoJSON feeds
+   (travelfiles.dot.nd.gov/geojson_nc/ roads, alerts, cameras, closed, ...) with reuse terms: ETL use, not consumed directly by a
+   public app, >= 5 min between pulls, NDDOT name not in our title, "provided as-is and without liability from the NDDOT" in the
+   description. /roads/i-94-north-dakota/ (33 segments MT line to MN line, 9 cameras), /roads/i-29-north-dakota/ (20 segments SD line
+   to Pembina, 7 cameras), /states/north-dakota/ hub + home group. The app's dated files need an Azure table token (classifier refused
+   that request; not used). Next (b): Minnesota (API blocked to us: re-check 511mn terms/feeds), Wisconsin, Nevada, Arizona.
+   ND follow-ups: US 2 / US 52 / ND hub demand check; mirror resize (NDDOT stills are 1920x1080 ~300 KB; 9 on I-94 = ~2.7 MB page).
 00. **Q16 leftovers.** The sprint is done (59 passes live 2026-11-30). Remaining passes where a source exists, one batch per run;
    full sprint notes (sources tried, skipped passes and why) in ops/queue-done-2026-11.md under Q16.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
