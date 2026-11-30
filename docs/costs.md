@@ -1,4 +1,4 @@
-# Anthropic API bill, Conditions Now (2026-11-30 18:19Z)
+# Anthropic API bill, Conditions Now (2026-11-30 18:20Z)
 
 Aggregates only. Live readings = Sonnet on up to 2 cameras per pass, every 3 h in daylight (calm) or about hourly when
 snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure readings (k < 0.7) in storms, its unsure snow calls
