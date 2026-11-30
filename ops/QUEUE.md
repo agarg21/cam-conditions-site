@@ -55,6 +55,16 @@
    days for any pass, or one camera is the outlier (bad angle, lens). Remember the report covers the whole pass and cameras
    one spot: "snow in places" vs one bare camera is not an error; report those separately. Also extend to ODOT/Idaho/MDT
    where reports carry an updated time. Agreeing pairs become extra checks for the student model (Q6), not labels.
+00e. **Q19 Measure snow, not accuracy (owner 2026-11-30: "accuracy might not be the right measure ... we should get similar
+   performance in snow category").** Every model report (student, Sonnet prompts, storm checks, drift) shows per-class
+   precision and recall for snow and for bare, plus the confusion table, not one accuracy number. Owner's 100 (day+twilight,
+   owner sure: 20 snow, 53 bare), computed 2026-11-30 by Claude in chat: Sonnet v4 at the live gate (k>=0.7) has snow
+   precision 3/3 but snow RECALL 3/20 (15%): the gate answers almost only bare images, so the 98% headline hid that we show
+   "can't tell" for most snow. Without the gate: snow precision 19/30, recall 19/20; bare at k>=0.7 is 36/37. Opus alone: snow
+   17/22 precision, 17/20 recall; Sonnet and Opus agreeing on snow: 17/21, 17/20. Student gate: match Sonnet's snow precision
+   AND recall on the owner's sets, not just accuracy. Owner's Teton storm set (98) is the next snow test set; 20 snow images
+   is too few (one image = 5 points). Display change proposed to owner (asymmetric: bare needs k>=0.7; snow shown from k>=0.5
+   worded "Cameras may show snow on the lanes" unless k>=0.7 or Opus agrees); do it only after a yes.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight

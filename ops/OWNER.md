@@ -70,3 +70,4 @@
   (no data lost) and (b) after 30 days keeping 1 frame/camera/hour plus ±1 h around official-status changes and all labeled or
   reviewed images, with a monthly super_squash? Recommend yes to both: free tier then lasts ~12 months at 136 cameras. (a) alone
   needs no squash. Nothing is deleted until you answer.
+  ANSWERED 2026-11-30 01:53Z, owner: "Yes to both" (a) hourly tar shards and (b) 30-day thinning + monthly super_squash.
