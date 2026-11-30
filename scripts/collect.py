@@ -22,6 +22,7 @@ import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
@@ -64,7 +65,7 @@ MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 51
 # call them), no faster than every 5 minutes (we run every ~15). Geometry is dropped: pages need only the attributes.
 ND_FEEDS = {"nd_roads.json": "https://travelfiles.dot.nd.gov/geojson_nc/roads.json",
             "nd_alerts.json": "https://travelfiles.dot.nd.gov/geojson_nc/alerts.json"}
-SLIM = set(ND_FEEDS)  # alerts too: we only ever show alerts on our routes
+SLIM = set(ND_FEEDS)  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
 IOWA_GRAPHQL = "https://511ia.org/api/graphql"  # what 511ia.org's map reads (CARS); D13 consent covers road-condition wording
 IOWA_QUERY = ("query MapFeatures($input: MapFeaturesArgs!) { mapFeaturesQuery(input: $input) { mapFeatures "
               "{ bbox tooltip uri ... on Event { title description priority color } } error { message type } } }")
@@ -91,13 +92,47 @@ def public_feeds(passes):
     return feeds
 
 
-def slim(body, routes):
-    """GeoJSON without geometry, and only the corridors' routes (NDDOT roads.json is ~860 KB statewide; I-94 + I-29 ~90 KB)."""
+def nd_calm(r):
+    """NDDOT's green "Seasonal / Good" segment with nothing else said (the usual state of most of the 749 segments)."""
+    return (r.get("ConditionCategory") == "Green" and "seasonal" in str(r.get("CondDesc") or "").lower()
+            and not any(r.get(k) not in (None, "", "None") for k in ("CondSecDesc", "Comment", "VisiDesc", "PrecipDesc")))
+
+
+ND_KEEP = ("HwyDesc", "PublicFrom", "PublicTo", "MPFrom", "MPTo", "SegmentName", "CondDesc", "ConditionDesc", "CondExtent",
+           "CondSecDesc", "VisiDesc", "PrecipDesc", "TravelSpeeds", "Comment", "Direction", "ConditionCategory", "EditTime")
+ND_TZ = ZoneInfo("America/Chicago")  # NDDOT times are Central, no offset
+ND_OLD_H = 18  # same as build_site.ND_STALE_H: NDDOT updates 5 a.m. to 10 p.m. Central
+
+
+def slim(fname, body, routes):
+    """NDDOT GeoJSON without geometry (roads.json is ~860 KB statewide, ~620 KB without geometry). roads: every segment on
+    the corridors' routes, plus, for the statewide summary on /states/north-dakota/, every other segment that is not calm
+    (fields the page uses only) and a count of all segments in "cn_statewide" (ours, not NDDOT's). alerts: all routes."""
     d = json.loads(body)
-    keep = {r.replace("-", " ") for r in routes}  # "I-94" -> NDDOT's HwyDesc "I 94"
-    d["features"] = [f for f in d.get("features") or [] if (f.get("properties") or {}).get("HwyDesc") in keep]
-    for f in d["features"]:
+    feats = d.get("features") or []
+    for f in feats:
         f.pop("geometry", None)
+    if fname == "nd_roads.json":
+        keep = {r.replace("-", " ") for r in routes}  # "I-94" -> NDDOT's HwyDesc "I 94"
+        now = datetime.now(timezone.utc)
+        old = 0
+        for f in feats:
+            p = f.get("properties") or {}
+            try:
+                t = datetime.fromisoformat(str(p.get("EditTime"))[:19]).replace(tzinfo=ND_TZ)
+                old += (now - t).total_seconds() > ND_OLD_H * 3600
+            except ValueError:
+                old += 1
+        d["cn_statewide"] = {"segments": len(feats), "routes": len({(f.get("properties") or {}).get("HwyDesc") for f in feats}),
+                             "old": old, "old_h": ND_OLD_H}
+        out = []
+        for f in feats:
+            p = f.get("properties") or {}
+            if p.get("HwyDesc") in keep:
+                out.append(f)
+            elif not nd_calm(p):
+                out.append({"type": "Feature", "properties": {k: p.get(k) for k in ND_KEEP if p.get(k) not in (None, "None")}})
+        d["features"] = out
     return json.dumps(d, separators=(",", ":")).encode()
 
 
@@ -176,7 +211,7 @@ def main():
             status, body, _ = fetch(url, timeout=40, headers=hdr, data=data[0] if data else None)
             json.loads(body)  # only keep valid JSON
             if fname in SLIM:
-                body = slim(body, {p["route"] for p in passes if p.get("source") == "nd-rcrs"})
+                body = slim(fname, body, {p["route"] for p in passes if p.get("source") == "nd-rcrs"})
             with open(os.path.join(out, fname), "wb") as f:
                 f.write(body)
             manifest["feeds"][fname] = {"status": status, "bytes": len(body)}
