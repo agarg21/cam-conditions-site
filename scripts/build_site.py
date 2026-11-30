@@ -423,6 +423,26 @@ ND_STALE_H = 18  # NDDOT updates segments 5 a.m. to 10 p.m. Central; older than 
 ND_TZ = ZoneInfo("America/Chicago")  # NDDOT EditTime/ModifyTime carry no zone; they track Central time (11-30 check)
 # NDDOT requires this in the description of any map or app built on its feeds (Web Map Services page).
 ND_ASIS = "NDDOT data is provided as-is and without liability from the NDDOT."
+# Served-copy width per source: NDDOT stills are 1920x1080 (~300 KB each, 9 on /roads/i-94-north-dakota/ = ~2.7 MB) and
+# its terms allow ETL use; pages show them at 640 px. Not for sources whose terms say "unmodified" (MDT) or not read yet.
+MIRROR_MAX_W = {"nd-rcrs": 960}
+
+
+def shrink_jpeg(src, dst, max_w, quality=80):
+    """Write src to dst scaled to max_w wide when it is wider. False (caller copies as-is) when narrower, when Pillow
+    is missing or the file can't be read, so a resize problem never costs a camera."""
+    try:
+        from PIL import Image
+        with Image.open(src) as im:
+            if im.width <= max_w:
+                return False
+            h = round(im.height * max_w / im.width)
+            im.convert("RGB").resize((max_w, h), Image.LANCZOS).save(dst, "JPEG", quality=quality, optimize=True,
+                                                                     progressive=True)
+        return True
+    except Exception as ex:
+        print(f"resize failed for {src}: {type(ex).__name__}: {ex}")
+        return False
 
 
 def nd_time(v):
@@ -1908,7 +1928,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 segs = []
             cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
             for m in cams:
-                m["site_url"] = mirror(m)
+                m["site_url"] = mirror(m, MIRROR_MAX_W.get(c["source"]))
             alerts = []
             if c["source"] in ALERTS and run_dir:
                 try:
@@ -2097,12 +2117,15 @@ def build():
     with cf.ThreadPoolExecutor(6) as ex:  # Q15: NWS text, gridpoint and alerts per pass, fetched side by side
         bundles = dict(zip([p["slug"] for p in passes], ex.map(lambda p: nws_bundle(p["lat"], p["lon"]), passes)))
 
-    def mirror(c):
-        """Copy the collected image into the site and return its URL (we serve our own copies)."""
+    def mirror(c, max_w=None):
+        """Copy the collected image into the site and return its URL (we serve our own copies). With max_w, a wider
+        image is served scaled down to that width (same aspect; the HF raw copy stays full size)."""
         src = os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg')
         rel = f'/cams/{c["pass"]}/{c["cam"]}.jpg'
         os.makedirs(os.path.join(SITE, "cams", c["pass"]), exist_ok=True)
-        shutil.copy(src, os.path.join(SITE, rel.lstrip("/")))
+        dst = os.path.join(SITE, rel.lstrip("/"))
+        if not (max_w and shrink_jpeg(src, dst, max_w)):
+            shutil.copy(src, dst)
         return f"{rel}?t={stamp}"
 
     for p in passes:
