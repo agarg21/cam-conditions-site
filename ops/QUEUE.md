@@ -146,7 +146,11 @@
    SHIPPED 2026-11-30 ~13:50Z (47d101e): /roads/i-84-idaho/ (source idaho-511: every Idaho 511 winter-road segment on I-84, 16 Oregon line to
    Utah line in milepost order, wording as published, segments older than 12 h counted in the verdict; 8 ITD RWIS cameras MP 3 Fruitland to MP 228
    Yale Rd, none from the Sweetzer page; ACHD/ODOT cameras on the Idaho map skipped; build_report_corridor() now serves ODOT and Idaho).
-   Next for (a): I-90 Washington (WSDOT: pass report + cameras only, no segment conditions; check Traveler API HighwayAlerts first), I-90 Montana
+   SHIPPED 2026-11-30 ~15:40Z (c76dc2d): /roads/i-90-washington/ (source wsdot-alerts: WSDOT Snoqualmie Pass report + every WSDOT "Road Report"
+   on I-90 from the keyless public ArcGIS layer TravelInfoRoadAlerts (~55 rows statewide, ~30 KB per run; now 4 I-90 reports, all Ritzville to the
+   Idaho line), west to east, wording as published; WSDOT incidents/construction/closures listed below the reports, RoadClosedFlag alerts also
+   at the top of the verdict, rest-area notices left out; 10 WSDOT cameras North Bend MP 33 to Spokane MP 281, none from the Snoqualmie page).
+   Next for (a): I-80 California (Caltrans D3 chain controls, last in the demand order), I-90 Montana
    (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s).
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
