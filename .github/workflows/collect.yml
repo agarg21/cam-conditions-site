@@ -22,6 +22,8 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 14
+    outputs:
+      shadow: ${{ steps.shadow_stage.outputs.n }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
@@ -52,6 +54,10 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 scripts/read_cams.py pull && python3 scripts/read_cams.py read
+      - name: Stage this run's read images for the student shadow (Q21)
+        id: shadow_stage
+        continue-on-error: true
+        run: python3 scripts/student_shadow.py stage
       - name: Build site
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}   # only to download the camera pictures shown in "Last 24 hours" (Q17)
@@ -86,6 +92,54 @@ jobs:
       - id: deploy3
         if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      # Q21 shadow: after the deploy, so it can never delay or break the site
+      - name: Hand the read images to the shadow job
+        if: always() && steps.shadow_stage.outputs.n != '' && steps.shadow_stage.outputs.n != '0'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadow-in
+          path: readings/shadow-in
+          retention-days: 1
+          include-hidden-files: false
+
+  # Q21 step 1 (owner 2026-11-30): the student model reads every image Sonnet read, logged beside Sonnet's answer in
+  # the private HF dataset (shadow/<date>.jsonl). No site change, no API spend. Runs beside `next`, within its 13 min.
+  shadow:
+    needs: collect
+    if: always() && needs.collect.outputs.shadow != '' && needs.collect.outputs.shadow != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            config
+      - uses: actions/download-artifact@v4
+        with:
+          name: shadow-in
+          path: readings/shadow-in
+      # Public files only (pip wheels, the public SigLIP weights): private HF files go to a temp folder, since fork
+      # pull-request runs can restore this repo's caches.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface/hub/models--google--siglip-base-patch16-224
+          key: shadow-siglip-base-224-v1
+      - name: Install CPU torch and transformers
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "transformers>=4.44" huggingface_hub pillow numpy
+      - name: Student reads the same images (shadow only)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/student_shadow.py run
 
   # GitHub's cron is unreliable on this repo (1 run in 8 h), so each run
   # schedules the next one ~15 min later. The cron above restarts the chain

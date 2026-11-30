@@ -322,6 +322,9 @@ def read():
     with open(day_file(now.date()), "a") as f:
         for r in rows:
             f.write(json.dumps(r, separators=(",", ":")) + "\n")
+    with open(os.path.join(DIR, ".read-now.jsonl"), "w") as f:  # Q21 shadow: what this run read, and from which image
+        for r in rows:
+            f.write(json.dumps(dict(r, img=os.path.join(run_dir, r["p"], f'{r["c"]}.jpg')), separators=(",", ":")) + "\n")
     dirty = [os.path.basename(day_file(now.date())), os.path.basename(led_path), os.path.basename(STORMS)]
     if audits:
         with open(audit_file(now.date()), "a") as f:

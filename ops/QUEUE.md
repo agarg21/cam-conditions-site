@@ -9,6 +9,12 @@
    (1) SHADOW first, no visible change: run the student heads in collect.yml on every camera Sonnet reads (SigLIP on CPU, model cached
    with actions/cache; heads from private HF student/), log its answer next to Sonnet's in readings rows. 7 days, then a report with
    'would skip' share and precision of student-bare vs Sonnet and vs official reports, per pass.
+   Step (1) code SHIPPED 2026-11-30 07:30Z: read_cams writes readings/.read-now.jsonl; scripts/student_shadow.py 'stage' (collect job) copies
+   the read images to an Actions artifact after the deploy; a 'shadow' job (collect.yml, beside 'next', continue-on-error, 10 min) embeds
+   them with SigLIP-base on CPU and applies the heads pinned in config/student.json (v0-2026-11-30-i4-storm), same rule as answer_t();
+   rows -> private HF shadow/<date>.jsonl {t,p,c,h,a,q,pb,pu,pf,s,k}, one commit per reading run (~30-40/day). Only pip + public SigLIP
+   are cached (fork PRs can restore caches). Tested: numpy heads = sklearn predict_proba (1e-16), answers = answer_t 400/400, fake-HF
+   stage+run 8 real frames, dedupe. NEXT: check the first daylight shadow job (~14:00Z+) and shadow/ rows; report after 7 days (~12-07).
    (2) SWITCH only if student-bare precision >= 99% in shadow: student answers bare (no API call) only when ALL hold: P(bare) >= the
    shadow-picked gate, image usable, the pass has >= 30 confident teacher labels, no NWS winter alert or snow in the 12 h forecast,
    official report not snow/ice, and no snow seen on that pass in the last 6 h. Everything else goes to Sonnet (and Opus per the
