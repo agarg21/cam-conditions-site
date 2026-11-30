@@ -287,6 +287,14 @@ def cascade_check(now, ds, ucfg):
         L.append("- No bare spot checks in the window yet.")
     if tot["sh"]:
         L.append(f"- Shadow (before guardrails): Sonnet says snow on {pct(tot['hs'], tot['sh'])} of the student's confident bare calls.")
+    g = Counter(r.get("g") for r in reads if r.get("g"))
+    if g:
+        L.append("- Why the student sent images to Sonnet (row \"g\", 7 days): " + ", ".join(f"{k} {v}" for k, v in g.most_common()) + ".")
+    gs = Counter(r.get("g") for r in reads if r.get("g") and float(r.get("pb") or 0) >= gate
+                 and float(r.get("pb") or 0) * float(r.get("pu") or 0) >= SHOW_K)
+    if gs:
+        L.append(f"- Of those, images the student called bare with P(bare) >= {gate} and confidence >= {SHOW_K}: "
+                 + ", ".join(f"{k} {v}" for k, v in gs.most_common()) + ".")
     return L, flags
 
 
