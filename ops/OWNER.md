@@ -68,6 +68,18 @@
   owner's 100, 0 on the bake-off 300 and Teton storm). Guardrails and 10% spot check per QUEUE Q21. No night reads; unusable images
   skipped. Roll back (cascade false) if shadow or spot checks show snow shown bare above 1% of student-bare answers.
 
+- D23 (2026-11-30 16:09Z, owner: "New-state - yes, keep on expanding") APPROVED: add new states without a per-state yes when the
+  state's published terms allow public reuse of its camera images and road reports (credit the agency, follow its rules; record
+  the terms in config/SOURCES.md). Where the terms need permission or are unclear, draft the request in OWNER.md; Claude in chat
+  sends it after the owner's yes. Order: Q20 (Wyoming I-80, North Dakota, Minnesota, Wisconsin, Nevada, Arizona). Keyed APIs that
+  need an account are owner sign-ups.
+- D24 (2026-11-30, owner: "our steady state bill shouldn't go above $50 a month, if it goes - lets keep on finding ways to
+  optimize it as we expand") RULE: all Conditions Now Anthropic spend (readings + labels + tests) <= $50 per calendar month.
+  Readings cap stays $40 (D11). docs/costs.md shows the month total and projection against $50 daily. Before adding passes, states,
+  cadence or Opus use, check the projection; if it would pass $50, optimise first (student gate and coverage, Opus only on unsure,
+  fewer cameras per pass, batch API for calm reads, smaller images) and say what was done in the run note. December holds the last
+  of D8's one-time label budget: pace the daily installments so December's total stays <= $50.
+
 ## Not approved (ask first)
 - Any email or outreach (CDOT reply handling, B2B pitches), new sign-ups, Search Console changes, paid spend beyond D2.
 
