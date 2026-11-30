@@ -117,6 +117,12 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D28 (2026-11-30 21:35Z, operator, under D23) Arizona: sign up for an az511.com developer key and ask ADOT for permission? Recommend
+  NOT NOW (base demand small: "flagstaff road conditions" 720/mo, peak 18.1K; "i-17" 140, peak 5.4K; MN/WI first). No published reuse
+  terms: the az511 developer doc only says the API is for "mobile traffic apps for Arizona", key needs a registered account, 10 calls/60 s;
+  ADOT's site disclaimer says "Permission to reproduce may be required" and Arizona "retains all rights ... including ... the right of
+  distribution" (config/SOURCES.md AZ row). If yes: same draft as D27 with ADOT / az511.com, starting with I-17 and I-40 near Flagstaff;
+  page /roads/i-17-arizona/ (+ I-40) and /states/arizona/; road pages get no readings: $0 recurring (D24).
 - D27 (2026-11-30 20:45Z, operator, under D23) Minnesota, Wisconsin, Nevada: none publishes terms that allow public reuse (config/SOURCES.md
   rows). (a) Minnesota (49.5K/mo "minnesota road conditions", peak 301K): ask MnDOT for permission? Recommend YES. MnDOT's disclaimer has
   no reuse terms; cameras list is public JSON (data.dot.state.mn.us/iris/camera_pub; 148 rural cams incl. I-90 11, I-35 10, I-94 7);

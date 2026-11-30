@@ -124,6 +124,9 @@
    (b) MN/WI/NV read 2026-11-30 20:20-20:45Z: none publishes reuse terms (MN unclear; WI agreement needs WisDOT written consent;
    NV no terms, key needs an account) -> OWNER D27 (asks drafted, recommend MN yes, WI yes, NV not now); SOURCES.md rows. Next (b): Arizona
    (az511 IBI, likely the same: read its developer agreement), then wait on D25/D27.
+   (b) Arizona read 2026-11-30 21:25Z: no reuse terms (az511 doc: API for "mobile traffic apps", key needs an account; ADOT disclaimer:
+   "Permission to reproduce may be required") -> OWNER D28 (recommend not now); SOURCES.md AZ row. All six Q20b states read: only ND
+   allowed reuse; the rest wait on D25/D27/D28. Next under Q20: ND follow-ups (mirror resize, US 2/US 52 demand).
    ND follow-ups: US 2 / US 52 / ND hub demand check; mirror resize (NDDOT stills are 1920x1080 ~300 KB; 9 on I-94 = ~2.7 MB page).
 00. **Q16 leftovers.** The sprint is done (59 passes live 2026-11-30). Remaining passes where a source exists, one batch per run;
    full sprint notes (sources tried, skipped passes and why) in ops/queue-done-2026-11.md under Q16.
