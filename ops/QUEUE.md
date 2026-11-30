@@ -67,7 +67,7 @@
    worded "Cameras may show snow on the lanes" unless k>=0.7 or Opus agrees); do it only after a yes.
    Student report SHIPPED 2026-11-30 02:25Z (engine 63986bf): per-class snow/bare precision + recall per gate and confusion tables
    (truth x snow/bare/can't-tell) on both test sets; recall counts can't-tell as a miss. Student at gate 0.9 on the owner's 100:
-   snow 16/20 precision, 16/20 recall (Sonnet live gate 3/3, 3/20). Left: same tables in bakeoff.py label reports, storm checks, drift.py.
+   snow 16/20 precision, 16/20 recall (Sonnet live gate 3/3, 3/20). drift.py + storm_report.py SHIPPED 2026-11-30 03:45Z (a47bc89): drift pairs every reading (any k) with the official report and adds snow/bare precision + recall at k>=0.7 / 0.5 / no gate and the confusion table; storm report adds the same with the Opus re-read as reference (shows on the next storm; Teton report not re-run, so its owner-set section stays). First drift report (3c22395, 7 days, 408 firm pairs): fresh pairs at the live gate snow precision 4/4, recall 4/8, bare 108/110, 108/123; all pairs (incl. MDT/stale) snow 7/9, recall 7/26 (27%); at k>=0.5 all-pairs snow recall 15/26 but precision 15/39 (38%; fresh 6/8): evidence against showing snow from k>=0.5 without Opus agreement. Left: same tables in bakeoff.py label reports.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
