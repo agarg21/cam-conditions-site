@@ -128,8 +128,11 @@
    cameras (70). SHIPPED 2026-11-30 ~11:30Z (ea073d2): /roads/highway-26-oregon/ (whole US 26, every ODOT RW report, 9 rows Sunset Summit
    to Brogan Hill, ordered west to east (corridor "order": "west-east"; ODOT mileposts restart per state highway); 8 ODOT cameras Timber Jct to
    Eldorado Summit; Brogan Hill skipped ('image unavailable' since 11-24), ZigZag skipped (Clackamas County camera); links Government Camp,
-   Ochoco Pass; demand 'highway 26 oregon' 720/mo, peak 8,100). Next for (a): I-84 Idaho (Idaho 511 segments, needs an idaho corridor source), I-90 Montana
-   (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s), I-5 Oregon, I-90 Washington.
+   Ochoco Pass; demand 'highway 26 oregon' 720/mo, peak 8,100). SHIPPED 2026-11-30 ~12:40Z (f580300): /roads/i-5-oregon/ (every ODOT RW report on
+   I-5, 8 rows Siskiyou Summit to the north Douglas County line, NB before SB, corridor "order": "south-north"; ODOT posts none north of MP 168,
+   said on the page; 8 ODOT cameras Siskiyou MP 10 to I-205 Tualatin, none already on the 4 I-5 pass pages; demand 390/mo, peak 12,100).
+   Next for (a): I-84 Idaho (Idaho 511 segments, needs an idaho corridor source), I-90 Washington (WSDOT), I-90 Montana
+   (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s).
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
