@@ -25,9 +25,13 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python3 scripts/drift.py
+      - name: Anthropic API bill (aggregates only)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/costs.py
       - name: Commit
         run: |
           git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
-          git add docs/bakeoff/drift-*.md
+          git add docs/bakeoff/drift-*.md docs/costs.md
           git commit -m "Drift check report" || exit 0
           git pull --no-rebase -q && git push

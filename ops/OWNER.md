@@ -48,6 +48,17 @@
   wording quoted as published, credited "Iowa DOT" with a DIRECT link to https://511ia.org (their one request: no
   redirect or tracking links). They added hello@conditionsnow.com to their integrator list (notices concern video streams).
 
+- D18 (2026-11-30, owner in chat) APPROVED: Conditions Now keyword batches through the family-tripwise DataForSEO workflow
+  ("yes yes"), under that workflow's per-batch and total ceilings; action ID = the Conditions Now queue item (e.g. Q20). Batch
+  2026-11-30 (100 keywords, 12 SERPs) pushed as family-tripwise ops/research-requests/conditionsnow-expansion-demand-2026-11-30.json.
+- D19 (2026-11-30, owner) APPROVED: keep expanding (Q20). Corridor and pass pages from feeds already approved (D3, D7a, D13) need no
+  new row. New states: the operator reads each state's feed and terms (reading is free) and writes ONE yes/no row per state here
+  with a recommendation (feed, terms, demand, what pages); build only after the owner's yes.
+- D20 (2026-11-30, owner: "the only important part is we know our setup and steady state bill for anthropic API usage"):
+  docs/costs.md is rebuilt daily (scripts/costs.py in drift.yml): month spend vs the $40 readings cap, $/day, projection. Every
+  operator final message that touches readings or labels quotes the 7-day $/day and projected month. Any change that raises the
+  projected monthly bill (more passes read, cadence, Opus use) states the new projection first and needs it to fit the caps.
+
 ## Not approved (ask first)
 - Any email or outreach (CDOT reply handling, B2B pitches), new sign-ups, Search Console changes, paid spend beyond D2.
 

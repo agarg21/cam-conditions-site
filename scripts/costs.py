@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Anthropic API bill for Conditions Now (owner 2026-11-30: "the only important part is we know our setup and steady state
+bill for anthropic API usage").
+
+Reads the private HF dataset's readings/<date>.jsonl (Sonnet live readings), readings/audit-<date>.jsonl (Opus re-reads,
+"why" = storm | audit) and readings/ledger-<YYYY-MM>.json (dollars actually spent, from API usage), plus the repo's
+docs/bakeoff/label-ledger.json (training labels and tests). Writes docs/costs.md: aggregates only, no per-image rows.
+
+Per-read prices come from this month's ledger (dollars / reads); the model's usage-based cost is what the ledger adds up,
+so the daily dollars here are estimates that sum to the ledger. Projection = mean of the last 7 complete UTC days x 30.
+
+Run daily from .github/workflows/drift.yml. Env: HF_TOKEN. COSTS_LOCAL=1 reads readings/ as it is (tests).
+"""
+import json
+import os
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.environ.get("HF_DATASET", "agarg20/conditionsnow-cams")
+RDIR = os.path.join(ROOT, "readings")
+DAYS = 14
+SONNET_READ, OPUS_READ = 0.0055, 0.0153   # fallback USD per read (measured 2026-11-29: 8 reads $0.044, 3 re-reads $0.046)
+CAP = 40.0                                 # D11 readings cap, USD/month (scripts/read_cams.py MONTH_CAP_USD)
+
+
+def pull(now):
+    if os.environ.get("COSTS_LOCAL"):
+        return
+    from huggingface_hub import hf_hub_download
+    os.makedirs(RDIR, exist_ok=True)
+    names = []
+    for k in range(DAYS + 1):
+        d = (now - timedelta(days=k)).date()
+        names += [f"{d.isoformat()}.jsonl", f"audit-{d.isoformat()}.jsonl"]
+    months = {f"{now:%Y-%m}", f"{(now.replace(day=1) - timedelta(days=1)):%Y-%m}"}
+    names += [f"ledger-{m}.json" for m in months]
+    for n in names:
+        try:
+            p = hf_hub_download(REPO, f"readings/{n}", repo_type="dataset", token=os.environ["HF_TOKEN"], local_dir=ROOT)
+        except Exception:
+            continue  # missing day = nothing read
+
+
+def rows(name):
+    p = os.path.join(RDIR, name)
+    if not os.path.exists(p):
+        return []
+    out = []
+    for line in open(p):
+        line = line.strip()
+        if line:
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                pass
+    return out
+
+
+def main():
+    now = datetime.now(timezone.utc)
+    pull(now)
+    days = [(now - timedelta(days=k)).date() for k in range(DAYS, -1, -1)]
+    per = {}
+    for d in days:
+        s = rows(f"{d.isoformat()}.jsonl")
+        a = rows(f"audit-{d.isoformat()}.jsonl")
+        why = Counter(r.get("why", "audit") for r in a)
+        per[d] = {"sonnet": len(s), "storm": why.get("storm", 0), "audit": why.get("audit", 0),
+                  "passes": len({r.get("p") for r in s}), "storm_passes": len({r.get("p") for r in a if r.get("why") == "storm"})}
+
+    led = {}
+    p = os.path.join(RDIR, f"ledger-{now:%Y-%m}.json")
+    if os.path.exists(p):
+        led = json.load(open(p))
+    month = [d for d in days if d.strftime("%Y-%m") == f"{now:%Y-%m}"]
+    m_s = sum(per[d]["sonnet"] for d in month)
+    m_o = sum(per[d]["storm"] + per[d]["audit"] for d in month)
+    spent, a_usd = float(led.get("spent_usd", 0)), float(led.get("audit_usd", 0))
+    s_read = (spent - a_usd) / m_s if m_s and spent else SONNET_READ
+    o_read = a_usd / m_o if m_o and a_usd else OPUS_READ
+
+    def usd(d):
+        x = per[d]
+        return x["sonnet"] * s_read + (x["storm"] + x["audit"]) * o_read
+
+    full = [d for d in days if d < now.date() and per[d]["sonnet"]]
+    last7 = full[-7:]
+    avg = sum(usd(d) for d in last7) / len(last7) if last7 else 0.0
+    storm_days = [d for d in full if per[d]["storm"]]
+    calm_days = [d for d in full if not per[d]["storm"]]
+
+    lab = {}
+    lp = os.path.join(ROOT, "docs", "bakeoff", "label-ledger.json")
+    if os.path.exists(lp):
+        lab = json.load(open(lp))
+    jobs = lab.get("jobs", [])
+    lab_month = sum(float(j.get("usd", 0)) + float(j.get("usd_main", 0)) + float(j.get("usd_audit", 0))
+                    for j in jobs if str(j.get("date", "")).startswith(f"{now:%Y-%m}"))
+
+    L = [f"# Anthropic API bill, Conditions Now ({now:%Y-%m-%d %H:%MZ})", "",
+         "Aggregates only. Live readings = Sonnet on up to 2 cameras per pass, every 3 h in daylight (calm) or about hourly when",
+         "snow is seen or a winter alert is up; Opus re-reads every storm reading and ~10% of calm ones while spend is under pace.",
+         f"Readings stop for the month at the ${CAP:.0f} cap (D11). Training labels and tests are a separate ${lab.get('budget_usd', 40):.0f} total budget (D8).", "",
+         "## This month", "",
+         f"- Live readings: **${spent:.2f}** of ${CAP:.0f} (Opus re-reads ${a_usd:.2f}), {m_s} Sonnet reads, {m_o} Opus re-reads.",
+         f"- Measured price per read: Sonnet ${s_read:.4f}, Opus ${o_read:.4f}.",
+         f"- Labels and tests this month: ${lab_month:.2f}; all time ${float(lab.get('spent_usd', 0)):.2f} of ${float(lab.get('budget_usd', 40)):.0f}.", "",
+         "## Steady state", "",
+         f"- Last {len(last7)} full days: **${avg:.2f}/day, about ${avg * 30:.0f}/month** for live readings at today's settings.",
+         (f"- Calm days ({len(calm_days)}): ${sum(usd(d) for d in calm_days) / len(calm_days):.2f}/day." if calm_days else "- Calm days: none yet."),
+         (f"- Days with a storm ({len(storm_days)}): ${sum(usd(d) for d in storm_days) / len(storm_days):.2f}/day." if storm_days else "- Storm days: none yet."),
+         (f"- At that rate the ${CAP:.0f} cap is reached around day {int(CAP / avg) + 1} of a month; after that pages show no camera reading."
+          if avg * 30 > CAP else f"- That fits under the ${CAP:.0f} cap."), "",
+         "## By day (UTC)", "",
+         "| day | passes read | Sonnet reads | Opus storm | Opus audit | est. USD |", "|---|---:|---:|---:|---:|---:|"]
+    for d in days:
+        x = per[d]
+        if x["sonnet"] or x["storm"] or x["audit"]:
+            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['storm']} | {x['audit']} | {usd(d):.2f} |")
+    os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
+    open(os.path.join(ROOT, "docs", "costs.md"), "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
