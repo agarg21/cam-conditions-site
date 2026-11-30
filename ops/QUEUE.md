@@ -125,8 +125,10 @@
    RW report on I-84, 20 rows Troutdale to Ontario, EB/WB rows kept, wording as published, expiry flagged; 6 ODOT cameras Multnomah Falls to
    Farewell Bend, not the Deadman Pass ones; Arlington skipped as a City of Arlington camera; no forecast on a 360-mile road; links Deadman
    Pass). docs/discovery/feeds.txt "CORRIDOR" sections list every ODOT report and camera on I-84 and US 26 and Idaho I-84 segments (16) and
-   cameras (70). Next for (a): US 26 (9 ODOT reports Sunset Summit to Brogan Hill; Mt Hood part overlaps the Government Camp page, so
-   scope it Portland to Madras or as "US 26 Mt Hood"), I-84 Idaho (Idaho 511 segments, needs an idaho corridor source), I-90 Montana
+   cameras (70). SHIPPED 2026-11-30 ~11:30Z (ea073d2): /roads/highway-26-oregon/ (whole US 26, every ODOT RW report, 9 rows Sunset Summit
+   to Brogan Hill, ordered west to east (corridor "order": "west-east"; ODOT mileposts restart per state highway); 8 ODOT cameras Timber Jct to
+   Eldorado Summit; Brogan Hill skipped ('image unavailable' since 11-24), ZigZag skipped (Clackamas County camera); links Government Camp,
+   Ochoco Pass; demand 'highway 26 oregon' 720/mo, peak 8,100). Next for (a): I-84 Idaho (Idaho 511 segments, needs an idaho corridor source), I-90 Montana
    (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s), I-5 Oregon, I-90 Washington.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
