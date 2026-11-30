@@ -331,6 +331,55 @@ def odot_segments(run_dir, c):
     return sorted(rows, key=lambda r: (r["mp"], r["dir"] not in ("eastbound", "northbound")))
 
 
+IDAHO_STALE_H = 12  # an Idaho 511 segment report older than this is flagged on corridor pages
+
+
+def idaho_segments(run_dir, c):
+    """Every Idaho 511 road-condition segment on the corridor's route (Q20a, e.g. I-84), in milepost order.
+    Wording as published: overall status, then special conditions. Segment names keep ITD's own words ("/" -> "to")."""
+    rows = []
+    for r in load_run_json(run_dir, "idaho_winterroads.json") or []:
+        if norm_route(r.get("RoadwayName")) != norm_route(c["route"]):
+            continue
+        desc = (r.get("LocationDescription") or "").strip()
+        mm = re.search(r"(?:\bfrom\s+)?\bMP\s*([\d.]+)\s+to\s+MP\s*([\d.]+)", desc, re.I)
+        if not mm:
+            continue
+        m1, m2 = float(mm.group(1)), float(mm.group(2))
+        name = re.sub(r"\s*/\s*", " to ", desc[:mm.start()].strip(" ,"))
+        road = txt(r.get("Overall Status"))
+        if re.fullmatch(r"(no report|none|n/?a)?", road.strip(), re.I):
+            road = ""
+        special = txt(r.get("Special Conditions"))
+        st = {"road": road, "restrictions": [("Special conditions", special)] if special else []}
+        lv = classify(st) if (road or special) else "unknown"
+        cond = "; ".join(x for x in (road, special) if x) or "No report"
+        updated = datetime.fromtimestamp(r["LastUpdated"], timezone.utc) if r.get("LastUpdated") else None
+        rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": "", "where": name, "lon": 0.0,
+                     "cond": cond, "kind": (road[:1].upper() + road[1:].lower()) if road else ("Special conditions" if special else "No report"),
+                     "lv": lv, "updated": updated,
+                     "expired": bool(updated and (datetime.now(timezone.utc) - updated).total_seconds() > IDAHO_STALE_H * 3600)})
+    return sorted(rows, key=lambda r: (r["mp"], r["mp2"]))
+
+
+# Agency wording for report-list road pages (build_report_corridor). ODOT's expiry is its own field; Idaho's "expired"
+# is our flag for a segment report older than IDAHO_STALE_H hours.
+CORRIDOR_AGENCY = {
+    "odot-rw": {"state": "OR", "agency": "ODOT", "reports": "ODOT TripCheck road &amp; weather report", "site": "TripCheck",
+                "meta": "ODOT crews write these reports, so some are hours old",
+                "expired": "are past ODOT’s expiry time", "expired_one": "ODOT marks it as past its expiry time",
+                "cams": "ODOT", "wording": "Chain and tire wording here is ODOT’s own and can change within the hour once snow falls.",
+                "desc": "every ODOT TripCheck road report on {route}, chain advisories"},
+    "idaho-511": {"state": "ID", "agency": "Idaho 511", "reports": "Idaho 511 road-condition segment", "site": "511.idaho.gov",
+                  "meta": "Each segment shows when ITD last updated it",
+                  "expired": f"were last updated more than {IDAHO_STALE_H} hours ago",
+                  "expired_one": "",
+                  "cams": "the Idaho Transportation Department",
+                  "wording": "Road wording here is the Idaho Transportation Department’s own and can change within the hour once snow falls.",
+                  "desc": "every Idaho 511 road-condition segment on {route}"},
+}
+
+
 # 511MT map legend wording for each road-condition code (511mt.net legend, read 2026-11-28).
 MDT_WORDS = {"dry": "Dry", "dry_normal": "Dry", "wet": "Wet", "slush": "Slush", "icy_patches": "Icy Patches", "icy": "Icy",
              "packed_snow_patches": "Packed Snow Patches", "packed_snow": "Packed Snow", "snow_covered": "Snow Covered",
@@ -1500,25 +1549,29 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
     return page, worst, label, note
 
 
-def build_odot_corridor(c, segs, cams, fetched):
-    """An ODOT interstate/highway page (Q20a, e.g. /roads/i-84-oregon/): every ODOT TripCheck road & weather report on
-    the route, wording as published, plus ODOT cameras along it ("order": west-east for US 26, south-north for I-5).
-    Returns (html, worst, label)."""
+def build_report_corridor(c, segs, cams, fetched):
+    """A report-list road page (Q20a): every official report on the route, wording as published, plus the agency's cameras
+    along it. ODOT TripCheck road & weather reports (/roads/i-84-oregon/; "order": west-east for US 26, south-north for
+    I-5) or Idaho 511 road-condition segments (/roads/i-84-idaho/). Returns (html, worst, label)."""
+    ag = CORRIDOR_AGENCY[c["source"]]
+    st_code = ag["state"]
+    stname = STATE_NAMES[st_code]
     tz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
-    dot, link = DOT_NAMES["OR"]
+    dot, link = DOT_NAMES[st_code]
     order = ["closed", "snowice", "caution", "clear", "unknown"]
     worst = min((s["lv"] for s in segs), key=order.index) if segs else "unknown"
     kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
     label = kinds[0] if len(kinds) == 1 and worst != "unknown" else LEVELS[worst][1]
     short, path = c["short"], f"/roads/{c['slug']}/"
-    title = f"{short} Oregon Road Conditions & Webcams | Conditions Now"
-    desc = (f"{short} road conditions across Oregon, {c['between']}: every ODOT TripCheck road report on {c['route']}, "
-            f"chain advisories and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
+    title = f"{short} {stname} Road Conditions & Webcams | Conditions Now"
+    desc = (f"{short} road conditions across {stname}, {c['between']}: {ag['desc'].format(route=c['route'])} "
+            f"and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
+    noun = "segments" if c["source"] == "idaho-511" else "reports"
     by_kind = {}
     for s_ in segs:
         by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
-    tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} reports: '
+    tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} {noun}: '
                     f'{e(kind[:1].lower() + kind[1:])}</span></li>'
                     for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
 
@@ -1530,18 +1583,18 @@ def build_odot_corridor(c, segs, cams, fetched):
         if not s["updated"]:
             return ""
         t = s["updated"].astimezone(tz).strftime("%-I:%M %p %Z, %b %-d")
-        return f'ODOT report updated {t}' + (". ODOT marks it as past its expiry time" if s["expired"] else "")
+        return f'{ag["agency"]} report updated {t}' + (f'. {ag["expired_one"]}' if s["expired"] and ag["expired_one"] else "")
     hot = [s for s in segs if s["lv"] in ("closed", "snowice")]
     where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{e(where(s))}</strong>: {e(s["cond"])}</li>'
                                                     for s in hot[:8]) + "</ul>") if hot else ""
-    n_exp = sum(1 for s in segs if s["expired"])
+    n_exp, exp_txt = sum(1 for s in segs if s["expired"]), ag["expired"]
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
-                    f'<p class="verdict__source">Right now, worst report on {e(short)} in Oregon, from {dot}</p>'
+                    f'<p class="verdict__source">Right now, worst {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>'
                     f'<ul class="tally">{tally}</ul>{where_now}'
-                    f'<p class="verdict__meta">Wording as published by ODOT. ODOT crews write these reports, so some are hours old'
-                    f'{f"; {n_exp} of {len(segs)} are past ODOT’s expiry time, so trust the cameras more" if n_exp else ""}. '
-                    f'Crashes, closures and construction are not included here: check <a href="{link}">TripCheck</a> right '
+                    f'<p class="verdict__meta">Wording as published by {ag["agency"]}. {ag["meta"]}'
+                    f'{f"; {n_exp} of {len(segs)} {exp_txt}, so trust the cameras more" if n_exp else ""}. '
+                    f'Crashes, closures and construction are not included here: check <a href="{link}">{ag["site"]}</a> right '
                     f'before you drive.</p></section>')
     seg_html = "".join(
         f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
@@ -1549,37 +1602,39 @@ def build_odot_corridor(c, segs, cams, fetched):
         + (f'<span class="segments__fc">{e(when(s))}</span>' if when(s) else "") + '</li>'
         for s in segs) or '<li class="is-unknown"><span class="status-mark">No current report</span></li>'
     cam_html = "".join(
-        f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} Oregon webcam: {e(m["title"])}" '
-        f'width="640" height="480" {LAZY if i else ""}decoding="async">'
+        f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
+        f'width="640" height="{389 if c["source"] == "idaho-511" else 480}" {LAZY if i else ""}decoding="async">'
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
         f'</figcaption></figure>' for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on {e(short)}</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
-    trail = [("All passes", "/"), ("Oregon", "/states/oregon/"), (short, None)]
+    trail = [("All passes", "/"), (stname, f"/states/{hub_slug(st_code)}/"), (short, None)]
+    direction = ("South to north by milepost" if c.get("order") == "south-north" else
+                 "West to east" + ("" if c.get("order") == "west-east" else " by milepost"))
     body = f"""
 {crumbs_html(trail)}
-<h1 class="page-title">{e(short)} Oregon road conditions</h1>
-<p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across Oregon, {e(c['between'])}</span></p>
+<h1 class="page-title">{e(short)} {stname} road conditions</h1>
+<p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across {stname}, {e(c['between'])}</span></p>
 {verdict_html}
-<h2>{e(short)} road reports by section</h2>
+<h2>{e(short)} road {"conditions" if noun == "segments" else "reports"} by section</h2>
 <ul class="segments">{seg_html}</ul>
-<p class="note">{"South to north by milepost" if c.get("order") == "south-north" else "West to east" + ("" if c.get("order") == "west-east" else " by milepost")}. Every ODOT TripCheck road &amp; weather report on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
-<h2>{e(short)} Oregon webcams</h2>
+<p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
+<h2>{e(short)} {stname} webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from ODOT (<a href="{link}">TripCheck</a>), {"south to north" if c.get("order") == "south-north" else "west to east"}. {e(c.get("cam_note", ""))}</p>
+<p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {"south to north" if c.get("order") == "south-north" else "west to east"}. {e(c.get("cam_note", ""))}</p>
 {related_html}
 <h2>Before you go</h2>
-<ul class="checklist"><li>Check closures, crashes and chain requirements on <a href="{link}">TripCheck</a> right before you leave.</li>
-<li>Chain and tire wording here is ODOT’s own and can change within the hour once snow falls.</li></ul>
-{odot_disclaimer()}
+<ul class="checklist"><li>Check closures, crashes and chain requirements on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
+<li>{ag["wording"]}</li></ul>
+{odot_disclaimer() if c["source"] == "odot-rw" else ""}
 """
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",
           "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
           "breadcrumb": crumbs_ld([(n, f"{BASE}{u or path}") for n, u in trail])}
-    page = head(title, desc, path, social(title, desc, path, img, f"{short} Oregon webcam") + json_ld(ld)) + body + FOOT
+    page = head(title, desc, path, social(title, desc, path, img, f"{short} {stname} webcam") + json_ld(ld)) + body + FOOT
     return page, worst, label
 
 
@@ -1596,16 +1651,17 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     dot, link = DOT_NAMES["IA"]
     order = ["closed", "snowice", "caution", "clear", "unknown"]
     for c in corridors:
-        if c.get("source") == "odot-rw":
+        if c.get("source") in CORRIDOR_AGENCY:
+            ag = CORRIDOR_AGENCY[c["source"]]
             try:
-                segs = odot_segments(run_dir, c) if run_dir else []
+                segs = ((odot_segments if c["source"] == "odot-rw" else idaho_segments)(run_dir, c)) if run_dir else []
             except Exception as ex:  # a feed changing shape must never stop the deploy
                 print(f"status failed for {c['slug']}: {type(ex).__name__}: {ex}")
                 segs = []
             cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
             for m in cams:
                 m["site_url"] = mirror(m)
-            page, worst, label = build_odot_corridor(c, segs, cams, fetched)
+            page, worst, label = build_report_corridor(c, segs, cams, fetched)
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
@@ -1615,9 +1671,10 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                      f'loading="lazy" decoding="async">') if cams else ""
             other.setdefault(c["state"], []).append((path, c["short"], (
                 f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
-                f'<span class="pass-row__name">{e(c["short"])} in Oregon</span>'
+                f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
-                f'<span class="pass-row__road">worst of {len(segs)} ODOT reports</span>'
+                f'<span class="pass-row__road">worst of {len(segs)} {ag["agency"]} '
+                f'{"segments" if c["source"] == "idaho-511" else "reports"}</span>'
                 f'</span>{thumb}</a></li>'), ""))
             continue
         if c.get("source") == "caltrans-cc":

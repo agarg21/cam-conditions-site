@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera).",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera). I-84 Idaho (2026-11-30): every Idaho 511 winter-road segment on I-84 (idaho_winterroads.json, IDAHO511_KEY), wording as published; 8 ITD RWIS cameras MP 3 to MP 228, each verified as a current JPEG 2026-11-30 13:25Z (overlay times 06:03-06:22 MST); Sweetzer Summit cameras stay on its pass page; ACHD and ODOT cameras on the Idaho 511 map skipped.",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -663,6 +663,74 @@
      "image": "https://www.tripcheck.com/roadcams/cams/i5i205_pid563.jpg",
      "lat": 45.36809,
      "lon": -122.75896
+    }
+   ]
+  },
+  {
+   "slug": "i-84-idaho",
+   "name": "I-84 in Idaho",
+   "short": "I-84",
+   "state": "ID",
+   "route": "I-84",
+   "source": "idaho-511",
+   "tz": "America/Boise",
+   "between": "from the Oregon line at Fruitland through Caldwell, Nampa, Boise, Mountain Home, Glenns Ferry, Twin Falls and Burley to Sweetzer Summit and the Utah line",
+   "scope_note": "The Oregon side of I-84 has its own page.",
+   "cam_note": "Sweetzer Summit cameras are on the Sweetzer Summit page.",
+   "related": [
+    {
+     "slug": "sweetzer-summit",
+     "name": "Sweetzer Summit (I-84)"
+    }
+   ],
+   "cams": [
+    {
+     "title": "I-84 at the US 95 interchange (Fruitland), looking west, milepost 3",
+     "image": "https://511.idaho.gov/map/Cctv/346",
+     "lat": 43.9697,
+     "lon": -116.912
+    },
+    {
+     "title": "I-84 at Caldwell, eastbound, milepost 26.8",
+     "image": "https://511.idaho.gov/map/Cctv/296",
+     "lat": 43.6706,
+     "lon": -116.678
+    },
+    {
+     "title": "I-84 at the Wye interchange (I-184, Boise), eastbound, milepost 49.2",
+     "image": "https://511.idaho.gov/map/Cctv/26",
+     "lat": 43.5962,
+     "lon": -116.289
+    },
+    {
+     "title": "I-84 at Simco Road, westbound, milepost 74.3",
+     "image": "https://511.idaho.gov/map/Cctv/929",
+     "lat": 43.3445,
+     "lon": -115.953
+    },
+    {
+     "title": "I-84 at Hammett Hill, eastbound, milepost 102.9",
+     "image": "https://511.idaho.gov/map/Cctv/888",
+     "lat": 43.0481,
+     "lon": -115.58
+    },
+    {
+     "title": "I-84 at Tuttle, eastbound, milepost 149",
+     "image": "https://511.idaho.gov/map/Cctv/865",
+     "lat": 42.837,
+     "lon": -114.817
+    },
+    {
+     "title": "I-84 at the Valley interchange, westbound, milepost 189.7",
+     "image": "https://511.idaho.gov/map/Cctv/618",
+     "lat": 42.5744,
+     "lon": -114.148
+    },
+    {
+     "title": "I-84 at Yale Road, eastbound, milepost 228",
+     "image": "https://511.idaho.gov/map/Cctv/603",
+     "lat": 42.5171,
+     "lon": -113.425
     }
    ]
   }
