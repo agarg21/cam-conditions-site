@@ -3,7 +3,7 @@
 bill for anthropic API usage").
 
 Reads the private HF dataset's readings/<date>.jsonl (Sonnet live readings), readings/audit-<date>.jsonl (Opus re-reads,
-"why" = storm | audit) and readings/ledger-<YYYY-MM>.json (dollars actually spent, from API usage), plus the repo's
+"why" = storm | unsure | audit) and readings/ledger-<YYYY-MM>.json (dollars actually spent, from API usage), plus the repo's
 docs/bakeoff/label-ledger.json (training labels and tests). Writes docs/costs.md: aggregates only, no per-image rows.
 
 Per-read prices come from this month's ledger (dollars / reads); the model's usage-based cost is what the ledger adds up,
@@ -68,7 +68,8 @@ def main():
         s = [r for r in s if not str(r.get("m", "")).startswith("student")]
         a = rows(f"audit-{d.isoformat()}.jsonl")
         why = Counter(r.get("why", "audit") for r in a)
-        per[d] = {"sonnet": len(s), "student": len(st), "storm": why.get("storm", 0), "audit": why.get("audit", 0),
+        per[d] = {"sonnet": len(s), "student": len(st), "storm": why.get("storm", 0), "unsure": why.get("unsure", 0),
+                  "audit": why.get("audit", 0),
                   "passes": len({r.get("p") for r in s}), "storm_passes": len({r.get("p") for r in a if r.get("why") == "storm"})}
 
     led = {}
@@ -77,14 +78,14 @@ def main():
         led = json.load(open(p))
     month = [d for d in days if d.strftime("%Y-%m") == f"{now:%Y-%m}"]
     m_s = sum(per[d]["sonnet"] for d in month)
-    m_o = sum(per[d]["storm"] + per[d]["audit"] for d in month)
+    m_o = sum(per[d]["storm"] + per[d]["unsure"] + per[d]["audit"] for d in month)
     spent, a_usd = float(led.get("spent_usd", 0)), float(led.get("audit_usd", 0))
     s_read = (spent - a_usd) / m_s if m_s and spent else SONNET_READ
     o_read = a_usd / m_o if m_o and a_usd else OPUS_READ
 
     def usd(d):
         x = per[d]
-        return x["sonnet"] * s_read + (x["storm"] + x["audit"]) * o_read
+        return x["sonnet"] * s_read + (x["storm"] + x["unsure"] + x["audit"]) * o_read
 
     full = [d for d in days if d < now.date() and per[d]["sonnet"]]
     last7 = full[-7:]
@@ -102,7 +103,8 @@ def main():
 
     L = [f"# Anthropic API bill, Conditions Now ({now:%Y-%m-%d %H:%MZ})", "",
          "Aggregates only. Live readings = Sonnet on up to 2 cameras per pass, every 3 h in daylight (calm) or about hourly when",
-         "snow is seen or a winter alert is up; Opus re-reads every storm reading and ~10% of calm ones while spend is under pace.",
+         "snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure readings (k < 0.7) in storms, its unsure snow calls",
+         "outside storms, and ~10% of calm ones (the last two only while spend is under pace) (D22).",
          f"Readings stop for the month at the ${CAP:.0f} cap (D11). Training labels and tests are a separate ${lab.get('budget_usd', 40):.0f} total budget (D8).", "",
          "## This month", "",
          f"- Live readings: **${spent:.2f}** of ${CAP:.0f} (Opus re-reads ${a_usd:.2f}), {m_s} Sonnet reads, {m_o} Opus re-reads.",
@@ -115,12 +117,12 @@ def main():
          (f"- At that rate the ${CAP:.0f} cap is reached around day {int(CAP / avg) + 1} of a month; after that pages show no camera reading."
           if avg * 30 > CAP else f"- That fits under the ${CAP:.0f} cap."), "",
          "## By day (UTC)", "",
-         "| day | passes read | Sonnet reads | student alone (free) | Opus storm | Opus audit | est. USD |",
-         "|---|---:|---:|---:|---:|---:|---:|"]
+         "| day | passes read | Sonnet reads | student alone (free) | Opus storm | Opus unsure snow | Opus audit | est. USD |",
+         "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for d in days:
         x = per[d]
-        if x["sonnet"] or x["student"] or x["storm"] or x["audit"]:
-            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['student']} | {x['storm']} | {x['audit']} | {usd(d):.2f} |")
+        if x["sonnet"] or x["student"] or x["storm"] or x["unsure"] or x["audit"]:
+            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['student']} | {x['storm']} | {x['unsure']} | {x['audit']} | {usd(d):.2f} |")
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     open(os.path.join(ROOT, "docs", "costs.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))

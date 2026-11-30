@@ -1165,9 +1165,9 @@ def ski_html(slug, name, ski):
 
 # ------------------------------------------------------------------ our camera readings (Q13, D9)
 
-SEV = {"bare": 0, "partly": 1, "covered": 2, "ice": 2}
+SEV = {"bare": 0, "partly": 1, "snow": 1, "covered": 2, "ice": 2}
 LANE_WORDS = {"bare": "bare lanes", "partly": "some snow or slush on the lanes", "covered": "snow-covered lanes",
-              "ice": "ice on the lanes"}
+              "ice": "ice on the lanes", "snow": "snow on the lanes"}  # "snow": Sonnet unsure + Opus agree (Q22)
 CL_WORDS = {"vis": "Center line visible", "part": "Center line partly covered by snow",
             "hid": "Center line buried under snow"}
 CURRENT = 75 * 60  # a reading older than this (seconds) is not "now"
@@ -1175,7 +1175,16 @@ CALM = 200 * 60    # calm passes are read about every 3 h (D11): show such a rea
 
 
 def confident(r):
-    return r.get("k", 0) >= read_cams.SHOW_K and r.get("s") in SEV and r.get("u") in ("ok", None)
+    return ((r.get("k", 0) >= read_cams.SHOW_K or r.get("_two")) and r.get("s") in SEV
+            and r.get("u") in ("ok", None))
+
+
+def two_readers(r):
+    """Q22 (owner D22): Sonnet unsure (k < SHOW_K) but Sonnet and Opus both see snow on the lanes -> shown as "snow on the
+    lanes" (no finer split, since the two may differ on how much), marked _two. Bare never comes from this rule."""
+    if float(r.get("k") or 0) < read_cams.SHOW_K and read_cams.two_say_snow(r):
+        r["s"], r["_two"] = "snow", True
+    return r
 
 
 def sun_up(p, when):
@@ -1209,9 +1218,11 @@ def camread_html(p, rows, cams, fetched, tz, credit):
         if SEV[worst["s"]] != SEV[best["s"]]:
             lines.append(f"{titles.get(worst['c'], 'One camera')}: {LANE_WORDS[worst['s']]}; "
                          f"{titles.get(best['c'], 'the other')}: {LANE_WORDS[best['s']]}.")
-        cl = [r.get("cl") for r in sure if r.get("cl") in CL_WORDS]
+        cl = [r.get("cl") for r in sure if r.get("cl") in CL_WORDS and not r.get("_two")]
         if cl:
             lines.append(CL_WORDS[max(cl, key=["vis", "part", "hid"].index)] + ".")
+        if worst.get("_two"):
+            lines.append("Two of our readers agree on snow.")
         read_at = f"Read at {hm(max(r['_t'] for r in sure))} from the latest images. "
     else:
         read_at = ""
@@ -1224,6 +1235,8 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             t = max(r["_t"] for r in recent)
             cls = "is-snowice" if SEV[w["s"]] else "is-clear"
             head = f"Cameras at {hm(t)}: {LANE_WORDS[w['s']]}"
+            if w.get("_two"):
+                lines.append("Two of our readers agree on snow.")
             lines.append("When it’s calm we read the cameras about every 3 hours; hourly when snow is forecast or seen.")
         elif clear:
             r = clear[-1]
@@ -1835,7 +1848,7 @@ def build():
         past.setdefault(r["p"], []).append(r)
     reads = {}
     for r in read_cams.load(fetched):
-        reads.setdefault(r["p"], []).append(r)
+        reads.setdefault(r["p"], []).append(two_readers(r))
     stamp = int(fetched.timestamp())
     history_thumbs({p["slug"]: reads[p["slug"]] for p in passes if p.get("read", True) and p["slug"] in reads}, fetched)
     import concurrent.futures as cf

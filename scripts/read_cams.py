@@ -10,11 +10,14 @@ one compact row per camera image:
 Spend: readings/ledger-<YYYY-MM>.json in the same dataset; stops at MONTH_CAP_USD (D11: up to $40/month).
 Every ready pass is read unless it sets "read": false in config/passes.json (D11).
 
-Opus re-reads (Q13 audit, Q14 storm check) go to readings/audit-<UTC date>.jsonl, same row shape plus "why"
-("storm" or "audit"); the site never shows them. Storm mode (Q14): while NWS has a winter storm / winter weather alert
-for the pass point, or forecasts >= 2 in of snow in the next 24 h, and for 12 h after, every reading gets an Opus
-re-read. Storm windows are kept in readings/storms.json. Outside storms about AUDIT_SHARE of readings get one, only
-while the month's spend is under pace for the cap. Both count in the same D9 ledger.
+Opus re-reads (Q13 audit, Q14 storm check, Q22 second look) go to readings/audit-<UTC date>.jsonl, same row shape
+plus "why" ("storm", "unsure" or "audit"), and Opus's lanes ride on the Sonnet row as "o"/"ou"/"ok". Storm mode (Q14):
+while NWS has a winter storm / winter weather alert for the pass point, or forecasts >= 2 in of snow in the next 24 h,
+and for 12 h after. Storm windows are kept in readings/storms.json. Q22 (D22): Opus re-reads only Sonnet's unsure
+readings (k < SHOW_K): always in storm mode, and outside storms the unsure snow calls while the month's spend is under
+pace; plus about AUDIT_SHARE of routine readings while under pace. The page shows "snow on the lanes" when Sonnet is
+sure (k >= SHOW_K) or when Sonnet and Opus both say snow (two_say_snow); bare still needs Sonnet k >= SHOW_K or the
+student. All count in the same D9 ledger.
 
   read_cams.py pull   download today's and yesterday's readings and this month's ledger (missing = empty)
   read_cams.py read   read the cameras that are due in the latest collector run, append rows
@@ -266,6 +269,27 @@ def cascade_split(due, run_dir, now, storm, snow6, cfg, answer_fn=None):
     return student, sonnet, extra, tally
 
 
+def second_look(r, in_storm, routine_ok, picked):
+    """Why Opus re-reads this Sonnet reading, or "" (Q22, owner D22 2026-11-30). Only Sonnet's unsure readings
+    (k < SHOW_K) get one: in storm mode always ("storm"); outside storms when Sonnet says snow on the lanes ("unsure"),
+    while the month's spend is under pace. Confident Sonnet readings get no Opus, except the routine ~AUDIT_SHARE
+    audit sample while under pace (drift check)."""
+    if not r:
+        return ""
+    unsure = float(r.get("k") or 0) < SHOW_K
+    if in_storm:
+        return "storm" if unsure else ""
+    if unsure and r.get("s") in SNOW_S and routine_ok:
+        return "unsure"
+    return "audit" if routine_ok and picked else ""
+
+
+def two_say_snow(r):
+    """Q22 (D22): Sonnet's unsure reading and Opus's second look both see snow on the lanes, on a usable image."""
+    return (r.get("s") in SNOW_S and r.get("o") in SNOW_S and r.get("u") in ("ok", None)
+            and r.get("ou") in ("ok", None))
+
+
 def audit_pick(now, c):
     """Deterministic ~AUDIT_SHARE sample of routine readings."""
     import hashlib
@@ -406,15 +430,17 @@ def read():
         raw = open(os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg'), "rb").read()
         b64 = base64.b64encode(b.shrink(raw)[0]).decode()
         out = call(MODEL, b64)
-        why = "storm" if c["pass"] in storm else "audit" if routine_ok and audit_pick(now, c) else ""
-        return c, out, (why, call(AUDIT_MODEL, b64)) if why and out.get("reading") else None
+        why = second_look(out.get("reading"), c["pass"] in storm, routine_ok, audit_pick(now, c))
+        return c, out, (why, call(AUDIT_MODEL, b64)) if why else None
 
-    def row(c, r, model):
+    def row(c, r, model, opus=None):
         out = {"t": now.isoformat(), "p": c["pass"], "c": c["cam"], "s": r.get("s"), "cl": r.get("cl"),
                "b": r.get("b"), "f": r.get("f"), "v": r.get("v"), "u": r.get("u"),
                "k": round(float(r.get("k") or 0), 2), "m": f"{model}-{PROMPT}"}
         if model == MODEL:
             out.update(extra.get((c["pass"], c["cam"]), {}))
+            if opus:  # Q22 (D22): Opus's second look rides on the Sonnet row, so the page can see when both say snow
+                out.update(o=opus.get("s"), ou=opus.get("u"), ok=round(float(opus.get("k") or 0), 2))
         return out
 
     def keep_thumb(c):  # Q17: keep the image this reading came from, small
@@ -435,15 +461,17 @@ def read():
             if not r:
                 print("reading failed:", c["pass"], c["cam"], out.get("error"))
                 continue
-            rows.append(row(c, r, MODEL))
-            keep_thumb(c)
+            opus = None
             if aud:
                 why, aout = aud
                 ausd += b.cost(AUDIT_MODEL, aout.get("usage", {}))
                 if aout.get("reading"):
-                    audits.append(dict(row(c, aout["reading"], AUDIT_MODEL), why=why))
+                    opus = aout["reading"]
+                    audits.append(dict(row(c, opus, AUDIT_MODEL), why=why))
                 else:
                     print("audit failed:", c["pass"], c["cam"], aout.get("error"))
+            rows.append(row(c, r, MODEL, opus))
+            keep_thumb(c)
     srows = []
     for c, r in student:  # Q21 cascade: the student's own answers, no API call
         srows.append({"t": now.isoformat(), "p": c["pass"], "c": c["cam"], **r, "m": "student-v0"})
