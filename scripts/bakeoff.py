@@ -389,6 +389,41 @@ def collapse_v2(s):
     return {"bare": "bare", "partly": "snow", "covered": "snow", "ice": "snow"}.get(s, "unknown")
 
 
+CLASS_GATES = ((0.7, "k >= 0.7 (live)"), (0.6, "k >= 0.6"), (0.5, "k >= 0.5"), (0.0, "no gate"))
+
+
+def _pct(a, n):
+    return f"{a}/{n} ({a / n:.0%})" if n else "–"
+
+
+def class_lines(pairs, ref="reference"):
+    """Q19 per-class table. pairs = [(truth, ours, k)]: truth bare|snow (others ignored), ours = collapsed reading.
+    Our answer at a gate is bare/snow only when k >= gate, else can't tell. Precision counts answers only; recall
+    counts can't tell as a miss. Aggregates only."""
+    firm = [(t, o, float(k or 0)) for t, o, k in pairs if t in ("bare", "snow")]
+    if not firm:
+        return [f"- No images with a firm {ref} answer (bare or snow)."]
+    L = ["| gate | snow precision | snow recall | bare precision | bare recall | answered |",
+         "|---|---:|---:|---:|---:|---:|"]
+
+    def conf(g):
+        return Counter((t, o if o in ("bare", "snow") and k >= g else "cant") for t, o, k in firm)
+    for g, name in CLASS_GATES:
+        m = conf(g)
+        cells = []
+        for c in ("snow", "bare"):
+            hit, said, truth = m[(c, c)], m[("snow", c)] + m[("bare", c)], sum(m[(c, x)] for x in ("snow", "bare", "cant"))
+            cells += [_pct(hit, said), _pct(hit, truth)]
+        ans = len(firm) - m[("snow", "cant")] - m[("bare", "cant")]
+        L.append(f"| {name} | " + " | ".join(cells) + f" | {_pct(ans, len(firm))} |")
+    m = conf(CLASS_GATES[0][0])
+    L += ["", f"Confusion at the live gate (rows = {ref}, columns = ours):", "",
+          f"| {ref} \\ ours | snow | bare | can't tell |", "|---|---:|---:|---:|"]
+    for t in ("snow", "bare"):
+        L.append(f"| {t} | {m[(t, 'snow')]} | {m[(t, 'bare')]} | {m[(t, 'cant')]} |")
+    return L
+
+
 V2_TO_V1 = {  # v2 code -> v1 value, per field, for agreement with the v1.1 Opus reference
     "u": ("image_usable", {"obst": "lens_obstructed", "stale": "frozen_or_stale", "off": "offline_placeholder",
                            "nr": "not_road_view"}),
@@ -875,6 +910,10 @@ def label(req, key, api, rows, hf_hub_download, lines, out_md, today):
             if sub:
                 lines.append(f"- {h or 'no hint'}: {len(sub)} labelled, snow {sub.count('snow')} "
                              f"({sub.count('snow') / len(sub):.0%}), bare {sub.count('bare')}.")
+    lines += ["", f"Per class (Q19), {model} vs the Opus audit as reference (Opus is not ground truth; Opus missed snow "
+              "more than Sonnet on the Teton storm set):", ""]
+    lines += class_lines([(collapse_v2(x["audit_opus"].get("s")), collapse_v2(x["reading"].get("s")), x["reading"].get("k"))
+                          for x in aud], ref="Opus")
     lines.append("")
     open(out_md, "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))
@@ -1050,6 +1089,10 @@ def humantest(req, key, hf_hub_download, lines, out_md, today):
             right = sum(g(v, i, kmin) == human[i]["road"] for i in ans)
             fs = sum(g(v, i, kmin) == "snow" and human[i]["road"] == "bare" for i in ans)
             lines.append(f"| {v} | {kmin} | {len(ans)}/{len(dt)} | {right}/{max(len(ans), 1)} ({right / max(len(ans), 1):.0%}) | {fs} |")
+    for v in pv:
+        lines += ["", f"Per class (Q19), day + twilight, owner's answer as truth, prompt {v}:", ""]
+        lines += class_lines([(human[i]["road"], collapse_v2(rd(v, i).get("s")), rd(v, i).get("k")) for i in dt],
+                             ref="owner")
     if "v4" in pv:
         lines += ["", "v4 center line (cl) vs the person's lane answer, all lights:", "",
                   "| cl | person bare | person snow | person can't tell |", "|---|---:|---:|---:|"]

@@ -1,5 +1,5 @@
 # State
-run: 2026-11-30T05:18Z operator (claim)
+run: none
 active: Q6a (daily label installments); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
@@ -12,4 +12,4 @@ holds:
 - Q12: D16 yes to both. Pack live (11-26, 11-27 packed 04:25Z 11-30; nightly cron packs indexed days >=2 days old: 11-28 + 11-29 on 12-01 04:40Z, check docs/plan/archive-pack.md). Readers go through scripts/hfraw.py (engine student has its own fallback). Thinning (D16b) from ~12-27.
 - Q6 student v0: DONE 2026-11-29 (HF_TOKEN added by owner; run 46221816174, reports/student-v0-2026-11-29.md in the engine repo). Owner's 100 day+twilight: 77% at gate 0.5, 90% at 0.9 answering 67% (Sonnet: 98% at k>=0.7 answering 63%). Only 68 confident snow labels: needs storm labels before it can replace Sonnet.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-30T04:17-04:40Z Q12 pack (D16a): archive_pack.py + hfraw.py (9d1c3de, engine 3acbf1a); live run packed 11-26 + 11-27 (3,923 files -> 24 shards), loose removed, re-read 25/25 each. No site change, no new URLs, no spend.
+last_run: 2026-11-30T05:18-05:50Z Q19 per-class tables in bakeoff.py humantest + label reports (code only, synthetic harness checked by hand). No site change, no new URLs, no spend.
