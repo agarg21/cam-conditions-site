@@ -1,5 +1,5 @@
 # State
-run: 2026-11-30T22:20Z operator (ND mirror resize, Q20)
+run: none
 active: Q22 cost check from 12-01 docs/costs.md ('Opus unsure snow' column); Q21 daily spot-check (D21 rollback rule); Q6a (daily label installments); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
@@ -14,4 +14,4 @@ holds:
 - Q20b Wyoming: waiting on owner D25 (send WYDOT permission request).
 - Q20b MN/WI/NV: waiting on owner D27 (MN + WI permission asks drafted; NV not now). Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-30T21:20-21:40Z Q20b Arizona terms (D23): no published reuse terms (az511 key needs an account; ADOT 'permission to reproduce may be required') -> OWNER D28 + SOURCES.md AZ row; no site change. Next: ND mirror resize (9 x ~300 KB stills on I-94); 12-01: Q6a installment 5, Q22 cost check, allow-list re-count.
+last_run: 2026-11-30T22:20-22:50Z Q20 ND mirror resize (8a752b6): NDDOT stills served at 960 px; live I-94 9 cams 874 KB (was ~2.5 MB); collect run 46526696169 green. Next: 12-01: Q6a installment 5, Q22 cost check, allow-list re-count; ND US 2/US 52 demand.

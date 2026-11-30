@@ -127,7 +127,9 @@
    (b) Arizona read 2026-11-30 21:25Z: no reuse terms (az511 doc: API for "mobile traffic apps", key needs an account; ADOT disclaimer:
    "Permission to reproduce may be required") -> OWNER D28 (recommend not now); SOURCES.md AZ row. All six Q20b states read: only ND
    allowed reuse; the rest wait on D25/D27/D28. Next under Q20: ND follow-ups (mirror resize, US 2/US 52 demand).
-   ND follow-ups: US 2 / US 52 / ND hub demand check; mirror resize (NDDOT stills are 1920x1080 ~300 KB; 9 on I-94 = ~2.7 MB page).
+   ND follow-ups: US 2 / US 52 / ND hub demand check. Mirror resize SHIPPED 2026-11-30 ~22:35Z (8a752b6): mirror() max width per source
+   (MIRROR_MAX_W nd-rcrs 960, q80; 22:18Z sample I-94 2,517 -> 892 KB, I-29 2,146 -> 746 KB; HF raw full size). Iowa stills reach 1920x1080
+   too (~164 KB mean) but D13 consent does not address resizing; MDT says unmodified: both left as-is.
 00. **Q16 leftovers.** The sprint is done (59 passes live 2026-11-30). Remaining passes where a source exists, one batch per run;
    full sprint notes (sources tried, skipped passes and why) in ops/queue-done-2026-11.md under Q16.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
