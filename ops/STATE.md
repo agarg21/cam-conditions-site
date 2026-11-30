@@ -3,7 +3,7 @@ run: 2026-11-30T15:20Z I-90 Washington road page (Q20a)
 active: Q22 cost check from 12-01 docs/costs.md ('Opus unsure snow' column); Q21 daily spot-check (D21 rollback rule); Q6a (daily label installments); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
-to_index: /roads/highway-50/, /roads/highway-88/ (added 2026-11-30 ~08:30Z), /roads/i-84-oregon/ (~10:45Z), /roads/highway-26-oregon/ (~11:30Z), /roads/i-5-oregon/ (~12:40Z), /roads/i-84-idaho/ (~13:50Z) (D12: list only pages added in the last 24 h)
+to_index: (none; batch 3 requested 2026-11-30 15:35Z) (D12: list only pages added in the last 24 h)
 holds:
 - Q8 Colorado: waiting for CDOT reply (sent 2026-11-27 09:40Z from apoorv20@gmail.com, cc hello@).
 - Q9 Search Console: no cloud access.

@@ -42,6 +42,9 @@
   So: inspect first, request only pages Google doesn't know yet.
   2026-11-29 15:45Z: already indexed on their own: homestake-pass, lake-tahoe, midvale-hill (pages >~1 day old are indexed
   from the sitemap); requested: /roads/us-395-eastern-sierra/, /passes/flesher-pass/, /passes/big-hole-pass/ (all <1 day old).
+  2026-11-30 15:35Z (batch 3, Claude in chat via the owner's Chrome): requested /roads/highway-50/, /roads/highway-88/,
+  /roads/i-84-oregon/, /roads/highway-26-oregon/, /roads/i-5-oregon/, /roads/i-84-idaho/ (all 'URL is unknown to Google'; all in
+  the sitemap and linked from the home page, all 200 live).
 
 - D13 (2026-11-28 18:03Z, Iowa DOT written consent, S. Sinclair Stolle, Traffic Management Systems Engineer, reply to the
   2026-11-28 01:25Z request) Iowa is approved: Iowa DOT camera stills (unmodified, no video streams) and road-condition
