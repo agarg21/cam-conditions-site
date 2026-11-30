@@ -9,6 +9,7 @@ GitHub Pages. Camera images are served from our own copies (ODOT requires mirror
 import glob
 import html
 import json
+from urllib.parse import quote
 import math
 import os
 import re
@@ -215,8 +216,12 @@ def idaho_status(run_dir, p):
         return None
     special = txt(r.get("Special Conditions"))
     restr = [("Special conditions", special)] if special else []
+    where = r.get("LocationDescription", "")
+    seg = re.split(r"\s+from\s+MP\b", where, maxsplit=1)[0].strip()
     return {"road": road, "weather": txt(r.get("Weather Conditions")), "temp": "",
-            "restrictions": restr, "where": r.get("LocationDescription", ""),
+            # Idaho 511 has no page per pass; its road-conditions list filtered to this segment is the closest (owner 2026-11-30)
+            "link": "https://511.idaho.gov/roadconditions?search=" + quote(seg) if seg else None,
+            "restrictions": restr, "where": where,
             "updated": datetime.fromtimestamp(r["LastUpdated"], timezone.utc) if r.get("LastUpdated") else None}
 
 
@@ -527,7 +532,7 @@ def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="t
     label, lines, updated = o
     link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"
     body = "".join(f"<li>{e(x)}</li>" for x in lines)
-    return (f'<section class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast">'
+    return (f'<section data-nosnippet class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast">'
             f'<h2 class="outlook__ask">Next {OUTLOOK_HOURS} hours{e(at)}</h2>'
             f'<p class="outlook__label">{e(label)}</p><ul class="outlook__lines">{body}</ul>'
             f'<p class="outlook__meta">National Weather Service forecast {e(spot)}, updated '
@@ -664,6 +669,7 @@ def head(title, desc, path, extra=None):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;800&family=Public+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0f5c45"></head>
 <body><header class="site-header"><div class="wrap"><a class="wordmark" href="/" aria-label="Conditions Now, home">{WORDMARK}<span class="wordmark__a">Conditions</span><span class="wordmark__b">Now</span></a>
 <nav><a href="/#passes">All passes</a></nav></div></header>
@@ -767,7 +773,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None):
     cls, label = LEVELS[level]
     label = (st or {}).get("label") or label
     dot, link = DOT_NAMES[state]
-    link = official or link  # the agency's page for this pass when it has one (owner 2026-11-29)
+    link = official or (st or {}).get("link") or link  # the agency's page for this pass or segment when it has one (owner)
     rows, other = answers(st, level, state)
     def shown(q):
         if q == "Open?" and name:
@@ -776,7 +782,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None):
     qa = "".join(f'<dt>{shown(q)}</dt><dd><strong>{e(a)}</strong> <span class="verdict__quote">{e(d)}</span></dd>'
                  for q, a, d in rows)
     if not st:
-        return (f'<section class="verdict {cls}" aria-label="Current road status">'
+        return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
                 f'<p class="verdict__source">Right now, from {dot}</p>'
                 f'<h2 class="verdict__label">{label}</h2>'
                 f'<dl class="answers">{qa}</dl>'
@@ -797,7 +803,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None):
              f'Conditions may have changed; check the cameras below and <a href="{link}">{dot}</a>.</p>'
              if st.get("stale_h") else "")
     where = f" for {e(st['where'])}" if st.get("where") else ""
-    return (f'<section class="verdict {cls}" aria-label="Current road status">'
+    return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
             f'<p class="verdict__source">Right now, from the official {dot} report{where}{when}</p>'
             f'<h2 class="verdict__label">{label}</h2>{stale}'
             f'<dl class="answers">{qa}{"".join(extra)}</dl>'
@@ -912,7 +918,7 @@ def history_html(rows, tz, dot, reads=None, thumb=None):
     label = "Official report and our camera readings, last 24 hours" if cam_row else "Official report, last 24 hours"
     ticks = [t0 + (t1 - t0) * k / 4 for k in range(5)]
     axis = "".join(f"<span>{'Now' if k == 4 else at(t)}</span>" for k, t in enumerate(ticks))
-    return (f'<h2>Last 24 hours</h2><section class="history" aria-label="{label}">'
+    return (f'<h2>Last 24 hours</h2><section data-nosnippet class="history" aria-label="{label}">'
             f'<p class="history__lead">{lead}</p>'
             f'{strip}'
             f'<p class="history__axis" aria-hidden="true">{axis}</p>'
@@ -968,7 +974,7 @@ def pass_meta(p, name, title, desc, path, cams, fetched, trail):
              "address": {"@type": "PostalAddress", "addressRegion": p["state"], "addressCountry": "US"},
              "geo": {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]}}
     page = {"@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc, "inLanguage": "en-US",
-            "dateModified": fetched.isoformat(timespec="seconds"), "about": place,
+            "about": place,
             "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
             "breadcrumb": crumbs_ld(trail)}
     if img:
@@ -1151,7 +1157,7 @@ def camread_html(p, rows, cams, fetched, tz, credit):
         return "", caps
     body = "".join(f"<li>{e(x)}</li>" for x in lines)
     ul = f'<ul class="camread__lines">{body}</ul>' if body else ""
-    block = (f'<section class="camread {cls}" aria-label="What the cameras show"><h2 class="camread__ask">What the cameras show</h2>'
+    block = (f'<section data-nosnippet class="camread {cls}" aria-label="What the cameras show"><h2 class="camread__ask">What the cameras show</h2>'
              f'<p class="camread__label">{e(head)}</p>{ul}'
              f'<p class="camread__meta">{read_at}Our reading of the {e(credit)} camera images, checked every 1 to 3 hours in '
              f'daylight. Not an official report. We only give an answer when the reading is clear.</p></section>')
@@ -1364,7 +1370,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
         where_now = '<ul class="checklist">' + "".join(
             f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"])}</li>'
             for s in active[:8]) + "</ul>"
-    verdict_html = (f'<section class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
+    verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
                     f'<p class="verdict__source">Right now, on {e(on)}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>'
                     f'<ul class="tally">{tally}</ul>{where_now}'
@@ -1392,7 +1398,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
     cam_html = "".join(
         f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} road webcam: {e(m["title"])}" '
         f'width="640" height="480" {LAZY if i else ""}decoding="async">'
-        f'<figcaption><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+        f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
         f'<a class="cam__live" href="{e(m["url"])}" rel="noopener">Newest image from Caltrans</a></figcaption></figure>'
         for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
     nws = nws_bundle(fcp["lat"], fcp["lon"]) if fcp else {}
@@ -1435,7 +1441,6 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",
-          "dateModified": fetched.isoformat(timespec="seconds"),
           "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
           "breadcrumb": crumbs_ld([(n, f"{BASE}{u or path}") for n, u in trail])}
     page = head(title, desc, path, social(title, desc, path, img, f"{short} road webcam") + json_ld(ld)) + body + FOOT
@@ -1510,10 +1515,10 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         cam_html = "".join(
             f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(c["short"])} Iowa webcam: {e(m["title"])}" '
             f'width="640" height="360" {LAZY if i else ""}decoding="async">'
-            f'<figcaption><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+            f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
             f'</figcaption></figure>' for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
         trail = [("All passes", "/"), ("Iowa", "/states/iowa/"), (c["short"], None)]
-        verdict_html = (f'<section class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
+        verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
                         f'<p class="verdict__source">Right now, worst segment on {e(c["short"])} in Iowa, from {dot}</p>'
                         f'<h2 class="verdict__label">{e(label)}</h2>'
                         f'<ul class="tally">{tally}</ul>'
@@ -1538,7 +1543,6 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         img = f'{BASE}/cams/{first["pass"]}/{first["cam"]}.jpg' if first else None
         ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
               "name": title, "description": desc, "inLanguage": "en-US",
-              "dateModified": fetched.isoformat(timespec="seconds"),
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
               "breadcrumb": crumbs_ld([(n, f"{BASE}{u or path}") for n, u in trail])}
         os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
@@ -1557,8 +1561,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     desc = ("Iowa road conditions on I-80 and I-35: Iowa DOT's winter driving report and live cameras along each "
             "interstate, checked every 15 minutes.")
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{hub}", "url": f"{BASE}{hub}",
-          "name": title, "description": desc, "inLanguage": "en-US", "dateModified": fetched.isoformat(timespec="seconds"),
-          "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
+          "name": title, "description": desc, "inLanguage": "en-US", "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
           "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), ("Iowa", f"{BASE}{hub}")]),
           "mainEntity": {"@type": "ItemList", "itemListElement": [
               {"@type": "ListItem", "position": i, "name": f"{c['short']} in Iowa", "url": f"{BASE}{p}"}
@@ -1606,6 +1609,8 @@ def build():
 
     os.makedirs(SITE, exist_ok=True)
     shutil.copy(os.path.join(ROOT, "site", "styles.css"), os.path.join(SITE, "styles.css"))
+    for icon in ("favicon.ico", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"):
+        shutil.copy(os.path.join(ROOT, "site", icon), os.path.join(SITE, icon))
     urls, summary, pages = ["/"], [], []
     hubs = hub_states(passes)
     past, new_rows, changes, fc_notes = {}, [], {}, {}
@@ -1675,13 +1680,13 @@ def build():
         title = f"{name} Road Conditions, Webcams & Chain Status | Conditions Now"
         desc = (f"Is {name} open? Are chains required? Live webcams, the official "
                 f"{DOT_NAMES[p['state']][0]} report and the weather for {p['route']} between "
-                f"{p['between']}, checked every 15 minutes.")
+                f"{p['between']}, checked every 15 minutes. Open the page for the latest.")
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
         cam_html = "".join(
             f'<figure class="cam"><img src="{c["site_url"]}" alt="{e(name)} webcam: {e(c["title"])}" '
             f'width="640" height="480" {LAZY if i else ""}decoding="async">'
-            f'<figcaption><span>{e(c["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+            f'<figcaption data-nosnippet><span>{e(c["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
             f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">Newest image from {e(short_credit)}</a>'
             f'</figcaption></figure>'
             for i, c in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
@@ -1824,7 +1829,6 @@ def build():
         alt = f'{first["title"]} webcam' if first else ""
         ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
               "name": title, "description": desc, "inLanguage": "en-US",
-              "dateModified": fetched.isoformat(timespec="seconds"),
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
               "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{path}")]),
               "mainEntity": {"@type": "ItemList", "itemListElement": [

@@ -116,13 +116,12 @@ p, li { max-width: var(--w-read); }
 .verdict dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--s-1) var(--s-4); margin: var(--s-3) 0 0; }
 .verdict dt { font-weight: 600; }
 .verdict dd { margin: 0; }
-.answers dd strong { font-family: var(--f-display); font-weight: 800; }
+.answers dd strong { font-weight: 700; }  /* same face and size as the question (owner 2026-11-30) */
 .verdict__quote { display: block; color: var(--c-asphalt-muted); font-size: var(--t-sm); overflow-wrap: anywhere; }
 @media (max-width: 639px) {
   .verdict dl.answers { grid-template-columns: 1fr; gap: 0; }
   .answers dt { margin-top: var(--s-3); font-size: var(--t-sm); color: var(--c-asphalt-muted); }
   .answers dt:first-child { margin-top: 0; }
-  .answers dd strong { font-size: var(--t-lg); }
 }
 
 .is-clear   { --status: var(--c-clear);   --status-tint: var(--c-clear-tint);   --status-ink: #fff; }
@@ -144,7 +143,7 @@ p, li { max-width: var(--w-read); }
 .cams { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
 .cam { margin: 0; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-photo); overflow: hidden; }
 .cam img { width: 100%; height: auto; background: #0c0f12; }
-.cam figcaption { padding: var(--s-2) var(--s-3); font-size: var(--t-sm); display: flex; justify-content: space-between; gap: var(--s-3); }
+.cam figcaption { padding: var(--s-2) var(--s-3); font-size: var(--t-sm); display: flex; flex-direction: column; gap: var(--s-1); }  /* title, checked, reading, link: one line each on every card (owner) */
 .cam figcaption time { color: var(--c-asphalt-muted); white-space: nowrap; }
 /* Our camera reading (Q13): quieter than the official verdict: thin status rule on a white card */
 .camread { max-width: 40rem; margin: 0 0 var(--s-5); border: 1px solid var(--c-line); border-left: 4px solid var(--status);
@@ -162,9 +161,8 @@ p, li { max-width: var(--w-read); }
 .outlook__lines { margin: var(--s-2) 0 0; padding-left: var(--s-5); }
 .outlook__lines li { margin: var(--s-1) 0; }
 .outlook__meta { margin: var(--s-2) 0 0; font-size: var(--t-xs); color: var(--c-asphalt-muted); }
-.cam figcaption { flex-wrap: wrap; }
-.cam__reading { flex-basis: 100%; font-weight: 600; }
-.cam__live { flex-basis: 100%; font-size: var(--t-xs); }
+.cam__reading { font-weight: 600; }
+.cam__live { font-size: var(--t-xs); }
 .note { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
 
 /* Forecast */
