@@ -1,9 +1,9 @@
 # State
-run: 2026-11-30T10:20Z Q20a I-84 Oregon corridor page
+run: none
 active: Q21 cascade ON (check first daylight read run ~14:30Z: allow-list size, student-alone count, job time); Q6a (daily label installments); Q16 leftovers
-live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
+live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
-to_index: /roads/highway-50/, /roads/highway-88/ (added 2026-11-30 ~08:30Z; D12: list only pages added in the last 24 h)
+to_index: /roads/highway-50/, /roads/highway-88/ (added 2026-11-30 ~08:30Z), /roads/i-84-oregon/ (~10:45Z) (D12: list only pages added in the last 24 h)
 holds:
 - Q8 Colorado: waiting for CDOT reply (sent 2026-11-27 09:40Z from apoorv20@gmail.com, cc hello@).
 - Q9 Search Console: no cloud access.
@@ -12,4 +12,4 @@ holds:
 - Q12: D16 yes to both. Pack live (11-26, 11-27 packed 04:25Z 11-30; nightly cron packs indexed days >=2 days old: 11-28 + 11-29 on 12-01 04:40Z, check docs/plan/archive-pack.md). Readers go through scripts/hfraw.py (engine student has its own fallback). Thinning (D16b) from ~12-27.
 - Q6 student v0: DONE 2026-11-29 (HF_TOKEN added by owner; run 46221816174, reports/student-v0-2026-11-29.md in the engine repo). Owner's 100 day+twilight: 77% at gate 0.5, 90% at 0.9 answering 67% (Sonnet: 98% at k>=0.7 answering 63%). Only 68 confident snow labels: needs storm labels before it can replace Sonnet.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-30T09:20-09:55Z Q21 step 2: cascade on (57aa99f); student answers calm bare alone behind guardrails; first daylight run ~14:30Z.
+last_run: 2026-11-30T10:20-10:50Z Q20a /roads/i-84-oregon/ (8cd03db), ODOT corridor source odot-rw; next Q20a US 26.

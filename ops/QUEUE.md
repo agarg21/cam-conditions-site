@@ -121,8 +121,13 @@
    SHIPPED 2026-11-30 ~08:30Z (b36b434): /roads/highway-50/ (Caltrans D3 US 50 chain controls, 18 checkpoints Placerville to Meyers; 6 cameras
    Placerville to Meyers not on Echo Summit/Lake Tahoe; NWS at Twin Bridges, 3DEP 6,113 ft) and /roads/highway-88/ (Caltrans D10 SR 88, 33
    checkpoints Jackson to Paynesville; only mountain camera is Pine Grove, none at Kirkwood/Carson Pass, said on the page; NWS at Kirkwood,
-   3DEP 7,729 ft). Road pages get no camera readings, so no API cost (D20). Fixed route words for one-route pages. Next for (a): I-84 Oregon
-   (+Idaho), US 26 Mt Hood, I-90 Montana, I-5 Oregon, I-90 Washington; I-80 California mostly duplicates the Lake Tahoe page's I-80 list.
+   3DEP 7,729 ft). Road pages get no camera readings, so no API cost (D20). Fixed route words for one-route pages. SHIPPED 2026-11-30 ~10:45Z (8cd03db): /roads/i-84-oregon/ (source odot-rw: every ODOT TripCheck
+   RW report on I-84, 20 rows Troutdale to Ontario, EB/WB rows kept, wording as published, expiry flagged; 6 ODOT cameras Multnomah Falls to
+   Farewell Bend, not the Deadman Pass ones; Arlington skipped as a City of Arlington camera; no forecast on a 360-mile road; links Deadman
+   Pass). docs/discovery/feeds.txt "CORRIDOR" sections list every ODOT report and camera on I-84 and US 26 and Idaho I-84 segments (16) and
+   cameras (70). Next for (a): US 26 (9 ODOT reports Sunset Summit to Brogan Hill; Mt Hood part overlaps the Government Camp page, so
+   scope it Portland to Madras or as "US 26 Mt Hood"), I-84 Idaho (Idaho 511 segments, needs an idaho corridor source), I-90 Montana
+   (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s), I-5 Oregon, I-90 Washington.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
