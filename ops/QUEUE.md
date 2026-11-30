@@ -104,6 +104,11 @@
    Wyoming I-80 (8.1K, peak 74K; WYDOT pages, no API: check terms), North Dakota (74K), Minnesota (49.5K), Wisconsin (18K), Nevada,
    Arizona (Flagstaff). Utah canyons are small (110-260). Each new page adds ~$1.5/month of readings at today's settings: check
    docs/costs.md and the D20 rule before turning readings on for new pages.
+   SHIPPED 2026-11-30 ~08:30Z (b36b434): /roads/highway-50/ (Caltrans D3 US 50 chain controls, 18 checkpoints Placerville to Meyers; 6 cameras
+   Placerville to Meyers not on Echo Summit/Lake Tahoe; NWS at Twin Bridges, 3DEP 6,113 ft) and /roads/highway-88/ (Caltrans D10 SR 88, 33
+   checkpoints Jackson to Paynesville; only mountain camera is Pine Grove, none at Kirkwood/Carson Pass, said on the page; NWS at Kirkwood,
+   3DEP 7,729 ft). Road pages get no camera readings, so no API cost (D20). Fixed route words for one-route pages. Next for (a): I-84 Oregon
+   (+Idaho), US 26 Mt Hood, I-90 Montana, I-5 Oregon, I-90 Washington; I-80 California mostly duplicates the Lake Tahoe page's I-80 list.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight

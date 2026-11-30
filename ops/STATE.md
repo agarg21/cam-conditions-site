@@ -1,9 +1,9 @@
 # State
-run: 2026-11-30T08:20Z operator (Q20a corridor pages)
+run: none
 active: Q21 shadow (check first daylight shadow job); Q6a (daily label installments); Q16 leftovers
-live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
+live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
-to_index: (cleared 2026-11-29 15:45Z; D12: list only pages added in the last 24 h, older ones Google finds on its own)
+to_index: /roads/highway-50/, /roads/highway-88/ (added 2026-11-30 ~08:30Z; D12: list only pages added in the last 24 h)
 holds:
 - Q8 Colorado: waiting for CDOT reply (sent 2026-11-27 09:40Z from apoorv20@gmail.com, cc hello@).
 - Q9 Search Console: no cloud access.
@@ -12,4 +12,4 @@ holds:
 - Q12: D16 yes to both. Pack live (11-26, 11-27 packed 04:25Z 11-30; nightly cron packs indexed days >=2 days old: 11-28 + 11-29 on 12-01 04:40Z, check docs/plan/archive-pack.md). Readers go through scripts/hfraw.py (engine student has its own fallback). Thinning (D16b) from ~12-27.
 - Q6 student v0: DONE 2026-11-29 (HF_TOKEN added by owner; run 46221816174, reports/student-v0-2026-11-29.md in the engine repo). Owner's 100 day+twilight: 77% at gate 0.5, 90% at 0.9 answering 67% (Sonnet: 98% at k>=0.7 answering 63%). Only 68 confident snow labels: needs storm labels before it can replace Sonnet.
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-11-30T07:20-07:35Z Q21 step 1 shadow code (student reads every Sonnet-read image, logged to private HF shadow/; no site change, no new URLs, no API spend). First live shadow job needs daylight reads (~14:00Z).
+last_run: 2026-11-30T08:20-08:45Z Q20a: /roads/highway-50/ + /roads/highway-88/ (Caltrans chain controls + cameras; no readings, no spend).
