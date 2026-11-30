@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera).",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera).",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -509,6 +509,79 @@
      "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Farewell%20Bend%20EB_pid3686.JPG",
      "lat": 44.30163,
      "lon": -117.2384
+    }
+   ]
+  },
+  {
+   "slug": "highway-26-oregon",
+   "name": "US 26 in Oregon",
+   "short": "Highway 26",
+   "state": "OR",
+   "route": "US 26",
+   "source": "odot-rw",
+   "order": "west-east",
+   "tz": "America/Los_Angeles",
+   "between": "from the Coast Range summit west of Portland over Mount Hood, through Warm Springs, Prineville and John Day to Brogan Hill",
+   "scope_note": "ODOT posts road reports only for some sections of US 26 (the Coast Range summit, Mount Hood, Warm Springs and the passes east of Prineville); the rest, including Portland, has none. ODOT mileposts restart on each of its highways along US 26, so the same milepost can appear twice.",
+   "cam_note": "Government Camp and Ochoco Summit cameras are on their pass pages.",
+   "related": [
+    {
+     "slug": "government-camp",
+     "name": "Government Camp (Mount Hood)"
+    },
+    {
+     "slug": "ochoco-pass",
+     "name": "Ochoco Pass"
+    }
+   ],
+   "cams": [
+    {
+     "title": "US 26 at Timber Junction (Sunset Highway), milepost 37.7",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Timber%20Jct_pid2736.JPG",
+     "lat": 45.7596,
+     "lon": -123.30139
+    },
+    {
+     "title": "US 26 at Brightwood, milepost 36.1",
+     "image": "https://www.tripcheck.com/roadcams/cams/Brightwood2_pid1381.jpg",
+     "lat": 45.3761,
+     "lon": -122.03533
+    },
+    {
+     "title": "US 26 at the runaway truck ramp (Laurel Hill), milepost 50",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Run%20Away%20Truck%20Ramp%20WB_pid4109.jpg",
+     "lat": 45.30502,
+     "lon": -121.81695
+    },
+    {
+     "title": "US 26 at Blue Box Pass summit, milepost 64",
+     "image": "https://www.tripcheck.com/roadcams/cams/Blue%20Box%20Pass_pid1919.JPG",
+     "lat": 45.20802,
+     "lon": -121.69786
+    },
+    {
+     "title": "US 26 near Warm Springs, milepost 99.5",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20Near%20Warm%20Springs_pid1742.JPG",
+     "lat": 44.79526,
+     "lon": -121.33056
+    },
+    {
+     "title": "US 26 at Keyes Summit, milepost 73.3",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Keyes%20Summit_pid2550.JPG",
+     "lat": 44.55214,
+     "lon": -120.04165
+    },
+    {
+     "title": "US 26 at Austin Junction, milepost 190",
+     "image": "https://www.tripcheck.com/roadcams/cams/AustinJunction_pid1522.jpg",
+     "lat": 44.57479,
+     "lon": -118.49194
+    },
+    {
+     "title": "US 26 at Eldorado Summit, eastbound, milepost 222.8",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Eldorado%20EB_pid5215.jpg",
+     "lat": 44.34412,
+     "lon": -118.08811
     }
    ]
   }

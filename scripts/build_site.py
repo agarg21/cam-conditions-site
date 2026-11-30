@@ -321,9 +321,13 @@ def odot_segments(run_dir, c):
         cond = "; ".join(x for x in (road, chains) if x) or "No report"
         kind = ((chains[:1].upper() + chains[1:].lower()) if lv == "caution" and chains else
                 (road[:1].upper() + road[1:].lower()) if road else "No report")
+        lons = [x for x in (odot_ends(r)[0][1], odot_ends(r)[1][1]) if isinstance(x, (int, float))]
         rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": dirn, "where": name.title().replace(" - ", " to "),
+                     "lon": min(lons) if lons else 0.0,
                      "cond": cond, "kind": kind, "lv": lv, "expired": bool((st or {}).get("expired")),
                      "updated": (st or {}).get("updated")})
+    if c.get("order") == "west-east":  # ODOT mileposts restart on each state highway along the route (US 26)
+        return sorted(rows, key=lambda r: (r["lon"], r["dir"] != "eastbound"))
     return sorted(rows, key=lambda r: (r["mp"], r["dir"] != "eastbound"))
 
 
@@ -1559,7 +1563,7 @@ def build_odot_corridor(c, segs, cams, fetched):
 {verdict_html}
 <h2>{e(short)} road reports by section</h2>
 <ul class="segments">{seg_html}</ul>
-<p class="note">West to east by milepost. Every ODOT TripCheck road &amp; weather report on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
+<p class="note">West to east{"" if c.get("order") == "west-east" else " by milepost"}. Every ODOT TripCheck road &amp; weather report on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 <h2>{e(short)} Oregon webcams</h2>
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from ODOT (<a href="{link}">TripCheck</a>), west to east. {e(c.get("cam_note", ""))}</p>
