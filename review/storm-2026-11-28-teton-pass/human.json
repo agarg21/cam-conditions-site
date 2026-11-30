@@ -253,5 +253,240 @@
 "road": "snow",
 "road_detail": "partly",
 "side": "yes"
+},
+"052": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"053": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"054": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"055": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"056": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"057": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"058": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"059": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"060": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"061": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"062": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"063": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"064": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"065": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"066": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"067": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"068": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"069": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"070": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"071": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"072": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"073": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "unknown"
+},
+"074": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"075": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"076": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"077": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"078": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"079": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"080": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"081": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"082": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"083": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"084": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"085": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"086": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"087": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"088": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"089": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"090": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"091": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"092": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"093": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"094": {
+"road": "unknown",
+"road_detail": "unknown",
+"side": "yes"
+},
+"095": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"096": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"097": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
+},
+"098": {
+"road": "snow",
+"road_detail": "partly",
+"side": "yes"
 }
 }
