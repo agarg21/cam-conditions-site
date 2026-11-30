@@ -24,6 +24,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hfraw  # noqa: E402  (loose or packed raw files, Q12)
 import bakeoff as b  # noqa: E402  (sun_elevation, bucket, collapse_v2; stdlib-only at import)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -203,8 +204,12 @@ def report(w, passes, now):
 
 def raw_folders(api, d):
     try:
-        return [x.path for x in api.list_repo_tree(REPO, path_in_repo=f"raw/{d.isoformat()}", repo_type="dataset")]
+        loose = [x.path for x in api.list_repo_tree(REPO, path_in_repo=f"raw/{d.isoformat()}", repo_type="dataset")]
+        return loose or hfraw.run_folders(d.isoformat())
     except Exception as ex:
+        packed = hfraw.run_folders(d.isoformat())
+        if packed:
+            return packed
         print("raw listing failed", d, type(ex).__name__)
         return []
 
@@ -256,7 +261,7 @@ def export(w, passes, son, set_name):
     items, miss = [], 0
     for x in picked:
         try:
-            local = hf_hub_download(REPO, x["path"], repo_type="dataset", token=tok)
+            local = hfraw.local(x["path"])
             im = Image.open(local).convert("RGB")
         except Exception:
             miss += 1

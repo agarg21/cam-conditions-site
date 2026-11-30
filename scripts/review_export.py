@@ -10,6 +10,9 @@ Env: HF_TOKEN. Trigger: push ops/review-request.json {"mode": "export"|"compare"
 import io, json, os, random, sys
 from collections import Counter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hfraw  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "agarg20/conditionsnow-cams"
 LABELS = "labels/bakeoff-2026-11-28/pass-v1.1.jsonl"
@@ -49,7 +52,7 @@ def export(set_name):
     os.makedirs(os.path.join(out, "img"), exist_ok=True)
     items = []
     for i, r in enumerate(picked[:100]):
-        local = hf_hub_download(REPO, r["path"], repo_type="dataset", token=os.environ["HF_TOKEN"])
+        local = hfraw.local(r["path"])
         im = Image.open(local).convert("RGB")
         im.thumbnail((640, 640))
         iid = f"{i + 1:03d}"

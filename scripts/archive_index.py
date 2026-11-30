@@ -11,7 +11,7 @@ would keep: "hourly" = the frame nearest :00 per camera-hour, "change" = within 
 change for the pass, "" = dropped after 30 days; labeled and reviewed sets are kept separately, not here).
 
 Also writes docs/plan/archive-measure.md: aggregates per day (counts and sizes only, public-safe).
-Nothing is packed, moved or deleted here (that needs OWNER D16).
+Nothing is packed, moved or deleted here (scripts/archive_pack.py packs; packed days are read from their shard index).
 
   archive_index.py              index new complete days, commit, write the report
   archive_index.py --rebuild    re-index every complete day
@@ -29,11 +29,13 @@ from datetime import date, datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import bakeoff as b  # noqa: E402  (sun_elevation, bucket; stdlib only at import)
+import hfraw  # noqa: E402  (packed days, Q12)
 
 REPO = os.environ.get("HF_DATASET", "agarg20/conditionsnow-cams")
 REPORT = os.path.join(ROOT, "docs", "plan", "archive-measure.md")
 FRAME = re.compile(r"raw/(\d{4}-\d{2}-\d{2})/(\d{4})/([^/]+)/(\d+)\.jpg$")
 FREE_GB = 100
+PACKED_DAYS = set()  # filled in main()
 
 
 def coords():
@@ -58,7 +60,10 @@ def content_hash(f):
 
 
 def list_day(api, d):
-    """All files under raw/<d>/: [(path, size, hash)]."""
+    """All files under raw/<d>/: [(path, size, hash)]; a packed day (archive_pack.py) comes from its shard index."""
+    packed = hfraw.packed_index(d.isoformat()) if d.isoformat() in PACKED_DAYS else {}
+    if packed:
+        return [(p, e[2], e[3]) for p, e in sorted(packed.items())]
     return [(f.path, f.size or 0, content_hash(f))
             for f in api.list_repo_tree(REPO, f"raw/{d}", recursive=True, repo_type="dataset")
             if hasattr(f, "size")]
@@ -207,9 +212,10 @@ def main():
     api = HfApi(token=os.environ["HF_TOKEN"])
     now = datetime.now(timezone.utc)
     today = now.date()
-    days = sorted(date.fromisoformat(f.path.split("/")[1])
-                  for f in api.list_repo_tree(REPO, "raw", repo_type="dataset")
-                  if re.fullmatch(r"raw/\d{4}-\d{2}-\d{2}", f.path))
+    PACKED_DAYS.update(hfraw.packed_days(api))
+    days = sorted({date.fromisoformat(f.path.split("/")[1])
+                   for f in api.list_repo_tree(REPO, "raw", repo_type="dataset")
+                   if re.fullmatch(r"raw/\d{4}-\d{2}-\d{2}", f.path)} | {date.fromisoformat(x) for x in PACKED_DAYS})
     days = [d for d in days if d < today]
     months = defaultdict(list)
     for d in days:

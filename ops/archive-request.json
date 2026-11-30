@@ -1,1 +1,1 @@
-{"requested": 1, "rebuild": false, "note": "Q12b: index complete days of raw/ and write docs/plan/archive-measure.md"}
+{"requested": 2, "rebuild": false, "pack": ["2026-11-26", "2026-11-27"], "delete": true, "note": "Q12 D16a: first pack of the two oldest complete days into hourly tar shards; loose raw/<day>/ removed in the same commit after verification. The nightly cron then packs indexed days at least 2 days old."}

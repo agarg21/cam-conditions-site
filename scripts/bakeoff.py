@@ -30,6 +30,9 @@ import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hfraw  # noqa: E402  (loose or packed raw files, Q12; stdlib only at import)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "agarg20/conditionsnow-cams"
 PROMPT_VERSION = "pass-v1.1"  # v1.1: tool_choice auto + strict tool (5.5 models reject forced tool use)
@@ -122,8 +125,10 @@ def raw_paths(api):
     Avoids listing the whole dataset (~14K new files a day). Any index trouble: fall back to the full listing."""
     try:
         from huggingface_hub import hf_hub_download
-        days = sorted(f.path.split("/")[1] for f in api.list_repo_tree(REPO, "raw", repo_type="dataset")
-                      if re.fullmatch(r"raw/\d{4}-\d{2}-\d{2}", f.path))
+        loose = {f.path.split("/")[1] for f in api.list_repo_tree(REPO, "raw", repo_type="dataset")
+                 if re.fullmatch(r"raw/\d{4}-\d{2}-\d{2}", f.path)}
+        packed = set(hfraw.packed_days(api)) - loose  # days whose loose folder is gone (archive_pack.py)
+        days = sorted(loose | packed)
         indexed = defaultdict(list)
         try:
             import pyarrow.parquet as pq
@@ -142,6 +147,9 @@ def raw_paths(api):
         for d in days:
             if indexed.get(d):
                 out += indexed[d]
+            elif d in packed:
+                out += hfraw.packed_paths(d)
+                listed.append(d + " (packed index)")
             else:
                 out += [f.path for f in api.list_repo_tree(REPO, f"raw/{d}", recursive=True, repo_type="dataset")
                         if hasattr(f, "size")]
@@ -405,7 +413,7 @@ def v2test(req, key, api, hf_hub_download, lines, out_md, today):
     n = len(ref)
     raw = {}
     for r in ref:
-        raw[r["path"]] = open(hf_hub_download(REPO, r["path"], repo_type="dataset", token=os.environ["HF_TOKEN"]), "rb").read()
+        raw[r["path"]] = hfraw.read(r["path"])
     spent = 0.0
     state_path = os.path.join(ROOT, "docs", "bakeoff", f"{today}-v2test-batches.json")
     batches = req.get("batches") or {}
@@ -804,8 +812,7 @@ def label(req, key, api, rows, hf_hub_download, lines, out_md, today):
     imgs, bad = [], 0
     for r in picked:
         try:
-            imgs.append((r, base64.b64encode(shrink(open(hf_hub_download(REPO, r["path"], repo_type="dataset",
-                         token=os.environ["HF_TOKEN"]), "rb").read(), side)[0]).decode()))
+            imgs.append((r, base64.b64encode(shrink(open(hfraw.local(r["path"]), "rb").read(), side)[0]).decode()))
         except Exception as e:  # truncated or non-image file in the dataset: skip it, count it
             bad += 1
             print("skip", r["path"], type(e).__name__, flush=True)
@@ -889,7 +896,7 @@ def probe(rows, key, lines, out_md, hf_hub_download):
               "|---|---|---|---|---|---|---:|---:|---:|---:|---:|---|"]
     total = 0.0
     for r in pick:
-        local = hf_hub_download(REPO, r["path"], repo_type="dataset", token=os.environ["HF_TOKEN"])
+        local = hfraw.local(r["path"])
         b64 = base64.b64encode(shrink(open(local, "rb").read())[0]).decode()
         for vname, extra in variants.items():
             for m, spec in MODELS.items():
@@ -977,7 +984,7 @@ def humantest(req, key, hf_hub_download, lines, out_md, today):
     pv = req.get("prompts", ["v2", "v3"])
     reqs = {v: [] for v in pv}
     for i in ids:
-        local = hf_hub_download(REPO, items[i]["path"], repo_type="dataset", token=os.environ["HF_TOKEN"])
+        local = hfraw.local(items[i]["path"])
         b64 = base64.b64encode(shrink(open(local, "rb").read())[0]).decode()
         for v in pv:
             reqs[v].append({"custom_id": f"h-{i}", "params": builders[v](model, b64)})
@@ -1116,7 +1123,7 @@ def main():
     print(f"sampled {len(picked)}: {Counter(r['light'] for r in picked)}")
     work = []
     for r in picked:
-        local = hf_hub_download(REPO, r["path"], repo_type="dataset", token=os.environ["HF_TOKEN"])
+        local = hfraw.local(r["path"])
         small, size = shrink(open(local, "rb").read())
         r["size"] = size
         work.append((r, base64.b64encode(small).decode()))
