@@ -64,15 +64,15 @@ Collected images: **20392** (day 6565, twilight 2204, night 11623)
 | willamette-pass | 184 | 58 | 336 |
 | willow-creek-summit | 56 | 20 | 126 |
 
-## Human-check re-test 2026-11-30: opus, prompts v4, set storm-2026-11-28-teton-pass
+## Human-check re-test 2026-11-30: sonnet, prompts v4, set storm-2026-11-28-teton-pass
 
-51 images the owner answered. Cost $0.31 (Message Batches). Failed readings: {'v4': 0}.
+98 images the owner answered. Cost $0.21 (Message Batches). Failed readings: {'v4': 0}.
 
 | light | prompt | agrees (person sure) | says snow, person bare | says bare, person snow | model unknown, person sure |
 |---|---|---:|---:|---:|---:|
-| day | v4 | 27/30 (90%) | 0 | 3 | 0 |
-| twilight | v4 | 1/4 (25%) | 0 | 3 | 0 |
-| night | v4 | 7/10 (70%) | 0 | 1 | 2 |
+| day | v4 | 51/51 (100%) | 0 | 0 | 0 |
+| twilight | v4 | 10/10 (100%) | 0 | 0 | 0 |
+| night | v4 | 15/19 (79%) | 0 | 0 | 4 |
 
 Snow beside the road, lanes bare (person), 0 images; model says snow on lanes:
 - v4: 0/0 (0%)
@@ -81,18 +81,18 @@ Day + twilight, person sure: answer only when confidence k >= threshold, else "c
 
 | prompt | k >= | answered | right when answered | says snow, person bare |
 |---|---:|---:|---:|---:|
-| v4 | 0.0 | 34/34 | 28/34 (82%) | 0 |
-| v4 | 0.6 | 23/34 | 20/23 (87%) | 0 |
-| v4 | 0.7 | 14/34 | 14/14 (100%) | 0 |
-| v4 | 0.8 | 12/34 | 12/12 (100%) | 0 |
-| v4 | 0.9 | 0/34 | 0/1 (0%) | 0 |
+| v4 | 0.0 | 61/61 | 61/61 (100%) | 0 |
+| v4 | 0.6 | 33/61 | 33/33 (100%) | 0 |
+| v4 | 0.7 | 10/61 | 10/10 (100%) | 0 |
+| v4 | 0.8 | 4/61 | 4/4 (100%) | 0 |
+| v4 | 0.9 | 0/61 | 0/1 (0%) | 0 |
 
 v4 center line (cl) vs the person's lane answer, all lights:
 
 | cl | person bare | person snow | person can't tell |
 |---|---:|---:|---:|
 | vis | 0 | 0 | 0 |
-| part | 0 | 2 | 0 |
+| part | 0 | 1 | 0 |
 | hid | 0 | 12 | 0 |
-| none | 0 | 1 | 0 |
-| u | 0 | 29 | 7 |
+| none | 0 | 65 | 17 |
+| u | 0 | 2 | 1 |

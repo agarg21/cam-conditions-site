@@ -1,6 +1,6 @@
 {
  "budget_usd": 40.0,
- "spent_usd": 12.3653,
+ "spent_usd": 12.5773,
  "images": 4513,
  "jobs": [
   {
@@ -82,6 +82,12 @@
    "kind": "eval",
    "note": "human-check re-test v4, storm-2026-11-28-teton-pass",
    "usd": 0.3083
+  },
+  {
+   "date": "2026-11-30",
+   "kind": "eval",
+   "note": "human-check re-test v4, storm-2026-11-28-teton-pass",
+   "usd": 0.212
   }
  ]
 }
