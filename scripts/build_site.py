@@ -225,34 +225,20 @@ def idaho_status(run_dir, p):
             "updated": datetime.fromtimestamp(r["LastUpdated"], timezone.utc) if r.get("LastUpdated") else None}
 
 
-def odot_status(run_dir, p):
-    """Nearest ODOT TripCheck road & weather report on the pass's highway, within 10 km."""
-    data = load_run_json(run_dir, "odot_rw_reports.json") or {}
-    meta = (load_run_json(run_dir, "odot_rw_metadata.json") or {}).get("road-weather-items", {})
-    def lookup(lst, key, val, out="desc"):
-        for x in meta.get(lst, []):
-            if str(x.get(key)) == str(val).split(".")[0]:
-                return next((v for k, v in x.items() if k.endswith(out)), "")
-        return ""
-    best = None
-    for r in data.get("road-weather-reports", []):
-        loc = r.get("location", {})
-        if norm_route(loc.get("route-id")) != norm_route(p.get("odot_route") or p["route"]):
-            continue
-        a = (loc.get("start-location", {}).get("start-lat"), loc.get("start-location", {}).get("start-long"))
-        b = (loc.get("end-location", {}).get("end-lat"), loc.get("end-location", {}).get("end-long"))
-        if None in a + b:
-            continue
-        d = seg_km(p["lat"], p["lon"], a, b)
-        if best is None or d < best[0]:
-            best = (d, r)
-    if not best or best[0] > 10:
-        return None
-    r = best[1]
-    road = lookup("road-condition-list", "road-cond-id", r.get("road-conditions", {}).get("road-cond-id"))
-    weather = lookup("weather-condition-list", "weather-id", r.get("weather-conditions", {}).get("weather-id"))
+def odot_lookup(meta, lst, key, val, out="desc"):
+    """ODOT RW/Metadata code list lookup (e.g. road-cond-id -> 'Bare Pavement')."""
+    for x in meta.get(lst, []):
+        if str(x.get(key)) == str(val).split(".")[0]:
+            return next((v for k, v in x.items() if k.endswith(out)), "")
+    return ""
+
+
+def odot_report(r, meta):
+    """One ODOT road & weather report -> status dict (None when it says nothing: no report and no restriction)."""
+    road = odot_lookup(meta, "road-condition-list", "road-cond-id", r.get("road-conditions", {}).get("road-cond-id"))
+    weather = odot_lookup(meta, "weather-condition-list", "weather-id", r.get("weather-conditions", {}).get("weather-id"))
     restr = []
-    drive = lookup("driving-restriction-list", "restriction-id", r.get("driving-restriction", {}).get("restriction-id"))
+    drive = odot_lookup(meta, "driving-restriction-list", "restriction-id", r.get("driving-restriction", {}).get("restriction-id"))
     if drive and not re.search(r"no restriction", drive, re.I):
         restr.append(("Chains and tires", drive))
     cv = r.get("commercial-vehicle-restriction", {}).get("restriction-type") or ""
@@ -276,6 +262,69 @@ def odot_status(run_dir, p):
     return {"road": road, "weather": "" if re.match(r"no report", weather or "", re.I) else weather,
             "temp": "", "restrictions": restr, "where": r.get("location", {}).get("location-name", "").title(),
             "updated": updated, "expired": expired}
+
+
+def odot_ends(r):
+    loc = r.get("location", {})
+    a = (loc.get("start-location", {}).get("start-lat"), loc.get("start-location", {}).get("start-long"))
+    b = (loc.get("end-location", {}).get("end-lat"), loc.get("end-location", {}).get("end-long"))
+    return a, b
+
+
+def odot_status(run_dir, p):
+    """Nearest ODOT TripCheck road & weather report on the pass's highway, within 10 km."""
+    data = load_run_json(run_dir, "odot_rw_reports.json") or {}
+    meta = (load_run_json(run_dir, "odot_rw_metadata.json") or {}).get("road-weather-items", {})
+    best = None
+    for r in data.get("road-weather-reports", []):
+        loc = r.get("location", {})
+        if norm_route(loc.get("route-id")) != norm_route(p.get("odot_route") or p["route"]):
+            continue
+        a, b = odot_ends(r)
+        if None in a + b:
+            continue
+        d = seg_km(p["lat"], p["lon"], a, b)
+        if best is None or d < best[0]:
+            best = (d, r)
+    if not best or best[0] > 10:
+        return None
+    return odot_report(best[1], meta)
+
+
+def odot_segments(run_dir, c):
+    """Every ODOT road & weather report on the corridor's route (Q20a), in milepost order, eastbound before westbound.
+    Wording as ODOT publishes it: road condition, then the chain/tire restriction."""
+    data = load_run_json(run_dir, "odot_rw_reports.json") or {}
+    meta = (load_run_json(run_dir, "odot_rw_metadata.json") or {}).get("road-weather-items", {})
+    rows = []
+    for r in data.get("road-weather-reports", []):
+        loc = r.get("location", {})
+        if norm_route(loc.get("route-id")) != norm_route(c["route"]):
+            continue
+        try:
+            m1 = float(loc.get("start-location", {}).get("start-milepost"))
+            m2 = float(loc.get("end-location", {}).get("end-milepost"))
+        except (TypeError, ValueError):
+            continue
+        name = (loc.get("location-name") or "").strip()
+        dirn = ""
+        dm = re.search(r"\s+(EB|WB|NB|SB)$", name)
+        if dm:
+            dirn = {"EB": "eastbound", "WB": "westbound", "NB": "northbound", "SB": "southbound"}[dm.group(1)]
+            name = name[:dm.start()]
+        st = odot_report(r, meta)
+        lv = classify(st)
+        road = (st or {}).get("road") or ""
+        if re.fullmatch(r"(no report|none|n/?a)", road.strip(), re.I):
+            road = ""
+        chains = next((t for k, t in (st or {}).get("restrictions", []) if k == "Chains and tires"), "")
+        cond = "; ".join(x for x in (road, chains) if x) or "No report"
+        kind = ((chains[:1].upper() + chains[1:].lower()) if lv == "caution" and chains else
+                (road[:1].upper() + road[1:].lower()) if road else "No report")
+        rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": dirn, "where": name.title().replace(" - ", " to "),
+                     "cond": cond, "kind": kind, "lv": lv, "expired": bool((st or {}).get("expired")),
+                     "updated": (st or {}).get("updated")})
+    return sorted(rows, key=lambda r: (r["mp"], r["dir"] != "eastbound"))
 
 
 # 511MT map legend wording for each road-condition code (511mt.net legend, read 2026-11-28).
@@ -1447,6 +1496,88 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
     return page, worst, label, note
 
 
+def build_odot_corridor(c, segs, cams, fetched):
+    """An ODOT interstate/highway page (Q20a, e.g. /roads/i-84-oregon/): every ODOT TripCheck road & weather report on
+    the route, wording as published, plus ODOT cameras along it. Returns (html, worst, label)."""
+    tz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
+    checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
+    dot, link = DOT_NAMES["OR"]
+    order = ["closed", "snowice", "caution", "clear", "unknown"]
+    worst = min((s["lv"] for s in segs), key=order.index) if segs else "unknown"
+    kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
+    label = kinds[0] if len(kinds) == 1 and worst != "unknown" else LEVELS[worst][1]
+    short, path = c["short"], f"/roads/{c['slug']}/"
+    title = f"{short} Oregon Road Conditions & Webcams | Conditions Now"
+    desc = (f"{short} road conditions across Oregon, {c['between']}: every ODOT TripCheck road report on {c['route']}, "
+            f"chain advisories and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
+    by_kind = {}
+    for s_ in segs:
+        by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
+    tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} reports: '
+                    f'{e(kind[:1].lower() + kind[1:])}</span></li>'
+                    for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
+
+    def where(s):
+        mp = f'MP {s["mp"]:g}' + (f'–{s["mp2"]:g}' if s["mp2"] != s["mp"] else "")
+        return f'{s["where"]}, {mp}' + (f' ({s["dir"]})' if s["dir"] else "")
+
+    def when(s):
+        if not s["updated"]:
+            return ""
+        t = s["updated"].astimezone(tz).strftime("%-I:%M %p %Z, %b %-d")
+        return f'ODOT report updated {t}' + (". ODOT marks it as past its expiry time" if s["expired"] else "")
+    hot = [s for s in segs if s["lv"] in ("closed", "snowice")]
+    where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{e(where(s))}</strong>: {e(s["cond"])}</li>'
+                                                    for s in hot[:8]) + "</ul>") if hot else ""
+    n_exp = sum(1 for s in segs if s["expired"])
+    verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
+                    f'<p class="verdict__source">Right now, worst report on {e(short)} in Oregon, from {dot}</p>'
+                    f'<h2 class="verdict__label">{e(label)}</h2>'
+                    f'<ul class="tally">{tally}</ul>{where_now}'
+                    f'<p class="verdict__meta">Wording as published by ODOT. ODOT crews write these reports, so some are hours old'
+                    f'{f"; {n_exp} of {len(segs)} are past ODOT’s expiry time, so trust the cameras more" if n_exp else ""}. '
+                    f'Crashes, closures and construction are not included here: check <a href="{link}">TripCheck</a> right '
+                    f'before you drive.</p></section>')
+    seg_html = "".join(
+        f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
+        f'<span class="segments__where">{e(where(s))}</span>'
+        + (f'<span class="segments__fc">{e(when(s))}</span>' if when(s) else "") + '</li>'
+        for s in segs) or '<li class="is-unknown"><span class="status-mark">No current report</span></li>'
+    cam_html = "".join(
+        f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} Oregon webcam: {e(m["title"])}" '
+        f'width="640" height="480" {LAZY if i else ""}decoding="async">'
+        f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+        f'</figcaption></figure>' for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
+    rel = c.get("related") or []
+    related_html = (f'<h2>Pass pages on {e(short)}</h2><ul class="checklist">' + "".join(
+        f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
+    trail = [("All passes", "/"), ("Oregon", "/states/oregon/"), (short, None)]
+    body = f"""
+{crumbs_html(trail)}
+<h1 class="page-title">{e(short)} Oregon road conditions</h1>
+<p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across Oregon, {e(c['between'])}</span></p>
+{verdict_html}
+<h2>{e(short)} road reports by section</h2>
+<ul class="segments">{seg_html}</ul>
+<p class="note">West to east by milepost. Every ODOT TripCheck road &amp; weather report on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
+<h2>{e(short)} Oregon webcams</h2>
+<div class="cams">{cam_html}</div>
+<p class="note">Camera images from ODOT (<a href="{link}">TripCheck</a>), west to east. {e(c.get("cam_note", ""))}</p>
+{related_html}
+<h2>Before you go</h2>
+<ul class="checklist"><li>Check closures, crashes and chain requirements on <a href="{link}">TripCheck</a> right before you leave.</li>
+<li>Chain and tire wording here is ODOT’s own and can change within the hour once snow falls.</li></ul>
+{odot_disclaimer()}
+"""
+    img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
+          "name": title, "description": desc, "inLanguage": "en-US",
+          "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
+          "breadcrumb": crumbs_ld([(n, f"{BASE}{u or path}") for n, u in trail])}
+    page = head(title, desc, path, social(title, desc, path, img, f"{short} Oregon webcam") + json_ld(ld)) + body + FOOT
+    return page, worst, label
+
+
 def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_rules=None):
     """Road pages (/roads/<slug>/): Iowa corridors and the /states/iowa/ hub from Iowa DOT segments and cameras (D13),
     and Caltrans chain-control area pages (Big Bear). Returns {state: home-board rows} ({} when there are none)."""
@@ -1460,6 +1591,30 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     dot, link = DOT_NAMES["IA"]
     order = ["closed", "snowice", "caution", "clear", "unknown"]
     for c in corridors:
+        if c.get("source") == "odot-rw":
+            try:
+                segs = odot_segments(run_dir, c) if run_dir else []
+            except Exception as ex:  # a feed changing shape must never stop the deploy
+                print(f"status failed for {c['slug']}: {type(ex).__name__}: {ex}")
+                segs = []
+            cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
+            for m in cams:
+                m["site_url"] = mirror(m)
+            page, worst, label = build_odot_corridor(c, segs, cams, fetched)
+            path = f"/roads/{c['slug']}/"
+            os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
+            with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
+                f.write(page)
+            urls.append(path)
+            thumb = (f'<img class="pass-row__thumb" src="{cams[0]["site_url"]}" alt="" width="112" height="84" '
+                     f'loading="lazy" decoding="async">') if cams else ""
+            other.setdefault(c["state"], []).append((path, c["short"], (
+                f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
+                f'<span class="pass-row__name">{e(c["short"])} in Oregon</span>'
+                f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
+                f'<span class="pass-row__road">worst of {len(segs)} ODOT reports</span>'
+                f'</span>{thumb}</a></li>'), ""))
+            continue
         if c.get("source") == "caltrans-cc":
             try:
                 segs = caltrans_segments(cc_rows, c)
