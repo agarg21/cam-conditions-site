@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z.",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass.",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -341,6 +341,118 @@
      "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395sr108sonorajunction/us395sr108sonorajunction.jpg",
      "lat": 38.35058,
      "lon": -119.45038
+    }
+   ]
+  },
+  {
+   "slug": "highway-50",
+   "name": "Highway 50 (US 50) to South Lake Tahoe",
+   "short": "Highway 50",
+   "on": "Highway 50",
+   "state": "CA",
+   "route": "US 50",
+   "source": "caltrans-cc",
+   "district": 3,
+   "tz": "America/Los_Angeles",
+   "between": "Placerville, Pollock Pines, Kyburz, Echo Summit and Meyers",
+   "cc_routes": [
+    {
+     "route": "US-50",
+     "name": "US 50",
+     "via": "Placerville, Pollock Pines, Kyburz, Strawberry, Echo Summit, Meyers"
+    }
+   ],
+   "fc": {
+    "lat": 38.81135,
+    "lon": -120.12281,
+    "name": "Twin Bridges",
+    "spot": "Twin Bridges",
+    "elev_ft": 6113,
+    "elev_src": "USGS 3DEP elevation at the forecast point, read 2026-11-30",
+    "note": "at the Caltrans chain-control point on US 50 at Twin Bridges, below Echo Summit"
+   },
+   "scope_note": "US 50 west of Placerville has no chain-control checkpoints. US 50 in Nevada (Stateline, Spooner Summit) is run by NDOT and is not on this page.",
+   "cam_note": "West to east along US 50. Echo Summit and Twin Bridges cameras are on the Echo Summit page; Meyers and South Lake Tahoe cameras are on the Lake Tahoe page.",
+   "related": [
+    {
+     "slug": "echo-summit",
+     "name": "Echo Summit (US 50)"
+    }
+   ],
+   "cams": [
+    {
+     "title": "US 50 at Bedford Ave, Placerville",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atbedford/hwy50atbedford.jpg",
+     "lat": 38.73059,
+     "lon": -120.79934
+    },
+    {
+     "title": "US 50 at Snows Rd, Camino",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/snowed50eb1/snowed50eb1.jpg",
+     "lat": 38.734511,
+     "lon": -120.67619
+    },
+    {
+     "title": "US 50 at Riverton",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atrivertonsandhouse/hwy50atrivertonsandhouse.jpg",
+     "lat": 38.77383,
+     "lon": -120.47105
+    },
+    {
+     "title": "US 50 at Wrights Lake Rd",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atwrightslake1/hwy50atwrightslake1.jpg",
+     "lat": 38.786496,
+     "lon": -120.210437
+    },
+    {
+     "title": "US 50 at Sierra-at-Tahoe Rd",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atsierraeb/hwy50atsierraeb.jpg",
+     "lat": 38.81914,
+     "lon": -120.07592
+    },
+    {
+     "title": "US 50 at Pioneer Trail, Meyers",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/pioneertrailed50eb1/pioneertrailed50eb1.jpg",
+     "lat": 38.85815257,
+     "lon": -120.0118354
+    }
+   ]
+  },
+  {
+   "slug": "highway-88",
+   "name": "Highway 88 (SR 88) over Carson Pass",
+   "short": "Highway 88",
+   "on": "Highway 88",
+   "state": "CA",
+   "route": "SR 88",
+   "source": "caltrans-cc",
+   "district": 10,
+   "tz": "America/Los_Angeles",
+   "between": "Jackson, Pine Grove, Kirkwood, Carson Pass and Woodfords",
+   "cc_routes": [
+    {
+     "route": "SR-88",
+     "name": "SR 88",
+     "via": "Jackson, Pine Grove, Cook's Station, Silver Lake, Kirkwood, Carson Pass, Woodfords"
+    }
+   ],
+   "fc": {
+    "lat": 38.7004,
+    "lon": -120.0782,
+    "name": "Kirkwood",
+    "spot": "Kirkwood",
+    "elev_ft": 7729,
+    "elev_src": "USGS 3DEP elevation at the forecast point, read 2026-11-30",
+    "note": "at the Caltrans chain-control point on SR 88 at Kirkwood, west of Carson Pass"
+   },
+   "scope_note": "SR 88 in Nevada (Minden) is run by NDOT and is not on this page.",
+   "cam_note": "This is the only Caltrans camera on SR 88 in the mountains, at Pine Grove, far below Kirkwood and Carson Pass. Caltrans has no camera at Kirkwood or Carson Pass, so check the chain controls above.",
+   "cams": [
+    {
+     "title": "SR 88 at Pine Grove (eastbound)",
+     "image": "https://cwwp2.dot.ca.gov/data/d10/cctv/image/133ebsr88pinegrove/133ebsr88pinegrove.jpg",
+     "lat": 38.40774,
+     "lon": -120.65039
     }
    ]
   }

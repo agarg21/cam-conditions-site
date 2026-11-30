@@ -1351,7 +1351,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
              (kinds[0] if len(kinds) == 1 and worst == "snowice" else LEVELS[worst][1]))
     name, short, path = c["name"], c["short"], f"/roads/{c['slug']}/"
     names = [x["name"] for x in c["cc_routes"]]
-    route_words = ", ".join(names[:-1]) + " and " + names[-1]
+    route_words = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else names[0]  # one-route pages (Highway 50)
     title = f"{short} Road Conditions, Chain Controls & Webcams | Conditions Now"
     fcp = c.get("fc") or {}
     on = c.get("on") or f"the roads to {short}"  # e.g. "US 395 and SR 203" for a highway page
