@@ -11,6 +11,7 @@ Writes to out/<UTC date>/<UTC time>/:
   mdt_road_conditions.json      MDT (511MT) road-condition code per highway segment (public, no key)
   iowa_winter_driving.json      Iowa DOT (511ia.org) winter driving segments for the corridors' routes (public, no key; D13)
   wsdot_road_alerts.json        WSDOT road reports, incidents, construction and closures (public ArcGIS layer, no key)
+  nd_roads.json, nd_alerts.json NDDOT road-condition segments and alerts (published GeoJSON, no key; D23; geometry and other routes dropped)
 
 Standard library only, so it runs on a bare GitHub Actions runner.
 """
@@ -59,6 +60,11 @@ WSDOT_ALERTS = (
 MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 511mt.net's map reads (D7a)
 
 
+# NDDOT's published GeoJSON feeds (Web Map Services page): ETL use only (we copy them and build our own pages; browsers never
+# call them), no faster than every 5 minutes (we run every ~15). Geometry is dropped: pages need only the attributes.
+ND_FEEDS = {"nd_roads.json": "https://travelfiles.dot.nd.gov/geojson_nc/roads.json",
+            "nd_alerts.json": "https://travelfiles.dot.nd.gov/geojson_nc/alerts.json"}
+SLIM = set(ND_FEEDS)  # alerts too: we only ever show alerts on our routes
 IOWA_GRAPHQL = "https://511ia.org/api/graphql"  # what 511ia.org's map reads (CARS); D13 consent covers road-condition wording
 IOWA_QUERY = ("query MapFeatures($input: MapFeaturesArgs!) { mapFeaturesQuery(input: $input) { mapFeatures "
               "{ bbox tooltip uri ... on Event { title description priority color } } error { message type } } }")
@@ -80,7 +86,19 @@ def public_feeds(passes):
         feeds["wsdot_road_alerts.json"] = (WSDOT_ALERTS, {})
     if any(p.get("source") == "iowa-511" for p in passes):
         feeds["iowa_winter_driving.json"] = (IOWA_GRAPHQL, {"Content-Type": "application/json"}, iowa_body())
+    if any(p.get("source") == "nd-rcrs" for p in passes):
+        feeds.update({k: (u, {}) for k, u in ND_FEEDS.items()})
     return feeds
+
+
+def slim(body, routes):
+    """GeoJSON without geometry, and only the corridors' routes (NDDOT roads.json is ~860 KB statewide; I-94 + I-29 ~90 KB)."""
+    d = json.loads(body)
+    keep = {r.replace("-", " ") for r in routes}  # "I-94" -> NDDOT's HwyDesc "I 94"
+    d["features"] = [f for f in d.get("features") or [] if (f.get("properties") or {}).get("HwyDesc") in keep]
+    for f in d["features"]:
+        f.pop("geometry", None)
+    return json.dumps(d, separators=(",", ":")).encode()
 
 
 def keyed_feeds():
@@ -157,6 +175,8 @@ def main():
         try:
             status, body, _ = fetch(url, timeout=40, headers=hdr, data=data[0] if data else None)
             json.loads(body)  # only keep valid JSON
+            if fname in SLIM:
+                body = slim(body, {p["route"] for p in passes if p.get("source") == "nd-rcrs"})
             with open(os.path.join(out, fname), "wb") as f:
                 f.write(body)
             manifest["feeds"][fname] = {"status": status, "bytes": len(body)}

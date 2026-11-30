@@ -28,7 +28,7 @@ UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
 TZ = ZoneInfo("America/Los_Angeles")
 CC_URL = "https://cwwp2.dot.ca.gov/data/d{d}/cc/ccStatusD{d:02d}.json"  # Caltrans chain controls, one file per district
 STATE_NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming",
-               "IA": "Iowa"}
+               "IA": "Iowa", "ND": "North Dakota"}
 STATE_ORDER = list(STATE_NAMES)
 DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"),
              "CA": ("Caltrans QuickMap", "https://quickmap.dot.ca.gov/"),
@@ -36,7 +36,8 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
              "ID": ("Idaho 511", "https://511.idaho.gov/"),
              "MT": ("MDT", "https://www.511mt.net/"),
              "WY": ("WYDOT", "https://www.wyoroad.info/"),
-             "IA": ("Iowa DOT", "https://511ia.org")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
+             "IA": ("Iowa DOT", "https://511ia.org"),
+             "ND": ("NDDOT", "https://travel.dot.nd.gov/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
 # Who publishes the camera images, for the credit line under each camera grid.
 CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
               "odot-tripcheck": "Oregon Department of Transportation (TripCheck)",
@@ -418,6 +419,110 @@ def wsdot_segments(run_dir, c):
     return sorted(rows, key=lambda r: r["lon"])
 
 
+ND_STALE_H = 18  # NDDOT updates segments 5 a.m. to 10 p.m. Central; older than this means a report was missed
+ND_TZ = ZoneInfo("America/Chicago")  # NDDOT EditTime/ModifyTime carry no zone; they track Central time (11-30 check)
+# NDDOT requires this in the description of any map or app built on its feeds (Web Map Services page).
+ND_ASIS = "NDDOT data is provided as-is and without liability from the NDDOT."
+
+
+def nd_time(v):
+    try:
+        return datetime.fromisoformat(str(v)[:19]).replace(tzinfo=ND_TZ)
+    except Exception:
+        return None
+
+
+def nd_level(text, category):
+    """NDDOT condition wording (legend: Closed / Blocked, No Travel Advised, Ice / Compacted Snow, Snow Covered,
+    Scattered Snow Drifts, Frost, Wet / Slush, Seasonal / Good) -> status level. Green = NDDOT's "Seasonal / Good"."""
+    t = text.lower()
+    if re.search(r"\bclosed\b|blocked", t):
+        return "closed"
+    if re.search(r"travel advised|snow|\bice\b|icy|frost|drift|slush", t):
+        return "snowice"
+    if re.search(r"\bwet\b", t):
+        return "caution"
+    if category == "Green" or "seasonal" in t:
+        return "clear"
+    return "unknown"
+
+
+def nd_segments(run_dir, c):
+    """Every NDDOT road-condition segment on the corridor's route (nd_roads.json, NDDOT's published GeoJSON), in milepost
+    order. NDDOT publishes each segment once per direction; when both directions say the same, one row is shown."""
+    now = datetime.now(timezone.utc)
+    rows = []
+    for f in (load_run_json(run_dir, "nd_roads.json") or {}).get("features") or []:
+        r = f.get("properties") or {}
+        if norm_route(r.get("HwyDesc")) != norm_route(c["route"]):
+            continue
+        main = txt(r.get("CondDesc") or r.get("ConditionDesc"))
+        ext = txt(r.get("CondExtent"))
+        parts = [main + (f" ({ext.lower()})" if ext and ext != "None" else "")] if main else []
+        sec = txt(r.get("CondSecDesc"))
+        if sec and sec != main:
+            parts.append(f"also {sec[:1].lower() + sec[1:]}")
+        for lab, k in (("Visibility", "VisiDesc"), ("Precipitation", "PrecipDesc")):
+            v = txt(r.get(k))
+            if v and v != "None":
+                parts.append(f"{lab}: {v}")
+        speeds = txt(r.get("TravelSpeeds"))
+        if speeds and speeds != "Normal":
+            parts.append(f"Travel speeds: {speeds}")
+        if txt(r.get("Comment")):
+            parts.append(txt(r.get("Comment")))
+        cond = "; ".join(parts) or "No report"
+        lv = nd_level(cond, r.get("ConditionCategory")) if parts else "unknown"
+        name = re.sub(r"^\s*I-?\s?\d+\s*-\s*", "", txt(r.get("SegmentName"))) or c["route"]
+        updated = nd_time(r.get("EditTime"))
+        row = {"mp": float(r.get("MPFrom") or 0), "mp2": float(r.get("MPTo") or 0), "dir": txt(r.get("Direction")),
+               "where": name, "lon": 0.0, "cond": cond, "kind": (main[:1].upper() + main[1:].lower()) if main else "No report",
+               "lv": lv, "updated": updated,
+               "expired": bool(updated and (now - updated).total_seconds() > ND_STALE_H * 3600)}
+        rows.append(row)
+    # NDDOT publishes most segments once per direction (sometimes with different names). Show the eastbound/northbound
+    # row; show the other direction too, both labelled, only where its wording differs from the overlapping row.
+    names = {"E": "eastbound", "W": "westbound", "N": "northbound", "S": "southbound"}
+    prim = [r for r in rows if r["dir"] in ("E", "N")] or rows
+    sec = [r for r in rows if r not in prim]
+    out = [dict(r, dir="") for r in prim]
+    for r in sec:
+        ov = [(min(r["mp2"], p["mp2"]) - max(r["mp"], p["mp"]), i) for i, p in enumerate(prim)]
+        best = max(ov, default=(0, None))
+        if best[1] is not None and best[0] > 0 and prim[best[1]]["cond"] == r["cond"]:
+            continue
+        out.append(dict(r, dir=names.get(r["dir"], r["dir"].lower())))
+        if best[1] is not None and best[0] > 0:
+            p = prim[best[1]]
+            out[best[1]]["dir"] = names.get(p["dir"], p["dir"].lower())
+    rows = out
+    return sorted(rows, key=lambda r: (r["mp"], r["mp2"], r["dir"]))
+
+
+def nd_alert_rows(run_dir, c):
+    """NDDOT alerts (incidents, warnings, closures) on the route, west to east, dropping any past NDDOT's own
+    EffectiveUntil (the feed keeps some for months) and rest-area notices."""
+    now = datetime.now(timezone.utc)
+    rows = []
+    for f in (load_run_json(run_dir, "nd_alerts.json") or {}).get("features") or []:
+        a = f.get("properties") or {}
+        if norm_route(a.get("HwyDesc")) != norm_route(c["route"]):
+            continue
+        until = nd_time(a.get("EffectiveUntil"))
+        msg = " ".join(txt(a.get("Comment")).split())
+        if (until and until < now) or re.search(r"rest area", msg, re.I):
+            continue
+        cat = txt(a.get("ConditionDesc")) or "Alert"
+        where = txt(a.get("PublicFrom"))
+        closed = bool(re.search(r"closed|blocked", cat + " " + txt(a.get("MapIconID")), re.I))
+        names = {"E": "eastbound", "W": "westbound", "N": "northbound", "S": "southbound"}
+        rows.append({"cat": cat, "dir": names.get(txt(a.get("Direction")), ""), "closed": closed,
+                     "msg": (f"{where}: " if where else "") + msg,
+                     "lon": a.get("CenterLong") if isinstance(a.get("CenterLong"), (int, float)) else 0.0,
+                     "updated": nd_time(a.get("ModifyTime"))})
+    return sorted(rows, key=lambda r: r["lon"])
+
+
 # Agency wording for report-list road pages (build_report_corridor). ODOT's expiry is its own field; Idaho's "expired"
 # is our flag for a segment report older than IDAHO_STALE_H hours.
 CORRIDOR_AGENCY = {
@@ -439,8 +544,19 @@ CORRIDOR_AGENCY = {
                      "cams": "WSDOT",
                      "wording": "Road and traction wording here is WSDOT’s own and can change within the hour once snow falls.",
                      "desc": "the WSDOT Snoqualmie Pass report, WSDOT road reports and alerts on {route}"},
+    "nd-rcrs": {"state": "ND", "agency": "NDDOT", "reports": "NDDOT road-condition segment", "site": "travel.dot.nd.gov",
+                "meta": "“Seasonal conditions” is the green level NDDOT’s map calls “Seasonal / Good”. NDDOT updates segments "
+                        "from 5 a.m. to 10 p.m. Central, and each shows when it was last updated",
+                "expired": f"were last updated more than {ND_STALE_H} hours ago", "expired_one": "",
+                "cams": "the North Dakota Department of Transportation (NDDOT)",
+                "wording": "Road wording here is NDDOT’s own; open interstate can drift shut or ice over within the hour in wind and snow.",
+                "desc": "every NDDOT road-condition segment and alert on {route}"},
 }
-CORRIDOR_SEGMENTS = {"odot-rw": odot_segments, "idaho-511": idaho_segments, "wsdot-alerts": wsdot_segments}
+CORRIDOR_SEGMENTS = {"odot-rw": odot_segments, "idaho-511": idaho_segments, "wsdot-alerts": wsdot_segments,
+                     "nd-rcrs": nd_segments}
+ALERTS = {"wsdot-alerts": lambda run_dir, c: [a for a in wsdot_alert_rows(run_dir, c)
+                                              if a["cat"] not in WSDOT_REPORT_CATS + WSDOT_SKIP_CATS],
+          "nd-rcrs": nd_alert_rows}
 
 
 # 511MT map legend wording for each road-condition code (511mt.net legend, read 2026-11-28).
@@ -1675,7 +1791,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
     title = f"{short} {stname} Road Conditions & Webcams | Conditions Now"
     desc = (f"{short} road conditions across {stname}, {c['between']}: {ag['desc'].format(route=c['route'])} "
             f"and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
-    noun = "segments" if c["source"] == "idaho-511" else "reports"
+    noun = "segments" if c["source"] in ("idaho-511", "nd-rcrs") else "reports"
+    agency = ag["agency"]
     by_kind = {}
     for s_ in segs:
         by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
@@ -1699,8 +1816,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
                                                     for s in hot[:8]) + "</ul>") if hot else ""
     n_exp, exp_txt = sum(1 for s in segs if s["expired"]), ag["expired"]
     n_closed = sum(1 for a in alerts if a["closed"])
-    if n_closed:  # WSDOT closure alerts go at the top of the verdict, wording as published
-        where_now = ('<ul class="checklist">' + "".join(f'<li><strong>WSDOT closure</strong>: {e(a["msg"])}</li>'
+    if n_closed:  # closure alerts go at the top of the verdict, wording as published
+        where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{agency} closure</strong>: {e(a["msg"])}</li>'
                                                         for a in [x for x in alerts if x["closed"]][:3]) + "</ul>") + where_now
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
                     f'<p class="verdict__source">Right now, worst {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
@@ -1708,10 +1825,10 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
                     f'<ul class="tally">{tally}</ul>{where_now}'
                     f'<p class="verdict__meta">Wording as published by {ag["agency"]}. {ag["meta"]}'
                     f'{f"; {n_exp} of {len(segs)} {exp_txt}, so trust the cameras more" if n_exp else ""}. '
-                    + (f'WSDOT lists {len(alerts)} other alert{"s" if len(alerts) != 1 else ""} on {e(c["route"])} now'
+                    + (f'{agency} lists {len(alerts) or "no"} {"other " if c["source"] == "wsdot-alerts" else ""}alert{"s" if len(alerts) != 1 else ""} on {e(c["route"])} now'
                        + (f' ({n_closed} marked as a closure)' if n_closed else "")
                        + f', below; check <a href="{link}">{ag["site"]}</a> right before you drive.</p></section>'
-                       if c["source"] == "wsdot-alerts" else
+                       if c["source"] in ALERTS else
                        f'Crashes, closures and construction are not included here: check <a href="{link}">{ag["site"]}</a> right '
                        f'before you drive.</p></section>'))
     seg_html = "".join(
@@ -1720,21 +1837,21 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
         + (f'<span class="segments__fc">{e(when(s))}</span>' if when(s) else "") + '</li>'
         for s in segs) or '<li class="is-unknown"><span class="status-mark">No current report</span></li>'
     def alert_when(a):
-        return f'WSDOT updated {a["updated"].astimezone(tz).strftime("%-I:%M %p %Z, %b %-d, %Y")}' if a["updated"] else ""
+        return f'{agency} updated {a["updated"].astimezone(tz).strftime("%-I:%M %p %Z, %b %-d, %Y")}' if a["updated"] else ""
     alerts_html = ""
-    if c["source"] == "wsdot-alerts":
-        alerts_html = (f'<h2>WSDOT alerts on {e(short)}</h2><ul class="segments">' + "".join(
+    if c["source"] in ALERTS:
+        alerts_html = (f'<h2>{agency} alerts on {e(short)}</h2><ul class="segments">' + "".join(
             f'<li class="{"is-closed" if a["closed"] else "is-unknown"}"><span class="status-mark">{e(a["cat"])}'
-            f'{" (WSDOT flags a road closure)" if a["closed"] and a["cat"] != "Closure" else ""}</span>'
+            f'{f" ({agency} flags a road closure)" if a["closed"] and a["cat"] != "Closure" else ""}</span>'
             f'<span class="segments__where">{e(a["msg"])}</span>'
             f'<span class="segments__fc">{e("; ".join(x for x in (a["dir"], alert_when(a)) if x))}</span></li>'
-            for a in alerts) + (f'' if alerts else '<li class="is-unknown"><span class="status-mark">No WSDOT alerts on '
+            for a in alerts) + (f'' if alerts else f'<li class="is-unknown"><span class="status-mark">No {agency} alerts on '
                                 f'{e(c["route"])} right now</span></li>') + '</ul>'
-            f'<p class="note">Incidents, collisions, construction and closures as WSDOT lists them, west to east, checked {checked}. '
-            f'Rest-area notices are left out.</p>')
+            f'<p class="note">Incidents, collisions, construction and closures as {agency} lists them, west to east, checked {checked}. '
+            f'Rest-area notices{" and alerts past NDDOT’s own end time" if c["source"] == "nd-rcrs" else ""} are left out.</p>')
     cam_html = "".join(
         f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
-        f'width="640" height="{389 if c["source"] == "idaho-511" else 480}" {LAZY if i else ""}decoding="async">'
+        f'width="640" height="{389 if c["source"] == "idaho-511" else 360 if c["source"] == "nd-rcrs" else 480}" {LAZY if i else ""}decoding="async">'
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
         f'</figcaption></figure>' for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
     rel = c.get("related") or []
@@ -1756,9 +1873,9 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
 <p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {"south to north" if c.get("order") == "south-north" else "west to east"}. {e(c.get("cam_note", ""))}</p>
 {related_html}
 <h2>Before you go</h2>
-<ul class="checklist"><li>Check closures, crashes and chain requirements on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
+<ul class="checklist"><li>Check closures, crashes{"" if c["source"] == "nd-rcrs" else " and chain requirements"} on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
 <li>{ag["wording"]}</li></ul>
-{odot_disclaimer() if c["source"] == "odot-rw" else ""}
+{odot_disclaimer() if c["source"] == "odot-rw" else ""}{f'<p class="note">{ND_ASIS}</p>' if c["source"] == "nd-rcrs" else ""}
 """
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
@@ -1793,10 +1910,9 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             for m in cams:
                 m["site_url"] = mirror(m)
             alerts = []
-            if c["source"] == "wsdot-alerts" and run_dir:
+            if c["source"] in ALERTS and run_dir:
                 try:
-                    alerts = [a for a in wsdot_alert_rows(run_dir, c)
-                              if a["cat"] not in WSDOT_REPORT_CATS + WSDOT_SKIP_CATS]
+                    alerts = ALERTS[c["source"]](run_dir, c)
                 except Exception as ex:
                     print(f"alerts failed for {c['slug']}: {type(ex).__name__}: {ex}")
             page, worst, label = build_report_corridor(c, segs, cams, fetched, alerts)
@@ -1812,7 +1928,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
                 f'<span class="pass-row__road">worst of {len(segs)} {ag["agency"]} '
-                f'{"segments" if c["source"] == "idaho-511" else "reports"}</span>'
+                f'{"segments" if c["source"] in ("idaho-511", "nd-rcrs") else "reports"}</span>'
                 f'</span>{thumb}</a></li>'), ""))
             continue
         if c.get("source") == "caltrans-cc":
@@ -2160,6 +2276,10 @@ def build():
         groups += f"<h2>{h}</h2><ul>{board_rows(state)}{corridor_rows.get(state, '')}</ul>"
     if corridor_rows.get("IA"):
         groups += f'<h2><a href="/states/iowa/">Iowa</a></h2><ul>{corridor_rows["IA"]}</ul>'
+    pass_states = {p["state"] for p, *_ in summary}
+    road_only = [st for st in STATE_ORDER if st not in pass_states and st != "IA" and road_items.get(st)]
+    for st in road_only:
+        groups += f'<h2><a href="/states/{hub_slug(st)}/">{STATE_NAMES[st]}</a></h2><ul>{corridor_rows.get(st, "")}</ul>'
     home = f"""
 <div class="board-intro"><h1>Mountain passes right now</h1>
 <p>Live DOT cameras and official road reports, checked every 15 minutes. Last check {checked}.</p>
@@ -2210,6 +2330,36 @@ def build():
             f.write(head(title, desc, path, social(title, desc, path, img, alt) + json_ld(ld)) + body + FOOT)
         urls.append(path)
 
+    for st in road_only:  # states with road pages and no pass pages (North Dakota): a hub of their road pages
+        sname, (dot_name, dot_link) = STATE_NAMES[st], DOT_NAMES[st]
+        path, items = f"/states/{hub_slug(st)}/", road_items[st]
+        shorts = [sh for _, sh, *_ in items]
+        title = f"{sname} Road Conditions: {' & '.join(shorts)} Webcams | Conditions Now"
+        desc = (f"{sname} road conditions on {' and '.join(shorts)}: {dot_name}'s road report for every segment and live "
+                f"cameras along each interstate. Updated every 15 minutes; open for the latest.")
+        ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
+              "name": title, "description": desc, "inLanguage": "en-US",
+              "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
+              "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{path}")]),
+              "mainEntity": {"@type": "ItemList", "itemListElement": [
+                  {"@type": "ListItem", "position": i, "name": f"{sh} in {sname}", "url": f"{BASE}{rp}"}
+                  for i, (rp, sh, *_) in enumerate(items, 1)]}}
+        asis = f'<p class="note">{ND_ASIS}</p>' if st == "ND" else ""
+        body = f"""
+{crumbs_html([("All passes", "/"), (sname, None)])}
+<div class="board-intro"><h1>{e(sname)} road conditions</h1>
+<p>{e(dot_name)}'s road report and live cameras for {e(" and ".join(shorts))}, checked every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p></div>
+<section class="board" id="passes"><ul>{corridor_rows.get(st, "")}</ul></section>
+<h2>Where this comes from</h2>
+<p>Road-condition wording, alerts and camera images from the {e(sname)} Department of Transportation via <a href="{dot_link}">{e(dot_link.split("//")[1].rstrip("/"))}</a>,
+as published. Conditions change fast: check the official map right before you drive.</p>
+{asis}
+"""
+        os.makedirs(os.path.join(SITE, "states", hub_slug(st)), exist_ok=True)
+        with open(os.path.join(SITE, "states", hub_slug(st), "index.html"), "w") as f:
+            f.write(head(title, desc, path, social(title, desc, path) + json_ld(ld)) + body + FOOT)
+        urls.append(path)
+
     sources = f"""
 <h1>Data sources</h1>
 <p>Conditions Now brings together information that state transportation departments and the National Weather Service publish.
@@ -2221,6 +2371,7 @@ We download camera images every 15 minutes and serve our own copies, credited to
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras and road conditions from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass camera is operated by <a href="https://www.wyoroad.info/">WYDOT</a>.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission.</li>
+<li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
 <li><strong>Forecasts:</strong> the <a href="https://www.weather.gov/">National Weather Service</a>.</li>
 </ul>
 <p>Conditions change fast. Always check official closures and chain rules before you drive.</p>
