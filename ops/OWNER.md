@@ -76,3 +76,4 @@
   logs the error and pages show no reading, the deploy keeps going), and so will the Q6a installment 5 and the storm re-test.
   The owner buys credits in the Anthropic Console (Plans & Billing); auto-reload optional. Once topped up, re-push
   ops/bakeoff-request.json (Sonnet then Opus humantest on the storm set) and carry on.
+  ANSWERED 2026-11-30 04:17Z, owner: credits added.

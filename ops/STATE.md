@@ -5,7 +5,6 @@ live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-8
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
 to_index: (cleared 2026-11-29 15:45Z; D12: list only pages added in the last 24 h, older ones Google finds on its own)
 holds:
-- API credit: Anthropic balance ran out ~04:10Z 11-30 (D17, owner tops up). Until then readings, labels and re-tests fail; do not retry.
 - Q8 Colorado: waiting for CDOT reply (sent 2026-11-27 09:40Z from apoorv20@gmail.com, cc hello@).
 - Q9 Search Console: no cloud access.
 - Q6a: installment 4 done 00:37Z 11-30 (1,000 labels, favour_snow 0.5, $2.61, audit 93%; ledger $11.94 of $40, 4,513 labelled; snow 243). Installment 5 due 2026-12-01: same request (mode 'label', favour_snow 0.5), bump 'requested', push. Student i4 retrained (owner's 100 at gate 0.9: 88% answering 70%, flat vs i3; false snow dominates; 11-30 study: it comes from class balancing, see QUEUE 00b).
