@@ -1,21 +1,21 @@
 
 === WSDOT MountainPassConditions: HTTP 200
-  1 | Blewett Pass US 97 | 47.335298205,-120.581068216 | elev 4102 | road Snow, slush and ice.  | /Date(1796025399780-0800)/
+  1 | Blewett Pass US 97 | 47.335298205,-120.581068216 | elev 4102 | road Mostly bare and wet with snow, slush and ice in places. | /Date(1796037715263-0800)/
   2 | Cayuse Pass SR 123 | 46.865575,-121.53611 | elev 4675 | road SR 123 Cayuse Pass is closed for the season. For outdoor recreational information visit the Mount Rainier National Park road status page: https://www.nps.gov/mora/planyourvisit/road-status.htm | /Date(1795025831200-0800)/
   3 | Chinook Pass SR 410 | 46.8717,-121.515483 | elev 5430 | road SR 410 Chinook Pass is closed for the season due to adverse conditions and avalanche risk. Eastbound closure is at milepost 57, Crystal Mountain Boulevard, 12 miles west of the summit. Westbound closure is at milepost 74.5, Morse Creek, 5 miles east of the summit. | /Date(1795233310420-0800)/
   5 | Crystal to Greenwater SR 410 | 47.073008417,-121.577912874 | elev 2600 | road Bare and Wet. | /Date(1795036915087-0800)/
-  15 | Disautel Pass SR 155 | 48.281757946,-119.143406439 | elev 3252 | road Mostly bare and wet with snow, slush and ice in places. | /Date(1796012878970-0800)/
-  14 | Loup Loup Pass SR 20 | 48.387763059,-119.889745723 | elev 4020 | road Compact snow and ice. | /Date(1796006337327-0800)/
+  15 | Disautel Pass SR 155 | 48.281757946,-119.143406439 | elev 3252 | road Mostly bare and wet with snow, slush and ice in places. | /Date(1796037292150-0800)/
+  14 | Loup Loup Pass SR 20 | 48.387763059,-119.889745723 | elev 4020 | road Compact snow and ice. | /Date(1796035067753-0800)/
   13 | Manastash Ridge I-82 | 46.881665326,-120.424877484 | elev 2672 | road Bare and wet | /Date(1796016429467-0800)/
   6 | Mt. Baker Hwy SR 542 | 48.864609918,-121.668538475 | elev 4250 | road Bare & wet with slush, snow & ice in places. | /Date(1795612498503-0800)/
   7 | North Cascade Hwy SR 20 | 48.503490448,-120.711911906 | elev 5477 | road SR 20 is closed due to heavy snow fall and concerns of avalanche(s). Monday 11/30/26 crews will survey the highway for reassessment for re-opening. | /Date(1795754186527-0800)/
   8 | Satus Pass US 97 | 45.984722,-120.653611 | elev 3107 | road Bare and Wet | /Date(1795990029873-0800)/
   9 | Sherman Pass SR 20 | 48.606667,-118.48 | elev 5575 | road Compact snow and ice. | /Date(1796025455773-0800)/
-  11 | Snoqualmie Pass I-90 | 47.41,-121.405833 | elev 3022 | road Bare and wet | /Date(1796022903510-0800)/
-  10 | Stevens Pass US 2 | 47.745,-121.093333 | elev 4061 | road Compact snow and ice.  | /Date(1796025447943-0800)/
+  11 | Snoqualmie Pass I-90 | 47.41,-121.405833 | elev 3022 | road Bare and wet | /Date(1796036529743-0800)/
+  10 | Stevens Pass US 2 | 47.745,-121.093333 | elev 4061 | road Compact snow and ice.  | /Date(1796037768280-0800)/
   17 | Tiger Mountain SR18 | 47.465743292,-121.926995269 | elev 1377 | road Reports have ended for this season. Traditionally weather and road conditions are reported from November 1 to April 1. Should adverse weather occur that will impact travel, updates will be provided as information is available | /Date(1794987953827-0800)/
-  16 | Wauconda Pass SR 20 | 48.726184869,-118.959520117 | elev 4310 | road Compact snow and ice.  | /Date(1796016959733-0800)/
-  12 | White Pass  US 12 | 46.638333,-121.39 | elev 4500 | road Bare and wet, with snow and slush in places | /Date(1796021740757-0800)/
+  16 | Wauconda Pass SR 20 | 48.726184869,-118.959520117 | elev 4310 | road Compact snow and ice.  | /Date(1796035153263-0800)/
+  12 | White Pass  US 12 | 46.638333,-121.39 | elev 4500 | road Bare and wet with areas of dense fog | /Date(1796040499220-0800)/
 
 === WSDOT HighwayCameras: HTTP 200
   1635 cameras; active 1635
@@ -266,15 +266,15 @@
       0.0 km | cam 321 RWIS 19.C1 | US-30 Border Summit | Unknown | view 393 Enabled https://511.idaho.gov/map/Cctv/393 | 
 
 === Idaho winterroads: HTTP 200
-  237 segments; statuses: ['Dry', 'Icy Patches', 'No Report', 'Slush', 'Wet']
+  237 segments; statuses: ['Dry', 'Icy Patches', 'No Report', 'Slush', 'Snow Covered', 'Wet']
    {'Id': 755, 'LocationDescription': 'test', 'Overall Status': 'No Report', 'Weather Conditions': None, 'Special Conditions': None, 'AreaName': 'District 6 Foreman 672', 'RoadwayName': 'test', 'LastUpdated': 1795209742}
    {'Id': 752, 'LocationDescription': 'TEST ', 'Overall Status': 'No Report', 'Weather Conditions': None, 'Special Conditions': None, 'AreaName': 'Local', 'RoadwayName': 'TEST ', 'LastUpdated': 1795729695}
    {'Id': 694, 'LocationDescription': 'Banks/Alder Creek Rd. from MP 0 to MP 12', 'Overall Status': 'No Report', 'Weather Conditions': None, 'Special Conditions': None, 'AreaName': 'Local', 'RoadwayName': 'CO-17', 'LastUpdated': 1795729695}
 
 === Idaho winterroads nearest each mountain pass (same route; build_site uses <= 3 km)
-  Fourth of July Pass (I-90): 0.0 km | I-90 | Wolf Lodge/Kingston from MP 22 to MP 43 | Wet | updated 1796004060
+  Fourth of July Pass (I-90): 0.0 km | I-90 | Wolf Lodge/Kingston from MP 22 to MP 43 | Wet | updated 1796034695
   White Bird Hill (US 95): 0.0 km | US-95 | White Bird/White Bird Hill from MP 223 to MP 234 | Wet | updated 1796017390
-  Geneva (US 89): 0.0 km | US-89 | Montpelier/Wyoming LIne from MP 25 to MP 44 | Dry | updated 1795979214
+  Geneva (US 89): 0.0 km | US-89 | Montpelier/Wyoming LIne from MP 25 to MP 44 | Dry | updated 1796035931
   Georgetown (US 30): 0.0 km | US-30 | Soda Yard/Georgetown Summit from MP 399 to MP 419 | Dry | updated 1795960452
   Lewiston Hill (US 95): 0.0 km | US-95 | Lewiston/Genesee from MP 312 to MP 330 | No Report | updated 1795965421
   Fish Creek (US 30): 0.0 km | US-30 | Fish Creek Summit/Jct SH-34 from MP 376 to MP 387 | Dry | updated 1795960452
@@ -292,21 +292,21 @@
   Targee Pass (US 20): 0.0 km | US-20 | Chick Creek/Montana Line (Targee Pass) from MP 385 to MP 406 | Dry | updated 1795961870
   Banner Creek (SH 21): 0.0 km | SH-21 | Grandjean Road/Banner Summit from MP 94 to MP 105 | Icy Patches | updated 1796006074
   Bannock Pass (SH 29): 0.0 km | SH-29 | Leadore/Montana Line (Bannock Pass) | Icy Patches | updated 1795965205
-  Brownlee (SH 71): 0.0 km | SH-71 | Oregon Line/Cambridge from MP 0 to MP 29 | Dry | updated 1795958162
-  Emigration Pass (SH 36): 0.0 km | SH-36 | Snowmobile Pullout/Ovid from MP 20 to MP 34 | Dry | updated 1795979214
-  Galena (SH 75): 0.0 km | SH-75 | Ketchum/Sawtooth City from MP 128 to MP 165 | Icy Patches | updated 1795960535
+  Brownlee (SH 71): 0.0 km | SH-71 | Oregon Line/Cambridge from MP 0 to MP 29 | Wet | updated 1796040489
+  Emigration Pass (SH 36): 0.0 km | SH-36 | Snowmobile Pullout/Ovid from MP 20 to MP 34 | Dry | updated 1796035932
+  Galena (SH 75): 0.0 km | SH-75 | Ketchum/Sawtooth City from MP 128 to MP 165 | Slush | updated 1796036282
   Gilmore (SH 28): 0.4 km | SH-28 | Lone Pine/Leadore (Gilmore Summit) | Dry | updated 1795961938
-  Highland Valley (SH 21): 0.0 km | SH-21 | Lucky Peak Dam/Robie Creek from MP 11 to MP 22 | Dry | updated 1795959274
+  Highland Valley (SH 21): 0.0 km | SH-21 | Lucky Peak Dam/Robie Creek from MP 11 to MP 22 | Wet | updated 1796039512
   Holbrook (SH 38): 0.0 km | SH-38 | Malad/Holbrook (Holbrook Summit) from MP 0 to MP 24 | Dry | updated 1795956786
-  Horseshoe Bend Hill (SH 55): 0.0 km | SH-55 | Spring Valley/Horseshoe Bend from MP 54 to MP 65 | Dry | updated 1795958146
+  Horseshoe Bend Hill (SH 55): 0.0 km | SH-55 | Spring Valley/Horseshoe Bend from MP 54 to MP 65 | Wet | updated 1796038456
   Mores Creek (SH 21): 0.0 km | SH-21 | Idaho CityBeaver Creek Summit from MP 39 to MP 60 | Icy Patches | updated 1796006074
   Pine Creek Pass (SH 31): 0.0 km | SH-31 | Swan Valley/Victor (Pine Cr. Pass) from MP 0 to MP 21 | Dry | updated 1795961891
   Reynolds Pass (SH 87): 0.0 km | SH-87 | Henry’s Lake/Montana Line (Raynolds Pass) from MP 0 to MP 9 | Dry | updated 1795961870
   Teton Pass (SH 33): 8.9 km | SH-33 | Driggs/Wyoming Line (Teton Pass) from MP 140 to MP 155 | Dry | updated 1795961891
-  Border (US 30): 0.0 km | US-30 | Montpelier/Wyoming Line (Border Summit) from MP 435 to MP 455 | Dry | updated 1795979214
+  Border (US 30): 0.0 km | US-30 | Montpelier/Wyoming Line (Border Summit) from MP 435 to MP 455 | Dry | updated 1796035920
 
 === ODOT Cctv/Inventory: HTTP 200
-  1134 cameras; first: {'device-id': 277, 'device-name': 'AstoriaUS101MeglerBrNB', 'latitude': 46.18785, 'longitude': -123.85347, 'hwy-id': '009', 'route-id': 'US101', 'milepoint': 3.7, 'cctv-url': 'http://www.TripCheck.com/roadcams/cams/AstoriaUS101MeglerBrNB_pid392.jpg', 'cctv-other': 'US101 at Astoria - ODOT District Office', 'last-update-time': '2026-11-29T03:42:12.497-08:00'}
+  1134 cameras; first: {'device-id': 277, 'device-name': 'AstoriaUS101MeglerBrNB', 'latitude': 46.18785, 'longitude': -123.85347, 'hwy-id': '009', 'route-id': 'US101', 'milepoint': 3.7, 'cctv-url': 'http://www.TripCheck.com/roadcams/cams/AstoriaUS101MeglerBrNB_pid392.jpg', 'cctv-other': 'US101 at Astoria - ODOT District Office', 'last-update-time': '2026-11-30T03:42:14.4-08:00'}
 
   -- near Sexton Summit I-5 (GNIS Sexton Mountain Pass)
       0.3 km | 522 | SextonSummitN | 42.59884,-123.38441 | I5 MP 69.0 | http://www.TripCheck.com/roadcams/cams/SextonSummitN_pid2527.JPG | I-5 at Sexton Summit
@@ -366,81 +366,86 @@
       0.6 km | 521 | HayesHillSummit | 42.32996,-123.59136 | US199 MP 16.0 | http://www.TripCheck.com/roadcams/cams/HayesHillSummit_pid2523.JPG | US199 at Hayes Hill
 
 === ODOT RW/Reports nearest each pass above (build_site uses same route <= 10 km)
-  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-29T20:02:57.387-08:00
-  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-29T20:02:45.763-08:00
-  Smith Hill Summit I-5: 0.7 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-29T20:02:57.387-08:00
-  Smith Hill Summit I-5: 0.8 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-29T20:02:45.763-08:00
-  Stage Road Pass I-5: 0.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-29T20:02:57.387-08:00
-  Stage Road Pass I-5: 0.1 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-29T20:02:45.763-08:00
-  Canyon Creek Pass I-5: 0.6 km | CANYON CREEK PASS | I5 MP 87.4-99.1 | road 1.0 | entry 2026-11-29T20:02:34.717-08:00
-  Canyon Creek Pass I-5: 12.5 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-29T20:02:57.387-08:00
-  Bennett Pass OR 35: 0.3 km | BENNETT PASS/MT HOOD MEADOWS | OR35 MP 62.0-68.0 | road 1.0 | entry 2026-11-29T20:30:07.933-08:00
-  Bennett Pass OR 35: 2.0 km | WHITE RIVER | OR35 MP 60.0-62.0 | road 1.0 | entry 2026-11-29T20:14:38.457-08:00
+  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-30T03:33:43.007-08:00
+  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-30T03:33:36.637-08:00
+  Smith Hill Summit I-5: 0.7 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-30T03:33:43.007-08:00
+  Smith Hill Summit I-5: 0.8 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-30T03:33:36.637-08:00
+  Stage Road Pass I-5: 0.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-30T03:33:43.007-08:00
+  Stage Road Pass I-5: 0.1 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-30T03:33:36.637-08:00
+  Canyon Creek Pass I-5: 0.6 km | CANYON CREEK PASS | I5 MP 87.4-99.1 | road 1.0 | entry 2026-11-30T03:33:26.187-08:00
+  Canyon Creek Pass I-5: 12.5 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-11-30T03:33:43.007-08:00
+  Bennett Pass OR 35: 0.3 km | BENNETT PASS/MT HOOD MEADOWS | OR35 MP 62.0-68.0 | road 1.0 | entry 2026-11-30T03:57:02.02-08:00
+  Bennett Pass OR 35: 2.0 km | WHITE RIVER | OR35 MP 60.0-62.0 | road 1.0 | entry 2026-11-30T04:03:14.487-08:00
   Ochoco Pass US 26: 0.1 km | OCHOCO SUMMIT | US26 MP 57.3-50.0 | road 1.0 | entry 2026-11-30T00:25:30.573-08:00
-  Ochoco Pass US 26: 47.8 km | CONDON | OR19 MP 22.1-73.6 | road 1.0 | entry 2026-11-29T20:01:19.37-08:00
-  Dixie Summit US 26: 8.4 km | AUSTIN | US26 MP 190.47-191.3 | road 2.0 | entry 2026-11-29T20:07:53.06-08:00
-  Dixie Summit US 26: 8.8 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 2.0 | entry 2026-11-29T20:07:58.453-08:00
-  Blue Mountain Summit US 26: 8.6 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 2.0 | entry 2026-11-29T20:07:58.453-08:00
-  Blue Mountain Summit US 26: 11.5 km | AUSTIN | US26 MP 190.47-191.3 | road 2.0 | entry 2026-11-29T20:07:53.06-08:00
-  Battle Mountain Summit US 395: 0.5 km | BATTLE MT SUMMIT | US395 MP 33.6-42.5 | road 1.0 | entry 2026-11-29T20:00:29.86-08:00
-  Battle Mountain Summit US 395: 26.4 km | PENDLETON SOUTH | US395 MP 3.0-15.0 | road 1.0 | entry 2026-11-29T20:02:08.147-08:00
-  Ritter Butte Summit US 395: 0.8 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 1.0 | entry 2026-11-29T20:00:35.907-08:00
+  Ochoco Pass US 26: 47.8 km | CONDON | OR19 MP 22.1-73.6 | road 1.0 | entry 2026-11-30T03:44:36.573-08:00
+  Dixie Summit US 26: 40.3 km | CANYON MOUNTAIN | US395 MP 10.3-18.27 | road 1.0 | entry 2026-11-30T01:22:05.197-08:00
+  Dixie Summit US 26: 44.6 km | LONG CREEK MT | US395 MP 90.49-97.18 | road 1.0 | entry 2026-11-30T01:21:57.95-08:00
+  Blue Mountain Summit US 26: 30.6 km | SUMPTER | OR7 MP 33.0-36.4 | road 1.0 | entry 2026-11-30T03:56:04.34-08:00
+  Blue Mountain Summit US 26: 40.6 km | BROGAN HILL | US26 MP 231.12-253.84 | road 1.0 | entry 2026-11-29T21:16:57.253-08:00
+  Battle Mountain Summit US 395: 26.4 km | PENDLETON SOUTH | US395 MP 3.0-15.0 | road 1.0 | entry 2026-11-30T03:50:35.243-08:00
+  Battle Mountain Summit US 395: 46.0 km | PENDLETON | I84 MP 193.0-215.99 | road 1.0 | entry 2026-11-30T03:50:29.79-08:00
   Ritter Butte Summit US 395: 14.3 km | LONG CREEK MT | US395 MP 90.49-97.18 | road 1.0 | entry 2026-11-30T01:21:57.95-08:00
+  Ritter Butte Summit US 395: 51.0 km | HEPPNER-SPRAY MOUNTAIN | OR207 MP 4.3-36.0 | road 1.0 | entry 2026-11-30T03:49:02.047-08:00
   Beech Creek Summit US 395: 8.8 km | LONG CREEK MT | US395 MP 90.49-97.18 | road 1.0 | entry 2026-11-30T01:21:57.95-08:00
-  Beech Creek Summit US 395: 27.1 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 1.0 | entry 2026-11-29T20:00:35.907-08:00
-  Tombstone Pass US 20: 2.0 km | TOMBSTONE | US20 MP 52.5-71.59 | road 1.0 | entry 2026-11-29T20:38:30.853-08:00
-  Tombstone Pass US 20: 11.6 km | SANTIAM PASS SMT | US20 MP 71.59-88.0 | road 1.0 | entry 2026-11-29T20:23:00.137-08:00
+  Beech Creek Summit US 395: 34.2 km | CANYON MOUNTAIN | US395 MP 10.3-18.27 | road 1.0 | entry 2026-11-30T01:22:05.197-08:00
+  Tombstone Pass US 20: 2.0 km | TOMBSTONE | US20 MP 52.5-71.59 | road 1.0 | entry 2026-11-30T03:48:42.427-08:00
+  Tombstone Pass US 20: 11.6 km | SANTIAM PASS SMT | US20 MP 71.59-88.0 | road 1.0 | entry 2026-11-30T03:58:20.03-08:00
   Stinkingwater Pass US 20: 1.1 km | STINKINGWATER SUMMIT | US20 MP 154.2-166.6 | road 1.0 | entry 2026-11-29T22:51:32.79-08:00
-  Stinkingwater Pass US 20: 36.2 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 2.0 | entry 2026-11-29T20:09:07.34-08:00
+  Stinkingwater Pass US 20: 70.8 km | CANYON MOUNTAIN | US395 MP 10.3-18.27 | road 1.0 | entry 2026-11-30T01:22:05.197-08:00
   Drinkwater Pass US 20: 16.1 km | STINKINGWATER SUMMIT | US20 MP 154.2-166.6 | road 1.0 | entry 2026-11-29T22:51:32.79-08:00
-  Drinkwater Pass US 20: 53.3 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 2.0 | entry 2026-11-29T20:09:07.34-08:00
-  Hayes Hill Summit US 199: 0.2 km | HAYES HILL SMT | US199 MP 14.0-17.0 | road 1.0 | entry 2026-11-29T20:04:43.223-08:00
-  Hayes Hill Summit US 199: 30.9 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-29T20:02:45.763-08:00
+  Drinkwater Pass US 20: 65.4 km | BROGAN HILL | US26 MP 231.12-253.84 | road 1.0 | entry 2026-11-29T21:16:57.253-08:00
+  Hayes Hill Summit US 199: 0.2 km | HAYES HILL SMT | US199 MP 14.0-17.0 | road 1.0 | entry 2026-11-30T03:33:53.143-08:00
+  Hayes Hill Summit US 199: 30.9 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-11-30T03:33:36.637-08:00
 
 === ODOT RW/Reports: HTTP 200
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "road-weather-reports": [{"station-id": "int", "entry-time": "str", "expiry-time": "str", "location": {"location-name": "str", "route-id": "str", "hwy-id": "str", "start-location": "dict", "end-location": "dict"}, "air-temperature": "float", "snowfall-accum-rate": "float", "adjacent-snow-depth": "float", "weather-conditions": {"weather-id": "float"}, "road-conditions": {"road-cond-id": "float"}, "commercial-vehicle-restriction": {"restriction-id": "float", "restriction-type": "str"}, "driving-restriction": {"restriction-id": "str", "restriction-start-milepost": "float", "restriction-end-milepost": "float"}, "comments": "str"}]}
-  102 items
-   {"station-id": 170, "entry-time": "2026-11-29T20:07:50.65-08:00", "expiry-time": "2026-11-30T04:07:50.497-08:00", "location": {"location-name": "MT BACHELOR", "route-id": "HWY372", "hwy-id": "372", "start-location": {"start-lat": 43.99031, "start-long": -121.43015, "start-milepost": 9.0}, "end-location": {"end-lat": 44.00237, "end-long": -121.66622, "end-milepost": 21.98}}, "air-temperature": 1.7, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": -1.0, "weather-conditions": {"weather-id": 5.0}, "road-conditions": {"road-cond-id": 2.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
-   {"station-id": 41, "entry-time": "2026-11-29T20:01:45.203-08:00", "expiry-time": "2026-11-30T04:01:00-08:00", "location": {"location-name": "N DOUGLAS COUNTY LINE", "route-id": "I5", "hwy-id": "1", "start-location": {"start-lat": 43.68094, "start-long": -123.19749, "start-milepost": 160.0}, "end-location": {"end-lat": 43.75373, "end-long": -123.13819, "end-milepost": 168.0}}, "air-temperature": 10.6, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 0.0, "weather-conditions": {"weather-id": 5.0}, "road-conditions": {"road-cond-id": 1.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
+  86 items
+   {"station-id": 170, "entry-time": "2026-11-30T02:20:34.86-08:00", "expiry-time": "2026-11-30T10:20:34.723-08:00", "location": {"location-name": "MT BACHELOR", "route-id": "HWY372", "hwy-id": "372", "start-location": {"start-lat": 43.99031, "start-long": -121.43015, "start-milepost": 9.0}, "end-location": {"end-lat": 44.00237, "end-long": -121.66622, "end-milepost": 21.98}}, "air-temperature": 1.1, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 3.0, "weather-conditions": {"weather-id": 3.0}, "road-conditions": {"road-cond-id": 2.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
+   {"station-id": 41, "entry-time": "2026-11-30T03:32:45.433-08:00", "expiry-time": "2026-11-30T11:32:00-08:00", "location": {"location-name": "N DOUGLAS COUNTY LINE", "route-id": "I5", "hwy-id": "1", "start-location": {"start-lat": 43.68094, "start-long": -123.19749, "start-milepost": 160.0}, "end-location": {"end-lat": 43.75373, "end-long": -123.13819, "end-milepost": 168.0}}, "air-temperature": 11.7, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 0.0, "weather-conditions": {"weather-id": 5.0}, "road-conditions": {"road-cond-id": 1.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
 
 === ODOT RW/Metadata: HTTP 200
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "road-weather-items": {"weather-condition-list": [{"weather-id": "int", "weather-desc": "str"}], "road-condition-list": [{"road-cond-id": "int", "road-cond-desc": "str"}], "commercial-vehicle-restriction-list": [{"restriction-id": "int", "restriction-desc": "str", "restriction-type": "str"}], "driving-restriction-list": [{"restriction-id": "str", "restriction-desc": "str"}]}}
   0 items
 
-=== CORRIDOR ODOT RW/Reports: HTTP 200, 102 reports; route ids seen: ['HWY372', 'I5', 'I84', 'OR11', 'OR138', 'OR140', 'OR173', 'OR19', 'OR204', 'OR207', 'OR22', 'OR230', 'OR238', 'OR273', 'OR3', 'OR31', 'OR35', 'OR42', 'OR58', 'OR6', 'OR62', 'OR66', 'OR7', 'OR82', 'OR86', 'US197', 'US199', 'US20', 'US26', 'US30', 'US395', 'US95', 'US97']
+=== CORRIDOR ODOT RW/Reports: HTTP 200, 86 reports; route ids seen: ['HWY372', 'I5', 'I84', 'OR11', 'OR138', 'OR140', 'OR173', 'OR19', 'OR204', 'OR207', 'OR22', 'OR230', 'OR238', 'OR273', 'OR31', 'OR35', 'OR42', 'OR58', 'OR6', 'OR62', 'OR66', 'OR7', 'OR82', 'OR86', 'US197', 'US199', 'US20', 'US26', 'US30', 'US395', 'US97']
 
-  -- ODOT reports on I-84: 20
-     TROUTDALE - CASCADE LOCKS | MP 13.03-44.0 | 45.54143,-122.47744 to 45.66382,-121.89318 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-11-29T20:38:20.457-08:00 | expiry 2026-11-30T04:38:00-08:00
-     CASCADE LOCKS - HOOD RIVER | MP 44.0-64.0 | 45.66382,-121.89318 to 45.71054,-121.51058 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-11-29T20:38:09.637-08:00 | expiry 2026-11-30T04:38:00-08:00
+  -- ODOT reports on I-84: 19
+     TROUTDALE - CASCADE LOCKS | MP 13.03-44.0 | 45.54143,-122.47744 to 45.66382,-121.89318 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-11-30T04:07:41.643-08:00 | expiry 2026-11-30T12:07:00-08:00
+     CASCADE LOCKS - HOOD RIVER | MP 44.0-64.0 | 45.66382,-121.89318 to 45.71054,-121.51058 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-11-30T04:07:32.85-08:00 | expiry 2026-11-30T12:07:00-08:00
      HOOD RIVER - THE DALLES | MP 64.0-87.0 | 45.71054,-121.51058 to 45.60275,-121.13858 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-29T20:30:30.263-08:00 | expiry 2026-11-30T04:30:00-08:00
      THE DALLES - RUFUS | MP 87.0-112.0 | 45.60275,-121.13858 to 45.70894,-120.69132 | road No Report | weather No Report | chains <No Restriction> | entry 2026-11-30T01:35:02.427-08:00 | expiry 2026-11-30T09:35:02.25-08:00
-     ARLINGTON | MP 112.0-150.0 | 45.70894,-120.69132 to 45.80247,-119.98942 | road Bare Pavement | weather Intermittent Showers | chains <No Restriction> | entry 2026-11-29T20:00:41.343-08:00 | expiry 2026-11-30T04:00:41.2-08:00
-     HERMISTON | MP 167.58-193.0 | 45.83513,-119.63176 to 45.74835,-119.12044 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-11-29T20:02:57.277-08:00 | expiry 2026-11-30T04:02:57.12-08:00
-     PENDLETON | MP 193.0-215.99 | 45.74835,-119.12044 to 45.638836,-118.685077 | road Bare Pavement | weather Ground Fog | chains <No Restriction> | entry 2026-11-29T20:02:03.817-08:00 | expiry 2026-11-30T04:02:03.603-08:00
-     CABBAGE HILL EB | MP 216.0-226.0 | 45.63874,-118.68493 to 45.58731,-118.56612 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-11-29T20:01:55.02-08:00 | expiry 2026-11-30T04:01:54.85-08:00
-     MEACHAM EB | MP 226.0-250.0 | 45.58731,-118.56612 to 45.364739,-118.279116 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:02:41.68-08:00 | expiry 2026-11-30T04:02:41.48-08:00
-     CABBAGE HILL WB | MP 226.0-216.0 | 45.58759,-118.56517 to 45.6391,-118.68473 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-11-29T20:01:51.613-08:00 | expiry 2026-11-30T04:01:51.443-08:00
-     PERRY EB | MP 250.0-261.0 | 45.364739,-118.279116 to 45.339819,-118.084843 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:03:39.62-08:00 | expiry 2026-11-30T04:03:39.463-08:00
-     MEACHAM WB | MP 250.0-226.0 | 45.364895,-118.278605 to 45.58759,-118.56517 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:02:38.543-08:00 | expiry 2026-11-30T04:02:38.373-08:00
-     PERRY WB | MP 261.0-250.0 | 45.340347,-118.085807 to 45.364895,-118.278605 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:03:34.83-08:00 | expiry 2026-11-30T04:03:34.653-08:00
-     LADD CANYON EB | MP 266.0-280.0 | 45.27988,-118.032 to 45.104837,-117.956292 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:03:56.413-08:00 | expiry 2026-11-30T04:03:56.237-08:00
-     LADD CANYON WB | MP 280.0-266.0 | 45.0906,-117.95064 to 45.104586,-117.955595 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:03:47.85-08:00 | expiry 2026-11-30T04:03:47.68-08:00
-     BAKER VALLEY | MP 285.0-299.9 | 45.03484,-117.9313 to 44.84378,-117.81651 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-11-29T20:05:12.917-08:00 | expiry 2026-11-30T04:05:12.713-08:00
-     PLEASANT VALLEY EB | MP 300.0-328.0 | 44.84233,-117.8165 to 44.58073,-117.45351 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:05:22.723-08:00 | expiry 2026-11-30T04:05:22.54-08:00
-     PLEASANT VALLEY WB | MP 328.0-300.0 | 44.58103,-117.45339 to 44.84208,-117.81602 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:05:26.023-08:00 | expiry 2026-11-30T04:05:25.843-08:00
-     BURNT RIVER CANYON | MP 328.0-352.0 | 44.580732,-117.453506 to 44.261043,-117.183201 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:05:34.723-08:00 | expiry 2026-11-30T04:05:34.56-08:00
-     THREE MILE HILL | MP 352.0-374.0 | 44.30147,-117.23785 to 44.05406,-116.98344 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-29T20:07:22.527-08:00 | expiry 2026-11-30T04:07:22.357-08:00
+     HERMISTON | MP 167.58-193.0 | 45.83513,-119.63176 to 45.74835,-119.12044 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-11-30T03:51:41.637-08:00 | expiry 2026-11-30T11:51:41.487-08:00
+     PENDLETON | MP 193.0-215.99 | 45.74835,-119.12044 to 45.638836,-118.685077 | road Bare Pavement | weather Ground Fog | chains <No Restriction> | entry 2026-11-30T03:50:29.79-08:00 | expiry 2026-11-30T11:50:29.623-08:00
+     CABBAGE HILL EB | MP 216.0-226.0 | 45.63874,-118.68493 to 45.58731,-118.56612 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-11-30T03:50:11.753-08:00 | expiry 2026-11-30T11:50:11.547-08:00
+     MEACHAM EB | MP 226.0-250.0 | 45.58731,-118.56612 to 45.364739,-118.279116 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-11-30T03:51:20.2-08:00 | expiry 2026-11-30T11:51:19.973-08:00
+     CABBAGE HILL WB | MP 226.0-216.0 | 45.58759,-118.56517 to 45.6391,-118.68473 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-11-30T03:50:07.533-08:00 | expiry 2026-11-30T11:50:07.383-08:00
+     PERRY EB | MP 250.0-261.0 | 45.364739,-118.279116 to 45.339819,-118.084843 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-30T03:52:14.423-08:00 | expiry 2026-11-30T11:52:14.277-08:00
+     MEACHAM WB | MP 250.0-226.0 | 45.364895,-118.278605 to 45.58759,-118.56517 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-11-30T03:51:23.407-08:00 | expiry 2026-11-30T11:51:23.243-08:00
+     PERRY WB | MP 261.0-250.0 | 45.340347,-118.085807 to 45.364895,-118.278605 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-30T03:52:10.557-08:00 | expiry 2026-11-30T11:52:10.41-08:00
+     LADD CANYON EB | MP 266.0-280.0 | 45.27988,-118.032 to 45.104837,-117.956292 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-30T03:52:28.483-08:00 | expiry 2026-11-30T11:52:28.337-08:00
+     LADD CANYON WB | MP 280.0-266.0 | 45.0906,-117.95064 to 45.104586,-117.955595 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-30T03:52:24.467-08:00 | expiry 2026-11-30T11:52:24.307-08:00
+     BAKER VALLEY | MP 285.0-299.9 | 45.03484,-117.9313 to 44.84378,-117.81651 | road Spots of Ice | weather Intermittent Showers | chains <No Restriction> | entry 2026-11-30T03:55:27.017-08:00 | expiry 2026-11-30T11:55:26.867-08:00
+     PLEASANT VALLEY EB | MP 300.0-328.0 | 44.84233,-117.8165 to 44.58073,-117.45351 | road Spots of Ice | weather Intermittent Showers | chains <No Restriction> | entry 2026-11-30T03:55:32.843-08:00 | expiry 2026-11-30T11:55:32.713-08:00
+     PLEASANT VALLEY WB | MP 328.0-300.0 | 44.58103,-117.45339 to 44.84208,-117.81602 | road Spots of Ice | weather Intermittent Showers | chains <No Restriction> | entry 2026-11-30T03:55:35.74-08:00 | expiry 2026-11-30T11:55:35.603-08:00
+     BURNT RIVER CANYON | MP 328.0-352.0 | 44.580732,-117.453506 to 44.261043,-117.183201 | road Spots of Ice | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-30T03:55:52.393-08:00 | expiry 2026-11-30T11:55:52.24-08:00
+     THREE MILE HILL | MP 352.0-374.0 | 44.30147,-117.23785 to 44.05406,-116.98344 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-30T03:57:11.48-08:00 | expiry 2026-11-30T11:57:11.337-08:00
 
-  -- ODOT reports on US 26: 9
+  -- ODOT reports on US 26: 5
      SUNSET SUMMIT | MP 37.73-45.43 | 45.75962,-123.2999 to 45.6829,-123.19716 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-11-29T21:51:54.677-08:00 | expiry 2026-11-30T05:51:00-08:00
-     GOVERNMENT CAMP | MP 42.5-60.0 | 45.34233,-121.93776 to 45.28391,-121.67884 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:14:10.29-08:00 | expiry 2026-11-30T04:13:00-08:00
+     GOVERNMENT CAMP | MP 42.5-60.0 | 45.34233,-121.93776 to 45.28391,-121.67884 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-11-30T04:02:42.273-08:00 | expiry 2026-11-30T12:02:00-08:00
      OCHOCO SUMMIT | MP 57.3-50.0 | 44.56551,-120.29939 to 44.50143,-120.38593 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-11-30T00:25:30.573-08:00 | expiry 2026-11-30T08:25:30.42-08:00
-     BLUE BOX PASS | MP 59.57-67.0 | 45.2568,-121.7121 to 45.1668,-121.66463 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-11-29T20:02:24.31-08:00 | expiry 2026-11-30T04:02:24.153-08:00
-     WARM SPRINGS JCT | MP 67.0-75.5 | 45.1668,-121.66463 to 45.08994,-121.54793 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-11-29T20:02:01.137-08:00 | expiry 2026-11-30T04:02:00.997-08:00
-     WARM SPRINGS GRADE | MP 99.0-103.0 | 44.79873,-121.33471 to 44.76557,-121.2729 | road Bare Pavement | weather Ground Fog | chains <No Restriction> | entry 2026-11-29T20:04:19.677-08:00 | expiry 2026-11-30T04:04:19.507-08:00
-     AUSTIN | MP 190.47-191.3 | 44.57257,-118.5044 to 44.57607,-118.48937 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:07:53.06-08:00 | expiry 2026-11-30T04:07:52.887-08:00
-     ELDORADO PASS | MP 218.43-225.23 | 44.39695,-118.11283 to 44.3259,-118.0599 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-29T20:08:04.447-08:00 | expiry 2026-11-30T04:08:04.247-08:00
+     WARM SPRINGS GRADE | MP 99.0-103.0 | 44.79873,-121.33471 to 44.76557,-121.2729 | road Spots of Ice | weather Rain | chains <No Restriction> | entry 2026-11-30T03:46:42.213-08:00 | expiry 2026-11-30T11:46:42.037-08:00
      BROGAN HILL | MP 231.12-253.84 | 44.32412,-117.94494 to 44.25057,-117.52346 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-11-29T21:16:57.253-08:00 | expiry 2026-11-30T05:16:57.06-08:00
+
+  -- ODOT reports on I-5: 8
+     SISKIYOU SUMMIT NB | MP 1.0-11.0 | 42.01897,-122.60999 to 42.14437,-122.63824 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-30T03:37:25.86-08:00 | expiry 2026-11-30T11:37:00-08:00
+     SISKIYOU SUMMIT SB | MP 11.0-1.0 | 42.14506,-122.63873 to 42.01901,-122.61092 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-11-30T03:37:33.637-08:00 | expiry 2026-11-30T11:37:00-08:00
+     SEXTON PASS TO STAGE PASS NB | MP 66.0-81.0 | 42.56243,-123.37172 to 42.74703,-123.36824 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-30T03:33:36.637-08:00 | expiry 2026-11-30T11:33:00-08:00
+     SEXTON PASS TO STAGE PASS SB | MP 81.0-66.0 | 42.74747,-123.3684 to 42.56278,-123.37212 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-30T03:33:43.007-08:00 | expiry 2026-11-30T11:33:00-08:00
+     CANYON CREEK PASS | MP 87.4-99.1 | 42.79014,-123.26104 to 42.93554,-123.28446 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-30T03:33:26.187-08:00 | expiry 2026-11-30T11:33:00-08:00
+     ROBERTS MT HILL | MP 114.4-118.69 | 43.086366,-123.366557 to 43.140931,-123.364906 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-30T03:33:16.57-08:00 | expiry 2026-11-30T11:33:00-08:00
+     RICE HILL | MP 146.49-148.49 | 43.51584,-123.31421 to 43.53806,-123.29154 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-30T03:32:53.037-08:00 | expiry 2026-11-30T11:32:00-08:00
+     N DOUGLAS COUNTY LINE | MP 160.0-168.0 | 43.68094,-123.19749 to 43.75373,-123.13819 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-11-30T03:32:45.433-08:00 | expiry 2026-11-30T11:32:00-08:00
 
 === CORRIDOR ODOT Cctv/Inventory: HTTP 200, 1134 cameras
 
@@ -615,6 +620,144 @@
      MP 222.82 | 1422 | US26 at Eldorado EB | 44.34412,-118.08811 | http://www.TripCheck.com/roadcams/cams/US26 at Eldorado EB_pid5215.jpg | US26 at Eldorado Summit
      MP 222.82 | 1423 | US26 at Eldorado WB | 44.34412,-118.08811 | http://www.TripCheck.com/roadcams/cams/US26 at Eldorado WB_pid5217.jpg | US26 at Eldorado Summit
      MP 246.0 | 799 | US26 at Brogan Hill | 44.27741,-117.64913 | http://www.TripCheck.com/roadcams/cams/US26 at Brogan Hill_pid3670.JPG | US26 at Brogan Hill
+
+  -- ODOT cameras on I-5: 136
+     MP 0.2 | 403 | I-5 at CA Border (Siskiyou) SB | 42.00549,-122.61518 | http://www.TripCheck.com/roadcams/cams/Siskiyou I-5 SB at MP.2_pid1685.JPG | I-5 at CA Border (Siskiyou)
+     MP 0.2 | 404 | I-5 at CA Border (Siskiyou) NB | 42.00549,-122.61518 | http://www.TripCheck.com/roadcams/cams/Siskiyou I-5 NB at MP.2_pid1688.JPG | I-5 at CA Border (Siskiyou)
+     MP 1.0 | 399 | Siskiyou I-5 SB at Exit 1 | 42.01611,-122.61294 | http://www.TripCheck.com/roadcams/cams/Siskiyou I-5 SB at Exit 1_pid1669.JPG | I-5 at Siskiyou Exit 1
+     MP 1.0 | 402 | Siskiyou I-5 NB at Exit 1 | 42.01611,-122.61294 | http://www.TripCheck.com/roadcams/cams/Siskiyou I-5 NB at Exit 1_pid1682.JPG | I-5 at Siskiyou Exit 1
+     MP 3.68 | 1157 | I-5 at Siskiyou MP3.68 NB | 42.05229,-122.60902 | http://www.TripCheck.com/roadcams/cams/I-5 at Siskiyou MP3.68 NB_pid4692.jpg | I-5 at Siskiyou
+     MP 4.62 | 1155 | I-5 at Siskiyou Summit S | 42.06332,-122.60288 | http://www.TripCheck.com/roadcams/cams/I-5 at Siskiyou Summit S_pid4690.jpg | I-5 at Siskiyou Summit
+     MP 5.0 | 179 | I-5 at Exit 6 | 42.07246,-122.60612 | http://www.TripCheck.com/roadcams/cams/I-5atExit6_pid625.jpg | I-5 at Exit 6 Near Siskiyou Summit
+     MP 6.87 | 1159 | I-5 at Siskiyou MP6.87 SB | 42.09242,-122.60286 | http://www.TripCheck.com/roadcams/cams/I-5 at Siskiyou MP6.87 SB_pid4696.jpg | I-5 at Siskiyou
+     MP 6.87 | 1160 | I-5 at Siskiyou MP6.87NB | 42.09242,-122.60286 | http://www.TripCheck.com/roadcams/cams/I-5 at Siskiyou MP6.87NB_pid4698.jpg | I-5 at Siskiyou
+     MP 10.08 | 1161 | I-5 at Siskiyou 10N | 42.13114,-122.63203 | http://www.TripCheck.com/roadcams/cams/I-5 at Siskiyou 10N_pid4700.jpg | I-5 at Siskiyou
+     MP 10.08 | 1162 | I-5 at Siskiyou 10S | 42.13114,-122.63203 | http://www.TripCheck.com/roadcams/cams/I-5 at Siskiyou 10S_pid4702.jpg | I-5 at Siskiyou
+     MP 13.0 | 519 | I-5 at Crowson Rd - Siskiyou Chain Up Area N | 42.15781,-122.64759 | http://www.TripCheck.com/roadcams/cams/Siskiyou Chain Up Area N_pid2515.JPG | I-5 at Crowson Rd - Siskiyou Chain Up Area
+     MP 13.0 | 1174 | I-5 at Crowson Rd S - Siskiyou Chain Up Area S | 42.17246,-122.65788 | http://www.TripCheck.com/roadcams/cams/I-5 at Crowson Rd S_pid4726.jpg | I-5 at Crowson Rd - Siskiyou Chain Up Area
+     MP 16.7 | 389 | I-5 at N. Mountain Ave | 42.21103,-122.70034 | http://www.TripCheck.com/roadcams/cams/I-5atN.MountainAve_pid1637.jpg | I-5 at Ashland - North Mountain Ave
+     MP 24.4 | 726 | I-5 at N Phoenix Rd | 42.28123,-122.81531 | http://www.TripCheck.com/roadcams/cams/I-5 at N. Phoenix Rd. (Fern Valley)_pid3375.JPG | I-5 at N. Phoenix Rd. (Fern Valley)
+     MP 25.4 | 543 | I-5 at Phoenix N | 42.29221,-122.8268 | http://www.TripCheck.com/roadcams/cams/I-5 at Phoenix N_pid2623.JPG | I-5 at Phoenix
+     MP 25.4 | 542 | I-5 at Phoenix S | 42.2925,-122.82729 | http://www.TripCheck.com/roadcams/cams/I-5 at Phoenix S_pid2627.JPG | I-5 at Phoenix
+     MP 27.3 | 769 | I-5 at Garfield | 42.31169,-122.85008 | http://www.TripCheck.com/roadcams/cams/I-5 at Garfield_pid3549.JPG | I-5 at Garfield
+     MP 28.34 | 524 | I-5 Medford Barnett Rd SB | 42.316,-122.85513 | http://www.TripCheck.com/roadcams/cams/I-5 Medford Barnett Rd_pid2535.JPG | I-5 at Medford - Barnett Rd.
+     MP 28.34 | 526 | I-5 Medford Barnett Rd NB | 42.32328,-122.86574 | http://www.TripCheck.com/roadcams/cams/I-5 Medford Barnett Rd N_pid2543.JPG | I-5 at Medford - 12th St.
+     MP 28.9 | 787 | I-5 at Medford Viaduct | 42.33142,-122.87054 | http://www.TripCheck.com/roadcams/cams/I-5 at Medford Viaduct_pid3621.JPG | I-5 at Medford Viaduct
+     MP 29.8 | 770 | I-5 at North Medford Interchange | 42.35024,-122.87698 | http://www.TripCheck.com/roadcams/cams/I-5 at North Medford Interchange_pid3553.JPG | I-5 at North Medford Interchange
+     MP 31.3 | 723 | I-5 at Table Rock | 42.36308,-122.88565 | http://www.TripCheck.com/roadcams/cams/I-5 at Table Rock_pid3359.JPG | I-5 at Table Rock
+     MP 32.7 | 612 | I-5 at East Pine | 42.37888,-122.90408 | http://www.TripCheck.com/roadcams/cams/I-5 at East Pine_pid2916.JPG | I-5 at East Pine
+     MP 33.8 | 1238 | I-5 NB at Upton Rd | 42.38952,-122.91848 | http://www.TripCheck.com/roadcams/cams/I-5 NB at Upton Rd_pid4848.jpg | I-5 at Upton Rd
+     MP 48.82 | 758 | I-5 at Rogue River NB | 42.43191,-123.17028 | http://www.TripCheck.com/roadcams/cams/I-5 at Rogue River NB_pid3503.JPG | I-5 at Rogue River
+     MP 48.82 | 759 | I-5 at Rogue River SB | 42.43191,-123.17028 | http://www.TripCheck.com/roadcams/cams/I-5 at Rogue River SB_pid3507.JPG | I-5 at Rogue River
+     MP 55.5 | 1033 | I-5 at Grants Pass MP 55 | 42.43777,-123.29001 | http://www.TripCheck.com/roadcams/cams/I-5 at Grants Pass MP 55_pid4447.jpg | I-5 at Grants Pass
+     MP 58.0 | 1063 | I-5 at Grants Pass Exit MP58 SB | 42.4648,-123.32359 | http://www.TripCheck.com/roadcams/cams/I-5 at Grants Pass Exit MP58 SB_pid4507.jpg | I-5 at Grants Pass Exit MP58
+     MP 58.0 | 1064 | I-5 at Grants Pass Exit MP58 NB | 42.4648,-123.32359 | http://www.TripCheck.com/roadcams/cams/I-5 at Grants Pass Exit MP58 NB_pid4509.jpg | I-5 at Grants Pass Exit MP58
+     MP 64.0 | 476 | I-5 at Hugo NB | 42.53673,-123.36976 | http://www.TripCheck.com/roadcams/cams/I-5 at Hugo NB_pid2340.JPG | I-5 at Hugo
+     MP 64.0 | 477 | I-5 at Hugo SB | 42.53673,-123.36976 | http://www.TripCheck.com/roadcams/cams/I-5 at Hugo SB_pid2344.JPG | I-5 at Hugo
+     MP 69.0 | 522 | SextonSummitN | 42.59884,-123.38441 | http://www.TripCheck.com/roadcams/cams/SextonSummitN_pid2527.JPG | I-5 at Sexton Summit
+     MP 69.0 | 523 | SextonSummitS | 42.59884,-123.38441 | http://www.TripCheck.com/roadcams/cams/SextonSummitS_pid2531.JPG | I-5 at Sexton Summit
+     MP 80.0 | 1142 | I-5 at Stage Road Pass SB | 42.73518,-123.37089 | http://www.TripCheck.com/roadcams/cams/I-5 at Stage Road Pass SB_pid4664.jpg | I-5 at Stage Road Pass
+     MP 80.0 | 1143 | I-5 at Stage Road Pass NB | 42.73518,-123.37089 | http://www.TripCheck.com/roadcams/cams/I-5 at Stage Road Pass NB_pid4666.jpg | I-5 at Stage Road Pass
+     MP 83.5 | 491 | I-5 at Barton Rd | 42.76678,-123.331 | http://www.TripCheck.com/roadcams/cams/I-5 at Barton Rd_pid2392.JPG | I-5 at Barton Rd
+     MP 90.1 | 588 | I-5 at Canyon Mt NB | 42.82689,-123.26019 | http://www.TripCheck.com/roadcams/cams/I-5 at Canyon Mt NB_pid2816.JPG | I-5 at Canyon Mt
+     MP 90.1 | 590 | I-5 at Canyon Mt SB | 42.82689,-123.26019 | http://www.TripCheck.com/roadcams/cams/I-5 at Canyon Mt SB_pid2824.JPG | I-5 at Canyon Mt
+     MP 104.91 | 1234 | I-5 at Chadwick Ln NB | 42.98627,-123.33081 | http://www.TripCheck.com/roadcams/cams/I-5 at Chadwick Ln NB_pid4840.jpg | I-5 at Chadwick Ln
+     MP 108.15 | 426 | MyrtleCreekN | 43.02425,-123.29748 | http://www.TripCheck.com/roadcams/cams/MyrtleCreekN_pid1814.JPG | I-5 at Myrtle Creek
+     MP 108.15 | 427 | MyrtleCreekS | 43.02425,-123.29748 | http://www.TripCheck.com/roadcams/cams/MyrtleCreekS_pid1819.JPG | I-5 at Myrtle Creek
+     MP 108.2 | 1116 | I-5 at Myrtle Creek NB2 | 43.02214,-123.29913 | http://www.TripCheck.com/roadcams/cams/I-5 at Myrtle Creek NB2_pid4612.jpg | I-5 at Myrtle Creek
+     MP 108.35 | 1113 | I-5 at Myrtle Creek NB1 | 43.02619,-123.29968 | http://www.TripCheck.com/roadcams/cams/I-5 at Myrtle Creek NB_pid4606.jpg | I-5 at Myrtle Creek
+     MP 116.1 | 905 | I-5 at Roberts Mnt N | 43.10496,-123.36112 | http://www.TripCheck.com/roadcams/cams/I-5 at Roberts Mnt N_pid4097.jpg | I-5 at Roberts Mountain
+     MP 116.1 | 906 | I-5 at Roberts Mtn S | 43.10496,-123.36112 | http://www.TripCheck.com/roadcams/cams/I-5 at Roberts Mtn S_pid4101.jpg | I-5 at Roberts Mountain
+     MP 116.51 | 881 | I-5 at Roberts Mountain N | 43.11135,-123.35445 | http://www.TripCheck.com/roadcams/cams/I-5 at Roberts Mountain N_pid3999.JPG | I-5 at Roberts Mountain
+     MP 116.51 | 882 | I-5 at Roberts Mountain S | 43.11135,-123.35445 | http://www.TripCheck.com/roadcams/cams/I-5 at Roberts Mountain S_pid4003.JPG | I-5 at Roberts Mountain
+     MP 119.14 | 1235 | I-5 at Grant Smith Rd | 43.14753,-123.36462 | http://www.TripCheck.com/roadcams/cams/I-5 at Grant Smith Rd_pid4842.jpg | I-5 at Grant Smith Rd
+     MP 120.0 | 285 | RoseburgSouthMP120 SB | 43.16664,-123.3656 | http://www.TripCheck.com/roadcams/cams/RoseburgSouthMP120 SB_pid676.JPG | I-5 at Roseburg - Milepost 120
+     MP 123.2 | 1144 | I-5 at Roseburg MP123 | 43.20084,-123.35962 | http://www.TripCheck.com/roadcams/cams/I-5 at Roseburg MP123_pid4668.jpg | I-5 at Roseburg
+     MP 124.0 | 967 | I-5 at Roseburg - Exit 124 NB | 43.21096,-123.35496 | http://www.TripCheck.com/roadcams/cams/I-5 at Exit 124 NB_pid4315.jpg | I-5 at Roseburg - Exit 124
+     MP 125.0 | 495 | I-5 at Roseburg - Garden Valley SB | 43.22709,-123.36157 | http://www.TripCheck.com/roadcams/cams/I-5 at Roseburg - Garden Valley Exit S_pid2408.JPG | I-5 at Roseburg - Garden Valley
+     MP 125.0 | 968 | I-5 at Roseburg - Garden Valley NB | 43.22709,-123.36157 | http://www.TripCheck.com/roadcams/cams/I-5 at Garden Valley NB_pid4317.jpg | I-5 at Roseburg - Garden Valley
+     MP 128.2 | 663 | I-5 at Del Rio Rd NB | 43.29019,-123.35649 | http://www.TripCheck.com/roadcams/cams/I-5 at Del Rio Rd NB_pid3117.JPG | I-5 at Del Rio Rd.
+     MP 128.2 | 664 | I-5 at Del Rio Rd. SB | 43.29019,-123.35649 | http://www.TripCheck.com/roadcams/cams/I-5 at Del Rio Rd. SB_pid3121.JPG | I-5 at Del Rio Rd.
+     MP 136.5 | 458 | I-5 at Sutherlin NB | 43.3892,-123.33727 | http://www.TripCheck.com/roadcams/cams/I-5 at Sutherlin NB_pid2257.JPG | I-5 at Sutherlin
+     MP 136.5 | 459 | I-5 at Sutherlin SB | 43.3892,-123.33727 | http://www.TripCheck.com/roadcams/cams/I-5 at Sutherlin SB_pid2261.JPG | I-5 at Sutherlin
+     MP 147.2 | 585 | I-5 at Rice Hill SB | 43.52648,-123.30975 | http://www.TripCheck.com/roadcams/cams/I-5 at Rice Hill SB_pid2808.JPG | I-5 at Rice Hill
+     MP 147.2 | 589 | I-5 at Rice Hill NB | 43.52648,-123.30975 | http://www.TripCheck.com/roadcams/cams/I-5 at Rice Hill NB_pid2820.JPG | I-5 at Rice Hill
+     MP 162.0 | 460 | I-5 at Exit 162 NB | 43.70762,-123.21911 | http://www.TripCheck.com/roadcams/cams/I-5 at Exit 162 NB_pid2265.JPG | I-5 at Exit 162
+     MP 162.0 | 461 | I-5 at Exit 162 SB | 43.70762,-123.21911 | http://www.TripCheck.com/roadcams/cams/I-5 at Exit 162 SB_pid2270.JPG | I-5 at Exit 162
+     MP 168.0 | 490 | I-5 at Cottage Grove 2mi South NB | 43.75225,-123.14477 | http://www.TripCheck.com/roadcams/cams/I-5 at Cottage Grove 2mi South_pid2388.JPG | I-5 at Cottage Grove - 2 miles south
+     MP 168.0 | 555 | I-5 at Cottage Grove 2mi South SB | 43.75225,-123.14477 | http://www.TripCheck.com/roadcams/cams/I-5 at Cottage Grove 2mi South_pid2680.JPG | I-5 at Cottage Grove - 2 miles south
+     MP 170.2 | 900 | I-5 at Martin Creek NB | 43.75657,-123.09645 | http://www.TripCheck.com/roadcams/cams/I-5 at Martin CreekN_pid4077.jpg | I-5 at Martin Creek
+     MP 187.0 | 363 | I-5 @ Goshen | 43.97546,-123.00999 | http://www.TripCheck.com/roadcams/cams/I-5@Goshen_pid1504.jpg | I-5 Near Goshen
+     MP 191.0 | 364 | I-5 South Eugene McVay | 44.02854,-123.02985 | http://www.TripCheck.com/roadcams/cams/I-5SouthEugene_pid1507.jpg | I-5 at Near ORE 225 McVay Hwy
+     MP 192.28 | 541 | I-5 at Willamette River Bridge NB | 44.03871,-123.04791 | http://www.TripCheck.com/roadcams/cams/I-5 at Willamette River Bridge_pid2619.JPG | I-5 at Willamette River Bridge
+     MP 192.28 | 1378 | I-5 at Willamette River Bridge SB | 44.03862,-123.04802 | http://www.TripCheck.com/roadcams/cams/I-5 at Willamette River Bridge SB_pid5128.jpg | I-5 at Willamette River Bridge
+     MP 194.4 | 387 | I-5 SB at I-105 | 44.06378,-123.04974 | http://www.TripCheck.com/roadcams/cams/I-5 SB at I-105_pid1612.jpg | I-5 at I-105
+     MP 195.45 | 432 | I-5 NB at Beltline | 44.08392,-123.04486 | http://www.TripCheck.com/roadcams/cams/I-5 NB at Beltline_pid1872.JPG | I-5 at OR569 Beltline
+     MP 195.45 | 577 | I-5 SB at Beltline | 44.08394,-123.04874 | http://www.TripCheck.com/roadcams/cams/I-5 SB at Beltline_pid2774.JPG | I-5 at OR569 Beltline
+     MP 197.78 | 1123 | I-5 at Egge Rd S | 44.11776,-123.04734 | http://www.TripCheck.com/roadcams/cams/I-5 at Egge Rd S_pid4626.jpg | I-5 at Egge Rd
+     MP 197.78 | 1124 | I-5 at Egge Rd N | 44.11776,-123.04734 | http://www.TripCheck.com/roadcams/cams/I-5 at Egge Rd N_pid4628.jpg | I-5 at Egge Rd
+     MP 201.7 | 1028 | I-5 at Coburg SB | 44.17144,-123.06076 | http://www.TripCheck.com/roadcams/cams/I-5 at Coburg SB_pid4437.jpg | I-5 at Coburg SB
+     MP 201.7 | 1029 | I-5 at Coburg NB | 44.17144,-123.06076 | http://www.TripCheck.com/roadcams/cams/I-5 at Coburg NB_pid4439.jpg | I-5 at Coburg NB
+     MP 214.51 | 333 | I-5 at Lake Creek | 44.35911,-123.06086 | http://www.TripCheck.com/roadcams/cams/LakeCreek_pid1355.JPG | I-5 at Lake Creek - South of ORE228
+     MP 228.11 | 857 | I-5 at OR34 NB | 44.55614,-123.06104 | http://www.TripCheck.com/roadcams/cams/I-5 at ORE34 NB_pid3903.jpg | I-5 at OR34
+     MP 233.2 | 1088 | I-5 at US20 MP 233.2 SB | 44.62998,-123.06256 | http://www.TripCheck.com/roadcams/cams/I-5 at US20 MP 233.2 SB_pid4556.jpg | I-5 at US20 MP 233.2
+     MP 236.78 | 356 | North Albany | 44.68103,-123.05409 | http://www.TripCheck.com/roadcams/cams/NorthAlbany_pid1489.jpg | I-5 at North Albany
+     MP 240.15 | 1408 | I-5 at Dever Conner South | 44.72986,-123.05319 | http://www.TripCheck.com/roadcams/cams/I-5 at Hoefer Dr South_pid5189.jpg | I-5 at Dever Conner
+     MP 240.15 | 1409 | I-5 at Dever Conner North | 44.72986,-123.05319 | http://www.TripCheck.com/roadcams/cams/I-5 at Hoefer Dr North_pid5191.jpg | I-5 at Dever Conner
+     MP 245.07 | 1415 | I-5 SB at N Jefferson | 44.79883,-123.03264 | http://www.TripCheck.com/roadcams/cams/I-5 SB at N Jefferson_pid5201.jpg | I-5 at N Jefferson
+     MP 245.07 | 1416 | I-5 NB at N Jefferson | 44.79883,-123.03264 | http://www.TripCheck.com/roadcams/cams/I-5 NB at N Jefferson_pid5203.jpg | I-5 at N Jefferson
+     MP 247.0 | 626 | I-5 at Enchanted Way | 44.8245,-123.0165 | http://www.TripCheck.com/roadcams/cams/I-5 at Enchanted Way_pid2968.JPG | I-5 at South Salem - Enchanted Way
+     MP 248.41 | 1417 | I-5 NB at Delaney Rd | 44.84252,-123.00826 | http://www.TripCheck.com/roadcams/cams/I-5 NB at Delaney Rd_pid5205.jpg | I-5 at Delaney Rd
+     MP 249.33 | 1421 | I-5 at Commercial St SB | 44.85577,-123.01253 | http://www.TripCheck.com/roadcams/cams/I-5 at Commercial St SB_pid5213.jpg | I-5 at Commercial St
+     MP 250.33 | 727 | I-5 at Battlecreek Rd SB | 44.86856,-123.00375 | http://www.TripCheck.com/roadcams/cams/I-5 at Battlecreek Rd SB_pid3379.JPG | I-5 at Battlecreek Rd
+     MP 252.3 | 359 | I-5 at Kuebler Rd South Salem | 44.89029,-122.99555 | http://www.TripCheck.com/roadcams/cams/I-5atKueblerRdSouthSalem_pid1496.jpg | I-5 Salem at Kuebler Blvd
+     MP 252.53 | 614 | I-5 at Mill Creek | 44.8964,-122.9861 | http://www.TripCheck.com/roadcams/cams/I-5 at Mill Creek_pid2924.JPG | I-5 at Mill Creek
+     MP 253.0 | 792 | I-5 at OR22 | 44.91536,-122.98886 | http://www.TripCheck.com/roadcams/cams/I-5 at ORE22_pid3641.JPG | I-5 Salem at OR22
+     MP 257.49 | 1418 | I-5 NB at Silverton Rd | 44.96751,-122.9902 | http://www.TripCheck.com/roadcams/cams/I5 NB @ Silverton Rd_pid5207.jpg | I-5 at Silverton Rd
+     MP 257.49 | 1419 | I-5 SB at Silverton Rd | 44.96751,-122.9902 | http://www.TripCheck.com/roadcams/cams/I-5 SB at Silverton Rd_pid5209.jpg | I-5 at Silverton Rd
+     MP 258.0 | 231 | HayesvilleInterch-S I-5 Salem | 44.98434,-122.99357 | http://www.TripCheck.com/roadcams/cams/HayesvilleInterch-S_pid651.jpg | I-5 Salem at Exit 258
+     MP 261.88 | 320 | I-5 at Perkins Rd | 45.0275,-122.9842 | http://www.TripCheck.com/roadcams/cams/I-5atPerkinsRd_pid797.jpg | I-5 at Perkins Road
+     MP 262.0 | 1420 | I-5 at Perkins SB | 45.03013,-122.98364 | http://www.TripCheck.com/roadcams/cams/I-5 SB at Perkins_pid5211.jpg | I-5 at Perkins
+     MP 271.88 | 634 | I-5 at Woodburn | 45.15138,-122.87967 | http://www.TripCheck.com/roadcams/cams/I-5 at Woodburn_pid3001.JPG | I-5 at Woodburn
+     MP 280.68 | 321 | I-5 at Arndt Rd | 45.26025,-122.78641 | http://www.TripCheck.com/roadcams/cams/I-5atArndtRd_pid798.jpg | I-5 at Arndt Rd
+     MP 283.9 | 142 | I-5 at Wilsonville Rd. | 45.30315,-122.76901 | http://www.TripCheck.com/roadcams/cams/i5wilson_pid575.jpg | I-5 at Wilsonville Rd.
+     MP 286.3 | 141 | I-5 at Elligsen Rd. | 45.33631,-122.76975 | http://www.TripCheck.com/roadcams/cams/i5elligs_pid559.jpg | I-5 at Elligsen Rd.
+     MP 287.4 | 140 | I-5 at Norwood | 45.35355,-122.76467 | http://www.TripCheck.com/roadcams/cams/i5norwoo_pid570.jpg | I-5 at Norwood
+     MP 288.5 | 139 | I-5 at I-205 | 45.36809,-122.75896 | http://www.TripCheck.com/roadcams/cams/i5i205_pid563.jpg | I-5 at I-205
+     MP 289.6 | 230 | I-5 at Nyberg | 45.38287,-122.75188 | http://www.TripCheck.com/roadcams/cams/i5nyberg_pid571.jpg | I-5 at Nyberg
+     MP 291.28 | 245 | I-5 at Carman Drive | 45.40815,-122.74318 | http://www.TripCheck.com/roadcams/cams/i5carman_pid557.jpg | I-5 at Carman Drive
+     MP 291.51 | 138 | I-5 at Lower Boones Road | 45.39657,-122.74682 | http://www.TripCheck.com/roadcams/cams/i5lboon_pid564.jpg | I-5 at Lower Boones Road
+     MP 292.3 | 229 | I-5 at OR217 | 45.42083,-122.7462 | http://www.TripCheck.com/roadcams/cams/i5217_pid548.jpg | I-5 at OR217
+     MP 293.3 | 109 | I-5 at Haines | 45.43709,-122.74455 | http://www.TripCheck.com/roadcams/cams/i5haines_pid562.jpg | I-5 at Haines
+     MP 293.56 | 110 | i5at99w | 45.44359,-122.74062 | http://www.TripCheck.com/roadcams/cams/i5at99w_pid550.jpg | I-5 at ORE99W - Barbur Blvd.
+     MP 295.0 | 111 | I-5 at Capitol | 45.4538,-122.71666 | http://www.TripCheck.com/roadcams/cams/i5capitol_pid556.jpg | I-5 at Capitol
+     MP 297.0 | 112 | I-5 at Terwilliger | 45.47015,-122.68909 | http://www.TripCheck.com/roadcams/cams/i5terwil_pid573.jpg | I-5 at Terwilliger
+     MP 297.37 | 113 | I-5 at Brier Place | 45.46944,-122.68012 | http://www.TripCheck.com/roadcams/cams/i5brier_pid551.jpg | I-5 at Brier Place
+     MP 297.56 | 114 | I-5 at Miles | 45.47135,-122.67723 | http://www.TripCheck.com/roadcams/cams/i5miles_pid568.jpg | I-5 at Miles
+     MP 297.97 | 838 | I-5 at Terwilliger CAM128 | 45.47635,-122.67896 | http://www.TripCheck.com/roadcams/cams/I-5 at Terwilliger_pid3826.JPG | I-5 at Terwilliger
+     MP 298.48 | 1214 | I-5 at Iowa VMS | 45.48323,-122.67886 | http://www.TripCheck.com/roadcams/cams/I-5 at Iowa VMS_pid4801.jpg | I-5 at Iowa
+     MP 299.0 | 115 | I-5 at Macadam | 45.49423,-122.6733 | http://www.TripCheck.com/roadcams/cams/i5macadam_pid566.jpg | I-5 at Macadam
+     MP 299.52 | 116 | I-5 at I-405 - Naito Parkway | 45.5017,-122.67338 | http://www.TripCheck.com/roadcams/cams/i5at405_pid549.jpg | I-5 at I-405 - Naito Parkway
+     MP 300.32 | 1215 | I-5 at Marquam Bridge (Upper Deck West) | 45.50766,-122.66985 | http://www.TripCheck.com/roadcams/cams/I-5 at Marquam Bridge (Upper Deck West)_pid4803.jpg | I-5 at Marquam Bridge (Upper Deck West)
+     MP 300.37 | 1216 | I-5 at Marquam Bridge (Lower Deck Mid Span) | 45.50799,-122.66917 | http://www.TripCheck.com/roadcams/cams/I-5 at Marquam Bridge (Upper Deck West)_pid4805.jpg | I-5 at Marquam Bridge (Lower Deck Mid Span)
+     MP 300.47 | 1185 | I-5 at Marquam Bridge (Upper Deck East) | 45.5092,-122.66726 | http://www.TripCheck.com/roadcams/cams/I-5 at Marquam Bridge (Upper Deck East)_pid4744.jpg | I-5 at Marquam Bridge (Upper Deck East)
+     MP 301.0 | 117 | I-5 at Morrison Bridge | 45.52099,-122.66586 | http://www.TripCheck.com/roadcams/cams/i5morrison_pid569.jpg | I-5 at Morrison Bridge
+     MP 302.0 | 119 | I-5 at Rose Quarter - Southbound Ramp | 45.53028,-122.66607 | http://www.TripCheck.com/roadcams/cams/RqI5ramp_pid593.jpg | I-5 at Rose Quarter - Southbound Ramp
+     MP 302.0 | 124 | I-5 at Rose Quarter - Weidler | 45.53438,-122.66655 | http://www.TripCheck.com/roadcams/cams/Rqweidler_pid596.jpg | I-5 at Rose Quarter - Weidler
+     MP 302.0 | 123 | I-5 at Rose Quarter - Winning Way | 45.53307,-122.66777 | http://www.TripCheck.com/roadcams/cams/Rqwinning_pid597.jpg | I-5 at Rose Quarter - Winning Way
+     MP 302.51 | 1181 | I-5 at Broadway N | 45.53686,-122.66814 | http://www.TripCheck.com/roadcams/cams/I-5 at Broadway N_pid4737.jpg | I-5 at Broadway
+     MP 303.0 | 126 | I-5 at Fremont | 45.54723,-122.67882 | http://www.TripCheck.com/roadcams/cams/i5fremont_pid560.jpg | I-5 at Fremont
+     MP 303.13 | 1176 | I-5 at Kerby | 45.54396,-122.67537 | http://www.TripCheck.com/roadcams/cams/I-5 at Kerby_pid4730.jpg | I-5 at Kerby
+     MP 303.98 | 127 | I-5 at Going | 45.55775,-122.67896 | http://www.TripCheck.com/roadcams/cams/i5going_pid561.jpg | I-5 at Going
+     MP 304.93 | 128 | I-5 at Rosa Parks Way | 45.5697,-122.67895 | http://www.TripCheck.com/roadcams/cams/i5portlandblvd_pid572.jpg | I-5 at Rosa Parks Way
+     MP 305.44 | 129 | I-5 at Lombard | 45.57877,-122.67886 | http://www.TripCheck.com/roadcams/cams/i5lombard_pid565.jpg | I-5 at Lombard
+     MP 305.92 | 130 | I-5 at Columbia | 45.58639,-122.68044 | http://www.TripCheck.com/roadcams/cams/i5columbia_pid558.jpg | I-5 at Columbia
+     MP 306.8 | 246 | I-5 at Victory | 45.59644,-122.68373 | http://www.TripCheck.com/roadcams/cams/i5Victory_pid574.jpg | I-5 at Victory
+     MP 307.35 | 131 | I-5 at Marine Drive | 45.60408,-122.68304 | http://www.TripCheck.com/roadcams/cams/i5marine_pid567.jpg | I-5 at Marine Drive
+     MP 308.05 | 135 | I-5 at Interstate Bridge - NB lanes, south end | 45.6128,-122.6782 | http://www.TripCheck.com/roadcams/cams/i5brnbn_pid552.jpg | I-5 at Interstate Bridge - NB lanes, south end
+     MP 308.05 | 1146 | I-5 Bridge SB S.End | 45.61396,-122.67783 | http://www.TripCheck.com/roadcams/cams/I-5 Bridge SB S.End_pid4672.jpg | I-5 at Interstate Bridge SB (South End)
+     MP 308.37 | 1147 | I-5 Bridge NB Mid | 45.61789,-122.67505 | http://www.TripCheck.com/roadcams/cams/I-5 Bridge NB Mid_pid4674.jpg | I-5 at Interstate Bridge NB (Midspan)
+     MP 308.7 | 1148 | I-5 Bridge SB North End | 45.6202,-122.67417 | http://www.TripCheck.com/roadcams/cams/I-5 Bridge SB North_pid4676.jpg | I-5 at Interstate Bridge SB (North End)
 
 === CORRIDOR Idaho winterroads on I-84: HTTP 200, 16 segments
      I-84 | Ridgeway Road/Heyburn from MP 194 to MP 211 | Dry | updated 1795954878
