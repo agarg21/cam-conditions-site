@@ -1,6 +1,6 @@
 # Archive measurement (Q12b)
 
-Made 2026-11-30 04:22Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
+Made 2026-11-30 16:12Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
 Dup = the same picture as that camera's previous run (the DOT had not refreshed it). Kept after 30 days = what docs/plan/archive.md's policy would keep (frame nearest :00 per camera-hour, plus frames within 1 h of an official-status change); labeled and reviewed images are kept separately and not counted.
 
 | day | runs | cameras | frames | images | mean | JSON files | JSON | dup frames | kept after 30 d | kept size |
