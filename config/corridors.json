@@ -584,6 +584,87 @@
      "lon": -118.08811
     }
    ]
+  },
+  {
+   "slug": "i-5-oregon",
+   "name": "I-5 in Oregon",
+   "short": "I-5",
+   "state": "OR",
+   "route": "I-5",
+   "source": "odot-rw",
+   "order": "south-north",
+   "tz": "America/Los_Angeles",
+   "between": "from the California line over Siskiyou Summit, through Medford, Grants Pass, Roseburg, Eugene and Salem to Portland",
+   "scope_note": "ODOT posts road reports on I-5 only for the mountain section from the California line to the north Douglas County line (Siskiyou Summit, Sexton and Stage Road passes, Canyon Creek Pass, Roberts Mountain and Rice Hill); north of there, including Eugene, Salem and Portland, it posts none, so use the cameras.",
+   "cam_note": "Siskiyou Summit, Sexton Summit, Stage Road Pass and Canyon Creek Pass cameras are on their pass pages.",
+   "related": [
+    {
+     "slug": "siskiyou-summit",
+     "name": "Siskiyou Summit"
+    },
+    {
+     "slug": "sexton-summit",
+     "name": "Sexton Summit"
+    },
+    {
+     "slug": "stage-road-pass",
+     "name": "Stage Road Pass"
+    },
+    {
+     "slug": "canyon-creek-pass",
+     "name": "Canyon Creek Pass"
+    }
+   ],
+   "cams": [
+    {
+     "title": "I-5 at Siskiyou, looking north, milepost 10.1",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%2010N_pid4700.jpg",
+     "lat": 42.13114,
+     "lon": -122.63203
+    },
+    {
+     "title": "I-5 at the Siskiyou chain-up area (Crowson Rd), milepost 13",
+     "image": "https://www.tripcheck.com/roadcams/cams/Siskiyou%20Chain%20Up%20Area%20N_pid2515.JPG",
+     "lat": 42.15781,
+     "lon": -122.64759
+    },
+    {
+     "title": "I-5 at Grants Pass (exit 58), northbound, milepost 58",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Grants%20Pass%20Exit%20MP58%20NB_pid4509.jpg",
+     "lat": 42.4648,
+     "lon": -123.32359
+    },
+    {
+     "title": "I-5 at Roberts Mountain, looking north, milepost 116.5",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Roberts%20Mountain%20N_pid3999.JPG",
+     "lat": 43.11135,
+     "lon": -123.35445
+    },
+    {
+     "title": "I-5 at Rice Hill, northbound, milepost 147.2",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Rice%20Hill%20NB_pid2820.JPG",
+     "lat": 43.52648,
+     "lon": -123.30975
+    },
+    {
+     "title": "I-5 2 miles south of Cottage Grove, milepost 168",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Cottage%20Grove%202mi%20South_pid2388.JPG",
+     "lat": 43.75225,
+     "lon": -123.14477
+    },
+    {
+     "title": "I-5 in Salem at OR 22, milepost 253",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20ORE22_pid3641.JPG",
+     "lat": 44.91536,
+     "lon": -122.98886
+    },
+    {
+     "title": "I-5 at I-205 (Tualatin), milepost 288.5",
+     "image": "https://www.tripcheck.com/roadcams/cams/i5i205_pid563.jpg",
+     "lat": 45.36809,
+     "lon": -122.75896
+    }
+   ]
   }
  ]
 }

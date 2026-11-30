@@ -292,7 +292,7 @@ def odot_status(run_dir, p):
 
 
 def odot_segments(run_dir, c):
-    """Every ODOT road & weather report on the corridor's route (Q20a), in milepost order, eastbound before westbound.
+    """Every ODOT road & weather report on the corridor's route (Q20a), in milepost order, eastbound (northbound) first.
     Wording as ODOT publishes it: road condition, then the chain/tire restriction."""
     data = load_run_json(run_dir, "odot_rw_reports.json") or {}
     meta = (load_run_json(run_dir, "odot_rw_metadata.json") or {}).get("road-weather-items", {})
@@ -322,13 +322,13 @@ def odot_segments(run_dir, c):
         kind = ((chains[:1].upper() + chains[1:].lower()) if lv == "caution" and chains else
                 (road[:1].upper() + road[1:].lower()) if road else "No report")
         lons = [x for x in (odot_ends(r)[0][1], odot_ends(r)[1][1]) if isinstance(x, (int, float))]
-        rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": dirn, "where": name.title().replace(" - ", " to "),
+        rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": dirn, "where": name.title().replace(" - ", " to ").replace(" To ", " to "),
                      "lon": min(lons) if lons else 0.0,
                      "cond": cond, "kind": kind, "lv": lv, "expired": bool((st or {}).get("expired")),
                      "updated": (st or {}).get("updated")})
     if c.get("order") == "west-east":  # ODOT mileposts restart on each state highway along the route (US 26)
         return sorted(rows, key=lambda r: (r["lon"], r["dir"] != "eastbound"))
-    return sorted(rows, key=lambda r: (r["mp"], r["dir"] != "eastbound"))
+    return sorted(rows, key=lambda r: (r["mp"], r["dir"] not in ("eastbound", "northbound")))
 
 
 # 511MT map legend wording for each road-condition code (511mt.net legend, read 2026-11-28).
@@ -1502,7 +1502,8 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
 
 def build_odot_corridor(c, segs, cams, fetched):
     """An ODOT interstate/highway page (Q20a, e.g. /roads/i-84-oregon/): every ODOT TripCheck road & weather report on
-    the route, wording as published, plus ODOT cameras along it. Returns (html, worst, label)."""
+    the route, wording as published, plus ODOT cameras along it ("order": west-east for US 26, south-north for I-5).
+    Returns (html, worst, label)."""
     tz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
     dot, link = DOT_NAMES["OR"]
@@ -1563,10 +1564,10 @@ def build_odot_corridor(c, segs, cams, fetched):
 {verdict_html}
 <h2>{e(short)} road reports by section</h2>
 <ul class="segments">{seg_html}</ul>
-<p class="note">West to east{"" if c.get("order") == "west-east" else " by milepost"}. Every ODOT TripCheck road &amp; weather report on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
+<p class="note">{"South to north by milepost" if c.get("order") == "south-north" else "West to east" + ("" if c.get("order") == "west-east" else " by milepost")}. Every ODOT TripCheck road &amp; weather report on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 <h2>{e(short)} Oregon webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from ODOT (<a href="{link}">TripCheck</a>), west to east. {e(c.get("cam_note", ""))}</p>
+<p class="note">Camera images from ODOT (<a href="{link}">TripCheck</a>), {"south to north" if c.get("order") == "south-north" else "west to east"}. {e(c.get("cam_note", ""))}</p>
 {related_html}
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check closures, crashes and chain requirements on <a href="{link}">TripCheck</a> right before you leave.</li>
