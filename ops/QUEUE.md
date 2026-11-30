@@ -130,6 +130,11 @@
    ND follow-ups: US 2 / US 52 / ND hub demand check. Mirror resize SHIPPED 2026-11-30 ~22:25Z (8a752b6): mirror() max width per source
    (MIRROR_MAX_W nd-rcrs 960, q80; 22:18Z sample I-94 2,517 -> 892 KB, I-29 2,146 -> 746 KB; HF raw full size). Iowa stills reach 1920x1080
    too (~164 KB mean) but D13 consent does not address resizing; MDT says unmodified: both left as-is.
+   ND hub statewide SHIPPED 2026-11-30 ~23:40Z (57d2d02): /states/north-dakota/ ("north dakota road conditions" 74K/mo) now tallies all
+   NDDOT segments statewide (749 on 82 routes), lists every segment not in seasonal conditions worst first (wording as published, top 10 +
+   collapsible) and every current NDDOT alert statewide; title/description say statewide. collect.py keeps corridor routes in full plus only
+   non-calm other segments + "cn_statewide" counts (calm day 91 KB, was 88 KB; all-snow worst case ~290 KB). Left: US 2 / US 52 demand
+   (needs a keyword batch, D18); watch the first ND storm for wording/levels (No Travel Advised is level snowice, sorted first).
 00. **Q16 leftovers.** The sprint is done (59 passes live 2026-11-30). Remaining passes where a source exists, one batch per run;
    full sprint notes (sources tried, skipped passes and why) in ops/queue-done-2026-11.md under Q16.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
