@@ -33,7 +33,10 @@ import tempfile
 import time
 from datetime import datetime
 
-import numpy as np
+try:  # 'need' and 'stage' run on the runner's bare Python (no numpy); only embedding and the heads need it
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "readings")
@@ -171,6 +174,8 @@ def snow_label_passes(heads, token, tmp, min_snow):
 def student_answers(images, cfg, budget_s=150, token=None):
     """Cascade (Q21 step 2): {key: answers()-row} for {key: image path}. Stops embedding when the budget is spent (the
     rest go to Sonnet as before). Returns (answers, allow {pass: snow labels}, heads name); raises if torch or HF fail."""
+    if np is None:
+        raise RuntimeError("numpy missing")
     token = token or os.environ.get("HF_TOKEN")
     if not token:
         raise RuntimeError("no HF_TOKEN")
