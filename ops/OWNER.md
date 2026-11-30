@@ -59,6 +59,12 @@
   operator final message that touches readings or labels quotes the 7-day $/day and projected month. Any change that raises the
   projected monthly bill (more passes read, cadence, Opus use) states the new projection first and needs it to fit the caps.
 
+- D21 (2026-11-30, owner: "lets train a model on current dataset ... and get a model out there very soon"; "completely skip night
+  images") APPROVED: the Q21 cascade goes live as soon as read_cams has it with the guardrails, no 7-day shadow. Gate P(bare) >= 0.95
+  (backtest: student answers ~75% of reads alone; snow shown bare 3-4 of 122 teacher-snow images before guardrails, 1 of 20 on the
+  owner's 100, 0 on the bake-off 300 and Teton storm). Guardrails and 10% spot check per QUEUE Q21. No night reads; unusable images
+  skipped. Roll back (cascade false) if shadow or spot checks show snow shown bare above 1% of student-bare answers.
+
 ## Not approved (ask first)
 - Any email or outreach (CDOT reply handling, B2B pitches), new sign-ups, Search Console changes, paid spend beyond D2.
 

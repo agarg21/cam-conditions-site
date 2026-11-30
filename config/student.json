@@ -1,2 +1,6 @@
-{"heads": "student/v0-2026-11-30-i4-storm.json",
- "note": "Q21 shadow: pinned student heads (private HF). Bump after a retrain the operator has read the report for."}
+{"heads": "student/v0-2026-11-30-i4-cascade.json",
+ "cascade": false,
+ "bare_gate": 0.95,
+ "usable_min": 0.5,
+ "spot_check": 0.10,
+ "note": "Q21. Heads: engine report student-v0-2026-11-30-i4-cascade.md (same i4 labels as i4-storm). At P(bare) >= 0.95 the student would answer 73% (unseen passes) to 81% (seen passes) of reads alone, with 4/122 and 3/122 teacher-snow images shown bare; owner's 100: 27 answered, 1 snow; bake-off 300: 132, 0 snow; Teton storm: 0 answered bare. Set cascade true once read_cams has the guardrails (D21)."}
