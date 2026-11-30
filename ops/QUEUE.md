@@ -1,5 +1,10 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
+00. **Q22 Storm display (D22 approved 2026-11-30).** open, next after the Q21 check. In read_cams: Opus re-reads a Sonnet reading only
+   when Sonnet's k < 0.7 (storm mode included; confident Sonnet readings get no Opus). In build_site camread: show snow on the lanes
+   when Sonnet k >= 0.7, or when Sonnet and Opus both say snow (wording "Cameras show snow on the lanes", note "two of our readers
+   agree"); bare still needs Sonnet k >= 0.7 or the student (D21). Score it on the Teton set (expect ~48/61) and state the cost
+   projection (D20) in the run note.
 00. **Q21 Cascade: our model reads bare, Claude only when unsure or snow (owner 2026-11-30: "can we get very high accuracy on bare with a
    custom model and avoid doing opus / sonnet for those ... when we don't feel confident about bare or we think it's snow, we invoke
    llm"; plus "a night filter based on time and image ... if they are clear, we should still try to predict").** open, before Q20.

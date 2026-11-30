@@ -99,3 +99,7 @@
   On your Teton set that finds ~48/61 storm images vs 10/61 today; calm-day snow precision 17/21 on your 100. Recommend yes.
   Evidence against using the student here instead: it finds 51/61 only when trained on Teton labels; with no Teton labels it
   calls 52/61 snowy images bare (engine reports/student-v0-2026-11-30-i4-storm.md).
+  ANSWERED YES 2026-11-30 12:53Z (owner: "sounds good"; asked why not Opus alone). Kept Sonnet-first: Opus is ~3x Sonnet per read
+  ($0.0153 vs $0.0055) and alone it called 12/60 Teton storm-snow images bare; Sonnet catches snow (61/61), Opus confirms. Refinement
+  (owner: "that's wasteful?"): Opus re-reads ONLY Sonnet's unsure readings (k < 0.7), in storm mode too; confident Sonnet readings
+  get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
