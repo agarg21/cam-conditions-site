@@ -16,6 +16,13 @@ P(snow) >= the heads' snow_t, confidence = P(chosen) x P(usable).
 
 Private files are downloaded to a temp folder, never into the Actions cache (fork PR runs can restore caches; only the
 public SigLIP weights and pip wheels are cached).
+
+Q21 step 2, CASCADE (owner D21): read_cams.read() calls student_answers() on the cameras due for a reading, before any
+API call, when config/student.json has "cascade": true. The guardrails that decide whether the student may answer alone
+live in read_cams.py; this module only embeds images and applies the heads, within a time budget.
+
+  student_shadow.py need    collect job: exit 0 when the cascade is on and some read pass is in daylight/twilight
+                            (so the CPU torch install only happens when a reading can happen)
 """
 import glob
 import json
@@ -124,6 +131,113 @@ def embed(model_id, paths):
     return v / np.linalg.norm(v, axis=1, keepdims=True)
 
 
+def load_heads(cfg, token, tmp):
+    from huggingface_hub import hf_hub_download
+    return json.load(open(hf_hub_download(REPO, cfg["heads"], repo_type="dataset", token=token, cache_dir=tmp)))
+
+
+SNOW_S = {"partly", "covered", "ice"}
+
+
+def snow_label_passes(heads, token, tmp, min_snow):
+    """Q21 allow-list (QUEUE 00b storm test: on a pass with no snow labels of its own the student calls a snowy road bare).
+    Passes with >= min_snow confident snow teacher labels in labels/train/ files up to the heads' training date, counted
+    with the engine's rule (usable, lanes snow, k >= kmin, or the Opus audit agrees). Returns ({pass: n}, files read)."""
+    from huggingface_hub import HfApi, hf_hub_download
+    api = HfApi(token=token)
+    upto = str(heads.get("trained", ""))[:10]
+    files = sorted(f.path for f in api.list_repo_tree(REPO, "labels/train", repo_type="dataset")
+                   if f.path.endswith(".jsonl") and (not upto or os.path.basename(f.path)[:10] <= upto))
+    kmin = float(heads.get("kmin", 0.7))
+    n, seen = {}, set()
+    for f in files:
+        for x in open(hf_hub_download(REPO, f, repo_type="dataset", token=token, cache_dir=tmp)):
+            if not x.strip():
+                continue
+            r = json.loads(x)
+            rd = r.get("reading")
+            if not rd or r.get("path") in seen:
+                continue
+            seen.add(r.get("path"))
+            if not (rd.get("u") == "ok" and rd.get("s") in SNOW_S):
+                continue
+            aud = r.get("audit_opus")
+            ok = (aud.get("s") in SNOW_S) if aud else float(rd.get("k") or 0) >= kmin
+            if ok:
+                n[r["pass"]] = n.get(r["pass"], 0) + 1
+    return {p: k for p, k in n.items() if k >= min_snow}, len(files)
+
+
+def student_answers(images, cfg, budget_s=150, token=None):
+    """Cascade (Q21 step 2): {key: answers()-row} for {key: image path}. Stops embedding when the budget is spent (the
+    rest go to Sonnet as before). Returns (answers, allow {pass: snow labels}, heads name); raises if torch or HF fail."""
+    token = token or os.environ.get("HF_TOKEN")
+    if not token:
+        raise RuntimeError("no HF_TOKEN")
+    t0 = time.time()
+    tmp = tempfile.mkdtemp(prefix="cascade-")
+    try:
+        heads = load_heads(cfg, token, tmp)
+        if cfg.get("allow") == "snow_labelled":
+            allow, nf = snow_label_passes(heads, token, tmp, int(cfg.get("allow_min_snow", 3)))
+            print(f"cascade: allow-list {len(allow)} passes with >= {cfg.get('allow_min_snow', 3)} snow labels ({nf} label files)")
+        else:
+            allow = {p: None for p in cfg.get("allow", [])}
+        keys = list(images)
+        out = {}
+        mid = heads.get("model", "google/siglip-base-patch16-224")
+        for i in range(0, len(keys), 16):
+            if time.time() - t0 > budget_s:
+                print(f"cascade: time budget spent after {len(out)} of {len(keys)} images; Sonnet reads the rest")
+                break
+            ks = keys[i:i + 16]
+            X = EMBED(mid, [images[k] for k in ks])
+            for k, a in zip(ks, answers(heads, X.astype(np.float64))):
+                out[k] = a
+        print(f"cascade: student read {len(out)} images in {time.time() - t0:.0f}s")
+        return out, allow, os.path.basename(cfg["heads"]).removesuffix(".json")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+_MODELS = {}
+
+
+def embed_cached(model_id, paths):
+    """embed() without reloading SigLIP for every batch."""
+    import torch
+    from PIL import Image
+    if model_id not in _MODELS:
+        from transformers import AutoImageProcessor, SiglipVisionModel
+        torch.set_num_threads(os.cpu_count() or 2)
+        _MODELS[model_id] = (AutoImageProcessor.from_pretrained(model_id), SiglipVisionModel.from_pretrained(model_id).eval())
+    proc, model = _MODELS[model_id]
+    ims = [Image.open(p).convert("RGB") for p in paths]
+    with torch.no_grad():
+        v = model(**proc(images=ims, return_tensors="pt")).pooler_output.numpy().astype(np.float32)
+    return v / np.linalg.norm(v, axis=1, keepdims=True)
+
+
+EMBED = embed_cached  # tests swap this for a fake
+
+
+def need():
+    """Exit 0 when the cascade is on and a read pass has sun >= read_cams.MIN_SUN now (else 1: skip the torch install)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from datetime import timezone
+    import bakeoff
+    import read_cams
+    if not json.load(open(CONFIG)).get("cascade"):
+        print("cascade off")
+        return 1
+    now = datetime.now(timezone.utc)
+    ready = json.load(open(os.path.join(ROOT, "config", "passes.json")))["ready"]
+    lit = [p["slug"] for p in ready if p.get("read", True)
+           and bakeoff.sun_elevation(p["lat"], p["lon"], now) >= read_cams.MIN_SUN]
+    print(f"cascade on; {len(lit)} read passes in daylight/twilight")
+    return 0 if lit else 1
+
+
 def run():
     rows_path = os.path.join(IN, "rows.jsonl")
     if not os.path.exists(rows_path):
@@ -175,4 +289,4 @@ def run():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    sys.exit({"stage": stage, "run": run}.get(cmd, lambda: print(__doc__) or 2)())
+    sys.exit({"stage": stage, "run": run, "need": need}.get(cmd, lambda: print(__doc__) or 2)())

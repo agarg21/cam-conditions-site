@@ -64,9 +64,11 @@ def main():
     per = {}
     for d in days:
         s = rows(f"{d.isoformat()}.jsonl")
+        st = [r for r in s if str(r.get("m", "")).startswith("student")]  # Q21 cascade: no API call
+        s = [r for r in s if not str(r.get("m", "")).startswith("student")]
         a = rows(f"audit-{d.isoformat()}.jsonl")
         why = Counter(r.get("why", "audit") for r in a)
-        per[d] = {"sonnet": len(s), "storm": why.get("storm", 0), "audit": why.get("audit", 0),
+        per[d] = {"sonnet": len(s), "student": len(st), "storm": why.get("storm", 0), "audit": why.get("audit", 0),
                   "passes": len({r.get("p") for r in s}), "storm_passes": len({r.get("p") for r in a if r.get("why") == "storm"})}
 
     led = {}
@@ -113,11 +115,12 @@ def main():
          (f"- At that rate the ${CAP:.0f} cap is reached around day {int(CAP / avg) + 1} of a month; after that pages show no camera reading."
           if avg * 30 > CAP else f"- That fits under the ${CAP:.0f} cap."), "",
          "## By day (UTC)", "",
-         "| day | passes read | Sonnet reads | Opus storm | Opus audit | est. USD |", "|---|---:|---:|---:|---:|---:|"]
+         "| day | passes read | Sonnet reads | student alone (free) | Opus storm | Opus audit | est. USD |",
+         "|---|---:|---:|---:|---:|---:|---:|"]
     for d in days:
         x = per[d]
-        if x["sonnet"] or x["storm"] or x["audit"]:
-            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['storm']} | {x['audit']} | {usd(d):.2f} |")
+        if x["sonnet"] or x["student"] or x["storm"] or x["audit"]:
+            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['student']} | {x['storm']} | {x['audit']} | {usd(d):.2f} |")
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     open(os.path.join(ROOT, "docs", "costs.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))

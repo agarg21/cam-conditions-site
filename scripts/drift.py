@@ -117,7 +117,8 @@ def pct(a, n):
 def build(now, passes):
     a = now - timedelta(days=DAYS)
     ds = sorted({(a + timedelta(days=i)).date().isoformat() for i in range(DAYS + 1)} | {now.date().isoformat()})
-    reads = [r for d in ds for r in rows(os.path.join(RDIR, f"{d}.jsonl")) if a <= r["_t"] <= now]
+    reads = [r for d in ds for r in rows(os.path.join(RDIR, f"{d}.jsonl")) if a <= r["_t"] <= now
+             and not str(r.get("m", "")).startswith("student")]  # Q21: student rows only exist when the official report is not snow
     stats = [r for d in ds for r in rows(os.path.join(HDIR, f"{d}.jsonl")) if a - PAIR_GAP <= r["_t"] <= now]
     by_pass = defaultdict(list)
     seen = set()

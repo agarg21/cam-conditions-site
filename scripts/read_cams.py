@@ -23,6 +23,16 @@ while the month's spend is under pace for the cap. Both count in the same D9 led
 Thumbnails (Q17, owner 2026-11-29): each reading also keeps the image it was read from as a 240 px wide JPEG
 (aspect kept, no crop, agency overlay intact), readings/thumbs/<UTC date>/<pass>/<HHMM>-<cam>.jpg locally and
 thumbs/... in the dataset (one commit per run). build_site.py shows a few of them in the 24 h history.
+
+Cascade (Q21 step 2, owner D21): with "cascade": true in config/student.json our student model (SigLIP + heads, see
+student_shadow.py) looks at every due camera first. It answers "bare" alone (row m="student-v0", no API call) only when
+ALL hold: P(bare) >= bare_gate, P(usable) >= usable_min, confidence P(bare) x P(usable) >= SHOW_K (so the page shows it),
+P(snow falling) < 0.5, the pass is in the allow-list (passes with their own confident snow labels), not in storm mode,
+no snow read on the pass in the last 6 h (k >= 0.5, or snow falling), and the latest official report has no snow, ice,
+closure or chain rule (no official row = no student answer). Images it calls unusable (P(usable) < usable_min) get a
+"can't tell" row with no API call, except in storm mode or after snow. A deterministic spot_check share of those still
+goes to Sonnet (row "x": "spot"). Every Sonnet row the student saw carries "pb"/"pu" and "g" (the guardrail that sent it
+to Sonnet), for the rollback check in D21. Any student failure = Sonnet reads everything, as before.
 """
 import base64
 import concurrent.futures as cf
@@ -51,6 +61,11 @@ STORM_EVENTS = {"Winter Storm Warning", "Winter Weather Advisory", "Blizzard War
 STORM_SNOW_MM = 50.8              # NWS forecast of >= 2 in of snow in the next 24 h also starts storm mode
 STORM_AFTER = timedelta(hours=12) # storm mode lasts this long after the last trigger
 UA = "conditionsnow.com (hello@conditionsnow.com)"
+STUDENT_CFG = os.path.join(ROOT, "config", "student.json")
+STUDENT_BUDGET_S = 150            # student embeds within this; the rest go to Sonnet (read step timeout 6 min)
+SNOW_LOOKBACK = timedelta(hours=6)
+SNOW_S = {"partly", "covered", "ice"}
+CHAIN_RULES = {"Required", "Required for some vehicles", "Traction tires required", "Advised"}
 
 
 def day_file(d):
@@ -154,6 +169,101 @@ def update_storms(passes, now):
     json.dump(storms, open(STORMS, "w"), indent=1)
     return {slug: h[-1]["why"] for slug, h in storms.items()
             if h and now - datetime.fromisoformat(h[-1]["last"]) <= STORM_AFTER}
+
+
+def spot_pick(now, c, share):
+    """Deterministic spot-check sample of student answers (Q21): these still go to Sonnet."""
+    import hashlib
+    h = hashlib.sha256(f'spot|{now.isoformat()}|{c["pass"]}|{c["cam"]}'.encode()).digest()
+    return h[0] < 256 * share
+
+
+def official_block(now):
+    """{pass: reason} from the latest official status row per pass (history/, pulled before reading): snow, ice, closure or
+    chain rules block student answers. Passes with no row in the last hour are missing from the result (also blocked)."""
+    import history
+    last = {}
+    for r in history.load(now, hours=1):
+        last[r.get("p")] = r
+    out = {}
+    for p, r in last.items():
+        why = ""
+        if r.get("lv") in ("snowice", "closed"):
+            why = f'official {r.get("lv")}'
+        elif r.get("sn") in ("Yes", "In places"):
+            why = "official snow"
+        elif r.get("ch") in CHAIN_RULES:
+            why = "official chains"
+        out[p] = why
+    return out
+
+
+def cascade_split(due, run_dir, now, storm, snow6, cfg, answer_fn=None):
+    """Q21: which due cameras the student answers alone. Returns (student rows, Sonnet cameras, {(p, c): extra fields for
+    the Sonnet row}, summary Counter). Never raises: on any failure every camera goes to Sonnet."""
+    from collections import Counter
+    tally = Counter()
+    try:
+        if answer_fn is None:
+            import student_shadow  # numpy/torch may be missing: then Sonnet reads all
+            answer_fn = student_shadow.student_answers
+        imgs = {(c["pass"], c["cam"]): os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg') for c in due}
+        ans, allow, hname = answer_fn(imgs, cfg, STUDENT_BUDGET_S)
+        off = official_block(now)
+    except Exception as ex:  # torch missing, HF down, model error: read with Sonnet as before
+        print("cascade: student unavailable, Sonnet reads all:", type(ex).__name__, str(ex)[:150])
+        return [], list(due), {}, Counter(failed=len(due))
+    gate, umin = float(cfg.get("bare_gate", 0.95)), float(cfg.get("usable_min", 0.5))
+    share = float(cfg.get("spot_check", 0.10))
+    student, sonnet, extra = [], [], {}
+    for c in due:
+        a = ans.get((c["pass"], c["cam"]))
+        if not a:
+            sonnet.append(c)
+            tally["no student answer"] += 1
+            continue
+        p = c["pass"]
+        calm = p not in storm and p not in snow6
+        if a["pu"] < umin:
+            why = "" if calm else ("storm" if p in storm else "snow seen 6h")
+            kind = "unusable"
+        else:
+            kind = "bare"
+            if a["pb"] < gate:
+                why = "p(bare)"
+            elif a["pb"] * a["pu"] < SHOW_K:
+                why = "confidence"
+            elif a.get("pf") is not None and a["pf"] >= 0.5:
+                why = "falling"
+            elif p not in allow:
+                why = "not in allow-list"
+            elif p in storm:
+                why = "storm"
+            elif p in snow6:
+                why = "snow seen 6h"
+            elif p not in off:
+                why = "no official row"
+            elif off[p]:
+                why = off[p]
+            else:
+                why = ""
+        info = {"pb": a["pb"], "pu": a["pu"]}
+        if why:
+            tally[why] += 1
+            sonnet.append(c)
+            extra[(p, c["cam"])] = dict(info, g=why)
+        elif spot_pick(now, c, share):
+            tally["spot " + kind] += 1
+            sonnet.append(c)
+            extra[(p, c["cam"])] = dict(info, g="spot", x="spot")
+        else:
+            tally["student " + kind] += 1
+            if kind == "bare":
+                r = {"s": "bare", "u": "ok", "k": round(a["pb"] * a["pu"], 2)}
+            else:
+                r = {"s": None, "u": "no", "k": round(1 - a["pu"], 2)}
+            student.append((c, dict(r, cl=None, b=None, f=None, v=None, pb=a["pb"], pu=a["pu"], pf=a.get("pf"), h=hname)))
+    return student, sonnet, extra, tally
 
 
 def audit_pick(now, c):
@@ -272,6 +382,16 @@ def read():
     if not due:
         print("no cameras due (calm: every 3 h)")
         return 0
+    cfg = {}
+    try:
+        cfg = json.load(open(STUDENT_CFG))
+    except (OSError, ValueError):
+        pass
+    student, extra, tally = [], {}, None
+    if cfg.get("cascade"):
+        snow6 = {r["p"] for r in load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600)
+                 if r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5)}
+        student, due, extra, tally = cascade_split(due, run_dir, now, storm, snow6, cfg)
     month_days = ((now.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)).day
     pace = MONTH_CAP_USD * ((now.day - 1) + now.hour / 24) / month_days
     routine_ok = led["spent_usd"] < pace
@@ -290,9 +410,22 @@ def read():
         return c, out, (why, call(AUDIT_MODEL, b64)) if why and out.get("reading") else None
 
     def row(c, r, model):
-        return {"t": now.isoformat(), "p": c["pass"], "c": c["cam"], "s": r.get("s"), "cl": r.get("cl"),
-                "b": r.get("b"), "f": r.get("f"), "v": r.get("v"), "u": r.get("u"),
-                "k": round(float(r.get("k") or 0), 2), "m": f"{model}-{PROMPT}"}
+        out = {"t": now.isoformat(), "p": c["pass"], "c": c["cam"], "s": r.get("s"), "cl": r.get("cl"),
+               "b": r.get("b"), "f": r.get("f"), "v": r.get("v"), "u": r.get("u"),
+               "k": round(float(r.get("k") or 0), 2), "m": f"{model}-{PROMPT}"}
+        if model == MODEL:
+            out.update(extra.get((c["pass"], c["cam"]), {}))
+        return out
+
+    def keep_thumb(c):  # Q17: keep the image this reading came from, small
+        try:
+            rel = thumb_rel(now, c["pass"], c["cam"])
+            os.makedirs(os.path.dirname(os.path.join(THUMBS, rel)), exist_ok=True)
+            with open(os.path.join(THUMBS, rel), "wb") as f:
+                f.write(make_thumb(open(os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg'), "rb").read()))
+            thumbs.append(rel)
+        except Exception as ex2:
+            print("thumb failed:", c["pass"], c["cam"], type(ex2).__name__)
 
     rows, audits, usd, ausd, thumbs = [], [], 0.0, 0.0, []
     with cf.ThreadPoolExecutor(4) as ex:
@@ -303,14 +436,7 @@ def read():
                 print("reading failed:", c["pass"], c["cam"], out.get("error"))
                 continue
             rows.append(row(c, r, MODEL))
-            try:  # Q17: keep the image this reading came from, small
-                rel = thumb_rel(now, c["pass"], c["cam"])
-                os.makedirs(os.path.dirname(os.path.join(THUMBS, rel)), exist_ok=True)
-                with open(os.path.join(THUMBS, rel), "wb") as f:
-                    f.write(make_thumb(open(os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg'), "rb").read()))
-                thumbs.append(rel)
-            except Exception as ex2:
-                print("thumb failed:", c["pass"], c["cam"], type(ex2).__name__)
+            keep_thumb(c)
             if aud:
                 why, aout = aud
                 ausd += b.cost(AUDIT_MODEL, aout.get("usage", {}))
@@ -318,11 +444,15 @@ def read():
                     audits.append(dict(row(c, aout["reading"], AUDIT_MODEL), why=why))
                 else:
                     print("audit failed:", c["pass"], c["cam"], aout.get("error"))
+    srows = []
+    for c, r in student:  # Q21 cascade: the student's own answers, no API call
+        srows.append({"t": now.isoformat(), "p": c["pass"], "c": c["cam"], **r, "m": "student-v0"})
+        keep_thumb(c)
     os.makedirs(DIR, exist_ok=True)
     with open(day_file(now.date()), "a") as f:
-        for r in rows:
+        for r in rows + srows:
             f.write(json.dumps(r, separators=(",", ":")) + "\n")
-    with open(os.path.join(DIR, ".read-now.jsonl"), "w") as f:  # Q21 shadow: what this run read, and from which image
+    with open(os.path.join(DIR, ".read-now.jsonl"), "w") as f:  # Q21 shadow: what Sonnet read this run, and from which image
         for r in rows:
             f.write(json.dumps(dict(r, img=os.path.join(run_dir, r["p"], f'{r["c"]}.jpg')), separators=(",", ":")) + "\n")
     dirty = [os.path.basename(day_file(now.date())), os.path.basename(led_path), os.path.basename(STORMS)]
@@ -333,6 +463,7 @@ def read():
         dirty.append(os.path.basename(audit_file(now.date())))
     led["spent_usd"] = round(led["spent_usd"] + usd + ausd, 4)
     led["images"] += len(rows)
+    led["student_images"] = led.get("student_images", 0) + len(srows)
     led["audit_usd"] = round(led.get("audit_usd", 0.0) + ausd, 4)
     led["audit_images"] = led.get("audit_images", 0) + len(audits)
     json.dump(led, open(led_path, "w"), indent=1)
@@ -340,6 +471,8 @@ def read():
         f.write("\n".join(dirty))
     with open(THUMBS_DIRTY, "w") as f:
         f.write("\n".join(thumbs))
+    if tally is not None:
+        print(f"cascade: student answered {len(srows)} alone; to Sonnet: {dict(tally)}")
     print(f"read {len(rows)}/{len(due)} cameras, ${usd:.3f}; opus re-reads {len(audits)} (storm: "
           f"{', '.join(sorted(storm)) or 'none'}), ${ausd:.3f}; month ${led['spent_usd']:.2f} of ${MONTH_CAP_USD:.0f}")
     return 0

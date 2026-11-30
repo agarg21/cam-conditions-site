@@ -21,7 +21,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 18
     outputs:
       shadow: ${{ steps.shadow_stage.outputs.n }}
     environment:
@@ -45,9 +45,35 @@ jobs:
         run: |
           pip install --quiet huggingface_hub
           python3 scripts/history.py pull
-      - name: Our camera readings (top passes, about hourly in daylight; D9 cap $15/month)
+      # Q21 cascade (D21): the student model answers calm "bare" images before any API call. Its CPU runtime is
+      # installed only when config/student.json has "cascade": true and a read pass is in daylight; any failure here
+      # just means Sonnet reads everything, as before.
+      - name: Is the student model needed this run? (Q21)
+        id: student_need
         continue-on-error: true
-        timeout-minutes: 4
+        run: |
+          if python3 scripts/student_shadow.py need; then echo "on=1" >> "$GITHUB_OUTPUT"; else echo "on=0" >> "$GITHUB_OUTPUT"; fi
+      # Restore only (public pip wheels + public SigLIP weights; the shadow job saves this cache). Private heads and
+      # labels are downloaded to a temp folder at read time, never cached.
+      - name: Restore the student model cache (Q21)
+        if: steps.student_need.outputs.on == '1'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/huggingface/hub/models--google--siglip-base-patch16-224
+          key: shadow-siglip-base-224-v1
+      - name: Install the student model runtime (Q21, CPU)
+        if: steps.student_need.outputs.on == '1'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "transformers>=4.44" huggingface_hub pillow numpy
+      - name: Our camera readings (student first when the cascade is on, then Sonnet; D11 cap $40/month)
+        continue-on-error: true
+        timeout-minutes: 6
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
