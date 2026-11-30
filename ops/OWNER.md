@@ -117,6 +117,26 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D27 (2026-11-30 20:45Z, operator, under D23) Minnesota, Wisconsin, Nevada: none publishes terms that allow public reuse (config/SOURCES.md
+  rows). (a) Minnesota (49.5K/mo "minnesota road conditions", peak 301K): ask MnDOT for permission? Recommend YES. MnDOT's disclaimer has
+  no reuse terms; cameras list is public JSON (data.dot.state.mn.us/iris/camera_pub; 148 rural cams incl. I-90 11, I-35 10, I-94 7);
+  road conditions live in 511mn.org, whose official "Data Feeds" link goes to Castle Rock (castlerockits.com/xml-data-feeds, not readable
+  from here). Recipient: the MnDOT 511 contact on 511mn.org "About 511" (this run could not read it; Claude in chat looks it up).
+  (b) Wisconsin (18.1K/mo, peak 135K): sign up for a 511wi.gov developer account + API key and request WisDOT's written consent? Recommend
+  YES. Their agreement: "Any commercial or public use ... requires explicit written consent from WisDOT"; the request must describe the
+  project and any advertising; credit = unaltered WisDOT logo or caption + copyright notice; data unaltered. Contact: (866) 511-9472.
+  (c) Nevada (reno 720, mt rose highway 590, i-80 nevada 480 /mo): sign up for an nvroads.com developer key and ask NDOT? Recommend NOT NOW
+  (small demand; no terms published). Pages after a yes: /roads/i-94-minnesota/, /roads/i-35-minnesota/, /roads/i-90-minnesota/ + hub;
+  /roads/i-94-wisconsin/ + hub. Road pages get no readings: $0 recurring (D24).
+  Draft for (a) and (b) (Claude in chat sends from apoorv20@gmail.com, cc hello@; no https:// in links; for WI also attach to the API
+  application): Subject: Permission to show <MnDOT/WisDOT> camera images and road conditions on conditionsnow.com
+  "Hello, I run Conditions Now (conditionsnow.com), a free site that puts each major road's official DOT report, the DOT's camera
+  images and the NWS forecast on one page. It is free today and may later show ads. We would like to add <Minnesota/Wisconsin>,
+  starting with <I-94, I-35 and I-90 / I-94>. May we (1) copy <agency> camera stills, unmodified, checking at most every 15 minutes,
+  credited "<agency>" with a direct link to <511mn.org/511wi.gov>, and (2) quote <agency>'s road conditions as published, with their
+  time and a link back? We already do this with permission or under published terms for Iowa DOT, NDDOT, WSDOT, ODOT, Caltrans,
+  ITD and MDT. If you have a data feed or terms we should use instead, please point us to it; we will follow your rules on credit,
+  logos, disclaimers and polling. Thank you, Apoorva, hello@conditionsnow.com"
 - D26 (2026-11-30 19:45Z, operator, FYI under D23, no action needed) North Dakota is live: /roads/i-94-north-dakota/,
   /roads/i-29-north-dakota/, /states/north-dakota/. NDDOT publishes its feeds with terms on its Web Map Services page (ETL use,
   >= 5 min, as-is statement, NDDOT name not in our title); camera stills are not mentioned separately, so we treated the

@@ -121,6 +121,9 @@
    description. /roads/i-94-north-dakota/ (33 segments MT line to MN line, 9 cameras), /roads/i-29-north-dakota/ (20 segments SD line
    to Pembina, 7 cameras), /states/north-dakota/ hub + home group. The app's dated files need an Azure table token (classifier refused
    that request; not used). Next (b): Minnesota (API blocked to us: re-check 511mn terms/feeds), Wisconsin, Nevada, Arizona.
+   (b) MN/WI/NV read 2026-11-30 20:20-20:45Z: none publishes reuse terms (MN unclear; WI agreement needs WisDOT written consent;
+   NV no terms, key needs an account) -> OWNER D27 (asks drafted, recommend MN yes, WI yes, NV not now); SOURCES.md rows. Next (b): Arizona
+   (az511 IBI, likely the same: read its developer agreement), then wait on D25/D27.
    ND follow-ups: US 2 / US 52 / ND hub demand check; mirror resize (NDDOT stills are 1920x1080 ~300 KB; 9 on I-94 = ~2.7 MB page).
 00. **Q16 leftovers.** The sprint is done (59 passes live 2026-11-30). Remaining passes where a source exists, one batch per run;
    full sprint notes (sources tried, skipped passes and why) in ops/queue-done-2026-11.md under Q16.
