@@ -1357,7 +1357,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
     on = c.get("on") or f"the roads to {short}"  # e.g. "US 395 and SR 203" for a highway page
     ask = f"Are chains required on {c['on']}?" if c.get("on") else f"Are chains required to {short}?"
     desc = (f"{ask} Caltrans chain controls for every checkpoint on {route_words}, "
-            f"live Caltrans cameras and the {fcp.get('name', short)} forecast, checked every 15 minutes.")
+            f"live Caltrans cameras and the {fcp.get('name', short)} forecast. Updated every 15 minutes; open for the latest.")
     by_kind = {}
     for s_ in segs:
         by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
@@ -1499,7 +1499,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         name, path = c["name"], f"/roads/{c['slug']}/"
         title = f"{c['short']} Iowa Road Conditions & Webcams | Conditions Now"
         desc = (f"{c['short']} road conditions across Iowa between {c['between']}: Iowa DOT's winter driving report "
-                f"for every segment and {len(c['cams'])} live cameras, checked every 15 minutes.")
+                f"for every segment and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
         seg_html = "".join(
             f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
             f'<span class="segments__where">{e(s["where"])}</span>'
@@ -1559,7 +1559,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     hub = "/states/iowa/"
     title = "Iowa Road Conditions: I-80 & I-35 Webcams | Conditions Now"
     desc = ("Iowa road conditions on I-80 and I-35: Iowa DOT's winter driving report and live cameras along each "
-            "interstate, checked every 15 minutes.")
+            "interstate. Updated every 15 minutes; open for the latest.")
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{hub}", "url": f"{BASE}{hub}",
           "name": title, "description": desc, "inLanguage": "en-US", "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
           "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), ("Iowa", f"{BASE}{hub}")]),
@@ -1678,9 +1678,11 @@ def build():
         fc = nws.get("periods") or []
         name = p["name"].split(" (")[0]
         title = f"{name} Road Conditions, Webcams & Chain Status | Conditions Now"
-        desc = (f"Is {name} open? Are chains required? Live webcams, the official "
-                f"{DOT_NAMES[p['state']][0]} report and the weather for {p['route']} between "
-                f"{p['between']}, checked every 15 minutes. Open the page for the latest.")
+        # search snippet (owner 2026-11-30): what the page gives, and that it is live, not a stale reading
+        dot_short = {"Caltrans QuickMap": "Caltrans", "ODOT TripCheck": "ODOT"}.get(DOT_NAMES[p["state"]][0], DOT_NAMES[p["state"]][0])
+        official = f"the official {dot_short} report, " if p["state"] != "WY" else ""
+        desc = (f"{name}: live webcams with our camera reading, {official}chains and the forecast. "
+                f"Updated every 15 minutes; open for the latest.")
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
         cam_html = "".join(
@@ -1821,7 +1823,7 @@ def build():
         lead = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
         title = f"{sname} Mountain Pass Conditions & Webcams | Conditions Now"
         desc = (f"{lead}: official {dot_name} reports, chain rules and live webcams for {len(names)} {sname} "
-                f"mountain passes, checked every 15 minutes.")
+                f"mountain passes. Updated every 15 minutes; open for the latest.")
         tz = ZoneInfo(items[0][0].get("tz", "America/Los_Angeles"))
         credits = sorted({CAM_CREDIT.get(q.get("source", ""), dot_name) for q, *_ in items})
         first = next((c for q, *_ in items for c in manifest.get("cams", []) if c["pass"] == q["slug"] and c.get("saved")), None)
