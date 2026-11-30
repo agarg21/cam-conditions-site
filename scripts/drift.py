@@ -16,7 +16,8 @@ do not (shown under "all pairs" only).
 Writes aggregates only (no per-image readings) to docs/bakeoff/drift-<YYYY-MM>.md, rolling DAYS days: snow and bare
 precision / recall and the confusion table (Q19; every reading at any confidence, can't tell = a miss), per pass and per
 camera agreement on fresh firm pairs, "we say snow / report bare", "we say bare / report snow", partial pairs, the
-minutes the cameras led or trailed each report change, and flags (pooled agreement < 85% over the last 3 days with
+minutes the cameras led or trailed each report change, the Q21 cascade check (spot rows and shadow rows vs Sonnet; D21
+rollback rule), and flags (pooled agreement < 85% over the last 3 days with
 >= 10 pairs; one camera well below the other).
 
 Trigger: push ops/drift-request.json (bump "requested"), or the daily schedule in .github/workflows/drift.yml.
@@ -35,6 +36,7 @@ import bakeoff as b  # noqa: E402  (collapse_v2; stdlib-only at import)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ.get("HF_DATASET", "agarg20/conditionsnow-cams")
 RDIR, HDIR = os.path.join(ROOT, "readings"), os.path.join(ROOT, "history")
+SDIR = os.path.join(ROOT, "shadow")  # Q21 shadow rows (private HF shadow/<date>.jsonl), read for the cascade check only
 DAYS = 7
 SHOW_K = 0.7
 FRESH = timedelta(hours=2)
@@ -69,10 +71,12 @@ def pull(ds):
     tok = os.environ["HF_TOKEN"]
     os.makedirs(RDIR, exist_ok=True)
     os.makedirs(HDIR, exist_ok=True)
+    os.makedirs(SDIR, exist_ok=True)
     got = Counter()
     for d in ds:
         for path, local_dir, dest in ((f"readings/{d}.jsonl", RDIR, os.path.join(RDIR, f"{d}.jsonl")),
-                                      (f"status/{d}.jsonl", HDIR, os.path.join(HDIR, f"{d}.jsonl"))):
+                                      (f"status/{d}.jsonl", HDIR, os.path.join(HDIR, f"{d}.jsonl")),
+                                      (f"shadow/{d}.jsonl", SDIR, os.path.join(SDIR, f"{d}.jsonl"))):
             try:
                 p = hf_hub_download(REPO, path, repo_type="dataset", token=tok, local_dir=local_dir)
                 if os.path.abspath(p) != os.path.abspath(dest):
@@ -233,6 +237,59 @@ def leads(slug, by_pass, reads):
     return out
 
 
+def cascade_check(now, ds, ucfg):
+    """Q21 / D21 rollback check, aggregates only. Spot rows (Sonnet rows with x=spot) are a deterministic sample of the
+    images the student would have answered alone: kind "bare" when P(usable) >= usable_min. A spot "bare" row where Sonnet
+    says snow on the lanes with k >= SHOW_K is one the page would have shown bare. D21: roll back (cascade false) when that
+    share passes 1% of student-bare answers. Shadow rows (student run on every Sonnet-read image) add a wider view: the
+    student's confident bare (P(bare) >= bare_gate, confidence >= SHOW_K) vs Sonnet's confident lanes, before guardrails."""
+    gate, umin = float(ucfg.get("bare_gate", 0.95)), float(ucfg.get("usable_min", 0.5))
+    a = now - timedelta(days=DAYS)
+    reads = [r for d in ds for r in rows(os.path.join(RDIR, f"{d}.jsonl")) if a <= r["_t"] <= now]
+    shadow = [r for d in ds for r in rows(os.path.join(SDIR, f"{d}.jsonl")) if a <= r["_t"] <= now]
+    days = sorted({r["_t"].date().isoformat() for r in reads if str(r.get("m", "")).startswith("student") or r.get("x")}
+                  | {r["_t"].date().isoformat() for r in shadow})
+    L = ["## Cascade check (Q21, D21 rollback rule)", "",
+         f"Spot rows = Sonnet re-reads of a deterministic {float(ucfg.get('spot_check', 0.1)):.0%} of the images our student "
+         "model would have answered alone. \"Snow shown bare\" = a spot row of kind bare where Sonnet says snow on the lanes "
+         f"with k >= {SHOW_K}. D21: roll back (config/student.json \"cascade\": false) above 1%. Shadow = the student on every "
+         f"image Sonnet read: its confident bare (P(bare) >= {gate}, confidence >= {SHOW_K}) vs Sonnet's confident lanes, before "
+         "guardrails (allow-list, storm mode, official report), so it overstates what the page would show.", "",
+         "| UTC day | student bare alone | student unusable | spot (bare) | spot bare: Sonnet snow | spot bare: Sonnet bare | "
+         "shadow student-bare | of those Sonnet snow |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    flags, tot = [], Counter()
+    for d in days:
+        dr = [r for r in reads if r["_t"].date().isoformat() == d]
+        sb = sum(str(r.get("m", "")).startswith("student") and r.get("s") == "bare" for r in dr)
+        su = sum(str(r.get("m", "")).startswith("student") and r.get("s") != "bare" for r in dr)
+        spot = [r for r in dr if r.get("x") == "spot" and float(r.get("pu") or 0) >= umin]
+        conf = lambda r: float(r.get("k") or 0) >= SHOW_K
+        ss = sum(b.collapse_v2(r.get("s")) == "snow" and conf(r) for r in spot)
+        sk = sum(b.collapse_v2(r.get("s")) == "bare" and conf(r) for r in spot)
+        sh = [r for r in shadow if r["_t"].date().isoformat() == d and r.get("a") == "bare"
+              and float(r.get("pb") or 0) >= gate and float(r.get("q") or 0) >= SHOW_K]
+        hs = sum(b.collapse_v2(r.get("s")) == "snow" and conf(r) for r in sh)
+        for k_, v in (("sb", sb), ("su", su), ("sp", len(spot)), ("ss", ss), ("sk", sk), ("sh", len(sh)), ("hs", hs)):
+            tot[k_] += v
+        L.append(f"| {d} | {sb} | {su} | {len(spot)} | {ss} | {sk} | {len(sh)} | {hs} |")
+    if not days:
+        L.append("| (no cascade rows yet) | | | | | | | |")
+    else:
+        L.append(f"| **{DAYS}-day total** | {tot['sb']} | {tot['su']} | {tot['sp']} | {tot['ss']} | {tot['sk']} | {tot['sh']} | {tot['hs']} |")
+    L.append("")
+    if tot["sp"]:
+        share = tot["ss"] / tot["sp"]
+        L.append(f"- Snow shown bare, estimated from spot rows: {pct(tot['ss'], tot['sp'])} over {DAYS} days "
+                 f"(D21 limit 1%; spot rows are a {float(ucfg.get('spot_check', 0.1)):.0%} sample, so small counts are noisy).")
+        if share > 0.01:
+            flags.append(f"Cascade: Sonnet says snow on {pct(tot['ss'], tot['sp'])} of bare spot checks (D21 roll-back limit 1%).")
+    else:
+        L.append("- No bare spot checks in the window yet.")
+    if tot["sh"]:
+        L.append(f"- Shadow (before guardrails): Sonnet says snow on {pct(tot['hs'], tot['sh'])} of the student's confident bare calls.")
+    return L, flags
+
+
 def report(now, passes):
     reads, n_conf, pairs, by_pass, ds, allp = build(now, passes)
     fresh = [x for x in pairs if x["fresh"]]
@@ -322,6 +379,13 @@ def report(now, passes):
                      + (f"cameras {abs(m)} min {'before' if m < 0 else 'after'}" if isinstance(m, int) else m) + ".")
     if not any_change:
         L.append("- No official change between bare and snow wording in the window.")
+    try:
+        ucfg = json.load(open(os.path.join(ROOT, "config", "student.json")))
+    except (OSError, ValueError):
+        ucfg = {}
+    cl, cf_ = cascade_check(now, ds, ucfg)
+    L += cl
+    flags += cf_
     L += ["", "## Flags", ""] + ([f"- {f}" for f in flags] or ["- None."]) + [""]
     L += ["Agreeing fresh pairs are extra checks for the student model (Q6), not training labels.", ""]
     return L, flags
