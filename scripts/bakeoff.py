@@ -14,7 +14,7 @@ split by light bucket, plus real token usage and cost from the API's usage numbe
 Env: HF_TOKEN (dataset read/write), ANTHROPIC_API_KEY. Output: docs/bakeoff/<date>-<mode>.md
 (aggregates only; per-image labels stay in the private dataset).
 """
-import base64
+import base64, subprocess
 import concurrent.futures as cf
 import io
 import json
@@ -1035,6 +1035,8 @@ def humantest(req, key, hf_hub_download, lines, out_md, today):
         return
     got = batch_results(key, status)
     usd = sum(cost(model, r.get("usage", {}), batch=True) for v in got.values() for r in v.values())
+    # a run queued behind another checked out before that one committed: catch up first so the ledger keeps both jobs
+    subprocess.run(["git", "pull", "--no-rebase", "-q"], cwd=ROOT)
     lp = os.path.join(ROOT, "docs", "bakeoff", "label-ledger.json")
     if os.path.exists(lp):
         led = json.load(open(lp))
@@ -1115,7 +1117,9 @@ def main():
     out_md = os.path.join(ROOT, "docs", "bakeoff", f"{today}-{mode}.md")
     if mode == "humantest":  # one file per prompt set, so re-tests never overwrite each other
         try:
-            out_md = out_md[:-3] + "-" + "".join(json.load(open(os.path.join(ROOT, "ops", "bakeoff-request.json"))).get("prompts", ["v2", "v3"])) + ".md"
+            _rq = json.load(open(os.path.join(ROOT, "ops", "bakeoff-request.json")))
+            # one file per model too (non-Sonnet models get a suffix), so back-to-back Sonnet + Opus runs never conflict
+            out_md = out_md[:-3] + "-" + "".join(_rq.get("prompts", ["v2", "v3"])) + ("" if _rq.get("model", "sonnet") == "sonnet" else "-" + _rq["model"]) + ".md"
         except (OSError, ValueError):
             pass
     if mode == "label" and os.path.exists(out_md):  # one summary per installment; never overwrite an earlier one
