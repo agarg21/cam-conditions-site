@@ -50,6 +50,13 @@
    numpy). First daylight run after the fix (46440006685, 14:34Z): need -> torch install 29 s, allow-list 8 passes, student read 33
    images in 19 s, answered 8 alone; to Sonnet: p(bare) 14, not in allow-list 9, student unusable 8, confidence 1, spot 1; shadow
    job embedded 25 and wrote 25 rows. Job ~3.5 min. Watch: allow-list only 8 passes, so savings stay small until more snow labels.
+   DAILY CHECK AUTOMATED 2026-11-30 18:50Z (386bda8, 219bd2a): docs/bakeoff/drift-<month>.md "Cascade check" (daily drift 03:20Z) = spot
+   rows (kind bare) where Sonnet says snow k>=0.7 (D21 limit 1%, flagged), shadow student-bare vs Sonnet, and the guardrail tally (row g).
+   First read (11-30, to 18:45Z): student answered 0 images bare alone (24 unusable only), so no bare spot checks yet and ~no savings.
+   Shadow: 102 confident student-bare calls on Sonnet-read images, Sonnet snow on 0/102; the allow-list held back 101 of them (falling 1).
+   Calm day only: 0/102 does not show it is safe in snow (Teton: no own labels -> 52/61 snow called bare). NEXT: after installment 5 +
+   retrain (12-01) re-count the allow-list; read the cascade check daily; if the allow-list stays the block after 3 days of shadow
+   data incl. a snow day, propose a narrower allow rule to the owner (yes/no) with the D20 projection.
 00b. **Q6 student v0 now, not at 5,000 labels (owner 2026-11-28: "do this sooner").** Train a first student on the labels we
    have (k>=0.7 or Opus-agreed), test on the owner's 100, report; retrain as installments land. See Q6 below for the plan.
    Retrain i3 2026-11-29 20:33Z (engine 9336f48 -> run 46305757932, reports/student-v0-2026-11-29-i3.md; request 'tag' keeps
