@@ -216,6 +216,74 @@ def wsdot():
                   f" | owner {c.get('CameraOwner')}")
 
 
+# Q20a corridor pages (2026-11-30): every official report and camera on a whole route, to pick the corridor page layer.
+CORRIDOR_ROUTES = {"I84": "I-84", "US26": "US 26"}
+
+
+def corridors():
+    """ODOT RW reports and CCTV on I-84 and US 26 (Oregon), Idaho winterroads and cameras on I-84, ordered by milepost."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from build_site import norm_route
+    key = os.environ.get("ODOT_KEY")
+    if key:
+        hdr = {"Ocp-Apim-Subscription-Key": key, "Cache-Control": "no-cache"}
+        st, body = get("https://api.odot.state.or.us/tripcheck/RW/Metadata", hdr)
+        meta = json.loads(body).get("road-weather-items", {}) if st == 200 else {}
+
+        def lookup(lst, k, val):
+            for x in meta.get(lst, []):
+                if str(x.get(k)) == str(val).split(".")[0]:
+                    return next((v for kk, v in x.items() if kk.endswith("desc")), "")
+            return ""
+        st, body = get("https://api.odot.state.or.us/tripcheck/RW/Reports", hdr)
+        reports = json.loads(body).get("road-weather-reports", []) if st == 200 else []
+        print(f"\n=== CORRIDOR ODOT RW/Reports: HTTP {st}, {len(reports)} reports; route ids seen:",
+              sorted({str(r.get('location', {}).get('route-id')) for r in reports})[:80])
+        for rid, name in CORRIDOR_ROUTES.items():
+            rows = [r for r in reports if norm_route(r.get("location", {}).get("route-id")) == rid]
+            rows.sort(key=lambda r: float(r["location"].get("start-location", {}).get("start-milepost") or 0))
+            print(f"\n  -- ODOT reports on {name}: {len(rows)}")
+            for r in rows:
+                loc = r["location"]
+                a, b = loc.get("start-location", {}), loc.get("end-location", {})
+                print(f"     {loc.get('location-name')} | MP {a.get('start-milepost')}-{b.get('end-milepost')}"
+                      f" | {a.get('start-lat')},{a.get('start-long')} to {b.get('end-lat')},{b.get('end-long')}"
+                      f" | road {lookup('road-condition-list', 'road-cond-id', r.get('road-conditions', {}).get('road-cond-id'))}"
+                      f" | weather {lookup('weather-condition-list', 'weather-id', r.get('weather-conditions', {}).get('weather-id'))}"
+                      f" | chains {lookup('driving-restriction-list', 'restriction-id', r.get('driving-restriction', {}).get('restriction-id'))}"
+                      f" | entry {r.get('entry-time')} | expiry {r.get('expiry-time')}")
+        st, body = get("https://api.odot.state.or.us/tripcheck/Cctv/Inventory", hdr)
+        cams = json.loads(body).get("CCTVInventoryRequest", []) if st == 200 else []
+        print(f"\n=== CORRIDOR ODOT Cctv/Inventory: HTTP {st}, {len(cams)} cameras")
+        for rid, name in CORRIDOR_ROUTES.items():
+            rows = [c for c in cams if norm_route(c.get("route-id")) == rid]
+            rows.sort(key=lambda c: float(c.get("milepoint") or 0))
+            print(f"\n  -- ODOT cameras on {name}: {len(rows)}")
+            for c in rows:
+                print(f"     MP {c.get('milepoint')} | {c['device-id']} | {c['device-name']} | {c.get('latitude')},{c.get('longitude')}"
+                      f" | {c.get('cctv-url')} | {c.get('cctv-other')}")
+    else:
+        print("ODOT_KEY not set; skipping corridor Oregon")
+    key = os.environ.get("IDAHO511_KEY")
+    if not key:
+        print("IDAHO511_KEY not set; skipping corridor Idaho")
+        return
+    st, body = get("https://511.idaho.gov/api/v3/get/winterroads?key=" + key + "&format=json")
+    rows = [r for r in (json.loads(body) if st == 200 else []) if norm_route(r.get("RoadwayName")) == "I84"]
+    print(f"\n=== CORRIDOR Idaho winterroads on I-84: HTTP {st}, {len(rows)} segments")
+    for r in rows:
+        print(f"     {r.get('RoadwayName')} | {r.get('LocationDescription')} | {r.get('Overall Status')} | updated {r.get('LastUpdated')}")
+    st, body = get("https://511.idaho.gov/api/v2/get/cameras?key=" + key + "&format=json")
+    cams = json.loads(body) if st == 200 else []
+    rows = [c for c in cams if norm_route(c.get("Roadway")) == "I84" or "I-84" in (c.get("Location") or "")]
+    rows.sort(key=lambda c: c.get("Longitude") or 0)
+    print(f"\n=== CORRIDOR Idaho cameras on I-84 (west to east): {len(rows)}")
+    for c in rows:
+        for v in c.get("Views", []):
+            print(f"     cam {c['Id']} {c.get('Source')} | {c.get('Location')} | {c.get('Latitude')},{c.get('Longitude')}"
+                  f" | view {v['Id']} {v['Status']} {v['Url']} | {v.get('Description')}")
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -224,7 +292,7 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
-    for fn in (wsdot, idaho, oregon):
+    for fn in (wsdot, idaho, oregon, corridors):
         try:
             fn()
         except Exception as e:
