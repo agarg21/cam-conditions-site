@@ -1473,9 +1473,9 @@ def cc_level(code, desc):
     return "unknown"
 
 
-def caltrans_segments(cc_rows, c):
-    """In-service Caltrans chain-control points on the area's routes (optional box s,w,n,e), by route then postmile."""
-    rows = []
+def cc_points(cc_rows, c):
+    """In-service Caltrans chain-control points on the area's routes (optional box s,w,n,e):
+    yields (route index, spec, cc row, checkpoint name, milepost)."""
     for ri, spec in enumerate(c["cc_routes"]):
         for r in cc_rows:
             cc = r["cc"]
@@ -1492,8 +1492,6 @@ def caltrans_segments(cc_rows, c):
                     continue
                 if not (s <= la <= n and w <= lo <= east):
                     continue
-            code = cc["statusData"].get("status", "")
-            desc = (cc["statusData"].get("statusDescription") or "").strip()
             where = re.sub(r"\s+thru to\s+", " to ", re.sub(r"\s+", " ", loc.get("locationName") or "")).strip()
             where = re.sub(r"\s*\(unselect for split control\)", "", where, flags=re.I)  # Caltrans operator note
             where = re.sub(r"\s*_(?:[\s_(]).*$", "", where)  # D9 pads names with "_ _ _ (10)1"
@@ -1503,9 +1501,33 @@ def caltrans_segments(cc_rows, c):
                 pm = float(loc.get("milepost") or loc.get("postmile") or 0)
             except ValueError:
                 pm = 0
-            rows.append({"ri": ri, "pm": pm, "route": spec["name"], "where": where,
-                         "dir": DIRS.get(loc.get("direction", ""), ""), "cond": desc.rstrip(".") or "No report",
-                         "kind": CC_KIND.get(code, "No report"), "lv": cc_level(code, desc)})
+            yield ri, spec, cc, where, pm
+
+
+def caltrans_truck_screens(cc_rows, c):
+    """Caltrans truck screening (status "TS": trucks stop at the checkpoint and must carry chains). Not a chain control
+    for cars, so it is listed apart from the checkpoint rows: [{route, where, dir, cond}] in route then milepost order."""
+    out = {}
+    for ri, spec, cc, where, pm in cc_points(cc_rows, c):
+        if cc["statusData"].get("status") != "TS":
+            continue
+        desc = re.sub(r"\s+", " ", cc["statusData"].get("statusDescription") or "").strip()
+        d = DIRS.get(cc["location"].get("direction", ""), "")
+        out[(ri, pm, d, where)] = {"route": spec["name"], "where": where, "dir": d, "cond": desc}
+    return [out[k] for k in sorted(out)]
+
+
+def caltrans_segments(cc_rows, c):
+    """In-service Caltrans chain-control points on the area's routes (optional box s,w,n,e), by route then postmile.
+    A truck-screening row ("TS") loses to the car row Caltrans lists beside it; caltrans_truck_screens() lists them."""
+    rows = []
+    for ri, spec, cc, where, pm in cc_points(cc_rows, c):
+        loc = cc["location"]
+        code = cc["statusData"].get("status", "")
+        desc = (cc["statusData"].get("statusDescription") or "").strip()
+        rows.append({"ri": ri, "pm": pm, "route": spec["name"], "where": where,
+                     "dir": DIRS.get(loc.get("direction", ""), ""), "cond": desc.rstrip(".") or "No report",
+                     "kind": CC_KIND.get(code, "No report"), "lv": cc_level(code, desc)})
     # Caltrans lists some checkpoints twice (index "...-192" and "...-192a"): one row each, the worse status wins.
     order = ["closed", "snowice", "caution", "clear", "unknown"]
     best = {}
@@ -1516,7 +1538,7 @@ def caltrans_segments(cc_rows, c):
     return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
 
 
-def build_caltrans_area(c, segs, cams, fetched, chain_rules):
+def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
     """A Caltrans chain-control area page (e.g. /roads/big-bear/): every chain-control point on the routes in,
     wording as published, plus the Caltrans cameras on the climbs and the NWS forecast. Returns (html, worst, label)."""
     tz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
@@ -1548,10 +1570,20 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
         where_now = '<ul class="checklist">' + "".join(
             f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"])}</li>'
             for s in active[:8]) + "</ul>"
+    truck_now = truck_html = ""
+    if trucks:  # Caltrans truck screening (TS): trucks stop and must carry chains; the car rows above still apply
+        at = "; ".join(f'{t["route"]} {t["where"]}{", " + t["dir"] if t["dir"] else ""}' for t in trucks)
+        first = trucks[0]["cond"].split(".")[0].strip()
+        truck_now = f'<ul class="checklist"><li><strong>Trucks</strong> {e(at)}: {e(first)}.</li></ul>'
+        by_text = {}  # Caltrans posts the same wording at each screening point: one note per wording
+        for t in trucks:
+            by_text.setdefault(t["cond"], []).append(f'{t["route"]} {t["where"]}{" (" + t["dir"] + ")" if t["dir"] else ""}')
+        truck_html = "".join(f'<p class="note"><strong>Truck screening at {e(" and ".join(w))}:</strong> {e(cond)}</p>'
+                             for cond, w in by_text.items())
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
                     f'<p class="verdict__source">Right now, on {e(on)}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>'
-                    f'<ul class="tally">{tally}</ul>{where_now}'
+                    f'<ul class="tally">{tally}</ul>{where_now}{truck_now}'
                     f'<p class="verdict__meta">Chain-control wording as published by Caltrans. Closures, crashes and '
                     f'construction are not included here: check <a href="{link}">QuickMap</a> right before you drive.</p></section>')
     seg_html = ""
@@ -1603,7 +1635,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules):
 {verdict_html}
 {out_html}
 <h2>Chain controls on {e(on)}</h2>
-{seg_html}
+{seg_html}{truck_html}
 <p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each route. Wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 <h2>{e(short)} road webcams</h2>
 <div class="cams">{cam_html}</div>
@@ -1786,13 +1818,14 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         if c.get("source") == "caltrans-cc":
             try:
                 segs = caltrans_segments(cc_rows, c)
+                trucks = caltrans_truck_screens(cc_rows, c)
             except Exception as ex:  # a feed changing shape must never stop the deploy
                 print(f"status failed for {c['slug']}: {type(ex).__name__}: {ex}")
-                segs = []
+                segs, trucks = [], []
             cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
             for m in cams:
                 m["site_url"] = mirror(m)
-            page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {})
+            page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {}, trucks)
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
