@@ -71,3 +71,8 @@
   reviewed images, with a monthly super_squash? Recommend yes to both: free tier then lasts ~12 months at 136 cameras. (a) alone
   needs no squash. Nothing is deleted until you answer.
   ANSWERED 2026-11-30 01:53Z, owner: "Yes to both" (a) hourly tar shards and (b) 30-day thinning + monthly super_squash.
+- D17 (2026-11-30 04:25Z, Claude in chat) OWNER TASK: the Anthropic API account is out of credit ("Your credit balance is
+  too low", bakeoff runs 46351658042 and 46351711307). Live camera readings will fail from US daylight (~14:00Z; read_cams
+  logs the error and pages show no reading, the deploy keeps going), and so will the Q6a installment 5 and the storm re-test.
+  The owner buys credits in the Anthropic Console (Plans & Billing); auto-reload optional. Once topped up, re-push
+  ops/bakeoff-request.json (Sonnet then Opus humantest on the storm set) and carry on.
