@@ -1681,7 +1681,7 @@ def build():
         # search snippet (owner 2026-11-30): what the page gives, and that it is live, not a stale reading
         dot_short = {"Caltrans QuickMap": "Caltrans", "ODOT TripCheck": "ODOT"}.get(DOT_NAMES[p["state"]][0], DOT_NAMES[p["state"]][0])
         official = f"the official {dot_short} report, " if p["state"] != "WY" else ""
-        desc = (f"{name}: live webcams with our camera reading, {official}chains and the forecast. "
+        desc = (f"{name}: live webcam analysis, {official}chains and the forecast. "
                 f"Updated every 15 minutes; open for the latest.")
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
