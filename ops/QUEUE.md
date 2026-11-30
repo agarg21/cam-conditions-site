@@ -94,8 +94,14 @@
    on I-90 from the keyless public ArcGIS layer TravelInfoRoadAlerts (~55 rows statewide, ~30 KB per run; now 4 I-90 reports, all Ritzville to the
    Idaho line), west to east, wording as published; WSDOT incidents/construction/closures listed below the reports, RoadClosedFlag alerts also
    at the top of the verdict, rest-area notices left out; 10 WSDOT cameras North Bend MP 33 to Spokane MP 281, none from the Snoqualmie page).
-   Next for (a): I-80 California (Caltrans D3 chain controls, last in the demand order), I-90 Montana
-   (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s).
+   SHIPPED 2026-11-30 ~16:35Z (f8320ad): /roads/i-80-california/ (Caltrans D3 I-80 chain controls, 36 checkpoints Applegate to Mogul,
+   NWS + 3DEP at Kingvale 6,070 ft; 7 Caltrans cameras Applegate to Floriston, none from the Donner page; Whitmore Grade skipped
+   'Temporarily Unavailable', Truckee Scales EB skipped (scale yard)). Caltrans truck screening (status TS, which lost silently to the
+   car row before) now shows on every chain-control page: a "Trucks" line in the verdict + Caltrans's wording (live 11-30: Applegate EB,
+   Mogul WB; so also on /roads/lake-tahoe/).
+   (a) is done except I-90 Montana (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s).
+   Next: (b) under D23: Wyoming I-80 first (read WYDOT's camera/road-report terms and feed; build if terms allow public reuse, else
+   draft the request in OWNER.md).
 00. **Q16 leftovers.** The sprint is done (59 passes live 2026-11-30). Remaining passes where a source exists, one batch per run;
    full sprint notes (sources tried, skipped passes and why) in ops/queue-done-2026-11.md under Q16.
 0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
