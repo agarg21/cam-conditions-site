@@ -7,6 +7,14 @@
    when Sonnet k >= 0.7, or when Sonnet and Opus both say snow (wording "Cameras show snow on the lanes", note "two of our readers
    agree"); bare still needs Sonnet k >= 0.7 or the student (D21). Score it on the Teton set (expect ~48/61) and state the cost
    projection (D20) in the run note.
+00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
+   Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
+   confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'
+   backtest (5-fold over all labelled passes: 2/184 snow shown bare at 0.99) is exactly that population. So: allow every pass with
+   >= 30 confident teacher labels (day+twilight), keep every other guardrail (storm mode, winter alert, snow in the 12 h forecast,
+   snow seen in 6 h, official snow/ice, usable, P(snow falling)), the 10% spot check and the D21 rollback rule. Report the new
+   allow-list count, the day's student-alone share and the projected month in docs/costs.md; if still over $50, next levers:
+   one camera per pass on calm reads, Opus audits only in storms, batch API for calm reads.
 00. **Q21 Cascade: our model reads bare, Claude only when unsure or snow (owner 2026-11-30: "can we get very high accuracy on bare with a
    custom model and avoid doing opus / sonnet for those ... when we don't feel confident about bare or we think it's snow, we invoke
    llm"; plus "a night filter based on time and image ... if they are clear, we should still try to predict").** open, before Q20.
