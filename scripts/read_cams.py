@@ -30,7 +30,7 @@ thumbs/... in the dataset (one commit per run). build_site.py shows a few of the
 Cascade (Q21 step 2, owner D21): with "cascade": true in config/student.json our student model (SigLIP + heads, see
 student_shadow.py) looks at every due camera first. It answers "bare" alone (row m="student-v0", no API call) only when
 ALL hold: P(bare) >= bare_gate, P(usable) >= usable_min, confidence P(bare) x P(usable) >= SHOW_K (so the page shows it),
-P(snow falling) < 0.5, the pass is in the allow-list (passes with their own confident snow labels), not in storm mode,
+P(snow falling) < 0.5, the pass is in the allow-list (>= 30 confident teacher labels of its own, Q21b), not in storm mode,
 no snow read on the pass in the last 6 h (k >= 0.5, or snow falling), and the latest official report has no snow, ice,
 closure or chain rule (no official row = no student answer). Images it calls unusable (P(usable) < usable_min) get a
 "can't tell" row with no API call, except in storm mode or after snow. A deterministic spot_check share of those still

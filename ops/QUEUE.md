@@ -15,6 +15,12 @@
    snow seen in 6 h, official snow/ice, usable, P(snow falling)), the 10% spot check and the D21 rollback rule. Report the new
    allow-list count, the day's student-alone share and the projected month in docs/costs.md; if still over $50, next levers:
    one camera per pass on calm reads, Opus audits only in storms, batch API for calm reads.
+   SHIPPED 2026-12-01 ~04:40Z (operator): config/student.json allow "confident_labelled", allow_min_conf 30 (student_shadow.label_passes:
+   engine rule, usable + lanes bare/snow + k >= kmin or Opus audit agrees, day+twilight, label files up to the heads' date; old
+   "snow_labelled" mode kept for rollback). Synthetic test: threshold, audit agree/disagree, night, unusable, duplicates, date cut.
+   Engine i5 has 4,245 confident lanes labels over 59 passes (~72/pass), so most passes should qualify. Cost: lowers readings only.
+   NEXT: first daylight collect (~14:30Z+): log 'cascade: allow-list N passes with >= 30 confident labels (of M ...)' and 'student
+   answered X alone'; then 12-02 costs.md student-alone share + projection; D21 spot checks daily (> 1% snow shown bare = cascade false).
 00. **Q21 Cascade: our model reads bare, Claude only when unsure or snow (owner 2026-11-30: "can we get very high accuracy on bare with a
    custom model and avoid doing opus / sonnet for those ... when we don't feel confident about bare or we think it's snow, we invoke
    llm"; plus "a night filter based on time and image ... if they are clear, we should still try to predict").** open, before Q20.

@@ -142,10 +142,18 @@ def load_heads(cfg, token, tmp):
 SNOW_S = {"partly", "covered", "ice"}
 
 
-def snow_label_passes(heads, token, tmp, min_snow):
-    """Q21 allow-list (QUEUE 00b storm test: on a pass with no snow labels of its own the student calls a snowy road bare).
-    Passes with >= min_snow confident snow teacher labels in labels/train/ files up to the heads' training date, counted
-    with the engine's rule (usable, lanes snow, k >= kmin, or the Opus audit agrees). Returns ({pass: n}, files read)."""
+def lanes(s):
+    """Engine rule (train/student_v0.py lanes()): Sonnet road state -> lanes class, or None."""
+    return "bare" if s == "bare" else "snow" if s in SNOW_S else None
+
+
+def label_passes(heads, token, tmp, min_n, kind="snow"):
+    """Q21 allow-list: passes the student's heads were trained on, counted from labels/train/ files up to the heads'
+    training date with the engine's rule (usable, lanes bare/snow, k >= kmin, or the Opus audit agrees on the lanes;
+    day + twilight). kind "snow": confident snow labels only (first rule, 2026-11-30: QUEUE 00b storm test, on a pass
+    with no labels of its own the student calls a snowy road bare). kind "confident": any confident lanes label (Q21b,
+    D21 as approved: >= 30 confident teacher labels per pass = the 'seen passes' backtest population).
+    Returns ({pass: n} for passes with n >= min_n, files read, passes counted)."""
     from huggingface_hub import HfApi, hf_hub_download
     api = HfApi(token=token)
     upto = str(heads.get("trained", ""))[:10]
@@ -162,13 +170,29 @@ def snow_label_passes(heads, token, tmp, min_snow):
             if not rd or r.get("path") in seen:
                 continue
             seen.add(r.get("path"))
-            if not (rd.get("u") == "ok" and rd.get("s") in SNOW_S):
+            if r.get("light") not in (None, "day", "twilight"):
+                continue
+            lane = lanes(rd.get("s")) if rd.get("u") == "ok" else None
+            if not lane or (kind == "snow" and lane != "snow"):
                 continue
             aud = r.get("audit_opus")
-            ok = (aud.get("s") in SNOW_S) if aud else float(rd.get("k") or 0) >= kmin
+            ok = (lanes(aud.get("s")) == lane) if aud else float(rd.get("k") or 0) >= kmin
             if ok:
                 n[r["pass"]] = n.get(r["pass"], 0) + 1
-    return {p: k for p, k in n.items() if k >= min_snow}, len(files)
+    return {p: k for p, k in n.items() if k >= min_n}, len(files), len(n)
+
+
+def allow_list(cfg, heads, token, tmp):
+    """{pass: n} the cascade may answer bare on, from config/student.json "allow"."""
+    mode = cfg.get("allow")
+    if mode in ("snow_labelled", "confident_labelled"):
+        kind = "snow" if mode == "snow_labelled" else "confident"
+        mn = int(cfg.get("allow_min_snow", 3) if kind == "snow" else cfg.get("allow_min_conf", 30))
+        allow, nf, npass = label_passes(heads, token, tmp, mn, kind)
+        print(f"cascade: allow-list {len(allow)} passes with >= {mn} {kind} labels "
+              f"(of {npass} passes with any; {nf} label files)")
+        return allow
+    return {p: None for p in (mode or [])}
 
 
 def student_answers(images, cfg, budget_s=150, token=None):
@@ -183,11 +207,7 @@ def student_answers(images, cfg, budget_s=150, token=None):
     tmp = tempfile.mkdtemp(prefix="cascade-")
     try:
         heads = load_heads(cfg, token, tmp)
-        if cfg.get("allow") == "snow_labelled":
-            allow, nf = snow_label_passes(heads, token, tmp, int(cfg.get("allow_min_snow", 3)))
-            print(f"cascade: allow-list {len(allow)} passes with >= {cfg.get('allow_min_snow', 3)} snow labels ({nf} label files)")
-        else:
-            allow = {p: None for p in cfg.get("allow", [])}
+        allow = allow_list(cfg, heads, token, tmp)
         keys = list(images)
         out = {}
         mid = heads.get("model", "google/siglip-base-patch16-224")
