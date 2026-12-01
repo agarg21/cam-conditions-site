@@ -63,6 +63,10 @@
    balanced, snow_t 0.75 = i4's head) pushed 01:07Z (engine f53aa13). NEXT: if its cascade table is no worse than i4's, re-pin
    config/student.json heads to student/v0-2026-12-01-i5-bal.json (allow-list then counts the 12-01 labels) and check the next collect
    log's allow-list count. Lesson: the cascade needs a bare-precision head, not the snow-F1 pick.
+   2026-12-01 02:35Z RE-PINNED i5-bal at bare_gate 0.99 (engine report student-v0-2026-12-01-i5-bal.md): at 0.95 it was worse than i4 (unseen 15/184,
+   owner's 100 2/31), so the gate went up: seen passes skips 80%, snow shown bare 2/184 (i4 @0.95: 81%, 3/122); owner's 100 26 bare, 1 snow (i4 27, 1);
+   bake-off 128, 0; Teton 0; unseen 7/184 vs 4/122 (allow-list guards it). NEXT: first daylight collect (~14:30Z+): read step log
+   'cascade: allow-list N passes' (was 8) and 'student answered X alone'; if heads fail to load the read falls back to Sonnet (check for 'student unavailable').
 00b. **Q6 student v0 now, not at 5,000 labels (owner 2026-11-28: "do this sooner").** Train a first student on the labels we
    have (k>=0.7 or Opus-agreed), test on the owner's 100, report; retrain as installments land. See Q6 below for the plan.
    Retrain i3 2026-11-29 20:33Z (engine 9336f48 -> run 46305757932, reports/student-v0-2026-11-29-i3.md; request 'tag' keeps

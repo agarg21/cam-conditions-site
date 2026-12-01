@@ -1,10 +1,10 @@
 {
- "heads": "student/v0-2026-11-30-i4-cascade.json",
+ "heads": "student/v0-2026-12-01-i5-bal.json",
  "cascade": true,
- "bare_gate": 0.95,
+ "bare_gate": 0.99,
  "usable_min": 0.5,
  "spot_check": 0.1,
- "note": "Q21/D21. Heads: engine report student-v0-2026-11-30-i4-cascade.md (same i4 labels as i4-storm). At P(bare) >= 0.95 the student would answer 73% (unseen passes) to 81% (seen passes) of reads alone, with 4/122 and 3/122 teacher-snow images shown bare; owner's 100: 27 answered, 1 snow; bake-off 300: 132, 0 snow; Teton storm: 0 answered bare. Cascade ON 2026-11-30 ~09:55Z with the guardrails in read_cams.py (allow = passes with >= allow_min_snow confident snow labels in labels/train up to the heads' training date; storm mode; snow read in 6 h; official snow/ice/closure/chains; confidence >= 0.7; falling < 0.5; 10% spot check). Roll back with cascade false if spot checks show snow shown bare above 1% of student-bare answers (D21).",
+ "note": "Q21/D21. Heads: engine report student-v0-2026-12-01-i5-bal.md (i5 labels, 5,474 images, 184 confident snow; lanes head balanced, snow_t 0.75 as i4). Re-pinned 2026-12-01 ~02:35Z from i4-cascade at gate 0.95 to i5-bal at gate 0.99: seen passes (the only ones the allow-list admits) skips 80% with 2/184 teacher-snow shown bare (i4 at 0.95: 81%, 3/122); owner's 100: 26 answered bare, 1 snow (i4: 27, 1); bake-off 300: 128, 0 snow; Teton storm: 0 answered bare. Unseen passes are slightly worse (7/184 vs 4/122), which the allow-list guards. i5-cascade (snow-F1 head) was rejected: unseen 27/184 at 0.95. Guardrails in read_cams.py (allow = passes with >= allow_min_snow confident snow labels in labels/train up to the heads' training date; storm mode; snow read in 6 h; official snow/ice/closure/chains; confidence >= 0.7; falling < 0.5; 10% spot check). Roll back with cascade false if spot checks show snow shown bare above 1% of student-bare answers (D21).",
  "allow": "snow_labelled",
  "allow_min_snow": 3
 }
