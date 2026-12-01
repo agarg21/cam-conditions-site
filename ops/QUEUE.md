@@ -57,6 +57,12 @@
    Calm day only: 0/102 does not show it is safe in snow (Teton: no own labels -> 52/61 snow called bare). NEXT: after installment 5 +
    retrain (12-01) re-count the allow-list; read the cascade check daily; if the allow-list stays the block after 3 days of shadow
    data incl. a snow day, propose a narrower allow rule to the owner (yes/no) with the D20 projection.
+   2026-12-01 01:10Z: installment 5 landed; retrain i5-cascade (engine reports/student-v0-2026-12-01-i5-cascade.md; 184 confident snow,
+   was 133) picked lanes weight none t=0.30 by snow F1, which raises P(bare): at gate 0.95 snow shown bare unseen 27/184, seen 5/184,
+   owner's 100 2/32, bake-off 0/146, Teton 0 (i4-cascade: 4/122, 3/122, 1/27, 0/132, 0). NOT pinned. i5-bal (same labels, lanes_cw
+   balanced, snow_t 0.75 = i4's head) pushed 01:07Z (engine f53aa13). NEXT: if its cascade table is no worse than i4's, re-pin
+   config/student.json heads to student/v0-2026-12-01-i5-bal.json (allow-list then counts the 12-01 labels) and check the next collect
+   log's allow-list count. Lesson: the cascade needs a bare-precision head, not the snow-F1 pick.
 00b. **Q6 student v0 now, not at 5,000 labels (owner 2026-11-28: "do this sooner").** Train a first student on the labels we
    have (k>=0.7 or Opus-agreed), test on the owner's 100, report; retrain as installments land. See Q6 below for the plan.
    Retrain i3 2026-11-29 20:33Z (engine 9336f48 -> run 46305757932, reports/student-v0-2026-11-29-i3.md; request 'tag' keeps
@@ -137,7 +143,7 @@
    (needs a keyword batch, D18); watch the first ND storm for wording/levels (No Travel Advised is level snowice, sorted first).
 00. **Q16 leftovers.** The sprint is done (59 passes live 2026-11-30). Remaining passes where a source exists, one batch per run;
    full sprint notes (sources tried, skipped passes and why) in ops/queue-done-2026-11.md under Q16.
-0. **Q6a Cheaper labels, then the labeling job (D8).** Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
+0. **Q6a Cheaper labels, then the labeling job (D8).** Installment 5 done 2026-12-01 00:30Z (docs/bakeoff/2026-12-01-label.md): 1,000 labels (578 snow-hinted), $2.66, Opus audit 86%, bare 716 / snow 258 / unknown 26; ledger $15.24 of $40, 5,513 labelled; pool was 7,535; installment 6 due 2026-12-02 (same settings). Test done 2026-11-28 (docs/bakeoff/decision.md "Q6a update"): prompt
    pass-v2 via Message Batches, Sonnet $1.89 per 1,000 (was $5.98); vs Opus v2 95% day / 93% twilight; 512 px saves nothing;
    no Haiku cascade (missed snow 2/31 vs 1/31). D2 closed at $8.97 of $10. Installment 1 done 03:04Z: 1,513 day+twilight
    labels, $3.55, Opus audit 95% (143/151); D8 ledger docs/bakeoff/label-ledger.json $3.55 of $40. Installment 2 done 22:34Z (docs/bakeoff/2026-11-28-label-2217Z.md): 1,000 labels, $2.61, Opus audit 90% (90/100), bare 785 / snow 177 / unknown 38; ledger $6.76 of $40, 2,513 images labelled. Left: one installment per
