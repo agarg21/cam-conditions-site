@@ -4,7 +4,10 @@
    tomorrow's docs/costs.md ("Opus unsure snow" column) check the added cost and how often pages show "Two of our readers agree";
    fold the owner's Teton check answers in when they land. COST READ 2026-12-01 06:17Z (docs/costs.md, 11-30 full day): Opus unsure-snow
    30 re-reads ~ $0.45/day (~$13/month at $0.014-0.016/read) of $4.02 that day; 'two readers agree' display count needs HF readings
-   (no HF token in the operator sandbox): add it to drift.py or costs.py if wanted. Spec as approved: In read_cams: Opus re-reads a Sonnet reading only
+   (no HF token in the operator sandbox): add it to drift.py or costs.py if wanted. ADDED 2026-12-01 08:19Z (b1a8b77): costs.md
+   'two agree (passes)' column, same rule as the pages (read_cams.two_say_snow, Sonnet k < 0.7). 11-30: 40 readings on 16 passes
+   shown as 'Two of our readers agree' (of 60 Opus storm+unsure re-reads); 11-28/11-29: 0 (before D22). Next: compare with drift's
+   official reports for those passes once a storm day has several; fold in the owner's Teton answers. Spec as approved: In read_cams: Opus re-reads a Sonnet reading only
    when Sonnet's k < 0.7 (storm mode included; confident Sonnet readings get no Opus). In build_site camread: show snow on the lanes
    when Sonnet k >= 0.7, or when Sonnet and Opus both say snow (wording "Cameras show snow on the lanes", note "two of our readers
    agree"); bare still needs Sonnet k >= 0.7 or the student (D21). Score it on the Teton set (expect ~48/61) and state the cost

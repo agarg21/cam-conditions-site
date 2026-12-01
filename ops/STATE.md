@@ -1,5 +1,5 @@
 # State
-run: 2026-12-01T08:20Z operator (Q22 agree count + Q12 archive check)
+run: none
 active: Q21b live check (daylight log); Q22 cost check from 12-01 docs/costs.md ('Opus unsure snow' column); Q21 daily spot-check (D21 rollback rule); Q6a (daily label installments); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
@@ -11,7 +11,7 @@ holds:
 - Q14: Teton final report + owner set done 05:17Z (review/storm-2026-11-28-teton-pass/, 98 images). Owner check page built by Claude in chat 07:09Z: artifact 7189e39a-5c45-41b0-8d7d-a42983d2eb7b ("Storm check: Teton Pass"; answers in its db, collection answers/<id> {road: bare|partly|covered|unknown, side}); owner will do it in 1-2 days. Finding: Sonnet sure on only 2/16 storm readings (Opus said snow 12/16; Sonnet and Opus agreed 13/16), so the k>=0.7 gate shows "can't tell" most of a storm. Proposal after the owner check: in storm mode show the reading when Sonnet and Opus agree.
 - Q12: D16 yes to both. Pack live (11-26, 11-27 packed 04:25Z 11-30; nightly cron packs indexed days >=2 days old: 11-28 + 11-29 on 12-01 04:40Z, check docs/plan/archive-pack.md). Readers go through scripts/hfraw.py (engine student has its own fallback). Thinning (D16b) from ~12-27.
 - Q6 student v0: DONE 2026-11-29 (HF_TOKEN added by owner; run 46221816174, reports/student-v0-2026-11-29.md in the engine repo). Owner's 100 day+twilight: 77% at gate 0.5, 90% at 0.9 answering 67% (Sonnet: 98% at k>=0.7 answering 63%). Only 68 confident snow labels: needs storm labels before it can replace Sonnet.
-- Q20b Wyoming: waiting on owner D25 (send WYDOT permission request).
-- Q20b MN/WI/NV: waiting on owner D27 (MN + WI permission asks drafted; NV not now). Arizona: owner D28 (not now recommended).
+- Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
+- Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-01T06:20-06:40Z Q22/Q21 daily check: pushed ops/drift-request.json (03:20Z cron late) -> drift/costs 06:17Z: 11-30 $4.02, projection $91/month (D24 $50); Opus unsure-snow ~$0.45/day; shadow 222 student-bare held only by old allow-list, Sonnet snow 0/222 (widened list est. ~$60/month). No page change. Next: daylight collect log (~14:30Z+) allow-list count; archive cron (04:40Z) not run yet at 06:40Z.
+last_run: 2026-12-01T08:17-08:45Z Q22 count + Q12 archive: costs.md now counts 'two readers agree' readings (11-30: 40 on 16 passes; b1a8b77, drift run a5606bb); archive cron (04:40Z) late again -> pushed ops/archive-request.json (pack [] = cron selection) -> 11-29 packed (12,305 files, 807 MB, 25/25 re-read; f23d33c). No page change. Next: daylight collect log (~14:30Z+) allow-list count.
