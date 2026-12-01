@@ -39,6 +39,8 @@
    12-02 costs.md; then step (3) student gate per pass. LIVE 17:13Z (run 46700552147): 'batch msgbatch_...: 1 calm reads ended in 147 s
    of the read step' (5 student alone, 2 Teton storm sync); 16:36Z/16:54Z runs had only storm/snow cameras (sync). Batch ~2 min: at the
    120 s edge, so expect some 'not ended' + next-run 'collected' lines; check one pending pickup.
+   PICKUP CHECKED 18:20Z: 17:32Z run 'msgbatch_01R6...: 6 calm reads not ended after 204 s'; 17:54Z run 'collected: 6/6 readings'
+   (late batch 6), then its own 11 pending. Most calm batches miss the in-run wait, so calm readings land ~15-20 min late. NEXT: 12-02 costs.md, then step (3).
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
    confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'
