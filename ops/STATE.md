@@ -1,5 +1,5 @@
 # State
-run: 2026-12-01T06:22Z operator (Q22/Q21 daily drift + cost check)
+run: none
 active: Q21b live check (daylight log); Q22 cost check from 12-01 docs/costs.md ('Opus unsure snow' column); Q21 daily spot-check (D21 rollback rule); Q6a (daily label installments); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
@@ -14,4 +14,4 @@ holds:
 - Q20b Wyoming: waiting on owner D25 (send WYDOT permission request).
 - Q20b MN/WI/NV: waiting on owner D27 (MN + WI permission asks drafted; NV not now). Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-01T04:20-04:45Z Q21b: cascade allow-list = passes with >= 30 confident teacher labels (was >= 3 snow labels, 8 passes); config/student.json + student_shadow.py, no page change. Next: daylight collect log (~14:30Z+) allow-list count and 'student answered X alone'; Q22 cost check when costs.md refreshes for 12-01.
+last_run: 2026-12-01T06:20-06:40Z Q22/Q21 daily check: pushed ops/drift-request.json (03:20Z cron late) -> drift/costs 06:17Z: 11-30 $4.02, projection $91/month (D24 $50); Opus unsure-snow ~$0.45/day; shadow 222 student-bare held only by old allow-list, Sonnet snow 0/222 (widened list est. ~$60/month). No page change. Next: daylight collect log (~14:30Z+) allow-list count; archive cron (04:40Z) not run yet at 06:40Z.

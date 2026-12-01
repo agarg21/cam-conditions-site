@@ -2,7 +2,9 @@
 
 00. **Q22 Storm display (D22 approved 2026-11-30).** SHIPPED 2026-11-30 14:27Z (56239f4) + bound 14:55Z (99279ea). NEXT: from
    tomorrow's docs/costs.md ("Opus unsure snow" column) check the added cost and how often pages show "Two of our readers agree";
-   fold the owner's Teton check answers in when they land. Spec as approved: In read_cams: Opus re-reads a Sonnet reading only
+   fold the owner's Teton check answers in when they land. COST READ 2026-12-01 06:17Z (docs/costs.md, 11-30 full day): Opus unsure-snow
+   30 re-reads ~ $0.45/day (~$13/month at $0.014-0.016/read) of $4.02 that day; 'two readers agree' display count needs HF readings
+   (no HF token in the operator sandbox): add it to drift.py or costs.py if wanted. Spec as approved: In read_cams: Opus re-reads a Sonnet reading only
    when Sonnet's k < 0.7 (storm mode included; confident Sonnet readings get no Opus). In build_site camread: show snow on the lanes
    when Sonnet k >= 0.7, or when Sonnet and Opus both say snow (wording "Cameras show snow on the lanes", note "two of our readers
    agree"); bare still needs Sonnet k >= 0.7 or the student (D21). Score it on the Teton set (expect ~48/61) and state the cost
@@ -21,6 +23,12 @@
    Engine i5 has 4,245 confident lanes labels over 59 passes (~72/pass), so most passes should qualify. Cost: lowers readings only.
    NEXT: first daylight collect (~14:30Z+): log 'cascade: allow-list N passes with >= 30 confident labels (of M ...)' and 'student
    answered X alone'; then 12-02 costs.md student-alone share + projection; D21 spot checks daily (> 1% snow shown bare = cascade false).
+   12-01 06:17Z drift/costs (pushed ops/drift-request.json; 03:20Z cron had not run): 11-30 full day 503 Sonnet + 97 Opus = $4.02;
+   projection $91/month (3 days, D24 $50). Shadow 11-30: 222 confident student-bare calls held back ONLY by the old allow-list, Sonnet snow
+   on 0/222. Estimate: with the widened list ~200 of 503 reads skip (~$1/day), so ~$60/month: still over. Next levers if 12-02 confirms:
+   Opus calm audits gated on the D24 projection, not the $40 cap pace (37 audits on 11-30); one camera per pass on calm reads.
+   Drift flag: Pine Creek Pass 2/10 fresh pairs (8 'we bare / report snow'; ITD report covers the whole pass): watch, student guardrail
+   (official snow/ice) already blocks it there.
 00. **Q21 Cascade: our model reads bare, Claude only when unsure or snow (owner 2026-11-30: "can we get very high accuracy on bare with a
    custom model and avoid doing opus / sonnet for those ... when we don't feel confident about bare or we think it's snow, we invoke
    llm"; plus "a night filter based on time and image ... if they are clear, we should still try to predict").** open, before Q20.
