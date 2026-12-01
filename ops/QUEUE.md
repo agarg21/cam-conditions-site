@@ -29,6 +29,16 @@
    storm-day mix, Sonnet $0.0049/read): ~$78/month after Q21b+3% audits -> ~$65/month (-~85 calm Sonnet reads/day); Opus storm +
    unsure (~$1/day on 11-30) is most of the rest. LIVE 14:50Z (run 46667985198): 13 second cameras held, 4 read after all (first unusable). NEXT: 12-02 costs.md;
    then step (2) batch API.
+   STEP (2) SHIPPED 2026-12-01 ~16:25Z (cf68b8f): calm Sonnet reads (pass not in storm, no snow read in 3 h/6 h) go to ONE Message
+   Batch per run (half price); the run waits up to 120 s (read step cap 270 s), else readings/batch-pending.json (HF) keeps the id and
+   the next run collects it: rows keep the image time, "bt": 1 (+ "lt": 1 when late; late rows get no Opus second look, image not on
+   that runner; k >= 0.5 snow then makes the next run read both cameras sync). Pending cameras count as read; held second cameras wait.
+   Thumbs made at submit. Submit failure -> sync; "batch_calm": false = off. costs.py: batch reads at half price + per-day column.
+   Synthetic read() test 7/7. Projection (estimate): ~$65 -> ~$53/month if ~70% of Sonnet reads are calm (batch caching best effort,
+   so the real saving may be < 50%: read 12-02/12-03 costs.md). NEXT: live log 'batch ...: N calm reads ended in X s' or 'not ended';
+   12-02 costs.md; then step (3) student gate per pass. LIVE 17:13Z (run 46700552147): 'batch msgbatch_...: 1 calm reads ended in 147 s
+   of the read step' (5 student alone, 2 Teton storm sync); 16:36Z/16:54Z runs had only storm/snow cameras (sync). Batch ~2 min: at the
+   120 s edge, so expect some 'not ended' + next-run 'collected' lines; check one pending pickup.
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
    confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'
