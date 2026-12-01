@@ -73,7 +73,7 @@ def main():
         why = Counter(r.get("why", "audit") for r in a)
         # Q22: Sonnet unsure (k < SHOW_K) but Sonnet and Opus both see snow -> the page shows "Two of our readers agree"
         two = [r for r in s if float(r.get("k") or 0) < read_cams.SHOW_K and read_cams.two_say_snow(r)]
-        per[d] = {"sonnet": len(s), "student": len(st), "storm": why.get("storm", 0), "unsure": why.get("unsure", 0),
+        per[d] = {"sonnet": len(s), "batch": sum(1 for r in s if r.get("bt")), "student": len(st), "storm": why.get("storm", 0), "unsure": why.get("unsure", 0),
                   "audit": why.get("audit", 0), "two": len(two), "two_passes": len({r.get("p") for r in two}),
                   "passes": len({r.get("p") for r in s}), "storm_passes": len({r.get("p") for r in a if r.get("why") == "storm"})}
 
@@ -85,12 +85,13 @@ def main():
     m_s = sum(per[d]["sonnet"] for d in month)
     m_o = sum(per[d]["storm"] + per[d]["unsure"] + per[d]["audit"] for d in month)
     spent, a_usd = float(led.get("spent_usd", 0)), float(led.get("audit_usd", 0))
-    s_read = (spent - a_usd) / m_s if m_s and spent else SONNET_READ
+    m_b = sum(per[d]["batch"] for d in month)  # Q21c step 2: batch reads cost half (Message Batches)
+    s_read = (spent - a_usd) / (m_s - m_b / 2) if m_s and spent else SONNET_READ
     o_read = a_usd / m_o if m_o and a_usd else OPUS_READ
 
     def usd(d):
         x = per[d]
-        return x["sonnet"] * s_read + (x["storm"] + x["unsure"] + x["audit"]) * o_read
+        return (x["sonnet"] - x["batch"] / 2) * s_read + (x["storm"] + x["unsure"] + x["audit"]) * o_read
 
     full = [d for d in days if d < now.date() and per[d]["sonnet"]]
     last7 = full[-7:]
@@ -108,13 +109,13 @@ def main():
 
     L = [f"# Anthropic API bill, Conditions Now ({now:%Y-%m-%d %H:%MZ})", "",
          "Aggregates only. Live readings = our student model first, then Sonnet when it is unsure (D21); 1 camera per calm pass every",
-         "3 h in daylight (Q21c), 2 cameras about hourly when snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure",
+         "3 h in daylight (Q21c; calm Sonnet reads go through the Message Batches API at half price), 2 cameras about hourly when snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure",
          "readings (k < 0.7) in storms, its unsure snow calls outside storms, and ~3% of calm ones (the last two only while spend is",
          "under pace) (D22, D24).",
          f"Readings stop for the month at the ${CAP:.0f} cap (D11). Training labels and tests are a separate ${lab.get('budget_usd', 40):.0f} total budget (D8).", "",
          "## This month", "",
-         f"- Live readings: **${spent:.2f}** of ${CAP:.0f} (Opus re-reads ${a_usd:.2f}), {m_s} Sonnet reads, {m_o} Opus re-reads.",
-         f"- Measured price per read: Sonnet ${s_read:.4f}, Opus ${o_read:.4f}.",
+         f"- Live readings: **${spent:.2f}** of ${CAP:.0f} (Opus re-reads ${a_usd:.2f}), {m_s} Sonnet reads ({m_b} at batch half price), {m_o} Opus re-reads.",
+         f"- Measured price per read: Sonnet ${s_read:.4f} (batch ${s_read / 2:.4f}), Opus ${o_read:.4f}.",
          f"- Labels and tests this month: ${lab_month:.2f}; all time ${float(lab.get('spent_usd', 0)):.2f} of ${float(lab.get('budget_usd', 40)):.0f}.", "",
          f"- **Recurring running cost (live readings) projected: ${avg * 30:.0f}/month of the ${TOTAL_CAP:.0f} ceiling** (D24)"
          + (": OVER, optimise before adding spend." if avg * 30 > TOTAL_CAP else "."),
@@ -128,12 +129,12 @@ def main():
          f"- Snow shown because two readers agree (Sonnet unsure, Sonnet and Opus both see snow; D22), last {len(last7)} full days: "
          f"{sum(per[d]['two'] for d in last7)} readings on {sum(1 for d in last7 if per[d]['two'])} day(s).", "",
          "## By day (UTC)", "",
-         "| day | passes read | Sonnet reads | student alone (free) | Opus storm | Opus unsure snow | Opus audit | two agree (passes) | est. USD |",
-         "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+         "| day | passes read | Sonnet reads | of which batch (half price) | student alone (free) | Opus storm | Opus unsure snow | Opus audit | two agree (passes) | est. USD |",
+         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for d in days:
         x = per[d]
         if x["sonnet"] or x["student"] or x["storm"] or x["unsure"] or x["audit"]:
-            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['student']} | {x['storm']} | {x['unsure']} | {x['audit']} | {x['two']} ({x['two_passes']}) | {usd(d):.2f} |")
+            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['batch']} | {x['student']} | {x['storm']} | {x['unsure']} | {x['audit']} | {x['two']} ({x['two_passes']}) | {usd(d):.2f} |")
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     open(os.path.join(ROOT, "docs", "costs.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
