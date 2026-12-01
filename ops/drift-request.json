@@ -1,1 +1,1 @@
-{"requested": "2026-12-01T06:23Z", "note": "daily drift + costs (03:20Z cron not run by 06:20Z): Q22 Opus-unsure cost for 11-30, Q21 cascade check"}
+{"requested": "2026-12-01T08:35Z", "note": "Q22: rerun costs with the new two-readers-agree column (scripts/costs.py) for 11-17..11-30; no API spend"}

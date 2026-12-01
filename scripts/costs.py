@@ -16,6 +16,8 @@ import os
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
+import read_cams  # Q22: the same "two readers agree" rule the pages use (stdlib only)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ.get("HF_DATASET", "agarg20/conditionsnow-cams")
 RDIR = os.path.join(ROOT, "readings")
@@ -69,8 +71,10 @@ def main():
         s = [r for r in s if not str(r.get("m", "")).startswith("student")]
         a = rows(f"audit-{d.isoformat()}.jsonl")
         why = Counter(r.get("why", "audit") for r in a)
+        # Q22: Sonnet unsure (k < SHOW_K) but Sonnet and Opus both see snow -> the page shows "Two of our readers agree"
+        two = [r for r in s if float(r.get("k") or 0) < read_cams.SHOW_K and read_cams.two_say_snow(r)]
         per[d] = {"sonnet": len(s), "student": len(st), "storm": why.get("storm", 0), "unsure": why.get("unsure", 0),
-                  "audit": why.get("audit", 0),
+                  "audit": why.get("audit", 0), "two": len(two), "two_passes": len({r.get("p") for r in two}),
                   "passes": len({r.get("p") for r in s}), "storm_passes": len({r.get("p") for r in a if r.get("why") == "storm"})}
 
     led = {}
@@ -120,13 +124,15 @@ def main():
          (f"- Days with a storm ({len(storm_days)}): ${sum(usd(d) for d in storm_days) / len(storm_days):.2f}/day." if storm_days else "- Storm days: none yet."),
          (f"- At that rate the ${CAP:.0f} cap is reached around day {int(CAP / avg) + 1} of a month; after that pages show no camera reading."
           if avg * 30 > CAP else f"- That fits under the ${CAP:.0f} cap."), "",
+         f"- Snow shown because two readers agree (Sonnet unsure, Sonnet and Opus both see snow; D22), last {len(last7)} full days: "
+         f"{sum(per[d]['two'] for d in last7)} readings on {sum(1 for d in last7 if per[d]['two'])} day(s).", "",
          "## By day (UTC)", "",
-         "| day | passes read | Sonnet reads | student alone (free) | Opus storm | Opus unsure snow | Opus audit | est. USD |",
-         "|---|---:|---:|---:|---:|---:|---:|---:|"]
+         "| day | passes read | Sonnet reads | student alone (free) | Opus storm | Opus unsure snow | Opus audit | two agree (passes) | est. USD |",
+         "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for d in days:
         x = per[d]
         if x["sonnet"] or x["student"] or x["storm"] or x["unsure"] or x["audit"]:
-            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['student']} | {x['storm']} | {x['unsure']} | {x['audit']} | {usd(d):.2f} |")
+            L.append(f"| {d.isoformat()} | {x['passes']} | {x['sonnet']} | {x['student']} | {x['storm']} | {x['unsure']} | {x['audit']} | {x['two']} ({x['two_passes']}) | {usd(d):.2f} |")
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     open(os.path.join(ROOT, "docs", "costs.md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
