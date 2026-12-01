@@ -168,3 +168,5 @@
   Thank you, Apoorva, hello@conditionsnow.com"
   Until a reply: Wyoming stays as today (Teton Pass only).
   ANSWERED YES 2026-12-01 03:35Z (owner). SENT 03:36Z by Claude in chat to wyoroad@wyo.gov, cc hello@ (Gmail thread 1a22fac7fe019cd6).
+  03:36Z auto-reply only: wyoroad@ handles website issues; general questions go to the ContactWYDOT web form
+  (webapp.dot.state.wy.us/ao/f?p=ContactWYDOT:1). Plan: wait to ~12-08 for a person; then ask the owner to OK submitting the form.
