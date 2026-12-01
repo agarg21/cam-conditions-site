@@ -59,7 +59,7 @@ MONTH_CAP_USD = 40.0             # D11 (was D9: 15)
 SHOW_K = 0.7                      # below this a reading is "can't tell" on the page
 READ_CAMS = [0, 1]                # D9: 2 cameras per pass; a pass can name its two with "read_cams" in passes.json
 AUDIT_MODEL = "opus"
-AUDIT_SHARE = 0.10                # routine Opus re-reads outside storms (only while spend is under pace)
+AUDIT_SHARE = 0.03                # routine Opus re-reads outside storms (only while under pace); 0.10 -> 0.03 on 2026-12-01 for D24 (Opus audits were ~$0.6/day; daily drift vs official reports also watches quality)
 UNSURE_DAY_MAX = 30               # Q22: Opus second looks at unsure snow calls outside storms, per UTC day (~$0.42/day max)
 STORM_EVENTS = {"Winter Storm Warning", "Winter Weather Advisory", "Blizzard Warning", "Ice Storm Warning"}
 STORM_SNOW_MM = 50.8              # NWS forecast of >= 2 in of snow in the next 24 h also starts storm mode

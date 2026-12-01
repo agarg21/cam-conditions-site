@@ -12,6 +12,14 @@
    when Sonnet k >= 0.7, or when Sonnet and Opus both say snow (wording "Cameras show snow on the lanes", note "two of our readers
    agree"); bare still needs Sonnet k >= 0.7 or the student (D21). Score it on the Teton set (expect ~48/61) and state the cost
    projection (D20) in the run note.
+00. **Q21c More D24 savings (owner 2026-12-01: "lets keep working on cost also"; projection $91/month on 11-30, est. ~$60 after
+   Q21b).** open, right after reading today's Q21b numbers. Done 2026-12-01 12:45Z by Claude in chat: AUDIT_SHARE 0.10 -> 0.03
+   (routine Opus audits were ~37/day, ~$0.6/day). Next, in order, until docs/costs.md projects <= $50 with room for new pages:
+   (1) calm reads use ONE camera per pass (the summit/primary one; the second camera only when the pass is in storm mode, snow was
+   seen in the last 6 h, or the first image is unusable); expected ~-40% of calm Sonnet calls. Page keeps both images, reading notes
+   which camera was read. (2) Sonnet calm reads via the Message Batches API (half price) when the batch returns within the run;
+   otherwise next run picks it up (reading up to ~15 min later). (3) Lower the student gate on passes whose spot checks stay clean.
+   Each step: state the projection before and after in the run note; never touch the storm path (Sonnet + Opus on unsure).
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
    confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'
