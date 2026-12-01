@@ -143,6 +143,9 @@
   time and a link back? We already do this with permission or under published terms for Iowa DOT, NDDOT, WSDOT, ODOT, Caltrans,
   ITD and MDT. If you have a data feed or terms we should use instead, please point us to it; we will follow your rules on credit,
   logos, disclaimers and polling. Thank you, Apoorva, hello@conditionsnow.com"
+  (a) Minnesota ANSWERED YES 2026-12-01 03:35Z (owner). SENT 03:36Z to info1des.dot@state.mn.us (MnDOT information desk, from
+  dot.state.mn.us/information/locations.html; no current 511 address published; asked them to forward), cc hello@ (thread
+  1a22fac8024871bf). (b) Wisconsin and (c) Nevada: not answered yet.
 - D26 (2026-11-30 19:45Z, operator, FYI under D23, no action needed) North Dakota is live: /roads/i-94-north-dakota/,
   /roads/i-29-north-dakota/, /states/north-dakota/. NDDOT publishes its feeds with terms on its Web Map Services page (ETL use,
   >= 5 min, as-is statement, NDDOT name not in our title); camera stills are not mentioned separately, so we treated the
@@ -164,3 +167,4 @@
   terms we should use instead, please point us to it; we will follow any rules you set on credit, disclaimers or polling.
   Thank you, Apoorva, hello@conditionsnow.com"
   Until a reply: Wyoming stays as today (Teton Pass only).
+  ANSWERED YES 2026-12-01 03:35Z (owner). SENT 03:36Z by Claude in chat to wyoroad@wyo.gov, cc hello@ (Gmail thread 1a22fac7fe019cd6).
