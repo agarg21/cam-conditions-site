@@ -1,6 +1,7 @@
 {
  "heads": "student/v0-2026-12-01-i5-bal.json",
  "cascade": true,
+ "one_cam": true,
  "bare_gate": 0.99,
  "usable_min": 0.5,
  "spot_check": 0.1,

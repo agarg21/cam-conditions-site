@@ -107,9 +107,10 @@ def main():
                     for j in jobs if str(j.get("date", "")).startswith(f"{now:%Y-%m}"))
 
     L = [f"# Anthropic API bill, Conditions Now ({now:%Y-%m-%d %H:%MZ})", "",
-         "Aggregates only. Live readings = Sonnet on up to 2 cameras per pass, every 3 h in daylight (calm) or about hourly when",
-         "snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure readings (k < 0.7) in storms, its unsure snow calls",
-         "outside storms, and ~10% of calm ones (the last two only while spend is under pace) (D22).",
+         "Aggregates only. Live readings = our student model first, then Sonnet when it is unsure (D21); 1 camera per calm pass every",
+         "3 h in daylight (Q21c), 2 cameras about hourly when snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure",
+         "readings (k < 0.7) in storms, its unsure snow calls outside storms, and ~3% of calm ones (the last two only while spend is",
+         "under pace) (D22, D24).",
          f"Readings stop for the month at the ${CAP:.0f} cap (D11). Training labels and tests are a separate ${lab.get('budget_usd', 40):.0f} total budget (D8).", "",
          "## This month", "",
          f"- Live readings: **${spent:.2f}** of ${CAP:.0f} (Opus re-reads ${a_usd:.2f}), {m_s} Sonnet reads, {m_o} Opus re-reads.",

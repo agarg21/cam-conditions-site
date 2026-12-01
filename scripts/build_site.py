@@ -1478,7 +1478,10 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             lines.append(CL_WORDS[max(cl, key=["vis", "part", "hid"].index)] + ".")
         if worst.get("_two"):
             lines.append("Two of our readers agree on snow.")
-        read_at = f"Read at {hm(max(r['_t'] for r in sure))} from the latest images. "
+        one = {r["c"] for r in sure}
+        src = (f"from the {titles[next(iter(one))].split(': ', 1)[-1]} camera" if len(one) == 1 and len(cams) > 1
+               and next(iter(one)) in titles else "from the latest images")  # Q21c: calm passes read one camera
+        read_at = f"Read at {hm(max(r['_t'] for r in sure))} {src}. "
     else:
         read_at = ""
         cls = "is-unknown"
@@ -1492,7 +1495,11 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             head = f"Cameras at {hm(t)}: {LANE_WORDS[w['s']]}"
             if w.get("_two"):
                 lines.append("Two of our readers agree on snow.")
-            lines.append("When it’s calm we read the cameras about every 3 hours; hourly when snow is forecast or seen.")
+            if len({r["c"] for r in recent}) == 1 and len(cams) > 1 and recent[0]["c"] in titles:
+                lines.append(f"From the {titles[recent[0]['c']].split(': ', 1)[-1]} camera.")
+            lines.append("When it’s calm we read one camera about every 3 hours; both hourly when snow is forecast or seen."
+                         if len(cams) > 1 else
+                         "When it’s calm we read the camera about every 3 hours; hourly when snow is forecast or seen.")
         elif clear:
             r = clear[-1]
             lines.append(f"Last clear look: {hm(r['_t'])}{'' if r['_t'].astimezone(tz).date() == fetched.astimezone(tz).date() else ' yesterday'}, "

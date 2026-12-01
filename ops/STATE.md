@@ -1,6 +1,6 @@
 # State
 run: 2026-12-01T14:18Z operator (Q21b daylight allow-list check)
-active: Q21b live check (daylight log); Q22 cost check from 12-01 docs/costs.md ('Opus unsure snow' column); Q21 daily spot-check (D21 rollback rule); Q6a (daily label installments); Q16 leftovers
+active: Q21c step 1 live check (collect log 'one camera' line) then 12-02 costs.md; Q21b/Q22 cost check from 12-02 docs/costs.md; Q21 daily spot-check (D21 rollback rule); Q6a (installment 6 due 12-02); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
 to_index: /roads/i-94-north-dakota/, /roads/i-29-north-dakota/, /states/north-dakota/ (added 2026-11-30 ~19:45Z), /roads/i-90-washington/ (added 2026-11-30 ~15:45Z, after batch 3 was requested 15:35Z), /roads/i-80-california/ (added 2026-11-30 ~16:35Z) (D12: list only pages added in the last 24 h)
@@ -14,4 +14,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-01T08:17-08:45Z Q22 count + Q12 archive: costs.md now counts 'two readers agree' readings (11-30: 40 on 16 passes; b1a8b77, drift run a5606bb); archive cron (04:40Z) late again -> pushed ops/archive-request.json (pack [] = cron selection) -> 11-29 packed (12,305 files, 807 MB, 25/25 re-read; f23d33c). No page change. Next: daylight collect log (~14:30Z+) allow-list count.
+last_run: 2026-12-01T14:18-14:45Z Q21b live (allow-list 49 of 59 passes, was 8; first daylight read: student 7 of 14 alone) + Q21c step 1 shipped: one camera per calm pass (second camera only in storm/after snow/first image unusable); page names the camera read. Projection ~$78 -> ~$65/month (estimate). Next: collect log 'one camera' line, 12-02 costs.md, then Q21c step 2 (batch API).

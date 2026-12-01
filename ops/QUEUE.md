@@ -20,6 +20,15 @@
    which camera was read. (2) Sonnet calm reads via the Message Batches API (half price) when the batch returns within the run;
    otherwise next run picks it up (reading up to ~15 min later). (3) Lower the student gate on passes whose spot checks stay clean.
    Each step: state the projection before and after in the run note; never touch the storm path (Sonnet + Opus on unsure).
+   STEP (1) SHIPPED 2026-12-01 ~14:40Z (operator): read_cams.one_cam_hold()/released(): on calm passes (not storm, no snow read in 6 h)
+   only read_cams[0] (else camera 0) goes to the student/Sonnet; the second camera is held and read in the same run only when the
+   first image comes back unusable or fails (through the cascade again), skipped when the first camera had a usable reading in the
+   last 3 h. "one_cam": false in config/student.json = old behaviour. Page: "Read at <time> from the <title> camera." when one camera
+   was read; calm line "we read one camera about every 3 hours; both hourly when snow is forecast or seen". Synthetic test 4/4
+   (calm, snow 6 h, storm, first unusable via Sonnet and via student, skipped, read_cams order, flag off). Projection (estimate, 11-30
+   storm-day mix, Sonnet $0.0049/read): ~$78/month after Q21b+3% audits -> ~$65/month (-~85 calm Sonnet reads/day); Opus storm +
+   unsure (~$1/day on 11-30) is most of the rest. NEXT: read the collect log 'one camera: N second cameras held' line; 12-02 costs.md;
+   then step (2) batch API.
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
    confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'
@@ -32,8 +41,9 @@
    engine rule, usable + lanes bare/snow + k >= kmin or Opus audit agrees, day+twilight, label files up to the heads' date; old
    "snow_labelled" mode kept for rollback). Synthetic test: threshold, audit agree/disagree, night, unusable, duplicates, date cut.
    Engine i5 has 4,245 confident lanes labels over 59 passes (~72/pass), so most passes should qualify. Cost: lowers readings only.
-   NEXT: first daylight collect (~14:30Z+): log 'cascade: allow-list N passes with >= 30 confident labels (of M ...)' and 'student
-   answered X alone'; then 12-02 costs.md student-alone share + projection; D21 spot checks daily (> 1% snow shown bare = cascade false).
+   LIVE 2026-12-01 14:13Z (run 46664174033, first daylight read): 'allow-list 49 passes with >= 30 confident labels (of 59 passes with any)'
+   (was 8); student read 14 images in 12 s, answered 7 alone (6 bare, 1 unusable); 7 to Sonnet, all 'p(bare)' below the 0.99 gate,
+   0 'not in allow-list'. Shadow job green. NEXT: 12-02 costs.md student-alone share + projection; D21 spot checks daily (> 1% snow shown bare = cascade false).
    12-01 06:17Z drift/costs (pushed ops/drift-request.json; 03:20Z cron had not run): 11-30 full day 503 Sonnet + 97 Opus = $4.02;
    projection $91/month (3 days, D24 $50). Shadow 11-30: 222 confident student-bare calls held back ONLY by the old allow-list, Sonnet snow
    on 0/222. Estimate: with the widened list ~200 of 503 reads skip (~$1/day), so ~$60/month: still over. Next levers if 12-02 confirms:

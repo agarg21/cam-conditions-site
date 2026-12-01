@@ -36,6 +36,12 @@ closure or chain rule (no official row = no student answer). Images it calls unu
 "can't tell" row with no API call, except in storm mode or after snow. A deterministic spot_check share of those still
 goes to Sonnet (row "x": "spot"). Every Sonnet row the student saw carries "pb"/"pu" and "g" (the guardrail that sent it
 to Sonnet), for the rollback check in D21. Any student failure = Sonnet reads everything, as before.
+
+One camera on calm passes (Q21c step 1, owner 2026-12-01 for D24): outside storm mode and with no snow read on the pass in
+the last 6 h, only the pass's first camera ("read_cams"[0], else camera 0) is read (student or Sonnet). The second camera
+is read in the same run only when the first image comes back unusable or its reading fails; in storm mode or after snow
+both are read as before. "one_cam": false in config/student.json turns this off. The page keeps every image; its reading
+line names the camera the reading came from.
 """
 import base64
 import concurrent.futures as cf
@@ -270,6 +276,41 @@ def cascade_split(due, run_dir, now, storm, snow6, cfg, answer_fn=None):
     return student, sonnet, extra, tally
 
 
+def first_cam(p):
+    """The pass's primary camera (summit/first of "read_cams")."""
+    return p.get("read_cams", READ_CAMS)[0]
+
+
+def one_cam_hold(due, passes, busy, recent):
+    """Q21c step 1 (owner 2026-12-01, D24 savings): on a calm pass (not in storm mode, no snow seen in the last 6 h) only
+    the first camera is read. The other camera waits unless the first one's image is unusable: it is held when the first
+    camera is due in this run (released after, by released(), if that image comes back unusable) and skipped when the first
+    camera had a usable reading in the last 3 h (`recent` {pass: True/False}). Returns (cameras to read now, {pass: held})."""
+    here = {c["pass"] for c in due if c["cam"] == first_cam(passes[c["pass"]])}
+    now_list, held, skipped = [], {}, 0
+    for c in due:
+        p = passes[c["pass"]]
+        if c["pass"] in busy or c["cam"] == first_cam(p) or len(p.get("read_cams", READ_CAMS)) < 2:
+            now_list.append(c)
+        elif c["pass"] in here:
+            held.setdefault(c["pass"], []).append(c)
+        elif recent.get(c["pass"]):
+            skipped += 1
+        else:  # first camera missing this run and no usable recent reading: read this one
+            now_list.append(c)
+    return now_list, held, skipped
+
+
+def released(held, passes, results):
+    """Held cameras whose pass's first camera came back unusable or failed this run. results: {(pass, cam): row or None}."""
+    out = []
+    for p, cams in held.items():
+        r = results.get((p, first_cam(passes[p])))
+        if not r or r.get("u") not in ("ok", None) or r.get("s") in (None, "u"):
+            out += cams
+    return out
+
+
 def second_look(r, in_storm, routine_ok, picked, daylight=True, unsure_ok=True):
     """Why Opus re-reads this Sonnet reading, or "" (Q22, owner D22 2026-11-30). Only Sonnet's unsure readings
     (k < SHOW_K) get one: in storm mode always ("storm"); outside storms when Sonnet says snow on the lanes ("unsure"),
@@ -413,10 +454,17 @@ def read():
         cfg = json.load(open(STUDENT_CFG))
     except (OSError, ValueError):
         pass
+    six = load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600)
+    snow6 = {r["p"] for r in six if r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5)}
+    recent = {}  # Q21c: was the first camera's latest reading in the last 3 h usable?
+    for r in load(now, hours=3):
+        if r["p"] in passes and r["c"] == first_cam(passes[r["p"]]):
+            recent[r["p"]] = r.get("u") in ("ok", None) and r.get("s") not in (None, "u")
+    held, skipped = {}, 0
+    if cfg.get("one_cam", True):
+        due, held, skipped = one_cam_hold(due, passes, set(storm) | snowy | snow6, recent)
     student, extra, tally = [], {}, None
     if cfg.get("cascade"):
-        snow6 = {r["p"] for r in load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600)
-                 if r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5)}
         student, due, extra, tally = cascade_split(due, run_dir, now, storm, snow6, cfg)
     month_days = ((now.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)).day
     pace = MONTH_CAP_USD * ((now.day - 1) + now.hour / 24) / month_days
@@ -468,29 +516,47 @@ def read():
         except Exception as ex2:
             print("thumb failed:", c["pass"], c["cam"], type(ex2).__name__)
 
-    rows, audits, usd, ausd, thumbs = [], [], 0.0, 0.0, []
-    with cf.ThreadPoolExecutor(4) as ex:
-        for c, out, aud in ex.map(one, due):
-            usd += b.cost(MODEL, out.get("usage", {}))
-            r = out.get("reading")
-            if not r:
-                print("reading failed:", c["pass"], c["cam"], out.get("error"))
-                continue
-            opus = None
-            if aud:
-                why, aout = aud
-                ausd += b.cost(AUDIT_MODEL, aout.get("usage", {}))
-                if aout.get("reading"):
-                    opus = aout["reading"]
-                    audits.append(dict(row(c, opus, AUDIT_MODEL), why=why))
-                else:
-                    print("audit failed:", c["pass"], c["cam"], aout.get("error"))
-            rows.append(row(c, r, MODEL, opus))
+    rows, audits, usd, ausd, thumbs, srows, results = [], [], 0.0, 0.0, [], [], {}
+
+    def run(sonnet_cams, student_rows):
+        nonlocal usd, ausd
+        with cf.ThreadPoolExecutor(4) as ex:
+            for c, out, aud in ex.map(one, sonnet_cams):
+                usd += b.cost(MODEL, out.get("usage", {}))
+                r = out.get("reading")
+                results[(c["pass"], c["cam"])] = r
+                if not r:
+                    print("reading failed:", c["pass"], c["cam"], out.get("error"))
+                    continue
+                opus = None
+                if aud:
+                    why, aout = aud
+                    ausd += b.cost(AUDIT_MODEL, aout.get("usage", {}))
+                    if aout.get("reading"):
+                        opus = aout["reading"]
+                        audits.append(dict(row(c, opus, AUDIT_MODEL), why=why))
+                    else:
+                        print("audit failed:", c["pass"], c["cam"], aout.get("error"))
+                rows.append(row(c, r, MODEL, opus))
+                keep_thumb(c)
+        for c, r in student_rows:  # Q21 cascade: the student's own answers, no API call
+            results[(c["pass"], c["cam"])] = r
+            srows.append({"t": now.isoformat(), "p": c["pass"], "c": c["cam"], **r, "m": "student-v0"})
             keep_thumb(c)
-    srows = []
-    for c, r in student:  # Q21 cascade: the student's own answers, no API call
-        srows.append({"t": now.isoformat(), "p": c["pass"], "c": c["cam"], **r, "m": "student-v0"})
-        keep_thumb(c)
+
+    run(due, student)
+    again = released(held, passes, results)  # Q21c: first image unusable -> read the other camera after all
+    if again:
+        s2 = []
+        if cfg.get("cascade"):
+            s2, again, x2, t2 = cascade_split(again, run_dir, now, storm, snow6, cfg)
+            extra.update(x2)
+            tally.update(t2)
+        run(again, s2)
+    if held or skipped:
+        print(f"one camera: {sum(len(v) for v in held.values())} second cameras held on calm passes, "
+              f"{len(released(held, passes, results))} read after all (first image unusable); {skipped} skipped "
+              f"(first camera read in the last 3 h)")
     os.makedirs(DIR, exist_ok=True)
     with open(day_file(now.date()), "a") as f:
         for r in rows + srows:
@@ -515,8 +581,10 @@ def read():
     with open(THUMBS_DIRTY, "w") as f:
         f.write("\n".join(thumbs))
     if tally is not None:
-        print(f"cascade: student answered {len(srows)} alone; to Sonnet: {dict(tally)}")
-    print(f"read {len(rows)}/{len(due)} cameras, ${usd:.3f}; opus re-reads {len(audits)} (storm: "
+        print(f"cascade: student answered {len(srows)} alone "
+              f"({ {k: v for k, v in tally.items() if k.startswith('student ')} }); to Sonnet: "
+              f"{ {k: v for k, v in tally.items() if not k.startswith('student ')} }")
+    print(f"read {len(rows)}/{len(due) + len(again)} cameras, ${usd:.3f}; opus re-reads {len(audits)} (storm: "
           f"{', '.join(sorted(storm)) or 'none'}), ${ausd:.3f}; month ${led['spent_usd']:.2f} of ${MONTH_CAP_USD:.0f}")
     return 0
 
