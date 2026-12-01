@@ -27,7 +27,7 @@
    was read; calm line "we read one camera about every 3 hours; both hourly when snow is forecast or seen". Synthetic test 4/4
    (calm, snow 6 h, storm, first unusable via Sonnet and via student, skipped, read_cams order, flag off). Projection (estimate, 11-30
    storm-day mix, Sonnet $0.0049/read): ~$78/month after Q21b+3% audits -> ~$65/month (-~85 calm Sonnet reads/day); Opus storm +
-   unsure (~$1/day on 11-30) is most of the rest. NEXT: read the collect log 'one camera: N second cameras held' line; 12-02 costs.md;
+   unsure (~$1/day on 11-30) is most of the rest. LIVE 14:50Z (run 46667985198): 13 second cameras held, 4 read after all (first unusable). NEXT: 12-02 costs.md;
    then step (2) batch API.
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
