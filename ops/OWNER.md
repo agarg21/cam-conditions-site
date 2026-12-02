@@ -2,6 +2,9 @@
 
 ## Approved
 - D1 (2026-11-27) Operator runs every 2 hours in a cloud session; one item per run.
+- D29 (2026-12-02 03:28Z, owner: "should our model answer bare when it's 95% sure instead of 99% ... yes - that's ok") APPROVED:
+  config/student.json bare_gate 0.99 -> 0.95, only when every guardrail is clear; spot check 10% and the D21 rollback stay. Watch the
+  daily D21 check: if snow shown bare passes 1% of student-bare spot rows, go back to 0.99 and tell the owner.
 - D2 (2026-11-27) Labeling bake-off: Anthropic API spend up to USD 10 total (300 images × Haiku/Sonnet/Opus ≈ USD 4).
 - D3 (2026-11-27) Adding passes from sources we already have keys/terms for (WSDOT, Caltrans, ODOT, Idaho 511) is fine.
 - D4 (2026-11-26) Keyword research via the family-tripwise DataForSEO workflow under its D8 budget: owner-approved per batch
