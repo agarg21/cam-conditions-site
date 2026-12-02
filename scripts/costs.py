@@ -27,6 +27,15 @@ CAP = 40.0                                 # D11 readings cap, USD/month (script
 TOTAL_CAP = 50.0                           # D24 owner: recurring (steady-state) running cost <= $50/month; one-time costs separate
 
 
+def settings_since():
+    """First full UTC day at today's reading settings (config/student.json "settings_since"; bump it whenever a change to what
+    gets read, or how, ships). The D24 projection uses only full days from then on, so older settings do not inflate it."""
+    try:
+        return datetime.strptime(json.load(open(os.path.join(ROOT, "config", "student.json")))["settings_since"], "%Y-%m-%d").date()
+    except Exception:
+        return None
+
+
 def pull(now):
     if os.environ.get("COSTS_LOCAL"):
         return
@@ -95,9 +104,19 @@ def main():
 
     full = [d for d in days if d < now.date() and per[d]["sonnet"]]
     last7 = full[-7:]
-    avg = sum(usd(d) for d in last7) / len(last7) if last7 else 0.0
-    storm_days = [d for d in full if per[d]["storm"]]
-    calm_days = [d for d in full if not per[d]["storm"]]
+    since = settings_since()
+    cur = [d for d in full if since is None or d >= since][-7:]  # full days at today's settings
+    basis = cur or last7
+    avg = sum(usd(d) for d in basis) / len(basis) if basis else 0.0
+    old7 = [d for d in full if since is not None and d < since][-7:]
+    old_avg = sum(usd(d) for d in old7) / len(old7) if old7 else 0.0
+    storm_days = [d for d in basis if per[d]["storm"]]
+    calm_days = [d for d in basis if not per[d]["storm"]]
+    if cur or since is None:
+        how = f"last {len(basis)} full day(s) at today's settings" + (f" (from {since.isoformat()})" if since else "")
+    else:
+        how = (f"last {len(basis)} full day(s) at OLDER settings, so it overstates; first full day at today's settings is "
+               f"{since.isoformat()}, reported the next morning")
 
     lab = {}
     lp = os.path.join(ROOT, "docs", "bakeoff", "label-ledger.json")
@@ -117,11 +136,13 @@ def main():
          f"- Live readings: **${spent:.2f}** of ${CAP:.0f} (Opus re-reads ${a_usd:.2f}), {m_s} Sonnet reads ({m_b} at batch half price), {m_o} Opus re-reads.",
          f"- Measured price per read: Sonnet ${s_read:.4f} (batch ${s_read / 2:.4f}), Opus ${o_read:.4f}.",
          f"- Labels and tests this month: ${lab_month:.2f}; all time ${float(lab.get('spent_usd', 0)):.2f} of ${float(lab.get('budget_usd', 40)):.0f}.", "",
-         f"- **Recurring running cost (live readings) projected: ${avg * 30:.0f}/month of the ${TOTAL_CAP:.0f} ceiling** (D24)"
+         f"- **Recurring running cost (live readings) projected: ${avg * 30:.0f}/month of the ${TOTAL_CAP:.0f} ceiling** (D24; {how})"
          + (": OVER, optimise before adding spend." if avg * 30 > TOTAL_CAP else "."),
          f"- One-time costs (labels, tests) are outside the ceiling; any single one over $5 needs the owner's OK (D24).", "",
          "## Steady state", "",
-         f"- Last {len(last7)} full days: **${avg:.2f}/day, about ${avg * 30:.0f}/month** for live readings at today's settings.",
+         f"- {how[0].upper() + how[1:]}: **${avg:.2f}/day, about ${avg * 30:.0f}/month** for live readings.",
+         (f"- Before {since.isoformat()} (older settings, last {len(old7)} full days): ${old_avg:.2f}/day, about ${old_avg * 30:.0f}/month."
+          if cur and old7 else "- Older settings: none in the last 14 days." if cur and since else ""),
          (f"- Calm days ({len(calm_days)}): ${sum(usd(d) for d in calm_days) / len(calm_days):.2f}/day." if calm_days else "- Calm days: none yet."),
          (f"- Days with a storm ({len(storm_days)}): ${sum(usd(d) for d in storm_days) / len(storm_days):.2f}/day." if storm_days else "- Storm days: none yet."),
          (f"- At that rate the ${CAP:.0f} cap is reached around day {int(CAP / avg) + 1} of a month; after that pages show no camera reading."
