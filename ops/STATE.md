@@ -14,4 +14,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-02T02:17-02:50Z Q21c: drift request -> 12-02 costs.md (12-01 full $1.93 ~ $58/mo, settings changed mid-day; 4-day avg $92); 2446286 costs.py projects D24 from full days >= settings_since (2026-12-02), live in be5c0fe. D21 spot 0/9. No page change.
+last_run: 2026-12-02T14:17-14:25Z no-op (pre-dawn West; waits on 12-02 daylight D21 check and 12-03 costs.md). Previous real run 02:17-02:50Z Q21c (costs.py settings_since, D21 spot 0/9).
