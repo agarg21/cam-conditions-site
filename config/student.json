@@ -9,6 +9,6 @@
  "allow": "confident_labelled",
  "allow_min_snow": 3,
  "allow_min_conf": 30,
- "settings_since": "2026-12-02",
+ "settings_since": "2026-12-03",
  "settings_note": "First full UTC day at today's reading settings (Q21b allow-list 12-01 ~04:40Z, Q21c one camera 14:40Z, calm batch 16:25Z). scripts/costs.py projects the D24 bill only from full days on or after it; bump it when a reading change ships."
 }
