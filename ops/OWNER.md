@@ -173,3 +173,11 @@
   ANSWERED YES 2026-12-01 03:35Z (owner). SENT 03:36Z by Claude in chat to wyoroad@wyo.gov, cc hello@ (Gmail thread 1a22fac7fe019cd6).
   03:36Z auto-reply only: wyoroad@ handles website issues; general questions go to the ContactWYDOT web form
   (webapp.dot.state.wy.us/ao/f?p=ContactWYDOT:1). Plan: wait to ~12-08 for a person; then ask the owner to OK submitting the form.
+  REPLY 2026-12-01 21:40Z from Dalelynn Meyer (WYDOT): a data-use MOU for webcams (1 year, no payment; WYDOT API with keys; sign by
+  the owner, then the WY Attorney General). Terms to plan for: images unmodified as to conditions; credit WYDOT and keep its copyright
+  mark; keep images <= 7 days (so WYDOT images stay out of the long-term HF archive and training set, or are deleted after 7 days);
+  give WYDOT a fixed IP or IP range (GitHub Actions has none: ask WYDOT, else a fixed-IP relay = recurring cost, D24); audit access;
+  indemnify the State; Certificate of Good Standing 'if required'. Covers images only, not road-report text. Waiting on the owner:
+  who signs (himself as an individual running conditionsnow.com?), the address for the MOU, then Claude in chat replies with
+  questions (individual OK? good-standing needed? IP rule?) and the filled company block, unsigned. Not a lawyer: owner may want a
+  lawyer to read the indemnity clause before signing.
