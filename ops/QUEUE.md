@@ -41,6 +41,11 @@
    120 s edge, so expect some 'not ended' + next-run 'collected' lines; check one pending pickup.
    PICKUP CHECKED 18:20Z: 17:32Z run 'msgbatch_01R6...: 6 calm reads not ended after 204 s'; 17:54Z run 'collected: 6/6 readings'
    (late batch 6), then its own 11 pending. Most calm batches miss the in-run wait, so calm readings land ~15-20 min late. NEXT: 12-02 costs.md, then step (3).
+   12-02 02:17Z costs.md (drift request, full 12-01): 12-01 $1.93 (265 Sonnet, 75 batch; 104 student alone; Opus 26 storm + 7 unsure + 3 audit
+   = $0.66) ~ $58/month, with the new settings only from ~14:40Z/16:25Z; 4-day projection $92 mixed old settings in. FIXED 2446286: costs.py
+   projects D24 only from full days >= config/student.json "settings_since" (2026-12-02; bump on every reading change). D21 spot rows 0/9.
+   Step (3) not yet: 9 spot rows in total, too few to clear any pass for a lower gate. NEXT: 12-03 costs.md = first full day at today's
+   settings; if <= $50 Q16 resumes, else step (3) per pass once spot rows accrue, or Opus storm re-reads (now 1/3 of the bill) to the owner.
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
    confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'
