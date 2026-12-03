@@ -46,6 +46,10 @@
    projects D24 only from full days >= config/student.json "settings_since" (2026-12-02; bump on every reading change). D21 spot rows 0/9.
    Step (3) not yet: 9 spot rows in total, too few to clear any pass for a lower gate. NEXT: 12-03 costs.md = first full day at today's
    settings; if <= $50 Q16 resumes, else step (3) per pass once spot rows accrue, or Opus storm re-reads (now 1/3 of the bill) to the owner.
+   12-03 02:17Z costs.md (drift request 8bc8abf -> efebdca, full 12-02): 12-02 $1.32 (250 Sonnet, 117 batch; 115 student alone; Opus 10 storm
+   + 3 unsure + 0 audit) ~ $40/month: UNDER D24 $50 (estimate; all 12-02 Western daylight reads ran at gate 0.95, but config settings_since
+   is 12-03, so costs.md still prints the 5-day $82 mix). D21 spot rows 0/18 (shadow 0/404): cascade stays. Step (3) not needed for D24 now;
+   confirm with the 12-04 costs.md (full 12-03, the formal settings day). Room left ~ $10/month ~ 12 passes at ~$0.8/pass/month (12-02 mix).
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
    confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'
