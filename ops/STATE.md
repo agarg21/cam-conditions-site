@@ -1,5 +1,5 @@
 # State
-run: none
+run: 2026-12-03T02:17Z operator (Q21c: 12-02 costs.md)
 active: Q21c 12-03 costs.md = first full day at today's settings (settings_since 2026-12-02) -> Q16 if <= $50, else step 3 / Opus storm ask; Q21 daily spot-check (D21 rollback rule); Q6a (installment 8 due 12-04); Q16 leftovers
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
