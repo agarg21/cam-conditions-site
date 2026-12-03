@@ -14,4 +14,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-03T02:17-02:35Z Q21c cost read (drift 8bc8abf -> efebdca green: 12-02 $1.32/day ~ $40/month; D21 spot 0/18; 83 sitemap URLs 200). Previous: 00:17Z Q6a installment 7.
+last_run: 2026-12-03T10:17-10:22Z no-op (waits on 12-04 costs.md and installment 8). Previous: 02:17Z Q21c cost read (12-02 $1.32/day ~ $40/month; D21 spot 0/18).
