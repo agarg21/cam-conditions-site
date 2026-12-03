@@ -1,7 +1,7 @@
 {
  "budget_usd": 40.0,
- "spent_usd": 17.8509,
- "images": 6513,
+ "spent_usd": 20.4032,
+ "images": 7513,
  "jobs": [
   {
    "date": "2026-11-28",
@@ -115,6 +115,20 @@
    "batches": {
     "sonnet-0": "msgbatch_01QSY14sUkcAboyvGeLfoL13",
     "opus-0": "msgbatch_01E4yECKQaX3AxYt7w9RstEf"
+   }
+  },
+  {
+   "date": "2026-12-03",
+   "model": "sonnet",
+   "prompt": "pass-v4",
+   "side": 640,
+   "images_ok": 1000,
+   "audit": 100,
+   "usd_main": 2.0367,
+   "usd_audit": 0.5156,
+   "batches": {
+    "sonnet-0": "msgbatch_018zvUQUKz7SLQ6MpQcj1Vmv",
+    "opus-0": "msgbatch_012kXryYr26rVbRpy9z79fP5"
    }
   }
  ]
