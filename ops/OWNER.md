@@ -120,6 +120,13 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D30 (2026-12-04 00:40Z, operator, URGENT, owner only) Anthropic API credit balance is empty: since the 2026-12-04 00:01Z collect run every
+  Claude call returns HTTP 400 "Your credit balance is too low" (last good run 2026-12-03 23:39Z, read 17/17, $0.07). Camera readings on storm
+  passes stopped (pages keep the last reading with its time, e.g. Donner 'Read at 3:21 PM'; student-alone bare reads still work), and label
+  installment 8 (run 47235022535) failed at batch submit, $0 spent, ledger unchanged at $20.40 of D8 $40. Please add credits in the Anthropic
+  Console (Plans & Billing) for the key in the repo secret, ideally before Western daylight ~14:30Z 12-04, and consider auto-reload.
+  Spend is within budget (12-02 ~$1.32/day; D24 $50/month), so this is the prepaid balance, not our caps. After the top-up the next
+  collect run reads again on its own; the operator re-pushes installment 8. Recommend YES (top up ~$50 = about one month of readings + labels).
 - D28 (2026-11-30 21:35Z, operator, under D23) Arizona: sign up for an az511.com developer key and ask ADOT for permission? Recommend
   NOT NOW (base demand small: "flagstaff road conditions" 720/mo, peak 18.1K; "i-17" 140, peak 5.4K; MN/WI first). No published reuse
   terms: the az511 developer doc only says the API is for "mobile traffic apps for Arizona", key needs a registered account, 10 calls/60 s;

@@ -1,10 +1,11 @@
 # State
-run: 2026-12-04T00:17Z operator (Q6a installment 8)
+run: none
 active: Q21c confirm with 12-04 costs.md (full 12-03 = settings_since day; 12-02 full day $1.32 ~ $40/month, under D24 $50; D21 0/18); then Q16/Q20 can add pages within ~$10/month room (Q16 needs a new source or demand receipt; Q20 waits on WYDOT/MnDOT/owner); Q6a (installment 8 due 12-04)
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
 to_index: /roads/i-94-north-dakota/, /roads/i-29-north-dakota/, /states/north-dakota/ (added 2026-11-30 ~19:45Z), /roads/i-90-washington/ (added 2026-11-30 ~15:45Z, after batch 3 was requested 15:35Z), /roads/i-80-california/ (added 2026-11-30 ~16:35Z) (D12: list only pages added in the last 24 h)
 holds:
+- API CREDIT EMPTY (OWNER D30): every Claude call HTTP 400 'credit balance is too low' since the 12-04 00:01Z collect run (last good 12-03 23:39Z). Readings stop except student bare; installment 8 failed at submit ($0). After top-up: check the next collect log 'read N/N', then re-push installment 8.
 - Q8 Colorado: waiting for CDOT reply (sent 2026-11-27 09:40Z from apoorv20@gmail.com, cc hello@).
 - Q9 Search Console: no cloud access.
 - Q6a: installment 6 done 00:34Z 12-02 (1,000 labels, 550 snow-hinted, $2.61, audit 94%; ledger $17.85 of $40, 6,513 labelled; pool 10,182). Installment 7 done 00:31Z 12-03 (1,000 labels, 572 snow-hinted, $2.55, audit 92%, snow 167; ledger $20.40 of $40, 7,513 labelled; pool 12,762). Installment 8 due 2026-12-04 (same request, bump 'requested'). Student i5-cascade (engine reports/student-v0-2026-12-01-i5-cascade.md) picked lanes weight none t=0.30: at P(bare)>=0.95 snow shown bare 27/184 unseen, 5/184 seen, owner's 100 2/32 (i4: 4/122, 3/122, 1/27): NOT pinned. i5-bal pinned 02:35Z at bare_gate 0.99 (seen 2/184 snow shown bare, skips 80%; i4 @0.95 3/122, 81%).
@@ -14,4 +15,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-03T22:16-22:22Z no-op (waits on 12-04 costs.md and installment 8). Previous: 02:17Z Q21c cost read (12-02 $1.32/day ~ $40/month; D21 spot 0/18).
+last_run: 2026-12-04T00:17-00:45Z Q6a installment 8 FAILED: Anthropic credit balance empty (D30); no spend. Previous: 12-03 22:16Z no-op.
