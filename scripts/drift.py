@@ -32,6 +32,7 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bakeoff as b  # noqa: E402  (collapse_v2; stdlib-only at import)
+import read_cams  # noqa: E402  (Q22: the pages' "two readers agree" rule; stdlib-only at import)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ.get("HF_DATASET", "agarg20/conditionsnow-cams")
@@ -148,7 +149,8 @@ def build(now, passes):
         up = up_time(s)
         fresh = up is not None and timedelta(minutes=-10) <= r["_t"] - up <= FRESH
         allp.append({"p": r.get("p"), "c": r.get("c"), "t": r["_t"], "we": lanes, "k": k, "conf": conf,
-                     "raw": r.get("s"), "off": official(s.get("road")), "fresh": fresh, "has_up": up is not None})
+                     "raw": r.get("s"), "off": official(s.get("road")), "fresh": fresh, "has_up": up is not None,
+                     "two": k < SHOW_K and read_cams.two_say_snow(r), "opus": r.get("o") is not None})
     pairs = [x for x in allp if x["conf"]]  # the agreement tables score confident readings only, as before
     return reads, n_conf, pairs, by_pass, ds, allp
 
@@ -235,6 +237,34 @@ def leads(slug, by_pass, reads):
                     "no confident readings near it" if not before and not after else "cameras did not change to it")
             out.append((T, v, note))
     return out
+
+
+def two_agree_section(allp):
+    """Q22 (D22): readings the page shows as snow only because Sonnet was unsure (k < SHOW_K) and Sonnet and Opus both saw
+    snow on the lanes. Scored against the official report like the rest: snow precision = report snow / (snow + bare)."""
+    L = ["## Two readers agree (Q22, D22)", "",
+         f"Readings shown as \"Cameras show snow on the lanes\" only because Sonnet was unsure (k < {SHOW_K}) and Sonnet and "
+         "Opus both saw snow on a usable image. Without D22 the page would say \"can't tell\". Compared with confident Sonnet "
+         "snow readings (k >= 0.7) on the same report wording.", "",
+         "| readings | pairs | report snow | report bare | report partial | other/none | snow precision (firm) |",
+         "|---|---:|---:|---:|---:|---:|---:|"]
+    groups = (("two agree, fresh reports", [x for x in allp if x["two"] and x["fresh"]]),
+              ("two agree, all reports", [x for x in allp if x["two"]]),
+              ("Sonnet sure snow, fresh", [x for x in allp if x["conf"] and x["we"] == "snow" and x["fresh"]]),
+              ("Sonnet sure snow, all", [x for x in allp if x["conf"] and x["we"] == "snow"]),
+              ("Opus read, not two agree, all", [x for x in allp if x["opus"] and not x["two"] and not x["conf"]]))
+    for name, g in groups:
+        c = Counter(x["off"] for x in g)
+        L.append(f"| {name} | {len(g)} | {c['snow']} | {c['bare']} | {c['partial']} | {c['skip']} | "
+                 f"{pct(c['snow'], c['snow'] + c['bare'])} |")
+    two = [x for x in allp if x["two"]]
+    if two:
+        days = Counter(x["t"].date().isoformat() for x in two)
+        L += ["", "- Two-agree readings by UTC day: " + ", ".join(f"{d} {n}" for d, n in sorted(days.items()))
+              + f"; passes: {len({x['p'] for x in two})}."]
+    else:
+        L += ["", "- No two-agree readings paired with a status check in the window."]
+    return L + [""]
 
 
 def cascade_check(now, ds, ucfg):
@@ -375,6 +405,7 @@ def report(now, passes):
           "this is a check on drift, not ground truth. Partial wording is left out.", ""]
     L += class_section("Fresh pairs (report updated <= 2 h before)", [x for x in allp if x["fresh"]])
     L += class_section("All pairs (includes MDT and stale reports)", allp)
+    L += two_agree_section(allp)
     L += ["## Lead time (official bare <-> snow changes)", ""]
     any_change = False
     for slug in sorted(by_pass, key=lambda s: names.get(s, s)):
