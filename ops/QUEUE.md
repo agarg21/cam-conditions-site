@@ -54,6 +54,10 @@
    + 3 unsure + 0 audit) ~ $40/month: UNDER D24 $50 (estimate; all 12-02 Western daylight reads ran at gate 0.95, but config settings_since
    is 12-03, so costs.md still prints the 5-day $82 mix). D21 spot rows 0/18 (shadow 0/404): cascade stays. Step (3) not needed for D24 now;
    confirm with the 12-04 costs.md (full 12-03, the formal settings day). Room left ~ $10/month ~ 12 passes at ~$0.8/pass/month (12-02 mix).
+   12-04 02:17Z costs.md (drift request cc94415 -> 1079756, full 12-03 = settings_since day): 12-03 $3.81 (487 Sonnet, only 60 batch;
+   82 student alone; Opus 81 storm) ~ $114/month: OVER D24 (storm day; storm path = sync Sonnet on 2 cameras + Opus on unsure).
+   D21 spot 0/23 over 7 days, shadow 0/667: cascade stays. Room for new pages: none until storm cost drops. Asked OWNER D32 (storm reads
+   via batch, ~$1.98/day on 12-03's mix). Moot while credit is empty (D31 student-only). NEXT: D32 answer; then code it (config flag).
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
    confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'
