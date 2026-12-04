@@ -1,7 +1,7 @@
 # State
-run: 2026-12-04T14:18Z operator (Q31 verify no-API mode)
+run: none
 holds-api: 2026-12-04 Anthropic credit empty (D30/D31): readings run student-only automatically; Q6a installments paused until a probe succeeds.
-active: Q31 verify no-API mode at ~14:30Z 12-04 (D31); Q21c: 12-03 full day $3.81 ~ $114/month OVER D24 (storm day; 12-02 calm $1.25), owner D32 asks to batch storm reads; no new reading pages until under $50; Q6a paused (D31)
+active: Q21c: 12-03 full day $3.81 ~ $114/month OVER D24 (storm day; 12-02 calm $1.25), owner D32 asks to batch storm reads; no new reading pages until under $50; Q6a paused (D31). Q31 done 14:36Z 12-04: no-API mode works (student-only, 0 bare at first light, pages show 'can't tell' + last clear look time).
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
 data: 3,559 images by 2026-11-28 00:34Z (day 1,310, twilight 363, night 1,886); ~3,500/day (36 cams). Status history in HF status/ from 16:36Z.
 to_index: /roads/i-94-north-dakota/, /roads/i-29-north-dakota/, /states/north-dakota/ (added 2026-11-30 ~19:45Z), /roads/i-90-washington/ (added 2026-11-30 ~15:45Z, after batch 3 was requested 15:35Z), /roads/i-80-california/ (added 2026-11-30 ~16:35Z) (D12: list only pages added in the last 24 h)
@@ -16,4 +16,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-04T12:16-12:22Z no-op (Q31 waits for daylight). Previous: 02:17Z Q21c 12-03 cost read: $3.81/day (~$114/month, storm day), OWNER D32.
+last_run: 2026-12-04T14:18-14:40Z Q31 verified no-API mode (collect 14:08Z/14:27Z green, 0 API calls, no stale reading shown as current). Previous: 12:16Z no-op.

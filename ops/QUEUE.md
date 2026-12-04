@@ -1,9 +1,5 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
-00. **Q31 Verify no-API mode (D31) at the first daylight collect, ~14:30Z 12-04.** open, first. Expect in the read step log: 'API
-   unavailable, student-only readings this run', 'cascade: student answered N alone', 'no API: M cameras get no new reading'. If the
-   read step errors instead (it is continue-on-error, so pages still deploy): fix it, or set config/student.json "api": "off" and say
-   so. Check a pass page shows the student's bare reading or no current reading, never a stale one as current.
 00. **Q22 Storm display (D22 approved 2026-11-30).** SHIPPED 2026-11-30 14:27Z (56239f4) + bound 14:55Z (99279ea). NEXT: from
    tomorrow's docs/costs.md ("Opus unsure snow" column) check the added cost and how often pages show "Two of our readers agree";
    fold the owner's Teton check answers in when they land. COST READ 2026-12-01 06:17Z (docs/costs.md, 11-30 full day): Opus unsure-snow
