@@ -2,6 +2,11 @@
 
 ## Approved
 - D1 (2026-11-27) Operator runs every 2 hours in a cloud session; one item per run.
+- D31 (2026-12-04 01:37Z, owner: "We are out of Claude API credits for image understanding, figure out how to work without it - ok
+  if our quality degrades a bit, but pages should load"). DONE in chat: read_cams probes the API once per run with cameras due; on a
+  billing/auth refusal it runs student-only (bare where every guardrail is clear, no spot checks, no batches, no Opus); other cameras
+  get no new reading and pages show the official report, images and forecast as usual. config/student.json "api": auto|on|off.
+  Comes back by itself when credit returns. Label installments (Q6a) and re-tests pause until then: do not retry them on a refusal.
 - D29 (2026-12-02 03:28Z, owner: "should our model answer bare when it's 95% sure instead of 99% ... yes - that's ok") APPROVED:
   config/student.json bare_gate 0.99 -> 0.95, only when every guardrail is clear; spot check 10% and the D21 rollback stay. Watch the
   daily D21 check: if snow shown bare passes 1% of student-bare spot rows, go back to 0.99 and tell the owner.

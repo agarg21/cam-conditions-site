@@ -430,6 +430,22 @@ def latest_run():
         return os.path.dirname(runs[-1]), json.load(f)
 
 
+def api_ok(b, key):
+    """Owner 2026-12-04: when the Anthropic account is out of credit, keep going without it. One tiny probe per run that
+    has cameras due (a 1-token Haiku text call, ~$0.00001). Only billing/auth refusals switch to no-API mode; anything
+    else (timeouts, 5xx) counts as up, so one network blip never drops readings."""
+    try:
+        b.http("POST", b.API, key, {"model": b.MODELS["haiku"][0], "max_tokens": 1,
+                                    "messages": [{"role": "user", "content": "ok"}]})
+        return True
+    except Exception as ex:
+        msg = str(ex).lower()
+        if any(w in msg for w in ("credit balance", "billing", "authentication", "x-api-key", "permission", "http 401", "http 403")):
+            print("API unavailable, student-only readings this run:", str(ex)[:160])
+            return False
+        return True
+
+
 def read():
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not (key and os.path.exists(PULLED)):
@@ -515,6 +531,10 @@ def read():
         cfg = json.load(open(STUDENT_CFG))
     except (OSError, ValueError):
         pass
+    api = cfg.get("api", "auto")  # "auto" (probe), "on", or "off" (no Anthropic calls at all)
+    no_api = bool(due) and (api == "off" or (api == "auto" and not api_ok(b, key)))
+    if no_api:  # student answers bare where every guardrail is clear; everything else gets no new reading this run
+        cfg = dict(cfg, cascade=True, spot_check=0.0, batch_calm=False)
     six = load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600)
     snow6 = {r["p"] for r in six if r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5)}
     snow6 |= {cam["p"] for et, cam, r in late if now - et <= SNOW_LOOKBACK
@@ -533,6 +553,9 @@ def read():
     student, extra, tally = [], {}, None
     if cfg.get("cascade") and due:
         student, due, extra, tally = cascade_split(due, run_dir, now, storm, snow6, cfg)
+    if no_api:
+        print(f"no API: {len(due)} cameras get no new reading this run (student not sure, or a guardrail is up)")
+        due, extra = [], {}
     month_days = ((now.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)).day
     pace = MONTH_CAP_USD * ((now.day - 1) + now.hour / 24) / month_days
     routine_ok = led["spent_usd"] < pace
@@ -673,7 +696,7 @@ def read():
             s2, again, x2, t2 = cascade_split(again, run_dir, now, storm, snow6, cfg)
             extra.update(x2)
             tally.update(t2)
-        run(again, s2)
+        run([] if no_api else again, s2)
     if held or skipped:
         print(f"one camera: {sum(len(v) for v in held.values())} second cameras held on calm passes, "
               f"{len(released(held, passes, results))} read after all (first image unusable); {skipped} skipped "
