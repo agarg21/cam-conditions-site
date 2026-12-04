@@ -7,7 +7,11 @@
    (no HF token in the operator sandbox): add it to drift.py or costs.py if wanted. ADDED 2026-12-01 08:19Z (b1a8b77): costs.md
    'two agree (passes)' column, same rule as the pages (read_cams.two_say_snow, Sonnet k < 0.7). 11-30: 40 readings on 16 passes
    shown as 'Two of our readers agree' (of 60 Opus storm+unsure re-reads); 11-28/11-29: 0 (before D22). Next: compare with drift's
-   official reports for those passes once a storm day has several; fold in the owner's Teton answers. Spec as approved: In read_cams: Opus re-reads a Sonnet reading only
+   official reports for those passes once a storm day has several; fold in the owner's Teton answers. CHECKED 2026-12-04 18:45Z
+   (f46a688 drift.py 'Two readers agree' section; drift run -> 745efe8, 7 days 11-27..12-04): two-agree readings vs FRESH reports
+   17/17 snow (100%) + 9 partial, 0 bare (Sonnet sure snow 29/29); vs all reports 36/46 (78%; the 10 'bare' are stale/MDT reports,
+   Sonnet sure 57/60). Fresh-pair snow recall ~30% -> ~48% with D22 (29+17 of 96). Opus re-reads that did NOT make two-agree: 23 snow /
+   25 bare reports (48%), so the AND rule is what keeps precision. D22 holds; re-check after the next storm week. Teton answers done (Q19). Spec as approved: In read_cams: Opus re-reads a Sonnet reading only
    when Sonnet's k < 0.7 (storm mode included; confident Sonnet readings get no Opus). In build_site camread: show snow on the lanes
    when Sonnet k >= 0.7, or when Sonnet and Opus both say snow (wording "Cameras show snow on the lanes", note "two of our readers
    agree"); bare still needs Sonnet k >= 0.7 or the student (D21). Score it on the Teton set (expect ~48/61) and state the cost
