@@ -16,4 +16,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-04T14:18-14:40Z Q31 verified no-API mode (collect 14:08Z/14:27Z green, 0 API calls, no stale reading shown as current). Previous: 12:16Z no-op.
+last_run: 2026-12-04T16:16-16:26Z check: student-only daylight answers only ~5% of cameras alone (0-3 bare per run); 50-54 cameras/run get no new reading until D30 top-up. Previous: 14:18Z Q31 verified no-API mode.
