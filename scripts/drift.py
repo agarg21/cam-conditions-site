@@ -122,8 +122,9 @@ def pct(a, n):
 def build(now, passes):
     a = now - timedelta(days=DAYS)
     ds = sorted({(a + timedelta(days=i)).date().isoformat() for i in range(DAYS + 1)} | {now.date().isoformat()})
-    reads = [r for d in ds for r in rows(os.path.join(RDIR, f"{d}.jsonl")) if a <= r["_t"] <= now
-             and not str(r.get("m", "")).startswith("student")]  # Q21: student rows only exist when the official report is not snow
+    day_rows = [r for d in ds for r in rows(os.path.join(RDIR, f"{d}.jsonl")) if a <= r["_t"] <= now]
+    reads = [r for r in day_rows if not str(r.get("m", "")).startswith("student")]  # Q21: student bare rows scored in cascade_check
+    sreads = [r for r in day_rows if str(r.get("m", "")).startswith("student") and r.get("ms")]  # Q33: student snow (D33)
     stats = [r for d in ds for r in rows(os.path.join(HDIR, f"{d}.jsonl")) if a - PAIR_GAP <= r["_t"] <= now]
     by_pass = defaultdict(list)
     seen = set()
@@ -152,7 +153,16 @@ def build(now, passes):
                      "raw": r.get("s"), "off": official(s.get("road")), "fresh": fresh, "has_up": up is not None,
                      "two": k < SHOW_K and read_cams.two_say_snow(r), "opus": r.get("o") is not None})
     pairs = [x for x in allp if x["conf"]]  # the agreement tables score confident readings only, as before
-    return reads, n_conf, pairs, by_pass, ds, allp
+    sp = []  # Q33: student snow calls (D33) paired the same way, kept out of the Sonnet tables above
+    for r in sreads:
+        cand = [s for s in by_pass.get(r.get("p"), []) if abs(s["_t"] - r["_t"]) <= PAIR_GAP]
+        if not cand:
+            continue
+        s = min(cand, key=lambda s: abs(s["_t"] - r["_t"]))
+        up = up_time(s)
+        sp.append({"p": r.get("p"), "t": r["_t"], "off": official(s.get("road")),
+                   "fresh": up is not None and timedelta(minutes=-10) <= r["_t"] - up <= FRESH})
+    return reads, n_conf, pairs, by_pass, ds, allp, (len(sreads), sp)
 
 
 GATES = ((SHOW_K, f"k >= {SHOW_K} (live)"), (0.5, "k >= 0.5"), (0.0, "no gate"))
@@ -267,6 +277,26 @@ def two_agree_section(allp):
     return L + [""]
 
 
+def student_snow_section(sn):
+    """Q33 (D33): the student's own snow calls (P(snow) >= snow_gate, shown as "some snow or slush on the lanes") against the
+    official report. Rule from the owner's D33 note: under 60% agree over 20+ fresh pairs -> raise snow_gate to 0.95."""
+    n, sp = sn
+    L = ["## Student snow calls (Q33, D33)", "",
+         f"Our own image model's snow calls published without a second check ({n} in the window). Agree = report says snow or "
+         "snow in places (partial). Rule: under 60% agree over 20+ fresh pairs -> raise snow_gate to 0.95.", "",
+         "| pairs | n | report snow | report partial | report bare | other/none | agree (snow or partial, firm) |",
+         "|---|---:|---:|---:|---:|---:|---:|"]
+    for name, g in (("fresh reports", [x for x in sp if x["fresh"]]), ("all reports", sp)):
+        c = Counter(x["off"] for x in g)
+        L.append(f"| {name} | {len(g)} | {c['snow']} | {c['partial']} | {c['bare']} | {c['skip']} | "
+                 f"{pct(c['snow'] + c['partial'], c['snow'] + c['partial'] + c['bare'])} |")
+    if sp:
+        days = Counter(x["t"].date().isoformat() for x in sp)
+        L += ["", "- By UTC day: " + ", ".join(f"{d} {k}" for d, k in sorted(days.items()))
+              + f"; passes: {len({x['p'] for x in sp})}."]
+    return L + [""]
+
+
 def cascade_check(now, ds, ucfg):
     """Q21 / D21 rollback check, aggregates only. Spot rows (Sonnet rows with x=spot) are a deterministic sample of the
     images the student would have answered alone: kind "bare" when P(usable) >= usable_min. A spot "bare" row where Sonnet
@@ -329,7 +359,7 @@ def cascade_check(now, ds, ucfg):
 
 
 def report(now, passes):
-    reads, n_conf, pairs, by_pass, ds, allp = build(now, passes)
+    reads, n_conf, pairs, by_pass, ds, allp, sn = build(now, passes)
     fresh = [x for x in pairs if x["fresh"]]
     L = [f"# Drift check: our camera readings vs official reports, {ds[0]} to {now:%Y-%m-%d %H:%MZ}", "",
          f"Rolling {DAYS} days, made {now:%Y-%m-%d %H:%MZ} by scripts/drift.py (Q18). Aggregates only; per-image readings "
@@ -406,6 +436,7 @@ def report(now, passes):
     L += class_section("Fresh pairs (report updated <= 2 h before)", [x for x in allp if x["fresh"]])
     L += class_section("All pairs (includes MDT and stale reports)", allp)
     L += two_agree_section(allp)
+    L += student_snow_section(sn)
     L += ["## Lead time (official bare <-> snow changes)", ""]
     any_change = False
     for slug in sorted(by_pass, key=lambda s: names.get(s, s)):
