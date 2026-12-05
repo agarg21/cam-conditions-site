@@ -16,4 +16,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-05T10:16-10:22Z check only: credit still empty as of last daylight probe (D30), Western night (09:44Z collect: cascade on, 0 read passes in daylight/twilight). Nothing unblocked. Previous: 18:16Z Q22 two-agree 17/17 vs fresh reports.
+last_run: 2026-12-05T12:16-12:22Z check only: credit still empty as of last daylight probe (D30), Western night (11:57Z collect: cascade on, 0 read passes in daylight/twilight). Nothing unblocked. Previous: 18:16Z Q22 two-agree 17/17 vs fresh reports.
