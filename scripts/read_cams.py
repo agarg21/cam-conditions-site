@@ -50,6 +50,16 @@ run collects it (rows keep the image's time "t" and carry "bt": 1; late rows get
 is not on that runner, so an unsure snow call there shows "can't tell" and, with k >= 0.5, makes the next run read both
 cameras synchronously). A camera with a pending reading counts as read for the due check. Batch submit failing = the
 same cameras are read synchronously.
+
+Storm reads through batches too (D32, owner yes 2026-12-05 13:25Z; "batch_storm": false in config/student.json = old
+behaviour): every Sonnet read goes into the run's one batch, storm and snow passes included, and the Opus second looks
+(same second_look() rule) go into a second batch, half price each. When the Sonnet batch ends inside the run, the Opus
+batch is sent with this run's images and waited for until the read step's cap; when it ends later, the next run sends
+the Opus batch with the image read back from the dataset (raw/<date>/<HHMM>/<pass>/<cam>.jpg via hfraw, saved by
+hf_push.py at the end of the run that fetched it). A Sonnet reading that waits for its Opus second look is held in
+readings/batch-pending.json ({"kind": "opus", "cams": [{"id", "p", "c", "why", "row"}]}) and written once, with Opus's
+lanes on it, when that batch ends (after 24 h without Opus: written as Sonnet read it). Batch Opus rows carry "bt": 1.
+Opus submit failing = those second looks run synchronously, as before.
 """
 import base64
 import concurrent.futures as cf
@@ -110,6 +120,24 @@ PENDING = os.path.join(DIR, "batch-pending.json")
 def calm_split(due, busy):
     """Q21c step 2: (synchronous cameras, batch cameras). Batch = passes not in `busy` (storm mode, snow in 3 h or 6 h)."""
     return [c for c in due if c["pass"] in busy], [c for c in due if c["pass"] not in busy]
+
+
+def base_row(t, p, c, r, model):
+    """One readings row (Sonnet, Opus or the student's shape) for pass p, camera c at ISO time t."""
+    return {"t": t, "p": p, "c": c, "s": r.get("s"), "cl": r.get("cl"), "b": r.get("b"), "f": r.get("f"),
+            "v": r.get("v"), "u": r.get("u"), "k": round(float(r.get("k") or 0), 2), "m": f"{model}-{PROMPT}"}
+
+
+def add_opus(row, opus):
+    """Q22 (D22): Opus's second look rides on the Sonnet row, so the page can see when both say snow."""
+    row.update(o=opus.get("s"), ou=opus.get("u"), ok=round(float(opus.get("k") or 0), 2))
+    return row
+
+
+def raw_rel(run_dir, p, c):
+    """Dataset path of this run's camera image (hf_push.py: raw/ + the path under out/)."""
+    rel = os.path.relpath(run_dir, os.path.join(ROOT, "out")).replace(os.sep, "/")
+    return f"raw/{rel}/{p}/{c}.jpg"
 
 
 def load_pending():
@@ -478,6 +506,7 @@ def read():
     import time as _time
     t0 = _time.time()
     pend, late, late_usd, pend0 = [], [], 0.0, load_pending()
+    orows, oaudits, late_ausd = [], [], 0.0  # D32: held Sonnet rows whose Opus batch ended (or expired)
     for e in pend0:  # Q21c step 2: collect calm-read batches an earlier run left behind
         et = datetime.fromisoformat(e["t"])
         try:
@@ -492,6 +521,22 @@ def read():
                 print("batch results failed:", e["id"], type(ex).__name__)
                 pend.append(e)
                 continue
+            if e.get("kind") == "opus":  # D32: Opus second looks for held Sonnet rows
+                got = 0
+                for cam in e["cams"]:
+                    o = res.get(cam["id"], {"error": "missing", "usage": {}})
+                    late_ausd += b.cost(AUDIT_MODEL, o.get("usage", {}), batch=True)
+                    rw = dict(cam["row"])
+                    if o.get("reading"):
+                        got += 1
+                        add_opus(rw, o["reading"])
+                        oaudits.append(dict(base_row(rw["t"], rw["p"], rw["c"], o["reading"], AUDIT_MODEL),
+                                            why=cam["why"], bt=1))
+                    else:
+                        print("opus batch reading failed:", rw["p"], rw["c"], o.get("error"))
+                    orows.append(rw)
+                print(f"opus batch {e['id']} from {e['t']} collected: {got}/{len(e['cams'])} second looks")
+                continue
             for cam in e["cams"]:
                 o = res.get(cam["id"], {"error": "missing", "usage": {}})
                 late_usd += b.cost(MODEL, o.get("usage", {}), batch=True)
@@ -503,18 +548,24 @@ def read():
         elif now - et < BATCH_KEEP:
             pend.append(e)
         else:
+            if e.get("kind") == "opus":  # Opus never came back: keep Sonnet's reading as it was
+                orows += [dict(cam["row"]) for cam in e["cams"]]
             print("batch dropped (older than 24 h):", e["id"])
+    held_rows = [dict(r, _t=datetime.fromisoformat(r["t"])) for r in orows] + [
+        dict(cam["row"], _t=datetime.fromisoformat(cam["row"]["t"])) for e in pend if e.get("kind") == "opus"
+        for cam in e["cams"]]  # D32: rows written this run or still waiting for Opus count as read
     last, snowy = {}, set()
     for e in pend:  # a camera with a reading still in a batch counts as read
         for cam in e["cams"]:
-            last[(cam["p"], cam["c"])] = max(last.get((cam["p"], cam["c"]), datetime.fromisoformat(e["t"])),
-                                             datetime.fromisoformat(e["t"]))
+            if e.get("kind") != "opus":
+                last[(cam["p"], cam["c"])] = max(last.get((cam["p"], cam["c"]), datetime.fromisoformat(e["t"])),
+                                                 datetime.fromisoformat(e["t"]))
     for et, cam, r in late:
         last[(cam["p"], cam["c"])] = max(last.get((cam["p"], cam["c"]), et), et)
         if r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= SHOW_K):
             if now - et <= timedelta(hours=3):
                 snowy.add(cam["p"])
-    for r in load(now, hours=3):
+    for r in load(now, hours=3) + [r for r in held_rows if now - r["_t"] <= timedelta(hours=3)]:
         last[(r["p"], r["c"])] = max(last.get((r["p"], r["c"]), r["_t"]), r["_t"])
         if r.get("f") == "y" or (r.get("s") in ("partly", "covered", "ice") and float(r.get("k") or 0) >= SHOW_K):
             snowy.add(r["p"])
@@ -533,7 +584,7 @@ def read():
            or now - last.get((c["pass"], c["cam"]), now - 2 * CALM_GAP) >= CALM_GAP]
     if not due:
         print("no cameras due" + (" (calm: every 3 h)" if cand else ""))
-        if not (late or pend != pend0):
+        if not (late or orows or pend != pend0):
             return 0
     cfg = {}
     try:
@@ -545,12 +596,12 @@ def read():
     if no_api:  # student answers bare where every guardrail is clear; everything else gets no new reading this run
         cfg = dict(cfg, cascade=True, spot_check=0.0, batch_calm=False,
                    student_snow=cfg.get("student_snow_no_api", True))  # D33: publish the student's confident snow too
-    six = load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600)
+    six = load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600) + [r for r in held_rows if now - r["_t"] <= SNOW_LOOKBACK]
     snow6 = {r["p"] for r in six if r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5)}
     snow6 |= {cam["p"] for et, cam, r in late if now - et <= SNOW_LOOKBACK
               and (r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5))}
     recent = {}  # Q21c: was the first camera's latest reading in the last 3 h usable?
-    for r in load(now, hours=3) + [dict(r, p=cam["p"], c=cam["c"], _t=et) for et, cam, r in late]:
+    for r in load(now, hours=3) + [dict(r, p=cam["p"], c=cam["c"], _t=et) for et, cam, r in late] + held_rows:
         if r["p"] in passes and r["c"] == first_cam(passes[r["p"]]):
             recent[r["p"]] = r.get("u") in ("ok", None) and r.get("s") not in (None, "u")
     for e in pend:  # first camera still in a batch: assume usable until it lands (then the next run decides)
@@ -587,26 +638,32 @@ def read():
         raw = open(os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg'), "rb").read()
         return base64.b64encode(b.shrink(raw)[0]).decode()
 
-    def one(c, out=None):  # out given = Sonnet already read it in a batch (Q21c step 2)
+    batch_storm = bool(cfg.get("batch_storm", True))  # D32: storm reads and Opus second looks through batches too
+    ohold = []  # D32: (camera, why, image b64, Sonnet row) waiting for an Opus second look in a batch
+
+    def look(c, r, in_storm, when, daylight):
+        """Why Opus re-reads this reading (second_look), counting today's unsure looks."""
+        with lock:
+            why = second_look(r, in_storm, routine_ok, audit_pick(when, c), daylight, unsure_used[0] < UNSURE_DAY_MAX)
+            if why == "unsure":
+                unsure_used[0] += 1
+        return why
+
+    def one(c, out=None, defer=False):  # out given = Sonnet already read it in a batch (Q21c step 2)
         b64 = b64_of(c)
         out = out if out is not None else call(MODEL, b64)
         p = passes[c["pass"]]
-        r = out.get("reading")
-        with lock:
-            why = second_look(r, c["pass"] in storm, routine_ok, audit_pick(now, c),
-                              b.sun_elevation(p["lat"], p["lon"], now) >= 0, unsure_used[0] < UNSURE_DAY_MAX)
-            if why == "unsure":
-                unsure_used[0] += 1
+        why = look(c, out.get("reading"), c["pass"] in storm, now, b.sun_elevation(p["lat"], p["lon"], now) >= 0)
+        if why and defer:  # D32: the Opus second look goes into a batch below
+            return c, out, ("defer", why, b64)
         return c, out, (why, call(AUDIT_MODEL, b64)) if why else None
 
     def row(c, r, model, opus=None, t=None, ext=None):
-        out = {"t": (t or now).isoformat(), "p": c["pass"], "c": c["cam"], "s": r.get("s"), "cl": r.get("cl"),
-               "b": r.get("b"), "f": r.get("f"), "v": r.get("v"), "u": r.get("u"),
-               "k": round(float(r.get("k") or 0), 2), "m": f"{model}-{PROMPT}"}
+        out = base_row((t or now).isoformat(), c["pass"], c["cam"], r, model)
         if model == MODEL:
             out.update(extra.get((c["pass"], c["cam"]), {}) if ext is None else ext)
-            if opus:  # Q22 (D22): Opus's second look rides on the Sonnet row, so the page can see when both say snow
-                out.update(o=opus.get("s"), ou=opus.get("u"), ok=round(float(opus.get("k") or 0), 2))
+            if opus:
+                add_opus(out, opus)
         return out
 
     def keep_thumb(c):  # Q17: keep the image this reading came from, small
@@ -626,13 +683,17 @@ def read():
         nonlocal usd, ausd
         bt = done is not None
         with cf.ThreadPoolExecutor(4) as ex:
-            work = ex.map(lambda c: one(c, done[(c["pass"], c["cam"])]), sonnet_cams) if bt else ex.map(one, sonnet_cams)
+            work = (ex.map(lambda c: one(c, done[(c["pass"], c["cam"])], defer=batch_storm), sonnet_cams) if bt
+                    else ex.map(one, sonnet_cams))
             for c, out, aud in work:
                 usd += b.cost(MODEL, out.get("usage", {}), batch=bt)
                 r = out.get("reading")
                 results[(c["pass"], c["cam"])] = r
                 if not r:
                     print("reading failed:", c["pass"], c["cam"], out.get("error"))
+                    continue
+                if aud and aud[0] == "defer":  # D32: row held until its Opus batch answers
+                    ohold.append((c, aud[1], aud[2], dict(row(c, r, MODEL), bt=1)))
                     continue
                 opus = None
                 if aud:
@@ -653,10 +714,33 @@ def read():
             srows.append({"t": now.isoformat(), "p": c["pass"], "c": c["cam"], **r, "m": "student-v0"})
             keep_thumb(c)
 
-    sync, batch_cams = (calm_split(due, set(storm) | snowy | snow6) if cfg.get("batch_calm", True)
-                        else (due, []))
+    def wait_batch(bid, deadline):
+        """The batch's results ({custom_id: parsed}) once it has ended, or None at the deadline."""
+        st = {}
+        while True:
+            try:
+                st = b.http("GET", f"{b.API}/batches/{bid}", key)
+            except Exception as ex:
+                print("batch status failed:", type(ex).__name__)
+                st = {}
+            if st.get("processing_status") == "ended" or _time.time() > deadline:
+                break
+            _time.sleep(10)
+        if st.get("processing_status") == "ended":
+            try:
+                return b.batch_results(key, {"x": st}).get("x", {})
+            except Exception as ex:
+                print("batch results failed:", type(ex).__name__)
+        return None
+
+    if not cfg.get("batch_calm", True):
+        sync, batch_cams = due, []
+    elif batch_storm:  # D32: storm and snow passes too
+        sync, batch_cams = [], list(due)
+    else:
+        sync, batch_cams = calm_split(due, set(storm) | snowy | snow6)
     bid = None
-    if batch_cams:  # Q21c step 2: calm Sonnet reads at batch (half) price
+    if batch_cams:  # Q21c step 2: Sonnet reads at batch (half) price
         try:
             reqs = [{"custom_id": f"r{i}", "params": b.v4_params(MODEL, b64_of(c))} for i, c in enumerate(batch_cams)]
             bid = b.http("POST", f"{b.API}/batches", key, {"requests": reqs})["id"]
@@ -667,38 +751,72 @@ def read():
             sync, batch_cams = due, []
     run(sync, student)
     waiting = set()
+    nstorm = sum(1 for c in batch_cams if c["pass"] in storm)
     if bid:
-        st, deadline = {}, min(_time.time() + BATCH_WAIT_S, t0 + 270)  # read step timeout is 6 min
-        while True:
-            try:
-                st = b.http("GET", f"{b.API}/batches/{bid}", key)
-            except Exception as ex:
-                print("batch status failed:", type(ex).__name__)
-                st = {}
-            if st.get("processing_status") == "ended" or _time.time() > deadline:
-                break
-            _time.sleep(10)
-        res = None
-        if st.get("processing_status") == "ended":
-            try:
-                res = b.batch_results(key, {"x": st}).get("x", {})
-            except Exception as ex:
-                print("batch results failed:", type(ex).__name__)
+        res = wait_batch(bid, min(_time.time() + BATCH_WAIT_S, t0 + 270))  # read step timeout is 6 min
         if res is not None:
             run(batch_cams, [], done={(c["pass"], c["cam"]): res.get(f"r{i}", {"error": "missing", "usage": {}})
                                       for i, c in enumerate(batch_cams)})
-            print(f"batch {bid}: {len(batch_cams)} calm reads ended in {_time.time() - t0:.0f} s of the read step")
+            print(f"batch {bid}: {len(batch_cams)} reads ({nstorm} storm) ended in {_time.time() - t0:.0f} s of the read step")
         else:
             pend.append({"id": bid, "t": now.isoformat(), "cams": [
-                dict(id=f"r{i}", p=c["pass"], c=c["cam"], x=extra.get((c["pass"], c["cam"]), {}))
+                dict(id=f"r{i}", p=c["pass"], c=c["cam"], x=extra.get((c["pass"], c["cam"]), {}),
+                     raw=raw_rel(run_dir, c["pass"], c["cam"]), st=int(c["pass"] in storm),
+                     d=int(b.sun_elevation(passes[c["pass"]]["lat"], passes[c["pass"]]["lon"], now) >= 0))
                 for i, c in enumerate(batch_cams)]})
             waiting = {c["pass"] for c in batch_cams}
-            print(f"batch {bid}: {len(batch_cams)} calm reads not ended after {_time.time() - t0:.0f} s; next run collects them")
-    for et, cam, r in late:  # readings from an earlier run's batch: no Opus second look (the image is not here)
+            print(f"batch {bid}: {len(batch_cams)} reads ({nstorm} storm) not ended after {_time.time() - t0:.0f} s; "
+                  f"next run collects them")
+    for et, cam, r in late:  # readings from an earlier run's batch (the image is in the dataset, not on this runner)
         c = {"pass": cam["p"], "cam": cam["c"]}
-        rows.append(dict(row(c, r, MODEL, t=et, ext=cam.get("x") or {}), bt=1, lt=1))
-        brows.append(rows[-1])
+        rw = dict(row(c, r, MODEL, t=et, ext=cam.get("x") or {}), bt=1, lt=1)
+        why = (look(c, r, bool(cam.get("st")), et, bool(cam.get("d")))
+               if batch_storm and cam.get("raw") and cam["p"] in passes and not no_api else "")
+        if why:  # D32: Opus second look from the dataset copy of the image
+            try:
+                import hfraw
+                ohold.append((c, why, base64.b64encode(b.shrink(hfraw.read(cam["raw"]))[0]).decode(), rw))
+                continue
+            except Exception as ex:
+                print("image for opus second look not found:", cam["raw"], type(ex).__name__)
+        rows.append(rw)
+        brows.append(rw)
     usd += late_usd
+    for rw in orows:  # D32: held rows whose Opus batch ended (or expired) since the last run
+        rows.append(dict(rw, lt=1))
+        brows.append(rows[-1])
+    audits += oaudits
+    ausd += late_ausd
+    if ohold:  # D32: Opus second looks at batch price; wait what is left of the read step, else the next run collects
+        obid = None
+        try:
+            reqs = [{"custom_id": f"o{i}", "params": b.v4_params(AUDIT_MODEL, x[2])} for i, x in enumerate(ohold)]
+            obid = b.http("POST", f"{b.API}/batches", key, {"requests": reqs})["id"]
+        except Exception as ex:
+            print("opus batch submit failed, second looks synchronously:", type(ex).__name__, str(ex)[:150])
+        if obid:
+            ores = wait_batch(obid, t0 + 270)
+        else:
+            with cf.ThreadPoolExecutor(4) as ex:
+                ores = {f"o{i}": o for i, o in enumerate(ex.map(lambda x: call(AUDIT_MODEL, x[2]), ohold))}
+        if ores is not None:
+            for i, (c, why, b64, rw) in enumerate(ohold):
+                o = ores.get(f"o{i}", {"error": "missing", "usage": {}})
+                ausd += b.cost(AUDIT_MODEL, o.get("usage", {}), batch=bool(obid))
+                if o.get("reading"):
+                    add_opus(rw, o["reading"])
+                    audits.append(dict(base_row(rw["t"], c["pass"], c["cam"], o["reading"], AUDIT_MODEL), why=why,
+                                       **({"bt": 1} if obid else {})))
+                else:
+                    print("audit failed:", c["pass"], c["cam"], o.get("error"))
+                rows.append(rw)
+                brows.append(rw)
+            print(f"opus second looks: {len(ohold)} ({'batch ' + obid if obid else 'synchronous'}) done in "
+                  f"{_time.time() - t0:.0f} s of the read step")
+        else:
+            pend.append({"kind": "opus", "id": obid, "t": now.isoformat(), "cams": [
+                dict(id=f"o{i}", p=c["pass"], c=c["cam"], why=why, row=rw) for i, (c, why, b64, rw) in enumerate(ohold)]})
+            print(f"opus batch {obid}: {len(ohold)} second looks not ended; next run collects them (rows held until then)")
     again = released({p: v for p, v in held.items() if p not in waiting}, passes, results)  # Q21c: first image unusable -> read the other camera after all
     if again:
         s2 = []
@@ -746,8 +864,10 @@ def read():
         print(f"cascade: student answered {len(srows)} alone "
               f"({ {k: v for k, v in tally.items() if k.startswith('student ')} }); to Sonnet: "
               f"{ {k: v for k, v in tally.items() if not k.startswith('student ')} }")
-    print(f"read {len(rows) - len(late)}/{len(due) + len(again)} cameras (batch {len(brows) - len(late)}, late batch "
-          f"{len(late)}, pending {sum(len(e['cams']) for e in pend)}), ${usd:.3f}; opus re-reads {len(audits)} (storm: "
+    nlate = sum(1 for r in rows if r.get("lt"))  # written this run from an earlier run's batch
+    print(f"read {len(rows) - nlate}/{len(due) + len(again)} cameras (batch {len(brows) - nlate}, late batch "
+          f"{len(late)}, held rows written {len(orows)}, pending {sum(len(e['cams']) for e in pend)}), ${usd:.3f}; "
+          f"opus re-reads {len(audits)} (storm: "
           f"{', '.join(sorted(storm)) or 'none'}), ${ausd:.3f}; month ${led['spent_usd']:.2f} of ${MONTH_CAP_USD:.0f}")
     return 0
 

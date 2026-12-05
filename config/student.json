@@ -9,6 +9,8 @@
  "allow": "confident_labelled",
  "allow_min_snow": 3,
  "allow_min_conf": 30,
- "settings_since": "2026-12-03",
- "settings_note": "First full UTC day at today's reading settings (Q21b allow-list 12-01 ~04:40Z, Q21c one camera 14:40Z, calm batch 16:25Z). scripts/costs.py projects the D24 bill only from full days on or after it; bump it when a reading change ships."
+ "settings_since": "2026-12-06",
+ "settings_note": "First full UTC day at today's reading settings (Q21b allow-list 12-01 ~04:40Z, Q21c one camera 14:40Z, calm batch 16:25Z). scripts/costs.py projects the D24 bill only from full days on or after it; bump it when a reading change ships. Bumped 12-03 -> 12-06 for D32 (storm reads via batch).",
+ "batch_storm": true,
+ "batch_storm_note": "D32 (owner yes 2026-12-05 13:25Z): storm and snow-pass Sonnet reads and Opus second looks go through the Message Batches API (half price); false = storm reads synchronous as before. Takes effect when API credit returns (D30/D31)."
 }

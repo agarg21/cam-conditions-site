@@ -83,6 +83,7 @@ def main():
         # Q22: Sonnet unsure (k < SHOW_K) but Sonnet and Opus both see snow -> the page shows "Two of our readers agree"
         two = [r for r in s if float(r.get("k") or 0) < read_cams.SHOW_K and read_cams.two_say_snow(r)]
         per[d] = {"sonnet": len(s), "batch": sum(1 for r in s if r.get("bt")), "student": len(st), "storm": why.get("storm", 0), "unsure": why.get("unsure", 0),
+                  "obatch": sum(1 for r in a if r.get("bt")),  # D32: Opus second looks through batches (half price)
                   "audit": why.get("audit", 0), "two": len(two), "two_passes": len({r.get("p") for r in two}),
                   "passes": len({r.get("p") for r in s}), "storm_passes": len({r.get("p") for r in a if r.get("why") == "storm"})}
 
@@ -92,7 +93,7 @@ def main():
         led = json.load(open(p))
     month = [d for d in days if d.strftime("%Y-%m") == f"{now:%Y-%m}"]
     m_s = sum(per[d]["sonnet"] for d in month)
-    m_o = sum(per[d]["storm"] + per[d]["unsure"] + per[d]["audit"] for d in month)
+    m_o = sum(per[d]["storm"] + per[d]["unsure"] + per[d]["audit"] - per[d]["obatch"] / 2 for d in month)
     spent, a_usd = float(led.get("spent_usd", 0)), float(led.get("audit_usd", 0))
     m_b = sum(per[d]["batch"] for d in month)  # Q21c step 2: batch reads cost half (Message Batches)
     s_read = (spent - a_usd) / (m_s - m_b / 2) if m_s and spent else SONNET_READ
@@ -100,7 +101,7 @@ def main():
 
     def usd(d):
         x = per[d]
-        return (x["sonnet"] - x["batch"] / 2) * s_read + (x["storm"] + x["unsure"] + x["audit"]) * o_read
+        return (x["sonnet"] - x["batch"] / 2) * s_read + (x["storm"] + x["unsure"] + x["audit"] - x["obatch"] / 2) * o_read
 
     full = [d for d in days if d < now.date() and per[d]["sonnet"]]
     last7 = full[-7:]

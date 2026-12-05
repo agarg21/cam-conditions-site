@@ -8,7 +8,7 @@
    no reading, 6 storm passes (ID Malad/Fish Creek/Georgetown/Geneva/Border, Teton). Pine Creek Pass live: 'Cameras show some snow or
    slush on the lanes' + the D33 line; Idaho 511 'Snow Covered' (3:48 AM MST): agrees 1/1; image 14:12Z shows white lanes. drift.py
    'Student snow calls (Q33, D33)' section added (b76b0a1; drift had skipped every student row): fresh/all pairs, agree = report snow or
-   partial. NEXT: read it in the 12-06 daily drift (docs/bakeoff/drift-2026-12.md); then D32 batch storm reads.
+   partial. NEXT: read it in the 12-06 daily drift (docs/bakeoff/drift-2026-12.md). D32 batch storm reads SHIPPED 12-05 16:50Z (see Q21c).
 00. **Q22 Storm display (D22 approved 2026-11-30).** SHIPPED 2026-11-30 14:27Z (56239f4) + bound 14:55Z (99279ea). NEXT: from
    tomorrow's docs/costs.md ("Opus unsure snow" column) check the added cost and how often pages show "Two of our readers agree";
    fold the owner's Teton check answers in when they land. COST READ 2026-12-01 06:17Z (docs/costs.md, 11-30 full day): Opus unsure-snow
@@ -66,7 +66,14 @@
    12-04 02:17Z costs.md (drift request cc94415 -> 1079756, full 12-03 = settings_since day): 12-03 $3.81 (487 Sonnet, only 60 batch;
    82 student alone; Opus 81 storm) ~ $114/month: OVER D24 (storm day; storm path = sync Sonnet on 2 cameras + Opus on unsure).
    D21 spot 0/23 over 7 days, shadow 0/667: cascade stays. Room for new pages: none until storm cost drops. Asked OWNER D32 (storm reads
-   via batch, ~$1.98/day on 12-03's mix). Moot while credit is empty (D31 student-only). NEXT: D32 answer; then code it (config flag).
+   via batch, ~$1.98/day on 12-03's mix). Moot while credit is empty (D31 student-only). D32 YES (12-05).
+   D32 SHIPPED 2026-12-05 ~16:50Z (operator): config/student.json "batch_storm": true. Every Sonnet read (storm/snow passes too) goes in
+   the run's one batch; Opus second looks (same second_look rule) go in a second batch: this run's image if the Sonnet batch ended in-run,
+   else the next run reads the image back from HF raw/ (hfraw) and sends it. A Sonnet row waiting for Opus is held in batch-pending.json
+   (kind opus) and written once with o/ou/ok (24 h without Opus: written as read). Opus submit failure = sync Opus. Audit rows bt=1;
+   costs.py prices them at half. settings_since 12-06. Synthetic test 21/21 + no-API path. Estimate (D32 ask): storm day $3.81 -> ~$1.98.
+   NEXT (after credit returns, D30): first storm-day collect logs 'reads (N storm) ended/not ended' + 'opus second looks' / 'opus batch
+   ... collected'; then that day's costs.md vs ~$2/day; storm readings now land ~15-35 min after the image.
 00. **Q21b Widen the cascade allow-list (D24: projected $74/month vs $50; Claude in chat 2026-12-01 03:25Z).** open, first.
    Nov 30 after go-live: student answered 24 reads alone vs 242 Sonnet reads, because the allow-list admits only passes with their own
    confident snow labels (8). D21 as approved asked for >= 30 confident teacher labels per pass, not snow labels, and the 'seen passes'

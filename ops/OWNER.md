@@ -14,6 +14,14 @@
   config/student.json "student_snow": true to keep it on in Claude mode too (owner's call; saves storm-day spend). drift.py
   measures it against official reports like any reading. Bare rules unchanged (0.95 + every guardrail).
   Same message answers D32 YES: batch storm Sonnet + Opus reads once credit is back. D30 (top-up) not answered: stay in no-API mode.
+- D32 (2026-12-04 02:30Z, operator, D24; owner YES 2026-12-05 13:25Z in the D33 message; SHIPPED 2026-12-05 ~16:50Z by the operator,
+  config/student.json "batch_storm": true, live when credit returns) The first full day at today's reading settings (12-03, a storm day) cost $3.81 (~$114/month vs
+  the D24 $50 ceiling): 427 sync Sonnet reads $2.31 (storm/snow passes read 2 cameras hourly), 60 batch $0.16, 81 Opus storm re-reads
+  $1.36 (docs/costs.md 02:17Z). Calm 12-02 was $1.25 (~$38). Moot while credit is empty (D30/D31, $0 now), but it returns on top-up.
+  The storm path needs your yes (Q21c rule). Should storm-mode Sonnet reads and Opus re-reads also go through the Message Batches API
+  (half price; in storms the reading lands ~15-20 min after the image, the page already shows its time)? Estimate on 12-03's mix:
+  $3.81 -> ~$1.98/day (~$59/month if every day were a storm; calm days ~$1.25). Recommend YES; if still over $50 in a storm week, next
+  lever is one camera per pass in storms (summit camera hourly, second only when the first is unusable).
 - D29 (2026-12-02 03:28Z, owner: "should our model answer bare when it's 95% sure instead of 99% ... yes - that's ok") APPROVED:
   config/student.json bare_gate 0.99 -> 0.95, only when every guardrail is clear; spot check 10% and the D21 rollback stay. Watch the
   daily D21 check: if snow shown bare passes 1% of student-bare spot rows, go back to 0.99 and tell the owner.
@@ -132,13 +140,6 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
-- D32 (2026-12-04 02:30Z, operator, D24) The first full day at today's reading settings (12-03, a storm day) cost $3.81 (~$114/month vs
-  the D24 $50 ceiling): 427 sync Sonnet reads $2.31 (storm/snow passes read 2 cameras hourly), 60 batch $0.16, 81 Opus storm re-reads
-  $1.36 (docs/costs.md 02:17Z). Calm 12-02 was $1.25 (~$38). Moot while credit is empty (D30/D31, $0 now), but it returns on top-up.
-  The storm path needs your yes (Q21c rule). Should storm-mode Sonnet reads and Opus re-reads also go through the Message Batches API
-  (half price; in storms the reading lands ~15-20 min after the image, the page already shows its time)? Estimate on 12-03's mix:
-  $3.81 -> ~$1.98/day (~$59/month if every day were a storm; calm days ~$1.25). Recommend YES; if still over $50 in a storm week, next
-  lever is one camera per pass in storms (summit camera hourly, second only when the first is unusable).
 - D30 (2026-12-04 00:40Z, operator, URGENT, owner only) Anthropic API credit balance is empty: since the 2026-12-04 00:01Z collect run every
   Claude call returns HTTP 400 "Your credit balance is too low" (last good run 2026-12-03 23:39Z, read 17/17, $0.07). Camera readings on storm
   passes stopped (pages keep the last reading with its time, e.g. Donner 'Read at 3:21 PM'; student-alone bare reads still work), and label
