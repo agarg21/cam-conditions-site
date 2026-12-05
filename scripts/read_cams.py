@@ -250,6 +250,10 @@ def cascade_split(due, run_dir, now, storm, snow6, cfg, answer_fn=None):
         return [], list(due), {}, Counter(failed=len(due))
     gate, umin = float(cfg.get("bare_gate", 0.95)), float(cfg.get("usable_min", 0.5))
     share = float(cfg.get("spot_check", 0.10))
+    # D33 (owner 2026-12-05: "let's start publishing when our model has decent confidence"): the student may also publish
+    # snow on the lanes when P(snow) >= snow_gate (owner's 100 at 0.9: right 14/18, catches 14/20). A wrong snow call errs
+    # toward caution, so no guardrail blocks it. On by default only while the API is unavailable (cfg["student_snow"]).
+    snow_on, sgate = bool(cfg.get("student_snow")), float(cfg.get("snow_gate", 0.9))
     student, sonnet, extra = [], [], {}
     for c in due:
         a = ans.get((c["pass"], c["cam"]))
@@ -258,6 +262,11 @@ def cascade_split(due, run_dir, now, storm, snow6, cfg, answer_fn=None):
             tally["no student answer"] += 1
             continue
         p = c["pass"]
+        if snow_on and a["pu"] >= umin and 1 - a["pb"] >= sgate:
+            tally["student snow"] += 1
+            student.append((c, {"s": "partly", "u": "ok", "k": round(1 - a["pb"], 2), "cl": None, "b": None, "f": None,
+                                "v": None, "pb": a["pb"], "pu": a["pu"], "pf": a.get("pf"), "h": hname, "ms": 1}))
+            continue
         calm = p not in storm and p not in snow6
         if a["pu"] < umin:
             why = "" if calm else ("storm" if p in storm else "snow seen 6h")
@@ -534,7 +543,8 @@ def read():
     api = cfg.get("api", "auto")  # "auto" (probe), "on", or "off" (no Anthropic calls at all)
     no_api = bool(due) and (api == "off" or (api == "auto" and not api_ok(b, key)))
     if no_api:  # student answers bare where every guardrail is clear; everything else gets no new reading this run
-        cfg = dict(cfg, cascade=True, spot_check=0.0, batch_calm=False)
+        cfg = dict(cfg, cascade=True, spot_check=0.0, batch_calm=False,
+                   student_snow=cfg.get("student_snow_no_api", True))  # D33: publish the student's confident snow too
     six = load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600)
     snow6 = {r["p"] for r in six if r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5)}
     snow6 |= {cam["p"] for et, cam, r in late if now - et <= SNOW_LOOKBACK

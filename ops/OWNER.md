@@ -7,6 +7,13 @@
   billing/auth refusal it runs student-only (bare where every guardrail is clear, no spot checks, no batches, no Opus); other cameras
   get no new reading and pages show the official report, images and forecast as usual. config/student.json "api": auto|on|off.
   Comes back by itself when credit returns. Label installments (Q6a) and re-tests pause until then: do not retry them on a refusal.
+- D33 (2026-12-05 13:25Z, owner: "Yes - let's do those things, let's start publishing when our model has decent confidence") DONE
+  in chat: the student also publishes snow on the lanes when P(snow) >= 0.9 (cfg snow_gate), shown as "some snow or slush" with the
+  line "From our own image model, without a second check. On snow it is right about 4 times in 5." No guardrail blocks a snow call
+  (it errs toward caution). On while the API is unavailable (student_snow_no_api, default true); with credit back, set
+  config/student.json "student_snow": true to keep it on in Claude mode too (owner's call; saves storm-day spend). drift.py
+  measures it against official reports like any reading. Bare rules unchanged (0.95 + every guardrail).
+  Same message answers D32 YES: batch storm Sonnet + Opus reads once credit is back. D30 (top-up) not answered: stay in no-API mode.
 - D29 (2026-12-02 03:28Z, owner: "should our model answer bare when it's 95% sure instead of 99% ... yes - that's ok") APPROVED:
   config/student.json bare_gate 0.99 -> 0.95, only when every guardrail is clear; spot check 10% and the D21 rollback stay. Watch the
   daily D21 check: if snow shown bare passes 1% of student-bare spot rows, go back to 0.99 and tell the owner.

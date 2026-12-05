@@ -1478,6 +1478,8 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             lines.append(CL_WORDS[max(cl, key=["vis", "part", "hid"].index)] + ".")
         if worst.get("_two"):
             lines.append("Two of our readers agree on snow.")
+        if worst.get("ms"):  # D33: the student's own snow call
+            lines.append("From our own image model, without a second check. On snow it is right about 4 times in 5.")
         one = {r["c"] for r in sure}
         src = (f"from the {titles[next(iter(one))].split(': ', 1)[-1]} camera" if len(one) == 1 and len(cams) > 1
                and next(iter(one)) in titles else "from the latest images")  # Q21c: calm passes read one camera
@@ -1495,6 +1497,8 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             head = f"Cameras at {hm(t)}: {LANE_WORDS[w['s']]}"
             if w.get("_two"):
                 lines.append("Two of our readers agree on snow.")
+            if w.get("ms"):
+                lines.append("From our own image model, without a second check. On snow it is right about 4 times in 5.")
             if len({r["c"] for r in recent}) == 1 and len(cams) > 1 and recent[0]["c"] in titles:
                 lines.append(f"From the {titles[recent[0]['c']].split(': ', 1)[-1]} camera.")
             lines.append("When it’s calm we read one camera about every 3 hours; both hourly when snow is forecast or seen."
