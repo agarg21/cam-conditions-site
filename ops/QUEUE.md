@@ -9,6 +9,9 @@
    slush on the lanes' + the D33 line; Idaho 511 'Snow Covered' (3:48 AM MST): agrees 1/1; image 14:12Z shows white lanes. drift.py
    'Student snow calls (Q33, D33)' section added (b76b0a1; drift had skipped every student row): fresh/all pairs, agree = report snow or
    partial. NEXT: read it in the 12-06 daily drift (docs/bakeoff/drift-2026-12.md). D32 batch storm reads SHIPPED 12-05 16:50Z (see Q21c).
+   READ 2026-12-06 12:20Z (drift 713bf31, window 11-29..12-06, 139 student snow calls on 19 passes): fresh pairs 24/26 agree (92%;
+   report snow 19, partial 5, bare 2); all pairs 113/117 (97%). Over 20+ fresh pairs and above 60%, so snow_gate stays 0.9 (rule not
+   triggered). NEXT: glance at this section in each daily drift; act only if fresh agree drops under 60% with 20+ pairs.
 00. **Q22 Storm display (D22 approved 2026-11-30).** SHIPPED 2026-11-30 14:27Z (56239f4) + bound 14:55Z (99279ea). NEXT: from
    tomorrow's docs/costs.md ("Opus unsure snow" column) check the added cost and how often pages show "Two of our readers agree";
    fold the owner's Teton check answers in when they land. COST READ 2026-12-01 06:17Z (docs/costs.md, 11-30 full day): Opus unsure-snow
