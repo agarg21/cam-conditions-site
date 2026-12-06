@@ -1,5 +1,5 @@
 # State
-run: 2026-12-06T04:18Z operator (check only)
+run: none
 holds-api: 2026-12-04 Anthropic credit empty (D30/D31): readings run student-only automatically; Q6a installments paused until a probe succeeds.
 active: Q21c: 12-03 full day $3.81 ~ $114/month OVER D24 (storm day; 12-02 calm $1.25); D32 storm batch shipped 12-05 (measure after top-up); no new reading pages until under $50; Q6a paused (D31). Q31 done 14:36Z 12-04: no-API mode works (student-only, 0 bare at first light, pages show 'can't tell' + last clear look time).
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
@@ -16,4 +16,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-06T02:18-02:24Z check only (credit still empty at 00:54Z collect). Previous: 00:18Z check only; 16:18Z 12-05 D32 storm reads via Message Batches shipped.
+last_run: 2026-12-06T04:18-04:24Z check only (night: 01:12-03:47Z collects 0 read passes, credit status unknown since 00:54Z). Previous: 02:18Z check only; 16:18Z 12-05 D32 storm reads via Message Batches shipped.
