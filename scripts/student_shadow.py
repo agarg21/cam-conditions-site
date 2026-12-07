@@ -185,6 +185,12 @@ def label_passes(heads, token, tmp, min_n, kind="snow"):
 def allow_list(cfg, heads, token, tmp):
     """{pass: n} the cascade may answer bare on, from config/student.json "allow"."""
     mode = cfg.get("allow")
+    if mode == "all":  # D35 (owner 2026-12-07: "keep using our model wherever we can"): every pass, guardrails still apply
+        class _All(dict):
+            def __contains__(self, k):
+                return True
+        print("cascade: allow-list all passes (D35)")
+        return _All()
     if mode in ("snow_labelled", "confident_labelled"):
         kind = "snow" if mode == "snow_labelled" else "confident"
         mn = int(cfg.get("allow_min_snow", 3) if kind == "snow" else cfg.get("allow_min_conf", 30))
