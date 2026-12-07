@@ -15,6 +15,9 @@
    READ 2026-12-07 14:40Z (drift e7b6c26, 11-30..12-07): fresh 45/47 (96%), all 184/189 (97%); gate stays 0.9. First D35 daylight run (14:21Z):
    Raynolds Pass (MT, new to the student) shown 'some snow or slush' while MDT says 'Dry' and the image shows dark lanes in low light:
    likely a twilight false snow call; watch MT/new-pass rows in drift before acting (one case, no rule triggered).
+   16:20Z: Raynolds still shows the 7:21 AM snow call; 16:11Z image = dry lanes, snow on shoulders only. Live scan of 59 pass pages: 5
+   student snow calls showing, 4 agree with the official report (Stevens, Loup Loup, Tollgate, Kings Hill), Raynolds wrong. Cause: the
+   student snow row puts the pass in snow6, which blocks student bare for 6 h and no Claude look exists (D31). Asked OWNER D36.
 00. **Q22 Storm display (D22 approved 2026-11-30).** SHIPPED 2026-11-30 14:27Z (56239f4) + bound 14:55Z (99279ea). NEXT: from
    tomorrow's docs/costs.md ("Opus unsure snow" column) check the added cost and how often pages show "Two of our readers agree";
    fold the owner's Teton check answers in when they land. COST READ 2026-12-01 06:17Z (docs/costs.md, 11-30 full day): Opus unsure-snow
@@ -174,6 +177,11 @@
    trigger = push requests/student.json; report -> engine reports/student-v0-<date>.md; CPU, no API spend). BLOCKED: engine
    Actions has no HF_TOKEN secret (OWNER D12). When it exists: bump "requested" in requests/student.json, push, read the report.
 00f. **Q20 More US pages (owner 2026-11-30: "if there are some more opportunities in US, we should tap those").** open.
+   CORRIDOR DEMAND 2026-12-07 (D18 batch, $0.02, family-tripwise docs/research/dataforseo-conditionsnow-corridors-2026-12-07.json):
+   'montana road conditions' 27,100/mo (peak 90,500) is the biggest target we already half-cover: make /states/montana/ a full
+   statewide MDT page like North Dakota's (all MDT segments + worst-first, cameras), then road pages in this order: I-5 California
+   590 (peak 2,900), Highway 89 California 390 (4,400), US 95 Idaho 210+110 (3,600), Highway 58 Oregon 170 (1,900), I-15 Idaho 140
+   (6,600), I-82 90 (3,600). Small: US 2 MT/ND, US 52/83 ND, I-94 MT, US 12 (under 100).
    (a) No new approval needed (D3/D7a/D13 feeds): interstate corridor pages like /roads/i-80-iowa/ in states we cover, e.g. I-84 Oregon/Idaho,
    I-90 Washington (Snoqualmie to Spokane), I-90/I-15/I-94 Montana, I-15 Idaho, I-5 Oregon (Siskiyou to Portland); same rules as Q16 (official
    layer as published, credited cameras, one batch per run). Rank by demand once the keyword batch below lands.
