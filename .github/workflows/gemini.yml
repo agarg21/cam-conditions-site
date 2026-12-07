@@ -1,0 +1,47 @@
+name: Gemini labeller test
+
+# Owner 2026-12-07: test Gemini as a cheaper labeller. Trigger by pushing ops/gemini-request.json
+# ({"mode": "probe" | "humantest", "sets": [...], "models": [...]}). Aggregates only are committed.
+
+on:
+  push:
+    branches: [main]
+    paths: [ops/gemini-request.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gemini
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install --quiet pillow huggingface_hub
+          MODE=$(python3 -c "import json;print(json.load(open('ops/gemini-request.json'))['mode'])")
+          python3 scripts/gemini_teacher.py "$MODE"
+      - name: Commit the summary (aggregates only)
+        run: |
+          git add -- docs/bakeoff/*-gemini.md 2>/dev/null || true
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "conditionsnow-bot"
+          git config user.email "conditionsnow-bot@users.noreply.github.com"
+          git commit -m "bakeoff: Gemini labeller test"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            sleep $((i * 10)); git pull --no-rebase --no-edit origin main
+          done
+          exit 1
