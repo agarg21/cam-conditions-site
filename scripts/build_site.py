@@ -1822,16 +1822,65 @@ def cc_level(code, desc):
     return "unknown"
 
 
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def cc_fill_mp(points):
+    """Q20 I-5 California: Caltrans leaves the route milepost "Not Reported" on some checkpoints (Sims Road, Anderson
+    Grade, Bailey Hill, Hilt). Within one county, milepost minus postmile is near constant, so such a row gets its own
+    county postmile plus the median offset of that county's rows that report both; a postmile that already lies in the
+    route's milepost range (Black Butte Summit lists 743.57) is used as is. Anything else keeps 0, as before.
+    points: [(ri, spec, cc, where, pm or None)] -> same list with pm filled."""
+    offs, mps = {}, []
+    for ri, spec, cc, where, pm in points:
+        loc = cc["location"]
+        post = _num(loc.get("postmile"))
+        if pm is not None:
+            mps.append(pm)
+            if post is not None:
+                offs.setdefault((ri, loc.get("county")), []).append(pm - post)
+    lo, hi = (min(mps) - 20, max(mps) + 20) if mps else (0, 0)
+    out = []
+    for ri, spec, cc, where, pm in points:
+        if pm is None:
+            loc = cc["location"]
+            post = _num(loc.get("postmile"))
+            o = sorted(offs.get((ri, loc.get("county")), []))
+            est = post + o[len(o) // 2] if (post is not None and o) else None
+            if est is not None and lo <= est <= hi:
+                pm = est
+            elif post is not None and lo <= post <= hi:
+                pm = post
+            else:
+                pm = 0
+        out.append((ri, spec, cc, where, pm))
+    return out
+
+
 def cc_points(cc_rows, c):
     """In-service Caltrans chain-control points on the area's routes (optional box s,w,n,e):
-    yields (route index, spec, cc row, checkpoint name, milepost)."""
+    yields (route index, spec, cc row, checkpoint name, milepost). A route spec may name its own Caltrans district
+    (I-5 runs through District 7 on the Grapevine and District 2 north of Redding); else the area's district."""
+    pts = list(_cc_points(cc_rows, c))
+    if c.get("fill_mp"):
+        pts = cc_fill_mp(pts)
+    for ri, spec, cc, where, pm in pts:
+        yield ri, spec, cc, where, (0 if pm is None else pm)
+
+
+def _cc_points(cc_rows, c):
     for ri, spec in enumerate(c["cc_routes"]):
+        dist = spec.get("district") or c.get("district")
         for r in cc_rows:
             cc = r["cc"]
             loc = cc["location"]
             if loc.get("route") != spec["route"] or cc.get("inService") != "true":
                 continue
-            if c.get("district") and str(loc.get("district", "")) != str(c["district"]):
+            if dist and str(loc.get("district", "")) != str(dist):
                 continue  # US 395 also runs through District 2 (Modoc, Lassen)
             if spec.get("box"):
                 s, w, n, east = spec["box"]
@@ -1846,9 +1895,9 @@ def cc_points(cc_rows, c):
             where = re.sub(r"\s*_(?:[\s_(]).*$", "", where)  # D9 pads names with "_ _ _ (10)1"
             if where.endswith(")") and "(" not in where:  # stray bracket left by that padding
                 where = where[:-1].rstrip()
-            try:  # milepost runs along the whole route; postmile restarts at each county line
-                pm = float(loc.get("milepost") or loc.get("postmile") or 0)
-            except ValueError:
+            # milepost runs along the whole route; postmile restarts at each county line
+            pm = _num(loc.get("milepost") or loc.get("postmile") or 0)
+            if pm is None and not c.get("fill_mp"):
                 pm = 0
             yield ri, spec, cc, where, pm
 
@@ -1900,7 +1949,8 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
              (kinds[0] if len(kinds) == 1 and worst == "snowice" else LEVELS[worst][1]))
     name, short, path = c["name"], c["short"], f"/roads/{c['slug']}/"
     names = [x["name"] for x in c["cc_routes"]]
-    route_words = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else names[0]  # one-route pages (Highway 50)
+    route_words = c.get("route_words") or (  # I-5 California: two stretches of one route
+        (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else names[0])  # one-route pages (Highway 50)
     title = f"{short} Road Conditions, Chain Controls & Webcams | Conditions Now"
     fcp = c.get("fc") or {}
     on = c.get("on") or f"the roads to {short}"  # e.g. "US 395 and SR 203" for a highway page
@@ -2348,7 +2398,9 @@ def build():
     path_cor = os.path.join(ROOT, "config", "corridors.json")
     if os.path.exists(path_cor):
         with open(path_cor) as f:
-            cc_districts |= {c["district"] for c in json.load(f)["ready"] if c.get("source") == "caltrans-cc"}
+            for c in json.load(f)["ready"]:
+                if c.get("source") == "caltrans-cc":
+                    cc_districts |= {x.get("district") or c["district"] for x in c["cc_routes"]}
     for d in sorted(cc_districts):
         try:
             cc_rows += get_json(CC_URL.format(d=d), timeout=30)["data"]

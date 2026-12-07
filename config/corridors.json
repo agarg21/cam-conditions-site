@@ -537,6 +537,121 @@
    ]
   },
   {
+   "slug": "i-5-california",
+   "name": "I-5 in California: the Grapevine and Redding to Oregon",
+   "short": "I-5 California",
+   "on": "I-5 in California",
+   "state": "CA",
+   "route": "I-5",
+   "source": "caltrans-cc",
+   "district": 2,
+   "fill_mp": true,
+   "tz": "America/Los_Angeles",
+   "route_words": "I-5",
+   "between": "Castaic and the Grapevine, and between Redding, Dunsmuir, Mt Shasta, Yreka and the Oregon line",
+   "cc_routes": [
+    {
+     "route": "I-5",
+     "name": "I-5 over the Grapevine",
+     "district": 7,
+     "via": "Castaic Junction, Hungry Valley Road, Frazier Mountain Park Road, the Los Angeles-Kern county line and Grapevine",
+     "box": [
+      34.4,
+      -119.0,
+      35.0,
+      -118.5
+     ]
+    },
+    {
+     "route": "I-5",
+     "name": "I-5 north of Redding",
+     "district": 2,
+     "via": "Fawndale, Lakehead, Dunsmuir, Mt Shasta, Black Butte Summit, Weed, Yreka, Anderson Grade and Hilt"
+    }
+   ],
+   "fc": {
+    "lat": 41.355341,
+    "lon": -122.357291,
+    "name": "Black Butte Summit",
+    "spot": "Black Butte Summit",
+    "elev_ft": 3911,
+    "elev_src": "USGS 3DEP elevation at the forecast point, read 2026-12-07",
+    "note": "at the Caltrans chain-control point on I-5 at Black Butte Summit, north of Mt Shasta; the Grapevine forecast is on the Tejon Pass page"
+   },
+   "scope_note": "Caltrans posts I-5 chain controls on two stretches: the Grapevine (Castaic to Grapevine, Caltrans District 7) and north of Redding to the Oregon line (District 2); the rest of I-5 in California has no chain-control checkpoints. Some District 2 checkpoints carry no route milepost in the Caltrans feed; they are placed in order by their county postmile. One District 7 row, Lake Hughes Road, is listed under I-5 but its Caltrans location is far from I-5, so it is not shown. Oregon's side of the Siskiyous is on the Siskiyou Summit page.",
+   "cam_note": "South to north along I-5. Gorman School Road and Smokey Bear Road cameras are on the Tejon Pass page; Black Butte and Abrams Lake cameras are on the Black Butte Summit page. Two Kern County Grapevine cameras (Grapevine undercrossing, truck escape ramp) showed only a grey image when cameras were picked on 2026-12-07 and are not shown.",
+   "related": [
+    {
+     "slug": "tejon-pass",
+     "name": "Tejon Pass (I-5 Grapevine)"
+    },
+    {
+     "slug": "black-butte-summit",
+     "name": "Black Butte Summit (I-5)"
+    },
+    {
+     "slug": "siskiyou-summit",
+     "name": "Siskiyou Summit (I-5, Oregon)"
+    }
+   ],
+   "cams": [
+    {
+     "title": "I-5 north of Templin Highway (Castaic)",
+     "image": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5949notemplinhwy/i5949notemplinhwy.jpg",
+     "lat": 34.5862085,
+     "lon": -118.7106539
+    },
+    {
+     "title": "I-5 at Lebec (Frazier Park)",
+     "image": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/la5atlebecfrazier/la5atlebecfrazier.jpg",
+     "lat": 34.817709,
+     "lon": -118.882016
+    },
+    {
+     "title": "I-5 at Lakehead",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/lakehead/lakehead.jpg",
+     "lat": 40.91065,
+     "lon": -122.38569
+    },
+    {
+     "title": "I-5 at Dunsmuir",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/dunsmuir/dunsmuir.jpg",
+     "lat": 41.21896,
+     "lon": -122.27521
+    },
+    {
+     "title": "I-5 at Mott Road",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/mottrd/mottrd.jpg",
+     "lat": 41.257763,
+     "lon": -122.271057
+    },
+    {
+     "title": "I-5 at Central Mt Shasta",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/centralmtshasta/centralmtshasta.jpg",
+     "lat": 41.309795,
+     "lon": -122.319644
+    },
+    {
+     "title": "I-5 at North Weed",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/northweed/northweed.jpg",
+     "lat": 41.42889,
+     "lon": -122.401
+    },
+    {
+     "title": "I-5 at Anderson Grade",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/andersongrade/andersongrade.jpg",
+     "lat": 41.79255,
+     "lon": -122.58937
+    },
+    {
+     "title": "I-5 at North Hilt",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/northhilt/northhilt.jpg",
+     "lat": 41.99656,
+     "lon": -122.60913
+    }
+   ]
+  },
+  {
    "slug": "i-84-oregon",
    "name": "I-84 in Oregon",
    "short": "I-84",
