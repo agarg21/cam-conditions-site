@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera). I-84 Idaho (2026-11-30): every Idaho 511 winter-road segment on I-84 (idaho_winterroads.json, IDAHO511_KEY), wording as published; 8 ITD RWIS cameras MP 3 to MP 228, each verified as a current JPEG 2026-11-30 13:25Z (overlay times 06:03-06:22 MST); Sweetzer Summit cameras stay on its pass page; ACHD and ODOT cameras on the Idaho 511 map skipped. I-90 Washington (2026-11-30): WSDOT public ArcGIS layers (TravelInfoMtPassReports pass report, TravelInfoRoadAlerts road reports and alerts, TravelInfoCamerasWeather cameras; D3), 10 WSDOT cameras picked 15:20Z, each a current JPEG, titles as WSDOT publishes them. I-80 California (2026-11-30, Q20a): Caltrans D3 chain-control points on I-80 (Applegate to Mogul) from ccStatusD03.json, plus Caltrans truck-screening notices (status TS) listed apart; 7 Caltrans D3 cameras Applegate to Floriston not on the Donner Pass page, each verified as a current JPEG 2026-11-30 16:19Z (Whitmore Grade skipped: 'Temporarily Unavailable'; Truckee Scales EB skipped: shows the scale yard, not the road). North Dakota (2026-11-30, D23): NDDOT published GeoJSON feeds (travelfiles.dot.nd.gov/geojson_nc/: roads.json segment conditions, alerts.json, cameras.json; terms on NDDOT's Web Map Services page: ETL use, not consumed directly by a public app, no faster than every 5 minutes, NDDOT name not in our title, 'provided as-is and without liability from the NDDOT' in the description). I-94: 9 NDDOT cameras Beach MP 0.5 to Casselton MP 330.5, I-29: 7 NDDOT cameras SD line MP 1 to Pembina MP 215, each a current 1920x1080 JPEG at 19:03-19:15Z 2026-11-30, one view per site looking along the road; Painted Canyon ('Image Not Available') and Tappen (404) skipped.",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera). I-84 Idaho (2026-11-30): every Idaho 511 winter-road segment on I-84 (idaho_winterroads.json, IDAHO511_KEY), wording as published; 8 ITD RWIS cameras MP 3 to MP 228, each verified as a current JPEG 2026-11-30 13:25Z (overlay times 06:03-06:22 MST); Sweetzer Summit cameras stay on its pass page; ACHD and ODOT cameras on the Idaho 511 map skipped. I-90 Washington (2026-11-30): WSDOT public ArcGIS layers (TravelInfoMtPassReports pass report, TravelInfoRoadAlerts road reports and alerts, TravelInfoCamerasWeather cameras; D3), 10 WSDOT cameras picked 15:20Z, each a current JPEG, titles as WSDOT publishes them. I-80 California (2026-11-30, Q20a): Caltrans D3 chain-control points on I-80 (Applegate to Mogul) from ccStatusD03.json, plus Caltrans truck-screening notices (status TS) listed apart; 7 Caltrans D3 cameras Applegate to Floriston not on the Donner Pass page, each verified as a current JPEG 2026-11-30 16:19Z (Whitmore Grade skipped: 'Temporarily Unavailable'; Truckee Scales EB skipped: shows the scale yard, not the road). North Dakota (2026-11-30, D23): NDDOT published GeoJSON feeds (travelfiles.dot.nd.gov/geojson_nc/: roads.json segment conditions, alerts.json, cameras.json; terms on NDDOT's Web Map Services page: ETL use, not consumed directly by a public app, no faster than every 5 minutes, NDDOT name not in our title, 'provided as-is and without liability from the NDDOT' in the description). I-94: 9 NDDOT cameras Beach MP 0.5 to Casselton MP 330.5, I-29: 7 NDDOT cameras SD line MP 1 to Pembina MP 215, each a current 1920x1080 JPEG at 19:03-19:15Z 2026-11-30, one view per site looking along the road; Painted Canyon ('Image Not Available') and Tappen (404) skipped. I-90 Montana (2026-12-07, Q20a, D7a): every MDT road-condition section on I-90 (41, Lookout Pass to the Wyoming line), section names and mileposts from MDT's road_condition_segments.geojson (geojson/icons/metadata/, what 511mt.net reads; routes C000090A/C000090D; start_ldist/end_ldist are MDT linear distances, kept for order only: they run up to ~2 miles below signed mileposts, so pages show no mileposts), conditions each run from mt3/road_conditions.json; 10 MDT RWIS cameras Taft to Aberdeen Hill not on the Homestake and Bozeman Pass pages, each a complete current 1280x720 JPEG at 12:20Z 2026-12-07 (night views), served unmodified and credited to MDT (terms section 4).",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -1022,6 +1022,384 @@
      "image": "https://www.dot.nd.gov/travel-info/cameras/I29RP215PembinaNorth.jpg",
      "lat": 48.97093,
      "lon": -97.25705
+    }
+   ]
+  },
+  {
+   "slug": "i-90-montana",
+   "name": "I-90 in Montana",
+   "short": "I-90",
+   "state": "MT",
+   "route": "I-90",
+   "source": "mdt-rwis",
+   "tz": "America/Denver",
+   "between": "from Lookout Pass at the Idaho line through Missoula, Butte, Bozeman, Livingston and Billings to the Wyoming line",
+   "order": "west-east",
+   "scope_note": "MDT keeps one record per direction for each section; when the two differ, both conditions are listed.",
+   "cam_note": "Homestake Pass and Bozeman Pass cameras are on their pass pages.",
+   "related": [
+    {
+     "slug": "lookout-pass",
+     "name": "Lookout Pass (I-90)"
+    },
+    {
+     "slug": "homestake-pass",
+     "name": "Homestake Pass (I-90)"
+    },
+    {
+     "slug": "bozeman-pass",
+     "name": "Bozeman Pass (I-90)"
+    }
+   ],
+   "mdt_sections": [
+    [
+     "10443",
+     "11440",
+     0,
+     4.8,
+     "Lookout Pass to Taft"
+    ],
+    [
+     "10444",
+     "11441",
+     4.8,
+     15.8,
+     "Taft to Haugan"
+    ],
+    [
+     "10445",
+     "11442",
+     15.8,
+     33.3,
+     "Haugan to St. Regis"
+    ],
+    [
+     "10446",
+     "11443",
+     33.3,
+     46.7,
+     "St. Regis to Superior"
+    ],
+    [
+     "10447",
+     "11444",
+     46.7,
+     61.0,
+     "Superior to Tarkio"
+    ],
+    [
+     "10448",
+     "11445",
+     61.0,
+     74.3,
+     "Tarkio to Alberton"
+    ],
+    [
+     "10449",
+     "11446",
+     74.3,
+     89.2,
+     "Alberton to Frenchtown"
+    ],
+    [
+     "10450",
+     "11447",
+     89.2,
+     109.6,
+     "Frenchtown to Bonner"
+    ],
+    [
+     "10451",
+     "11448",
+     109.6,
+     129.4,
+     "Bonner Jct to Beavertail"
+    ],
+    [
+     "10452",
+     "11449",
+     129.4,
+     137.8,
+     "Beavertail to Bearmouth Interchange"
+    ],
+    [
+     "10453",
+     "11450",
+     137.8,
+     152.4,
+     "Bearmouth Interchange to Drummond"
+    ],
+    [
+     "10454",
+     "11451",
+     152.4,
+     170.0,
+     "Drummond to Phosphate Jct"
+    ],
+    [
+     "10455",
+     "11452",
+     170.0,
+     185.7,
+     "Phosphate to Deer Lodge"
+    ],
+    [
+     "10456",
+     "11453",
+     185.7,
+     200.4,
+     "Deer Lodge to Warm Springs"
+    ],
+    [
+     "10457",
+     "11454",
+     200.4,
+     206.9,
+     "Warm Springs to 1 Mile East of the Jct with MT 1"
+    ],
+    [
+     "10458",
+     "11455",
+     206.9,
+     217.2,
+     "15 Miles West of Butte to Nissler Jct"
+    ],
+    [
+     "10459",
+     "11456",
+     224.8,
+     241.2,
+     "6 to 16 Miles East of Butte over Homestake Pass"
+    ],
+    [
+     "10460",
+     "11457",
+     241.2,
+     256.7,
+     "16 Miles East of Butte to Cardwell"
+    ],
+    [
+     "10461",
+     "11458",
+     256.7,
+     265.0,
+     "Cardwell to 10 Miles East (Cottonwood Hill)"
+    ],
+    [
+     "10462",
+     "11459",
+     265.0,
+     274.7,
+     "The Milligan Canyon Int to the Jct with US 287 (Reno Hill)"
+    ],
+    [
+     "10463",
+     "11460",
+     274.7,
+     288.0,
+     "The Jct with US 287 to Manhattan"
+    ],
+    [
+     "10464",
+     "11461",
+     288.0,
+     296.4,
+     "Manhattan to Belgrade Exit 298 (Jackrabbit Ln)"
+    ],
+    [
+     "10465",
+     "11462",
+     296.4,
+     305.1,
+     "Belgrade to Bozeman (North 7th Interchange)"
+    ],
+    [
+     "10466",
+     "11463",
+     305.1,
+     311.1,
+     "Bozeman (N 7th Intchg) to 4 Miles East at the Bear Canyon Interchange"
+    ],
+    [
+     "10467",
+     "11464",
+     311.1,
+     316.3,
+     "The Bear Canyon Int thru Rocky Canyon to 9 Miles East of Bozeman"
+    ],
+    [
+     "10468",
+     "11465",
+     316.3,
+     321.0,
+     "9 Miles East of Bozeman over Bozeman Pass"
+    ],
+    [
+     "10469",
+     "11466",
+     321.0,
+     328.8,
+     "Bozeman Pass to Exit 330 - Livingston"
+    ],
+    [
+     "10470",
+     "11467",
+     328.8,
+     335.8,
+     "Exit 330 - Livingston to Exit 337"
+    ],
+    [
+     "10471",
+     "11468",
+     335.8,
+     352.1,
+     "Exit 337 - Livingston to Springdale"
+    ],
+    [
+     "10472",
+     "11469",
+     352.1,
+     365.6,
+     "Springdale to Big Timber"
+    ],
+    [
+     "10473",
+     "11470",
+     365.6,
+     391.0,
+     "Big Timber to Reed Point"
+    ],
+    [
+     "10474",
+     "11471",
+     391.0,
+     405.8,
+     "Reedpoint to Columbus"
+    ],
+    [
+     "10475",
+     "11472",
+     405.8,
+     423.7,
+     "Columbus to Park City"
+    ],
+    [
+     "10476",
+     "11473",
+     423.7,
+     441.2,
+     "Park City to Zoo Drive Interchange"
+    ],
+    [
+     "10477",
+     "11474",
+     441.2,
+     454.4,
+     "Exit 443 (Zoo Dr) to Exit 456 (I-94 Interchange)"
+    ],
+    [
+     "10478",
+     "11475",
+     454.4,
+     463.6,
+     "Exit 456 (I-94 Interchange) to 12 Miles East of Billings"
+    ],
+    [
+     "10479",
+     "11476",
+     463.6,
+     470.9,
+     "12 Miles East of Billings to 19 Miles East of Billings"
+    ],
+    [
+     "10480",
+     "11477",
+     470.9,
+     493.8,
+     "19 Miles East of Billings to Hardin"
+    ],
+    [
+     "10481",
+     "11478",
+     493.8,
+     515.7,
+     "Hardin to 8 Miles South of Crow Agency"
+    ],
+    [
+     "10482",
+     "11479",
+     515.7,
+     541.8,
+     "8 Miles South of Crow Agency to Wyola"
+    ],
+    [
+     "10483",
+     "11480",
+     541.8,
+     552.3,
+     "Wyola to the Wyoming State Line"
+    ]
+   ],
+   "cams": [
+    {
+     "title": "I-90 at Taft, looking southeast",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/150150-00-01.jpg",
+     "lat": 47.41889,
+     "lon": -115.59334
+    },
+    {
+     "title": "I-90 at St. Regis, looking east",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/150120-00-01.jpg",
+     "lat": 47.2986,
+     "lon": -115.10363
+    },
+    {
+     "title": "I-90 at Bonner, looking east",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/150110-00-01.jpg",
+     "lat": 46.87143,
+     "lon": -113.88582
+    },
+    {
+     "title": "I-90 at Bearmouth, looking east",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/150020-00-01.jpg",
+     "lat": 46.71854,
+     "lon": -113.29534
+    },
+    {
+     "title": "I-90 at Three Forks, westbound view",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564122-00-02.jpg",
+     "lat": 45.9185,
+     "lon": -111.61768
+    },
+    {
+     "title": "I-90 at Bozeman, looking east",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564110-00-01.jpg",
+     "lat": 45.74347,
+     "lon": -111.11682
+    },
+    {
+     "title": "I-90 at Livingston (River Hill), looking northeast",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564082-00-03.jpg",
+     "lat": 45.64446,
+     "lon": -110.55409
+    },
+    {
+     "title": "I-90 at the Yellowstone River bridge, Billings, looking east to the Lockwood interchange",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/263000-00-01.jpg",
+     "lat": 45.79376,
+     "lon": -108.46799
+    },
+    {
+     "title": "I-90 at Arrow Creek Hill, looking east",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/263031-00-02.jpg",
+     "lat": 45.78,
+     "lon": -108.16341
+    },
+    {
+     "title": "I-90 at Aberdeen Hill, near the Wyoming line, looking southeast",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/263040-00-01.jpg",
+     "lat": 45.02839,
+     "lon": -107.31729
     }
    ]
   }

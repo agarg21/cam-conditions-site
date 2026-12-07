@@ -628,8 +628,52 @@ CORRIDOR_AGENCY = {
                 "wording": "Road wording here is NDDOT’s own; open interstate can drift shut or ice over within the hour in wind and snow.",
                 "desc": "every NDDOT road-condition segment and alert on {route}"},
 }
+CORRIDOR_AGENCY["mdt-rwis"] = {
+    "state": "MT", "agency": "MDT", "reports": "MDT road-condition section", "site": "511mt.net",
+    "meta": "MDT’s feed carries no update time for a section, so check the cameras too",
+    "expired": "", "expired_one": "",
+    "cams": "the Montana Department of Transportation (MDT)",
+    "wording": "Road wording here is MDT’s own 511MT map legend and can change within the hour once snow falls.",
+    "desc": "every MDT road-condition section on {route}"}
+SEGMENT_SOURCES = ("idaho-511", "nd-rcrs", "mdt-rwis")  # corridor sources whose rows are road sections, not reports
+
+
+def mdt_segments(run_dir, c):
+    """Every MDT road-condition section on the corridor (/roads/i-90-montana/), in the order of config "mdt_sections"
+    ([id one direction, id other direction, start, end, name]; names from MDT's road_condition_segments.geojson).
+    Conditions each run from mt3/road_conditions.json in 511MT legend wording; MDT keeps one record per direction, and
+    a row lists the conditions of both (as the pass pages do). MDT's linear distances are not signed mileposts, so rows
+    carry none."""
+    data = load_run_json(run_dir, "mdt_road_conditions.json")
+    if not data:
+        return []
+    order = ["closed", "snowice", "caution", "clear", "unknown"]
+    rows = []
+    for ids_a, ids_b, _start, _end, name in c.get("mdt_sections", []):
+        words, vis = [], False
+        for sid in (ids_a, ids_b):
+            for code in str((data.get(sid) or {}).get("road_condition") or "").split(","):
+                code = code.strip().lower()
+                if code == "reduced_vis":
+                    vis = True
+                elif code and code != "unknown":
+                    w = MDT_WORDS.get(code) or code.replace("_", " ").capitalize()
+                    if w not in words:
+                        words.append(w)
+        if words:
+            lvs = [classify({"road": w}) for w in words]
+            lv = min(lvs, key=order.index)
+            kind = words[lvs.index(lv)][:1] + words[lvs.index(lv)][1:].lower()  # "Icy patches" in the tally and label
+            cond = "; ".join(words) + ("; reduced visibility" if vis else "")
+        else:
+            lv, kind, cond = "unknown", "No report", "No report" + ("; reduced visibility" if vis else "")
+        rows.append({"mp": None, "mp2": None, "dir": "", "where": name, "lon": 0.0, "cond": cond, "kind": kind,
+                     "lv": lv, "updated": None, "expired": False})
+    return rows
+
+
 CORRIDOR_SEGMENTS = {"odot-rw": odot_segments, "idaho-511": idaho_segments, "wsdot-alerts": wsdot_segments,
-                     "nd-rcrs": nd_segments}
+                     "nd-rcrs": nd_segments, "mdt-rwis": mdt_segments}
 ALERTS = {"wsdot-alerts": lambda run_dir, c: [a for a in wsdot_alert_rows(run_dir, c)
                                               if a["cat"] not in WSDOT_REPORT_CATS + WSDOT_SKIP_CATS],
           "nd-rcrs": nd_alert_rows}
@@ -1878,7 +1922,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
     title = f"{short} {stname} Road Conditions & Webcams | Conditions Now"
     desc = (f"{short} road conditions across {stname}, {c['between']}: {ag['desc'].format(route=c['route'])} "
             f"and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
-    noun = "segments" if c["source"] in ("idaho-511", "nd-rcrs") else "reports"
+    noun = "segments" if c["source"] in SEGMENT_SOURCES else "reports"
     agency = ag["agency"]
     by_kind = {}
     for s_ in segs:
@@ -1938,7 +1982,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
             f'Rest-area notices{" and alerts past NDDOT’s own end time" if c["source"] == "nd-rcrs" else ""} are left out.</p>')
     cam_html = "".join(
         f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
-        f'width="640" height="{389 if c["source"] == "idaho-511" else 360 if c["source"] == "nd-rcrs" else 480}" {LAZY if i else ""}decoding="async">'
+        f'width="640" height="{389 if c["source"] == "idaho-511" else 360 if c["source"] in ("nd-rcrs", "mdt-rwis") else 480}" {LAZY if i else ""}decoding="async">'
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
         f'</figcaption></figure>' for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
     rel = c.get("related") or []
@@ -1960,7 +2004,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
 <p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {"south to north" if c.get("order") == "south-north" else "west to east"}. {e(c.get("cam_note", ""))}</p>
 {related_html}
 <h2>Before you go</h2>
-<ul class="checklist"><li>Check closures, crashes{"" if c["source"] == "nd-rcrs" else " and chain requirements"} on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
+<ul class="checklist"><li>Check closures{" and crashes" if c["source"] in ("nd-rcrs", "mdt-rwis") else ", crashes and chain requirements"} on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
 <li>{ag["wording"]}</li></ul>
 {odot_disclaimer() if c["source"] == "odot-rw" else ""}{f'<p class="note">{ND_ASIS}</p>' if c["source"] == "nd-rcrs" else ""}
 """
@@ -2015,7 +2059,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
                 f'<span class="pass-row__road">worst of {len(segs)} {ag["agency"]} '
-                f'{"segments" if c["source"] in ("idaho-511", "nd-rcrs") else "reports"}</span>'
+                f'{"segments" if c["source"] in SEGMENT_SOURCES else "reports"}</span>'
                 f'</span>{thumb}</a></li>'), ""))
             continue
         if c.get("source") == "caltrans-cc":
