@@ -150,6 +150,15 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D36 (2026-12-07 16:30Z, operator, Q33/D33) A wrong student snow call can't be undone for 6 h while the API is out. Raynolds Pass
+  (MT) has shown "Cameras at 7:21 AM: some snow or slush on the lanes" (student alone, twilight image) since 14:21Z next to MDT "Dry";
+  the 16:11Z image shows dry dark lanes with snow only on the shoulders. Why it sticks: the student's own snow call puts the pass in
+  "snow seen 6h", which blocks a student bare answer; with no Claude second look, the pass gets no new reading until ~20:21Z (the page
+  drops the reading after 200 min, then says "Last clear look: 7:21 AM, some snow or slush"). Scale: 1 wrong of 5 student snow calls
+  live now (the other 4 match WSDOT/ODOT/MDT); drift 12-07 fresh pairs 45/47 (96%), so the D33 gate rule is not triggered.
+  Should a snow call made by the student alone (no Claude check) stop counting toward "snow seen 6h" when the pass's official report is
+  fresh (< 12 h) and says dry/bare, so the next hourly student read can show bare at 0.95 with every other guardrail? Snow calls from
+  Claude, storm mode, forecast snow and official snow/ice/chains still block bare as now. Recommend YES (small read_cams change, $0).
 - D30 (2026-12-04 00:40Z, operator, URGENT, owner only) Anthropic API credit balance is empty: since the 2026-12-04 00:01Z collect run every
   Claude call returns HTTP 400 "Your credit balance is too low" (last good run 2026-12-03 23:39Z, read 17/17, $0.07). Camera readings on storm
   passes stopped (pages keep the last reading with its time, e.g. Donner 'Read at 3:21 PM'; student-alone bare reads still work), and label

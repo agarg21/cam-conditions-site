@@ -15,6 +15,9 @@
    READ 2026-12-07 14:40Z (drift e7b6c26, 11-30..12-07): fresh 45/47 (96%), all 184/189 (97%); gate stays 0.9. First D35 daylight run (14:21Z):
    Raynolds Pass (MT, new to the student) shown 'some snow or slush' while MDT says 'Dry' and the image shows dark lanes in low light:
    likely a twilight false snow call; watch MT/new-pass rows in drift before acting (one case, no rule triggered).
+   16:20Z: Raynolds still shows the 7:21 AM snow call; 16:11Z image = dry lanes, snow on shoulders only. Live scan of 59 pass pages: 5
+   student snow calls showing, 4 agree with the official report (Stevens, Loup Loup, Tollgate, Kings Hill), Raynolds wrong. Cause: the
+   student snow row puts the pass in snow6, which blocks student bare for 6 h and no Claude look exists (D31). Asked OWNER D36.
 00. **Q22 Storm display (D22 approved 2026-11-30).** SHIPPED 2026-11-30 14:27Z (56239f4) + bound 14:55Z (99279ea). NEXT: from
    tomorrow's docs/costs.md ("Opus unsure snow" column) check the added cost and how often pages show "Two of our readers agree";
    fold the owner's Teton check answers in when they land. COST READ 2026-12-01 06:17Z (docs/costs.md, 11-30 full day): Opus unsure-snow
