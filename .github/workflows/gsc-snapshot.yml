@@ -1,0 +1,76 @@
+name: Search Console snapshot (read-only)
+
+# Owner 2026-12-07: Search Console data without a browser. Same read-only service account as Family Tripwise
+# (family-tripwise-gsc-reader, Restricted on sc-domain:conditionsnow.com since 2026-12-07). Public repo: only the
+# page-level summary is committed (ops/gsc-snapshots/); query x page rows go to the private HF dataset (gsc/).
+
+on:
+  schedule:
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [ops/gsc-request.json]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gsc-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check read-only GSC credentials
+        id: credentials
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$GSC_SERVICE_ACCOUNT_JSON" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GSC_SERVICE_ACCOUNT_JSON is not configured; no snapshot was created."
+          fi
+      - name: Collect the snapshot
+        if: steps.credentials.outputs.configured == 'true'
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GSC_PRIVATE_DIR: /tmp/gsc-private
+        run: |
+          mkdir -p /tmp/gsc-private ops/gsc-snapshots
+          node tools/gsc-snapshot.mjs
+          node tools/gsc-snapshot.mjs --validate-existing
+      - name: Query rows to the private HF dataset
+        if: steps.credentials.outputs.configured == 'true'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install --quiet huggingface_hub
+          python3 -c "
+          import os
+          from huggingface_hub import HfApi
+          HfApi(token=os.environ['HF_TOKEN']).upload_folder(folder_path='/tmp/gsc-private', path_in_repo='gsc',
+              repo_id='agarg20/conditionsnow-cams', repo_type='dataset', commit_message='gsc: query rows')
+          "
+      - name: Commit the public summary
+        if: steps.credentials.outputs.configured == 'true'
+        run: |
+          git add -- ops/gsc-snapshots
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "conditionsnow-bot"
+          git config user.email "conditionsnow-bot@users.noreply.github.com"
+          git commit -m "data: Search Console snapshot"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+            git pull --no-rebase --no-edit origin main
+          done
+          exit 1

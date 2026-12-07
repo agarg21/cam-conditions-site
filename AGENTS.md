@@ -17,8 +17,10 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 - `scripts/collect.py` (every ~15 min via `.github/workflows/collect.yml`, self-chaining), `scripts/build_site.py`,
   `scripts/hf_push.py` (one HF commit per collect run; upload_hf.py kept for manual use), `scripts/discover.py` (+ discover.yml), `scripts/bakeoff.py` (+ bakeoff.yml; trigger by pushing
   `ops/bakeoff-request.json`).
+- `tools/gsc-snapshot.mjs` + `.github/workflows/gsc-snapshot.yml`: daily read-only Search Console snapshot (pages, indexing) to
+  `ops/gsc-snapshots/`; query rows only in the private HF dataset `gsc/`. Read it instead of opening Search Console.
 - `config/passes.json` (ready passes), `config/SOURCES.md`, `docs/design/design-system.md` (tokens; no raw colours or sizes).
-- Secrets: ANTHROPIC_API_KEY, WSDOT_ACCESS_CODE, HF_TOKEN, IDAHO511_KEY, ODOT_KEY. Never print, commit or move them.
+- Secrets: ANTHROPIC_API_KEY, WSDOT_ACCESS_CODE, HF_TOKEN, IDAHO511_KEY, ODOT_KEY, GSC_SERVICE_ACCOUNT_JSON (read-only Search Console). Never print, commit or move them.
 
 ## Operator cycle (scheduled task: every 2 hours from 2026-11-27; hourly 2026-11-28 to 2026-12-01 for the expansion sprint, D10)
 1. Lock: if `ops/STATE.md` `run:` is not `none` and started < 55 min ago, stop. Older = previous run died; take over its item and
