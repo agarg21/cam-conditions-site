@@ -12,6 +12,9 @@
    READ 2026-12-06 12:20Z (drift 713bf31, window 11-29..12-06, 139 student snow calls on 19 passes): fresh pairs 24/26 agree (92%;
    report snow 19, partial 5, bare 2); all pairs 113/117 (97%). Over 20+ fresh pairs and above 60%, so snow_gate stays 0.9 (rule not
    triggered). NEXT: glance at this section in each daily drift; act only if fresh agree drops under 60% with 20+ pairs.
+   READ 2026-12-07 14:40Z (drift e7b6c26, 11-30..12-07): fresh 45/47 (96%), all 184/189 (97%); gate stays 0.9. First D35 daylight run (14:21Z):
+   Raynolds Pass (MT, new to the student) shown 'some snow or slush' while MDT says 'Dry' and the image shows dark lanes in low light:
+   likely a twilight false snow call; watch MT/new-pass rows in drift before acting (one case, no rule triggered).
 00. **Q22 Storm display (D22 approved 2026-11-30).** SHIPPED 2026-11-30 14:27Z (56239f4) + bound 14:55Z (99279ea). NEXT: from
    tomorrow's docs/costs.md ("Opus unsure snow" column) check the added cost and how often pages show "Two of our readers agree";
    fold the owner's Teton check answers in when they land. COST READ 2026-12-01 06:17Z (docs/costs.md, 11-30 full day): Opus unsure-snow
