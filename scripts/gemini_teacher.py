@@ -42,7 +42,7 @@ def call(url, body=None, tries=4):
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
-            msg = e.read().decode()[:300]
+            msg = " ".join(e.read().decode().split())[:400]
             if e.code in (429, 500, 503) and t < tries - 1:
                 time.sleep(min(60, 8 * (t + 1)))
                 continue
@@ -65,13 +65,38 @@ def schema():
 
 
 def read(model, jpeg_b64):
-    body = {"systemInstruction": {"parts": [{"text": b.SYSTEM_V4}]},
+    """Try the full JSON schema (responseJsonSchema), then the OpenAPI subset (responseSchema), then plain JSON mode with
+    the schema written into the prompt; remember which one the model accepts."""
+    base = {"systemInstruction": {"parts": [{"text": b.SYSTEM_V4}]},
             "contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": "image/jpeg", "data": jpeg_b64}},
-                                                    {"text": "Read this camera image. Answer with the JSON object only."}]}],
-            "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema(), "temperature": 0}}
-    out = call(f"{BASE}/models/{model}:generateContent", body)
-    text = "".join(p.get("text", "") for p in out["candidates"][0]["content"]["parts"])
-    return json.loads(text), out.get("usageMetadata", {})
+                                                    {"text": "Read this camera image. Answer with the JSON object only."}]}]}
+    full = b.TOOL_V4["input_schema"]
+    modes = [MODE.get(model)] if MODE.get(model) else ["json_schema", "schema", "prompt"]
+    last = None
+    for m in modes:
+        gc = {"responseMimeType": "application/json", "temperature": 0}
+        body = json.loads(json.dumps(base))
+        if m == "json_schema":
+            gc["responseJsonSchema"] = full
+        elif m == "schema":
+            gc["responseSchema"] = schema()
+        else:
+            body["contents"][0]["parts"][1]["text"] += " Use exactly this JSON schema: " + json.dumps(full)
+        body["generationConfig"] = gc
+        try:
+            out = call(f"{BASE}/models/{model}:generateContent", body)
+        except RuntimeError as e:
+            last = e
+            if "HTTP 400" in str(e) and len(modes) > 1:
+                continue
+            raise
+        MODE[model] = m
+        text = "".join(p.get("text", "") for p in out["candidates"][0]["content"]["parts"])
+        return json.loads(text), out.get("usageMetadata", {})
+    raise last
+
+
+MODE = {}
 
 
 def probe():
@@ -85,7 +110,7 @@ def probe():
     for m in pick:
         try:
             r, u = read(m, img)
-            print(f"{m}: ok, fields {sorted(r)}; tokens in {u.get('promptTokenCount')} out {u.get('candidatesTokenCount')}")
+            print(f"{m}: ok via {MODE.get(m)}, reading {json.dumps(r)}; tokens in {u.get('promptTokenCount')} out {u.get('candidatesTokenCount')} thoughts {u.get('thoughtsTokenCount')}")
         except Exception as e:
             print(f"{m}: FAILED {str(e)[:200]}")
 
