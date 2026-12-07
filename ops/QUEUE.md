@@ -208,6 +208,12 @@
    car row before) now shows on every chain-control page: a "Trucks" line in the verdict + Caltrans's wording (live 11-30: Applegate EB,
    Mogul WB; so also on /roads/lake-tahoe/).
    (a) is done except I-90 Montana (blocked: MDT segment names/geometry URL unknown; road_condition_segments.geojson path 403s).
+   I-90 MONTANA SHIPPED 2026-12-07 ~12:30Z (6444ec1): geometry is at mt.cdn.iteris-atis.com/geojson/icons/metadata/road_condition_segments.geojson
+   (511MT map-bootstrap.js; 1,101 sections, 4.9 MB, read once, names kept in config "mdt_sections"). /roads/i-90-montana/: 41 MDT sections Lookout
+   Pass to the Wyoming line, both direction records (C000090A/D) combined per row in 511MT legend wording, no mileposts (MDT linear distance runs
+   up to ~2 mi under signed mileposts); 10 MDT RWIS cameras Taft to Aberdeen Hill (night views, complete JPEGs), unmodified, credited MDT. First
+   build: worst "Icy patches" (3 sections Bozeman Pass to Springdale), 22 wet, 16 dry. Road page: no readings, no API cost. Q20a now complete;
+   left under Q20: US 2 / US 52 / I-15 / I-94 Montana demand (keyword batch, D18), D25/D27/D28 replies.
    Next: (b) under D23: Wyoming I-80 first (read WYDOT's camera/road-report terms and feed; build if terms allow public reuse, else
    draft the request in OWNER.md).
    (b) Wyoming read 2026-11-30 17:20Z: terms unclear (no reuse terms, "Copyright State of Wyoming", no public feed; machine feed only
