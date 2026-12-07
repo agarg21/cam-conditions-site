@@ -1,1 +1,1 @@
-{"mode": "probe", "models": [], "requested": "2026-12-07T08:00Z"}
+{"mode": "probe", "models": ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"], "requested": "2026-12-07T08:10Z"}
