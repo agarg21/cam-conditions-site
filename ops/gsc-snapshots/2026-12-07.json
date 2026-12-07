@@ -1,0 +1,1928 @@
+{
+  "schema_version": 1,
+  "site": "conditions-now",
+  "property": "sc-domain:conditionsnow.com",
+  "visibility": "public-summary",
+  "collection_mode": "search-console-api-readonly",
+  "collected_at": "2026-12-07T07:07:06.160Z",
+  "data_through": "2026-12-05",
+  "requested_period_end": "2026-12-05",
+  "completeness": "finalized-conservative",
+  "finalization_basis": "conservative-two-day-lag",
+  "gsc": {
+    "sitemap_status": "Success",
+    "sitemap_last_read": "2026-12-05T09:57:12.056Z",
+    "sitemap_errors": 0,
+    "sitemap_warnings": 0,
+    "discovered_pages": 83,
+    "discovered_videos": 0,
+    "performance": {
+      "status": "finalized",
+      "period_start": "2026-11-08",
+      "period_end": "2026-12-05",
+      "latest_known_impressions": 9019,
+      "latest_known_clicks": 105,
+      "latest_known_ctr_percent": 1.16,
+      "latest_known_average_position": 15.18,
+      "snapshot_date": "2026-12-05",
+      "page_rows": [
+        {
+          "url": "https://conditionsnow.com/",
+          "clicks": 13,
+          "impressions": 388,
+          "ctr_percent": 3.35,
+          "average_position": 8.71
+        },
+        {
+          "url": "https://conditionsnow.com/passes/pine-creek-pass/",
+          "clicks": 8,
+          "impressions": 137,
+          "ctr_percent": 5.84,
+          "average_position": 6.15
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-50/",
+          "clicks": 5,
+          "impressions": 532,
+          "ctr_percent": 0.94,
+          "average_position": 12.62
+        },
+        {
+          "url": "https://conditionsnow.com/passes/bennett-pass/",
+          "clicks": 4,
+          "impressions": 23,
+          "ctr_percent": 17.39,
+          "average_position": 7.22
+        },
+        {
+          "url": "https://conditionsnow.com/passes/malad-summit/",
+          "clicks": 4,
+          "impressions": 198,
+          "ctr_percent": 2.02,
+          "average_position": 7.12
+        },
+        {
+          "url": "https://conditionsnow.com/states/california/",
+          "clicks": 4,
+          "impressions": 86,
+          "ctr_percent": 4.65,
+          "average_position": 13.3
+        },
+        {
+          "url": "https://conditionsnow.com/states/idaho/",
+          "clicks": 4,
+          "impressions": 172,
+          "ctr_percent": 2.33,
+          "average_position": 16.93
+        },
+        {
+          "url": "https://conditionsnow.com/passes/bozeman-pass/",
+          "clicks": 3,
+          "impressions": 294,
+          "ctr_percent": 1.02,
+          "average_position": 9.75
+        },
+        {
+          "url": "https://conditionsnow.com/passes/loup-loup-pass/",
+          "clicks": 3,
+          "impressions": 156,
+          "ctr_percent": 1.92,
+          "average_position": 7.4
+        },
+        {
+          "url": "https://conditionsnow.com/passes/ochoco-pass/",
+          "clicks": 3,
+          "impressions": 72,
+          "ctr_percent": 4.17,
+          "average_position": 7.22
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-94-north-dakota/",
+          "clicks": 3,
+          "impressions": 93,
+          "ctr_percent": 3.23,
+          "average_position": 14.04
+        },
+        {
+          "url": "https://conditionsnow.com/roads/us-395-eastern-sierra/",
+          "clicks": 3,
+          "impressions": 318,
+          "ctr_percent": 0.94,
+          "average_position": 10.41
+        },
+        {
+          "url": "https://conditionsnow.com/states/oregon/",
+          "clicks": 3,
+          "impressions": 221,
+          "ctr_percent": 1.36,
+          "average_position": 12.09
+        },
+        {
+          "url": "https://conditionsnow.com/passes/battle-mountain-summit/",
+          "clicks": 2,
+          "impressions": 48,
+          "ctr_percent": 4.17,
+          "average_position": 7.83
+        },
+        {
+          "url": "https://conditionsnow.com/passes/blewett-pass/",
+          "clicks": 2,
+          "impressions": 122,
+          "ctr_percent": 1.64,
+          "average_position": 13.2
+        },
+        {
+          "url": "https://conditionsnow.com/passes/conway-summit/",
+          "clicks": 2,
+          "impressions": 35,
+          "ctr_percent": 5.71,
+          "average_position": 7.4
+        },
+        {
+          "url": "https://conditionsnow.com/passes/deadman-summit/",
+          "clicks": 2,
+          "impressions": 18,
+          "ctr_percent": 11.11,
+          "average_position": 5.5
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fredonyer-pass/",
+          "clicks": 2,
+          "impressions": 81,
+          "ctr_percent": 2.47,
+          "average_position": 8.14
+        },
+        {
+          "url": "https://conditionsnow.com/passes/government-camp/",
+          "clicks": 2,
+          "impressions": 72,
+          "ctr_percent": 2.78,
+          "average_position": 24.67
+        },
+        {
+          "url": "https://conditionsnow.com/passes/homestake-pass/",
+          "clicks": 2,
+          "impressions": 243,
+          "ctr_percent": 0.82,
+          "average_position": 9.2
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lewiston-hill/",
+          "clicks": 2,
+          "impressions": 109,
+          "ctr_percent": 1.83,
+          "average_position": 8.16
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lolo-pass/",
+          "clicks": 2,
+          "impressions": 128,
+          "ctr_percent": 1.56,
+          "average_position": 10.45
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lost-trail-pass/",
+          "clicks": 2,
+          "impressions": 163,
+          "ctr_percent": 1.23,
+          "average_position": 8.42
+        },
+        {
+          "url": "https://conditionsnow.com/passes/monida-pass/",
+          "clicks": 2,
+          "impressions": 187,
+          "ctr_percent": 1.07,
+          "average_position": 9.84
+        },
+        {
+          "url": "https://conditionsnow.com/passes/snowmans-hill-summit/",
+          "clicks": 2,
+          "impressions": 135,
+          "ctr_percent": 1.48,
+          "average_position": 6.58
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tollgate/",
+          "clicks": 2,
+          "impressions": 144,
+          "ctr_percent": 1.39,
+          "average_position": 11.67
+        },
+        {
+          "url": "https://conditionsnow.com/passes/willow-creek-summit/",
+          "clicks": 2,
+          "impressions": 45,
+          "ctr_percent": 4.44,
+          "average_position": 7.8
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-5-oregon/",
+          "clicks": 2,
+          "impressions": 81,
+          "ctr_percent": 2.47,
+          "average_position": 26.32
+        },
+        {
+          "url": "https://conditionsnow.com/passes/big-hole-pass/",
+          "clicks": 1,
+          "impressions": 71,
+          "ctr_percent": 1.41,
+          "average_position": 6.7
+        },
+        {
+          "url": "https://conditionsnow.com/passes/donner-pass/",
+          "clicks": 1,
+          "impressions": 182,
+          "ctr_percent": 0.55,
+          "average_position": 30.76
+        },
+        {
+          "url": "https://conditionsnow.com/passes/flesher-pass/",
+          "clicks": 1,
+          "impressions": 20,
+          "ctr_percent": 5,
+          "average_position": 14.5
+        },
+        {
+          "url": "https://conditionsnow.com/passes/geneva-summit/",
+          "clicks": 1,
+          "impressions": 4,
+          "ctr_percent": 25,
+          "average_position": 4.25
+        },
+        {
+          "url": "https://conditionsnow.com/passes/kings-hill-pass/",
+          "clicks": 1,
+          "impressions": 25,
+          "ctr_percent": 4,
+          "average_position": 6.64
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lookout-pass/",
+          "clicks": 1,
+          "impressions": 164,
+          "ctr_percent": 0.61,
+          "average_position": 13.62
+        },
+        {
+          "url": "https://conditionsnow.com/passes/santiam-pass/",
+          "clicks": 1,
+          "impressions": 77,
+          "ctr_percent": 1.3,
+          "average_position": 25.47
+        },
+        {
+          "url": "https://conditionsnow.com/passes/stevens-pass/",
+          "clicks": 1,
+          "impressions": 105,
+          "ctr_percent": 0.95,
+          "average_position": 32.27
+        },
+        {
+          "url": "https://conditionsnow.com/passes/stinkingwater-pass/",
+          "clicks": 1,
+          "impressions": 41,
+          "ctr_percent": 2.44,
+          "average_position": 6.29
+        },
+        {
+          "url": "https://conditionsnow.com/passes/sweetzer-summit/",
+          "clicks": 1,
+          "impressions": 119,
+          "ctr_percent": 0.84,
+          "average_position": 7.39
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tejon-pass/",
+          "clicks": 1,
+          "impressions": 68,
+          "ctr_percent": 1.47,
+          "average_position": 11.34
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tombstone-pass/",
+          "clicks": 1,
+          "impressions": 55,
+          "ctr_percent": 1.82,
+          "average_position": 7.98
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-26-oregon/",
+          "clicks": 1,
+          "impressions": 190,
+          "ctr_percent": 0.53,
+          "average_position": 13.41
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-88/",
+          "clicks": 1,
+          "impressions": 366,
+          "ctr_percent": 0.27,
+          "average_position": 9.22
+        },
+        {
+          "url": "https://conditionsnow.com/states/montana/",
+          "clicks": 1,
+          "impressions": 204,
+          "ctr_percent": 0.49,
+          "average_position": 28
+        },
+        {
+          "url": "https://conditionsnow.com/passes/black-butte-summit/",
+          "clicks": 0,
+          "impressions": 23,
+          "ctr_percent": 0,
+          "average_position": 6.74
+        },
+        {
+          "url": "https://conditionsnow.com/passes/border-summit/",
+          "clicks": 0,
+          "impressions": 15,
+          "ctr_percent": 0,
+          "average_position": 6.67
+        },
+        {
+          "url": "https://conditionsnow.com/passes/brockway-summit/",
+          "clicks": 0,
+          "impressions": 6,
+          "ctr_percent": 0,
+          "average_position": 6
+        },
+        {
+          "url": "https://conditionsnow.com/passes/canyon-creek-pass/",
+          "clicks": 0,
+          "impressions": 38,
+          "ctr_percent": 0,
+          "average_position": 6.34
+        },
+        {
+          "url": "https://conditionsnow.com/passes/echo-summit/",
+          "clicks": 0,
+          "impressions": 53,
+          "ctr_percent": 0,
+          "average_position": 14.51
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fish-creek-summit/",
+          "clicks": 0,
+          "impressions": 17,
+          "ctr_percent": 0,
+          "average_position": 6.18
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fourth-of-july-pass/",
+          "clicks": 0,
+          "impressions": 112,
+          "ctr_percent": 0,
+          "average_position": 17.01
+        },
+        {
+          "url": "https://conditionsnow.com/passes/georgetown-summit/",
+          "clicks": 0,
+          "impressions": 15,
+          "ctr_percent": 0,
+          "average_position": 6.67
+        },
+        {
+          "url": "https://conditionsnow.com/passes/hatchet-mountain-pass/",
+          "clicks": 0,
+          "impressions": 77,
+          "ctr_percent": 0,
+          "average_position": 10.16
+        },
+        {
+          "url": "https://conditionsnow.com/passes/highland-valley-summit/",
+          "clicks": 0,
+          "impressions": 11,
+          "ctr_percent": 0,
+          "average_position": 6.55
+        },
+        {
+          "url": "https://conditionsnow.com/passes/horseshoe-bend-hill/",
+          "clicks": 0,
+          "impressions": 34,
+          "ctr_percent": 0,
+          "average_position": 6.74
+        },
+        {
+          "url": "https://conditionsnow.com/passes/macdonald-pass/",
+          "clicks": 0,
+          "impressions": 114,
+          "ctr_percent": 0,
+          "average_position": 10.76
+        },
+        {
+          "url": "https://conditionsnow.com/passes/manastash-ridge/",
+          "clicks": 0,
+          "impressions": 52,
+          "ctr_percent": 0,
+          "average_position": 9.08
+        },
+        {
+          "url": "https://conditionsnow.com/passes/midvale-hill/",
+          "clicks": 0,
+          "impressions": 9,
+          "ctr_percent": 0,
+          "average_position": 15.33
+        },
+        {
+          "url": "https://conditionsnow.com/passes/raynolds-pass/",
+          "clicks": 0,
+          "impressions": 42,
+          "ctr_percent": 0,
+          "average_position": 7.21
+        },
+        {
+          "url": "https://conditionsnow.com/passes/rogers-pass/",
+          "clicks": 0,
+          "impressions": 33,
+          "ctr_percent": 0,
+          "average_position": 13.12
+        },
+        {
+          "url": "https://conditionsnow.com/passes/satus-pass/",
+          "clicks": 0,
+          "impressions": 131,
+          "ctr_percent": 0,
+          "average_position": 9.82
+        },
+        {
+          "url": "https://conditionsnow.com/passes/sherman-pass/",
+          "clicks": 0,
+          "impressions": 119,
+          "ctr_percent": 0,
+          "average_position": 8.99
+        },
+        {
+          "url": "https://conditionsnow.com/passes/snoqualmie-pass/",
+          "clicks": 0,
+          "impressions": 280,
+          "ctr_percent": 0,
+          "average_position": 47.58
+        },
+        {
+          "url": "https://conditionsnow.com/passes/white-pass/",
+          "clicks": 0,
+          "impressions": 28,
+          "ctr_percent": 0,
+          "average_position": 16.75
+        },
+        {
+          "url": "https://conditionsnow.com/passes/willamette-pass/",
+          "clicks": 0,
+          "impressions": 83,
+          "ctr_percent": 0,
+          "average_position": 13.29
+        },
+        {
+          "url": "https://conditionsnow.com/roads/big-bear/",
+          "clicks": 0,
+          "impressions": 376,
+          "ctr_percent": 0,
+          "average_position": 32.62
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-29-north-dakota/",
+          "clicks": 0,
+          "impressions": 89,
+          "ctr_percent": 0,
+          "average_position": 23.17
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-35-iowa/",
+          "clicks": 0,
+          "impressions": 84,
+          "ctr_percent": 0,
+          "average_position": 30.44
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-80-iowa/",
+          "clicks": 0,
+          "impressions": 97,
+          "ctr_percent": 0,
+          "average_position": 28.47
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-84-idaho/",
+          "clicks": 0,
+          "impressions": 233,
+          "ctr_percent": 0,
+          "average_position": 13.89
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-84-oregon/",
+          "clicks": 0,
+          "impressions": 114,
+          "ctr_percent": 0,
+          "average_position": 18.27
+        },
+        {
+          "url": "https://conditionsnow.com/roads/lake-tahoe/",
+          "clicks": 0,
+          "impressions": 83,
+          "ctr_percent": 0,
+          "average_position": 32.76
+        },
+        {
+          "url": "https://conditionsnow.com/sources/",
+          "clicks": 0,
+          "impressions": 11,
+          "ctr_percent": 0,
+          "average_position": 54.55
+        },
+        {
+          "url": "https://conditionsnow.com/states/iowa/",
+          "clicks": 0,
+          "impressions": 139,
+          "ctr_percent": 0,
+          "average_position": 46.55
+        },
+        {
+          "url": "https://conditionsnow.com/states/washington/",
+          "clicks": 0,
+          "impressions": 425,
+          "ctr_percent": 0,
+          "average_position": 16.63
+        }
+      ],
+      "page_rows_omitted": 1
+    },
+    "fresh_performance": {
+      "status": "preliminary",
+      "period_start": "2026-12-04",
+      "period_end": "2026-12-07",
+      "page_rows": [
+        {
+          "url": "https://conditionsnow.com/",
+          "clicks": 4,
+          "impressions": 170,
+          "ctr_percent": 2.35,
+          "average_position": 8.35
+        },
+        {
+          "url": "https://conditionsnow.com/passes/malad-summit/",
+          "clicks": 4,
+          "impressions": 173,
+          "ctr_percent": 2.31,
+          "average_position": 6.94
+        },
+        {
+          "url": "https://conditionsnow.com/passes/bennett-pass/",
+          "clicks": 3,
+          "impressions": 13,
+          "ctr_percent": 23.08,
+          "average_position": 6.23
+        },
+        {
+          "url": "https://conditionsnow.com/passes/battle-mountain-summit/",
+          "clicks": 2,
+          "impressions": 33,
+          "ctr_percent": 6.06,
+          "average_position": 7.85
+        },
+        {
+          "url": "https://conditionsnow.com/passes/bozeman-pass/",
+          "clicks": 2,
+          "impressions": 167,
+          "ctr_percent": 1.2,
+          "average_position": 9.2
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lewiston-hill/",
+          "clicks": 2,
+          "impressions": 62,
+          "ctr_percent": 3.23,
+          "average_position": 6.84
+        },
+        {
+          "url": "https://conditionsnow.com/passes/ochoco-pass/",
+          "clicks": 2,
+          "impressions": 26,
+          "ctr_percent": 7.69,
+          "average_position": 6.73
+        },
+        {
+          "url": "https://conditionsnow.com/passes/pine-creek-pass/",
+          "clicks": 2,
+          "impressions": 58,
+          "ctr_percent": 3.45,
+          "average_position": 5.95
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-94-north-dakota/",
+          "clicks": 2,
+          "impressions": 89,
+          "ctr_percent": 2.25,
+          "average_position": 13.15
+        },
+        {
+          "url": "https://conditionsnow.com/passes/big-hole-pass/",
+          "clicks": 1,
+          "impressions": 45,
+          "ctr_percent": 2.22,
+          "average_position": 6.67
+        },
+        {
+          "url": "https://conditionsnow.com/passes/deadman-summit/",
+          "clicks": 1,
+          "impressions": 5,
+          "ctr_percent": 20,
+          "average_position": 8.2
+        },
+        {
+          "url": "https://conditionsnow.com/passes/geneva-summit/",
+          "clicks": 1,
+          "impressions": 4,
+          "ctr_percent": 25,
+          "average_position": 4
+        },
+        {
+          "url": "https://conditionsnow.com/passes/homestake-pass/",
+          "clicks": 1,
+          "impressions": 138,
+          "ctr_percent": 0.72,
+          "average_position": 9.32
+        },
+        {
+          "url": "https://conditionsnow.com/passes/macdonald-pass/",
+          "clicks": 1,
+          "impressions": 58,
+          "ctr_percent": 1.72,
+          "average_position": 10.79
+        },
+        {
+          "url": "https://conditionsnow.com/passes/monida-pass/",
+          "clicks": 1,
+          "impressions": 128,
+          "ctr_percent": 0.78,
+          "average_position": 10.22
+        },
+        {
+          "url": "https://conditionsnow.com/passes/snowmans-hill-summit/",
+          "clicks": 1,
+          "impressions": 56,
+          "ctr_percent": 1.79,
+          "average_position": 7.52
+        },
+        {
+          "url": "https://conditionsnow.com/passes/sweetzer-summit/",
+          "clicks": 1,
+          "impressions": 98,
+          "ctr_percent": 1.02,
+          "average_position": 7.37
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-5-oregon/",
+          "clicks": 1,
+          "impressions": 11,
+          "ctr_percent": 9.09,
+          "average_position": 13.36
+        },
+        {
+          "url": "https://conditionsnow.com/roads/us-395-eastern-sierra/",
+          "clicks": 1,
+          "impressions": 102,
+          "ctr_percent": 0.98,
+          "average_position": 8.2
+        },
+        {
+          "url": "https://conditionsnow.com/states/idaho/",
+          "clicks": 1,
+          "impressions": 98,
+          "ctr_percent": 1.02,
+          "average_position": 20.67
+        },
+        {
+          "url": "https://conditionsnow.com/passes/black-butte-summit/",
+          "clicks": 0,
+          "impressions": 5,
+          "ctr_percent": 0,
+          "average_position": 7.8
+        },
+        {
+          "url": "https://conditionsnow.com/passes/blewett-pass/",
+          "clicks": 0,
+          "impressions": 31,
+          "ctr_percent": 0,
+          "average_position": 18.84
+        },
+        {
+          "url": "https://conditionsnow.com/passes/border-summit/",
+          "clicks": 0,
+          "impressions": 16,
+          "ctr_percent": 0,
+          "average_position": 7.19
+        },
+        {
+          "url": "https://conditionsnow.com/passes/brockway-summit/",
+          "clicks": 0,
+          "impressions": 1,
+          "ctr_percent": 0,
+          "average_position": 5
+        },
+        {
+          "url": "https://conditionsnow.com/passes/canyon-creek-pass/",
+          "clicks": 0,
+          "impressions": 12,
+          "ctr_percent": 0,
+          "average_position": 5.67
+        },
+        {
+          "url": "https://conditionsnow.com/passes/donner-pass/",
+          "clicks": 0,
+          "impressions": 54,
+          "ctr_percent": 0,
+          "average_position": 40.13
+        },
+        {
+          "url": "https://conditionsnow.com/passes/echo-summit/",
+          "clicks": 0,
+          "impressions": 15,
+          "ctr_percent": 0,
+          "average_position": 21.13
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fish-creek-summit/",
+          "clicks": 0,
+          "impressions": 12,
+          "ctr_percent": 0,
+          "average_position": 6.58
+        },
+        {
+          "url": "https://conditionsnow.com/passes/flesher-pass/",
+          "clicks": 0,
+          "impressions": 4,
+          "ctr_percent": 0,
+          "average_position": 6.25
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fourth-of-july-pass/",
+          "clicks": 0,
+          "impressions": 37,
+          "ctr_percent": 0,
+          "average_position": 27.51
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fredonyer-pass/",
+          "clicks": 0,
+          "impressions": 26,
+          "ctr_percent": 0,
+          "average_position": 10.35
+        },
+        {
+          "url": "https://conditionsnow.com/passes/georgetown-summit/",
+          "clicks": 0,
+          "impressions": 6,
+          "ctr_percent": 0,
+          "average_position": 4.5
+        },
+        {
+          "url": "https://conditionsnow.com/passes/government-camp/",
+          "clicks": 0,
+          "impressions": 19,
+          "ctr_percent": 0,
+          "average_position": 28.11
+        },
+        {
+          "url": "https://conditionsnow.com/passes/hatchet-mountain-pass/",
+          "clicks": 0,
+          "impressions": 13,
+          "ctr_percent": 0,
+          "average_position": 6.69
+        },
+        {
+          "url": "https://conditionsnow.com/passes/highland-valley-summit/",
+          "clicks": 0,
+          "impressions": 7,
+          "ctr_percent": 0,
+          "average_position": 6
+        },
+        {
+          "url": "https://conditionsnow.com/passes/horseshoe-bend-hill/",
+          "clicks": 0,
+          "impressions": 14,
+          "ctr_percent": 0,
+          "average_position": 6.14
+        },
+        {
+          "url": "https://conditionsnow.com/passes/kings-hill-pass/",
+          "clicks": 0,
+          "impressions": 11,
+          "ctr_percent": 0,
+          "average_position": 14.18
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lolo-pass/",
+          "clicks": 0,
+          "impressions": 33,
+          "ctr_percent": 0,
+          "average_position": 13.3
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lookout-pass/",
+          "clicks": 0,
+          "impressions": 42,
+          "ctr_percent": 0,
+          "average_position": 24
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lost-trail-pass/",
+          "clicks": 0,
+          "impressions": 73,
+          "ctr_percent": 0,
+          "average_position": 10.11
+        },
+        {
+          "url": "https://conditionsnow.com/passes/loup-loup-pass/",
+          "clicks": 0,
+          "impressions": 31,
+          "ctr_percent": 0,
+          "average_position": 8.03
+        },
+        {
+          "url": "https://conditionsnow.com/passes/manastash-ridge/",
+          "clicks": 0,
+          "impressions": 23,
+          "ctr_percent": 0,
+          "average_position": 9.52
+        },
+        {
+          "url": "https://conditionsnow.com/passes/midvale-hill/",
+          "clicks": 0,
+          "impressions": 3,
+          "ctr_percent": 0,
+          "average_position": 10
+        },
+        {
+          "url": "https://conditionsnow.com/passes/raynolds-pass/",
+          "clicks": 0,
+          "impressions": 16,
+          "ctr_percent": 0,
+          "average_position": 5.81
+        },
+        {
+          "url": "https://conditionsnow.com/passes/rogers-pass/",
+          "clicks": 0,
+          "impressions": 13,
+          "ctr_percent": 0,
+          "average_position": 21.77
+        },
+        {
+          "url": "https://conditionsnow.com/passes/santiam-pass/",
+          "clicks": 0,
+          "impressions": 21,
+          "ctr_percent": 0,
+          "average_position": 33.14
+        },
+        {
+          "url": "https://conditionsnow.com/passes/satus-pass/",
+          "clicks": 0,
+          "impressions": 24,
+          "ctr_percent": 0,
+          "average_position": 14.13
+        },
+        {
+          "url": "https://conditionsnow.com/passes/sherman-pass/",
+          "clicks": 0,
+          "impressions": 14,
+          "ctr_percent": 0,
+          "average_position": 10.71
+        },
+        {
+          "url": "https://conditionsnow.com/passes/snoqualmie-pass/",
+          "clicks": 0,
+          "impressions": 85,
+          "ctr_percent": 0,
+          "average_position": 58.04
+        },
+        {
+          "url": "https://conditionsnow.com/passes/stevens-pass/",
+          "clicks": 0,
+          "impressions": 28,
+          "ctr_percent": 0,
+          "average_position": 62.64
+        },
+        {
+          "url": "https://conditionsnow.com/passes/stinkingwater-pass/",
+          "clicks": 0,
+          "impressions": 14,
+          "ctr_percent": 0,
+          "average_position": 6.29
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tejon-pass/",
+          "clicks": 0,
+          "impressions": 10,
+          "ctr_percent": 0,
+          "average_position": 7.6
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tollgate/",
+          "clicks": 0,
+          "impressions": 58,
+          "ctr_percent": 0,
+          "average_position": 8.78
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tombstone-pass/",
+          "clicks": 0,
+          "impressions": 24,
+          "ctr_percent": 0,
+          "average_position": 8
+        },
+        {
+          "url": "https://conditionsnow.com/passes/white-pass/",
+          "clicks": 0,
+          "impressions": 18,
+          "ctr_percent": 0,
+          "average_position": 23.89
+        },
+        {
+          "url": "https://conditionsnow.com/passes/willamette-pass/",
+          "clicks": 0,
+          "impressions": 35,
+          "ctr_percent": 0,
+          "average_position": 21.71
+        },
+        {
+          "url": "https://conditionsnow.com/passes/willow-creek-summit/",
+          "clicks": 0,
+          "impressions": 25,
+          "ctr_percent": 0,
+          "average_position": 7.8
+        },
+        {
+          "url": "https://conditionsnow.com/roads/big-bear/",
+          "clicks": 0,
+          "impressions": 57,
+          "ctr_percent": 0,
+          "average_position": 39.88
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-26-oregon/",
+          "clicks": 0,
+          "impressions": 103,
+          "ctr_percent": 0,
+          "average_position": 11.09
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-50/",
+          "clicks": 0,
+          "impressions": 269,
+          "ctr_percent": 0,
+          "average_position": 14
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-88/",
+          "clicks": 0,
+          "impressions": 155,
+          "ctr_percent": 0,
+          "average_position": 9.81
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-29-north-dakota/",
+          "clicks": 0,
+          "impressions": 100,
+          "ctr_percent": 0,
+          "average_position": 17.61
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-35-iowa/",
+          "clicks": 0,
+          "impressions": 24,
+          "ctr_percent": 0,
+          "average_position": 32
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-80-iowa/",
+          "clicks": 0,
+          "impressions": 46,
+          "ctr_percent": 0,
+          "average_position": 30.76
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-84-idaho/",
+          "clicks": 0,
+          "impressions": 146,
+          "ctr_percent": 0,
+          "average_position": 9.23
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-84-oregon/",
+          "clicks": 0,
+          "impressions": 28,
+          "ctr_percent": 0,
+          "average_position": 18.36
+        },
+        {
+          "url": "https://conditionsnow.com/roads/lake-tahoe/",
+          "clicks": 0,
+          "impressions": 2,
+          "ctr_percent": 0,
+          "average_position": 24.5
+        },
+        {
+          "url": "https://conditionsnow.com/sources/",
+          "clicks": 0,
+          "impressions": 2,
+          "ctr_percent": 0,
+          "average_position": 45
+        },
+        {
+          "url": "https://conditionsnow.com/states/california/",
+          "clicks": 0,
+          "impressions": 22,
+          "ctr_percent": 0,
+          "average_position": 20.77
+        },
+        {
+          "url": "https://conditionsnow.com/states/iowa/",
+          "clicks": 0,
+          "impressions": 65,
+          "ctr_percent": 0,
+          "average_position": 49.28
+        },
+        {
+          "url": "https://conditionsnow.com/states/montana/",
+          "clicks": 0,
+          "impressions": 102,
+          "ctr_percent": 0,
+          "average_position": 33.52
+        },
+        {
+          "url": "https://conditionsnow.com/states/oregon/",
+          "clicks": 0,
+          "impressions": 62,
+          "ctr_percent": 0,
+          "average_position": 22.19
+        },
+        {
+          "url": "https://conditionsnow.com/states/washington/",
+          "clicks": 0,
+          "impressions": 127,
+          "ctr_percent": 0,
+          "average_position": 25.37
+        }
+      ],
+      "page_rows_omitted": 1
+    },
+    "priority_inspection": {
+      "inspected": 83,
+      "indexed": 73,
+      "not_indexed": 9,
+      "not_indexed_urls": [
+        "https://conditionsnow.com/passes/wauconda-pass/",
+        "https://conditionsnow.com/passes/siskiyou-summit/",
+        "https://conditionsnow.com/passes/deadman-pass/",
+        "https://conditionsnow.com/passes/sexton-summit/",
+        "https://conditionsnow.com/passes/stage-road-pass/",
+        "https://conditionsnow.com/passes/teton-pass/",
+        "https://conditionsnow.com/roads/i-80-california/",
+        "https://conditionsnow.com/roads/i-90-washington/",
+        "https://conditionsnow.com/states/north-dakota/"
+      ],
+      "unknown": 1,
+      "unknown_urls": [
+        "https://conditionsnow.com/passes/sherman-pass/"
+      ],
+      "indexing_requested": false,
+      "urls": [
+        {
+          "url": "https://conditionsnow.com/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T10:06:32Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/snoqualmie-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-27T16:25:46Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/stevens-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-27T16:25:46Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/white-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T22:58:28Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/blewett-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T06:06:55Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/sherman-pass/",
+          "indexed": false,
+          "verdict": "UNKNOWN",
+          "coverage_state": "UNKNOWN",
+          "indexing_state": "UNKNOWN",
+          "page_fetch_state": "UNKNOWN",
+          "robots_txt_state": "UNKNOWN",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/passes/loup-loup-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:28:30Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/satus-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T11:45:56Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/manastash-ridge/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T00:12:35Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/wauconda-pass/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "URL is unknown to Google",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/passes/donner-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T11:02:56Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/echo-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-26T21:36:45Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tejon-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T03:11:04Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/deadman-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T12:30:29Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/conway-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-28T21:11:14Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/black-butte-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T05:11:18Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/snowmans-hill-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:41:54Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/hatchet-mountain-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-28T23:56:51Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fredonyer-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T01:02:54Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/brockway-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T12:32:09Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/santiam-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-27T17:33:10Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/willamette-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T07:08:30Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/government-camp/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-27T17:10:59Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/siskiyou-summit/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "URL is unknown to Google",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/passes/deadman-pass/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "Discovered - currently not indexed",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tollgate/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T22:19:55Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/sexton-summit/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "URL is unknown to Google",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/passes/stage-road-pass/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "URL is unknown to Google",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/passes/canyon-creek-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:20:56Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/bennett-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T16:39:46Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/ochoco-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T07:59:53Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/battle-mountain-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-28T21:20:49Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tombstone-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:25:12Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/stinkingwater-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T05:17:52Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lookout-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T12:30:49Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fourth-of-july-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-27T17:05:34Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lolo-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T07:06:53Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lost-trail-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T06:14:42Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/monida-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T06:10:10Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/lewiston-hill/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:34:23Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/horseshoe-bend-hill/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T05:45:29Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/malad-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:47:53Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/sweetzer-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T14:17:41Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/pine-creek-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:40:22Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/fish-creek-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:59:10Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/georgetown-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T04:36:28Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/geneva-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:17:39Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/border-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T05:14:26Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/willow-creek-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T07:12:14Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/highland-valley-summit/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T06:08:11Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/midvale-hill/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T06:05:09Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/bozeman-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:32:43Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/homestake-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T06:08:19Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/macdonald-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T14:13:32Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/rogers-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-30T01:40:17Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/kings-hill-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T01:32:16Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/raynolds-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T01:47:46Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/big-hole-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T20:19:05Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/flesher-pass/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T00:12:17Z"
+        },
+        {
+          "url": "https://conditionsnow.com/passes/teton-pass/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "URL is unknown to Google",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-80-iowa/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:55:24Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-35-iowa/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:26:52Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/big-bear/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-30T16:35:26Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/lake-tahoe/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T12:51:01Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/us-395-eastern-sierra/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T23:47:30Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-50/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T15:47:38Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-88/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T00:32:23Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-80-california/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "Discovered - currently not indexed",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-84-oregon/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T00:13:00Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-26-oregon/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T01:12:44Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-5-oregon/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T06:02:40Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-84-idaho/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-30T16:40:43Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-90-washington/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "Discovered - currently not indexed",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-94-north-dakota/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T10:08:40Z"
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-29-north-dakota/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-12-01T10:00:55Z"
+        },
+        {
+          "url": "https://conditionsnow.com/states/iowa/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T01:14:58Z"
+        },
+        {
+          "url": "https://conditionsnow.com/states/washington/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T01:22:34Z"
+        },
+        {
+          "url": "https://conditionsnow.com/states/oregon/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T05:58:18Z"
+        },
+        {
+          "url": "https://conditionsnow.com/states/california/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T04:42:59Z"
+        },
+        {
+          "url": "https://conditionsnow.com/states/idaho/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T11:39:06Z"
+        },
+        {
+          "url": "https://conditionsnow.com/states/montana/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-29T00:43:57Z"
+        },
+        {
+          "url": "https://conditionsnow.com/states/north-dakota/",
+          "indexed": false,
+          "verdict": "NEUTRAL",
+          "coverage_state": "Discovered - currently not indexed",
+          "indexing_state": "INDEXING_STATE_UNSPECIFIED",
+          "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
+          "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
+          "last_crawl_time": null
+        },
+        {
+          "url": "https://conditionsnow.com/sources/",
+          "indexed": true,
+          "verdict": "PASS",
+          "coverage_state": "Submitted and indexed",
+          "indexing_state": "INDEXING_ALLOWED",
+          "page_fetch_state": "SUCCESSFUL",
+          "robots_txt_state": "ALLOWED",
+          "last_crawl_time": "2026-11-28T01:12:00Z"
+        }
+      ]
+    }
+  },
+  "private_fields_omitted": [
+    "credentials",
+    "complete raw query rows",
+    "country and device rows"
+  ]
+}
