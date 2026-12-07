@@ -1872,15 +1872,22 @@ def cc_points(cc_rows, c):
         yield ri, spec, cc, where, (0 if pm is None else pm)
 
 
+def cc_dists(spec, c):
+    """Caltrans districts a route spec reads, as strings: the spec's own "district" (a number, or a list when one
+    stretch crosses a district line, e.g. SR 89 over Monitor Pass is District 9 then 10), else the area's."""
+    d = spec.get("district") or c.get("district")
+    return {str(x) for x in (d if isinstance(d, list) else [d]) if x}
+
+
 def _cc_points(cc_rows, c):
     for ri, spec in enumerate(c["cc_routes"]):
-        dist = spec.get("district") or c.get("district")
+        dists = cc_dists(spec, c)
         for r in cc_rows:
             cc = r["cc"]
             loc = cc["location"]
             if loc.get("route") != spec["route"] or cc.get("inService") != "true":
                 continue
-            if dist and str(loc.get("district", "")) != str(dist):
+            if dists and str(loc.get("district", "")) not in dists:
                 continue  # US 395 also runs through District 2 (Modoc, Lassen)
             if spec.get("box"):
                 s, w, n, east = spec["box"]
@@ -1923,9 +1930,11 @@ def caltrans_segments(cc_rows, c):
         loc = cc["location"]
         code = cc["statusData"].get("status", "")
         desc = (cc["statusData"].get("statusDescription") or "").strip()
+        lv = cc_level(code, desc)
         rows.append({"ri": ri, "pm": pm, "route": spec["name"], "where": where,
                      "dir": DIRS.get(loc.get("direction", ""), ""), "cond": desc.rstrip(".") or "No report",
-                     "kind": CC_KIND.get(code, "No report"), "lv": cc_level(code, desc)})
+                     # a "ROAD CLOSED" status (Monitor Pass, 2026-12-07) is not a chain code: tally it as closed
+                     "kind": "Closed" if lv == "closed" else CC_KIND.get(code, "No report"), "lv": lv})
     # Caltrans lists some checkpoints twice (index "...-192" and "...-192a"): one row each, the worse status wins.
     order = ["closed", "snowice", "caution", "clear", "unknown"]
     best = {}
@@ -1947,6 +1956,10 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
     kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
     label = ("No chain controls now" if worst == "clear" else
              (kinds[0] if len(kinds) == 1 and worst == "snowice" else LEVELS[worst][1]))
+    shut = list(dict.fromkeys(s["where"] for s in segs if s["lv"] == "closed"))
+    if worst == "closed" and len(shut) <= 2 and any(s["lv"] != "closed" for s in segs):
+        # Q20 Highway 89: one seasonal closure (Monitor Pass) on a 240-mile route; say where, not "Closed" for all of it
+        label = "Closed at " + " and ".join(w.title() if w.isupper() else w for w in shut)
     name, short, path = c["name"], c["short"], f"/roads/{c['slug']}/"
     names = [x["name"] for x in c["cc_routes"]]
     route_words = c.get("route_words") or (  # I-5 California: two stretches of one route
@@ -2400,7 +2413,7 @@ def build():
         with open(path_cor) as f:
             for c in json.load(f)["ready"]:
                 if c.get("source") == "caltrans-cc":
-                    cc_districts |= {x.get("district") or c["district"] for x in c["cc_routes"]}
+                    cc_districts |= {int(d) for x in c["cc_routes"] for d in cc_dists(x, c)}
     for d in sorted(cc_districts):
         try:
             cc_rows += get_json(CC_URL.format(d=d), timeout=30)["data"]

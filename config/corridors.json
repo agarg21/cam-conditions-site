@@ -652,6 +652,110 @@
    ]
   },
   {
+   "slug": "highway-89-california",
+   "name": "Highway 89 in California",
+   "short": "Highway 89 California",
+   "on": "SR 89 in California",
+   "state": "CA",
+   "route": "SR 89",
+   "source": "caltrans-cc",
+   "district": 3,
+   "fill_mp": true,
+   "tz": "America/Los_Angeles",
+   "route_words": "SR 89",
+   "between": "US 395 in Mono County, Monitor Pass, Luther Pass, Lake Tahoe, Truckee, Sierraville, Graeagle, Chester and McCloud to I-5 at Mt Shasta",
+   "cc_routes": [
+    {
+     "route": "SR-89",
+     "name": "SR 89 over Monitor Pass",
+     "district": [
+      9,
+      10
+     ],
+     "via": "US 395, the Mono-Alpine county line, Monitor Pass, Markleeville, Woodfords, Picketts Junction and Luther Pass"
+    },
+    {
+     "route": "SR-89",
+     "name": "SR 89 Luther Pass to Lake Tahoe and Sierraville",
+     "district": 3,
+     "via": "Luther Pass, Christmas Valley, Emerald Bay, Tahoe City, Olympic Valley, Truckee, Little Truckee Summit, Sierraville and Calpine"
+    },
+    {
+     "route": "SR-89",
+     "name": "SR 89 Graeagle to Lassen and McCloud",
+     "district": 2,
+     "via": "Graeagle, Greenville, Canyon Dam, Chester, the Lassen park boundary, Deadhorse Summit, McCloud and I-5"
+    }
+   ],
+   "fc": {
+    "lat": 38.951367,
+    "lon": -120.085238,
+    "name": "Emerald Bay",
+    "spot": "Emerald Bay",
+    "elev_ft": 6607,
+    "elev_src": "USGS 3DEP elevation at the forecast point, read 2026-12-07",
+    "note": "at the Caltrans chain-control point on SR 89 at Emerald Bay, Lake Tahoe"
+   },
+   "scope_note": "SR 89 crosses four Caltrans districts (9, 10, 3 and 2); this page lists every in-service checkpoint from all four, south to north. Inside Lassen Volcanic National Park, Caltrans posts no checkpoints on SR 89. Some District 2 checkpoints carry no route milepost in the Caltrans feed; they are placed in order by their county postmile. The Lake Tahoe page covers SR 89 around the lake together with I-80, US 50, SR 28 and SR 267.",
+   "cam_note": "South to north along SR 89. Caltrans publishes no camera on SR 89 over Monitor Pass or Luther Pass. The SR 89 at SR 28 camera in Tahoe City is on the Lake Tahoe page and the Snowman camera is on the Snowmans Hill Summit page.",
+   "related": [
+    {
+     "slug": "snowmans-hill-summit",
+     "name": "Snowmans Hill Summit (SR 89)"
+    }
+   ],
+   "cams": [
+    {
+     "title": "US 50 at SR 89 (South Lake Tahoe)",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50athwy89/hwy50athwy89.jpg",
+     "lat": 38.913277,
+     "lon": -120.00461
+    },
+    {
+     "title": "SR 89 at Granlibakken (Tahoe City)",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atgranlibakken/hwy89atgranlibakken.jpg",
+     "lat": 39.1617,
+     "lon": -120.1447
+    },
+    {
+     "title": "SR 89 at Rampart",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atrampart/hwy89atrampart.jpg",
+     "lat": 39.165377,
+     "lon": -120.177562
+    },
+    {
+     "title": "SR 89 at Alpine Meadows",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atalpinemeadows/hwy89atalpinemeadows.jpg",
+     "lat": 39.18724,
+     "lon": -120.19489
+    },
+    {
+     "title": "SR 89 at Olympic Valley",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atolympicvalley/hwy89atolympicvalley.jpg",
+     "lat": 39.204709,
+     "lon": -120.199202
+    },
+    {
+     "title": "SR 89 at West River Street (Truckee)",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atwestriver/hwy89atwestriver.jpg",
+     "lat": 39.314744,
+     "lon": -120.204003
+    },
+    {
+     "title": "SR 36 at SR 89 (Chester)",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/sr36sr89/sr36sr89.jpg",
+     "lat": 40.278999,
+     "lon": -121.25358
+    },
+    {
+     "title": "SR 299 at SR 89 (Burney)",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/sr299sr89/sr299sr89.jpg",
+     "lat": 40.93794,
+     "lon": -121.60671
+    }
+   ]
+  },
+  {
    "slug": "i-84-oregon",
    "name": "I-84 in Oregon",
    "short": "I-84",
