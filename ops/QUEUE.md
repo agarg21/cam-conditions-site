@@ -302,7 +302,12 @@
    MT also Bozeman, Homestake, MacDonald pass pages. Feeds: IA/NE CARS `/api/graphql`; SD/MT Iteris
    `*.cdn.iteris-atis.com/geojson/icons/metadata/icons.<layer>.geojson`. Targets: IA 40.5K, MT 27.1K, SD 6.6K, NE ~6K/mo.
 7. **Q8 Colorado.** blocked (waiting for CDOT reply to the 2026-11-27 request; owner reads hello@ mail).
-8. **Q9 Search Console.** blocked (no API access from cloud; see OWNER open question once raised).
+8. **Q9 Search Console.** open (unblocked by D34: daily read-only snapshot in ops/gsc-snapshots/, 10:17Z). READ 2026-12-07 08:20Z
+   (first snapshot, data to 12-05): 28 days 105 clicks / 9,019 impressions, CTR 1.16%, avg position 15.2; sitemap OK, 83 URLs; inspection
+   73/83 indexed. Unknown to Google: /passes/{teton-pass,wauconda-pass,siskiyou-summit,sexton-summit,stage-road-pass}/; discovered, not
+   indexed: /passes/deadman-pass/, /roads/i-80-california/, /roads/i-90-washington/, /states/north-dakota/; /passes/sherman-pass/ inspection
+   UNKNOWN. All 10 return 200, self-canonical, no robots meta, in the sitemap and linked from the home page: no site defect. Put the 5
+   unknown on to_index (D12). NEXT: glance at each daily snapshot; act only on a site defect (sitemap error, non-200, noindex).
 
 ## NOT NOW
 - B2B pilots/outreach: drafts allowed under D6 once readings work; sending is owner only. Paid ads. App.

@@ -11,7 +11,7 @@
 - D34 (2026-12-07, owner: "Search console - set that up as well") DONE by Claude in chat: family-tripwise-gsc-reader (read-only service
   account) added as a Restricted user on sc-domain:conditionsnow.com; daily gsc-snapshot.yml (10:17Z) ports the Family Tripwise
   collector. OWNER TASK: paste a JSON key for that service account into the repo secret GSC_SERVICE_ACCOUNT_JSON (the same key as
-  family-tripwise works). Until then the workflow logs 'not configured' and does nothing.
+  family-tripwise works). Until then the workflow logs 'not configured' and does nothing. Key is in: first snapshot committed 07:09Z (ops/gsc-snapshots/2026-12-07.md; operator read it 08:20Z, Q9).
 - D31 (2026-12-04 01:37Z, owner: "We are out of Claude API credits for image understanding, figure out how to work without it - ok
   if our quality degrades a bit, but pages should load"). DONE in chat: read_cams probes the API once per run with cameras due; on a
   billing/auth refusal it runs student-only (bare where every guardrail is clear, no spot checks, no batches, no Opus); other cameras
