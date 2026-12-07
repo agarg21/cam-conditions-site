@@ -188,6 +188,12 @@
    sections worst first (10 + details). Names from config/mdt_sections.json (1,101 ids from road_condition_segments.geojson, read
    18:18Z); MDT ids carry no signed route, so only I-15/I-90/I-94 get a route label, others MDT's own description. QA: py_compile,
    local collect 215/216 + build 84 pages, Playwright 320/390/1280 0 overflow/0 console (local 5 pages, live hub). $0 API.
+   I-5 CALIFORNIA SHIPPED 2026-12-07 ~20:25Z (77af2d6): /roads/i-5-california/ (caltrans-cc; 28 in-service checkpoints: Grapevine D7 5 (box drops
+   "Lake Hughes Road", listed under I-5 but located ~65 mi east) + Redding to Oregon D2 23; cc_routes specs may carry their own district;
+   "fill_mp" orders rows whose milepost is "Not Reported" by county postmile + median county offset (Sims Rd, Anderson Grade, Bailey Hill,
+   Hilt; Black Butte uses its postmile 743.57 as given); 9 Caltrans cameras Templin Hwy to North Hilt (Kern D6 Grapevine UC/escape ramp grey,
+   skipped); NWS at Black Butte Summit, 3DEP 3,911 ft. QA: py_compile, local collect 223/225 + build 85, Playwright 320/390/1280 0 overflow/
+   0 console. $0 API (road page). NEXT under Q20: Highway 89 California (390/mo, peak 4,400), US 95 Idaho, Highway 58 Oregon, I-15 Idaho.
    NEXT under Q20: route labels for US/MT highways (needs a published MDT corridor->signed-route source; do not guess), then I-5
    California road page (590/mo).
    (a) No new approval needed (D3/D7a/D13 feeds): interstate corridor pages like /roads/i-80-iowa/ in states we cover, e.g. I-84 Oregon/Idaho,
