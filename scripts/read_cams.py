@@ -290,7 +290,7 @@ def cascade_split(due, run_dir, now, storm, snow6, cfg, answer_fn=None):
             tally["no student answer"] += 1
             continue
         p = c["pass"]
-        if snow_on and a["pu"] >= umin and 1 - a["pb"] >= sgate:
+        if snow_on and a["pu"] >= umin and 1 - a["pb"] >= sgate and sun_ok(p, now, float(cfg.get("snow_min_sun", 3.0))):
             tally["student snow"] += 1
             student.append((c, {"s": "partly", "u": "ok", "k": round(1 - a["pb"], 2), "cl": None, "b": None, "f": None,
                                 "v": None, "pb": a["pb"], "pu": a["pu"], "pf": a.get("pf"), "h": hname, "ms": 1}))
@@ -465,6 +465,23 @@ def latest_run():
         return None, {}
     with open(runs[-1]) as f:
         return os.path.dirname(runs[-1]), json.load(f)
+
+
+_PASSES = {}
+
+
+def sun_ok(slug, now, min_sun):
+    """D33 follow-up (12-07: Raynolds Pass called snow on dark twilight lanes while MDT said Dry): the student's snow call
+    needs the sun at least min_sun degrees up. Unknown pass or error: allow (the bare path has its own rules)."""
+    try:
+        if not _PASSES:
+            with open(os.path.join(ROOT, "config", "passes.json")) as f:
+                _PASSES.update({x["slug"]: x for x in json.load(f)["ready"]})
+        import bakeoff as b
+        p = _PASSES[slug]
+        return b.sun_elevation(p["lat"], p["lon"], now) >= min_sun
+    except Exception:
+        return True
 
 
 def api_ok(b, key):
