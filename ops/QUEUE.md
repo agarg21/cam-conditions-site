@@ -193,9 +193,17 @@
    "fill_mp" orders rows whose milepost is "Not Reported" by county postmile + median county offset (Sims Rd, Anderson Grade, Bailey Hill,
    Hilt; Black Butte uses its postmile 743.57 as given); 9 Caltrans cameras Templin Hwy to North Hilt (Kern D6 Grapevine UC/escape ramp grey,
    skipped); NWS at Black Butte Summit, 3DEP 3,911 ft. QA: py_compile, local collect 223/225 + build 85, Playwright 320/390/1280 0 overflow/
-   0 console. $0 API (road page). NEXT under Q20: Highway 89 California (390/mo, peak 4,400), US 95 Idaho, Highway 58 Oregon, I-15 Idaho.
-   NEXT under Q20: route labels for US/MT highways (needs a published MDT corridor->signed-route source; do not guess), then I-5
-   California road page (590/mo).
+   0 console. $0 API (road page).
+   HIGHWAY 89 CALIFORNIA SHIPPED 2026-12-07 ~22:30Z (03e0326): /roads/highway-89-california/ (short 'Highway 89 California'; US 89 in UT/AZ
+   share the name): 50 in-service Caltrans SR-89 checkpoints from 4 districts in 3 stretches south to north (Monitor Pass D9+D10 7: specs
+   may list districts; Luther Pass to Sierraville D3 26; Graeagle to Lassen and McCloud D2 17, fill_mp places Deadhorse Summit). Monitor
+   Pass D10 'ROAD CLOSED' / 'Closed to traffic' since 2026-11-13 (seasonal): tallies as 'closed' now (was 'no report' on every cc page) and
+   the verdict says 'Closed at Monitor Pass' when 1-2 checkpoints are closed and others are not. 8 Caltrans cameras (US 50 at SR 89 SLT,
+   Granlibakken, Rampart, Alpine Meadows, Olympic Valley, West River Truckee, SR 36/SR 89 Chester, SR 299/SR 89 Burney; none on Monitor or
+   Luther Pass; hwy89athwy28 and snowman stay on their pages); NWS at Emerald Bay, 3DEP 6,607 ft. QA: py_compile, local collect 233/233 +
+   build 86, Playwright 320/390/1280 0 overflow/0 console. $0 API.
+   NEXT under Q20: US 95 Idaho (210+110/mo, peak 3,600), Highway 58 Oregon (170, 1,900), I-15 Idaho (140, 6,600), I-82 (90, 3,600).
+   Also: route labels for US/MT highways (needs a published MDT corridor->signed-route source; do not guess).
    (a) No new approval needed (D3/D7a/D13 feeds): interstate corridor pages like /roads/i-80-iowa/ in states we cover, e.g. I-84 Oregon/Idaho,
    I-90 Washington (Snoqualmie to Spokane), I-90/I-15/I-94 Montana, I-15 Idaho, I-5 Oregon (Siskiyou to Portland); same rules as Q16 (official
    layer as published, credited cameras, one batch per run). Rank by demand once the keyword batch below lands.
