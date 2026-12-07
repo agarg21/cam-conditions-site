@@ -5,6 +5,9 @@
 - D35 (2026-12-07 07:06Z, owner: "lets keep using our model whereever we can if possible") DONE: config/student.json allow "all" (the
   student may answer on every pass, labelled or not; same guardrails, gates, spot checks and D21 rollback). Same message: owner OK to set
   up a Gemini key for a labeller bake-off (owner creates the key in AI Studio and pastes it as GEMINI_API_KEY; Claude never handles it).
+  12-07 08:25Z: key added (project Form Lab, billing tier 'Tier 1 Postpay'); every call returns HTTP 402 'prepayment credits are
+  depleted'. Owner choice: a key from a NEW AI Studio project without billing (free tier, rate-limited, Google may use inputs) or
+  prepay credit on Form Lab (spend > $5 needs a yes). scripts/gemini_teacher.py + gemini.yml are ready (probe, humantest).
 - D34 (2026-12-07, owner: "Search console - set that up as well") DONE by Claude in chat: family-tripwise-gsc-reader (read-only service
   account) added as a Restricted user on sc-domain:conditionsnow.com; daily gsc-snapshot.yml (10:17Z) ports the Family Tripwise
   collector. OWNER TASK: paste a JSON key for that service account into the repo secret GSC_SERVICE_ACCOUNT_JSON (the same key as
