@@ -159,6 +159,8 @@
   Should a snow call made by the student alone (no Claude check) stop counting toward "snow seen 6h" when the pass's official report is
   fresh (< 12 h) and says dry/bare, so the next hourly student read can show bare at 0.95 with every other guardrail? Snow calls from
   Claude, storm mode, forecast snow and official snow/ice/chains still block bare as now. Recommend YES (small read_cams change, $0).
+  Note: 7ed3928 (Claude in chat, 16:17Z) already stops student snow calls below 3 deg sun, which would have prevented this one; D36
+  is only about undoing any later wrong student snow call.
 - D30 (2026-12-04 00:40Z, operator, URGENT, owner only) Anthropic API credit balance is empty: since the 2026-12-04 00:01Z collect run every
   Claude call returns HTTP 400 "Your credit balance is too low" (last good run 2026-12-03 23:39Z, read 17/17, $0.07). Camera readings on storm
   passes stopped (pages keep the last reading with its time, e.g. Donner 'Read at 3:21 PM'; student-alone bare reads still work), and label
