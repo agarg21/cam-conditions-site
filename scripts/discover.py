@@ -218,6 +218,8 @@ def wsdot():
 
 # Q20a corridor pages (2026-11-30): every official report and camera on a whole route, to pick the corridor page layer.
 CORRIDOR_ROUTES = {"I84": "I-84", "US26": "US 26", "I5": "I-5"}
+# Q20 (2026-12-08): Idaho road pages after I-84: US 95 (Oregon line to Canada), then I-15
+IDAHO_CORRIDOR_ROUTES = {"I84": "I-84", "US95": "US 95", "I15": "I-15"}
 
 
 def corridors():
@@ -269,20 +271,24 @@ def corridors():
         print("IDAHO511_KEY not set; skipping corridor Idaho")
         return
     st, body = get("https://511.idaho.gov/api/v3/get/winterroads?key=" + key + "&format=json")
-    rows = [r for r in (json.loads(body) if st == 200 else []) if norm_route(r.get("RoadwayName")) == "I84"]
-    print(f"\n=== CORRIDOR Idaho winterroads on I-84: HTTP {st}, {len(rows)} segments")
-    for r in rows:
-        print(f"     {r.get('RoadwayName')} | {r.get('LocationDescription')} | {r.get('Overall Status')} | updated {r.get('LastUpdated')}")
-    st, body = get("https://511.idaho.gov/api/v2/get/cameras?key=" + key + "&format=json")
-    cams = json.loads(body) if st == 200 else []
-    rows = [c for c in cams if norm_route(c.get("Roadway")) == "I84" or "I-84" in (c.get("Location") or "")]
-    rows.sort(key=lambda c: c.get("Longitude") or 0)
-    print(f"\n=== CORRIDOR Idaho cameras on I-84 (west to east): {len(rows)}")
-    for c in rows:
-        for v in c.get("Views", []):
-            print(f"     cam {c['Id']} {c.get('Source')} | {c.get('Location')} | {c.get('Latitude')},{c.get('Longitude')}"
-                  f" | view {v['Id']} {v['Status']} {v['Url']} | {v.get('Description')}")
-
+    segs = json.loads(body) if st == 200 else []
+    st2, body2 = get("https://511.idaho.gov/api/v2/get/cameras?key=" + key + "&format=json")
+    cams = json.loads(body2) if st2 == 200 else []
+    for rid, name in IDAHO_CORRIDOR_ROUTES.items():
+        rows = [r for r in segs if norm_route(r.get("RoadwayName")) == rid]
+        print(f"\n=== CORRIDOR Idaho winterroads on {name}: HTTP {st}, {len(rows)} segments")
+        for r in rows:
+            print(f"     {r.get('RoadwayName')} | {r.get('LocationDescription')} | {r.get('Overall Status')}"
+                  f" | special {r.get('Special Conditions')} | updated {r.get('LastUpdated')}")
+        dash = name.replace(" ", "-")
+        rows = [c for c in cams if norm_route(c.get("Roadway")) == rid or dash in (c.get("Location") or "")]
+        # I-84 runs west to east; US 95 and I-15 run south to north
+        rows.sort(key=lambda c: (c.get("Longitude") or 0) if rid == "I84" else (c.get("Latitude") or 0))
+        print(f"\n=== CORRIDOR Idaho cameras on {name} ({'west to east' if rid == 'I84' else 'south to north'}): {len(rows)}")
+        for c in rows:
+            for v in c.get("Views", []):
+                print(f"     cam {c['Id']} {c.get('Source')} | {c.get('Location')} | {c.get('Latitude')},{c.get('Longitude')}"
+                      f" | view {v['Id']} {v['Status']} {v['Url']} | {v.get('Description')}")
 
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
