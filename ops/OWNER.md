@@ -150,6 +150,14 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D37 (2026-12-08 00:55Z, operator, LIVE DEFECT, owner only) Every Idaho camera on the site shows "These cameras are offline right
+  now" (17 Idaho pass pages, /roads/i-84-idaho/, new /roads/us-95-idaho/): since the 2026-12-06 ~18:20Z collect run, every
+  511.idaho.gov/map/Cctv image request from GitHub's runners gets HTTP 403 from CloudFront (discovery probe 2e25dcb -> 51e8d3d); the
+  same URLs return current JPEGs from other networks, and the keyed Idaho 511 API (road segments, camera list) still answers the
+  runners, so official Idaho conditions stay live. Collect saves 189/243 images (all 54 misses are Idaho). We must not route around
+  the block. Should Apoorva (or Claude in chat with an Approved row) write to Idaho 511 / ITD (the contact tied to IDAHO511_KEY) asking
+  them to allow our collector (User-Agent 'ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)', ~every 15 min,
+  ~54 images per run, from GitHub Actions) or name an approved image endpoint for key holders? Recommend YES.
 - D36 (2026-12-07 16:30Z, operator, Q33/D33) A wrong student snow call can't be undone for 6 h while the API is out. Raynolds Pass
   (MT) has shown "Cameras at 7:21 AM: some snow or slush on the lanes" (student alone, twilight image) since 14:21Z next to MDT "Dry";
   the 16:11Z image shows dry dark lanes with snow only on the shoulders. Why it sticks: the student's own snow call puts the pass in

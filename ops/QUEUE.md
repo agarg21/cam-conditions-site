@@ -1,5 +1,10 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
+00. **Q34 LIVE DEFECT: Idaho cameras offline on every Idaho page since 2026-12-06 ~18:20Z.** blocked (OWNER D37). Collect logs
+   'saved 189/243' (all 54 misses Idaho); discovery probe from a runner (2e25dcb): 511.idaho.gov/map/Cctv/460 and /388 -> HTTP 403
+   CloudFront HTML; same URLs 200 JPEG from the operator sandbox; keyed API still 200. Pages honestly say 'cameras are offline'. Do
+   not work around the block (no proxies, no other hosts). NEXT: after D37, re-run the probe (push scripts/discover.py) and check
+   the collect log count returns to 243/243.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
@@ -202,7 +207,14 @@
    Granlibakken, Rampart, Alpine Meadows, Olympic Valley, West River Truckee, SR 36/SR 89 Chester, SR 299/SR 89 Burney; none on Monitor or
    Luther Pass; hwy89athwy28 and snowman stay on their pages); NWS at Emerald Bay, 3DEP 6,607 ft. QA: py_compile, local collect 233/233 +
    build 86, Playwright 320/390/1280 0 overflow/0 console. $0 API.
-   NEXT under Q20: US 95 Idaho (210+110/mo, peak 3,600), Highway 58 Oregon (170, 1,900), I-15 Idaho (140, 6,600), I-82 (90, 3,600).
+   US 95 IDAHO SHIPPED 2026-12-08 ~00:45Z (e3cb02f): /roads/us-95-idaho/ (idaho-511, order south-north): every Idaho 511 winter-road segment on
+   US 95, 27 segments MP 0 Oregon line to MP 538 Canada line with no gaps (discovery 47236c3 -> 03dc970 now lists Idaho segments + cameras on
+   US 95 and I-15). 10 ITD RWIS cameras, one view each, Ion Summit MP 3.5 to Five Mile Hill MP 526, titled by ITD's overlay milepost and the
+   Idaho 511 segment they sit in; Midvale/Lewiston Hill cams stay on their pass pages, White Bird Hill RWIS offline ('Site Relocation'), Moscow
+   and Coeur d'Alene city-street ITDNET cams, ODOT Jordan Valley and a Nevada cam skipped. tz Pacific (most of the route). At discovery 00:28Z:
+   13 Wet (White Bird to Sandpoint), 14 Dry; specials 'Animals on Roadway', 'Rock Fall' (shown, not escalated), 'Reduced Visibility'. $0 API.
+   NEXT under Q20: I-15 Idaho (140, peak 6,600; 9 Idaho 511 segments MP 0-196 + 17 cameras already in docs/discovery/feeds.txt; Malad Summit and
+   Monida Pass have pass pages), Highway 58 Oregon (170, 1,900), I-82 (90, 3,600).
    Also: route labels for US/MT highways (needs a published MDT corridor->signed-route source; do not guess).
    (a) No new approval needed (D3/D7a/D13 feeds): interstate corridor pages like /roads/i-80-iowa/ in states we cover, e.g. I-84 Oregon/Idaho,
    I-90 Washington (Snoqualmie to Spokane), I-90/I-15/I-94 Montana, I-15 Idaho, I-5 Oregon (Siskiyou to Portland); same rules as Q16 (official
