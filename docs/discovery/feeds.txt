@@ -9,7 +9,7 @@
   3 | Chinook Pass SR 410 | 46.8717,-121.515483 | elev 5430 | road SR 410 Chinook Pass is closed for the season due to adverse conditions and avalanche risk. Eastbound closure is at milepost 57, Crystal Mountain Boulevard, 12 miles west of the summit. Westbound closure is at milepost 74.5, Morse Creek, 5 miles east of the summit. | /Date(1795233310420-0800)/
   5 | Crystal to Greenwater SR 410 | 47.073008417,-121.577912874 | elev 2600 | road Bare and Wet. | /Date(1795036915087-0800)/
   15 | Disautel Pass SR 155 | 48.281757946,-119.143406439 | elev 3252 | road Bare and wet. | /Date(1796681049950-0800)/
-  14 | Loup Loup Pass SR 20 | 48.387763059,-119.889745723 | elev 4020 | road Bare and wet with slush in places.  | /Date(1796675041987-0800)/
+  14 | Loup Loup Pass SR 20 | 48.387763059,-119.889745723 | elev 4020 | road Bare and wet with ice in places.  | /Date(1796695068197-0800)/
   13 | Manastash Ridge I-82 | 46.881665326,-120.424877484 | elev 2672 | road Mostly bare and dry | /Date(1796671202747-0800)/
   6 | Mt. Baker Hwy SR 542 | 48.864609918,-121.668538475 | elev 4250 | road Snow & ice in places. | /Date(1796651078223-0800)/
   7 | North Cascade Hwy SR 20 | 48.503490448,-120.711911906 | elev 5477 | road SR 20 North Cascades Highway is closed for the winter from the Ross Dam trailhead at milepost 134, across Washington and Rainy passes, to the Silver Star Gate at Milepost 178, 14 miles west of Winthrop. | /Date(1796070342193-0800)/
@@ -380,8 +380,8 @@
   Canyon Creek Pass I-5: 12.5 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-07T15:22:57.573-08:00
   Bennett Pass OR 35: 0.3 km | BENNETT PASS/MT HOOD MEADOWS | OR35 MP 62.0-68.0 | road 1.0 | entry 2026-12-07T15:33:14.873-08:00
   Bennett Pass OR 35: 2.0 km | WHITE RIVER | OR35 MP 60.0-62.0 | road 1.0 | entry 2026-12-07T15:14:32.05-08:00
-  Ochoco Pass US 26: 0.1 km | OCHOCO SUMMIT | US26 MP 57.3-50.0 | road 2.0 | entry 2026-12-07T09:38:22.767-08:00
   Ochoco Pass US 26: 47.8 km | CONDON | OR19 MP 22.1-73.6 | road 1.0 | entry 2026-12-07T15:02:11.243-08:00
+  Ochoco Pass US 26: 63.3 km | SHANIKO | US97 MP 56.04-56.04 | road 1.0 | entry 2026-12-07T15:03:49.95-08:00
   Dixie Summit US 26: 8.4 km | AUSTIN | US26 MP 190.47-191.3 | road 0.0 | entry 2026-12-07T15:09:44.447-08:00
   Dixie Summit US 26: 8.8 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 0.0 | entry 2026-12-07T15:09:39.89-08:00
   Blue Mountain Summit US 26: 8.6 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 0.0 | entry 2026-12-07T15:09:39.89-08:00
@@ -403,7 +403,7 @@
 
 === ODOT RW/Reports: HTTP 200
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "road-weather-reports": [{"station-id": "int", "entry-time": "str", "expiry-time": "str", "location": {"location-name": "str", "route-id": "str", "hwy-id": "str", "start-location": "dict", "end-location": "dict"}, "air-temperature": "float", "snowfall-accum-rate": "float", "adjacent-snow-depth": "float", "weather-conditions": {"weather-id": "float"}, "road-conditions": {"road-cond-id": "float"}, "commercial-vehicle-restriction": {"restriction-id": "float", "restriction-type": "str"}, "driving-restriction": {"restriction-id": "str", "restriction-start-milepost": "float", "restriction-end-milepost": "float"}, "comments": "str"}]}
-  103 items
+  99 items
    {"station-id": 170, "entry-time": "2026-12-07T15:10:16.22-08:00", "expiry-time": "2026-12-07T23:10:15.793-08:00", "location": {"location-name": "MT BACHELOR", "route-id": "HWY372", "hwy-id": "372", "start-location": {"start-lat": 43.99031, "start-long": -121.43015, "start-milepost": 9.0}, "end-location": {"end-lat": 44.00237, "end-long": -121.66622, "end-milepost": 21.98}}, "air-temperature": 2.8, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 5.0, "weather-conditions": {"weather-id": 2.0}, "road-conditions": {"road-cond-id": 1.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
    {"station-id": 41, "entry-time": "2026-12-07T15:21:10.823-08:00", "expiry-time": "2026-12-07T23:21:00-08:00", "location": {"location-name": "N DOUGLAS COUNTY LINE", "route-id": "I5", "hwy-id": "1", "start-location": {"start-lat": 43.68094, "start-long": -123.19749, "start-milepost": 160.0}, "end-location": {"end-lat": 43.75373, "end-long": -123.13819, "end-milepost": 168.0}}, "air-temperature": 6.7, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 0.0, "weather-conditions": {"weather-id": 2.0}, "road-conditions": {"road-cond-id": 1.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
 
@@ -411,7 +411,7 @@
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "road-weather-items": {"weather-condition-list": [{"weather-id": "int", "weather-desc": "str"}], "road-condition-list": [{"road-cond-id": "int", "road-cond-desc": "str"}], "commercial-vehicle-restriction-list": [{"restriction-id": "int", "restriction-desc": "str", "restriction-type": "str"}], "driving-restriction-list": [{"restriction-id": "str", "restriction-desc": "str"}]}}
   0 items
 
-=== CORRIDOR ODOT RW/Reports: HTTP 200, 103 reports; route ids seen: ['HWY372', 'I5', 'I84', 'OR11', 'OR138', 'OR140', 'OR173', 'OR19', 'OR204', 'OR207', 'OR22', 'OR230', 'OR238', 'OR273', 'OR3', 'OR31', 'OR35', 'OR42', 'OR58', 'OR6', 'OR62', 'OR66', 'OR7', 'OR82', 'OR86', 'US197', 'US199', 'US20', 'US26', 'US30', 'US395', 'US95', 'US97']
+=== CORRIDOR ODOT RW/Reports: HTTP 200, 99 reports; route ids seen: ['HWY372', 'I5', 'I84', 'OR11', 'OR138', 'OR140', 'OR173', 'OR19', 'OR204', 'OR207', 'OR22', 'OR230', 'OR238', 'OR273', 'OR3', 'OR31', 'OR35', 'OR42', 'OR58', 'OR6', 'OR62', 'OR66', 'OR7', 'OR82', 'OR86', 'US197', 'US199', 'US20', 'US26', 'US30', 'US395', 'US95', 'US97']
 
   -- ODOT reports on I-84: 20
      TROUTDALE - CASCADE LOCKS | MP 13.03-44.0 | 45.54143,-122.47744 to 45.66382,-121.89318 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-07T15:32:52.497-08:00 | expiry 2026-12-07T23:32:52.39-08:00
@@ -435,13 +435,11 @@
      BURNT RIVER CANYON | MP 328.0-352.0 | 44.580732,-117.453506 to 44.261043,-117.183201 | road Spots of Ice | weather Clear / No Precip | chains Carry Chains or Traction Tires | entry 2026-12-07T15:17:15.16-08:00 | expiry 2026-12-07T23:17:14.983-08:00
      THREE MILE HILL | MP 352.0-374.0 | 44.30147,-117.23785 to 44.05406,-116.98344 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-07T15:07:19.46-08:00 | expiry 2026-12-07T23:07:19.29-08:00
 
-  -- ODOT reports on US 26: 9
+  -- ODOT reports on US 26: 7
      SUNSET SUMMIT | MP 37.73-45.43 | 45.75962,-123.2999 to 45.6829,-123.19716 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-07T15:45:05.963-08:00 | expiry 2026-12-07T23:45:05.873-08:00
      GOVERNMENT CAMP | MP 42.5-60.0 | 45.34233,-121.93776 to 45.28391,-121.67884 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-07T15:13:56.49-08:00 | expiry 2026-12-07T23:13:00-08:00
-     OCHOCO SUMMIT | MP 57.3-50.0 | 44.56551,-120.29939 to 44.50143,-120.38593 | road Spots of Ice | weather Clear / No Precip | chains Carry Chains or Traction Tires | entry 2026-12-07T09:38:22.767-08:00 | expiry 2026-12-07T17:38:22.447-08:00
      BLUE BOX PASS | MP 59.57-67.0 | 45.2568,-121.7121 to 45.1668,-121.66463 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-07T15:09:01.29-08:00 | expiry 2026-12-07T23:09:00.847-08:00
      WARM SPRINGS JCT | MP 67.0-75.5 | 45.1668,-121.66463 to 45.08994,-121.54793 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-07T15:08:54.523-08:00 | expiry 2026-12-07T23:08:53.987-08:00
-     WARM SPRINGS GRADE | MP 99.0-103.0 | 44.79873,-121.33471 to 44.76557,-121.2729 | road Spots of Ice | weather Partly Cloudy | chains <No Restriction> | entry 2026-12-07T09:36:30.98-08:00 | expiry 2026-12-07T17:36:30.687-08:00
      AUSTIN | MP 190.47-191.3 | 44.57257,-118.5044 to 44.57607,-118.48937 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-07T15:09:44.447-08:00 | expiry 2026-12-07T23:09:44.273-08:00
      ELDORADO PASS | MP 218.43-225.23 | 44.39695,-118.11283 to 44.3259,-118.0599 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-07T15:09:30.793-08:00 | expiry 2026-12-07T23:09:30.6-08:00
      BROGAN HILL | MP 231.12-253.84 | 44.32412,-117.94494 to 44.25057,-117.52346 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-07T15:15:30.017-08:00 | expiry 2026-12-07T23:15:29.833-08:00
@@ -455,6 +453,10 @@
      ROBERTS MT HILL | MP 114.4-118.69 | 43.086366,-123.366557 to 43.140931,-123.364906 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-07T15:21:54.697-08:00 | expiry 2026-12-07T23:21:00-08:00
      RICE HILL | MP 146.49-148.49 | 43.51584,-123.31421 to 43.53806,-123.29154 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-07T15:21:40.04-08:00 | expiry 2026-12-07T23:21:00-08:00
      N DOUGLAS COUNTY LINE | MP 160.0-168.0 | 43.68094,-123.19749 to 43.75373,-123.13819 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-07T15:21:10.823-08:00 | expiry 2026-12-07T23:21:00-08:00
+
+  -- ODOT reports on OR 58: 2
+     WILLAMETTE PASS | MP 48.7-69.52 | 43.673488,-122.239375 to 43.526769,-121.943092 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-07T15:51:30.157-08:00 | expiry 2026-12-07T23:51:00-08:00
+     WILLAMETTE PASS EAST | MP 77.42-70.0 | 43.43496,-121.8586 to 43.52011,-121.94034 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-07T15:30:31.13-08:00 | expiry 2026-12-07T23:30:00-08:00
 
 === CORRIDOR ODOT Cctv/Inventory: HTTP 200, 1126 cameras
 
@@ -767,6 +769,15 @@
      MP 308.05 | 1146 | I-5 Bridge SB S.End | 45.61396,-122.67783 | http://www.TripCheck.com/roadcams/cams/I-5 Bridge SB S.End_pid4672.jpg | I-5 at Interstate Bridge SB (South End)
      MP 308.37 | 1147 | I-5 Bridge NB Mid | 45.61789,-122.67505 | http://www.TripCheck.com/roadcams/cams/I-5 Bridge NB Mid_pid4674.jpg | I-5 at Interstate Bridge NB (Midspan)
      MP 308.7 | 1148 | I-5 Bridge SB North End | 45.6202,-122.67417 | http://www.TripCheck.com/roadcams/cams/I-5 Bridge SB North_pid4676.jpg | I-5 at Interstate Bridge SB (North End)
+
+  -- ODOT cameras on OR 58: 7
+     MP 0.86 | 1117 | OR58 WB MP0.86 | 43.99247,-122.99438 | http://www.TripCheck.com/roadcams/cams/ORE58 WB MP0.86_pid4614.jpg | OR58 at MP0.86
+     MP 0.86 | 1118 | OR58 EB MP0.86 | 43.99247,-122.99438 | http://www.TripCheck.com/roadcams/cams/ORE58 EB MP0.86_pid4616.jpg | OR58 EB at MP0.86
+     MP 35.48 | 927 | OR58 at Crestview E | 43.74461,-122.46713 | http://www.TripCheck.com/roadcams/cams/ORE58 at Crestview E_pid4183.jpg | Oakridge - OR58 at Crestview St.
+     MP 55.95 | 639 | OR58 at Salt Creek Tunnel WB | 43.61698,-122.13565 | http://www.TripCheck.com/roadcams/cams/ORE58 at Salt Creek Tunnel WB_pid3021.JPG | OR58 at Salt Creek Tunnel
+     MP 55.95 | 640 | OR58 at Salt Creek Tunnel EB | 43.61698,-122.13565 | http://www.TripCheck.com/roadcams/cams/ORE58 at Salt Creek Tunnel EB_pid3025.JPG | OR58 at Salt Creek Tunnel
+     MP 62.0 | 207 | OR58 at Willamette Pass | 43.59702,-122.03383 | http://www.TripCheck.com/roadcams/cams/WillamettePass_pid658.jpg | OR58 at Willamette Pass
+     MP 62.0 | 721 | OR58 at Willamette Pass W | 43.59702,-122.03386 | http://www.TripCheck.com/roadcams/cams/Willamette Pass_pid3351.JPG | OR58 at Willamette Pass
 
 === CORRIDOR Idaho winterroads on I-84: HTTP 200, 16 segments
      I-84 | Mountain Home/Glenns Ferry From MP 95 to MP 121 | Dry | special [] | updated 1796669143
