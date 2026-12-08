@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera). I-84 Idaho (2026-11-30): every Idaho 511 winter-road segment on I-84 (idaho_winterroads.json, IDAHO511_KEY), wording as published; 8 ITD RWIS cameras MP 3 to MP 228, each verified as a current JPEG 2026-11-30 13:25Z (overlay times 06:03-06:22 MST); Sweetzer Summit cameras stay on its pass page; ACHD and ODOT cameras on the Idaho 511 map skipped. I-90 Washington (2026-11-30): WSDOT public ArcGIS layers (TravelInfoMtPassReports pass report, TravelInfoRoadAlerts road reports and alerts, TravelInfoCamerasWeather cameras; D3), 10 WSDOT cameras picked 15:20Z, each a current JPEG, titles as WSDOT publishes them. I-80 California (2026-11-30, Q20a): Caltrans D3 chain-control points on I-80 (Applegate to Mogul) from ccStatusD03.json, plus Caltrans truck-screening notices (status TS) listed apart; 7 Caltrans D3 cameras Applegate to Floriston not on the Donner Pass page, each verified as a current JPEG 2026-11-30 16:19Z (Whitmore Grade skipped: 'Temporarily Unavailable'; Truckee Scales EB skipped: shows the scale yard, not the road). North Dakota (2026-11-30, D23): NDDOT published GeoJSON feeds (travelfiles.dot.nd.gov/geojson_nc/: roads.json segment conditions, alerts.json, cameras.json; terms on NDDOT's Web Map Services page: ETL use, not consumed directly by a public app, no faster than every 5 minutes, NDDOT name not in our title, 'provided as-is and without liability from the NDDOT' in the description). I-94: 9 NDDOT cameras Beach MP 0.5 to Casselton MP 330.5, I-29: 7 NDDOT cameras SD line MP 1 to Pembina MP 215, each a current 1920x1080 JPEG at 19:03-19:15Z 2026-11-30, one view per site looking along the road; Painted Canyon ('Image Not Available') and Tappen (404) skipped. I-90 Montana (2026-12-07, Q20a, D7a): every MDT road-condition section on I-90 (41, Lookout Pass to the Wyoming line), section names and mileposts from MDT's road_condition_segments.geojson (geojson/icons/metadata/, what 511mt.net reads; routes C000090A/C000090D; start_ldist/end_ldist are MDT linear distances, kept for order only: they run up to ~2 miles below signed mileposts, so pages show no mileposts), conditions each run from mt3/road_conditions.json; 10 MDT RWIS cameras Taft to Aberdeen Hill not on the Homestake and Bozeman Pass pages, each a complete current 1280x720 JPEG at 12:20Z 2026-12-07 (night views), served unmodified and credited to MDT (terms section 4).",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera). I-84 Idaho (2026-11-30): every Idaho 511 winter-road segment on I-84 (idaho_winterroads.json, IDAHO511_KEY), wording as published; 8 ITD RWIS cameras MP 3 to MP 228, each verified as a current JPEG 2026-11-30 13:25Z (overlay times 06:03-06:22 MST); Sweetzer Summit cameras stay on its pass page; ACHD and ODOT cameras on the Idaho 511 map skipped. I-90 Washington (2026-11-30): WSDOT public ArcGIS layers (TravelInfoMtPassReports pass report, TravelInfoRoadAlerts road reports and alerts, TravelInfoCamerasWeather cameras; D3), 10 WSDOT cameras picked 15:20Z, each a current JPEG, titles as WSDOT publishes them. I-80 California (2026-11-30, Q20a): Caltrans D3 chain-control points on I-80 (Applegate to Mogul) from ccStatusD03.json, plus Caltrans truck-screening notices (status TS) listed apart; 7 Caltrans D3 cameras Applegate to Floriston not on the Donner Pass page, each verified as a current JPEG 2026-11-30 16:19Z (Whitmore Grade skipped: 'Temporarily Unavailable'; Truckee Scales EB skipped: shows the scale yard, not the road). North Dakota (2026-11-30, D23): NDDOT published GeoJSON feeds (travelfiles.dot.nd.gov/geojson_nc/: roads.json segment conditions, alerts.json, cameras.json; terms on NDDOT's Web Map Services page: ETL use, not consumed directly by a public app, no faster than every 5 minutes, NDDOT name not in our title, 'provided as-is and without liability from the NDDOT' in the description). I-94: 9 NDDOT cameras Beach MP 0.5 to Casselton MP 330.5, I-29: 7 NDDOT cameras SD line MP 1 to Pembina MP 215, each a current 1920x1080 JPEG at 19:03-19:15Z 2026-11-30, one view per site looking along the road; Painted Canyon ('Image Not Available') and Tappen (404) skipped. I-90 Montana (2026-12-07, Q20a, D7a): every MDT road-condition section on I-90 (41, Lookout Pass to the Wyoming line), section names and mileposts from MDT's road_condition_segments.geojson (geojson/icons/metadata/, what 511mt.net reads; routes C000090A/C000090D; start_ldist/end_ldist are MDT linear distances, kept for order only: they run up to ~2 miles below signed mileposts, so pages show no mileposts), conditions each run from mt3/road_conditions.json; 10 MDT RWIS cameras Taft to Aberdeen Hill not on the Homestake and Bozeman Pass pages, each a complete current 1280x720 JPEG at 12:20Z 2026-12-07 (night views), served unmodified and credited to MDT (terms section 4). US 95 Idaho (2026-12-08, Q20): every Idaho 511 winter-road segment on US 95 (27, MP 0 Oregon line to MP 538 Canada line, read 00:28Z from the discovery listing), wording as published; 10 ITD RWIS cameras Ion Summit MP 3.5 to Five Mile Hill MP 526 (one view each, mileposts from ITD's image overlays, places named by the Idaho 511 segment they sit in), each a current 800x486 JPEG at 00:31Z 2026-12-08 (overlays 16:04-17:16 MST/PST); Midvale Hill and Lewiston Hill cameras stay on their pass pages; White Bird Hill RWIS offline ('Site Relocation'); ODOT Jordan Valley, the Nevada Paradise camera and Moscow/Coeur d'Alene city-street ITDNET cameras skipped.",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -1030,6 +1030,90 @@
      "image": "https://511.idaho.gov/map/Cctv/603",
      "lat": 42.5171,
      "lon": -113.425
+    }
+   ]
+  },
+  {
+   "slug": "us-95-idaho",
+   "name": "US 95 in Idaho",
+   "short": "US 95",
+   "state": "ID",
+   "route": "US 95",
+   "source": "idaho-511",
+   "order": "south-north",
+   "tz": "America/Los_Angeles",
+   "between": "from the Oregon line near Jordan Valley through Homedale, Payette, Weiser, Council, New Meadows, White Bird, Cottonwood, Lewiston, Moscow, Coeur d'Alene, Sandpoint and Bonners Ferry to the Canadian border",
+   "cam_note": "Midvale Hill and Lewiston Hill cameras are on their own pages.",
+   "related": [
+    {
+     "slug": "midvale-hill",
+     "name": "Midvale Hill (US 95)"
+    },
+    {
+     "slug": "lewiston-hill",
+     "name": "Lewiston Hill (US 95)"
+    }
+   ],
+   "cams": [
+    {
+     "title": "US 95 at Ion Summit, northbound, milepost 3.5",
+     "image": "https://511.idaho.gov/map/Cctv/902",
+     "lat": 43.2945,
+     "lon": -116.986
+    },
+    {
+     "title": "US 95 at Fort Hall Hill (between Council and New Meadows), northbound, milepost 144",
+     "image": "https://511.idaho.gov/map/Cctv/409",
+     "lat": 44.8261,
+     "lon": -116.397
+    },
+    {
+     "title": "US 95 at Smokey Boulder (between New Meadows and Pinehurst), northbound, milepost 171",
+     "image": "https://511.idaho.gov/map/Cctv/422",
+     "lat": 45.1164,
+     "lon": -116.304
+    },
+    {
+     "title": "US 95 at Concrete (Cottonwood), northbound, milepost 251",
+     "image": "https://511.idaho.gov/map/Cctv/437",
+     "lat": 45.9968,
+     "lon": -116.324
+    },
+    {
+     "title": "US 95 at Winchester (between Cottonwood and Sweetwater), southbound, milepost 279.5",
+     "image": "https://511.idaho.gov/map/Cctv/454",
+     "lat": 46.2552,
+     "lon": -116.605
+    },
+    {
+     "title": "US 95 at Shirrod Hill (between Lewiston and Genesee), northbound, milepost 327.85",
+     "image": "https://511.idaho.gov/map/Cctv/466",
+     "lat": 46.5136,
+     "lon": -116.952
+    },
+    {
+     "title": "US 95 at Marsh Hill, northbound, milepost 371.7",
+     "image": "https://511.idaho.gov/map/Cctv/502",
+     "lat": 47.0548,
+     "lon": -116.862
+    },
+    {
+     "title": "US 95 at Lake Creek (between Sun Up Bay Road and Coeur d'Alene), northbound, milepost 411.9",
+     "image": "https://511.idaho.gov/map/Cctv/524",
+     "lat": 47.4875,
+     "lon": -116.988
+    },
+    {
+     "title": "US 95 at Granite Hill (between Chilco and Sagle), northbound, milepost 452.64",
+     "image": "https://511.idaho.gov/map/Cctv/561",
+     "lat": 47.9923,
+     "lon": -116.682
+    },
+    {
+     "title": "US 95 at Five Mile Hill (between Copeland and the Canada line), northbound, milepost 526",
+     "image": "https://511.idaho.gov/map/Cctv/585",
+     "lat": 48.9322,
+     "lon": -116.331
     }
    ]
   },
