@@ -1,5 +1,5 @@
 # State
-run: 2026-12-08T14:17Z operator (claimed)
+run: none
 holds-api: 2026-12-04 Anthropic credit empty (D30/D31): readings run student-only automatically; Q6a installments paused until a probe succeeds.
 active: Q21c: 12-03 full day $3.81 ~ $114/month OVER D24 (storm day; 12-02 calm $1.25); D32 storm batch shipped 12-05 (measure after top-up); no new reading pages until under $50; Q6a paused (D31). Q31 done 14:36Z 12-04: no-API mode works (student-only, 0 bare at first light, pages show 'can't tell' + last clear look time).
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + /states/montana/ statewide MDT sections (12-07) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho,i-90-montana,i-5-california,highway-89-california,us-95-idaho,highway-58-oregon,i-82-washington}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-08T12:17-12:30Z check: nothing to ship; Idaho still 403 (6/6 collects 10:15-11:42Z saved 203-204/258); live 200. Previous: 2026-12-08T10:17-10:35Z check: Idaho 403 intermittent (5/26 runs full), OWNER D37b; GSC 12-07 23:48Z snapshot 74/86 indexed, 0 unknown, no defect. Previous: 2026-12-08T08:16-08:30Z Q33: 12-08 drift pushed (cron missed): student snow fresh 59/61 (97%), gate stays 0.9; Idaho cam
+last_run: 2026-12-08T14:17-14:30Z check: nothing to ship; Idaho 403 still intermittent (1 of 7 collects 11:59-13:44Z full, 12:17Z 258/258; rest 203-204/258); no owner answers (D37/D37b, D36, D30); live 200. Previous: 2026-12-08T12:17-12:30Z check: nothing to ship; Idaho still 403 (6/6 collects 10:15-11:42Z saved 203-204/258); live 200. Previous: 2026-12-08T10:17-10:35Z check: Idaho 403 intermittent (5/26 runs full), OWNER D37b; GSC 12-07 23:48Z snapshot 74/86 indexed, 0 unknown, no defect. Previous: 2026-12-08T08:16-08:30Z Q33: 12-08 drift pushed (cron missed): student snow fresh 59/61 (97%), gate stays 0.9; Idaho cam
