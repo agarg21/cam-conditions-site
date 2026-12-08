@@ -217,8 +217,14 @@
    on OR 58 (only 2, both Willamette Pass sections MP 48.7-77.4; scope note says the valley and Oakridge have none) + 5 ODOT cameras not on the
    Willamette Pass page (MP 0.86 near I-5 both views, Oakridge Crestview, Salt Creek Tunnel both views). Live 02:26 PST-run: 'Spots of ice' (Willamette
    Pass East), chains/traction tires both sections. Taken before I-15 Idaho because every Idaho camera is still 403 from runners (Q34). $0 API.
+   I-82 WASHINGTON SHIPPED 2026-12-08 ~04:30Z (03adea6): /roads/i-82-washington/ (wsdot-alerts like I-90): Manastash Ridge pass report + WSDOT alerts on
+   I-82 (WSDOT posts 'Road Report' rows only in the Spokane region: 13 statewide at 04:17Z, none on I-82) + 10 WSDOT cameras Selah Creek MP 22.4 to
+   Plymouth MP 130.5 (Toppenish distant view and Yakima city interchanges skipped; Manastash summit cam stays on its pass page). New: "route_mp" (WSDOT
+   camera mileposts + positions) orders WSDOT rows along a bending route (lon alone misorders Yakima); "order_words" overrides the order wording;
+   the wsdot-alerts description names the corridor's own pass (was hard-coded Snoqualmie). Short Oregon stretch (Umatilla to I-84) not included. $0 API.
    NEXT under Q20: I-15 Idaho once Q34 clears (140, peak 6,600; 9 Idaho 511 segments MP 0-196 + 17 cameras already in docs/discovery/feeds.txt; Malad Summit and
-   Monida Pass have pass pages), Highway 58 Oregon (170, 1,900), I-82 (90, 3,600).
+   Monida Pass have pass pages). After that the D18 list is down to small routes (US 2 MT/ND, US 52/83 ND, I-94 MT, US 12, all under 100/mo): a new
+   keyword batch (D18) before more road pages.
    Also: route labels for US/MT highways (needs a published MDT corridor->signed-route source; do not guess).
    (a) No new approval needed (D3/D7a/D13 feeds): interstate corridor pages like /roads/i-80-iowa/ in states we cover, e.g. I-84 Oregon/Idaho,
    I-90 Washington (Snoqualmie to Spokane), I-90/I-15/I-94 Montana, I-15 Idaho, I-5 Oregon (Siskiyou to Portland); same rules as Q16 (official
