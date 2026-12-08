@@ -20,6 +20,8 @@
    READ 2026-12-07 14:40Z (drift e7b6c26, 11-30..12-07): fresh 45/47 (96%), all 184/189 (97%); gate stays 0.9. First D35 daylight run (14:21Z):
    Raynolds Pass (MT, new to the student) shown 'some snow or slush' while MDT says 'Dry' and the image shows dark lanes in low light:
    likely a twilight false snow call; watch MT/new-pass rows in drift before acting (one case, no rule triggered).
+   READ 2026-12-08 08:20Z (drift cfe9433 via request d9c766f; 03:20Z cron did not run; 12-01..12-08, 274 student snow calls, 22 passes): fresh
+   59/61 (97%; report snow 43, partial 16, bare 2), all 232/246 (94%); gate stays 0.9. Cascade spot 0/23, shadow 0/399; Flags none.
    16:20Z: Raynolds still shows the 7:21 AM snow call; 16:11Z image = dry lanes, snow on shoulders only. Live scan of 59 pass pages: 5
    student snow calls showing, 4 agree with the official report (Stevens, Loup Loup, Tollgate, Kings Hill), Raynolds wrong. Cause: the
    student snow row puts the pass in snow6, which blocks student bare for 6 h and no Claude look exists (D31). Asked OWNER D36.
