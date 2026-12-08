@@ -3,7 +3,7 @@
 00. **Q34 LIVE DEFECT: Idaho cameras offline on every Idaho page since 2026-12-06 ~18:20Z.** blocked (OWNER D37). Collect logs
    'saved 189/243' (all 54 misses Idaho); discovery probe from a runner (2e25dcb): 511.idaho.gov/map/Cctv/460 and /388 -> HTTP 403
    CloudFront HTML; same URLs 200 JPEG from the operator sandbox; keyed API still 200. Pages honestly say 'cameras are offline'. Do
-   not work around the block (no proxies, no other hosts). NEXT: after D37, re-run the probe (push scripts/discover.py) and check
+   not work around the block (no proxies, no other hosts). Re-probed 2026-12-08 ~02:22Z (discovery 041cf2b): still 403. NEXT: after D37, re-run the probe (push scripts/discover.py) and check
    the collect log count returns to 243/243.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
@@ -213,7 +213,11 @@
    Idaho 511 segment they sit in; Midvale/Lewiston Hill cams stay on their pass pages, White Bird Hill RWIS offline ('Site Relocation'), Moscow
    and Coeur d'Alene city-street ITDNET cams, ODOT Jordan Valley and a Nevada cam skipped. tz Pacific (most of the route). At discovery 00:28Z:
    13 Wet (White Bird to Sandpoint), 14 Dry; specials 'Animals on Roadway', 'Rock Fall' (shown, not escalated), 'Reduced Visibility'. $0 API.
-   NEXT under Q20: I-15 Idaho (140, peak 6,600; 9 Idaho 511 segments MP 0-196 + 17 cameras already in docs/discovery/feeds.txt; Malad Summit and
+   HIGHWAY 58 OREGON SHIPPED 2026-12-08 ~02:30Z (b848ce5): /roads/highway-58-oregon/ (odot-rw; discovery 041cf2b adds OR 58): every ODOT RW report
+   on OR 58 (only 2, both Willamette Pass sections MP 48.7-77.4; scope note says the valley and Oakridge have none) + 5 ODOT cameras not on the
+   Willamette Pass page (MP 0.86 near I-5 both views, Oakridge Crestview, Salt Creek Tunnel both views). Live 02:26 PST-run: 'Spots of ice' (Willamette
+   Pass East), chains/traction tires both sections. Taken before I-15 Idaho because every Idaho camera is still 403 from runners (Q34). $0 API.
+   NEXT under Q20: I-15 Idaho once Q34 clears (140, peak 6,600; 9 Idaho 511 segments MP 0-196 + 17 cameras already in docs/discovery/feeds.txt; Malad Summit and
    Monida Pass have pass pages), Highway 58 Oregon (170, 1,900), I-82 (90, 3,600).
    Also: route labels for US/MT highways (needs a published MDT corridor->signed-route source; do not guess).
    (a) No new approval needed (D3/D7a/D13 feeds): interstate corridor pages like /roads/i-80-iowa/ in states we cover, e.g. I-84 Oregon/Idaho,
