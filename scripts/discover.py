@@ -217,13 +217,14 @@ def wsdot():
 
 
 # Q20a corridor pages (2026-11-30): every official report and camera on a whole route, to pick the corridor page layer.
-CORRIDOR_ROUTES = {"I84": "I-84", "US26": "US 26", "I5": "I-5"}
+# Q20 (2026-12-08 02:20Z): Highway 58 Oregon (Eugene to US 97 over Willamette Pass)
+CORRIDOR_ROUTES = {"I84": "I-84", "US26": "US 26", "I5": "I-5", "OR58": "OR 58"}
 # Q20 (2026-12-08): Idaho road pages after I-84: US 95 (Oregon line to Canada), then I-15
 IDAHO_CORRIDOR_ROUTES = {"I84": "I-84", "US95": "US 95", "I15": "I-15"}
 
 
 def corridors():
-    """ODOT RW reports and CCTV on I-84, US 26 and I-5 (Oregon), Idaho winterroads and cameras on I-84, ordered by milepost."""
+    """ODOT RW reports and CCTV on I-84, US 26, I-5 and OR 58 (Oregon), Idaho winterroads and cameras on I-84, ordered by milepost."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from build_site import norm_route
     key = os.environ.get("ODOT_KEY")
