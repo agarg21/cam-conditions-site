@@ -290,6 +290,22 @@ def corridors():
                 print(f"     cam {c['Id']} {c.get('Source')} | {c.get('Location')} | {c.get('Latitude')},{c.get('Longitude')}"
                       f" | view {v['Id']} {v['Status']} {v['Url']} | {v.get('Description')}")
 
+def idaho_cctv_probe():
+    """2026-12-08: every 511.idaho.gov/map/Cctv image has failed from GitHub runners since 2026-12-06 ~18:20Z (fine from
+    elsewhere). One plain request each to two cameras, to record what the runner gets back (status, type, size or error)."""
+    for v in (460, 388):
+        url = f"https://511.idaho.gov/map/Cctv/{v}"
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                body = r.read()
+                print(f"  CCTV probe {v}: HTTP {r.status} | {r.headers.get('Content-Type')} | {len(body)} bytes | starts {body[:4]!r}")
+        except urllib.error.HTTPError as e:
+            print(f"  CCTV probe {v}: HTTP {e.code} | {e.headers.get('Content-Type')} | server {e.headers.get('Server')} | {e.read()[:160]!r}")
+        except Exception as e:
+            print(f"  CCTV probe {v}: {type(e).__name__}: {e}")
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -298,6 +314,8 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
+    print("\n=== Idaho CCTV probe from this runner")
+    idaho_cctv_probe()
     for fn in (wsdot, idaho, oregon, corridors):
         try:
             fn()
