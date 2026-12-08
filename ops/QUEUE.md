@@ -5,6 +5,8 @@
    CloudFront HTML; same URLs 200 JPEG from the operator sandbox; keyed API still 200. Pages honestly say 'cameras are offline'. Do
    not work around the block (no proxies, no other hosts). Re-probed 2026-12-08 ~02:22Z (discovery 041cf2b): still 403. NEXT: after D37, re-run the probe (push scripts/discover.py) and check
    the collect log count returns to 243/243.
+   10:30Z 12-08: INTERMITTENT: 5 of 26 runs since 12-07 23:28Z saved 258/258 (all Idaho), the rest 204/258 (403). Asked OWNER D37b (show
+   last fetched image < 3 h old with its time instead of 'offline').
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
@@ -371,6 +373,9 @@
    indexed: /passes/deadman-pass/, /roads/i-80-california/, /roads/i-90-washington/, /states/north-dakota/; /passes/sherman-pass/ inspection
    UNKNOWN. All 10 return 200, self-canonical, no robots meta, in the sitemap and linked from the home page: no site defect. Put the 5
    unknown on to_index (D12). NEXT: glance at each daily snapshot; act only on a site defect (sitemap error, non-200, noindex).
+   READ 2026-12-08 10:30Z (cron snapshot 23:48Z 12-07, data to 12-05): 74/86 indexed; the 5 'unknown' passes are now 'discovered, not
+   indexed' (with deadman-pass, i-90-washington, north-dakota); i-80-california, i-5-california, highway-89-california, i-90-montana unknown.
+   Sitemap OK (read 12-07 09:25Z). No site defect. gsc-snapshot cron ran 13.5 h late (scheduled 10:17Z).
 
 ## NOT NOW
 - B2B pilots/outreach: drafts allowed under D6 once readings work; sending is owner only. Paid ads. App.

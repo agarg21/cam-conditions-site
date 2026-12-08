@@ -158,6 +158,13 @@
   the block. Should Apoorva (or Claude in chat with an Approved row) write to Idaho 511 / ITD (the contact tied to IDAHO511_KEY) asking
   them to allow our collector (User-Agent 'ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)', ~every 15 min,
   ~54 images per run, from GitHub Actions) or name an approved image endpoint for key holders? Recommend YES.
+  UPDATE 2026-12-08 10:30Z: the block is now intermittent and runner-dependent: of 26 collect runs 12-07 23:28Z..12-08 09:57Z,
+  5 saved every Idaho image (23:28, 03:01, 03:52, 09:05, 09:57Z), 21 got 403 (before 23:28Z: 0 of ~50). So Idaho pages flip between
+  current images and 'offline' run to run. D37 still stands (ask ITD; recommend YES).
+- D37b (2026-12-08 10:30Z, operator, Q34) While the block lasts, when a run gets 403 for an Idaho camera, show that camera's last image
+  we did fetch (from our own HF archive) if it is under 3 h old, captioned 'Image from 7:05 AM (3 h ago): Idaho's camera server is
+  refusing our newer requests', instead of 'offline'? No new requests to Idaho, no other hosts; readings still only from fresh images.
+  At today's ~1-in-5 success rate the last good image is usually under 2 h old. Recommend YES (build_site + collect change, $0).
 - D36 (2026-12-07 16:30Z, operator, Q33/D33) A wrong student snow call can't be undone for 6 h while the API is out. Raynolds Pass
   (MT) has shown "Cameras at 7:21 AM: some snow or slush on the lanes" (student alone, twilight image) since 14:21Z next to MDT "Dry";
   the 16:11Z image shows dry dark lanes with snow only on the shoulders. Why it sticks: the student's own snow call puts the pass in
