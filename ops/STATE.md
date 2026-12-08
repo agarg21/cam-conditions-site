@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-08T18:17-18:35Z Q9: 12-08 GSC cron missed; pushed ops/gsc-request.json (7d2e9e6) -> 488a85a: 74/89 indexed, 7 discovered + 8 unknown (all new pages, 200, in sitemap, self-canonical, no noindex: no defect); 28 d 109 clicks/9,716 impr (was 105/9,019). Credit still empty (17:44Z collect HTTP 400); Idaho 204/258 in 6/6 collects 16:11-17:44Z. Previous: 2026-12-08T16:16-16:25Z check: nothing to ship.
+last_run: 2026-12-08T20:16-20:25Z check run, nothing to ship: credit still empty (collects 18:40-19:54Z HTTP 400, read 0/8-9, student-only); Idaho 403 in 5/5 (203-204/258); no owner answers (D37/D37b, D36, D30); live 200. Previous: 2026-12-08T18:17-18:35Z Q9 GSC snapshot 74/89 indexed, no defect.
