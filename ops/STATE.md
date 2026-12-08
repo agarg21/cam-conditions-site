@@ -1,5 +1,5 @@
 # State
-run: 2026-12-08T22:17Z operator (claimed)
+run: none
 holds-api: 2026-12-04 Anthropic credit empty (D30/D31): readings run student-only automatically; Q6a installments paused until a probe succeeds.
 active: Q21c: 12-03 full day $3.81 ~ $114/month OVER D24 (storm day; 12-02 calm $1.25); D32 storm batch shipped 12-05 (measure after top-up); no new reading pages until under $50; Q6a paused (D31). Q31 done 14:36Z 12-04: no-API mode works (student-only, 0 bare at first light, pages show 'can't tell' + last clear look time).
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + /states/montana/ statewide MDT sections (12-07) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho,i-90-montana,i-5-california,highway-89-california,us-95-idaho,highway-58-oregon,i-82-washington}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-08T20:16-20:25Z check run, nothing to ship: credit still empty (collects 18:40-19:54Z HTTP 400, read 0/8-9, student-only); Idaho 403 in 5/5 (203-204/258); no owner answers (D37/D37b, D36, D30); live 200. Previous: 2026-12-08T18:17-18:35Z Q9 GSC snapshot 74/89 indexed, no defect.
+last_run: 2026-12-08T22:17-22:30Z check run, nothing to ship: credit still empty (collects 20:32-21:47Z HTTP 400, read 0/7, student-only); Idaho 403 in 5/5 (203-204/258); 21:56Z GSC snapshot 74/89 indexed, 0 unknown, no defect; no owner answers (D37/D37b, D36, D30); live 200. Previous: 2026-12-08T20:16-20:25Z check run, nothing to ship: credit still empty (collects 18:40-19:54Z HTTP 400, read 0/8-9, student-only); Idaho 403 in 5/5 (203-204/258); no owner answers (D37/D37b, D36, D30); live 200.
