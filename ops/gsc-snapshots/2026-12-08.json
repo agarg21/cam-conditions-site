@@ -4,7 +4,7 @@
   "property": "sc-domain:conditionsnow.com",
   "visibility": "public-summary",
   "collection_mode": "search-console-api-readonly",
-  "collected_at": "2026-12-08T18:17:48.091Z",
+  "collected_at": "2026-12-08T21:56:04.446Z",
   "data_through": "2026-12-06",
   "requested_period_end": "2026-12-06",
   "completeness": "finalized-conservative",
@@ -562,23 +562,23 @@
         {
           "url": "https://conditionsnow.com/passes/malad-summit/",
           "clicks": 3,
-          "impressions": 127,
-          "ctr_percent": 2.36,
-          "average_position": 7.05
+          "impressions": 128,
+          "ctr_percent": 2.34,
+          "average_position": 7.03
         },
         {
           "url": "https://conditionsnow.com/passes/pine-creek-pass/",
           "clicks": 3,
-          "impressions": 59,
-          "ctr_percent": 5.08,
-          "average_position": 6.25
+          "impressions": 64,
+          "ctr_percent": 4.69,
+          "average_position": 6.14
         },
         {
           "url": "https://conditionsnow.com/passes/bozeman-pass/",
           "clicks": 2,
-          "impressions": 114,
-          "ctr_percent": 1.75,
-          "average_position": 9.27
+          "impressions": 118,
+          "ctr_percent": 1.69,
+          "average_position": 9.49
         },
         {
           "url": "https://conditionsnow.com/passes/homestake-pass/",
@@ -590,16 +590,16 @@
         {
           "url": "https://conditionsnow.com/passes/lewiston-hill/",
           "clicks": 2,
-          "impressions": 39,
-          "ctr_percent": 5.13,
-          "average_position": 6.41
+          "impressions": 41,
+          "ctr_percent": 4.88,
+          "average_position": 6.44
         },
         {
           "url": "https://conditionsnow.com/roads/i-94-north-dakota/",
           "clicks": 2,
-          "impressions": 77,
-          "ctr_percent": 2.6,
-          "average_position": 9.47
+          "impressions": 78,
+          "ctr_percent": 2.56,
+          "average_position": 9.49
         },
         {
           "url": "https://conditionsnow.com/passes/battle-mountain-summit/",
@@ -611,9 +611,9 @@
         {
           "url": "https://conditionsnow.com/passes/big-hole-pass/",
           "clicks": 1,
-          "impressions": 22,
-          "ctr_percent": 4.55,
-          "average_position": 7
+          "impressions": 23,
+          "ctr_percent": 4.35,
+          "average_position": 6.91
         },
         {
           "url": "https://conditionsnow.com/passes/geneva-summit/",
@@ -625,9 +625,9 @@
         {
           "url": "https://conditionsnow.com/passes/lookout-pass/",
           "clicks": 1,
-          "impressions": 45,
-          "ctr_percent": 2.22,
-          "average_position": 22.62
+          "impressions": 47,
+          "ctr_percent": 2.13,
+          "average_position": 22.11
         },
         {
           "url": "https://conditionsnow.com/passes/macdonald-pass/",
@@ -639,16 +639,16 @@
         {
           "url": "https://conditionsnow.com/passes/monida-pass/",
           "clicks": 1,
-          "impressions": 79,
-          "ctr_percent": 1.27,
-          "average_position": 10.8
+          "impressions": 81,
+          "ctr_percent": 1.23,
+          "average_position": 10.62
         },
         {
           "url": "https://conditionsnow.com/passes/stinkingwater-pass/",
           "clicks": 1,
-          "impressions": 12,
-          "ctr_percent": 8.33,
-          "average_position": 6.33
+          "impressions": 14,
+          "ctr_percent": 7.14,
+          "average_position": 6.43
         },
         {
           "url": "https://conditionsnow.com/passes/sweetzer-summit/",
@@ -667,30 +667,30 @@
         {
           "url": "https://conditionsnow.com/states/idaho/",
           "clicks": 1,
-          "impressions": 66,
-          "ctr_percent": 1.52,
-          "average_position": 23.12
+          "impressions": 67,
+          "ctr_percent": 1.49,
+          "average_position": 22.84
         },
         {
           "url": "https://conditionsnow.com/states/washington/",
           "clicks": 1,
-          "impressions": 96,
-          "ctr_percent": 1.04,
-          "average_position": 30.96
+          "impressions": 97,
+          "ctr_percent": 1.03,
+          "average_position": 30.67
         },
         {
           "url": "https://conditionsnow.com/",
           "clicks": 0,
-          "impressions": 195,
+          "impressions": 207,
           "ctr_percent": 0,
-          "average_position": 9.13
+          "average_position": 9
         },
         {
           "url": "https://conditionsnow.com/passes/black-butte-summit/",
           "clicks": 0,
-          "impressions": 7,
+          "impressions": 11,
           "ctr_percent": 0,
-          "average_position": 6
+          "average_position": 6.36
         },
         {
           "url": "https://conditionsnow.com/passes/blewett-pass/",
@@ -716,9 +716,9 @@
         {
           "url": "https://conditionsnow.com/passes/canyon-creek-pass/",
           "clicks": 0,
-          "impressions": 7,
+          "impressions": 8,
           "ctr_percent": 0,
-          "average_position": 6.29
+          "average_position": 6.88
         },
         {
           "url": "https://conditionsnow.com/passes/deadman-summit/",
@@ -751,9 +751,9 @@
         {
           "url": "https://conditionsnow.com/passes/fourth-of-july-pass/",
           "clicks": 0,
-          "impressions": 38,
+          "impressions": 41,
           "ctr_percent": 0,
-          "average_position": 23.92
+          "average_position": 22.78
         },
         {
           "url": "https://conditionsnow.com/passes/fredonyer-pass/",
@@ -765,16 +765,16 @@
         {
           "url": "https://conditionsnow.com/passes/georgetown-summit/",
           "clicks": 0,
-          "impressions": 6,
+          "impressions": 7,
           "ctr_percent": 0,
-          "average_position": 4.5
+          "average_position": 4.71
         },
         {
           "url": "https://conditionsnow.com/passes/government-camp/",
           "clicks": 0,
-          "impressions": 21,
+          "impressions": 22,
           "ctr_percent": 0,
-          "average_position": 21.71
+          "average_position": 20.82
         },
         {
           "url": "https://conditionsnow.com/passes/hatchet-mountain-pass/",
@@ -814,9 +814,9 @@
         {
           "url": "https://conditionsnow.com/passes/lost-trail-pass/",
           "clicks": 0,
-          "impressions": 26,
+          "impressions": 28,
           "ctr_percent": 0,
-          "average_position": 10.65
+          "average_position": 10.54
         },
         {
           "url": "https://conditionsnow.com/passes/loup-loup-pass/",
@@ -842,16 +842,16 @@
         {
           "url": "https://conditionsnow.com/passes/ochoco-pass/",
           "clicks": 0,
-          "impressions": 16,
+          "impressions": 17,
           "ctr_percent": 0,
-          "average_position": 7.13
+          "average_position": 6.88
         },
         {
           "url": "https://conditionsnow.com/passes/raynolds-pass/",
           "clicks": 0,
-          "impressions": 10,
+          "impressions": 12,
           "ctr_percent": 0,
-          "average_position": 7.2
+          "average_position": 6.83
         },
         {
           "url": "https://conditionsnow.com/passes/rogers-pass/",
@@ -863,9 +863,9 @@
         {
           "url": "https://conditionsnow.com/passes/santiam-pass/",
           "clicks": 0,
-          "impressions": 16,
+          "impressions": 18,
           "ctr_percent": 0,
-          "average_position": 43.94
+          "average_position": 46.83
         },
         {
           "url": "https://conditionsnow.com/passes/satus-pass/",
@@ -877,16 +877,16 @@
         {
           "url": "https://conditionsnow.com/passes/sherman-pass/",
           "clicks": 0,
-          "impressions": 19,
+          "impressions": 20,
           "ctr_percent": 0,
-          "average_position": 25.58
+          "average_position": 24.8
         },
         {
           "url": "https://conditionsnow.com/passes/snoqualmie-pass/",
           "clicks": 0,
-          "impressions": 84,
+          "impressions": 85,
           "ctr_percent": 0,
-          "average_position": 55.83
+          "average_position": 55.59
         },
         {
           "url": "https://conditionsnow.com/passes/snowmans-hill-summit/",
@@ -912,9 +912,9 @@
         {
           "url": "https://conditionsnow.com/passes/tollgate/",
           "clicks": 0,
-          "impressions": 42,
+          "impressions": 43,
           "ctr_percent": 0,
-          "average_position": 11.43
+          "average_position": 11.35
         },
         {
           "url": "https://conditionsnow.com/passes/tombstone-pass/",
@@ -926,9 +926,9 @@
         {
           "url": "https://conditionsnow.com/passes/white-pass/",
           "clicks": 0,
-          "impressions": 19,
+          "impressions": 20,
           "ctr_percent": 0,
-          "average_position": 41
+          "average_position": 39.55
         },
         {
           "url": "https://conditionsnow.com/passes/willow-creek-summit/",
@@ -954,9 +954,9 @@
         {
           "url": "https://conditionsnow.com/roads/highway-50/",
           "clicks": 0,
-          "impressions": 92,
+          "impressions": 96,
           "ctr_percent": 0,
-          "average_position": 17.18
+          "average_position": 17.08
         },
         {
           "url": "https://conditionsnow.com/roads/highway-88/",
@@ -982,9 +982,9 @@
         {
           "url": "https://conditionsnow.com/roads/i-80-iowa/",
           "clicks": 0,
-          "impressions": 21,
+          "impressions": 22,
           "ctr_percent": 0,
-          "average_position": 25.48
+          "average_position": 24.82
         },
         {
           "url": "https://conditionsnow.com/roads/i-84-idaho/",
@@ -1003,37 +1003,37 @@
         {
           "url": "https://conditionsnow.com/roads/us-395-eastern-sierra/",
           "clicks": 0,
-          "impressions": 36,
+          "impressions": 37,
           "ctr_percent": 0,
-          "average_position": 8.39
+          "average_position": 8.46
         },
         {
           "url": "https://conditionsnow.com/states/california/",
           "clicks": 0,
-          "impressions": 23,
+          "impressions": 24,
           "ctr_percent": 0,
-          "average_position": 16.52
+          "average_position": 16.13
         },
         {
           "url": "https://conditionsnow.com/states/iowa/",
           "clicks": 0,
-          "impressions": 50,
+          "impressions": 51,
           "ctr_percent": 0,
-          "average_position": 51.5
+          "average_position": 50.61
         },
         {
           "url": "https://conditionsnow.com/states/montana/",
           "clicks": 0,
-          "impressions": 80,
+          "impressions": 81,
           "ctr_percent": 0,
-          "average_position": 38.29
+          "average_position": 38.37
         },
         {
           "url": "https://conditionsnow.com/states/oregon/",
           "clicks": 0,
-          "impressions": 54,
+          "impressions": 56,
           "ctr_percent": 0,
-          "average_position": 26.22
+          "average_position": 25.59
         }
       ],
       "page_rows_omitted": 1
@@ -1297,7 +1297,7 @@
           "url": "https://conditionsnow.com/passes/siskiyou-summit/",
           "indexed": false,
           "verdict": "NEUTRAL",
-          "coverage_state": "URL is unknown to Google",
+          "coverage_state": "Discovered - currently not indexed",
           "indexing_state": "INDEXING_STATE_UNSPECIFIED",
           "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
           "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
@@ -1937,7 +1937,7 @@
           "url": "https://conditionsnow.com/states/north-dakota/",
           "indexed": false,
           "verdict": "NEUTRAL",
-          "coverage_state": "Discovered - currently not indexed",
+          "coverage_state": "URL is unknown to Google",
           "indexing_state": "INDEXING_STATE_UNSPECIFIED",
           "page_fetch_state": "PAGE_FETCH_STATE_UNSPECIFIED",
           "robots_txt_state": "ROBOTS_TXT_STATE_UNSPECIFIED",
