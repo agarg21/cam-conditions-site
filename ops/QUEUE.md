@@ -376,6 +376,10 @@
    READ 2026-12-08 10:30Z (cron snapshot 23:48Z 12-07, data to 12-05): 74/86 indexed; the 5 'unknown' passes are now 'discovered, not
    indexed' (with deadman-pass, i-90-washington, north-dakota); i-80-california, i-5-california, highway-89-california, i-90-montana unknown.
    Sitemap OK (read 12-07 09:25Z). No site defect. gsc-snapshot cron ran 13.5 h late (scheduled 10:17Z).
+   READ 2026-12-08 18:30Z (12-08 10:17Z cron never ran; pushed ops/gsc-request.json 7d2e9e6 -> 488a85a, data to 12-06): 28 d 109 clicks /
+   9,716 impr, CTR 1.12%, pos 15.7; 74/89 indexed. Discovered, not indexed (7): wauconda, deadman-pass, sexton, stage-road, teton, i-90-wa, ND hub.
+   Unknown (8): siskiyou, i-80-ca, i-5-ca, hwy-89-ca, hwy-58-or, us-95-id, i-82-wa, i-90-mt. All 200, in sitemap (89 locs), self-canonical, no
+   noindex: no site defect. Google last read the sitemap 12-07 09:25Z (83 URLs). If the 10:17Z cron misses again, push ops/gsc-request.json.
 
 ## NOT NOW
 - B2B pilots/outreach: drafts allowed under D6 once readings work; sending is owner only. Paid ads. App.
