@@ -375,8 +375,20 @@ def wsdot_alert_rows(run_dir, c):
         rows.append({"cat": txt(a.get("EventCategoryDescription")), "dir": txt(a.get("RoadDirection")),
                      "msg": " ".join(txt(a.get("HeadlineMessage")).split()), "closed": a.get("RoadClosedFlag") == 1,
                      "lon": g.get("x") if isinstance(g.get("x"), (int, float)) else 0.0,
+                     "lat": g.get("y") if isinstance(g.get("y"), (int, float)) else 0.0,
                      "updated": datetime.fromtimestamp(ms / 1000, timezone.utc) if isinstance(ms, (int, float)) else None})
-    return sorted(rows, key=lambda r: r["lon"])
+    return sorted(rows, key=lambda r: route_pos(c, r))
+
+
+def route_pos(c, r):
+    """Sort key along the corridor. Default west to east by longitude (I-90). A route that bends (I-82 runs north-west to
+    south-east, then south) lists "route_mp": [[mp, lat, lon], ...] taken from WSDOT's own camera and pass positions; a row
+    then sorts by the milepost of the nearest of those points (then longitude). WSDOT rows carry no mileposts themselves."""
+    pts = c.get("route_mp")
+    if not pts or not r.get("lat"):
+        return (r["lon"], 0)
+    mp = min(pts, key=lambda p: (p[1] - r["lat"]) ** 2 + ((p[2] - r["lon"]) * 0.69) ** 2)[0]  # 0.69 ~ cos(46 deg)
+    return (mp, r["lon"])
 
 
 WSDOT_REPORT_CATS = ("Road Report", "Pass Report")  # condition reports; every other category is listed as an alert
@@ -396,7 +408,7 @@ def wsdot_segments(run_dir, c):
         road = st.get("road") or ""
         cond = "; ".join(x for x in [road] + restr if x) or "No report"
         lv = classify(st)
-        rows.append({"mp": None, "mp2": None, "dir": "", "where": wp["where"], "lon": wp["lon"], "cond": cond,
+        rows.append({"mp": None, "mp2": None, "dir": "", "where": wp["where"], "lon": wp["lon"], "lat": wp.get("lat", 0.0), "cond": cond,
                      "kind": (road[:1].upper() + road[1:].lower()) if road else "No report", "lv": lv,
                      "updated": st.get("updated"), "expired": False})
     for r in wsdot_alert_rows(run_dir, c):
@@ -415,8 +427,8 @@ def wsdot_segments(run_dir, c):
         rows.append({"mp": None, "mp2": None, "dir": "" if r["dir"] == "Both Directions" else r["dir"].lower(),
                      "where": where or c["route"], "lon": r["lon"], "cond": cond,
                      "kind": (kind[:1].upper() + kind[1:]) if kind else "No report", "lv": lv,
-                     "updated": r["updated"], "expired": False})
-    return sorted(rows, key=lambda r: r["lon"])
+                     "updated": r["updated"], "expired": False, "lat": r["lat"]})
+    return sorted(rows, key=lambda r: route_pos(c, r))
 
 
 ND_STALE_H = 18  # NDDOT updates segments 5 a.m. to 10 p.m. Central; older than this means a report was missed
@@ -619,7 +631,7 @@ CORRIDOR_AGENCY = {
                      "expired": "", "expired_one": "",
                      "cams": "WSDOT",
                      "wording": "Road and traction wording here is WSDOT’s own and can change within the hour once snow falls.",
-                     "desc": "the WSDOT Snoqualmie Pass report, WSDOT road reports and alerts on {route}"},
+                     "desc": "the WSDOT {passes} report, WSDOT road reports and alerts on {route}"},
     "nd-rcrs": {"state": "ND", "agency": "NDDOT", "reports": "NDDOT road-condition segment", "site": "travel.dot.nd.gov",
                 "meta": "“Seasonal conditions” is the green level NDDOT’s map calls “Seasonal / Good”. NDDOT updates segments "
                         "from 5 a.m. to 10 p.m. Central, and each shows when it was last updated",
@@ -2085,7 +2097,9 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
     label = kinds[0] if len(kinds) == 1 and worst != "unknown" else LEVELS[worst][1]
     short, path = c["short"], f"/roads/{c['slug']}/"
     title = f"{short} {stname} Road Conditions & Webcams | Conditions Now"
-    desc = (f"{short} road conditions across {stname}, {c['between']}: {ag['desc'].format(route=c['route'])} "
+    wsdot_pass_names = " and ".join(re.sub(r"\s+(I-\d+|US \d+|SR ?\d+)$", "", w["name"]).strip()  # "Manastash Ridge"
+                                    for w in c.get("wsdot_passes", []))
+    desc = (f"{short} road conditions across {stname}, {c['between']}: {ag['desc'].format(route=c['route'], passes=wsdot_pass_names)} "
             f"and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
     noun = "segments" if c["source"] in SEGMENT_SOURCES else "reports"
     agency = ag["agency"]
@@ -2143,7 +2157,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
             f'<span class="segments__fc">{e("; ".join(x for x in (a["dir"], alert_when(a)) if x))}</span></li>'
             for a in alerts) + (f'' if alerts else f'<li class="is-unknown"><span class="status-mark">No {agency} alerts on '
                                 f'{e(c["route"])} right now</span></li>') + '</ul>'
-            f'<p class="note">Incidents, collisions, construction and closures as {agency} lists them, west to east, checked {checked}. '
+            f'<p class="note">Incidents, collisions, construction and closures as {agency} lists them, {c.get("order_words") or "west to east"}, checked {checked}. '
             f'Rest-area notices{" and alerts past NDDOT’s own end time" if c["source"] == "nd-rcrs" else ""} are left out.</p>')
     cam_html = "".join(
         f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
@@ -2154,8 +2168,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
     related_html = (f'<h2>Pass pages on {e(short)}</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
     trail = [("All passes", "/"), (stname, f"/states/{hub_slug(st_code)}/"), (short, None)]
-    direction = ("South to north by milepost" if c.get("order") == "south-north" else
-                 "West to east" + ("" if c.get("order") == "west-east" else " by milepost"))
+    direction = c.get("order_words") or ("South to north by milepost" if c.get("order") == "south-north" else
+                                         "West to east" + ("" if c.get("order") == "west-east" else " by milepost"))
     body = f"""
 {crumbs_html(trail)}
 <h1 class="page-title">{e(short)} {stname} road conditions</h1>
@@ -2166,7 +2180,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
 <p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 {alerts_html}<h2>{e(short)} {stname} webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {"south to north" if c.get("order") == "south-north" else "west to east"}. {e(c.get("cam_note", ""))}</p>
+<p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {c.get("order_words") or ("south to north" if c.get("order") == "south-north" else "west to east")}. {e(c.get("cam_note", ""))}</p>
 {related_html}
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check closures{" and crashes" if c["source"] in ("nd-rcrs", "mdt-rwis") else ", crashes and chain requirements"} on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
