@@ -17,7 +17,7 @@ Volumes are 12-month averages. Winter months run 3-5x higher (e.g. "snoqualmie p
 | Ski-town roads | highway 50 4.4K, 395 3.6K, big bear 3.6K, tahoe 2.4K | Caltrans District 9 Facebook, town site, weatherbug | Hwy 50 #13, 395 #10 |
 | Chain laws | chain law colorado 1.9K, everything else small | Caltrans/CHP Facebook posts | — |
 
-The SERPs are noisy: hacked spam pages, foreign ski portals and Facebook posts rank in the top 5 for big searches. That means no site serves these searches well. Treat exact positions as a snapshot.
+**SERP column NOT TRUSTED (owner check 2026-12-09):** the owner's own search for 'snoqualmie pass' shows an AI overview, Wikipedia and summitatsnoqualmie.com, none of which appear in this DataForSEO snapshot; the same hacked page appearing on unrelated queries also points to a bad capture. Use volumes and our GSC ranks; re-check who ranks before acting. Original note: the SERPs are noisy: hacked spam pages, foreign ski portals and Facebook posts rank in the top 5 for big searches. That means no site serves these searches well. Treat exact positions as a snapshot.
 
 ## What it means
 
