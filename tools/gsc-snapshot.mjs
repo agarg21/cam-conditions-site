@@ -116,6 +116,7 @@ export function validatePublicSnapshot(snapshot, allowedUrls) {
   const publicRows = [
     ...(snapshot.gsc?.performance?.page_rows ?? []).map((item) => item.url),
     ...(snapshot.gsc?.fresh_performance?.page_rows ?? []).map((item) => item.url),
+    ...(snapshot.gsc?.webcam_queries?.page_rows ?? []).map((item) => item.url),
     ...(snapshot.gsc?.priority_inspection?.urls ?? []).map((item) => item.url),
     ...(snapshot.gsc?.priority_inspection?.unknown_urls ?? []),
   ];
@@ -230,6 +231,12 @@ export function keepPublishedPageRows(snapshot, allowedUrls) {
     fresh.page_rows = freshRows.filter((row) => allowedUrls.has(row.url));
     fresh.page_rows_omitted = freshRows.length - fresh.page_rows.length;
   }
+  const cam = snapshot.gsc.webcam_queries;
+  if (cam) {
+    const camRows = cam.page_rows;
+    cam.page_rows = camRows.filter((row) => allowedUrls.has(row.url));
+    cam.page_rows_omitted = camRows.length - cam.page_rows.length;
+  }
   return snapshot;
 }
 
@@ -255,6 +262,14 @@ export function renderMarkdown(snapshot) {
   for (const row of performance.page_rows) {
     const ctr = row.ctr_percent === null ? "UNKNOWN" : `${row.ctr_percent}%`;
     lines.push(`| ${row.url} | ${row.clicks} | ${row.impressions} | ${ctr} | ${row.average_position ?? "UNKNOWN"} |`);
+  }
+  const cam = snapshot.gsc.webcam_queries;
+  if (cam) {
+    const sum = (key) => cam.page_rows.reduce((total, row) => total + Number(row[key] ?? 0), 0);
+    lines.push("", `## Webcam/camera queries (Q38 baseline; ${cam.period_start} to ${cam.period_end}; ${cam.filter})`, "",
+      `- Total: ${sum("clicks")} clicks, ${sum("impressions")} impressions on ${cam.page_rows.length} pages`, "",
+      "| Page | Clicks | Impressions | CTR | Position |", "|---|---:|---:|---:|---:|");
+    for (const row of cam.page_rows) lines.push(`| ${row.url} | ${row.clicks} | ${row.impressions} | ${row.ctr_percent === null ? "UNKNOWN" : `${row.ctr_percent}%`} | ${row.average_position ?? "UNKNOWN"} |`);
   }
   const fresh = snapshot.gsc.fresh_performance;
   if (fresh?.page_rows?.length) {
@@ -312,6 +327,16 @@ export async function collectSnapshot({ credentials, monitor, now = new Date() }
     dimensions: ["page"],
     rowLimit: PAGE_ROW_LIMIT,
   });
+  // Q38 (webcam-first pass pages): 28-day page totals for queries containing "cam" (webcam, camera, cams). Page-level
+  // aggregates only, like page_rows; the queries themselves stay private.
+  const webcamPayload = await querySearchAnalytics(accessToken, {
+    ...window,
+    dataState: "final",
+    type: "web",
+    dimensions: ["page"],
+    dimensionFilterGroups: [{ filters: [{ dimension: "query", operator: "includingRegex", expression: "cam" }] }],
+    rowLimit: PAGE_ROW_LIMIT,
+  });
   const sitemapPayload = await getSitemap(accessToken, monitor.sitemap);
   // 118+ URLs one at a time ran past the 10-minute job limit (11-19, 11-23). Inspect 6 at a time; a URL whose
   // call fails or times out is recorded as UNKNOWN instead of failing the whole snapshot.
@@ -356,6 +381,13 @@ export async function collectSnapshot({ credentials, monitor, now = new Date() }
         ...aggregate,
         snapshot_date: window.endDate,
         page_rows: normalizePageRows(pagePayload.rows),
+      },
+      webcam_queries: {
+        status: "finalized",
+        filter: "query contains 'cam' (webcam, camera, cams); page totals only",
+        period_start: window.startDate,
+        period_end: window.endDate,
+        page_rows: normalizePageRows(webcamPayload.rows),
       },
       fresh_performance: {
         status: "preliminary",
