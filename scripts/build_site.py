@@ -2698,7 +2698,8 @@ def build():
         desc = (f"{name}: live webcam analysis, {official}chains and the forecast. "
                 f"Updated every 15 minutes; open for the latest.")
         if web:
-            desc = (f"{name} webcams: all {len(p['cams'])} {dot_short} cameras on {p['route']} in road order, each with its "
+            n_cams = len(p["cams"])
+            desc = (f"{name} webcams: {'both' if n_cams == 2 else 'all ' + str(n_cams)} {dot_short} cameras on {p['route']} in road order, each with its "
                     f"age, our reading of the road, {official}chains and the forecast. Updated every 15 minutes.")
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
@@ -2710,10 +2711,11 @@ def build():
             f'</figcaption></figure>'
             for i, c in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
         credit = CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])
-        if web:  # lead = the summit camera (config cams[0]); the rest in road order by milepost
+        if web:  # lead = the summit camera (config cams[web.lead], default 0; indices stay stable); the rest by milepost
             sides = tuple(web.get("sides", ("west", "east")))
-            ref_mp = p["cams"][0].get("mp")
-            lead = next((c for c in cams if c["cam"] == 0), None)
+            lead_i = web.get("lead", 0)
+            ref_mp = p["cams"][lead_i].get("mp")
+            lead = next((c for c in cams if c["cam"] == lead_i), None)
             rest = sorted((c for c in cams if c is not lead), key=lambda c: (p["cams"][c["cam"]].get("mp") is None,
                                                                              p["cams"][c["cam"]].get("mp") or 0))
             for c in cams:
@@ -2742,9 +2744,9 @@ def build():
         dot_name, dot_link = DOT_NAMES[p["state"]]
         dot_link = p.get("official_url") or dot_link
         if web:
-            ends = [c for c in (rest[0] if rest else None, rest[-1] if rest else None) if c]
-            span = (f"from {ends[0]['title'].split(':', 1)[-1].strip()} to {ends[-1]['title'].split(':', 1)[-1].strip()}"
-                    if len(ends) == 2 else "")
+            place = lambda c: c['title'].split(':', 1)[-1].strip()
+            span = (f"from {place(rest[0])} to {place(rest[-1])}" if len(rest) >= 2 else
+                    f"at {place(rest[0])}" if rest else "")
             body = f"""
 {crumbs_html(trail)}<h1 class="page-title">{e(name)} webcams and road conditions</h1>
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
@@ -2753,7 +2755,7 @@ def build():
 {camread}
 {outlook_html(nws, p, now_utc, tz)}
 <h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
-<p class="note">{len(rest)} more {e(short_credit)} cameras on {e(p['route'])} in road order{" " + e(span) if span else ""}, summit camera above.
+<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])} in road order{" " + e(span) if span else ""}, summit camera above.
 Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
 <div class="cams">{grid_html}</div>
 <p class="note">Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; cameras without one are not read yet.</p>

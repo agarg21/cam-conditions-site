@@ -185,7 +185,18 @@
    "cams": [
     {
      "title": "US 12 at MP 150.9: White Pass Summit",
-     "image": "https://images.wsdot.wa.gov/sc/012vc15095.jpg"
+     "image": "https://images.wsdot.wa.gov/sc/012vc15095.jpg",
+     "mp": 150.9
+    },
+    {
+     "title": "US 12 at MP 130.51: Packwood",
+     "image": "https://images.wsdot.wa.gov/sw/012vc13051.jpg",
+     "mp": 130.51
+    },
+    {
+     "title": "US 12 at MP 185.5: SR 410 Interchange",
+     "image": "https://images.wsdot.wa.gov/sc/012VC18546.jpg",
+     "mp": 185.5
     }
    ],
    "lat": 46.6383,
@@ -194,7 +205,16 @@
    "route": "US 12",
    "wsdot_name": "White Pass US 12",
    "between": "Packwood and Yakima",
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/white"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/white",
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   },
+   "read_cams": [
+    0
+   ]
   },
   {
    "slug": "blewett-pass",
@@ -204,7 +224,13 @@
    "cams": [
     {
      "title": "US 97 at MP 163.8: Blewett Pass Summit",
-     "image": "https://images.wsdot.wa.gov/nc/097vc16375.jpg"
+     "image": "https://images.wsdot.wa.gov/nc/097vc16375.jpg",
+     "mp": 163.8
+    },
+    {
+     "title": "US 97 at MP 185: Don Senn Memorial Interchange (US 2)",
+     "image": "https://images.wsdot.wa.gov/nc/097vc18494.jpg",
+     "mp": 185.0
     }
    ],
    "lat": 47.335,
@@ -213,7 +239,16 @@
    "route": "US 97",
    "wsdot_name": "Blewett Pass US 97",
    "between": "Cle Elum and Wenatchee",
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/blewett"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/blewett",
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   },
+   "read_cams": [
+    0
+   ]
   },
   {
    "slug": "sherman-pass",
@@ -326,31 +361,73 @@
    "cams": [
     {
      "title": "Hwy 80 at Kingvale WB",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvalewb/hwy80atkingvalewb.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvalewb/hwy80atkingvalewb.jpg",
+     "mp": 171.01
     },
     {
      "title": "Hwy 80 at Soda Springs EB",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atsodaspringseb/hwy80atsodaspringseb.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atsodaspringseb/hwy80atsodaspringseb.jpg",
+     "mp": 173.76
     },
     {
      "title": "Hwy 80 at Donner Summit",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atdonnersummit/hwy80atdonnersummit.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atdonnersummit/hwy80atdonnersummit.jpg",
+     "mp": 176.29
     },
     {
      "title": "Hwy 80 at Donner Lake",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atdonnerlake/hwy80atdonnerlake.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atdonnerlake/hwy80atdonnerlake.jpg",
+     "mp": 180.46
     },
     {
      "title": "Hwy 80 at Castle Peak",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atcastlepeak/hwy80atcastlepeak.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atcastlepeak/hwy80atcastlepeak.jpg",
+     "mp": 175.78
     },
     {
      "title": "Hwy 80 at Kingvale EB 2",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvaleeb2/hwy80atkingvaleeb2.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvaleeb2/hwy80atkingvaleeb2.jpg",
+     "mp": 170.4
     },
     {
      "title": "Hwy 80 at Kingvale EB 1",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvaleeb1/hwy80atkingvaleeb1.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvaleeb1/hwy80atkingvaleeb1.jpg",
+     "mp": 170.4
+    },
+    {
+     "title": "Hwy 80 at Colfax",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atcolfax/hwy80atcolfax.jpg",
+     "mp": 134.61
+    },
+    {
+     "title": "Hwy 80 at Old Ag Sta",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atoldagsta/hwy80atoldagsta.jpg",
+     "mp": 184.13
+    },
+    {
+     "title": "Hwy 80 at Hwy 89",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80athwy89/hwy80athwy89.jpg",
+     "mp": 184.77
+    },
+    {
+     "title": "Hwy 80 at 267",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80at267/hwy80at267.jpg",
+     "mp": 187.22
+    },
+    {
+     "title": "Hwy 80 at Truckee Scales",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80attruckeescales/hwy80attruckeescales.jpg",
+     "mp": 189.85
+    },
+    {
+     "title": "Hwy 80 at Truckee Scales WB",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80attruckeescaleswb/hwy80attruckeescaleswb.jpg",
+     "mp": 190.39
+    },
+    {
+     "title": "Hwy 80 at Floriston",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atfloriston/hwy80atfloriston.jpg",
+     "mp": 197.94
     }
    ],
    "lat": 39.339,
@@ -363,7 +440,14 @@
    "read_cams": [
     2,
     0
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ],
+    "lead": 2
+   }
   },
   {
    "slug": "echo-summit",
