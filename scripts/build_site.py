@@ -2091,9 +2091,18 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
             by_text.setdefault(t["cond"], []).append(f'{t["route"]} {t["where"]}{" (" + t["dir"] + ")" if t["dir"] else ""}')
         truck_html = "".join(f'<p class="note"><strong>Truck screening at {e(" and ".join(w))}:</strong> {e(cond)}</p>'
                              for cond, w in by_text.items())
+    # Q37 (SERP 2026-12-09): chain-control searches ("chain control on highway 50") get the question answered first,
+    # yes or no, with the Caltrans check time. The board/hub label (returned) keeps its short form.
+    n_cc = sum(1 for s in segs if s["lv"] == "snowice")
+    if worst == "snowice":
+        ans = "Yes: " + (kinds[0][:1].lower() + kinds[0][1:] if len(kinds) == 1 else "chain controls in effect")
+    elif worst == "clear":
+        ans = "No chain controls now"
+    else:  # closed or unknown: say that; chain points elsewhere still show in the tally and list below
+        ans = label + (f" (chain controls at {n_cc} checkpoint{'s' if n_cc > 1 else ''})" if n_cc else "")
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
-                    f'<p class="verdict__source">Right now, on {e(on)}, from {dot}</p>'
-                    f'<h2 class="verdict__label">{e(label)}</h2>'
+                    f'<p class="verdict__source">Is chain control in effect on {e(on)}? {dot}, checked {checked}</p>'
+                    f'<h2 class="verdict__label">{e(ans)}</h2>'
                     f'<ul class="tally">{tally}</ul>{where_now}{truck_now}'
                     f'<p class="verdict__meta">Chain-control wording as published by Caltrans. Closures, crashes and '
                     f'construction are not included here: check <a href="{link}">QuickMap</a> right before you drive.</p></section>')
@@ -2141,7 +2150,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
     trail = [("All passes", "/"), ("California", "/states/california/"), (short, None)]
     body = f"""
 {crumbs_html(trail)}
-<h1 class="page-title">{e(short)} road conditions</h1>
+<h1 class="page-title">{e(short)} road conditions and chain control</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(route_words)} between {e(c['between'])}</span></p>
 {verdict_html}
 {out_html}
