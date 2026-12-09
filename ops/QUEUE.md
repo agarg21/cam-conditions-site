@@ -1,5 +1,10 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
+00. **Q37 SERP fixes from docs/research/serp-2026-12-09.md (owner asked for the SERP analysis 2026-12-09).** open, after Q36/Q34b.
+   (1) Pass pages: a short fact block near the top (route, elevation, what it connects, nearest towns; sourced) for bare pass-name
+   queries (homestake, bozeman, macdonald, monida, lost trail). (2) Camera names in title/H1 where we show them (Tollgate, Snowman Hill,
+   Sherman Pass). (3) Highway 50/88/395 pages answer 'Is chain control in effect?' first. (4) State hubs titled '<State> pass report'.
+   Same pages, no new URLs; doctrine: no CTR claims below thresholds, measure via the daily GSC snapshot.
 00. **Q36/Q34b D36 + D37b (owner YES 2026-12-09).** SHIPPED 2026-12-09 04:20Z (92ee793). D37b LIVE: run 48227813807 (04:25Z, saved
    204/258) logged 'D37b: 54 of 54 refused cameras shown from our own copy (< 3 h old)'; Lookout, US 95 Idaho, Teton show 'Image from
    5:48 PM (2h 37m ago)' + 'Idaho's camera server is refusing our newer requests.' (0 'offline'). After 3 h with no full run, pages fall
