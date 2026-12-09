@@ -1,5 +1,5 @@
 # State
-run: 2026-12-09T14:18Z operator Q38 run 2 (webcam template)
+run: none
 holds-api: 2026-12-04 Anthropic credit empty (D30/D31): readings run student-only automatically; Q6a installments paused until a probe succeeds.
 active: Q21c: 12-03 full day $3.81 ~ $114/month OVER D24 (storm day; 12-02 calm $1.25); D32 storm batch shipped 12-05 (measure after top-up); no new reading pages until under $50; Q6a paused (D31). Q31 done 14:36Z 12-04: no-API mode works (student-only, 0 bare at first light, pages show 'can't tell' + last clear look time).
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1) + /states/montana/ statewide MDT sections (12-07) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho,i-90-montana,i-5-california,highway-89-california,us-95-idaho,highway-58-oregon,i-82-washington}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-09T12:18-12:45Z Q38 run 1 shipped (dfe87c8): Snoqualmie 21 WSDOT cams (MP 45-70.6), Stevens 4; GSC webcam baseline 7 clicks/786 impr (Snoqualmie pos 62). Previous: 2026-12-09T10:18-10:45Z Q37 (1) shipped (507347b).
+last_run: 2026-12-09T14:18-15:05Z Q38 run 2 shipped (ae43dec): webcam-first template live on Snoqualmie + Stevens (summit cam first, all cams by milepost, agency image age per image). Previous: 12:18Z Q38 run 1 (dfe87c8).

@@ -22,6 +22,14 @@
    MP 55.2 (no title). New cams appended (indices stable), every cam has 'mp' for the run-2 road-order grid; read_cams [0,1] (no cost
    change). Display today: summit cams first, then the rest west to east. NEXT run 2: template per spec (road order, age per image,
    student reading per camera, status line, title/H1/alt).
+   RUN 2 SHIPPED 2026-12-09 14:18-15:05Z (ae43dec): collect.py records each image's Last-Modified ('lm'; WSDOT and Caltrans both send
+   it, checked 14:17Z); passes.json "webcam": {"sides": [west, east]} on Snoqualmie + Stevens turns on the template: title '<Pass> Webcams:
+   Live <Route> Cameras & Road Conditions', H1 '<Pass> webcams and road conditions', one-line official status (label, time, chains,
+   '#report' link), summit camera large (on the first phone screen at 320/390), camread, next 12 h, then the other cameras by milepost
+   ('6.8 mi west of the summit'), each 'Image 6:15 AM PST (4 min old)' ticking in the browser, > 30 min greyed + 'Old image'; full verdict
+   below the grid. Other passes unchanged. NOT YET (run 2b): student reading on the never-read cameras (today only read_cams [0,1] get
+   a caption; needs the student to run on every webcam-pass camera in collect without adding rows to the Claude path, cost, drift or the
+   pass summary); 'last daylight view' after dark. Run 3 as planned (3-h summit thumbnails, roll to White, Blewett, Donner).
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
