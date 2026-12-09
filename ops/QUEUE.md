@@ -39,6 +39,11 @@
    to Floriston MP 197.94, Caltrans absolute 'milepost' from cctvStatusD03.json; Whitmore Grade skipped, 'Temporarily Unavailable').
    New 'webcam.lead' (Donner summit = cam 2; indices stable). White/Blewett read_cams [0]: no new reads. NEXT run 3b: 3-h summit
    thumbnails (check size first); then 2b (student reading on unread cams) and roll to the other passes.
+   RUN 3b SHIPPED 2026-12-09 18:20-19:05Z (1f6a4f0): 'Summit camera, last 3 hours' under the lead camera + camread on all 5 webcam
+   pages: up to 6 frames ~30 min apart from our own HF raw/ archive (no agency requests), 240 px q75 (~10 KB each, ~300 KB per deploy;
+   repo unchanged), agency image time ('lm'), repeated image times dropped, hidden with < 2 frames. First live build (run 48376002256):
+   'strip: 25 summit frames for 5 of 5 webcam passes (5 runs, 3 s)'. NEXT run 2b: student reading on the unread cameras; then roll the
+   template to the other passes (Lookout waits on Q34).
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
