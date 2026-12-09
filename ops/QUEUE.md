@@ -7,6 +7,10 @@
    and says bare/dry/wet (no snow, ice, closure, chains); logs 'D36: ... released'. MDT and Caltrans reports carry no time, so they
    never release (Raynolds-type MDT cases stay covered only by the 3-deg sun rule, 7ed3928). NEXT (daylight 12-09): grep the collect
    logs for 'D36:' and check a released pass shows a student bare reading; then move this item to queue-done.
+   CHECKED 2026-12-09 16:20Z: one release so far today, 15:58Z run 'D36: ... released ...: lolo-pass' (Idaho 511 'Wet' 5:32 AM
+   PST). No new Lolo image since (Idaho 403), so the page still shows the 15:40Z student snow call; the 7:37 AM image shows slush
+   at the lane edges and a snowy pull-out, so that call is defensible. NEXT: one more daylight look for a released pass with a
+   fresh image showing student bare, then queue-done.
 00. **Q34 LIVE DEFECT: Idaho cameras offline on every Idaho page since 2026-12-06 ~18:20Z.** blocked (OWNER D37). Collect logs
    'saved 189/243' (all 54 misses Idaho); discovery probe from a runner (2e25dcb): 511.idaho.gov/map/Cctv/460 and /388 -> HTTP 403
    CloudFront HTML; same URLs 200 JPEG from the operator sandbox; keyed API still 200. Pages honestly say 'cameras are offline'. Do
@@ -30,6 +34,11 @@
    below the grid. Other passes unchanged. NOT YET (run 2b): student reading on the never-read cameras (today only read_cams [0,1] get
    a caption; needs the student to run on every webcam-pass camera in collect without adding rows to the Claude path, cost, drift or the
    pass summary); 'last daylight view' after dark. Run 3 as planned (3-h summit thumbnails, roll to White, Blewett, Donner).
+   RUN 3a SHIPPED 2026-12-09 16:20-16:50Z (7982555): template on White (1 -> 3 WSDOT cams: Packwood MP 130.51, SR 410 Interchange
+   MP 185.5), Blewett (1 -> 2: Don Senn Memorial Interchange MP 185; sides south/north) and Donner (7 -> 14 Caltrans cams, Colfax MP 134.61
+   to Floriston MP 197.94, Caltrans absolute 'milepost' from cctvStatusD03.json; Whitmore Grade skipped, 'Temporarily Unavailable').
+   New 'webcam.lead' (Donner summit = cam 2; indices stable). White/Blewett read_cams [0]: no new reads. NEXT run 3b: 3-h summit
+   thumbnails (check size first); then 2b (student reading on unread cams) and roll to the other passes.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
