@@ -1564,6 +1564,18 @@ def changed_tag(ch, now, tz):
     return f'<span class="pass-row__changed">{head} {when}, was \u201c{e(was)}\u201d</span>'
 
 
+def pass_fact(p, name):
+    """Q37 (1): one plain sentence for bare pass-name searches (what road, which state, which towns, how high).
+
+    Only config/passes.json facts already shown on the page (route, between, elev_ft); the state is named unless
+    'between' already names it as ', <State>' (e.g. 'Wallace, Idaho and Superior, Montana').
+    """
+    st = STATE_NAMES[p["state"]]
+    where = "" if f", {st}" in p["between"] else f" in {st},"  # ', Idaho' names it; 'Idaho City' does not
+    high = (f"summit elevation {p['elev_ft']:,} ft" if p.get("summit", True) else f"elevation {p['elev_ft']:,} ft")
+    return f"{name} is on {p['route']}{where} between {p['between']}; {high}."
+
+
 def pass_meta(p, name, title, desc, path, cams, fetched, trail):
     """Social tags plus JSON-LD (WebPage, BreadcrumbList, Place) for one pass page.
 
@@ -1573,7 +1585,7 @@ def pass_meta(p, name, title, desc, path, cams, fetched, trail):
     url = f"{BASE}{path}"
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     alt = f'{name} webcam: {cams[0]["title"]}' if cams else ""
-    place = {"@type": "Place", "name": name,
+    place = {"@type": "Place", "name": name, "description": pass_fact(p, name),
              "address": {"@type": "PostalAddress", "addressRegion": p["state"], "addressCountry": "US"},
              "geo": {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]}}
     page = {"@type": "WebPage", "@id": url, "url": url, "name": title, "description": desc, "inLanguage": "en-US",
@@ -2642,7 +2654,7 @@ def build():
         dot_link = p.get("official_url") or dot_link
         body = f"""
 {sign}
-<p class="route-line">{shield(p['route'])}<span>{e(p['route'])} between {e(p['between'])}</span></p>
+<p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
 {verdict(st, level, p['state'], tz, name, p.get('official_url'))}
 {camread}
 {outlook_html(nws, p, now_utc, tz)}
