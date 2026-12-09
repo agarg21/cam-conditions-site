@@ -44,6 +44,12 @@
    repo unchanged), agency image time ('lm'), repeated image times dropped, hidden with < 2 frames. First live build (run 48376002256):
    'strip: 25 summit frames for 5 of 5 webcam passes (5 runs, 3 s)'. NEXT run 2b: student reading on the unread cameras; then roll the
    template to the other passes (Lookout waits on Q34).
+   RUN 2b SHIPPED 2026-12-09 20:18-20:50Z (148cc99): new collect step 'read_cams.py webcam' (after the readings, 3 min cap): the student
+   reads every webcam-page camera not in read_cams each daylight run (36 cams, ~7 s), through cascade_split with spot checks off and
+   student snow on (D33: these cameras' only reader); same guardrails (storm, snow 6 h, official snow/ice/chains, gates). Rows only in HF
+   readings/webcam-<date>.jsonl ("w": 1): never in the pass summary, snow6/storm, drift, costs or the ledger. Cards show 'Our reading at
+   <time>: ...' when < 45 min old, 'Too dark for our reading' after dark. First live run 48398996327: 35 captions, 7 bare, 28 can't tell
+   (storm 16 on Snoqualmie/Stevens/White). NEXT: roll the template to the other passes (Lookout waits on Q34); 'last daylight view'.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
