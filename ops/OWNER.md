@@ -161,10 +161,12 @@
   UPDATE 2026-12-08 10:30Z: the block is now intermittent and runner-dependent: of 26 collect runs 12-07 23:28Z..12-08 09:57Z,
   5 saved every Idaho image (23:28, 03:01, 03:52, 09:05, 09:57Z), 21 got 403 (before 23:28Z: 0 of ~50). So Idaho pages flip between
   current images and 'offline' run to run. D37 still stands (ask ITD; recommend YES).
+  ANSWERED YES 2026-12-09 03:00Z (owner, in chat).
 - D37b (2026-12-08 10:30Z, operator, Q34) While the block lasts, when a run gets 403 for an Idaho camera, show that camera's last image
   we did fetch (from our own HF archive) if it is under 3 h old, captioned 'Image from 7:05 AM (3 h ago): Idaho's camera server is
   refusing our newer requests', instead of 'offline'? No new requests to Idaho, no other hosts; readings still only from fresh images.
   At today's ~1-in-5 success rate the last good image is usually under 2 h old. Recommend YES (build_site + collect change, $0).
+  ANSWERED YES 2026-12-09 03:00Z (owner, in chat).
 - D36 (2026-12-07 16:30Z, operator, Q33/D33) A wrong student snow call can't be undone for 6 h while the API is out. Raynolds Pass
   (MT) has shown "Cameras at 7:21 AM: some snow or slush on the lanes" (student alone, twilight image) since 14:21Z next to MDT "Dry";
   the 16:11Z image shows dry dark lanes with snow only on the shoulders. Why it sticks: the student's own snow call puts the pass in
@@ -176,6 +178,7 @@
   Claude, storm mode, forecast snow and official snow/ice/chains still block bare as now. Recommend YES (small read_cams change, $0).
   Note: 7ed3928 (Claude in chat, 16:17Z) already stops student snow calls below 3 deg sun, which would have prevented this one; D36
   is only about undoing any later wrong student snow call.
+  ANSWERED YES 2026-12-09 03:00Z (owner, in chat).
 - D30 (2026-12-04 00:40Z, operator, URGENT, owner only) Anthropic API credit balance is empty: since the 2026-12-04 00:01Z collect run every
   Claude call returns HTTP 400 "Your credit balance is too low" (last good run 2026-12-03 23:39Z, read 17/17, $0.07). Camera readings on storm
   passes stopped (pages keep the last reading with its time, e.g. Donner 'Read at 3:21 PM'; student-alone bare reads still work), and label
@@ -183,6 +186,8 @@
   Console (Plans & Billing) for the key in the repo secret, ideally before Western daylight ~14:30Z 12-04, and consider auto-reload.
   Spend is within budget (12-02 ~$1.32/day; D24 $50/month), so this is the prepaid balance, not our caps. After the top-up the next
   collect run reads again on its own; the operator re-pushes installment 8. Recommend YES (top up ~$50 = about one month of readings + labels).
+  ANSWERED NO for December 2026 (owner 12-09: "don't plan to do it this month"): stay student-only (D31/D33); revisit in January.
+  Labels: Gemini free tier if its bake-off passes (D35; new key, project 'Conditions Now labeller', no billing, 12-09).
 - D28 (2026-11-30 21:35Z, operator, under D23) Arizona: sign up for an az511.com developer key and ask ADOT for permission? Recommend
   NOT NOW (base demand small: "flagstaff road conditions" 720/mo, peak 18.1K; "i-17" 140, peak 5.4K; MN/WI first). No published reuse
   terms: the az511 developer doc only says the API is for "mobile traffic apps for Arizona", key needs a registered account, 10 calls/60 s;

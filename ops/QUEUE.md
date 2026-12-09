@@ -1,5 +1,9 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
+00. **Q36/Q34b Owner said YES 2026-12-09 to D36 (student-only snow call stops counting toward 'snow seen 6 h' when the official report
+   is fresh (< 12 h) and dry/bare) and D37b (Idaho: show the last fetched image < 3 h old with its time and the note, instead of
+   'offline'; no extra requests to Idaho; readings only from fresh images).** open, first: build both, usual QA, verify live.
+   D37 (ask ITD) is with Claude in chat.
 00. **Q34 LIVE DEFECT: Idaho cameras offline on every Idaho page since 2026-12-06 ~18:20Z.** blocked (OWNER D37). Collect logs
    'saved 189/243' (all 54 misses Idaho); discovery probe from a runner (2e25dcb): 511.idaho.gov/map/Cctv/460 and /388 -> HTTP 403
    CloudFront HTML; same URLs 200 JPEG from the operator sandbox; keyed API still 200. Pages honestly say 'cameras are offline'. Do
