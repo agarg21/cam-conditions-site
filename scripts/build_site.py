@@ -27,6 +27,7 @@ BASE = "https://conditionsnow.com"
 UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
 TZ = ZoneInfo("America/Los_Angeles")
 CC_URL = "https://cwwp2.dot.ca.gov/data/d{d}/cc/ccStatusD{d:02d}.json"  # Caltrans chain controls, one file per district
+HUB_PHRASE = {"WA": "pass report"}  # state hub wording by search demand (Q37 (4)); default "pass conditions"
 STATE_NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming",
                "IA": "Iowa", "ND": "North Dakota"}
 STATE_ORDER = list(STATE_NAMES)
@@ -2753,9 +2754,15 @@ def build():
         path = f"/states/{hub_slug(state)}/"
         names = [q["name"].split(" (")[0] for q, *_ in items]
         lead = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
-        title = f"{sname} Mountain Pass Conditions & Webcams | Conditions Now"
-        desc = (f"{lead}: official {dot_name} reports, chain rules and live webcams for {len(names)} {sname} "
-                f"mountain passes. Updated every 15 minutes; open for the latest.")
+        # Q37 (4), SERP 2026-12-09: "washington pass report" 6,600/mo (+ "washington pass conditions" 720) is WA's phrase;
+        # elsewhere "pass report" is small (OR 140) and "<state> (mountain) pass conditions" is what people type (OR 260, MT 110).
+        phrase = HUB_PHRASE.get(state, "pass conditions")
+        tn = [re.sub(r" Pass$", "", n) for n in names[:2]]  # "Snoqualmie, Stevens & All 9 Passes": keeps the title short
+        two = " & ".join(tn) if len(names) <= 2 else f"{tn[0]}, {tn[1]}"
+        title = (f"{sname} {phrase.title()}: {two} & All {len(names)} Passes Now | Conditions Now" if len(names) > 2
+                 else f"{sname} {phrase.title()}: {two} Now | Conditions Now")
+        desc = (f"{sname} {phrase} for {len(names)} mountain passes ({lead}): official {dot_name} reports, chain rules "
+                f"and live webcams. Updated every 15 minutes; open for the latest.")
         tz = ZoneInfo(items[0][0].get("tz", "America/Los_Angeles"))
         credits = sorted({CAM_CREDIT.get(q.get("source", ""), dot_name) for q, *_ in items})
         first = next((c for q, *_ in items for c in manifest.get("cams", []) if c["pass"] == q["slug"] and c.get("saved")), None)
@@ -2771,7 +2778,7 @@ def build():
                                              + [(f"{sh} roads", rp) for rp, sh, *_ in road_items.get(state, [])], 1)]}}
         disclaimer = odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in items) else ""
         msw = mt_statewide(run_dir) if state == "MT" else None
-        h1 = f"{sname} mountain pass conditions"
+        h1 = f"{sname} {phrase}: all passes now" if state in HUB_PHRASE else f"{sname} mountain pass conditions"
         if msw:  # Q20: "montana road conditions" (27,100/mo) is the target; the hub adds MDT's statewide sections
             roads = [sh for _, sh, *_ in road_items.get(state, [])]
             title = f"{sname} Road Conditions Statewide: Passes, {', '.join(roads) or 'Highways'} & Webcams | Conditions Now"
