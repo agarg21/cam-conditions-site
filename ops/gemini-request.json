@@ -1,1 +1,1 @@
-{"mode": "probe", "models": ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"], "requested": "2026-12-09T04:27Z"}
+{"mode": "humantest", "sets": ["2026-11-28", "storm-2026-11-28-teton-pass"], "models": ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"], "gap_s": 4.5, "requested": "2026-12-09T04:30Z"}
