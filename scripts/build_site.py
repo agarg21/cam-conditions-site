@@ -1719,7 +1719,7 @@ def camread_html(p, rows, cams, fetched, tz, credit):
         r = latest.get(c["cam"])
         if r and (fetched - r["_t"]).total_seconds() <= CALM:
             caps[c["cam"]] = (f"Our reading at {hm(r['_t'])}: " + (LANE_WORDS[r["s"]] if confident(r) else "can't tell"))
-        elif dark:
+        elif dark and c["cam"] in p.get("read_cams", read_cams.READ_CAMS):  # Q38: cameras we never read get no caption
             caps[c["cam"]] = "Too dark for our reading"
     sure = [r for r in now_rows if confident(r)]
     lines = []

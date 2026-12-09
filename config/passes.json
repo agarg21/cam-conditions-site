@@ -8,11 +8,108 @@
    "cams": [
     {
      "title": "I-90 at MP 52: Snoqualmie Summit",
-     "image": "https://images.wsdot.wa.gov/sc/090VC05200.jpg"
+     "image": "https://images.wsdot.wa.gov/sc/090VC05200.jpg",
+     "mp": 52.0
     },
     {
      "title": "I-90 at MP 53.4: East Snoqualmie Summit",
-     "image": "https://images.wsdot.wa.gov/sc/090VC05347.jpg"
+     "image": "https://images.wsdot.wa.gov/sc/090VC05347.jpg",
+     "mp": 53.4
+    },
+    {
+     "title": "I-90 at MP 45.2: Tinkham Road",
+     "image": "https://images.wsdot.wa.gov/sc/090VC04526.jpg",
+     "mp": 45.2
+    },
+    {
+     "title": "I-90 at MP 46.8: Denny Creek",
+     "image": "https://images.wsdot.wa.gov/sc/090VC04680.jpg",
+     "mp": 46.8
+    },
+    {
+     "title": "I-90 at MP 48.1: Asahel Curtis",
+     "image": "https://images.wsdot.wa.gov/sc/090VC04810.jpg",
+     "mp": 48.1
+    },
+    {
+     "title": "I-90 at MP 49.3: Rockdale",
+     "image": "https://images.wsdot.wa.gov/sc/090VC04938.jpg",
+     "mp": 49.3
+    },
+    {
+     "title": "I-90 at MP 51.3: Franklin Falls",
+     "image": "https://images.wsdot.wa.gov/sc/090VC05130.jpg",
+     "mp": 51.3
+    },
+    {
+     "title": "I-90 at MP 54.5: Hyak Hill",
+     "image": "https://images.wsdot.wa.gov/sc/090vc05450.jpg",
+     "mp": 54.5
+    },
+    {
+     "title": "I-90 at MP 55.1: Hyak",
+     "image": "https://images.wsdot.wa.gov/sc/090VC05517.jpg",
+     "mp": 55.1
+    },
+    {
+     "title": "I-90 at MP 56.88 Rocky Run Creek",
+     "image": "https://images.wsdot.wa.gov/sc/090vc05688.jpg",
+     "mp": 56.88
+    },
+    {
+     "title": "I-90 at MP 57.7: Old Keechelus Snow Shed",
+     "image": "https://images.wsdot.wa.gov/sc/090VC05771.jpg",
+     "mp": 57.7
+    },
+    {
+     "title": "I-90 at MP 58.2: Avalanche Bridge",
+     "image": "https://images.wsdot.wa.gov/sc/090vc05820.jpg",
+     "mp": 58.2
+    },
+    {
+     "title": "I-90 at MP 59.3: Slide Curve",
+     "image": "https://images.wsdot.wa.gov/sc/090vc05930.jpg",
+     "mp": 59.3
+    },
+    {
+     "title": "I-90 at MP 59.9 Resort Creek",
+     "image": "https://images.wsdot.wa.gov/sc/090VC05990.jpg",
+     "mp": 59.9
+    },
+    {
+     "title": "I-90 at MP 60.5 Lake Keechelus Dam",
+     "image": "https://images.wsdot.wa.gov/sc/090VC06050.jpg",
+     "mp": 60.5
+    },
+    {
+     "title": "I-90 at MP 61.1 Price Creek",
+     "image": "https://images.wsdot.wa.gov/sc/090vc06112.jpg",
+     "mp": 61.1
+    },
+    {
+     "title": "I-90 at MP 61.3 Animal Overcrossing",
+     "image": "https://images.wsdot.wa.gov/sc/090VC06132.jpg",
+     "mp": 61.3
+    },
+    {
+     "title": "I-90 at MP 61.7 Stampede Pass",
+     "image": "https://images.wsdot.wa.gov/sc/090VC06173.jpg",
+     "mp": 61.7
+    },
+    {
+     "title": "I-90 At MP 62.97 Stampede Pass Exit 62",
+     "image": "https://images.wsdot.wa.gov/SC/090vc06297.jpg",
+     "mp": 62.97
+    },
+    {
+     "title": "I-90 at MP 69.78: Lake Easton",
+     "image": "https://images.wsdot.wa.gov/SC/090vc06978.jpg",
+     "mp": 69.78
+    },
+    {
+     "title": "I-90 at MP 70.6: Easton",
+     "image": "https://images.wsdot.wa.gov/sc/090VC07060.jpg",
+     "mp": 70.6
     }
    ],
    "lat": 47.4245,
@@ -22,7 +119,11 @@
    "wsdot_name": "Snoqualmie Pass I-90",
    "between": "Seattle and Ellensburg",
    "read": true,
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/snoqualmie"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/snoqualmie",
+   "read_cams": [
+    0,
+    1
+   ]
   },
   {
    "slug": "stevens-pass",
@@ -32,11 +133,23 @@
    "cams": [
     {
      "title": "US 2 at MP 64.6: East Stevens Pass Summit",
-     "image": "https://images.wsdot.wa.gov/nc/002vc06458.jpg"
+     "image": "https://images.wsdot.wa.gov/nc/002vc06458.jpg",
+     "mp": 64.6
     },
     {
      "title": "US 2 at MP 64.3: West Stevens Pass - Ski Lodge",
-     "image": "https://images.wsdot.wa.gov/nc/002vc06430.jpg"
+     "image": "https://images.wsdot.wa.gov/nc/002vc06430.jpg",
+     "mp": 64.3
+    },
+    {
+     "title": "US 2 at MP 63: Big Windy",
+     "image": "https://images.wsdot.wa.gov/nc/002vc06300.jpg",
+     "mp": 63.0
+    },
+    {
+     "title": "US 2 at MP 84.5: SR 207 Coles Corner looking East",
+     "image": "https://images.wsdot.wa.gov/nc/002vc08457.jpg",
+     "mp": 84.5
     }
    ],
    "lat": 47.7465,
@@ -46,7 +159,11 @@
    "wsdot_name": "Stevens Pass US 2",
    "between": "Everett and Leavenworth",
    "read": true,
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/stevens"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/stevens",
+   "read_cams": [
+    0,
+    1
+   ]
   },
   {
    "slug": "white-pass",
