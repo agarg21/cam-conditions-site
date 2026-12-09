@@ -41,3 +41,23 @@ At ~1.5 pages per visit and ~$10 per 1,000 pages: $10K/yr needs about 55K visits
 - **State road report pages built for "<state> road conditions / road report"** (ND 74K, MT 27K): our state hubs with the official summary up top, not a link list. Overlaps Q37 and Q20.
 - **Corridor "today" pages** (I-80, I-90, I-25, I-70): closures and incidents from the official feeds next to the camera reading. livetrafik ranks 2 on "accidents on i-25 today" with exactly this.
 - **Later, owner call:** ads once traffic is steady (AdSense now vs. waiting for 50K sessions).
+
+## Wider field: owners, traffic, revenue (added 2026-12-09 afternoon)
+
+DataForSEO organic estimates (US, monthly; receipts `dataforseo-conditionsnow-domains-{d,e}-2026-12-09.json`, $0.30) plus public company information. Revenue figures are third-party estimates or company statements, labelled.
+
+| Site | Owner | Est. organic visits/mo | Business model | Revenue (source) |
+|---|---|---|---|---|
+| weatherbug.com | GroundTruth (formerly xAd), bought 2016 | 12.4M | Location-targeted ads | not public |
+| onthesnow.com | Mountain News (bought from Vail Resorts in 2020 by Chad Dyer and Jon Brelig) | 1.07M | Ads, resort content | not public |
+| localconditions.com | BlueCharm Web Productions, LLC (California) | 806K (Semrush: 2.9M visits Jan, 0.6M Mar) | Subscriptions via PayPal, custom weather/GIS work | not public |
+| opensnow.com | Cloudnine Weather (Boulder CO, founder Joel Gratz, bootstrapped) | 265K | All-Access subscription (80% of revenue), newsletter ads; ranks #1-2 for ski-area cam searches | app store ~$20K/month (Adapty estimate) |
+| weatherusa.net | not found | 247K | weather pages | not public |
+| windy.com | Windyty SE (Prague) | 198K US | Premium subscription, API | $3.5M in 2025, 25 people, no outside money (Latka) |
+| sigalert.com | Total Traffic & Weather Network (iHeart) | 129K (65% of visits are direct) | Ads, broadcast traffic data | $10-15M for the company's sites (Similarweb estimate) |
+| worldcam.eu | not found (Poland) | 118K | scenic webcam directory | not public |
+| coloradowebcam.net | not found | 23K | CDOT cameras by route; #1 for "eisenhower tunnel webcam", "webcam monarch pass" | est. $3-7K/yr ads (ours) |
+| caltraffic.com | not found | 1.9K | Caltrans cameras; ranks 24-37 on the 60K "caltrans cameras" searches | small |
+| i80pass.com | not found | 1.5K | Donner Pass page; #7 on "donner pass" | small |
+
+The small camera sites (traffic-cams, see.cam, jamjumper, livetrafik, coloradowebcam, caltraffic) publish no owner: likely one-person sites. The businesses with real revenue all sell something beyond pictures: forecasts people pay for (OpenSnow, Windy), broadcast data (SigAlert), or ad audiences at weather scale (WeatherBug).
