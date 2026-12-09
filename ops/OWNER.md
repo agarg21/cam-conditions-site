@@ -162,6 +162,9 @@
   5 saved every Idaho image (23:28, 03:01, 03:52, 09:05, 09:57Z), 21 got 403 (before 23:28Z: 0 of ~50). So Idaho pages flip between
   current images and 'offline' run to run. D37 still stands (ask ITD; recommend YES).
   ANSWERED YES 2026-12-09 03:00Z (owner, in chat).
+  12-09 03:20Z: ITD has no 511 email, only the web form apps.itd.idaho.gov/apps/itdwebcomments (topic '511 Road Conditions').
+  Claude in chat filled topic, comment (collector, UA, ~54 stills/15 min, asks for allow / approved endpoint / preferred rate),
+  name and hello@ email in the owner's Chrome; the form requires a phone number and a CAPTCHA, so the owner finishes and submits.
 - D37b (2026-12-08 10:30Z, operator, Q34) While the block lasts, when a run gets 403 for an Idaho camera, show that camera's last image
   we did fetch (from our own HF archive) if it is under 3 h old, captioned 'Image from 7:05 AM (3 h ago): Idaho's camera server is
   refusing our newer requests', instead of 'offline'? No new requests to Idaho, no other hosts; readings still only from fresh images.
