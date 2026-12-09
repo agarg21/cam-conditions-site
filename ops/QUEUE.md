@@ -1,16 +1,5 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
-00. **Q36/Q34b D36 + D37b (owner YES 2026-12-09).** SHIPPED 2026-12-09 04:20Z (92ee793). D37b LIVE: run 48227813807 (04:25Z, saved
-   204/258) logged 'D37b: 54 of 54 refused cameras shown from our own copy (< 3 h old)'; Lookout, US 95 Idaho, Teton show 'Image from
-   5:48 PM (2h 37m ago)' + 'Idaho's camera server is refusing our newer requests.' (0 'offline'). After 3 h with no full run, pages fall
-   back to 'offline'. D36: read_cams.snow6_set drops student-alone snow rows on passes whose latest official row is updated < 12 h ago
-   and says bare/dry/wet (no snow, ice, closure, chains); logs 'D36: ... released'. MDT and Caltrans reports carry no time, so they
-   never release (Raynolds-type MDT cases stay covered only by the 3-deg sun rule, 7ed3928). NEXT (daylight 12-09): grep the collect
-   logs for 'D36:' and check a released pass shows a student bare reading; then move this item to queue-done.
-   CHECKED 2026-12-09 16:20Z: one release so far today, 15:58Z run 'D36: ... released ...: lolo-pass' (Idaho 511 'Wet' 5:32 AM
-   PST). No new Lolo image since (Idaho 403), so the page still shows the 15:40Z student snow call; the 7:37 AM image shows slush
-   at the lane edges and a snowy pull-out, so that call is defensible. NEXT: one more daylight look for a released pass with a
-   fresh image showing student bare, then queue-done.
 00. **Q34 LIVE DEFECT: Idaho cameras offline on every Idaho page since 2026-12-06 ~18:20Z.** blocked (OWNER D37). Collect logs
    'saved 189/243' (all 54 misses Idaho); discovery probe from a runner (2e25dcb): 511.idaho.gov/map/Cctv/460 and /388 -> HTTP 403
    CloudFront HTML; same URLs 200 JPEG from the operator sandbox; keyed API still 200. Pages honestly say 'cameras are offline'. Do
@@ -50,6 +39,11 @@
    readings/webcam-<date>.jsonl ("w": 1): never in the pass summary, snow6/storm, drift, costs or the ledger. Cards show 'Our reading at
    <time>: ...' when < 45 min old, 'Too dark for our reading' after dark. First live run 48398996327: 35 captions, 7 bare, 28 can't tell
    (storm 16 on Snoqualmie/Stevens/White). NEXT: roll the template to the other passes (Lookout waits on Q34); 'last daylight view'.
+   ROLL 1 SHIPPED 2026-12-09 22:18-22:55Z (71ce556): template on Echo Summit (2 -> 10 Caltrans D3 cams on US 50, Sly Park MP 58.88 to
+   Hwy 89 MP 103.59) and Brockway Summit (1 -> 4: Truckee Bypass, Northstar, summit, Hwy 28 at Hwy 267 Kings Beach without a milepost);
+   read_cams pinned (Echo [0, 1], Brockway [0]): no new Claude/student pass reads; new cams get webcam captions. NEXT roll: remaining
+   WSDOT passes (Sherman, Loup Loup, Satus, Manastash, Wauconda: need mp + nearby cams), then ODOT (Government Camp, Santiam,
+   Willamette first by demand), Caltrans D2/D7/D9; Lookout after Q34. Also 'last daylight view' after dark.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.

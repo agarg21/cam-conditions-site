@@ -23,3 +23,18 @@
    'Homestake Pass is on I-90 in Montana, between Butte and Whitehall; summit elevation 6,403 ft.' (state omitted when 'between' names it
    as ', <State>'); same sentence as Place.description in JSON-LD. Elevations already sourced per batch (3DEP at GNIS gap / DOT feeds,
    queue-done-2026-11 Q16). DONE; big-pass rebuild waits on OWNER D38.
+00. **Q36/Q34b D36 + D37b (owner YES 2026-12-09).** SHIPPED 2026-12-09 04:20Z (92ee793). D37b LIVE: run 48227813807 (04:25Z, saved
+   204/258) logged 'D37b: 54 of 54 refused cameras shown from our own copy (< 3 h old)'; Lookout, US 95 Idaho, Teton show 'Image from
+   5:48 PM (2h 37m ago)' + 'Idaho's camera server is refusing our newer requests.' (0 'offline'). After 3 h with no full run, pages fall
+   back to 'offline'. D36: read_cams.snow6_set drops student-alone snow rows on passes whose latest official row is updated < 12 h ago
+   and says bare/dry/wet (no snow, ice, closure, chains); logs 'D36: ... released'. MDT and Caltrans reports carry no time, so they
+   never release (Raynolds-type MDT cases stay covered only by the 3-deg sun rule, 7ed3928). NEXT (daylight 12-09): grep the collect
+   logs for 'D36:' and check a released pass shows a student bare reading; then move this item to queue-done.
+   CHECKED 2026-12-09 16:20Z: one release so far today, 15:58Z run 'D36: ... released ...: lolo-pass' (Idaho 511 'Wet' 5:32 AM
+   PST). No new Lolo image since (Idaho 403), so the page still shows the 15:40Z student snow call; the 7:37 AM image shows slush
+   at the lane edges and a snowy pull-out, so that call is defensible. NEXT: one more daylight look for a released pass with a
+   fresh image showing student bare, then queue-done.
+   DONE 2026-12-09 22:20Z (operator): D36 releases logged every daylight run since (21:17Z, 21:36Z, 21:56Z: lolo-pass,
+   lost-trail-pass, pine-creek-pass). Live 22:20Z: Lost Trail 'Cameras at 1:33 PM: bare lanes', Pine Creek webcam caption 'Our reading
+   at 2:12 PM: bare lanes' (student bare after release); Lolo still a defensible student snow call (12:33 PM). D37b keeps logging
+   '54 of 54 refused cameras shown from our own copy'. Q34 stays blocked on ITD.
