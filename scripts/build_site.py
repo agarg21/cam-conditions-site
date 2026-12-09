@@ -78,6 +78,93 @@ def latest_run():
         return os.path.dirname(runs[-1]), json.load(f)
 
 
+STALE_MAX = timedelta(hours=3)        # D37b: show our last copy of a refused camera only while it is this fresh
+STALE_HOSTS = {"511.idaho.gov": "Idaho"}  # D37b is about Idaho's server refusing our runners (Q34) only
+STALE_BUDGET_S = 75
+
+
+def stale_fill(run_dir, manifest, fetched):
+    """D37b (owner 2026-12-09): an Idaho camera we could not fetch this run shows the last image we did fetch, from our
+    own HF archive (raw/<date>/<HHMM>/<pass>/<cam>.jpg), when it is under 3 h old. No request goes to Idaho. The copy
+    is kept outside out/ (so hf_push never re-archives it as new) and is never read: read_cams ran before the build on
+    this run's own files. Marks the manifest entries in memory only (saved, stale_src, stale_t); returns how many."""
+    need = {(m["pass"], m["cam"]): m for m in manifest.get("cams", []) if not m.get("saved")
+            and any(h in (m.get("url") or "") for h in STALE_HOSTS)}
+    if not need or not run_dir or not os.environ.get("HF_TOKEN"):
+        return 0
+    import time as _time
+    import tempfile
+    import concurrent.futures as cf
+    import hfraw
+    t0 = _time.monotonic()
+    try:
+        from huggingface_hub import HfApi
+        api = HfApi(token=os.environ["HF_TOKEN"])
+        folders = []
+        for d in sorted({(fetched - STALE_MAX).date(), fetched.date()}):
+            try:
+                names = [x.path.rsplit("/", 1)[-1] for x in api.list_repo_tree(hfraw.REPO, f"raw/{d.isoformat()}",
+                                                                                 repo_type="dataset")]
+            except Exception:  # noqa: BLE001 (day folder missing)
+                continue
+            for n in names:
+                if re.fullmatch(r"\d{4}", n):
+                    t = datetime(d.year, d.month, d.day, int(n[:2]), int(n[2:]), tzinfo=timezone.utc)
+                    if fetched - STALE_MAX < t < fetched - timedelta(minutes=1):
+                        folders.append((t, f"raw/{d.isoformat()}/{n}"))
+        found = {}
+        for t, folder in sorted(folders, reverse=True):
+            if len(found) == len(need) or _time.monotonic() - t0 > STALE_BUDGET_S / 2:
+                break
+            try:
+                with open(hfraw.local(f"{folder}/manifest.json")) as f:
+                    old = json.load(f)
+                ot = datetime.fromisoformat(old["fetched_at"])
+            except Exception:  # noqa: BLE001
+                continue
+            if not fetched - STALE_MAX < ot <= fetched:
+                continue
+            for m in old.get("cams", []):
+                k = (m.get("pass"), m.get("cam"))
+                if k in need and k not in found and m.get("saved") and m.get("url") == need[k].get("url"):
+                    found[k] = (f'{folder}/{k[0]}/{k[1]}.jpg', ot)
+        tmp = tempfile.mkdtemp(prefix="stale-")
+
+        def get(item):
+            k, (path, ot) = item
+            dst = os.path.join(tmp, k[0], f"{k[1]}.jpg")
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy(hfraw.local(path), dst)
+            return k, dst, ot
+
+        n = 0
+        with cf.ThreadPoolExecutor(6) as ex:
+            for fut in cf.as_completed([ex.submit(get, it) for it in found.items()], timeout=max(5, STALE_BUDGET_S - (_time.monotonic() - t0))):
+                try:
+                    k, dst, ot = fut.result()
+                except Exception:  # noqa: BLE001
+                    continue
+                need[k].update(saved=True, stale_src=dst, stale_t=ot)
+                n += 1
+        print(f"D37b: {n} of {len(need)} refused cameras shown from our own copy (< 3 h old)")
+        return n
+    except Exception as ex:  # anything odd: the cameras stay 'offline', as before D37b
+        print("D37b stale_fill failed:", type(ex).__name__, str(ex)[:150])
+        return 0
+
+
+def cam_when(m, fetched, checked, tz):
+    """Caption time for one camera: 'checked <run time>', or for a D37b copy the image's own time, its age and why."""
+    st = m.get("stale_t")
+    if not st:
+        return f'<time datetime="{fetched.isoformat()}">checked {checked}</time>'
+    mins = max(0, int((fetched - st).total_seconds() // 60))
+    ago = f"{mins}m ago" if mins < 60 else f"{mins // 60}h {mins % 60}m ago" if mins % 60 else f"{mins // 60}h ago"
+    who = next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), "The agency")
+    return (f'<time datetime="{st.isoformat()}">Image from {st.astimezone(tz).strftime("%-I:%M %p")} ({ago})</time>'
+            f'<span class="cam__stale">{who}’s camera server is refusing our newer requests.</span>')
+
+
 def local(ts, tz=TZ):
     return ts.astimezone(tz).strftime("%-I:%M %p %Z, %b %-d")
 
@@ -2162,7 +2249,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
     cam_html = "".join(
         f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
         f'width="640" height="{389 if c["source"] == "idaho-511" else 360 if c["source"] in ("nd-rcrs", "mdt-rwis") else 480}" {LAZY if i else ""}decoding="async">'
-        f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+        f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
         f'</figcaption></figure>' for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on {e(short)}</h2><ul class="checklist">' + "".join(
@@ -2419,6 +2506,8 @@ def build():
             ski = json.load(f)
     run_dir, manifest = latest_run()
     fetched = datetime.fromisoformat(manifest["fetched_at"]) if manifest else datetime.now(timezone.utc)
+    if manifest:
+        stale_fill(run_dir, manifest, fetched)
     checked = fetched.astimezone(TZ).strftime("%-I:%M %p %Z")
     cc_rows = []
     cc_districts = {int(p["source"].rsplit("-d", 1)[1]) for p in passes if p.get("source", "").startswith("caltrans-cwwp2-d")}
@@ -2455,7 +2544,7 @@ def build():
     def mirror(c, max_w=None):
         """Copy the collected image into the site and return its URL (we serve our own copies). With max_w, a wider
         image is served scaled down to that width (same aspect; the HF raw copy stays full size)."""
-        src = os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg')
+        src = c.get("stale_src") or os.path.join(run_dir, c["pass"], f'{c["cam"]}.jpg')  # D37b copy
         rel = f'/cams/{c["pass"]}/{c["cam"]}.jpg'
         os.makedirs(os.path.join(SITE, "cams", c["pass"]), exist_ok=True)
         dst = os.path.join(SITE, rel.lstrip("/"))
@@ -2518,7 +2607,7 @@ def build():
         cam_html = "".join(
             f'<figure class="cam"><img src="{c["site_url"]}" alt="{e(name)} webcam: {e(c["title"])}" '
             f'width="640" height="480" {LAZY if i else ""}decoding="async">'
-            f'<figcaption data-nosnippet><span>{e(c["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+            f'<figcaption data-nosnippet><span>{e(c["title"])}</span>{cam_when(c, fetched, checked, tz)}'
             f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">Newest image from {e(short_credit)}</a>'
             f'</figcaption></figure>'
             for i, c in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'

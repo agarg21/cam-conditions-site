@@ -96,6 +96,7 @@ BATCH_WAIT_S = 120                # Q21c (2): wait this long for a calm-read bat
 BATCH_KEEP = timedelta(hours=24)  # batches expire after 24 h; drop older pending ids
 SNOW_S = {"partly", "covered", "ice"}
 CHAIN_RULES = {"Required", "Required for some vehicles", "Traction tires required", "Advised"}
+OFFICIAL_DRY_FRESH = timedelta(hours=12)  # D36: a report updated within this long can undo a student-alone snow call
 
 
 def day_file(d):
@@ -258,6 +259,55 @@ def official_block(now):
         elif r.get("ch") in CHAIN_RULES:
             why = "official chains"
         out[p] = why
+    return out
+
+
+def road_bare(road):
+    """D36: the report's road wording says bare, dry or wet with no snow or ice words (drift.official's words, plus frost)."""
+    import re
+    t = (road or "").lower()
+    if not t or re.search(r"no report|chain control|closed|closure|seasonal", t):
+        return False
+    if re.search(r"\b(snow|ice|icy|compact(ed)?|slush|slushy|packed|frost)\b", t):
+        return False
+    return bool(re.search(r"\b(bare|dry|wet)\b", t))
+
+
+def official_dry(now, rows=None):
+    """D36 (owner 2026-12-09): passes whose latest official row (last hour) is fresh (the report's own updated time is
+    under 12 h old) and says dry/bare, with no snow, ice, closure or chain answer. Reports without an updated time
+    (MDT, Caltrans chain controls) never count as fresh."""
+    if rows is None:
+        import history
+        rows = history.load(now, hours=1)
+    last = {}
+    for r in rows:
+        last[r.get("p")] = r
+    out = set()
+    for p, r in last.items():
+        try:
+            up = datetime.fromisoformat(r["up"]) if r.get("up") else None
+        except (TypeError, ValueError):
+            up = None
+        if up is None or up.tzinfo is None or not (timedelta(minutes=-10) <= now - up <= OFFICIAL_DRY_FRESH):
+            continue
+        if r.get("lv") in ("snowice", "closed") or r.get("sn") in ("Yes", "In places") or r.get("ch") in CHAIN_RULES:
+            continue
+        if road_bare(r.get("road")):
+            out.add(p)
+    return out
+
+
+def snow6_set(rows, dry):
+    """Passes with snow on the lanes (k >= 0.5) or falling snow in `rows`. D36: a student-alone snow call (m student-*)
+    does not count on a pass in `dry` (fresh official dry/bare report); Claude's snow calls always count."""
+    out = set()
+    for r in rows:
+        if not (r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5)):
+            continue
+        if str(r.get("m") or "").startswith("student") and r.get("p") in dry:
+            continue
+        out.add(r["p"])
     return out
 
 
@@ -614,9 +664,16 @@ def read():
         cfg = dict(cfg, cascade=True, spot_check=0.0, batch_calm=False,
                    student_snow=cfg.get("student_snow_no_api", True))  # D33: publish the student's confident snow too
     six = load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600) + [r for r in held_rows if now - r["_t"] <= SNOW_LOOKBACK]
-    snow6 = {r["p"] for r in six if r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5)}
-    snow6 |= {cam["p"] for et, cam, r in late if now - et <= SNOW_LOOKBACK
-              and (r.get("f") == "y" or (r.get("s") in SNOW_S and float(r.get("k") or 0) >= 0.5))}
+    try:
+        dry = official_dry(now)
+    except Exception as ex:  # history missing or odd: no release, as before D36
+        print("official_dry failed:", type(ex).__name__)
+        dry = set()
+    snow6 = snow6_set(six, dry)
+    snow6 |= snow6_set([dict(r, p=cam["p"]) for et, cam, r in late if now - et <= SNOW_LOOKBACK], dry)
+    undo = snow6_set(six, set()) - snow6
+    if undo:
+        print("D36: student-alone snow call released by a fresh official dry/bare report:", ", ".join(sorted(undo)))
     recent = {}  # Q21c: was the first camera's latest reading in the last 3 h usable?
     for r in load(now, hours=3) + [dict(r, p=cam["p"], c=cam["c"], _t=et) for et, cam, r in late] + held_rows:
         if r["p"] in passes and r["c"] == first_cam(passes[r["p"]]):
