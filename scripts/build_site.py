@@ -154,6 +154,130 @@ def stale_fill(run_dir, manifest, fetched):
         return 0
 
 
+STRIP_N, STRIP_STEP, STRIP_SLACK = 6, timedelta(minutes=30), timedelta(minutes=10)  # Q38 run 3b: summit cam, last 3 h
+STRIP_W, STRIP_BUDGET_S = 240, 45
+
+
+def pick_strip_folders(folders, fetched):
+    """For each of the STRIP_N targets (30, 60, ... 180 min before this run) the raw folder whose time is closest,
+    within STRIP_SLACK; folders = [(t, path)]. Returns [(t, path)] oldest first, without repeats."""
+    out = {}
+    for k in range(1, STRIP_N + 1):
+        target = fetched - k * STRIP_STEP
+        near = [f for f in folders if abs(f[0] - target) <= STRIP_SLACK and f[0] < fetched - timedelta(minutes=1)]
+        if near:
+            f = min(near, key=lambda f: abs(f[0] - target))
+            out[f[1]] = f
+    return sorted(out.values())
+
+
+def summit_strips(passes, fetched):
+    """Q38 run 3b (docs/plan/webcam-pages.md item 5): for each webcam-first pass, up to STRIP_N small copies of its summit
+    camera about every 30 min over the last 3 h, from our own HF archive (raw/<date>/<HHMM>/<pass>/<cam>.jpg); no
+    request goes to any agency. Written as STRIP_W-px JPEGs into the site. Image time = the agency's Last-Modified
+    recorded by collect ('lm'), else that run's fetch time. A frame whose image time repeats (camera not updating) is
+    dropped. Returns {slug: [(url, w, h, t, has_lm)]} oldest first; {} without HF_TOKEN or on any failure."""
+    if not os.environ.get("HF_TOKEN"):
+        return {}
+    import time as _time
+    import concurrent.futures as cf
+    import hfraw
+    t0 = _time.monotonic()
+    try:
+        want = {p["slug"]: (p["webcam"].get("lead", 0), p["cams"][p["webcam"].get("lead", 0)].get("image"))
+                for p in passes if p.get("webcam") and p.get("cams")}
+        if not want:
+            return {}
+        from huggingface_hub import HfApi
+        api = HfApi(token=os.environ["HF_TOKEN"])
+        back = STRIP_N * STRIP_STEP + STRIP_SLACK
+        folders = []
+        for d in sorted({(fetched - back).date(), fetched.date()}):
+            try:
+                names = [x.path.rsplit("/", 1)[-1] for x in api.list_repo_tree(hfraw.REPO, f"raw/{d.isoformat()}",
+                                                                                 repo_type="dataset")]
+            except Exception:  # noqa: BLE001 (day folder missing)
+                continue
+            for n in names:
+                if re.fullmatch(r"\d{4}", n):
+                    folders.append((datetime(d.year, d.month, d.day, int(n[:2]), int(n[2:]), tzinfo=timezone.utc),
+                                    f"raw/{d.isoformat()}/{n}"))
+        picked = pick_strip_folders(folders, fetched)
+
+        def manifest(f):
+            with open(hfraw.local(f"{f[1]}/manifest.json")) as fh:
+                return f, json.load(fh)
+        jobs = []
+        with cf.ThreadPoolExecutor(6) as ex:
+            for fut in cf.as_completed([ex.submit(manifest, f) for f in picked], timeout=STRIP_BUDGET_S / 2):
+                try:
+                    (ft, folder), m = fut.result()
+                    run_t = datetime.fromisoformat(m["fetched_at"])
+                except Exception:  # noqa: BLE001 (that run's push failed or HF hiccup: one frame fewer)
+                    continue
+                for c in m.get("cams", []):
+                    w = want.get(c.get("pass"))
+                    if w and c.get("cam") == w[0] and c.get("saved") and c.get("url") == w[1]:
+                        try:
+                            t = datetime.fromisoformat(c["lm"]) if c.get("lm") else run_t
+                        except ValueError:
+                            t = run_t
+                        jobs.append((c["pass"], f'{folder}/{c["pass"]}/{c["cam"]}.jpg', t, bool(c.get("lm")), run_t))
+
+        def get(job):
+            slug, path, t, has_lm, run_t = job
+            rel = f'/cams/{slug}/strip/{run_t:%Y%m%d-%H%M}.jpg'
+            dst = os.path.join(SITE, rel.lstrip("/"))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            src = hfraw.local(path)
+            if not shrink_jpeg(src, dst, STRIP_W, quality=75):
+                shutil.copy(src, dst)
+            w, h = jpeg_size(dst)
+            return slug, (rel, w, h, t, has_lm)
+        out = {}
+        left = max(5, STRIP_BUDGET_S - (_time.monotonic() - t0))
+        with cf.ThreadPoolExecutor(8) as ex:
+            for fut in cf.as_completed([ex.submit(get, j) for j in jobs], timeout=left):
+                try:
+                    slug, item = fut.result()
+                except Exception:  # noqa: BLE001
+                    continue
+                out.setdefault(slug, []).append(item)
+        for slug in out:
+            seen, keep = set(), []
+            for it in sorted(out[slug], key=lambda x: x[3]):
+                if it[3] not in seen:
+                    seen.add(it[3])
+                    keep.append(it)
+            out[slug] = keep
+        print(f"strip: {sum(len(v) for v in out.values())} summit frames for {len(out)} of {len(want)} webcam passes "
+              f"({len(picked)} runs, {_time.monotonic() - t0:.0f} s)")
+        return out
+    except Exception as ex:  # anything odd: pages build without the strip
+        print("strip failed:", type(ex).__name__, str(ex)[:150])
+        return {}
+
+
+def strip_html(items, name, credit, tz, current=None):
+    """'Summit camera, last 3 hours': the archived frames oldest first, each with the agency's image time. Frames as
+    new as the image shown above (same time) are left out; fewer than 2 frames = no section."""
+    items = [it for it in items if current is None or it[3] < current]
+    if len(items) < 2:
+        return ""
+    lis = "".join(
+        f'<li><figure><img src="{url}" alt="{e(name)} summit webcam at {it_t.astimezone(tz).strftime("%-I:%M %p")}" '
+        f'width="{w or STRIP_W}" height="{h or 180}" {LAZY}decoding="async">'
+        f'<figcaption><time datetime="{it_t.isoformat()}">{"" if lm else "copied "}{it_t.astimezone(tz).strftime("%-I:%M %p")}</time></figcaption>'
+        f'</figure></li>'
+        for url, w, h, it_t, lm in items)
+    span = (current or items[-1][3]) - items[0][3]
+    hrs = max(1, round(span.total_seconds() / 3600))
+    return (f'<section class="strip" aria-labelledby="strip-h" data-nosnippet><h2 id="strip-h">Summit camera, last {hrs} hour{"" if hrs == 1 else "s"}</h2>'
+            f'<ol class="strip__list">{lis}</ol>'
+            f'<p class="note">Our saved copies of {e(credit)}’s summit camera, about every 30 minutes, oldest first, '
+            f'so you can see if it is getting worse. Times are {e(credit)}’s own image times. At night some pictures are dark.</p></section>')
+
+
 def cam_when(m, fetched, checked, tz):
     """Caption time for one camera: 'checked <run time>', or for a D37b copy the image's own time, its age and why."""
     st = m.get("stale_t")
@@ -2630,6 +2754,7 @@ def build():
         reads.setdefault(r["p"], []).append(two_readers(r))
     stamp = int(fetched.timestamp())
     history_thumbs({p["slug"]: reads[p["slug"]] for p in passes if p.get("read", True) and p["slug"] in reads}, fetched)
+    strips = summit_strips(passes, fetched)
     import concurrent.futures as cf
     with cf.ThreadPoolExecutor(6) as ex:  # Q15: NWS text, gridpoint and alerts per pass, fetched side by side
         bundles = dict(zip([p["slug"] for p in passes], ex.map(lambda p: nws_bundle(p["lat"], p["lon"]), passes)))
@@ -2753,6 +2878,7 @@ def build():
 {status_line(st, level, p['state'], tz, ans.get("Chains?"))}
 {lead_html}
 {camread}
+{strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None)}
 {outlook_html(nws, p, now_utc, tz)}
 <h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
 <p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])} in road order{" " + e(span) if span else ""}, summit camera above.
