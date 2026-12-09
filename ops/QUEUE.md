@@ -7,7 +7,13 @@
    Same pages, no new URLs; doctrine: no CTR claims below thresholds, measure via the daily GSC snapshot.
    (3) SHIPPED 2026-12-09 06:22Z (fac131c), live 06:28Z run: all 8 Caltrans area pages open the verdict with 'Is chain control in effect on <road>?
    Caltrans QuickMap, checked <time>' + yes/no ('Yes: chain controls R-2', 'No chain controls now', 'Closed at X (chain controls at N checkpoints)'); H1
-   '<road> road conditions and chain control'; board label unchanged; verdict stays data-nosnippet like every live block. NEXT: (2) or (4); (1) needs sourced facts.
+   '<road> road conditions and chain control'; board label unchanged; verdict stays data-nosnippet like every live block. 
+   (4) SHIPPED 2026-12-09 08:25Z (548063e): hub titles follow search demand (DataForSEO 12-09): WA 'Washington Pass Report: Snoqualmie,
+   Stevens & All 9 Passes Now' + H1 'Washington pass report: all passes now' (washington pass report 6,600/mo); OR/ID/CA '<State> Pass
+   Conditions: <two> & All N Passes Now' (H1 unchanged 'mountain pass conditions'; OR pass report only 140); MT and ND keep their statewide
+   'road conditions' titles. HUB_PHRASE in build_site. Measure in the GSC snapshot, no CTR claims below thresholds.
+   (2) checked 08:25Z: every pass title already says 'Webcams' and camera titles carry the pass name (Tollgate, Snowmans Hill, Sherman Pass),
+   so (2) is low value; fold it into the big-pass rebuild (where-next #1, owner picks). NEXT: (1) needs sourced facts (route, elevation, towns).
 00. **Q36/Q34b D36 + D37b (owner YES 2026-12-09).** SHIPPED 2026-12-09 04:20Z (92ee793). D37b LIVE: run 48227813807 (04:25Z, saved
    204/258) logged 'D37b: 54 of 54 refused cameras shown from our own copy (< 3 h old)'; Lookout, US 95 Idaho, Teton show 'Image from
    5:48 PM (2h 37m ago)' + 'Idaho's camera server is refusing our newer requests.' (0 'offline'). After 3 h with no full run, pages fall
