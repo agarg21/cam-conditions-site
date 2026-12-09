@@ -1287,7 +1287,10 @@ Conditions change fast: always check official closures and chain rules before yo
 <script>/* keep "x hours ago" true while the page stays open (the page itself is rebuilt every ~15 min) */
 (function(){function u(){var n=Date.now();document.querySelectorAll("[data-ago]").forEach(function(el){
 var h=(n-Date.parse(el.getAttribute("data-ago")))/36e5;if(!(h>=0))return;
-el.textContent=h<1?"under an hour ago":Math.floor(h)+" hour"+(Math.floor(h)===1?"":"s")+" ago";});}
+el.textContent=h<1?"under an hour ago":Math.floor(h)+" hour"+(Math.floor(h)===1?"":"s")+" ago";});
+document.querySelectorAll("[data-img]").forEach(function(el){var m=Math.floor((n-Date.parse(el.getAttribute("data-img")))/6e4);
+if(!(m>=0))return;el.textContent=m<60?m+" min old":Math.floor(m/60)+" h "+(m%60)+" min old";
+var f=el.closest("figure");if(f&&m>30)f.classList.add("cam--old");});}
 u();setInterval(u,6e4);})();</script></body></html>
 """
 
@@ -1917,6 +1920,74 @@ def thumb_maker(p, name):
 
 def cap_line(caps, c):
     return f'<span class="cam__reading">{e(caps[c["cam"]])}</span>' if c["cam"] in caps else ""
+
+
+OLD_IMG_MIN = 30  # Q38: an image older than this (agency's own Last-Modified time) is greyed and marked "Old image"
+
+
+def img_time(c):
+    """The agency's own time for this image (Last-Modified, recorded by collect.py), or None."""
+    try:
+        return datetime.fromisoformat(c["lm"]) if c.get("lm") else None
+    except ValueError:
+        return None
+
+
+def img_age_html(c, fetched, checked, tz):
+    """Q38 caption time: 'Image 6:15 AM PST (2 min old)' from the agency's own image time; images older than
+    OLD_IMG_MIN say 'Old image'. A D37b copy or a camera without the header keeps the old caption."""
+    t = img_time(c)
+    if c.get("stale_t") or not t:
+        return cam_when(c, fetched, checked, tz), False
+    mins = max(0, int((fetched - t).total_seconds() // 60))
+    old = mins > OLD_IMG_MIN
+    ago = f"{mins} min old" if mins < 60 else f"{mins // 60} h {mins % 60} min old"
+    return (f'<time datetime="{t.isoformat()}">Image {t.astimezone(tz).strftime("%-I:%M %p %Z")} '
+            f'(<span data-img="{t.isoformat()}">{ago}</span>)</time>'
+            f'<span class="cam__old">Old image: it may not show the road now</span>'), old
+
+
+def mp_words(c, ref_mp, sides):
+    """'6.8 mi west of the summit' from mileposts (road miles along the route); within 0.5 mi: 'at the summit'."""
+    if c.get("mp") is None or ref_mp is None:
+        return ""
+    d = c["mp"] - ref_mp
+    if abs(d) <= 0.5:
+        return "at the summit"
+    return f"{abs(d):.1f} mi {sides[0] if d < 0 else sides[1]} of the summit"
+
+
+def cam_alt(name, route, c):
+    place = c["title"].split(":", 1)[-1].strip() if ":" in c["title"] else c["title"]
+    return (f"{name} webcam: {route} at milepost {c['mp']:g}, {place}" if c.get("mp") is not None
+            else f"{name} webcam: {c['title']}")
+
+
+def webcam_fig(c, i, name, route, fetched, checked, tz, caps, credit, ref_mp=None, sides=("west", "east"), lead=False):
+    """One camera card for the webcam-first pass pages (Q38): image, place + milepost, agency image time and age,
+    our reading when we have one, and the link to the agency's newest image."""
+    when, old = img_age_html(c, fetched, checked, tz)
+    where = mp_words(c, ref_mp, sides)
+    cls = "cam" + (" cam--lead" if lead else "") + (" cam--old" if old else "")
+    return (f'<figure class="{cls}"><img src="{c["site_url"]}" alt="{e(cam_alt(name, route, c))}" '
+            f'width="640" height="480" {LAZY if i and not lead else ""}decoding="async">'
+            f'<figcaption data-nosnippet><span class="cam__title">{e(c["title"])}</span>'
+            f'{f"<span>{e(where)}</span>" if where else ""}{when}'
+            f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">Newest image from {e(credit)}</a>'
+            f'</figcaption></figure>')
+
+
+def status_line(st, level, state, tz, chains=None):
+    """Q38: the official report in one line at the top of a webcam page; the full answers follow further down."""
+    cls, label = LEVELS[level]
+    label = (st or {}).get("label") or label
+    dot = DOT_NAMES[state][0]
+    when = f", updated {st['updated'].astimezone(tz).strftime('%-I:%M %p %Z')}" if st and st.get("updated") else ""
+    old = " (old report)" if st and st.get("stale_h") else ""
+    ch = (": no chain rules reported" if chains == "None reported" else f": chains {e(chains[0].lower() + chains[1:])}") if st and chains else ""
+    src = f"Official {e(dot)} report{when}{old}{ch}" if st else f"No official {e(dot)} report this check"
+    return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
+            f'<span class="statusline__src">{src} · <a href="#report">details</a></span></p>')
 
 CORRIDOR_TZ = ZoneInfo("America/Chicago")
 CC_KIND = {"R-0": "No chain controls", "R-1": "Chain controls R-1", "R-2": "Chain controls R-2", "R-3": "Chain controls R-3"}
@@ -2618,12 +2689,17 @@ def build():
         fc_notes[p["slug"]] = fc_note(outlook(nws, p["elev_ft"], now_utc, tz))
         fc = nws.get("periods") or []
         name = p["name"].split(" (")[0]
-        title = f"{name} Road Conditions, Webcams & Chain Status | Conditions Now"
+        web = p.get("webcam")  # Q38 webcam-first template (docs/plan/webcam-pages.md)
+        title = (f"{name} Webcams: Live {p['route']} Cameras & Road Conditions | Conditions Now" if web else
+                 f"{name} Road Conditions, Webcams & Chain Status | Conditions Now")
         # search snippet (owner 2026-11-30): what the page gives, and that it is live, not a stale reading
         dot_short = {"Caltrans QuickMap": "Caltrans", "ODOT TripCheck": "ODOT"}.get(DOT_NAMES[p["state"]][0], DOT_NAMES[p["state"]][0])
         official = f"the official {dot_short} report, " if p["state"] != "WY" else ""
         desc = (f"{name}: live webcam analysis, {official}chains and the forecast. "
                 f"Updated every 15 minutes; open for the latest.")
+        if web:
+            desc = (f"{name} webcams: all {len(p['cams'])} {dot_short} cameras on {p['route']} in road order, each with its "
+                    f"age, our reading of the road, {official}chains and the forecast. Updated every 15 minutes.")
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
         cam_html = "".join(
@@ -2634,6 +2710,19 @@ def build():
             f'</figcaption></figure>'
             for i, c in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
         credit = CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])
+        if web:  # lead = the summit camera (config cams[0]); the rest in road order by milepost
+            sides = tuple(web.get("sides", ("west", "east")))
+            ref_mp = p["cams"][0].get("mp")
+            lead = next((c for c in cams if c["cam"] == 0), None)
+            rest = sorted((c for c in cams if c is not lead), key=lambda c: (p["cams"][c["cam"]].get("mp") is None,
+                                                                             p["cams"][c["cam"]].get("mp") or 0))
+            for c in cams:
+                c["mp"] = p["cams"][c["cam"]].get("mp")
+            lead_html = (webcam_fig(lead, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True)
+                         if lead else '<p class="note">The summit camera is offline right now.</p>')
+            grid_html = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides)
+                                for i, c in enumerate(rest)) or '<p class="note">These cameras are offline right now.</p>'
+            off = len(p["cams"]) - len(cams)
         fc_html = "".join(
             f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>'
             f'{fc_temp(x)}'
@@ -2652,7 +2741,42 @@ def build():
                 f'<p class="summit-sign__sub">{"<span>Summit</span>" if summit else ""}<span>Elev {p["elev_ft"]:,} ft</span></p></div></div>')
         dot_name, dot_link = DOT_NAMES[p["state"]]
         dot_link = p.get("official_url") or dot_link
-        body = f"""
+        if web:
+            ends = [c for c in (rest[0] if rest else None, rest[-1] if rest else None) if c]
+            span = (f"from {ends[0]['title'].split(':', 1)[-1].strip()} to {ends[-1]['title'].split(':', 1)[-1].strip()}"
+                    if len(ends) == 2 else "")
+            body = f"""
+{crumbs_html(trail)}<h1 class="page-title">{e(name)} webcams and road conditions</h1>
+<p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
+{status_line(st, level, p['state'], tz, ans.get("Chains?"))}
+{lead_html}
+{camread}
+{outlook_html(nws, p, now_utc, tz)}
+<h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
+<p class="note">{len(rest)} more {e(short_credit)} cameras on {e(p['route'])} in road order{" " + e(span) if span else ""}, summit camera above.
+Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
+<div class="cams">{grid_html}</div>
+<p class="note">Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; cameras without one are not read yet.</p>
+<div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'))}</div>
+<h2>{e(name)} weather</h2>
+{f'<div class="forecast">{fc_html}</div><p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
+{history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name))}
+<h2>About {e(name)}</h2>
+<dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>
+<dt>Highway</dt><dd>{e(p["route"])}, {STATE_NAMES[p["state"]]}</dd>
+<dt>Between</dt><dd>{e(p["between"])}</dd>
+<dt>Official reports</dt><dd><a href="{dot_link}">{dot_name}</a></dd></dl>
+{ski_html(p["slug"], name, ski)}
+{rules_html(p["state"], chain_rules)}
+<!--RELATED-->
+<h2>Before you go</h2>
+<ul class="checklist"><li>Check the official report on <a href="{dot_link}">{dot_name}</a> right before you leave.</li>
+<li>Carry chains from November to April. Rules can change within the hour.</li>
+<li>Fill up before the climb; services near the top are limited.</li></ul>
+<!--ODOT-->
+"""
+        else:
+            body = f"""
 {sign}
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
 {verdict(st, level, p['state'], tz, name, p.get('official_url'))}

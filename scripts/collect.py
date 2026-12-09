@@ -148,10 +148,26 @@ def keyed_feeds():
     return feeds
 
 
+LAST_MOD = {}  # url -> the image's Last-Modified time from the agency's server (Q38: age on every image)
+
+
 def fetch(url, timeout=20, headers=None, data=None):
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
+        lm = r.headers.get("Last-Modified")
+        if lm:
+            LAST_MOD[url] = lm
         return r.status, r.read(), r.headers.get("Content-Type", "")
+
+
+def last_modified(url):
+    """ISO time of the agency's Last-Modified header for this image, or None (missing or unparseable)."""
+    from email.utils import parsedate_to_datetime
+    try:
+        t = parsedate_to_datetime(LAST_MOD.get(url) or "")
+        return t.astimezone(timezone.utc).isoformat() if t and t.tzinfo else None
+    except (TypeError, ValueError):
+        return None
 
 
 def image_problem(body):
@@ -190,6 +206,8 @@ def main():
                     with open(os.path.join(out, p["slug"], f"{i}.jpg"), "wb") as f:
                         f.write(body)
                     rec["saved"] = True
+                    if last_modified(cam["image"]):
+                        rec["lm"] = last_modified(cam["image"])
                 else:
                     rec.update(saved=False, problem=problem)
             except Exception as e:  # camera offline, timeout, DNS
