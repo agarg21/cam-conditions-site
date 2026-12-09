@@ -457,11 +457,53 @@
    "cams": [
     {
      "title": "Hwy 50 at Echo Summit",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atechosummit/hwy50atechosummit.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atechosummit/hwy50atechosummit.jpg",
+     "mp": 95.0
     },
     {
      "title": "Hwy 50 at Twin Bridges",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50attwinbridges/hwy50attwinbridges.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50attwinbridges/hwy50attwinbridges.jpg",
+     "mp": 87.88
+    },
+    {
+     "title": "Hwy 50 at Sly Park",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/slyparked50eb2/slyparked50eb2.jpg",
+     "mp": 58.88
+    },
+    {
+     "title": "Hwy 50 at Riverton Sandhouse",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atrivertonsandhouse/hwy50atrivertonsandhouse.jpg",
+     "mp": 66.56
+    },
+    {
+     "title": "Hwy 50 at Ice House",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50aticehouse/hwy50aticehouse.jpg",
+     "mp": 68.22
+    },
+    {
+     "title": "Hwy 50 at Wrights Lake",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atwrightslake2/hwy50atwrightslake2.jpg",
+     "mp": 82.28
+    },
+    {
+     "title": "Hwy 50 at Sierra-at-Tahoe Rd",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atsierraeb/hwy50atsierraeb.jpg",
+     "mp": 91.95
+    },
+    {
+     "title": "Hwy 50 at Meyers",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atmeyers/hwy50atmeyers.jpg",
+     "mp": 98.75
+    },
+    {
+     "title": "Hwy 50 at Pioneer Trail",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/pioneertrailed50eb2/pioneertrailed50eb2.jpg",
+     "mp": 99.55
+    },
+    {
+     "title": "Hwy 50 at Hwy 89",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50athwy89/hwy50athwy89.jpg",
+     "mp": 103.59
     }
    ],
    "lat": 38.8125,
@@ -469,7 +511,17 @@
    "elev_ft": 7382,
    "route": "US 50",
    "cc_route": "US-50",
-   "between": "Placerville and South Lake Tahoe"
+   "between": "Placerville and South Lake Tahoe",
+   "read_cams": [
+    0,
+    1
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "tejon-pass",
@@ -632,7 +684,22 @@
    "cams": [
     {
      "title": "Hwy 267 at Brockway Summit",
-     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267atbrockwaysummit/hwy267atbrockwaysummit.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267atbrockwaysummit/hwy267atbrockwaysummit.jpg",
+     "mp": 8.49
+    },
+    {
+     "title": "Hwy 267 at Truckee Bypass",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267attruckeebypass/hwy267attruckeebypass.jpg",
+     "mp": 0.36
+    },
+    {
+     "title": "Hwy 267 at Northstar",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267atnorthstar/hwy267atnorthstar.jpg",
+     "mp": 5.56
+    },
+    {
+     "title": "Hwy 28 at Hwy 267, Kings Beach",
+     "image": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy28athwy267kingsbeach/hwy28athwy267kingsbeach.jpg"
     }
    ],
    "lat": 39.26102,
@@ -641,7 +708,16 @@
    "route": "SR 267",
    "cc_route": "SR-267",
    "cc_km": 8,
-   "between": "Truckee and Kings Beach"
+   "between": "Truckee and Kings Beach",
+   "read_cams": [
+    0
+   ],
+   "webcam": {
+    "sides": [
+     "north",
+     "south"
+    ]
+   }
   },
   {
    "slug": "santiam-pass",
