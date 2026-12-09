@@ -15,6 +15,13 @@
    10:30Z 12-08: INTERMITTENT: 5 of 26 runs since 12-07 23:28Z saved 258/258 (all Idaho), the rest 204/258 (403). Asked OWNER D37b (show
    last fetched image < 3 h old with its time instead of 'offline').
 00. **Q38 Webcam-first pass pages (owner YES 2026-12-09 16:17 IST: "lets do the webcam focused rebuild").** open, FIRST after live defects. Spec: docs/plan/webcam-pages.md (who searches, what we give that others don't, scope v1 Snoqualmie/Stevens/White/Blewett/Donner, measure). Run 1: GSC baseline for webcam/camera queries + add the missing WSDOT cameras for Snoqualmie and Stevens (verify each image and timestamp). Run 2: page template (camera grid in road order, age on each image, our reading per camera via the student model, official status line, title/H1/alt). Run 3: 3-hour summit thumbnails (check size first) + roll to the other 3 passes. Same QA and persona check as always.
+   RUN 1 DONE 2026-12-09 12:18-12:50Z. Baseline (GSC 12-09 snapshot, new webcam_queries section, 11-10..12-07, queries containing
+   'cam'): 7 clicks / 786 impr on 56 pages; Snoqualmie 0/56 pos 62, Stevens 0/14 pos 65, Donner 0/36 pos 65, Blewett 0/7 pos 14, White
+   none. Cameras (dfe87c8): Snoqualmie 2 -> 21 (every WSDOT cam MP 45.2 Tinkham Rd to MP 70.6 Easton), Stevens 2 -> 4 (Big Windy, Coles
+   Corner looking East); skipped Skykomish + Coles Corner West ('image unavailable'), Old Faithful MP 61.9 (overlay says W Stevens Pass),
+   MP 55.2 (no title). New cams appended (indices stable), every cam has 'mp' for the run-2 road-order grid; read_cams [0,1] (no cost
+   change). Display today: summit cams first, then the rest west to east. NEXT run 2: template per spec (road order, age per image,
+   student reading per camera, status line, title/H1/alt).
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
