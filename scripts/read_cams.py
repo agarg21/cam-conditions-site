@@ -22,6 +22,7 @@ student. All count in the same D9 ledger.
   read_cams.py pull   download today's and yesterday's readings and this month's ledger (missing = empty)
   read_cams.py read   read the cameras that are due in the latest collector run, append rows
   read_cams.py push   upload what `read` changed, only if `pull` succeeded
+  read_cams.py webcam per-camera captions on the webcam pages (Q38 run 2b, student only; see webcam())
 
 Thumbnails (Q17, owner 2026-11-29): each reading also keeps the image it was read from as a 240 px wide JPEG
 (aspect kept, no crop, agency overlay intact), readings/thumbs/<UTC date>/<pass>/<HHMM>-<cam>.jpg locally and
@@ -96,6 +97,7 @@ BATCH_WAIT_S = 120                # Q21c (2): wait this long for a calm-read bat
 BATCH_KEEP = timedelta(hours=24)  # batches expire after 24 h; drop older pending ids
 SNOW_S = {"partly", "covered", "ice"}
 CHAIN_RULES = {"Required", "Required for some vehicles", "Traction tires required", "Advised"}
+WEBCAM_BUDGET_S = 60              # Q38 run 2b: student time for the webcam-page captions (~2 images/s on the runner)
 OFFICIAL_DRY_FRESH = timedelta(hours=12)  # D36: a report updated within this long can undo a student-alone snow call
 
 
@@ -109,6 +111,12 @@ def ledger_file(now):
 
 def audit_file(d):
     return os.path.join(DIR, f"audit-{d.isoformat()}.jsonl")
+
+
+def webcam_file(d):
+    """Q38 run 2b: student captions for the webcam-page cameras we never read; kept apart from the readings files so
+    they never reach the pass summary, the snow/storm rules, drift, costs or the D9 ledger."""
+    return os.path.join(DIR, f"webcam-{d.isoformat()}.jsonl")
 
 
 STORMS = os.path.join(DIR, "storms.json")
@@ -231,6 +239,16 @@ def update_storms(passes, now):
             print("storm mode on:", slug, why)
     os.makedirs(DIR, exist_ok=True)
     json.dump(storms, open(STORMS, "w"), indent=1)
+    return storms_now(now, storms)
+
+
+def storms_now(now, storms=None):
+    """{pass slug: reason} for passes in storm mode now, from readings/storms.json as it stands (no NWS calls)."""
+    if storms is None:
+        try:
+            storms = json.load(open(STORMS))
+        except (OSError, ValueError):
+            storms = {}
     return {slug: h[-1]["why"] for slug, h in storms.items()
             if h and now - datetime.fromisoformat(h[-1]["last"]) <= STORM_AFTER}
 
@@ -452,12 +470,13 @@ def audit_pick(now, c):
     return h[0] < 256 * AUDIT_SHARE
 
 
-def load(now, hours=24):
-    """Rows from the last `hours` before `now`, oldest first, de-duplicated by (time, pass, camera)."""
+def load(now, hours=24, fname=None):
+    """Rows from the last `hours` before `now`, oldest first, de-duplicated by (time, pass, camera). fname: the file for
+    a date (default the readings file; webcam_file for the Q38 captions)."""
     rows, seen = [], set()
     for d in sorted({(now - timedelta(hours=hours)).date(), now.date()}):
         try:
-            with open(day_file(d)) as f:
+            with open((fname or day_file)(d)) as f:
                 for line in f:
                     try:
                         r = json.loads(line)
@@ -494,6 +513,7 @@ def pull():
     now = datetime.now(timezone.utc)
     names = [f"{d.isoformat()}.jsonl" for d in (now.date() - timedelta(days=1), now.date())]
     names += [f"audit-{d.isoformat()}.jsonl" for d in (now.date() - timedelta(days=1), now.date())]
+    names += [os.path.basename(webcam_file(d)) for d in (now.date() - timedelta(days=1), now.date())]
     names += [os.path.basename(ledger_file(now)), "storms.json", os.path.basename(PENDING)]
     for name in names:
         try:
@@ -946,6 +966,74 @@ def read():
     return 0
 
 
+def webcam():
+    """Q38 run 2b (docs/plan/webcam-pages.md item 3): a caption under every camera of the webcam-first pass pages that
+    `read` never reads (not in "read_cams"). Student model only: no API call, no cost, nothing in the D9 ledger. Same
+    rules as the cascade's student answers (cascade_split, spot checks off): bare only when every guardrail is clear
+    (no storm mode, no snow read on the pass in 6 h, latest official report without snow, ice, closure or chains,
+    P(bare) >= bare_gate, confidence >= SHOW_K, no falling snow); snow when P(snow) >= snow_gate with the sun up (D33:
+    the student is these cameras' only reader); anything else is a "can't tell" row with the guardrail in "g". Every
+    run in daylight and twilight, so the caption reads the image the page shows. Rows go to readings/webcam-<date>.jsonl
+    (hf_push.py uploads it with the readings); build_site.py shows them on the camera cards only."""
+    if not os.path.exists(PULLED):
+        print("webcam: readings pull failed; no captions this run")
+        return 0
+    run_dir, manifest = latest_run()
+    if not run_dir:
+        return 0
+    import bakeoff as b
+    from collections import Counter
+    now = datetime.fromisoformat(manifest["fetched_at"])
+    with open(os.path.join(ROOT, "config", "passes.json")) as f:
+        passes = {p["slug"]: p for p in json.load(f)["ready"] if p.get("webcam") and p.get("read", True)}
+    cams = [c for c in manifest.get("cams", []) if c["pass"] in passes and c.get("saved")
+            and c["cam"] not in passes[c["pass"]].get("read_cams", READ_CAMS)
+            and b.sun_elevation(passes[c["pass"]]["lat"], passes[c["pass"]]["lon"], now) >= MIN_SUN]
+    if not cams:
+        print("webcam: no unread webcam-page cameras in daylight this run")
+        return 0
+    try:
+        cfg = json.load(open(STUDENT_CFG))
+    except (OSError, ValueError):
+        cfg = {}
+    if not cfg.get("cascade") or cfg.get("webcam_captions") is False:
+        print("webcam: student off; no captions")
+        return 0
+    cfg = dict(cfg, spot_check=0.0, student_snow=cfg.get("webcam_snow", True))
+    try:
+        dry = official_dry(now)
+    except Exception as ex:
+        print("webcam: official_dry failed:", type(ex).__name__)
+        dry = set()
+    snow6 = snow6_set(load(now, hours=SNOW_LOOKBACK.total_seconds() / 3600), dry)
+
+    def answer(imgs, c, _budget):
+        import student_shadow
+        return student_shadow.student_answers(imgs, c, WEBCAM_BUDGET_S)
+
+    student, rest, extra, tally = cascade_split(cams, run_dir, now, storms_now(now), snow6, cfg, answer)
+    if tally.get("failed"):
+        return 0
+    t = now.isoformat()
+    rows = [{"t": t, "p": c["pass"], "c": c["cam"], **r, "m": "student-v0", "w": 1} for c, r in student]
+    rows += [{"t": t, "p": c["pass"], "c": c["cam"], "s": None, "u": None, "k": 0.0, "m": "student-v0", "w": 1,
+              **extra.get((c["pass"], c["cam"]), {"g": "no student answer"})} for c in rest]
+    os.makedirs(DIR, exist_ok=True)
+    with open(webcam_file(now.date()), "a") as f:
+        for r in rows:
+            f.write(json.dumps(r, separators=(",", ":")) + "\n")
+    name = os.path.basename(webcam_file(now.date()))
+    have = open(DIRTY).read().split() if os.path.exists(DIRTY) else []
+    if name not in have:
+        with open(DIRTY, "a") as f:
+            f.write(("\n" if have else "") + name)
+    shown = Counter(r["s"] if r["s"] and float(r.get("k") or 0) >= SHOW_K and r.get("u") in ("ok", None) else "can't tell"
+                    for r in rows)
+    print(f"webcam: {len(rows)} captions on {len({r['p'] for r in rows})} passes {dict(shown)}; "
+          f"guardrails { {k: v for k, v in tally.items() if not k.startswith('student ')} }")
+    return 0
+
+
 def push():
     if not (os.path.exists(PULLED) and os.path.exists(DIRTY)):
         print("nothing to upload")
@@ -971,4 +1059,4 @@ def push():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    sys.exit({"pull": pull, "read": read, "push": push}.get(cmd, lambda: print(__doc__) or 2)())
+    sys.exit({"pull": pull, "read": read, "push": push, "webcam": webcam}.get(cmd, lambda: print(__doc__) or 2)())

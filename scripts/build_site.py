@@ -2042,6 +2042,28 @@ def thumb_maker(p, name):
     return thumb
 
 
+WEBCAM_FRESH = 45 * 60  # Q38 run 2b: a webcam-page caption older than this (s) no longer describes the image shown
+
+
+def webcam_caps(p, rows, cams, fetched, tz, caps):
+    """Q38 run 2b: captions for the webcam-page cameras `read` never reads, from the student-only rows in
+    readings/webcam-<date>.jsonl (read_cams.webcam). They never feed the pass-level 'What the cameras show' block."""
+    hm = lambda t: t.astimezone(tz).strftime("%-I:%M %p")
+    latest = {}
+    for r in rows:
+        latest[r["c"]] = r
+    dark = not sun_up(p, fetched)
+    for c in cams:
+        if c["cam"] in caps or c["cam"] in p.get("read_cams", read_cams.READ_CAMS):
+            continue
+        r = latest.get(c["cam"])
+        if r and 0 <= (fetched - r["_t"]).total_seconds() <= WEBCAM_FRESH:
+            caps[c["cam"]] = f"Our reading at {hm(r['_t'])}: " + (LANE_WORDS[r["s"]] if confident(r) else "can't tell")
+        elif dark:
+            caps[c["cam"]] = "Too dark for our reading"
+    return caps
+
+
 def cap_line(caps, c):
     return f'<span class="cam__reading">{e(caps[c["cam"]])}</span>' if c["cam"] in caps else ""
 
@@ -2752,6 +2774,9 @@ def build():
     reads = {}
     for r in read_cams.load(fetched):
         reads.setdefault(r["p"], []).append(two_readers(r))
+    wreads = {}
+    for r in read_cams.load(fetched, hours=2, fname=read_cams.webcam_file):
+        wreads.setdefault(r["p"], []).append(r)
     stamp = int(fetched.timestamp())
     history_thumbs({p["slug"]: reads[p["slug"]] for p in passes if p.get("read", True) and p["slug"] in reads}, fetched)
     strips = summit_strips(passes, fetched)
@@ -2836,6 +2861,8 @@ def build():
             f'</figcaption></figure>'
             for i, c in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
         credit = CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])
+        if web and p.get("read", True):
+            caps = webcam_caps(p, wreads.get(p["slug"], []), cams, fetched, tz, dict(caps))
         if web:  # lead = the summit camera (config cams[web.lead], default 0; indices stay stable); the rest by milepost
             sides = tuple(web.get("sides", ("west", "east")))
             lead_i = web.get("lead", 0)
@@ -2884,7 +2911,7 @@ def build():
 <p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])} in road order{" " + e(span) if span else ""}, summit camera above.
 Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
 <div class="cams">{grid_html}</div>
-<p class="note">Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; cameras without one are not read yet.</p>
+<p class="note">Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'))}</div>
 <h2>{e(name)} weather</h2>
 {f'<div class="forecast">{fc_html}</div><p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}

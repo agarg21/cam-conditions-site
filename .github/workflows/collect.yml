@@ -80,6 +80,13 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 scripts/read_cams.py pull && python3 scripts/read_cams.py read
+      # Q38 run 2b: student-only captions for the webcam-page cameras `read` never reads (no API call, own file)
+      - name: Webcam-page captions (student only)
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/read_cams.py webcam
       - name: Stage this run's read images for the student shadow (Q21)
         id: shadow_stage
         continue-on-error: true
