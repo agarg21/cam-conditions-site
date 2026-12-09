@@ -1,6 +1,6 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
-00. **Q37 SERP fixes from docs/research/serp-2026-12-09.md (owner asked for the SERP analysis 2026-12-09).** open, after Q36/Q34b.
+00. **Q37 SERP fixes from docs/research/serp-2026-12-09.md (owner asked for the SERP analysis 2026-12-09).** open, after Q36/Q34b. Also read docs/research/competitors-2026-12-09.md: webcam-intent titles for Stevens/Snoqualmie/Lookout/Mt Rose/Donner; state hubs aimed at '<state> road conditions/report' (ND 74K, MT 27K); corridor 'today' pages are a Q20 idea for the owner.
    (1) Pass pages: a short fact block near the top (route, elevation, what it connects, nearest towns; sourced) for bare pass-name
    queries (homestake, bozeman, macdonald, monida, lost trail). (2) Camera names in title/H1 where we show them (Tollgate, Snowman Hill,
    Sherman Pass). (3) Highway 50/88/395 pages answer 'Is chain control in effect?' first. (4) State hubs titled '<State> pass report'.
