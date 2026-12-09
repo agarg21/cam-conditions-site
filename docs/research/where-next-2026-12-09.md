@@ -35,3 +35,18 @@ Volumes are 12-month averages. Winter months run 3-5x higher (e.g. "snoqualmie p
 4. Then corridors (I-80, I-90, I-70).
 
 Rough size: a top-3 spot on the Snoqualmie cluster alone could bring tens of thousands of visits in a January month. That is more than every independent competitor gets from everything (competitors-2026-12-09.md).
+
+## Re-check: Seattle, mobile (2026-12-09, $0.02, receipt `dataforseo-conditionsnow-serp-seattle-mobile-2026-12-09.json`)
+
+The US-desktop capture above looked wrong, so the same searches were re-run from Seattle on mobile (how drivers search). These look plausible. Only ordinary results are captured; AI overviews, knowledge panels and ski-area panels sit above them and are not.
+
+| Search | Top results (Seattle, mobile) | Read |
+|---|---|---|
+| snoqualmie pass weather | WSDOT #1, NWS #2, weather.com, wunderground, WSDOT, NWS, accuweather, OnTheSnow | official + big weather brands: hard |
+| snoqualmie pass webcam | traffic-cams.com #1, see.cam #2, Facebook, weatherbug, a local site, Instagram, see.cam | camera directories hold the top: **open** |
+| stevens pass webcam | windy.com, worldcam.eu, a cabin site, Mountain High, OpenSnow, foreign ski portals | no strong page: **open** |
+| north dakota road conditions | ND DOT #1, ND DOT on X, InForum, a border-crossing site, ND DOT again, Facebook | official #1, the rest is weak: #2-4 possible |
+| caltrans cameras | ArcGIS, Facebook, caltraffic.com, Webex, weatherUSA, a personal site, Caltrans GIS #8 | **open** |
+| snoqualmie pass | still odd (Instagram, a search site, Facebook); the ski area and Wikipedia are likely in panels this capture leaves out | not usable |
+
+Revised read: aim at **"<pass> webcam/cameras"** and **"<DOT> cameras"** first (directories and social posts hold them), then "<state> road conditions" for #2-4 behind the DOT. Leave "<pass> weather" and bare pass names: the DOT, NWS, the ski area and Wikipedia hold them.
