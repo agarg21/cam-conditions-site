@@ -1,9 +1,12 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
-00. **Q36/Q34b Owner said YES 2026-12-09 to D36 (student-only snow call stops counting toward 'snow seen 6 h' when the official report
-   is fresh (< 12 h) and dry/bare) and D37b (Idaho: show the last fetched image < 3 h old with its time and the note, instead of
-   'offline'; no extra requests to Idaho; readings only from fresh images).** open, first: build both, usual QA, verify live.
-   D37 (ask ITD) is with Claude in chat.
+00. **Q36/Q34b D36 + D37b (owner YES 2026-12-09).** SHIPPED 2026-12-09 04:20Z (92ee793). D37b LIVE: run 48227813807 (04:25Z, saved
+   204/258) logged 'D37b: 54 of 54 refused cameras shown from our own copy (< 3 h old)'; Lookout, US 95 Idaho, Teton show 'Image from
+   5:48 PM (2h 37m ago)' + 'Idaho's camera server is refusing our newer requests.' (0 'offline'). After 3 h with no full run, pages fall
+   back to 'offline'. D36: read_cams.snow6_set drops student-alone snow rows on passes whose latest official row is updated < 12 h ago
+   and says bare/dry/wet (no snow, ice, closure, chains); logs 'D36: ... released'. MDT and Caltrans reports carry no time, so they
+   never release (Raynolds-type MDT cases stay covered only by the 3-deg sun rule, 7ed3928). NEXT (daylight 12-09): grep the collect
+   logs for 'D36:' and check a released pass shows a student bare reading; then move this item to queue-done.
 00. **Q34 LIVE DEFECT: Idaho cameras offline on every Idaho page since 2026-12-06 ~18:20Z.** blocked (OWNER D37). Collect logs
    'saved 189/243' (all 54 misses Idaho); discovery probe from a runner (2e25dcb): 511.idaho.gov/map/Cctv/460 and /388 -> HTTP 403
    CloudFront HTML; same URLs 200 JPEG from the operator sandbox; keyed API still 200. Pages honestly say 'cameras are offline'. Do
