@@ -86,6 +86,12 @@
    read_cams default [0, 1] covers cam 0: no new reads. NEXT: Lookout after Q34; 2-cam ODOT passes (Siskiyou, Sexton, Stage Road,
    Canyon Creek, Deadman OR, Tollgate, Battle Mountain, Stinkingwater) by demand; Hatchet could add Caltrans Montgomery Creek
    (PM 58.51, ~9.7 mi west) and SR299-SR89 Burney (~11.9 mi east; check it is not the card); Montana/WY passes.
+   ROLL 8 SHIPPED 2026-12-10 14:18-14:50Z (ded5c15): template on the 4 I-5 ODOT passes, sides south/north, mileposts from ODOT's
+   inventory + overlays: Siskiyou 2 -> 14 (CA border MP 0.2 to Ashland N Mountain Ave 16.7; lead Summit MP 4.62, Exit 6 at 5.0 reads
+   'at the summit'; cam 1 retitled 'looking south' per overlay), Sexton 2 -> 6 (+ Grants Pass Exit 58 NB/SB, Hugo NB/SB), Stage Road
+   2 -> 3 and Canyon Creek 2 -> 3 (+ Barton Rd/Glendale MP 83.5 on both). All 17 new images Last-Modified 14:16-14:17Z, viewed.
+   read_cams default [0, 1]: no new Claude reads. NEXT: Tollgate (most impressions of the 2-cam ODOT pages: 170, pos 11.7; needs OR 204
+   mileposts), Deadman (I-84), Battle Mountain (+ Cape Horn N pid5153), Stinkingwater; Hatchet extras; Lookout after Q34.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
