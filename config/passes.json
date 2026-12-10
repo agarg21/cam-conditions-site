@@ -1127,13 +1127,81 @@
    "cams": [
     {
      "title": "I-5 at Siskiyou Summit, south",
-     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20Summit%20S_pid4690.jpg"
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20Summit%20S_pid4690.jpg",
+     "mp": 4.62
     },
     {
-     "title": "I-5 at Siskiyou, milepost 6.9 southbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20MP6.87%20SB_pid4696.jpg"
+     "title": "I-5 at Siskiyou, milepost 6.9, looking south",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20MP6.87%20SB_pid4696.jpg",
+     "mp": 6.87
+    },
+    {
+     "title": "I-5 at the California border, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/Siskiyou%20I-5%20NB%20at%20MP.2_pid1688.JPG",
+     "mp": 0.2
+    },
+    {
+     "title": "I-5 at the California border, looking south",
+     "image": "https://www.tripcheck.com/roadcams/cams/Siskiyou%20I-5%20SB%20at%20MP.2_pid1685.JPG",
+     "mp": 0.2
+    },
+    {
+     "title": "I-5 at Siskiyou Exit 1, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/Siskiyou%20I-5%20NB%20at%20Exit%201_pid1682.JPG",
+     "mp": 1.0
+    },
+    {
+     "title": "I-5 at Siskiyou Exit 1, looking south",
+     "image": "https://www.tripcheck.com/roadcams/cams/Siskiyou%20I-5%20SB%20at%20Exit%201_pid1669.JPG",
+     "mp": 1.0
+    },
+    {
+     "title": "I-5 at Siskiyou, milepost 3.7, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20MP3.68%20NB_pid4692.jpg",
+     "mp": 3.68
+    },
+    {
+     "title": "I-5 at Exit 6 near Siskiyou Summit, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5atExit6_pid625.jpg",
+     "mp": 5.0
+    },
+    {
+     "title": "I-5 at Siskiyou, milepost 6.9, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20MP6.87NB_pid4698.jpg",
+     "mp": 6.87
+    },
+    {
+     "title": "I-5 at Siskiyou, milepost 10.1, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%2010N_pid4700.jpg",
+     "mp": 10.08
+    },
+    {
+     "title": "I-5 at Siskiyou, milepost 10.1, looking south",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%2010S_pid4702.jpg",
+     "mp": 10.08
+    },
+    {
+     "title": "I-5 at Crowson Rd chain-up area, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/Siskiyou%20Chain%20Up%20Area%20N_pid2515.JPG",
+     "mp": 13.0
+    },
+    {
+     "title": "I-5 at Crowson Rd chain-up area",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Crowson%20Rd%20S_pid4726.jpg",
+     "mp": 13.0
+    },
+    {
+     "title": "I-5 at Ashland, North Mountain Ave, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5atN.MountainAve_pid1637.jpg",
+     "mp": 16.7
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "deadman-pass",
@@ -1194,13 +1262,41 @@
    "cams": [
     {
      "title": "I-5 at Sexton Summit, north",
-     "image": "https://www.tripcheck.com/roadcams/cams/SextonSummitN_pid2527.JPG"
+     "image": "https://www.tripcheck.com/roadcams/cams/SextonSummitN_pid2527.JPG",
+     "mp": 69.0
     },
     {
      "title": "I-5 at Sexton Summit, south",
-     "image": "https://www.tripcheck.com/roadcams/cams/SextonSummitS_pid2531.JPG"
+     "image": "https://www.tripcheck.com/roadcams/cams/SextonSummitS_pid2531.JPG",
+     "mp": 69.0
+    },
+    {
+     "title": "I-5 at Grants Pass Exit 58, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Grants%20Pass%20Exit%20MP58%20NB_pid4509.jpg",
+     "mp": 58.0
+    },
+    {
+     "title": "I-5 at Grants Pass Exit 58, looking south",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Grants%20Pass%20Exit%20MP58%20SB_pid4507.jpg",
+     "mp": 58.0
+    },
+    {
+     "title": "I-5 at Hugo, looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Hugo%20NB_pid2340.JPG",
+     "mp": 64.0
+    },
+    {
+     "title": "I-5 at Hugo, looking south",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Hugo%20SB_pid2344.JPG",
+     "mp": 64.0
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "stage-road-pass",
@@ -1216,13 +1312,26 @@
    "cams": [
     {
      "title": "I-5 at Stage Road Pass, southbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Stage%20Road%20Pass%20SB_pid4664.jpg"
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Stage%20Road%20Pass%20SB_pid4664.jpg",
+     "mp": 80.0
     },
     {
      "title": "I-5 at Stage Road Pass, northbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Stage%20Road%20Pass%20NB_pid4666.jpg"
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Stage%20Road%20Pass%20NB_pid4666.jpg",
+     "mp": 80.0
+    },
+    {
+     "title": "I-5 at Barton Rd (Glendale), looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Barton%20Rd_pid2392.JPG",
+     "mp": 83.5
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "canyon-creek-pass",
@@ -1238,13 +1347,26 @@
    "cams": [
     {
      "title": "I-5 at Canyon Mountain, northbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Canyon%20Mt%20NB_pid2816.JPG"
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Canyon%20Mt%20NB_pid2816.JPG",
+     "mp": 90.1
     },
     {
      "title": "I-5 at Canyon Mountain, southbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Canyon%20Mt%20SB_pid2824.JPG"
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Canyon%20Mt%20SB_pid2824.JPG",
+     "mp": 90.1
+    },
+    {
+     "title": "I-5 at Barton Rd (Glendale), looking north",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Barton%20Rd_pid2392.JPG",
+     "mp": 83.5
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "bennett-pass",
