@@ -258,23 +258,23 @@ def summit_strips(passes, fetched):
         return {}
 
 
-def strip_html(items, name, credit, tz, current=None):
+def strip_html(items, name, credit, tz, current=None, where="summit"):
     """'Summit camera, last 3 hours': the archived frames oldest first, each with the agency's image time. Frames as
     new as the image shown above (same time) are left out; fewer than 2 frames = no section."""
     items = [it for it in items if current is None or it[3] < current]
     if len(items) < 2:
         return ""
     lis = "".join(
-        f'<li><figure><img src="{url}" alt="{e(name)} summit webcam at {it_t.astimezone(tz).strftime("%-I:%M %p")}" '
+        f'<li><figure><img src="{url}" alt="{e(name)} {e(where)} webcam at {it_t.astimezone(tz).strftime("%-I:%M %p")}" '
         f'width="{w or STRIP_W}" height="{h or 180}" {LAZY}decoding="async">'
         f'<figcaption><time datetime="{it_t.isoformat()}">{"" if lm else "copied "}{it_t.astimezone(tz).strftime("%-I:%M %p")}</time></figcaption>'
         f'</figure></li>'
         for url, w, h, it_t, lm in items)
     span = (current or items[-1][3]) - items[0][3]
     hrs = max(1, round(span.total_seconds() / 3600))
-    return (f'<section class="strip" aria-labelledby="strip-h" data-nosnippet><h2 id="strip-h">Summit camera, last {hrs} hour{"" if hrs == 1 else "s"}</h2>'
+    return (f'<section class="strip" aria-labelledby="strip-h" data-nosnippet><h2 id="strip-h">{e(where[:1].upper() + where[1:])} camera, last {hrs} hour{"" if hrs == 1 else "s"}</h2>'
             f'<ol class="strip__list">{lis}</ol>'
-            f'<p class="note">Our saved copies of {e(credit)}’s summit camera, about every 30 minutes, oldest first, '
+            f'<p class="note">Our saved copies of {e(credit)}’s {e(where)} camera, about every 30 minutes, oldest first, '
             f'so you can see if it is getting worse. Times are {e(credit)}’s own image times. At night some pictures are dark.</p></section>')
 
 
@@ -2093,14 +2093,15 @@ def img_age_html(c, fetched, checked, tz):
             f'<span class="cam__old">Old image: it may not show the road now</span>'), old
 
 
-def mp_words(c, ref_mp, sides):
-    """'6.8 mi west of the summit' from mileposts (road miles along the route); within 0.5 mi: 'at the summit'."""
+def mp_words(c, ref_mp, sides, anchor="the summit"):
+    """'6.8 mi west of the summit' from mileposts (road miles along the route); within 0.5 mi: 'at the summit'.
+    A pass page that is not a summit ("summit": false, e.g. Government Camp) measures from the place instead."""
     if c.get("mp") is None or ref_mp is None:
         return ""
     d = c["mp"] - ref_mp
     if abs(d) <= 0.5:
-        return "at the summit"
-    return f"{abs(d):.1f} mi {sides[0] if d < 0 else sides[1]} of the summit"
+        return f"at {anchor}"
+    return f"{abs(d):.1f} mi {sides[0] if d < 0 else sides[1]} of {anchor}"
 
 
 def cam_alt(name, route, c):
@@ -2109,11 +2110,12 @@ def cam_alt(name, route, c):
             else f"{name} webcam: {c['title']}")
 
 
-def webcam_fig(c, i, name, route, fetched, checked, tz, caps, credit, ref_mp=None, sides=("west", "east"), lead=False):
+def webcam_fig(c, i, name, route, fetched, checked, tz, caps, credit, ref_mp=None, sides=("west", "east"), lead=False,
+               anchor="the summit"):
     """One camera card for the webcam-first pass pages (Q38): image, place + milepost, agency image time and age,
     our reading when we have one, and the link to the agency's newest image."""
     when, old = img_age_html(c, fetched, checked, tz)
-    where = mp_words(c, ref_mp, sides)
+    where = mp_words(c, ref_mp, sides, anchor)
     cls = "cam" + (" cam--lead" if lead else "") + (" cam--old" if old else "")
     return (f'<figure class="{cls}"><img src="{c["site_url"]}" alt="{e(cam_alt(name, route, c))}" '
             f'width="640" height="480" {LAZY if i and not lead else ""}decoding="async">'
@@ -2872,9 +2874,12 @@ def build():
                                                                              p["cams"][c["cam"]].get("mp") or 0))
             for c in cams:
                 c["mp"] = p["cams"][c["cam"]].get("mp")
-            lead_html = (webcam_fig(lead, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True)
-                         if lead else '<p class="note">The summit camera is offline right now.</p>')
-            grid_html = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides)
+            # "summit": false pages (Government Camp) name the place, never "the summit"
+            anchor, lead_word = ("the summit", "summit") if p.get("summit", True) else (name, name)
+            lead_html = (webcam_fig(lead, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
+                         if lead else f'<p class="note">The {e(lead_word)} camera is offline right now.</p>')
+            grid_html = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides,
+                                           anchor=anchor)
                                 for i, c in enumerate(rest)) or '<p class="note">These cameras are offline right now.</p>'
             off = len(p["cams"]) - len(cams)
         fc_html = "".join(
@@ -2905,10 +2910,10 @@ def build():
 {status_line(st, level, p['state'], tz, ans.get("Chains?"))}
 {lead_html}
 {camread}
-{strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None)}
+{strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
 <h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
-<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if len(rest) > 1 else ""}{" " + e(span) if span else ""}; summit camera above.
+<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if len(rest) > 1 else ""}{" " + e(span) if span else ""}; {e(lead_word)} camera above.
 Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
 <div class="cams">{grid_html}</div>
 <p class="note">Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>

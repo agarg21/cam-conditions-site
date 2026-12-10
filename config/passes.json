@@ -820,13 +820,36 @@
    "cams": [
     {
      "title": "OR 58 at Willamette Pass",
-     "image": "https://www.tripcheck.com/roadcams/cams/WillamettePass_pid658.jpg"
+     "image": "https://www.tripcheck.com/roadcams/cams/WillamettePass_pid658.jpg",
+     "mp": 62.0
     },
     {
      "title": "OR 58 at Willamette Pass, west",
-     "image": "https://www.tripcheck.com/roadcams/cams/Willamette%20Pass_pid3351.JPG"
+     "image": "https://www.tripcheck.com/roadcams/cams/Willamette%20Pass_pid3351.JPG",
+     "mp": 62.0
+    },
+    {
+     "title": "OR 58 at Crestview Street, Oakridge",
+     "image": "https://www.tripcheck.com/roadcams/cams/ORE58%20at%20Crestview%20E_pid4183.jpg",
+     "mp": 35.48
+    },
+    {
+     "title": "OR 58 at Salt Creek Tunnel, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/ORE58%20at%20Salt%20Creek%20Tunnel%20WB_pid3021.JPG",
+     "mp": 55.95
+    },
+    {
+     "title": "OR 58 at Salt Creek Tunnel, looking west",
+     "image": "https://www.tripcheck.com/roadcams/cams/ORE58%20at%20Salt%20Creek%20Tunnel%20EB_pid3025.JPG",
+     "mp": 55.95
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "government-camp",
@@ -843,13 +866,81 @@
    "cams": [
     {
      "title": "US 26 at Government Camp",
-     "image": "https://www.tripcheck.com/roadcams/cams/GovernmentCamp_pid624.jpg"
+     "image": "https://www.tripcheck.com/roadcams/cams/GovernmentCamp_pid624.jpg",
+     "mp": 54.0
     },
     {
      "title": "US 26 at Government Camp maintenance yard",
-     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Govn%20Camp%20Maint_pid1899.JPG"
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Govn%20Camp%20Maint_pid1899.JPG",
+     "mp": 54.13
+    },
+    {
+     "title": "US 26 at Brightwood",
+     "image": "https://www.tripcheck.com/roadcams/cams/Brightwood2_pid1381.jpg",
+     "mp": 36.1
+    },
+    {
+     "title": "US 26 at Arlie Mitchell Road",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20EB%20at%20Arlie%20Mitchell%20Rd._pid1875.JPG",
+     "mp": 44.0
+    },
+    {
+     "title": "US 26 at Forest Road 35, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20USFS%20Rd%20EB_pid4105.jpg",
+     "mp": 47.83
+    },
+    {
+     "title": "US 26 at the runaway truck ramp (Laurel Hill)",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Run%20Away%20Truck%20Ramp%20WB_pid4109.jpg",
+     "mp": 49.95
+    },
+    {
+     "title": "US 26 west of the Mirror Lake trailhead, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20West%20of%20Mirror%20Lake%20Trailhead%20WB_pid4113.jpg",
+     "mp": 51.83
+    },
+    {
+     "title": "US 26 at Ski Bowl West",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Ski%20Bowl%20West%20EB_pid4117.jpg",
+     "mp": 52.44
+    },
+    {
+     "title": "US 26 at Government Camp Loop Road",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Govt%20Camp%20Lp%20Rd_pid1776.JPG",
+     "mp": 52.87
+    },
+    {
+     "title": "US 26 at Trillium Lake",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Trillium%20Lake%20EB_pid1887.JPG",
+     "mp": 57.05
+    },
+    {
+     "title": "US 26 at the OR 35 junction",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Hwy35_pid1881.JPG",
+     "mp": 57.52
+    },
+    {
+     "title": "US 26 at Frog Lake",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Frog%20Lake%20VMS_pid1773.JPG",
+     "mp": 62.0
+    },
+    {
+     "title": "US 26 at Blue Box Pass summit, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/Blue%20Box%20Pass_pid1919.JPG",
+     "mp": 64.0
+    },
+    {
+     "title": "US 26 at the OR 216 junction, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20ORE216%20Jct_pid3822.JPG",
+     "mp": 70.99
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "siskiyou-summit",

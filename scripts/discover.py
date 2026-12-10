@@ -218,7 +218,8 @@ def wsdot():
 
 # Q20a corridor pages (2026-11-30): every official report and camera on a whole route, to pick the corridor page layer.
 # Q20 (2026-12-08 02:20Z): Highway 58 Oregon (Eugene to US 97 over Willamette Pass)
-CORRIDOR_ROUTES = {"I84": "I-84", "US26": "US 26", "I5": "I-5", "OR58": "OR 58"}
+CORRIDOR_ROUTES = {"I84": "I-84", "US26": "US 26", "I5": "I-5", "OR58": "OR 58",
+                   "US20": "US 20", "OR22": "OR 22"}  # Q38 (2026-12-10): Santiam Pass webcam page needs US 20 + OR 22 cams
 # Q20 (2026-12-08): Idaho road pages after I-84: US 95 (Oregon line to Canada), then I-15
 IDAHO_CORRIDOR_ROUTES = {"I84": "I-84", "US95": "US 95", "I15": "I-15"}
 
