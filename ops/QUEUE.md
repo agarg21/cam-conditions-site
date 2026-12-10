@@ -99,6 +99,14 @@
    Trailfinders' camera on TripCheck (overlay 'Camera courtesy of Tollgate Trailfinders'), not ODOT's: new cam "owner" field credits it
    on the card + page note (pre-existing on the live page since launch). Span text now names places, not views ('at Cape Horn').
    All ODOT passes now webcam-first. NEXT: Hatchet extras; Montana/WY/ID passes (Idaho after Q34); Lookout after Q34.
+   ROLL 10 SHIPPED 2026-12-10 18:18-19:05Z (97a1194): template on all 8 Montana MDT passes from MDT's RWIS feed (icons.rwis.geojson
+   gives route + 'mrm' milepost per station): Bozeman 2 -> 6 (+ summit roadway/pullout, Bozeman MP 302.0 looking east, Livingston River
+   Hill MP 333.9 looking west), Kings Hill 2 -> 5 (+ roadway, north, Monarch Canyon MP 53.5 looking south, 25 mi north), Homestake 2 -> 4,
+   Flesher 2 -> 4, Raynolds 2 -> 4, MacDonald, Big Hole 2 -> 3, Rogers 2 -> 3 (+ Bowmans MP 110.4, 19.6 mi east). Rogers/Raynolds stations
+   sit near, not at, the summit: webcam.anchor names the pass. 18 new images Last-Modified 18:02-18:17Z, viewed. MDT terms say 'not
+   modified': new UNMODIFIED_SOURCES = no resized 3-h strip on MDT pages, daylight copy served as the original file. Span drops MDT view
+   words ('Homestake Pass, roadway' -> 'at Homestake Pass'). MDT images are big (60-270 KB): ~+3 MB per collect run to HF raw/.
+   NEXT: Hatchet extras; Teton (WY, Idaho 511 feed: after Q34) and Idaho passes after Q34; Lookout after Q34.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
