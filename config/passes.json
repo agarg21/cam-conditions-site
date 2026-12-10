@@ -1991,13 +1991,41 @@
    "cams": [
     {
      "title": "I-90 at Bozeman Pass, looking east",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564020-00-01.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564020-00-01.jpg",
+     "mp": 321.8
     },
     {
      "title": "I-90 at Bozeman Pass, looking west",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564023-00-04.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564023-00-04.jpg",
+     "mp": 321.8
+    },
+    {
+     "title": "I-90 at Bozeman Pass, roadway",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564021-00-02.jpg",
+     "mp": 321.8
+    },
+    {
+     "title": "I-90 at Bozeman Pass, pullout",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564022-00-03.jpg",
+     "mp": 321.8
+    },
+    {
+     "title": "I-90 at Bozeman, looking east",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564110-00-01.jpg",
+     "mp": 302.0
+    },
+    {
+     "title": "I-90 at Livingston River Hill, looking west",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564080-00-01.jpg",
+     "mp": 333.9
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "homestake-pass",
@@ -2018,13 +2046,31 @@
    "cams": [
     {
      "title": "I-90 at Homestake Pass, looking east",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267080-00-01.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267080-00-01.jpg",
+     "mp": 233.0
     },
     {
      "title": "I-90 at Homestake Pass, roadway",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267082-00-03.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267082-00-03.jpg",
+     "mp": 233.0
+    },
+    {
+     "title": "I-90 at Homestake Pass, overpass",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267081-00-02.jpg",
+     "mp": 233.0
+    },
+    {
+     "title": "I-90 at Homestake Pass, looking west",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267083-00-04.jpg",
+     "mp": 233.0
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "macdonald-pass",
@@ -2044,13 +2090,26 @@
    "cams": [
     {
      "title": "US 12 at MacDonald Pass, looking east",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267020-00-01.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267020-00-01.jpg",
+     "mp": 27.9
     },
     {
      "title": "US 12 at MacDonald Pass, looking west",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267022-00-03.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267022-00-03.jpg",
+     "mp": 27.9
+    },
+    {
+     "title": "US 12 at MacDonald Pass, roadway",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267021-00-02.jpg",
+     "mp": 27.9
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "rogers-pass",
@@ -2070,13 +2129,27 @@
    "cams": [
     {
      "title": "MT 200 near Rogers Pass, looking south",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301071-00-02.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301071-00-02.jpg",
+     "mp": 90.8
     },
     {
      "title": "MT 200 near Rogers Pass, roadway",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301070-00-01.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301070-00-01.jpg",
+     "mp": 90.8
+    },
+    {
+     "title": "MT 200 at Bowmans, looking southwest",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301020-00-01.jpg",
+     "mp": 110.4
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ],
+    "anchor": "Rogers Pass"
+   }
   },
   {
    "slug": "kings-hill-pass",
@@ -2096,13 +2169,36 @@
    "cams": [
     {
      "title": "US 89 at Kings Hill, looking south",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301120-00-01.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301120-00-01.jpg",
+     "mp": 28.5
     },
     {
      "title": "US 89 at Kings Hill, north curve",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301123-00-03.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301123-00-03.jpg",
+     "mp": 28.5
+    },
+    {
+     "title": "US 89 at Kings Hill, roadway",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301121-00-02.jpg",
+     "mp": 28.5
+    },
+    {
+     "title": "US 89 at Kings Hill, looking north",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301122-00-04.jpg",
+     "mp": 28.5
+    },
+    {
+     "title": "US 89 at Monarch Canyon, looking south",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301000-00-01.jpg",
+     "mp": 53.5
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "raynolds-pass",
@@ -2122,13 +2218,32 @@
    "cams": [
     {
      "title": "MT 87 near Raynolds Pass, looking south",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564000-00-01.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564000-00-01.jpg",
+     "mp": 1.2
     },
     {
      "title": "MT 87 near Raynolds Pass, looking northwest",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564003-00-04.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564003-00-04.jpg",
+     "mp": 1.2
+    },
+    {
+     "title": "MT 87 near Raynolds Pass, looking southwest",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564001-00-02.jpg",
+     "mp": 1.2
+    },
+    {
+     "title": "MT 87 near Raynolds Pass, roadway",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/564002-00-03.jpg",
+     "mp": 1.2
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ],
+    "anchor": "Raynolds Pass"
+   }
   },
   {
    "slug": "big-hole-pass",
@@ -2148,13 +2263,26 @@
    "cams": [
     {
      "title": "S-278 at Big Hole Pass, looking southeast",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267050-00-01.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267050-00-01.jpg",
+     "mp": 32.0
     },
     {
      "title": "S-278 at Big Hole Pass, looking northwest",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267052-00-03.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267052-00-03.jpg",
+     "mp": 32.0
+    },
+    {
+     "title": "S-278 at Big Hole Pass, roadway",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/267051-00-02.jpg",
+     "mp": 32.0
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "east",
+     "west"
+    ]
+   }
   },
   {
    "slug": "flesher-pass",
@@ -2174,13 +2302,31 @@
    "cams": [
     {
      "title": "S-279 at Flesher Pass, looking north",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301130-00-01.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301130-00-01.jpg",
+     "mp": 30.5
     },
     {
      "title": "S-279 at Flesher Pass, looking east",
-     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301132-00-03.jpg"
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301132-00-03.jpg",
+     "mp": 30.5
+    },
+    {
+     "title": "S-279 at Flesher Pass, roadway",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301131-00-02.jpg",
+     "mp": 30.5
+    },
+    {
+     "title": "S-279 at Flesher Pass, looking southeast",
+     "image": "https://mt.cdn.iteris-atis.com/rwis_images/301133-00-04.jpg",
+     "mp": 30.5
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "teton-pass",

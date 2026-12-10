@@ -156,6 +156,9 @@ def stale_fill(run_dir, manifest, fetched):
 
 STRIP_N, STRIP_STEP, STRIP_SLACK = 6, timedelta(minutes=30), timedelta(minutes=10)  # Q38 run 3b: summit cam, last 3 h
 STRIP_W, STRIP_BUDGET_S = 240, 45
+# Sources whose terms say images must stay "not modified in any respect" (MDT terms of use §4, OWNER D7a): no strip for
+# them (resizing would modify, and 6 full 1280x720 copies are ~1 MB a page) and their daylight copy is the original file.
+UNMODIFIED_SOURCES = {"mdt-rwis"}
 
 
 def pick_strip_folders(folders, fetched):
@@ -185,7 +188,7 @@ def summit_strips(passes, fetched):
     t0 = _time.monotonic()
     try:
         want = {p["slug"]: (p["webcam"].get("lead", 0), p["cams"][p["webcam"].get("lead", 0)].get("image"))
-                for p in passes if p.get("webcam") and p.get("cams")}
+                for p in passes if p.get("webcam") and p.get("cams") and p.get("source") not in UNMODIFIED_SOURCES}
         if not want:
             return {}
         from huggingface_hub import HfApi
@@ -331,6 +334,7 @@ def last_daylight(passes, fetched):
                             return p["slug"], f'{folder}/{p["slug"]}/{lead_i}.jpg', t, bool(c.get("lm")), run_t
             return None
         jobs = [j for j in (find(p) for p in want) if j]
+        as_is = {p["slug"] for p in want if p.get("source") in UNMODIFIED_SOURCES}
 
         def get(job):
             slug, path, t, has_lm, run_t = job
@@ -338,7 +342,7 @@ def last_daylight(passes, fetched):
             dst = os.path.join(SITE, rel.lstrip("/"))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             src = hfraw.local(path)
-            if not shrink_jpeg(src, dst, DAYLIGHT_W, quality=75):
+            if slug in as_is or not shrink_jpeg(src, dst, DAYLIGHT_W, quality=75):
                 shutil.copy(src, dst)
             w, h = jpeg_size(dst)
             return slug, (rel, w, h, t, has_lm)
@@ -3039,9 +3043,11 @@ def build():
         dot_link = p.get("official_url") or dot_link
         if web:
             # 'US 395 at Crestview' -> 'Crestview' (the note already says 'on US 395'); WSDOT titles keep the part after ':'
-            place = lambda c: c['title'].split(':', 1)[-1].strip().removeprefix(f"{p['route']} at ")
+            place = lambda c: re.sub(rf"^{re.escape(p['route'])} (at|near) ", "", c['title'].split(':', 1)[-1].strip())
             # the span names places, not views: 'Cape Horn, southbound' -> 'Cape Horn'; one place at both ends -> 'at Cape Horn'
-            site = lambda c: re.sub(r",\s*(looking \w+|(north|south|east|west)(bound)?)$", "", place(c), flags=re.I)
+            # (MDT weather-station views too: 'Homestake Pass, roadway' / ', overpass' / ', pullout' / ', north curve')
+            site = lambda c: re.sub(r",\s*(looking \w+|(north|south|east|west)(bound)?|roadway|overpass|pullout|\w+ curve)$",
+                                    "", place(c), flags=re.I)
             span = (f"from {site(rest[0])} to {site(rest[-1])}" if len(rest) >= 2 and site(rest[0]) != site(rest[-1]) else
                     f"at {site(rest[0])}" if rest else "")
             grid_sec = "" if one else f"""<h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
