@@ -49,6 +49,12 @@
    MP 2.2 Maryhill; Jones Rd MP 70.15 skipped, 43 mi past Toppenish), Manastash Ridge (1 -> 3: + I-82 MP 22.4 Selah Creek, MP 31.28 US 12
    at North Yakima). Wauconda NOT rolled (one WSDOT cam; template copy assumes 2+). read_cams pinned. NEXT roll: ODOT (Government Camp,
    Santiam, Willamette first by demand), then Caltrans D2/D7/D9; Lookout after Q34; 'last daylight view' after dark.
+   ROLL 3 SHIPPED 2026-12-10 02:18-02:55Z (4551024): ODOT template on Government Camp (2 -> 14: Brightwood MP 36.1 to OR 216 jct
+   MP 70.99; Clackamas County's ZigZag cam skipped, not ODOT's) and Willamette (2 -> 5: + Oakridge MP 35.48, Salt Creek Tunnel both ways
+   MP 55.95); mileposts from each image's ODOT overlay; default read_cams [0, 1] unchanged. 'summit': false pages say 'of Government
+   Camp' / 'Government Camp camera' instead of 'the summit'. discover.py now lists US 20 + OR 22 cams (feeds.txt f2f45b4). NEXT roll:
+   Santiam (US 20: Tombstone MP 63.64, Santiam Jct 74.8 EB/WB, Camp Sherman trailer 91.4?, Sisters 100; OR 22: Detroit 48.86/51.3;
+   check each image), then Caltrans D2/D7/D9; Lookout after Q34; 'last daylight view' after dark.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
