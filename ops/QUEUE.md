@@ -74,6 +74,11 @@
    (its 2 cams; Johnson Grade, SR36-SR44, Townhill, East Riverside all serve the card). read_cams pinned. getdata() is deprecated in
    Pillow 14 (2027-10): swap before then. NEXT: Lookout after Q34; 'last daylight view' after dark; single-cam passes (Wauconda,
    Snowman's, Hatchet) need copy for one camera.
+   DAYLIGHT SHIPPED 2026-12-10 10:18-11:00Z (a22e0eb): after dark (sun < -6 deg) each webcam page shows 'Dark now: last daylight
+   view' under the lead camera: our HF copy of the lead cam's newest image with sun >= 0 deg at its agency time (<= 18 h back; 480 px;
+   no agency requests; 40 s budget, fail-open). Live run 48527323441: 18 of 19 dark webcam passes, 4 runs read, 2 s; images
+   3:42-4:31 PM PST, checked daylight. Tejon none until tonight (its lead cam is new since 06:20Z). NEXT: Lookout after Q34;
+   single-cam passes (Wauconda, Snowman's, Hatchet) need copy for one camera.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
