@@ -66,6 +66,14 @@
    Unavailable' JPEG (16,936 B, valid JPEG, so collect saves and shows it; pre-existing). NEXT: detect that placeholder in
    collect.image_problem (same bytes on every Caltrans cam? check 2+ before matching); D2 Black Butte + Fredonyer (2 cams each;
    single-cam Snowman's/Hatchet wait like Wauconda); Lookout after Q34; 'last daylight view' after dark.
+   ROLL 6 SHIPPED 2026-12-10 08:18-08:45Z (7b7d255): collect.image_problem 'placeholder' = Caltrans text card ('Temporarily
+   Unavailable', 'Down for Construction'): 320x260 like every Caltrans photo and re-stamped every few min (bytes never repeat), so
+   matched by >= 85% white + 1-20% navy text (9 cards caught; 0 hits on 85 live Caltrans photos + 198 storm frames, whiteout max 0.88
+   white but no navy); Pillow installed before collect, fail-open. Live run 48505074602: saved 281/337 (54 Idaho 403 + Tejon Smokey
+   Bear + Hwy 89 Burney cards). Template on Black Butte (2 -> 10 D2 I-5 cams, Dunsmuir MP 730.2 to North Weed 747.9) and Fredonyer
+   (its 2 cams; Johnson Grade, SR36-SR44, Townhill, East Riverside all serve the card). read_cams pinned. getdata() is deprecated in
+   Pillow 14 (2027-10): swap before then. NEXT: Lookout after Q34; 'last daylight view' after dark; single-cam passes (Wauconda,
+   Snowman's, Hatchet) need copy for one camera.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
