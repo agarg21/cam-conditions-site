@@ -1216,14 +1216,67 @@
    "between": "Pendleton and La Grande",
    "cams": [
     {
-     "title": "I-84 at Cabbage Hill / Deadman Pass",
-     "image": "https://www.tripcheck.com/roadcams/cams/DeadmanP-CabbageHill_pid623.jpg"
+     "title": "I-84 at Cabbage Hill / Deadman Pass, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/DeadmanP-CabbageHill_pid623.jpg",
+     "mp": 229.2
     },
     {
-     "title": "I-84 at Deadman Pass, west",
-     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20DeadmanPassW_pid4467.jpg"
+     "title": "I-84 at Deadman Pass, westbound",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20DeadmanPassW_pid4467.jpg",
+     "mp": 229.18
+    },
+    {
+     "title": "I-84 at Mission, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Mission%20EB_pid4501.jpg",
+     "mp": 219.61
+    },
+    {
+     "title": "I-84 on Cabbage Hill (MP 220.6), looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Cabbage%20Hill%20MP220.59%20EB_pid4497.jpg",
+     "mp": 220.59
+    },
+    {
+     "title": "I-84 on Cabbage Hill (MP 221.5), looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Cabbage%20Hill%20MP221.45%20EB_pid4489.jpg",
+     "mp": 221.45
+    },
+    {
+     "title": "I-84 on Cabbage Hill (MP 222.4), looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Cabbage%20Hill%20MP222.35%20EB_pid4485.jpg",
+     "mp": 222.35
+    },
+    {
+     "title": "I-84 on Cabbage Hill (MP 223.5), looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Cabbage%20Hill%20MP223.52%20EB_pid4481.jpg",
+     "mp": 223.52
+    },
+    {
+     "title": "I-84 at Poverty Flats, eastbound",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Poverty%20Flats%20EB_pid4473.jpg",
+     "mp": 226.62
+    },
+    {
+     "title": "I-84 at Deadman Pass, eastbound",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20DeadmanPassE_pid4469.jpg",
+     "mp": 229.18
+    },
+    {
+     "title": "I-84 at Meacham (MP 237.1), looking west",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Meacham%20WB%20MP237.10_pid4463.jpg",
+     "mp": 237.1
+    },
+    {
+     "title": "I-84 at Meacham (MP 239.9), eastbound",
+     "image": "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Meacham%20EB_pid4455.jpg",
+     "mp": 239.89
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "tollgate",
@@ -1240,13 +1293,37 @@
    "cams": [
     {
      "title": "OR 204 at Tollgate",
-     "image": "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Tollgate_pid4411.jpg"
+     "image": "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Tollgate_pid4411.jpg",
+     "mp": 19.5,
+     "owner": "Tollgate Trailfinders"
     },
     {
-     "title": "OR 204 at Spout Springs, eastbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Spout%20Springs_pid4503.jpg"
+     "title": "OR 204 at Spout Springs, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Spout%20Springs_pid4503.jpg",
+     "mp": 22.3
+    },
+    {
+     "title": "OR 204 at Tollgate Sand Shed, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Tollgate%20Sand%20Shed_pid3541.JPG",
+     "mp": 10.66
+    },
+    {
+     "title": "OR 204 at Spout Springs, looking west",
+     "image": "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Spout%20Springs%20WB_pid4602.jpg",
+     "mp": 22.3
+    },
+    {
+     "title": "OR 204 at Elgin",
+     "image": "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Elgin_pid4337.jpg",
+     "mp": 39.45
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "sexton-summit",
@@ -1430,14 +1507,27 @@
    "between": "Pilot Rock and Ukiah",
    "cams": [
     {
-     "title": "US 395 at Battle Mountain",
-     "image": "https://www.tripcheck.com/roadcams/cams/US395%20at%20Battle%20Mountain_pid3536.JPG"
+     "title": "US 395 at Battle Mountain, looking south",
+     "image": "https://www.tripcheck.com/roadcams/cams/US395%20at%20Battle%20Mountain_pid3536.JPG",
+     "mp": 39.7
     },
     {
-     "title": "US 395 at Cape Horn, milepost 35.8",
-     "image": "https://www.tripcheck.com/roadcams/cams/US395%20at%20Cape%20Horn%20S_pid5150.jpg"
+     "title": "US 395 at Cape Horn, southbound",
+     "image": "https://www.tripcheck.com/roadcams/cams/US395%20at%20Cape%20Horn%20S_pid5150.jpg",
+     "mp": 35.76
+    },
+    {
+     "title": "US 395 at Cape Horn, northbound",
+     "image": "https://www.tripcheck.com/roadcams/cams/US395%20at%20Cape%20Horn%20S_pid5153.jpg",
+     "mp": 35.76
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "north",
+     "south"
+    ]
+   }
   },
   {
    "slug": "tombstone-pass",
@@ -1477,13 +1567,36 @@
    "cams": [
     {
      "title": "US 20 at Stinkingwater Summit, eastbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20Stinking%20Water%20Summit%20EB_pid5227.jpg"
+     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20Stinking%20Water%20Summit%20EB_pid5227.jpg",
+     "mp": 160.9
     },
     {
      "title": "US 20 at Stinkingwater Summit, westbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20Stinking%20Water%20Summit%20WB_pid5229.jpg"
+     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20Stinking%20Water%20Summit%20WB_pid5229.jpg",
+     "mp": 160.9
+    },
+    {
+     "title": "US 20 at Burns (US 395), looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20US395%20Burns%20EB_pid3991.JPG",
+     "mp": 135.0
+    },
+    {
+     "title": "US 20 at Drinkwater Pass (MP 174.5), looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20Drinkwater%20Pass_pid3113.JPG",
+     "mp": 174.53
+    },
+    {
+     "title": "US 20 at Drinkwater Pass (MP 184.9), looking west",
+     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20Drinkwater%20Pass_pid3109.JPG",
+     "mp": 184.9
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "lookout-pass",

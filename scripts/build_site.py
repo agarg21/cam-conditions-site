@@ -2241,8 +2241,16 @@ def webcam_fig(c, i, name, route, fetched, checked, tz, caps, credit, ref_mp=Non
             f'width="640" height="480" {LAZY if i and not lead else ""}decoding="async">'
             f'<figcaption data-nosnippet><span class="cam__title">{e(c["title"])}</span>'
             f'{f"<span>{e(where)}</span>" if where else ""}{when}'
-            f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">Newest image from {e(credit)}</a>'
+            f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">{e(live_words(c, credit))}</a>'
             f'</figcaption></figure>')
+
+
+def live_words(c, credit):
+    """Link text to the agency's newest image. A camera the agency serves for someone else (Tollgate: Tollgate
+    Trailfinders' camera on TripCheck; "owner" in config) credits that owner, never the agency."""
+    if c.get("owner"):
+        return f"Newest image (camera courtesy of {c['owner']}, via {credit})"
+    return f"Newest image from {credit}"
 
 
 def status_line(st, level, state, tz, chains=None):
@@ -3000,6 +3008,7 @@ def build():
                                                                              p["cams"][c["cam"]].get("mp") or 0))
             for c in cams:
                 c["mp"] = p["cams"][c["cam"]].get("mp")
+                c["owner"] = p["cams"][c["cam"]].get("owner")
             # "summit": false pages (Government Camp) name the place, never "the summit"
             anchor, lead_word = ("the summit", "summit") if p.get("summit", True) else (name, name)
             if web.get("anchor"):  # lead camera not at the summit itself (Tejon: Lebec, ~1 mi off): name its place instead
@@ -3031,10 +3040,12 @@ def build():
         if web:
             # 'US 395 at Crestview' -> 'Crestview' (the note already says 'on US 395'); WSDOT titles keep the part after ':'
             place = lambda c: c['title'].split(':', 1)[-1].strip().removeprefix(f"{p['route']} at ")
-            span = (f"from {place(rest[0])} to {place(rest[-1])}" if len(rest) >= 2 else
-                    f"at {place(rest[0])}" if rest else "")
+            # the span names places, not views: 'Cape Horn, southbound' -> 'Cape Horn'; one place at both ends -> 'at Cape Horn'
+            site = lambda c: re.sub(r",\s*(looking \w+|(north|south|east|west)(bound)?)$", "", place(c), flags=re.I)
+            span = (f"from {site(rest[0])} to {site(rest[-1])}" if len(rest) >= 2 and site(rest[0]) != site(rest[-1]) else
+                    f"at {site(rest[0])}" if rest else "")
             grid_sec = "" if one else f"""<h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
-<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if len(rest) > 1 else ""}{" " + e(span) if span else ""}; {e(lead_word)} camera above.
+<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if span.startswith("from") else ""}{" " + e(span) if span else ""}; {e(lead_word)} camera above.
 Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
 <div class="cams">{grid_html}</div>"""
             body = f"""
@@ -3046,7 +3057,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass; its image shows {e(short_credit)}’s own time. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
+{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass; its image shows {e(short_credit)}’s own time. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'))}</div>
 <h2>{e(name)} weather</h2>
 {f'<div class="forecast">{fc_html}</div><p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
