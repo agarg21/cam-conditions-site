@@ -258,6 +258,126 @@ def summit_strips(passes, fetched):
         return {}
 
 
+DAYLIGHT_SUN, DAYLIGHT_BACK, DAYLIGHT_W, DAYLIGHT_BUDGET_S = 0.0, timedelta(hours=18), 480, 40
+
+
+def daylight_folder_order(folders, p, fetched, sun=None):
+    """Raw run folders [(t, path)] newest first whose run time had the sun at or above DAYLIGHT_SUN at pass p,
+    within DAYLIGHT_BACK before this run."""
+    if sun is None:
+        import bakeoff
+        sun = bakeoff.sun_elevation
+    return sorted((f for f in folders if fetched - DAYLIGHT_BACK <= f[0] < fetched - timedelta(minutes=1)
+                   and sun(p["lat"], p["lon"], f[0]) >= DAYLIGHT_SUN), reverse=True)
+
+
+def last_daylight(passes, fetched):
+    """Q38 (docs/plan/webcam-pages.md item 2): after dark at a webcam-first pass, its lead camera's last image taken
+    in daylight (sun >= DAYLIGHT_SUN at the agency's image time) within DAYLIGHT_BACK, from our own HF archive; no
+    request goes to any agency. Written as a DAYLIGHT_W-px JPEG into the site. Returns {slug: (url, w, h, t, has_lm)};
+    {} without HF_TOKEN or on any failure (pages then show only the live image, as before)."""
+    if not os.environ.get("HF_TOKEN"):
+        return {}
+    import time as _time
+    import concurrent.futures as cf
+    import bakeoff
+    import hfraw
+    t0 = _time.monotonic()
+    try:
+        want = [p for p in passes if p.get("webcam") and p.get("cams") and not sun_up(p, fetched)]
+        if not want:
+            return {}
+        from huggingface_hub import HfApi
+        api = HfApi(token=os.environ["HF_TOKEN"])
+        folders = []
+        for d in sorted({(fetched - DAYLIGHT_BACK).date(), fetched.date()}):
+            try:
+                names = [x.path.rsplit("/", 1)[-1] for x in api.list_repo_tree(hfraw.REPO, f"raw/{d.isoformat()}",
+                                                                                 repo_type="dataset")]
+            except Exception:  # noqa: BLE001 (day folder missing)
+                names = [f.rsplit("/", 1)[-1] for f in hfraw.run_folders(d.isoformat())]
+            for n in names:
+                if re.fullmatch(r"\d{4}", n):
+                    folders.append((datetime(d.year, d.month, d.day, int(n[:2]), int(n[2:]), tzinfo=timezone.utc),
+                                    f"raw/{d.isoformat()}/{n}"))
+        manifests = {}
+
+        def manifest(folder):
+            if folder not in manifests:
+                try:
+                    with open(hfraw.local(f"{folder}/manifest.json")) as fh:
+                        manifests[folder] = json.load(fh)
+                except Exception:  # noqa: BLE001 (that run's push failed: try the next older one)
+                    manifests[folder] = None
+            return manifests[folder]
+
+        def find(p):
+            lead_i = p["webcam"].get("lead", 0)
+            url = p["cams"][lead_i].get("image")
+            for ft, folder in daylight_folder_order(folders, p, fetched)[:4]:
+                if _time.monotonic() - t0 > DAYLIGHT_BUDGET_S / 2:
+                    return None
+                m = manifest(folder)
+                if not m:
+                    continue
+                run_t = datetime.fromisoformat(m["fetched_at"])
+                for c in m.get("cams", []):
+                    if c.get("pass") == p["slug"] and c.get("cam") == lead_i and c.get("saved") and c.get("url") == url:
+                        try:
+                            t = datetime.fromisoformat(c["lm"]) if c.get("lm") else run_t
+                        except ValueError:
+                            t = run_t
+                        if bakeoff.sun_elevation(p["lat"], p["lon"], t) >= DAYLIGHT_SUN and t >= fetched - DAYLIGHT_BACK:
+                            return p["slug"], f'{folder}/{p["slug"]}/{lead_i}.jpg', t, bool(c.get("lm")), run_t
+            return None
+        jobs = [j for j in (find(p) for p in want) if j]
+
+        def get(job):
+            slug, path, t, has_lm, run_t = job
+            rel = f'/cams/{slug}/daylight/{run_t:%Y%m%d-%H%M}.jpg'
+            dst = os.path.join(SITE, rel.lstrip("/"))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            src = hfraw.local(path)
+            if not shrink_jpeg(src, dst, DAYLIGHT_W, quality=75):
+                shutil.copy(src, dst)
+            w, h = jpeg_size(dst)
+            return slug, (rel, w, h, t, has_lm)
+        out = {}
+        left = max(5, DAYLIGHT_BUDGET_S - (_time.monotonic() - t0))
+        with cf.ThreadPoolExecutor(8) as ex:
+            for fut in cf.as_completed([ex.submit(get, j) for j in jobs], timeout=left):
+                try:
+                    slug, item = fut.result()
+                except Exception:  # noqa: BLE001
+                    continue
+                out[slug] = item
+        print(f"daylight: last daylight view for {len(out)} of {len(want)} dark webcam passes "
+              f"({len(manifests)} runs read, {_time.monotonic() - t0:.0f} s)")
+        return out
+    except Exception as ex:  # anything odd: pages build without it
+        print("daylight failed:", type(ex).__name__, str(ex)[:150])
+        return {}
+
+
+def daylight_html(item, name, credit, tz, fetched, where="summit"):
+    """'Dark now: last daylight view' under the lead camera at night (Q38): our saved copy, its agency image time,
+    day word when it is from yesterday, and how old it is."""
+    if not item:
+        return ""
+    url, w, h, t, lm = item
+    lt, ln = t.astimezone(tz), fetched.astimezone(tz)
+    day = "" if lt.date() == ln.date() else " yesterday" if (ln.date() - lt.date()).days == 1 else f" {lt:%a}"
+    mins = max(0, int((fetched - t).total_seconds() // 60))
+    ago = f"{mins} min ago" if mins < 60 else f"{mins // 60} h ago"
+    return (f'<section class="daylight" aria-labelledby="daylight-h" data-nosnippet>'
+            f'<h2 id="daylight-h">Dark now: last daylight view</h2>'
+            f'<figure class="cam"><img src="{url}" alt="{e(name)} {e(where)} webcam in daylight at {lt.strftime("%-I:%M %p")}{e(day)}" '
+            f'width="{w or DAYLIGHT_W}" height="{h or 360}" {LAZY}decoding="async">'
+            f'<figcaption><time datetime="{t.isoformat()}">{"Copied " if not lm else "Image "}{lt.strftime("%-I:%M %p %Z")}{e(day)} ({ago})</time>'
+            f'<span>Our saved copy of {e(credit)}’s {e(where)} camera before dark. It shows the road then, not now.</span>'
+            f'</figcaption></figure></section>')
+
+
 def strip_html(items, name, credit, tz, current=None, where="summit"):
     """'Summit camera, last 3 hours': the archived frames oldest first, each with the agency's image time. Frames as
     new as the image shown above (same time) are left out; fewer than 2 frames = no section."""
@@ -2782,6 +2902,7 @@ def build():
     stamp = int(fetched.timestamp())
     history_thumbs({p["slug"]: reads[p["slug"]] for p in passes if p.get("read", True) and p["slug"] in reads}, fetched)
     strips = summit_strips(passes, fetched)
+    daylights = last_daylight(passes, fetched)
     import concurrent.futures as cf
     with cf.ThreadPoolExecutor(6) as ex:  # Q15: NWS text, gridpoint and alerts per pass, fetched side by side
         bundles = dict(zip([p["slug"] for p in passes], ex.map(lambda p: nws_bundle(p["lat"], p["lon"]), passes)))
@@ -2912,6 +3033,7 @@ def build():
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
 {status_line(st, level, p['state'], tz, ans.get("Chains?"))}
 {lead_html}
+{daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word) if lead else ''}
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}

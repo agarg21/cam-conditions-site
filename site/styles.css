@@ -281,6 +281,8 @@ p, li { max-width: var(--w-read); }
 
 /* Q38 run 3b: summit camera, last 3 hours (webcam-first pass pages); 3 across on phones, 6 across from 480px */
 .strip { max-width: 40rem; margin: 0 0 var(--s-5); }
+.daylight { max-width: 40rem; margin: 0 0 var(--s-5); }
+.daylight .cam { max-width: 30rem; }
 .strip__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .strip__list figure { margin: 0; }
 .strip__list img { display: block; width: 100%; height: auto; border: 1px solid var(--c-line); border-radius: var(--r-photo); background: var(--c-line); }
