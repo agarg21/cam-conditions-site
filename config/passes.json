@@ -796,15 +796,48 @@
    "between": "Salem and Sisters",
    "cams": [
     {
-     "title": "US 20 at Santiam Pass, eastbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/Santiam%20Pass_pid2728.JPG"
+     "title": "US 20 at Santiam Pass, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/Santiam%20Pass_pid2728.JPG",
+     "mp": 80.14
     },
     {
-     "title": "US 20 at Santiam Pass, westbound",
-     "image": "https://www.tripcheck.com/roadcams/cams/Santiam%20Pass%20WB_pid5258.jpg"
+     "title": "US 20 at Santiam Pass, looking west",
+     "image": "https://www.tripcheck.com/roadcams/cams/Santiam%20Pass%20WB_pid5258.jpg",
+     "mp": 80.14
+    },
+    {
+     "title": "US 20 at Tombstone Summit",
+     "image": "https://www.tripcheck.com/roadcams/cams/US20atTombstone_pid1354.jpg",
+     "mp": 63.64
+    },
+    {
+     "title": "US 20 at Santiam Junction, looking east",
+     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20Santiam%20Jct_pid1675.JPG",
+     "mp": 74.8
+    },
+    {
+     "title": "US 20 at Santiam Junction, looking west",
+     "image": "https://www.tripcheck.com/roadcams/cams/US20%20at%20Santiam%20Jct%20WB_pid3342.JPG",
+     "mp": 74.8
+    },
+    {
+     "title": "US 20 at Camp Sherman",
+     "image": "https://www.tripcheck.com/roadcams/cams/SWZT010%20-%20Trailer%20J_pid4551.jpg",
+     "mp": 91.4
+    },
+    {
+     "title": "US 20 at Sisters",
+     "image": "https://www.tripcheck.com/roadcams/cams/Sisters_pid653.jpg",
+     "mp": 100.0
     }
    ],
-   "read": true
+   "read": true,
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "willamette-pass",
