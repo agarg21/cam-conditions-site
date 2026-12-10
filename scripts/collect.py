@@ -170,8 +170,28 @@ def last_modified(url):
         return None
 
 
-def image_problem(body):
-    """Why this body is not a complete JPEG (None if it is). DOTs sometimes send an HTML/placeholder body
+def caltrans_placeholder(body):
+    """True when a Caltrans camera sends its text card instead of a photo ('Temporarily Unavailable', 'Down for
+    Construction'): a valid 320x260 JPEG, white with dark-blue words above Caltrans' usual grey time bar, re-stamped
+    every few minutes, so neither bytes nor hash repeat (Q38 roll 5). Checked 2026-12-10: 5 cards 0.90-0.92 white with
+    4.6-5.1% navy; 0 hits on 85 live Caltrans photos and 198 storm review frames (white up to 0.88 in a whiteout, but
+    never with navy at the same time). Needs Pillow; without it, no check."""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(body))
+        if im.size != (320, 260):
+            return False
+        px = list(im.convert("RGB").crop((0, 0, 320, 225)).reduce(2).getdata())
+    except Exception:  # noqa: BLE001 (no Pillow, odd file): keep the image, as before
+        return False
+    white = sum(r > 235 and g > 235 and b > 235 for r, g, b in px) / len(px)
+    navy = sum(b > 90 and r < 70 and g < 70 for r, g, b in px) / len(px)
+    return white >= 0.85 and 0.01 <= navy <= 0.2
+
+
+def image_problem(body, url=""):
+    """Why this body is not a complete camera photo (None if it is). DOTs sometimes send an HTML/placeholder body
     or a cut-off file with an image Content-Type; the 2026-11-28 label job hit one (Blewett 00:02Z)."""
     if len(body) <= 2000:
         return "too_small"
@@ -179,6 +199,8 @@ def image_problem(body):
         return "not_jpeg"
     if b"\xff\xd9" not in body[-64:]:  # end-of-image marker; a few cameras pad a few bytes after it
         return "truncated"
+    if "cwwp2.dot.ca.gov" in url and caltrans_placeholder(body):
+        return "placeholder"
     return None
 
 
@@ -201,7 +223,7 @@ def main():
             try:
                 status, body, ctype = fetch(cam["image"])
                 rec.update(status=status, bytes=len(body), sha1=hashlib.sha1(body).hexdigest())
-                problem = image_problem(body) if status == 200 and ctype.startswith("image") else "not_image"
+                problem = image_problem(body, cam["image"]) if status == 200 and ctype.startswith("image") else "not_image"
                 if problem is None:
                     with open(os.path.join(out, p["slug"], f"{i}.jpg"), "wb") as f:
                         f.write(body)

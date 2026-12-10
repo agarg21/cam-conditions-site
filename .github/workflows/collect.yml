@@ -29,6 +29,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install Pillow (collect skips Caltrans 'Temporarily Unavailable' cards; no check without it)
+        continue-on-error: true
+        run: pip install --quiet pillow
       - name: Fetch images and pass reports
         env:
           WSDOT_ACCESS_CODE: ${{ secrets.WSDOT_ACCESS_CODE }}

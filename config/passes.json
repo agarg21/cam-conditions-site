@@ -719,11 +719,53 @@
    "cams": [
     {
      "title": "I-5 at Black Butte",
-     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/blackbutte/blackbutte.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/blackbutte/blackbutte.jpg",
+     "mp": 741.746
     },
     {
      "title": "I-5 at Abrams Lake NB",
-     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/abramslakenb/abramslakenb.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/abramslakenb/abramslakenb.jpg",
+     "mp": 740.821
+    },
+    {
+     "title": "I-5 at Dunsmuir",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/dunsmuir/dunsmuir.jpg",
+     "mp": 730.226
+    },
+    {
+     "title": "I-5 at Mott Road",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/mottrd/mottrd.jpg",
+     "mp": 733.572
+    },
+    {
+     "title": "I-5 at SR 89",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/i5sr89/i5sr89.jpg",
+     "mp": 736.153
+    },
+    {
+     "title": "I-5 at Central Mt Shasta",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/centralmtshasta/centralmtshasta.jpg",
+     "mp": 737.836
+    },
+    {
+     "title": "I-5 at Summit Dr",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/summitdr/summitdr.jpg",
+     "mp": 743.43
+    },
+    {
+     "title": "I-5 at South Weed",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/southweed/southweed.jpg",
+     "mp": 746.009
+    },
+    {
+     "title": "I-5 at US 97",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/i5us97/i5us97.jpg",
+     "mp": 746.9
+    },
+    {
+     "title": "I-5 at North Weed",
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/northweed/northweed.jpg",
+     "mp": 747.911
     }
    ],
    "lat": 41.3546,
@@ -732,7 +774,17 @@
    "route": "I-5",
    "cc_route": "I-5",
    "cc_km": 5,
-   "between": "Mount Shasta and Weed"
+   "between": "Mount Shasta and Weed",
+   "read_cams": [
+    0,
+    1
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "snowmans-hill-summit",
@@ -780,11 +832,13 @@
    "cams": [
     {
      "title": "SR 36 at Fredonyer Summit",
-     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/fredonyersmt/fredonyersmt.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/fredonyersmt/fredonyersmt.jpg",
+     "mp": 231.218
     },
     {
      "title": "SR 36 at Fredonyer East",
-     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/fredonyereast/fredonyereast.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/fredonyereast/fredonyereast.jpg",
+     "mp": 232.464
     }
    ],
    "lat": 40.35961,
@@ -793,7 +847,17 @@
    "route": "SR 36",
    "cc_route": "SR-36",
    "cc_km": 6,
-   "between": "Westwood and Susanville"
+   "between": "Westwood and Susanville",
+   "read_cams": [
+    0,
+    1
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "brockway-summit",
