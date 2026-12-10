@@ -107,6 +107,11 @@
    modified': new UNMODIFIED_SOURCES = no resized 3-h strip on MDT pages, daylight copy served as the original file. Span drops MDT view
    words ('Homestake Pass, roadway' -> 'at Homestake Pass'). MDT images are big (60-270 KB): ~+3 MB per collect run to HF raw/.
    NEXT: Hatchet extras; Teton (WY, Idaho 511 feed: after Q34) and Idaho passes after Q34; Lookout after Q34.
+   HATCHET EXTRAS CHECKED 2026-12-10 20:20Z: Caltrans D2 cctvStatusD02.json lists Montgomery Creek (SR 299 PM 58.51, MP 172.666, ~9.7 mi
+   west) and SR299-SR89 Burney (MP 194.22, ~11.9 mi east) inService, but both images are the 'Temporarily Unavailable' card (viewed;
+   image_problem = placeholder; Last-Modified 20:00/19:53Z). Not added; Hatchet stays one-camera. Re-check only if the card goes away.
+   Every non-Idaho pass is now webcam-first; what is left of Q38 (17 Idaho passes incl. Lookout, Teton WY) waits on Q34 (Idaho still
+   403: collect 19:03-19:46Z saved 315/387). NEXT: Idaho roll after Q34; measure webcam queries in GSC once data covers 12-16+.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.

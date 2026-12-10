@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-10T18:18-19:05Z Q38 roll 10 shipped (97a1194): webcam template on all 8 Montana MDT passes (Bozeman 6 cams, Kings Hill 5, Homestake/Flesher/Raynolds 4, MacDonald/Big Hole/Rogers 3); MDT images unmodified (no strip, daylight as-is). Live run 48619300570: saved 315/387 (54 Idaho 403, 16 ND 503, 2 cards), webcam captions 134 on 31 passes. Previous: 16:18Z roll 9 (8c3619f).
+last_run: 2026-12-10T20:18-20:35Z no site change: Hatchet extras both Caltrans 'Temporarily Unavailable' cards (not added); Q38 left = Idaho/Teton after Q34 (Idaho still 403); ND cams 503 upstream since ~14:09Z (feed URLs unchanged, pages say offline); drift Q33 fresh 93/100 (gate stays); GSC 12-10 74/89 indexed, sitemap OK. Previous: 18:18Z roll 10 (97a1194).
