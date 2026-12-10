@@ -92,6 +92,13 @@
    2 -> 3 and Canyon Creek 2 -> 3 (+ Barton Rd/Glendale MP 83.5 on both). All 17 new images Last-Modified 14:16-14:17Z, viewed.
    read_cams default [0, 1]: no new Claude reads. NEXT: Tollgate (most impressions of the 2-cam ODOT pages: 170, pos 11.7; needs OR 204
    mileposts), Deadman (I-84), Battle Mountain (+ Cape Horn N pid5153), Stinkingwater; Hatchet extras; Lookout after Q34.
+   ROLL 9 SHIPPED 2026-12-10 16:18-16:55Z (8c3619f): template on the last 4 ODOT passes (discovery now lists OR 204 + US 395,
+   fc06190): Deadman 2 -> 11 (one view per site up Cabbage Hill: Mission MP 219.61 to Meacham 239.89), Tollgate 2 -> 5 (Sand Shed
+   10.66, Spout Springs WB, Elgin 39.45), Stinkingwater 2 -> 5 (Burns 135.0, Drinkwater Pass 174.53 + 184.9), Battle Mountain 2 -> 3
+   (Cape Horn NB pid5153). All 17 images Last-Modified 16:17-16:18Z, viewed. FOUND: Tollgate's lead cam (pid4411) is Tollgate
+   Trailfinders' camera on TripCheck (overlay 'Camera courtesy of Tollgate Trailfinders'), not ODOT's: new cam "owner" field credits it
+   on the card + page note (pre-existing on the live page since launch). Span text now names places, not views ('at Cape Horn').
+   All ODOT passes now webcam-first. NEXT: Hatchet extras; Montana/WY/ID passes (Idaho after Q34); Lookout after Q34.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
