@@ -595,11 +595,38 @@
    "cams": [
     {
      "title": "I-5 at Gorman School Dr",
-     "image": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5971gormanschooldr/i5971gormanschooldr.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5971gormanschooldr/i5971gormanschooldr.jpg",
+     "mp": 202.01
     },
     {
      "title": "I-5 at Smokey Bear Rd",
-     "image": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5970smokeybearrd/i5970smokeybearrd.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5970smokeybearrd/i5970smokeybearrd.jpg",
+     "mp": 194.41
+    },
+    {
+     "title": "I-5 at Lebec (Frazier Park)",
+     "image": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/la5atlebecfrazier/la5atlebecfrazier.jpg",
+     "mp": 204.9
+    },
+    {
+     "title": "I-5 north of Templin Hwy",
+     "image": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5949notemplinhwy/i5949notemplinhwy.jpg",
+     "mp": 184.01
+    },
+    {
+     "title": "I-5 at the Grapevine truck escape ramp (northbound)",
+     "image": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/ker5attruckescaperampshoulder/ker5attruckescaperampshoulder.jpg",
+     "mp": 213.34
+    },
+    {
+     "title": "I-5 at Grapevine Rd",
+     "image": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/ker5atgrapevineuc/ker5atgrapevineuc.jpg",
+     "mp": 215.29
+    },
+    {
+     "title": "I-5 at Route 99",
+     "image": "https://cwwp2.dot.ca.gov/data/d6/cctv/image/ker5atrte99/ker5atrte99.jpg",
+     "mp": 220.72
     }
    ],
    "lat": 34.80302,
@@ -608,7 +635,19 @@
    "route": "I-5",
    "cc_route": "I-5",
    "cc_km": 25,
-   "between": "Santa Clarita and Bakersfield"
+   "between": "Santa Clarita and Bakersfield",
+   "read_cams": [
+    0,
+    1
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ],
+    "lead": 2,
+    "anchor": "Lebec"
+   }
   },
   {
    "slug": "deadman-summit",
@@ -618,11 +657,13 @@
    "cams": [
     {
      "title": "US 395 at Obsidian Dome",
-     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395obsidiandome/us395obsidiandome.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395obsidiandome/us395obsidiandome.jpg",
+     "mp": 270.43
     },
     {
      "title": "US 395 at Crestview",
-     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395crestview/us395crestview.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395crestview/us395crestview.jpg",
+     "mp": 268.03
     }
    ],
    "lat": 37.77083,
@@ -631,7 +672,13 @@
    "route": "US 395",
    "cc_route": "US-395",
    "cc_km": 15,
-   "between": "Mammoth Lakes and Lee Vining"
+   "between": "Mammoth Lakes and Lee Vining",
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "conway-summit",
@@ -641,11 +688,13 @@
    "cams": [
     {
      "title": "US 395 at Conway Summit",
-     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395conwaysummit/us395conwaysummit.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395conwaysummit/us395conwaysummit.jpg",
+     "mp": 297.14
     },
     {
      "title": "US 395 at Bridgeport",
-     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395bridgeport/us395bridgeport.jpg"
+     "image": "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395bridgeport/us395bridgeport.jpg",
+     "mp": 308.31
     }
    ],
    "lat": 38.08806,
@@ -654,7 +703,13 @@
    "route": "US 395",
    "cc_route": "US-395",
    "cc_km": 12,
-   "between": "Lee Vining and Bridgeport"
+   "between": "Lee Vining and Bridgeport",
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
   },
   {
    "slug": "black-butte-summit",

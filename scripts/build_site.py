@@ -2876,6 +2876,8 @@ def build():
                 c["mp"] = p["cams"][c["cam"]].get("mp")
             # "summit": false pages (Government Camp) name the place, never "the summit"
             anchor, lead_word = ("the summit", "summit") if p.get("summit", True) else (name, name)
+            if web.get("anchor"):  # lead camera not at the summit itself (Tejon: Lebec, ~1 mi off): name its place instead
+                anchor = lead_word = web["anchor"]
             lead_html = (webcam_fig(lead, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
                          if lead else f'<p class="note">The {e(lead_word)} camera is offline right now.</p>')
             grid_html = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides,
@@ -2901,7 +2903,8 @@ def build():
         dot_name, dot_link = DOT_NAMES[p["state"]]
         dot_link = p.get("official_url") or dot_link
         if web:
-            place = lambda c: c['title'].split(':', 1)[-1].strip()
+            # 'US 395 at Crestview' -> 'Crestview' (the note already says 'on US 395'); WSDOT titles keep the part after ':'
+            place = lambda c: c['title'].split(':', 1)[-1].strip().removeprefix(f"{p['route']} at ")
             span = (f"from {place(rest[0])} to {place(rest[-1])}" if len(rest) >= 2 else
                     f"at {place(rest[0])}" if rest else "")
             body = f"""
