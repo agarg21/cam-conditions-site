@@ -59,6 +59,13 @@
    EB/WB 74.8, summit EB/WB 80.14 retitled 'looking east/west' per ODOT overlays, Camp Sherman trailer 91.4, Sisters 100); all
    Last-Modified 04:11-04:12Z, viewed. OR 22 Detroit cams left out (other route: template measures US 20 mileposts). NEXT roll:
    Caltrans D2/D7/D9 passes; Lookout after Q34; 'last daylight view' after dark.
+   ROLL 5 SHIPPED 2026-12-10 06:20-06:55Z (813b7ce): Tejon (2 -> 7 I-5 cams, Templin Hwy to Route 99; 4 from Caltrans D6;
+   lead = Lebec/Frazier Park, ~1 mi north of the summit, so new 'webcam.anchor' says 'x mi south of Lebec'; D7 postmiles put on
+   D6's absolute scale), Deadman (Obsidian Dome ~0.4 mi from the summit, Crestview) and Conway (summit, Bridgeport): template only,
+   no other US 395 cams in their segments. read_cams pinned. FOUND: Tejon cam 1 (Smokey Bear Rd) serves Caltrans' 'Temporarily
+   Unavailable' JPEG (16,936 B, valid JPEG, so collect saves and shows it; pre-existing). NEXT: detect that placeholder in
+   collect.image_problem (same bytes on every Caltrans cam? check 2+ before matching); D2 Black Butte + Fredonyer (2 cams each;
+   single-cam Snowman's/Hatchet wait like Wauconda); Lookout after Q34; 'last daylight view' after dark.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
