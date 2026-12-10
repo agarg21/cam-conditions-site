@@ -55,6 +55,10 @@
    Camp' / 'Government Camp camera' instead of 'the summit'. discover.py now lists US 20 + OR 22 cams (feeds.txt f2f45b4). NEXT roll:
    Santiam (US 20: Tombstone MP 63.64, Santiam Jct 74.8 EB/WB, Camp Sherman trailer 91.4?, Sisters 100; OR 22: Detroit 48.86/51.3;
    check each image), then Caltrans D2/D7/D9; Lookout after Q34; 'last daylight view' after dark.
+   ROLL 4 SHIPPED 2026-12-10 04:18-04:50Z (a622d2e): ODOT template on Santiam (2 -> 7 US 20 cams: Tombstone MP 63.64, Santiam Jct
+   EB/WB 74.8, summit EB/WB 80.14 retitled 'looking east/west' per ODOT overlays, Camp Sherman trailer 91.4, Sisters 100); all
+   Last-Modified 04:11-04:12Z, viewed. OR 22 Detroit cams left out (other route: template measures US 20 mileposts). NEXT roll:
+   Caltrans D2/D7/D9 passes; Lookout after Q34; 'last daylight view' after dark.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
