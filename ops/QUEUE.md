@@ -77,8 +77,15 @@
    DAYLIGHT SHIPPED 2026-12-10 10:18-11:00Z (a22e0eb): after dark (sun < -6 deg) each webcam page shows 'Dark now: last daylight
    view' under the lead camera: our HF copy of the lead cam's newest image with sun >= 0 deg at its agency time (<= 18 h back; 480 px;
    no agency requests; 40 s budget, fail-open). Live run 48527323441: 18 of 19 dark webcam passes, 4 runs read, 2 s; images
-   3:42-4:31 PM PST, checked daylight. Tejon none until tonight (its lead cam is new since 06:20Z). NEXT: Lookout after Q34;
-   single-cam passes (Wauconda, Snowman's, Hatchet) need copy for one camera.
+   3:42-4:31 PM PST, checked daylight. Tejon none until tonight (its lead cam is new since 06:20Z).
+   ROLL 7 SHIPPED 2026-12-10 12:18-12:55Z (ffd3e11): one-camera template ('one' = 1 cam in config: '<Pass> Webcam: Live <Route>
+   Camera' title, singular H1/description, no 'All cameras' grid, note 'We show one <DOT> camera for this pass') on Wauconda,
+   Snowmans Hill, Hatchet Mountain, Bennett, Ochoco, Tombstone; all 6 images current (Last-Modified 11:31-12:16Z), viewed. Caltrans
+   D2 elevations put Snowman (4,498 ft) and Hatchet (4,366) at their summits; ODOT overlays say Ochoco Summit and Tombstone Summit;
+   Wauconda ('Wauconda East', MP 289) and Bennett (OR 35 at Meadows Dr, MP 63.80) use webcam.anchor (place, not 'summit').
+   read_cams default [0, 1] covers cam 0: no new reads. NEXT: Lookout after Q34; 2-cam ODOT passes (Siskiyou, Sexton, Stage Road,
+   Canyon Creek, Deadman OR, Tollgate, Battle Mountain, Stinkingwater) by demand; Hatchet could add Caltrans Montgomery Creek
+   (PM 58.51, ~9.7 mi west) and SR299-SR89 Burney (~11.9 mi east; check it is not the card); Montana/WY passes.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
