@@ -2963,7 +2963,9 @@ def build():
         fc = nws.get("periods") or []
         name = p["name"].split(" (")[0]
         web = p.get("webcam")  # Q38 webcam-first template (docs/plan/webcam-pages.md)
-        title = (f"{name} Webcams: Live {p['route']} Cameras & Road Conditions | Conditions Now" if web else
+        one = web and len(p["cams"]) == 1  # single-camera pass (Wauconda, Snowmans Hill...): singular copy, no 'All cameras' grid
+        title = (f"{name} Webcam: Live {p['route']} Camera & Road Conditions | Conditions Now" if one else
+                 f"{name} Webcams: Live {p['route']} Cameras & Road Conditions | Conditions Now" if web else
                  f"{name} Road Conditions, Webcams & Chain Status | Conditions Now")
         # search snippet (owner 2026-11-30): what the page gives, and that it is live, not a stale reading
         dot_short = {"Caltrans QuickMap": "Caltrans", "ODOT TripCheck": "ODOT"}.get(DOT_NAMES[p["state"]][0], DOT_NAMES[p["state"]][0])
@@ -2974,6 +2976,9 @@ def build():
             n_cams = len(p["cams"])
             desc = (f"{name} webcams: {'both' if n_cams == 2 else 'all ' + str(n_cams)} {dot_short} cameras on {p['route']} in road order, each with its "
                     f"age, our reading of the road, {official}chains and the forecast. Updated every 15 minutes.")
+            if one:
+                desc = (f"{name} webcam: the {dot_short} camera on {p['route']} with its image time, our reading of the road, "
+                        f"{official}chains and the forecast. Updated every 15 minutes.")
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
         cam_html = "".join(
@@ -3028,8 +3033,12 @@ def build():
             place = lambda c: c['title'].split(':', 1)[-1].strip().removeprefix(f"{p['route']} at ")
             span = (f"from {place(rest[0])} to {place(rest[-1])}" if len(rest) >= 2 else
                     f"at {place(rest[0])}" if rest else "")
+            grid_sec = "" if one else f"""<h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
+<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if len(rest) > 1 else ""}{" " + e(span) if span else ""}; {e(lead_word)} camera above.
+Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
+<div class="cams">{grid_html}</div>"""
             body = f"""
-{crumbs_html(trail)}<h1 class="page-title">{e(name)} webcams and road conditions</h1>
+{crumbs_html(trail)}<h1 class="page-title">{e(name)} webcam{"" if one else "s"} and road conditions</h1>
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
 {status_line(st, level, p['state'], tz, ans.get("Chains?"))}
 {lead_html}
@@ -3037,11 +3046,7 @@ def build():
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-<h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
-<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if len(rest) > 1 else ""}{" " + e(span) if span else ""}; {e(lead_word)} camera above.
-Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
-<div class="cams">{grid_html}</div>
-<p class="note">Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
+{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass; its image shows {e(short_credit)}’s own time. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'))}</div>
 <h2>{e(name)} weather</h2>
 {f'<div class="forecast">{fc_html}</div><p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}

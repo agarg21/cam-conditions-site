@@ -415,7 +415,14 @@
    "route": "SR 20",
    "wsdot_name": "Wauconda Pass SR 20",
    "between": "Tonasket and Republic",
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/wauconda"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/wauconda",
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ],
+    "anchor": "Wauconda"
+   }
   },
   {
    "slug": "donner-pass",
@@ -803,7 +810,13 @@
    "route": "SR 89",
    "cc_route": "SR-89",
    "cc_km": 6,
-   "between": "Mount Shasta and McCloud"
+   "between": "Mount Shasta and McCloud",
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "hatchet-mountain-pass",
@@ -822,7 +835,13 @@
    "route": "SR 299",
    "cc_route": "SR-299",
    "cc_km": 6,
-   "between": "Redding and Burney"
+   "between": "Redding and Burney",
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "fredonyer-pass",
@@ -1243,7 +1262,14 @@
      "title": "OR 35 at Meadows Drive, southbound",
      "image": "https://www.tripcheck.com/roadcams/cams/ORE35%20at%20Meadows%20Dr%20SB_pid3874.jpg"
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "north",
+     "south"
+    ],
+    "anchor": "Meadows Drive"
+   }
   },
   {
    "slug": "ochoco-pass",
@@ -1261,7 +1287,13 @@
      "title": "US 26 at Ochoco Summit",
      "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Ochoco%20Summit_pid2588.JPG"
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "battle-mountain-summit",
@@ -1301,7 +1333,13 @@
      "title": "US 20 at Tombstone Pass",
      "image": "https://www.tripcheck.com/roadcams/cams/US20atTombstone_pid1354.jpg"
     }
-   ]
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   },
   {
    "slug": "stinkingwater-pass",
