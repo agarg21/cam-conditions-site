@@ -258,11 +258,13 @@
    "cams": [
     {
      "title": "SR 20 at MP 319.5: Sherman Pass",
-     "image": "https://images.wsdot.wa.gov/rweather/ShermanPass-1.jpg"
+     "image": "https://images.wsdot.wa.gov/rweather/ShermanPass-1.jpg",
+     "mp": 319.5
     },
     {
      "title": "SR 20 at MP 319.5: Sherman Pass, second view",
-     "image": "https://images.wsdot.wa.gov/rweather/ShermanPass-2.jpg"
+     "image": "https://images.wsdot.wa.gov/rweather/ShermanPass-2.jpg",
+     "mp": 319.5
     }
    ],
    "lat": 48.6072,
@@ -271,7 +273,17 @@
    "route": "SR 20",
    "wsdot_name": "Sherman Pass SR 20",
    "between": "Republic and Kettle Falls",
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/sherman"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/sherman",
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   },
+   "read_cams": [
+    0,
+    1
+   ]
   },
   {
    "slug": "loup-loup-pass",
@@ -281,7 +293,13 @@
    "cams": [
     {
      "title": "SR 20 at MP 214.5: Loup Loup Summit (looking east)",
-     "image": "https://images.wsdot.wa.gov/nc/020vc21450.jpg"
+     "image": "https://images.wsdot.wa.gov/nc/020vc21450.jpg",
+     "mp": 214.5
+    },
+    {
+     "title": "SR 20 at MP 192.5: Winthrop (Rader Rd)",
+     "image": "https://images.wsdot.wa.gov/nc/020vc19255.jpg",
+     "mp": 192.5
     }
    ],
    "lat": 48.3904,
@@ -290,7 +308,16 @@
    "route": "SR 20",
    "wsdot_name": "Loup Loup Pass SR 20",
    "between": "Twisp and Okanogan",
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/loup-loup"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/loup-loup",
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   },
+   "read_cams": [
+    0
+   ]
   },
   {
    "slug": "satus-pass",
@@ -300,11 +327,18 @@
    "cams": [
     {
      "title": "US 97 at MP 27.1: Satus Pass",
-     "image": "https://images.wsdot.wa.gov/sw/097vc02711.jpg"
+     "image": "https://images.wsdot.wa.gov/sw/097vc02711.jpg",
+     "mp": 27.1
     },
     {
      "title": "US 97 at MP 34.5: Yakima County Line",
-     "image": "https://images.wsdot.wa.gov/rweather/Medium_Us97@YakimaCountyLine.jpg"
+     "image": "https://images.wsdot.wa.gov/rweather/Medium_Us97@YakimaCountyLine.jpg",
+     "mp": 34.5
+    },
+    {
+     "title": "US 97 at MP 2.2: SR 14 at Maryhill",
+     "image": "https://images.wsdot.wa.gov/sw/097vc00228.jpg",
+     "mp": 2.2
     }
    ],
    "lat": 45.9838,
@@ -313,7 +347,17 @@
    "route": "US 97",
    "wsdot_name": "Satus Pass US 97",
    "between": "Goldendale and Toppenish",
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/satus"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/satus",
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   },
+   "read_cams": [
+    0,
+    1
+   ]
   },
   {
    "slug": "manastash-ridge",
@@ -323,7 +367,18 @@
    "cams": [
     {
      "title": "I-82 at MP 7.7: Upper Manastash Ridge",
-     "image": "https://images.wsdot.wa.gov/rweather/UMRidge_medium.jpg"
+     "image": "https://images.wsdot.wa.gov/rweather/UMRidge_medium.jpg",
+     "mp": 7.7
+    },
+    {
+     "title": "I-82 at MP 22.4: Selah Creek Rest Area",
+     "image": "https://images.wsdot.wa.gov/sc/082VC02240.jpg",
+     "mp": 22.4
+    },
+    {
+     "title": "I-82 at MP 31.28: US 12 Interchange at North Yakima",
+     "image": "https://images.wsdot.wa.gov/sc/082VC03128.jpg",
+     "mp": 31.28
     }
    ],
    "lat": 46.8817,
@@ -332,7 +387,16 @@
    "route": "I-82",
    "wsdot_name": "Manastash Ridge I-82",
    "between": "Ellensburg and Yakima",
-   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/manastash-ridge"
+   "official_url": "https://wsdot.com/travel/real-time/mountainpasses/manastash-ridge",
+   "webcam": {
+    "sides": [
+     "north",
+     "south"
+    ]
+   },
+   "read_cams": [
+    0
+   ]
   },
   {
    "slug": "wauconda-pass",

@@ -2908,7 +2908,7 @@ def build():
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None)}
 {outlook_html(nws, p, now_utc, tz)}
 <h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
-<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])} in road order{" " + e(span) if span else ""}, summit camera above.
+<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if len(rest) > 1 else ""}{" " + e(span) if span else ""}; summit camera above.
 Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
 <div class="cams">{grid_html}</div>
 <p class="note">Camera images from {e(credit)}, copied every 15 minutes. A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
