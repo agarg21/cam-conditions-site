@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-10T22:18-22:30Z no-op: nothing unblocked. Idaho still 403 (collects 21:17-22:03Z saved 315/331/313 of 387); ND cams HTTP 503 upstream (probed once from sandbox 22:25Z too, pages say offline); rest waits on credit (D30) or GSC data 12-16+. Previous: 20:18Z no site change (Hatchet extras are cards).
+last_run: 2026-12-11T00:16-00:25Z no-op: nothing unblocked. Idaho still 403 + ND 503 (collects 23:07/23:29/23:51Z saved 315/387); rest waits on credit (D30) or GSC data 12-16+. Previous: 22:18Z no-op.
