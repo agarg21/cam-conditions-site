@@ -1,5 +1,5 @@
 {
- "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost.",
+ "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12).",
  "CA": {
   "slug": "california",
   "agency": "Caltrans",
@@ -339,7 +339,9 @@
   "agency": "ODOT",
   "all_url": "https://www.tripcheck.com/",
   "title": "ODOT Cameras: Live Oregon Road & Pass Webcams",
-  "position_routes": ["US 26"],
+  "position_routes": [
+   "US 26"
+  ],
   "routes": {
    "I-5": "south to north",
    "I-84": "west to east",
@@ -918,6 +920,364 @@
     "mp": 0.86,
     "lat": 43.99247,
     "lon": -122.99438
+   }
+  }
+ },
+ "WA": {
+  "slug": "washington",
+  "agency": "WSDOT",
+  "all_url": "https://wsdot.com/travel/real-time/map/",
+  "title": "WSDOT Cameras: Live Washington Road & Pass Webcams",
+  "routes": {
+   "I-90": "west to east",
+   "US 2": "west to east",
+   "US 12": "west to east",
+   "US 97": "south to north",
+   "SR 20": "west to east",
+   "I-82": "north to south"
+  },
+  "cams": {
+   "https://images.wsdot.wa.gov/sc/090VC05200.jpg": {
+    "route": "I-90",
+    "mp": 52.0,
+    "lat": 47.4284,
+    "lon": -121.41966
+   },
+   "https://images.wsdot.wa.gov/sc/090VC05347.jpg": {
+    "route": "I-90",
+    "mp": 53.4,
+    "lat": 47.41122,
+    "lon": -121.41013
+   },
+   "https://images.wsdot.wa.gov/sc/090VC04526.jpg": {
+    "route": "I-90",
+    "mp": 45.2,
+    "lat": 47.39583,
+    "lon": -121.53278
+   },
+   "https://images.wsdot.wa.gov/sc/090VC04680.jpg": {
+    "route": "I-90",
+    "mp": 46.8,
+    "lat": 47.39644,
+    "lon": -121.49935
+   },
+   "https://images.wsdot.wa.gov/sc/090VC04810.jpg": {
+    "route": "I-90",
+    "mp": 48.1,
+    "lat": 47.39333,
+    "lon": -121.47333
+   },
+   "https://images.wsdot.wa.gov/sc/090VC04938.jpg": {
+    "route": "I-90",
+    "mp": 49.3,
+    "lat": 47.39807,
+    "lon": -121.44725
+   },
+   "https://images.wsdot.wa.gov/sc/090VC05130.jpg": {
+    "route": "I-90",
+    "mp": 51.3,
+    "lat": 47.42569,
+    "lon": -121.43314
+   },
+   "https://images.wsdot.wa.gov/sc/090vc05450.jpg": {
+    "route": "I-90",
+    "mp": 54.5,
+    "lat": 47.399,
+    "lon": -121.39913
+   },
+   "https://images.wsdot.wa.gov/sc/090VC05517.jpg": {
+    "route": "I-90",
+    "mp": 55.1,
+    "lat": 47.39282,
+    "lon": -121.38891
+   },
+   "https://images.wsdot.wa.gov/sc/090vc05688.jpg": {
+    "route": "I-90",
+    "mp": 56.88,
+    "lat": 47.37203,
+    "lon": -121.37643
+   },
+   "https://images.wsdot.wa.gov/sc/090VC05771.jpg": {
+    "route": "I-90",
+    "mp": 57.7,
+    "lat": 47.36012,
+    "lon": -121.37172
+   },
+   "https://images.wsdot.wa.gov/sc/090vc05820.jpg": {
+    "route": "I-90",
+    "mp": 58.2,
+    "lat": 47.357,
+    "lon": -121.3673
+   },
+   "https://images.wsdot.wa.gov/sc/090vc05930.jpg": {
+    "route": "I-90",
+    "mp": 59.3,
+    "lat": 47.34052,
+    "lon": -121.35986
+   },
+   "https://images.wsdot.wa.gov/sc/090VC05990.jpg": {
+    "route": "I-90",
+    "mp": 59.9,
+    "lat": 47.33716,
+    "lon": -121.34906
+   },
+   "https://images.wsdot.wa.gov/sc/090VC06050.jpg": {
+    "route": "I-90",
+    "mp": 60.5,
+    "lat": 47.32989,
+    "lon": -121.34223
+   },
+   "https://images.wsdot.wa.gov/sc/090vc06112.jpg": {
+    "route": "I-90",
+    "mp": 61.1,
+    "lat": 47.3261,
+    "lon": -121.33031
+   },
+   "https://images.wsdot.wa.gov/sc/090VC06132.jpg": {
+    "route": "I-90",
+    "mp": 61.3,
+    "lat": 47.32414,
+    "lon": -121.32725
+   },
+   "https://images.wsdot.wa.gov/sc/090VC06173.jpg": {
+    "route": "I-90",
+    "mp": 61.7,
+    "lat": 47.31947,
+    "lon": -121.32177
+   },
+   "https://images.wsdot.wa.gov/SC/090vc06297.jpg": {
+    "route": "I-90",
+    "mp": 62.97,
+    "lat": 47.30587,
+    "lon": -121.30588
+   },
+   "https://images.wsdot.wa.gov/SC/090vc06978.jpg": {
+    "route": "I-90",
+    "mp": 69.78,
+    "lat": 47.25585,
+    "lon": -121.19635
+   },
+   "https://images.wsdot.wa.gov/sc/090VC07060.jpg": {
+    "route": "I-90",
+    "mp": 70.6,
+    "lat": 47.24658,
+    "lon": -121.18588
+   },
+   "https://images.wsdot.wa.gov/nc/002vc06458.jpg": {
+    "route": "US 2",
+    "mp": 64.6,
+    "lat": 47.74612,
+    "lon": -121.0887
+   },
+   "https://images.wsdot.wa.gov/nc/002vc06430.jpg": {
+    "route": "US 2",
+    "mp": 64.3,
+    "lat": 47.74519,
+    "lon": -121.09029
+   },
+   "https://images.wsdot.wa.gov/nc/002vc06300.jpg": {
+    "route": "US 2",
+    "mp": 63.0,
+    "lat": 47.7461,
+    "lon": -121.12121
+   },
+   "https://images.wsdot.wa.gov/nc/002vc08457.jpg": {
+    "route": "US 2",
+    "mp": 84.5,
+    "lat": 47.75664,
+    "lon": -120.73959
+   },
+   "https://images.wsdot.wa.gov/sc/012vc15095.jpg": {
+    "route": "US 12",
+    "mp": 150.9,
+    "lat": 46.63726,
+    "lon": -121.39299
+   },
+   "https://images.wsdot.wa.gov/sw/012vc13051.jpg": {
+    "route": "US 12",
+    "mp": 130.51,
+    "lat": 46.59966,
+    "lon": -121.67737
+   },
+   "https://images.wsdot.wa.gov/sc/012VC18546.jpg": {
+    "route": "US 12",
+    "mp": 185.5,
+    "lat": 46.74837,
+    "lon": -120.78888
+   },
+   "https://images.wsdot.wa.gov/nc/097vc16375.jpg": {
+    "route": "US 97",
+    "mp": 163.8,
+    "lat": 47.33498,
+    "lon": -120.5784
+   },
+   "https://images.wsdot.wa.gov/nc/097vc18494.jpg": {
+    "route": "US 97",
+    "mp": 185.0,
+    "lat": 47.55886,
+    "lon": -120.59284
+   },
+   "https://images.wsdot.wa.gov/rweather/ShermanPass-1.jpg": {
+    "route": "SR 20",
+    "mp": 319.5,
+    "lat": 48.60719,
+    "lon": -118.47872
+   },
+   "https://images.wsdot.wa.gov/rweather/ShermanPass-2.jpg": {
+    "route": "SR 20",
+    "mp": 319.5,
+    "lat": 48.60719,
+    "lon": -118.47872
+   },
+   "https://images.wsdot.wa.gov/nc/020vc21450.jpg": {
+    "route": "SR 20",
+    "mp": 214.5,
+    "lat": 48.3904,
+    "lon": -119.87925
+   },
+   "https://images.wsdot.wa.gov/nc/020vc19255.jpg": {
+    "route": "SR 20",
+    "mp": 192.5,
+    "lat": 48.47786,
+    "lon": -120.1928
+   },
+   "https://images.wsdot.wa.gov/sw/097vc02711.jpg": {
+    "route": "US 97",
+    "mp": 27.1,
+    "lat": 45.98381,
+    "lon": -120.65381
+   },
+   "https://images.wsdot.wa.gov/rweather/Medium_Us97@YakimaCountyLine.jpg": {
+    "route": "US 97",
+    "mp": 34.5,
+    "lat": 46.03854,
+    "lon": -120.57795
+   },
+   "https://images.wsdot.wa.gov/sw/097vc00228.jpg": {
+    "route": "US 97",
+    "mp": 2.2,
+    "lat": 45.69658,
+    "lon": -120.82153
+   },
+   "https://images.wsdot.wa.gov/rweather/UMRidge_medium.jpg": {
+    "route": "I-82",
+    "mp": 7.7,
+    "lat": 46.89184,
+    "lon": -120.43773
+   },
+   "https://images.wsdot.wa.gov/sc/082VC02240.jpg": {
+    "route": "I-82",
+    "mp": 22.4,
+    "lat": 46.71215,
+    "lon": -120.41539
+   },
+   "https://images.wsdot.wa.gov/sc/082VC03128.jpg": {
+    "route": "I-82",
+    "mp": 31.28,
+    "lat": 46.62707,
+    "lon": -120.5099
+   },
+   "https://images.wsdot.wa.gov/nc/020vc28872.jpg": {
+    "route": "SR 20",
+    "mp": 289.0,
+    "lat": 48.72777,
+    "lon": -118.96287
+   },
+   "https://images.wsdot.wa.gov/sc/090VC03326.jpg": {
+    "route": "I-90",
+    "mp": 33.2,
+    "lat": 47.47306,
+    "lon": -121.74667
+   },
+   "https://images.wsdot.wa.gov/sc/090VC09212.jpg": {
+    "route": "I-90",
+    "mp": 92.1,
+    "lat": 47.13246,
+    "lon": -120.80965
+   },
+   "https://images.wsdot.wa.gov/sc/090VC12585.jpg": {
+    "route": "I-90",
+    "mp": 125.8,
+    "lat": 46.94675,
+    "lon": -120.20345
+   },
+   "https://images.wsdot.wa.gov/nc/090vc13767.jpg": {
+    "route": "I-90",
+    "mp": 138.0,
+    "lat": 46.94793,
+    "lon": -119.96093
+   },
+   "https://images.wsdot.wa.gov/nc/090vc16456.jpg": {
+    "route": "I-90",
+    "mp": 164.5,
+    "lat": 47.10388,
+    "lon": -119.52375
+   },
+   "https://images.wsdot.wa.gov/rweather/Ritzville.jpg": {
+    "route": "I-90",
+    "mp": 220.0,
+    "lat": 47.11113,
+    "lon": -118.39965
+   },
+   "https://images.wsdot.wa.gov/spokane/wsdot_090_28110_division.jpg": {
+    "route": "I-90",
+    "mp": 281.3,
+    "lat": 47.65256,
+    "lon": -117.41121
+   },
+   "https://images.wsdot.wa.gov/rweather/Medium_uniongap.jpg": {
+    "route": "I-82",
+    "mp": 37.8,
+    "lat": 46.54136,
+    "lon": -120.47103
+   },
+   "https://images.wsdot.wa.gov/rweather/082vc04150.jpg": {
+    "route": "I-82",
+    "mp": 41.5,
+    "lat": 46.49755,
+    "lon": -120.43998
+   },
+   "https://images.wsdot.wa.gov/rweather/Medium_Zillah.jpg": {
+    "route": "I-82",
+    "mp": 54.0,
+    "lat": 46.39227,
+    "lon": -120.24085
+   },
+   "https://images.wsdot.wa.gov/rweather/Medium_Outlook.jpg": {
+    "route": "I-82",
+    "mp": 63.6,
+    "lat": 46.34988,
+    "lon": -120.18412
+   },
+   "https://images.wsdot.wa.gov/rweather/Medium_Prosser.jpg": {
+    "route": "I-82",
+    "mp": 81.7,
+    "lat": 46.21766,
+    "lon": -119.7482
+   },
+   "https://images.wsdot.wa.gov/sc/082VC09600.jpg": {
+    "route": "I-82",
+    "mp": 96.0,
+    "lat": 46.25172,
+    "lon": -119.47538
+   },
+   "https://images.wsdot.wa.gov/rweather/medium_I182@I82.jpg": {
+    "route": "I-82",
+    "mp": 102.5,
+    "lat": 46.2504,
+    "lon": -119.3695
+   },
+   "https://images.wsdot.wa.gov/rweather/Medium_HorseHeaven@I-82.jpg": {
+    "route": "I-82",
+    "mp": 121.2,
+    "lat": 46.04434,
+    "lon": -119.22449
+   },
+   "https://images.wsdot.wa.gov/sc/082VC13146.jpg": {
+    "route": "I-82",
+    "mp": 130.5,
+    "lat": 45.94719,
+    "lon": -119.33623
    }
   }
  }

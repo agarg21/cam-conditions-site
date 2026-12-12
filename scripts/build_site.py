@@ -2834,7 +2834,12 @@ def statecam_place(title):
     """'Hwy 80 at Kingvale WB' -> 'Kingvale WB' under the I-80 heading ('OR 58 at Willamette Pass' -> 'Willamette Pass');
     a trailing ', milepost 31' goes too (the card shows the milepost); other wording stays as the agency or we wrote it."""
     t = re.sub(r",?\s*milepost [\d.]+(?=,|$)|\s*\(MP [\d.]+\)", "", title).strip(" ,")
-    t = re.sub(r"^(Hwy|I-|US|SR|OR)\s*-?\s*\d+\s+(at\s+|on\s+|(?=(near|(west|east|north|south) of|\d+ miles?) ))", "", t)
+    t = re.sub(r"^(Hwy|I-|US|SR|OR)\s*-?\s*\d+\s+([Aa]t\s+|on\s+|(?=(near|(west|east|north|south) of|\d+ miles?) ))", "", t)
+    t = re.sub(r"^MP\s*[\d.]+:?\s*", "", t).replace(" @ ", " at ")  # WSDOT 'I-90 at MP 52: Snoqualmie Summit'
+    t = re.sub(r"^\((.*)\)$", r"\1", t)  # WSDOT 'I-90 at MP 164.5 (Looking East)' -> 'I-90, looking east'
+    road = re.match(r"(I-\d+|US \d+|SR \d+)\b", title)
+    if road and re.fullmatch(r"(looking|view) (north|south|east|west)", t, re.I):
+        t = f"{road.group(1)}, {t.lower()}"
     return (t[:1].upper() + t[1:]) if t else title
 
 
