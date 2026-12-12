@@ -121,6 +121,11 @@
    QA py_compile, sample collect 385/387 + build 92 pages, Playwright 320/390/1280 clean (WA, WA hub, OR, CA); reviewer PASS_WITH_P3 (design 4/4/5/3/4/4; personas clarity 4/4/4,
    avg ~3.7). P3 left (shared): 1-decimal mileposts ('Stampede Pass Exit 62' shows 63.0); 'last check' time precedes some road-cam image times; offline cam not named;
    'Vantage Br. (View East)', 'Ritzville (1)' kept as WSDOT wrote them. NEXT: MDT page (~1K/mo) or measure GSC '<DOT> cameras' from ~12-26.
+   MONTANA SHIPPED 2026-12-12 08:18-08:45Z (497acf6): /states/montana/cameras/ 'MDT Cameras: Live Montana Road & Pass Webcams': all 41 MDT cams from 8 passes + /roads/i-90-montana/,
+   7 highway groups (I-90 19, US 89 5, MT 87 4, S-279 4, MT 200 3, S-278 3, US 12 3); route + milepost (mrm) + lat/lon from MDT's public RWIS layer (icons.rwis.geojson, 41/41 matched).
+   statecam_place strips 'MT 200 '/'S-278 ' prefixes; config 'all_name' (MDT's 511MT map), 'credit_full' (full MDT name, terms §4), 'reports_words' ('Official road reports': MDT has no chain controls).
+   QA py_compile, sample collect 385/387 + build 93 pages, Playwright 320/390/1280 clean; reviewer FAIL (P2 short MDT credit) -> fixed -> PASS_WITH_P3 (design 4/4/5/3/4/4; personas clarity 4/4/4, avg ~3.7).
+   P3 left: 'Livingston (River Hill)' vs 'Livingston River Hill' names; S-279 in meta description. ALL 4 Q39 PAGES DONE. NEXT: measure GSC '<DOT> cameras' from ~12-26 (no new work until then).
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
