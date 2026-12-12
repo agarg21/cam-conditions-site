@@ -2712,6 +2712,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             for m in cams:
                 m["site_url"] = mirror(m)
             page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {}, trucks)
+            ROAD_STATUS[c["slug"]] = (worst, label)
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
@@ -2824,6 +2825,166 @@ shown with Iowa DOT's permission. Closures, crashes and construction: check <a h
     return {"IA": rows_html, **{st: "".join(r for *_, r, _n in v) for st, v in other.items()}}, other
 
 
+ROAD_STATUS = {}  # Caltrans road-area slug -> (worst level, label), set by build_corridors; read by the camera pages
+LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]
+
+
+def statecam_place(title):
+    """'Hwy 80 at Kingvale WB' -> 'Kingvale WB' under the I-80 heading; other wording stays as Caltrans or we wrote it."""
+    return re.sub(r"^(Hwy|I-|US|SR)\s*-?\s*\d+\s+at\s+", "", title) or title
+
+
+def statecam_fig(m, route, mp, links, cap, fetched, tz, credit):
+    """One camera card on a state camera page (Q39): image (lazy), place, milepost, agency image time and age, our
+    reading when the pass page has one, the pages it belongs to and the agency's newest image."""
+    when, old = img_age_html(m, fetched, fetched.astimezone(tz).strftime("%-I:%M %p %Z"), tz)
+    place = statecam_place(m["title"])
+    alt = (f"{credit} camera: {route} at milepost {mp:.1f}, {place}" if mp is not None else f"{credit} camera: {route}, {place}")
+    pages = ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in links)
+    return (f'<figure class="cam{" cam--old" if old else ""}"><img src="{m["site_url"]}" alt="{e(alt)}" width="640" '
+            f'height="480" {LAZY}decoding="async"><figcaption data-nosnippet><span class="cam__title">{e(place)}</span>'
+            f'{f"<span>Milepost {mp:.1f}</span>" if mp is not None else ""}{when}'
+            f'{f"""<span class="cam__reading">{e(cap)}</span>""" if cap else ""}'
+            f'<span>On {pages}</span><a class="cam__live" href="{e(m["url"])}" rel="noopener">Newest image from {e(credit)}</a>'
+            f'</figcaption></figure>')
+
+
+def build_camera_pages(manifest, fetched, summary, page_caps, urls):
+    """Q39: one page per state agency, /states/<state>/cameras/, for '<DOT> cameras' searches: every camera we already
+    copy for that state's pass and road pages (one card per image, even when two pages share it), grouped by highway in
+    milepost order (config/camera-pages.json), highways worst official report first. No new fetches and no new
+    readings: images are the copies the pass and road pages serve, captions the ones they show.
+    Returns {state: (path, cameras shown, agency)} for the hub links."""
+    path_cfg = os.path.join(ROOT, "config", "camera-pages.json")
+    if not os.path.exists(path_cfg):
+        return {}
+    with open(path_cfg) as f:
+        cfg = json.load(f)
+    roads = {}
+    path_cor = os.path.join(ROOT, "config", "corridors.json")
+    if os.path.exists(path_cor):
+        with open(path_cor) as f:
+            roads = {c["slug"]: c for c in json.load(f)["ready"]}
+    passes = {p["slug"]: (p, st, lv) for p, st, lv in summary}
+    out = {}
+    for state, sc in cfg.items():
+        if state.startswith("_") or state not in STATE_NAMES:
+            continue
+        sname, credit = STATE_NAMES[state], sc["agency"]
+        page_of = {}  # slug -> (name, path, level, label)
+        for slug, (p, st, lv) in passes.items():
+            if p["state"] == state:
+                page_of[slug] = (p["name"].split(" (")[0], f"/passes/{slug}/", lv, (st or {}).get("label") or LEVELS[lv][1])
+        for slug, c in roads.items():
+            if c["state"] == state:
+                lv, label = ROAD_STATUS.get(slug, ("unknown", LEVELS["unknown"][1]))
+                page_of[slug] = (f'{c["short"]} roads', f"/roads/{slug}/", lv, label)
+        configured = {cam["image"] for slug in page_of for cam in (passes[slug][0] if slug in passes else roads[slug])["cams"]}
+        seen = {}
+        for m in manifest.get("cams", []):
+            if m["pass"] not in page_of or not m.get("saved") or not m.get("site_url"):
+                continue
+            rec = seen.setdefault(m["url"], {"m": m, "slugs": []})
+            if m["pass"] in passes and rec["m"]["pass"] not in passes:
+                rec["m"] = m  # a pass page's copy carries its reading caption
+            rec["slugs"].append(m["pass"])
+        if not seen:
+            continue
+        groups = {}
+        for url, rec in seen.items():
+            m = rec["m"]
+            info = sc["cams"].get(url, {})
+            home = passes[m["pass"]][0] if m["pass"] in passes else roads[m["pass"]]
+            route = info.get("route") or home["route"]
+            cap = page_caps.get(m["pass"], ("", {}))[1].get(m["cam"]) if m["pass"] in passes else None
+            groups.setdefault(route, []).append((info.get("mp"), m, list(dict.fromkeys(rec["slugs"])), cap))
+        tz = ZoneInfo(next((p.get("tz") for p, *_ in summary if p["state"] == state), None) or "America/Los_Angeles")
+
+        rname = lambda r: r.replace("-", " ") if not r.startswith("I-") else r  # Caltrans 'US-50' -> 'US 50'
+
+        def about(slug, route):
+            """True when this page's report is about this highway alone: a pass on it, or a road page whose every
+            checkpoint list is on it (Lake Tahoe and Big Bear mix several highways, so they never colour one)."""
+            if slug in passes:
+                return passes[slug][0]["route"] == route
+            c = roads[slug]
+            return c["route"] == route and all(rname(x["route"]) == route for x in c.get("cc_routes", []))
+
+        def worst(route, items):
+            """The worst official report among the pages about this highway, or None when no page is about it alone."""
+            pgs = [page_of[s] for s in dict.fromkeys(s for *_, slugs, _c in items for s in slugs) if about(s, route)]
+            pgs += [page_of[s] for s in page_of if about(s, route) and page_of[s] not in pgs]
+            return (min(pgs, key=lambda x: LEVEL_ORDER.index(x[2])), len(pgs)) if pgs else (None, 0)
+
+        lv_of = lambda r: worst(r, groups[r])[0][2] if worst(r, groups[r])[0] else "unknown"
+        order = sorted(groups, key=lambda r: (LEVEL_ORDER.index(lv_of(r)), -len(groups[r]), r))
+        path = f"/states/{hub_slug(state)}/cameras/"
+        n = len(seen)
+        off = len(configured - set(seen))
+        index_rows, sections = "", ""
+        for route in order:
+            items = sorted(groups[route], key=lambda x: (x[0] is None, x[0] or 0, x[1]["title"]))
+            (w, j) = worst(route, items)
+            anchor = re.sub(r"[^a-z0-9]+", "-", route.lower()).strip("-")
+            k = len(items)
+            if w:
+                wname, wpath, wlv, wlabel = w
+                said = f"worst of {j} reports: {e(wname)}" if j > 1 else f"report: {e(wname)}"
+                note = (f'{f"Worst of our {j} official {e(route)} reports" if j > 1 else "Official report"}: '
+                        f'{e(wlabel)} (<a href="{wpath}">{e(wname)}</a>).')
+            else:
+                wlv, wlabel = "unknown", "No road-wide report"
+                said = "on " + ", ".join(e(page_of[s][0]) for s in dict.fromkeys(s for *_, sl, _c in items for s in sl))
+                note = "No page of ours reports on this road alone; each camera links to the page that reports on its area."
+            index_rows += (f'<li><a class="pass-row" href="#{anchor}">{shield(route)}'
+                           f'<span class="pass-row__name">{e(route)}</span>'
+                           f'<span class="pass-row__status {LEVELS[wlv][0]}"><span class="status-mark">{e(wlabel)}</span>'
+                           f'<span class="pass-row__road">{k} camera{"" if k == 1 else "s"}; {said}</span></span>'
+                           f'<img class="pass-row__thumb" src="{items[0][1]["site_url"]}" alt="" width="112" height="84" '
+                           f'loading="lazy" decoding="async"></a></li>')
+            way = sc.get("routes", {}).get(route)
+            cards = "".join(statecam_fig(m, route, mp, [page_of[s][:2] for s in slugs], cap, fetched, tz, credit)
+                            for mp, m, slugs, cap in items)
+            sections += (f'<h2 id="{anchor}">{e(route)} camera{"" if k == 1 else "s"}{", " + e(way) if way and k > 1 else ""}</h2>'
+                         f'<p class="note">{k} {e(credit)} camera{"" if k == 1 else "s"}'
+                         f'{" in milepost order" if k > 1 else ""}. {note}</p>'
+                         f'<div class="cams">{cards}</div>')
+        checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
+        title = f'{sc["title"]} | Conditions Now'
+        desc = (f"{n} live {credit} cameras on {sname} mountain passes and highways ({', '.join(order[:4])} and more), "
+                f"grouped by road in milepost order, each with its image time. Updated every 15 minutes.")
+        hub = f"/states/{hub_slug(state)}/"
+        trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
+        first = seen[next(iter(seen))]["m"]
+        img = f'{BASE}/cams/{first["pass"]}/{first["cam"]}.jpg'
+        ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
+              "name": title, "description": desc, "inLanguage": "en-US",
+              "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
+              "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{hub}"), ("Cameras", f"{BASE}{path}")])}
+        odot = any(passes[s][0].get("source") == "odot-tripcheck" for s in page_of if s in passes)
+        body = f"""
+{crumbs_html(trail)}
+<div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
+<p>{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked every 15 minutes; last check {checked}.</p></div>
+<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(DOT_NAMES[state][0])}</a>.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
+<section class="board" id="roads"><ul>{index_rows}</ul></section>
+{sections}
+<h2>Where this comes from</h2>
+<p>Camera images from {e(credit)}, copied every 15 minutes; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
+Official reports and chain controls from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
+A reading under an image is our own, not {e(credit)}’s; it comes from our image model alone, which says “can’t tell” unless it is sure.
+Conditions change fast: check the official report right before you drive.</p>
+{odot_disclaimer() if odot else ""}
+"""
+        os.makedirs(os.path.join(SITE, path.strip("/")), exist_ok=True)
+        with open(os.path.join(SITE, path.strip("/"), "index.html"), "w") as f:
+            f.write(head(title, desc, path, social(title, desc, path, img, f'{first["title"]} {credit} camera') + json_ld(ld))
+                    + body + FOOT)
+        urls.append(path)
+        out[state] = (path, n, credit)
+    return out
+
+
 def statewide_html(sw, sname, link):
     """North Dakota hub: NDDOT's statewide segment tally, every segment that is not "Seasonal conditions" (wording as
     published, worst first) and every current NDDOT alert, from nd_statewide()."""
@@ -2902,7 +3063,7 @@ def build():
         shutil.copy(os.path.join(ROOT, "site", icon), os.path.join(SITE, icon))
     urls, summary, pages = ["/"], [], []
     hubs = hub_states(passes)
-    past, new_rows, changes, fc_notes = {}, [], {}, {}
+    past, new_rows, changes, fc_notes, page_caps = {}, [], {}, {}, {}
     for r in hist.load(fetched):
         past.setdefault(r["p"], []).append(r)
     reads = {}
@@ -3109,6 +3270,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 <li>Fill up before the climb; services near the top are limited.</li></ul>
 <!--ODOT-->
 """
+        page_caps[p["slug"]] = (name, caps)  # Q39: the state camera page reuses each pass camera's reading caption
         ld_trail = [(n, f"{BASE}{u or path}") for n, u in trail]
         pages.append((p, path, head(title, desc, path, pass_meta(p, name, title, desc, path, cams, fetched, ld_trail)) + body + FOOT))
         urls.append(path)
@@ -3145,6 +3307,11 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
                 f'report in the last 24 hours.</p>' if n else "")
 
     corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules)
+    try:
+        cam_pages = build_camera_pages(manifest, fetched, summary, page_caps, urls)
+    except Exception as ex:  # a new page must never stop the deploy
+        print(f"camera pages failed: {type(ex).__name__}: {ex}")
+        cam_pages = {}
 
     def fc_line(items, roads=()):
         n = sum(1 for q, *_ in items if fc_notes.get(q["slug"]))
@@ -3233,7 +3400,9 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(h1)}</h1>
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes{", plus MDT's statewide road report" if msw else ""}, checked every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
-<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}{fc_line(items, road_items.get(state, []))}</div>
+<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}{fc_line(items, road_items.get(state, []))}{
+f'<p class="board-intro__cams"><a href="{cam_pages[state][0]}">All {cam_pages[state][1]} of our {e(cam_pages[state][2])} cameras on one page, by highway</a></p>'
+if state in cam_pages else ""}</div>
 <section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>
 {mt_statewide_html(msw, dot_link) if msw else ""}
 <h2>Where this comes from</h2>

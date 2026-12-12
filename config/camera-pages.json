@@ -1,0 +1,337 @@
+{
+ "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads.",
+ "CA": {
+  "slug": "california",
+  "agency": "Caltrans",
+  "all_url": "https://quickmap.dot.ca.gov/",
+  "title": "Caltrans Cameras: Live California Road & Pass Webcams",
+  "routes": {
+   "I-80": "west to east",
+   "US 50": "west to east",
+   "I-5": "south to north",
+   "US 395": "south to north",
+   "SR 89": "south to north",
+   "SR 267": "north to south",
+   "SR 36": "west to east",
+   "SR 299": "west to east"
+  },
+  "cams": {
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvalewb/hwy80atkingvalewb.jpg": {
+    "route": "I-80",
+    "mp": 171.01
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atsodaspringseb/hwy80atsodaspringseb.jpg": {
+    "route": "I-80",
+    "mp": 173.76
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atdonnersummit/hwy80atdonnersummit.jpg": {
+    "route": "I-80",
+    "mp": 176.29
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atdonnerlake/hwy80atdonnerlake.jpg": {
+    "route": "I-80",
+    "mp": 180.46
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atcastlepeak/hwy80atcastlepeak.jpg": {
+    "route": "I-80",
+    "mp": 175.78
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvaleeb2/hwy80atkingvaleeb2.jpg": {
+    "route": "I-80",
+    "mp": 170.4
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atkingvaleeb1/hwy80atkingvaleeb1.jpg": {
+    "route": "I-80",
+    "mp": 170.4
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atcolfax/hwy80atcolfax.jpg": {
+    "route": "I-80",
+    "mp": 134.61
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atoldagsta/hwy80atoldagsta.jpg": {
+    "route": "I-80",
+    "mp": 184.13
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80athwy89/hwy80athwy89.jpg": {
+    "route": "I-80",
+    "mp": 184.77
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80at267/hwy80at267.jpg": {
+    "route": "I-80",
+    "mp": 187.22
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80attruckeescales/hwy80attruckeescales.jpg": {
+    "route": "I-80",
+    "mp": 189.85
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80attruckeescaleswb/hwy80attruckeescaleswb.jpg": {
+    "route": "I-80",
+    "mp": 190.39
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atfloriston/hwy80atfloriston.jpg": {
+    "route": "I-80",
+    "mp": 197.94
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atechosummit/hwy50atechosummit.jpg": {
+    "route": "US 50",
+    "mp": 95.0
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50attwinbridges/hwy50attwinbridges.jpg": {
+    "route": "US 50",
+    "mp": 87.88
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/slyparked50eb2/slyparked50eb2.jpg": {
+    "route": "US 50",
+    "mp": 58.88
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atrivertonsandhouse/hwy50atrivertonsandhouse.jpg": {
+    "route": "US 50",
+    "mp": 66.56
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50aticehouse/hwy50aticehouse.jpg": {
+    "route": "US 50",
+    "mp": 68.22
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atwrightslake2/hwy50atwrightslake2.jpg": {
+    "route": "US 50",
+    "mp": 82.28
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atsierraeb/hwy50atsierraeb.jpg": {
+    "route": "US 50",
+    "mp": 91.95
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atmeyers/hwy50atmeyers.jpg": {
+    "route": "US 50",
+    "mp": 98.75
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/pioneertrailed50eb2/pioneertrailed50eb2.jpg": {
+    "route": "US 50",
+    "mp": 99.55
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50athwy89/hwy50athwy89.jpg": {
+    "route": "US 50",
+    "mp": 103.59
+   },
+   "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5971gormanschooldr/i5971gormanschooldr.jpg": {
+    "route": "I-5",
+    "mp": 202.01
+   },
+   "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5970smokeybearrd/i5970smokeybearrd.jpg": {
+    "route": "I-5",
+    "mp": 194.41
+   },
+   "https://cwwp2.dot.ca.gov/data/d6/cctv/image/la5atlebecfrazier/la5atlebecfrazier.jpg": {
+    "route": "I-5",
+    "mp": 204.9
+   },
+   "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i5949notemplinhwy/i5949notemplinhwy.jpg": {
+    "route": "I-5",
+    "mp": 184.01
+   },
+   "https://cwwp2.dot.ca.gov/data/d6/cctv/image/ker5attruckescaperampshoulder/ker5attruckescaperampshoulder.jpg": {
+    "route": "I-5",
+    "mp": 213.34
+   },
+   "https://cwwp2.dot.ca.gov/data/d6/cctv/image/ker5atgrapevineuc/ker5atgrapevineuc.jpg": {
+    "route": "I-5",
+    "mp": 215.29
+   },
+   "https://cwwp2.dot.ca.gov/data/d6/cctv/image/ker5atrte99/ker5atrte99.jpg": {
+    "route": "I-5",
+    "mp": 220.72
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395obsidiandome/us395obsidiandome.jpg": {
+    "route": "US 395",
+    "mp": 270.43
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395crestview/us395crestview.jpg": {
+    "route": "US 395",
+    "mp": 268.03
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395conwaysummit/us395conwaysummit.jpg": {
+    "route": "US 395",
+    "mp": 297.14
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395bridgeport/us395bridgeport.jpg": {
+    "route": "US 395",
+    "mp": 308.31
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/blackbutte/blackbutte.jpg": {
+    "route": "I-5",
+    "mp": 741.746
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/abramslakenb/abramslakenb.jpg": {
+    "route": "I-5",
+    "mp": 740.821
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/dunsmuir/dunsmuir.jpg": {
+    "route": "I-5",
+    "mp": 730.226
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/mottrd/mottrd.jpg": {
+    "route": "I-5",
+    "mp": 733.572
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/i5sr89/i5sr89.jpg": {
+    "route": "I-5",
+    "mp": 736.153
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/centralmtshasta/centralmtshasta.jpg": {
+    "route": "I-5",
+    "mp": 737.836
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/summitdr/summitdr.jpg": {
+    "route": "I-5",
+    "mp": 743.43
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/southweed/southweed.jpg": {
+    "route": "I-5",
+    "mp": 746.009
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/i5us97/i5us97.jpg": {
+    "route": "I-5",
+    "mp": 746.9
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/northweed/northweed.jpg": {
+    "route": "I-5",
+    "mp": 747.911
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/snowman/snowman.jpg": {
+    "route": "SR 89",
+    "mp": 237.722
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/hatchetmtn/hatchetmtn.jpg": {
+    "route": "SR 299",
+    "mp": 182.338
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/fredonyersmt/fredonyersmt.jpg": {
+    "route": "SR 36",
+    "mp": 231.218
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/fredonyereast/fredonyereast.jpg": {
+    "route": "SR 36",
+    "mp": 232.464
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267atbrockwaysummit/hwy267atbrockwaysummit.jpg": {
+    "route": "SR 267",
+    "mp": 8.49
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267attruckeebypass/hwy267attruckeebypass.jpg": {
+    "route": "SR 267",
+    "mp": 0.36
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy267atnorthstar/hwy267atnorthstar.jpg": {
+    "route": "SR 267",
+    "mp": 5.56
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy28athwy267kingsbeach/hwy28athwy267kingsbeach.jpg": {
+    "route": "SR 28",
+    "mp": 9.25
+   },
+   "https://cwwp2.dot.ca.gov/data/d8/cctv/image/sr18125lakegregory/sr18125lakegregory.jpg": {
+    "route": "SR 18",
+    "mp": 14.25
+   },
+   "https://cwwp2.dot.ca.gov/data/d8/cctv/image/sr138393nohwy18/sr138393nohwy18.jpg": {
+    "route": "SR 138",
+    "mp": 105.23
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atskirun/hwy50atskirun.jpg": {
+    "route": "US 50",
+    "mp": 107.47
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89athwy28/hwy89athwy28.jpg": {
+    "route": "SR 89",
+    "mp": 67.38
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395cosorestarea/us395cosorestarea.jpg": {
+    "route": "US 395",
+    "mp": 123.09
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395lonepine1/us395lonepine1.jpg": {
+    "route": "US 395",
+    "mp": 163.56
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395tomsplace/us395tomsplace.jpg": {
+    "route": "US 395",
+    "mp": 244.526
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395crowleylake/us395crowleylake.jpg": {
+    "route": "US 395",
+    "mp": 247.79
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/sr203mammothmountain/sr203mammothmountain.jpg": {
+    "route": "SR 203",
+    "mp": 9.2
+   },
+   "https://cwwp2.dot.ca.gov/data/d9/cctv/image/us395sr108sonorajunction/us395sr108sonorajunction.jpg": {
+    "route": "US 395",
+    "mp": 327.386
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atbedford/hwy50atbedford.jpg": {
+    "route": "US 50",
+    "mp": 46.554
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/snowed50eb1/snowed50eb1.jpg": {
+    "route": "US 50",
+    "mp": 53.793
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atwrightslake1/hwy50atwrightslake1.jpg": {
+    "route": "US 50",
+    "mp": 82.316
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/pioneertrailed50eb1/pioneertrailed50eb1.jpg": {
+    "route": "US 50",
+    "mp": 99.55
+   },
+   "https://cwwp2.dot.ca.gov/data/d10/cctv/image/133ebsr88pinegrove/133ebsr88pinegrove.jpg": {
+    "route": "SR 88",
+    "mp": 49.226
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy80atapplegate/hwy80atapplegate.jpg": {
+    "route": "I-80",
+    "mp": 127.29
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/lakehead/lakehead.jpg": {
+    "route": "I-5",
+    "mp": 703.445
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/andersongrade/andersongrade.jpg": {
+    "route": "I-5",
+    "mp": 780.283
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/northhilt/northhilt.jpg": {
+    "route": "I-5",
+    "mp": 795.839
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atgranlibakken/hwy89atgranlibakken.jpg": {
+    "route": "SR 89",
+    "mp": 66.93
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atrampart/hwy89atrampart.jpg": {
+    "route": "SR 89",
+    "mp": 69.43
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atalpinemeadows/hwy89atalpinemeadows.jpg": {
+    "route": "SR 89",
+    "mp": 71.21
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atolympicvalley/hwy89atolympicvalley.jpg": {
+    "route": "SR 89",
+    "mp": 72.58
+   },
+   "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy89atwestriver/hwy89atwestriver.jpg": {
+    "route": "SR 89",
+    "mp": 80.44
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/sr36sr89/sr36sr89.jpg": {
+    "route": "SR 36",
+    "mp": 207.15
+   },
+   "https://cwwp2.dot.ca.gov/data/d2/cctv/image/sr299sr89/sr299sr89.jpg": {
+    "route": "SR 299",
+    "mp": 194.22
+   }
+  }
+ }
+}
