@@ -1,5 +1,5 @@
 {
- "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads.",
+ "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost.",
  "CA": {
   "slug": "california",
   "agency": "Caltrans",
@@ -331,6 +331,593 @@
    "https://cwwp2.dot.ca.gov/data/d2/cctv/image/sr299sr89/sr299sr89.jpg": {
     "route": "SR 299",
     "mp": 194.22
+   }
+  }
+ },
+ "OR": {
+  "slug": "oregon",
+  "agency": "ODOT",
+  "all_url": "https://www.tripcheck.com/",
+  "title": "ODOT Cameras: Live Oregon Road & Pass Webcams",
+  "position_routes": ["US 26"],
+  "routes": {
+   "I-5": "south to north",
+   "I-84": "west to east",
+   "US 26": "west to east",
+   "US 20": "west to east",
+   "OR 58": "west to east",
+   "OR 204": "north to south",
+   "US 395": "north to south",
+   "OR 35": "north to south"
+  },
+  "cams": {
+   "https://www.tripcheck.com/roadcams/cams/Santiam%20Pass_pid2728.JPG": {
+    "route": "US 20",
+    "mp": 80.14,
+    "lat": 44.422,
+    "lon": -121.85731
+   },
+   "https://www.tripcheck.com/roadcams/cams/Santiam%20Pass%20WB_pid5258.jpg": {
+    "route": "US 20",
+    "mp": 80.14,
+    "lat": 44.422,
+    "lon": -121.8573
+   },
+   "https://www.tripcheck.com/roadcams/cams/US20atTombstone_pid1354.jpg": {
+    "route": "US 20",
+    "mp": 63.64,
+    "lat": 44.39548,
+    "lon": -122.14151
+   },
+   "https://www.tripcheck.com/roadcams/cams/US20%20at%20Santiam%20Jct_pid1675.JPG": {
+    "route": "US 20",
+    "mp": 74.8,
+    "lat": 44.43628,
+    "lon": -121.93815
+   },
+   "https://www.tripcheck.com/roadcams/cams/US20%20at%20Santiam%20Jct%20WB_pid3342.JPG": {
+    "route": "US 20",
+    "mp": 74.8,
+    "lat": 44.43648,
+    "lon": -121.93806
+   },
+   "https://www.tripcheck.com/roadcams/cams/SWZT010%20-%20Trailer%20J_pid4551.jpg": {
+    "route": "US 20",
+    "mp": 91.4,
+    "lat": 44.38624,
+    "lon": -121.66456
+   },
+   "https://www.tripcheck.com/roadcams/cams/Sisters_pid653.jpg": {
+    "route": "US 20",
+    "mp": 100.0,
+    "lat": 44.29501,
+    "lon": -121.55902
+   },
+   "https://www.tripcheck.com/roadcams/cams/WillamettePass_pid658.jpg": {
+    "route": "OR 58",
+    "mp": 62.0,
+    "lat": 43.59702,
+    "lon": -122.03383
+   },
+   "https://www.tripcheck.com/roadcams/cams/Willamette%20Pass_pid3351.JPG": {
+    "route": "OR 58",
+    "mp": 62.0,
+    "lat": 43.59702,
+    "lon": -122.03386
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE58%20at%20Crestview%20E_pid4183.jpg": {
+    "route": "OR 58",
+    "mp": 35.48,
+    "lat": 43.74461,
+    "lon": -122.46713
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE58%20at%20Salt%20Creek%20Tunnel%20WB_pid3021.JPG": {
+    "route": "OR 58",
+    "mp": 55.95,
+    "lat": 43.61698,
+    "lon": -122.13565
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE58%20at%20Salt%20Creek%20Tunnel%20EB_pid3025.JPG": {
+    "route": "OR 58",
+    "mp": 55.95,
+    "lat": 43.61698,
+    "lon": -122.13565
+   },
+   "https://www.tripcheck.com/roadcams/cams/GovernmentCamp_pid624.jpg": {
+    "route": "US 26",
+    "mp": 54.0,
+    "lat": 45.30123,
+    "lon": -121.74129
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Govn%20Camp%20Maint_pid1899.JPG": {
+    "route": "US 26",
+    "mp": 54.13,
+    "lat": 45.30184,
+    "lon": -121.744
+   },
+   "https://www.tripcheck.com/roadcams/cams/Brightwood2_pid1381.jpg": {
+    "route": "US 26",
+    "mp": 36.1,
+    "lat": 45.3761,
+    "lon": -122.03533
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20EB%20at%20Arlie%20Mitchell%20Rd._pid1875.JPG": {
+    "route": "US 26",
+    "mp": 44.0,
+    "lat": 45.33134,
+    "lon": -121.91279
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20USFS%20Rd%20EB_pid4105.jpg": {
+    "route": "US 26",
+    "mp": 47.83,
+    "lat": 45.30694,
+    "lon": -121.85444
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Run%20Away%20Truck%20Ramp%20WB_pid4109.jpg": {
+    "route": "US 26",
+    "mp": 49.95,
+    "lat": 45.30502,
+    "lon": -121.81695
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20West%20of%20Mirror%20Lake%20Trailhead%20WB_pid4113.jpg": {
+    "route": "US 26",
+    "mp": 51.83,
+    "lat": 45.306,
+    "lon": -121.78977
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Ski%20Bowl%20West%20EB_pid4117.jpg": {
+    "route": "US 26",
+    "mp": 52.44,
+    "lat": 45.3029,
+    "lon": -121.7787
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Govt%20Camp%20Lp%20Rd_pid1776.JPG": {
+    "route": "US 26",
+    "mp": 52.87,
+    "lat": 45.30263,
+    "lon": -121.76868
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Trillium%20Lake%20EB_pid1887.JPG": {
+    "route": "US 26",
+    "mp": 57.05,
+    "lat": 45.28413,
+    "lon": -121.72479
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Hwy35_pid1881.JPG": {
+    "route": "US 26",
+    "mp": 57.52,
+    "lat": 45.28315,
+    "lon": -121.71364
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Frog%20Lake%20VMS_pid1773.JPG": {
+    "route": "US 26",
+    "mp": 62.0,
+    "lat": 45.22876,
+    "lon": -121.70028
+   },
+   "https://www.tripcheck.com/roadcams/cams/Blue%20Box%20Pass_pid1919.JPG": {
+    "route": "US 26",
+    "mp": 64.0,
+    "lat": 45.20802,
+    "lon": -121.69786
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20ORE216%20Jct_pid3822.JPG": {
+    "route": "US 26",
+    "mp": 70.99,
+    "lat": 45.13251,
+    "lon": -121.60809
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20Summit%20S_pid4690.jpg": {
+    "route": "I-5",
+    "mp": 4.62,
+    "lat": 42.06332,
+    "lon": -122.60288
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20MP6.87%20SB_pid4696.jpg": {
+    "route": "I-5",
+    "mp": 6.87,
+    "lat": 42.09242,
+    "lon": -122.60286
+   },
+   "https://www.tripcheck.com/roadcams/cams/Siskiyou%20I-5%20NB%20at%20MP.2_pid1688.JPG": {
+    "route": "I-5",
+    "mp": 0.2,
+    "lat": 42.00549,
+    "lon": -122.61518
+   },
+   "https://www.tripcheck.com/roadcams/cams/Siskiyou%20I-5%20SB%20at%20MP.2_pid1685.JPG": {
+    "route": "I-5",
+    "mp": 0.2,
+    "lat": 42.00549,
+    "lon": -122.61518
+   },
+   "https://www.tripcheck.com/roadcams/cams/Siskiyou%20I-5%20NB%20at%20Exit%201_pid1682.JPG": {
+    "route": "I-5",
+    "mp": 1.0,
+    "lat": 42.01611,
+    "lon": -122.61294
+   },
+   "https://www.tripcheck.com/roadcams/cams/Siskiyou%20I-5%20SB%20at%20Exit%201_pid1669.JPG": {
+    "route": "I-5",
+    "mp": 1.0,
+    "lat": 42.01611,
+    "lon": -122.61294
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20MP3.68%20NB_pid4692.jpg": {
+    "route": "I-5",
+    "mp": 3.68,
+    "lat": 42.05229,
+    "lon": -122.60902
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5atExit6_pid625.jpg": {
+    "route": "I-5",
+    "mp": 5.0,
+    "lat": 42.07246,
+    "lon": -122.60612
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%20MP6.87NB_pid4698.jpg": {
+    "route": "I-5",
+    "mp": 6.87,
+    "lat": 42.09242,
+    "lon": -122.60286
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%2010N_pid4700.jpg": {
+    "route": "I-5",
+    "mp": 10.08,
+    "lat": 42.13114,
+    "lon": -122.63203
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Siskiyou%2010S_pid4702.jpg": {
+    "route": "I-5",
+    "mp": 10.08,
+    "lat": 42.13114,
+    "lon": -122.63203
+   },
+   "https://www.tripcheck.com/roadcams/cams/Siskiyou%20Chain%20Up%20Area%20N_pid2515.JPG": {
+    "route": "I-5",
+    "mp": 13.0,
+    "lat": 42.15781,
+    "lon": -122.64759
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Crowson%20Rd%20S_pid4726.jpg": {
+    "route": "I-5",
+    "mp": 13.0,
+    "lat": 42.17246,
+    "lon": -122.65788
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5atN.MountainAve_pid1637.jpg": {
+    "route": "I-5",
+    "mp": 16.7,
+    "lat": 42.21103,
+    "lon": -122.70034
+   },
+   "https://www.tripcheck.com/roadcams/cams/DeadmanP-CabbageHill_pid623.jpg": {
+    "route": "I-84",
+    "mp": 229.2,
+    "lat": 45.60035,
+    "lon": -118.50341
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20DeadmanPassW_pid4467.jpg": {
+    "route": "I-84",
+    "mp": 229.18,
+    "lat": 45.59977,
+    "lon": -118.50186
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Mission%20EB_pid4501.jpg": {
+    "route": "I-84",
+    "mp": 219.61,
+    "lat": 45.60159,
+    "lon": -118.63999
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Cabbage%20Hill%20MP220.59%20EB_pid4497.jpg": {
+    "route": "I-84",
+    "mp": 220.59,
+    "lat": 45.59194,
+    "lon": -118.64443
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Cabbage%20Hill%20MP221.45%20EB_pid4489.jpg": {
+    "route": "I-84",
+    "mp": 221.45,
+    "lat": 45.59109,
+    "lon": -118.61096
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Cabbage%20Hill%20MP222.35%20EB_pid4485.jpg": {
+    "route": "I-84",
+    "mp": 222.35,
+    "lat": 45.58333,
+    "lon": -118.62233
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Cabbage%20Hill%20MP223.52%20EB_pid4481.jpg": {
+    "route": "I-84",
+    "mp": 223.52,
+    "lat": 45.58569,
+    "lon": -118.59933
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Poverty%20Flats%20EB_pid4473.jpg": {
+    "route": "I-84",
+    "mp": 226.62,
+    "lat": 45.58965,
+    "lon": -118.554
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20DeadmanPassE_pid4469.jpg": {
+    "route": "I-84",
+    "mp": 229.18,
+    "lat": 45.59977,
+    "lon": -118.50186
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Meacham%20WB%20MP237.10_pid4463.jpg": {
+    "route": "I-84",
+    "mp": 237.1,
+    "lat": 45.51322,
+    "lon": -118.43253
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Meacham%20EB_pid4455.jpg": {
+    "route": "I-84",
+    "mp": 239.89,
+    "lat": 45.47922,
+    "lon": -118.40119
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Tollgate_pid4411.jpg": {
+    "route": "OR 204",
+    "mp": 19.5,
+    "lat": 45.78543,
+    "lon": -118.10945,
+    "owner": "Tollgate Trailfinders"
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Spout%20Springs_pid4503.jpg": {
+    "route": "OR 204",
+    "mp": 22.3,
+    "lat": 45.75706,
+    "lon": -118.05435
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Tollgate%20Sand%20Shed_pid3541.JPG": {
+    "route": "OR 204",
+    "mp": 10.66,
+    "lat": 45.79015,
+    "lon": -118.24599
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Spout%20Springs%20WB_pid4602.jpg": {
+    "route": "OR 204",
+    "mp": 22.3,
+    "lat": 45.75706,
+    "lon": -118.05435
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE204%20at%20Elgin_pid4337.jpg": {
+    "route": "OR 204",
+    "mp": 39.45,
+    "lat": 45.56777,
+    "lon": -117.94508
+   },
+   "https://www.tripcheck.com/roadcams/cams/SextonSummitN_pid2527.JPG": {
+    "route": "I-5",
+    "mp": 69.0,
+    "lat": 42.59884,
+    "lon": -123.38441
+   },
+   "https://www.tripcheck.com/roadcams/cams/SextonSummitS_pid2531.JPG": {
+    "route": "I-5",
+    "mp": 69.0,
+    "lat": 42.59884,
+    "lon": -123.38441
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Grants%20Pass%20Exit%20MP58%20NB_pid4509.jpg": {
+    "route": "I-5",
+    "mp": 58.0,
+    "lat": 42.4648,
+    "lon": -123.32359
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Grants%20Pass%20Exit%20MP58%20SB_pid4507.jpg": {
+    "route": "I-5",
+    "mp": 58.0,
+    "lat": 42.4648,
+    "lon": -123.32359
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Hugo%20NB_pid2340.JPG": {
+    "route": "I-5",
+    "mp": 64.0,
+    "lat": 42.53673,
+    "lon": -123.36976
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Hugo%20SB_pid2344.JPG": {
+    "route": "I-5",
+    "mp": 64.0,
+    "lat": 42.53673,
+    "lon": -123.36976
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Stage%20Road%20Pass%20SB_pid4664.jpg": {
+    "route": "I-5",
+    "mp": 80.0,
+    "lat": 42.73518,
+    "lon": -123.37089
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Stage%20Road%20Pass%20NB_pid4666.jpg": {
+    "route": "I-5",
+    "mp": 80.0,
+    "lat": 42.73518,
+    "lon": -123.37089
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Barton%20Rd_pid2392.JPG": {
+    "route": "I-5",
+    "mp": 83.5,
+    "lat": 42.76678,
+    "lon": -123.331
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Canyon%20Mt%20NB_pid2816.JPG": {
+    "route": "I-5",
+    "mp": 90.1,
+    "lat": 42.82689,
+    "lon": -123.26019
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Canyon%20Mt%20SB_pid2824.JPG": {
+    "route": "I-5",
+    "mp": 90.1,
+    "lat": 42.82689,
+    "lon": -123.26019
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE35%20at%20Meadows%20Dr%20SB_pid3874.jpg": {
+    "route": "OR 35",
+    "lat": 45.31122,
+    "lon": -121.64452
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Ochoco%20Summit_pid2588.JPG": {
+    "route": "US 26",
+    "lat": 44.50025,
+    "lon": -120.38832
+   },
+   "https://www.tripcheck.com/roadcams/cams/US395%20at%20Battle%20Mountain_pid3536.JPG": {
+    "route": "US 395",
+    "mp": 39.7,
+    "lat": 45.27005,
+    "lon": -118.97776
+   },
+   "https://www.tripcheck.com/roadcams/cams/US395%20at%20Cape%20Horn%20S_pid5150.jpg": {
+    "route": "US 395",
+    "mp": 35.76,
+    "lat": 45.29958,
+    "lon": -119.00458
+   },
+   "https://www.tripcheck.com/roadcams/cams/US395%20at%20Cape%20Horn%20S_pid5153.jpg": {
+    "route": "US 395",
+    "mp": 35.76,
+    "lat": 45.29958,
+    "lon": -119.00458
+   },
+   "https://www.tripcheck.com/roadcams/cams/US20%20at%20Stinking%20Water%20Summit%20EB_pid5227.jpg": {
+    "route": "US 20",
+    "mp": 160.9,
+    "lat": 43.69175,
+    "lon": -118.53866
+   },
+   "https://www.tripcheck.com/roadcams/cams/US20%20at%20Stinking%20Water%20Summit%20WB_pid5229.jpg": {
+    "route": "US 20",
+    "mp": 160.9,
+    "lat": 43.69175,
+    "lon": -118.53866
+   },
+   "https://www.tripcheck.com/roadcams/cams/US20%20at%20US395%20Burns%20EB_pid3991.JPG": {
+    "route": "US 20",
+    "mp": 135.0,
+    "lat": 43.61422,
+    "lon": -119.02047
+   },
+   "https://www.tripcheck.com/roadcams/cams/US20%20at%20Drinkwater%20Pass_pid3113.JPG": {
+    "route": "US 20",
+    "mp": 174.53,
+    "lat": 43.78388,
+    "lon": -118.33723
+   },
+   "https://www.tripcheck.com/roadcams/cams/US20%20at%20Drinkwater%20Pass_pid3109.JPG": {
+    "route": "US 20",
+    "mp": 184.9,
+    "lat": 43.7706,
+    "lon": -118.12911
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Multnomah%20Falls%20Parking_pid2732.JPG": {
+    "route": "I-84",
+    "mp": 31.0,
+    "lat": 45.57908,
+    "lon": -122.12074
+   },
+   "https://www.tripcheck.com/roadcams/cams/Hood%20River%20Exit%2064a_pid1863.JPG": {
+    "route": "I-84",
+    "lat": 45.71061,
+    "lon": -121.50208
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20US97%20Biggs%20Jct._pid3097.JPG": {
+    "route": "I-84",
+    "mp": 105.0,
+    "lat": 45.6713,
+    "lon": -120.83428
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Meacham%20EB%20MP237.10_pid4465.jpg": {
+    "route": "I-84",
+    "mp": 237.1,
+    "lat": 45.51322,
+    "lon": -118.43253
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Ladd%20Creek%20Summit_pid3531.JPG": {
+    "route": "I-84",
+    "mp": 273.0,
+    "lat": 45.18917,
+    "lon": -117.99389
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-84%20at%20Farewell%20Bend%20EB_pid3686.JPG": {
+    "route": "I-84",
+    "mp": 352.0,
+    "lat": 44.30163,
+    "lon": -117.2384
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Timber%20Jct_pid2736.JPG": {
+    "route": "US 26",
+    "mp": 37.7,
+    "lat": 45.7596,
+    "lon": -123.30139
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20Near%20Warm%20Springs_pid1742.JPG": {
+    "route": "US 26",
+    "mp": 99.5,
+    "lat": 44.79526,
+    "lon": -121.33056
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Keyes%20Summit_pid2550.JPG": {
+    "route": "US 26",
+    "mp": 73.3,
+    "lat": 44.55214,
+    "lon": -120.04165
+   },
+   "https://www.tripcheck.com/roadcams/cams/AustinJunction_pid1522.jpg": {
+    "route": "US 26",
+    "mp": 190.0,
+    "lat": 44.57479,
+    "lon": -118.49194
+   },
+   "https://www.tripcheck.com/roadcams/cams/US26%20at%20Eldorado%20EB_pid5215.jpg": {
+    "route": "US 26",
+    "mp": 222.8,
+    "lat": 44.34412,
+    "lon": -118.08811
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Roberts%20Mountain%20N_pid3999.JPG": {
+    "route": "I-5",
+    "mp": 116.5,
+    "lat": 43.11135,
+    "lon": -123.35445
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Rice%20Hill%20NB_pid2820.JPG": {
+    "route": "I-5",
+    "mp": 147.2,
+    "lat": 43.52648,
+    "lon": -123.30975
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20Cottage%20Grove%202mi%20South_pid2388.JPG": {
+    "route": "I-5",
+    "mp": 168.0,
+    "lat": 43.75225,
+    "lon": -123.14477
+   },
+   "https://www.tripcheck.com/roadcams/cams/I-5%20at%20ORE22_pid3641.JPG": {
+    "route": "I-5",
+    "mp": 253.0,
+    "lat": 44.91536,
+    "lon": -122.98886
+   },
+   "https://www.tripcheck.com/roadcams/cams/i5i205_pid563.jpg": {
+    "route": "I-5",
+    "mp": 288.5,
+    "lat": 45.36809,
+    "lon": -122.75896
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE58%20WB%20MP0.86_pid4614.jpg": {
+    "route": "OR 58",
+    "mp": 0.86,
+    "lat": 43.99247,
+    "lon": -122.99438
+   },
+   "https://www.tripcheck.com/roadcams/cams/ORE58%20EB%20MP0.86_pid4616.jpg": {
+    "route": "OR 58",
+    "mp": 0.86,
+    "lat": 43.99247,
+    "lon": -122.99438
    }
   }
  }

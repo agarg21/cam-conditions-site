@@ -13,6 +13,7 @@ from urllib.parse import quote
 import math
 import os
 import re
+from decimal import Decimal, ROUND_HALF_UP
 import shutil
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -2830,22 +2831,28 @@ LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]
 
 
 def statecam_place(title):
-    """'Hwy 80 at Kingvale WB' -> 'Kingvale WB' under the I-80 heading; other wording stays as Caltrans or we wrote it."""
-    return re.sub(r"^(Hwy|I-|US|SR)\s*-?\s*\d+\s+at\s+", "", title) or title
+    """'Hwy 80 at Kingvale WB' -> 'Kingvale WB' under the I-80 heading ('OR 58 at Willamette Pass' -> 'Willamette Pass');
+    a trailing ', milepost 31' goes too (the card shows the milepost); other wording stays as the agency or we wrote it."""
+    t = re.sub(r",?\s*milepost [\d.]+(?=,|$)|\s*\(MP [\d.]+\)", "", title).strip(" ,")
+    t = re.sub(r"^(Hwy|I-|US|SR|OR)\s*-?\s*\d+\s+(at\s+|on\s+|(?=(near|(west|east|north|south) of|\d+ miles?) ))", "", t)
+    return (t[:1].upper() + t[1:]) if t else title
 
 
-def statecam_fig(m, route, mp, links, cap, fetched, tz, credit):
+def statecam_fig(m, route, mp, links, cap, fetched, tz, credit, owner=None):
     """One camera card on a state camera page (Q39): image (lazy), place, milepost, agency image time and age, our
-    reading when the pass page has one, the pages it belongs to and the agency's newest image."""
+    reading when the pass page has one, the pages it belongs to and the agency's newest image. A camera the agency
+    serves for someone else ("owner": Tollgate Trailfinders on TripCheck) credits that owner, as the pass page does."""
     when, old = img_age_html(m, fetched, fetched.astimezone(tz).strftime("%-I:%M %p %Z"), tz)
     place = statecam_place(m["title"])
-    alt = (f"{credit} camera: {route} at milepost {mp:.1f}, {place}" if mp is not None else f"{credit} camera: {route}, {place}")
+    who = owner or credit
+    mp = None if mp is None else Decimal(str(mp)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)  # 221.45 -> 221.5
+    alt = (f"{who} camera: {route} at milepost {mp}, {place}" if mp is not None else f"{who} camera: {route}, {place}")
     pages = ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in links)
     return (f'<figure class="cam{" cam--old" if old else ""}"><img src="{m["site_url"]}" alt="{e(alt)}" width="640" '
             f'height="480" {LAZY}decoding="async"><figcaption data-nosnippet><span class="cam__title">{e(place)}</span>'
-            f'{f"<span>Milepost {mp:.1f}</span>" if mp is not None else ""}{when}'
+            f'{f"<span>Milepost {mp}</span>" if mp is not None else ""}{when}'
             f'{f"""<span class="cam__reading">{e(cap)}</span>""" if cap else ""}'
-            f'<span>On {pages}</span><a class="cam__live" href="{e(m["url"])}" rel="noopener">Newest image from {e(credit)}</a>'
+            f'<span>On {pages}</span><a class="cam__live" href="{e(m["url"])}" rel="noopener">{e(live_words({"owner": owner}, credit))}</a>'
             f'</figcaption></figure>')
 
 
@@ -2897,7 +2904,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             home = passes[m["pass"]][0] if m["pass"] in passes else roads[m["pass"]]
             route = info.get("route") or home["route"]
             cap = page_caps.get(m["pass"], ("", {}))[1].get(m["cam"]) if m["pass"] in passes else None
-            groups.setdefault(route, []).append((info.get("mp"), m, list(dict.fromkeys(rec["slugs"])), cap))
+            groups.setdefault(route, []).append((info.get("mp"), m, list(dict.fromkeys(rec["slugs"])), cap, info))
         tz = ZoneInfo(next((p.get("tz") for p, *_ in summary if p["state"] == state), None) or "America/Los_Angeles")
 
         rname = lambda r: r.replace("-", " ") if not r.startswith("I-") else r  # Caltrans 'US-50' -> 'US 50'
@@ -2912,7 +2919,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 
         def worst(route, items):
             """The worst official report among the pages about this highway, or None when no page is about it alone."""
-            pgs = [page_of[s] for s in dict.fromkeys(s for *_, slugs, _c in items for s in slugs) if about(s, route)]
+            pgs = [page_of[s] for s in dict.fromkeys(s for _mp, _m, slugs, *_r in items for s in slugs) if about(s, route)]
             pgs += [page_of[s] for s in page_of if about(s, route) and page_of[s] not in pgs]
             return (min(pgs, key=lambda x: LEVEL_ORDER.index(x[2])), len(pgs)) if pgs else (None, 0)
 
@@ -2923,7 +2930,23 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         off = len(configured - set(seen))
         index_rows, sections = "", ""
         for route in order:
+            way = sc.get("routes", {}).get(route)
             items = sorted(groups[route], key=lambda x: (x[0] is None, x[0] or 0, x[1]["title"]))
+            by_pos = route in sc.get("position_routes", []) and way and all("lat" in x[4] for x in items)
+            if way and all("lat" in x[4] for x in items):
+                first = way.split()[0]  # 'west to east' -> lon rising; 'north to south' -> lat falling
+                ax, sign = ("lon" if first in ("west", "east") else "lat"), (1 if first in ("west", "south") else -1)
+                along = sorted(items, key=lambda x: (sign * x[4][ax], x[0] or 0, x[1]["title"]))
+                if by_pos:  # ODOT restarts US 26 mileposts at each highway-name change: follow the road on the map
+                    items = along
+                else:  # milepost order; a camera without one sits after its nearest neighbour back along the road
+                    key, last = {}, None
+                    for x in along:
+                        last = x[0] if x[0] is not None else last
+                        key[id(x)] = (x[0] if x[0] is not None else (last if last is not None else -1) + 0.001)
+                    items = sorted(items, key=lambda x: (key[id(x)], x[1]["title"]))
+            mps = [x[0] for x in items if x[0] is not None]
+            restart = by_pos and mps != sorted(mps)
             (w, j) = worst(route, items)
             anchor = re.sub(r"[^a-z0-9]+", "-", route.lower()).strip("-")
             k = len(items)
@@ -2934,7 +2957,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                         f'{e(wlabel)} (<a href="{wpath}">{e(wname)}</a>).')
             else:
                 wlv, wlabel = "unknown", "No road-wide report"
-                said = "on " + ", ".join(e(page_of[s][0]) for s in dict.fromkeys(s for *_, sl, _c in items for s in sl))
+                said = "on " + ", ".join(e(page_of[s][0]) for s in dict.fromkeys(s for _mp, _m, sl, *_r in items for s in sl))
                 note = "No page of ours reports on this road alone; each camera links to the page that reports on its area."
             index_rows += (f'<li><a class="pass-row" href="#{anchor}">{shield(route)}'
                            f'<span class="pass-row__name">{e(route)}</span>'
@@ -2942,17 +2965,19 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                            f'<span class="pass-row__road">{k} camera{"" if k == 1 else "s"}; {said}</span></span>'
                            f'<img class="pass-row__thumb" src="{items[0][1]["site_url"]}" alt="" width="112" height="84" '
                            f'loading="lazy" decoding="async"></a></li>')
-            way = sc.get("routes", {}).get(route)
-            cards = "".join(statecam_fig(m, route, mp, [page_of[s][:2] for s in slugs], cap, fetched, tz, credit)
-                            for mp, m, slugs, cap in items)
+            cards = "".join(statecam_fig(m, route, mp, [page_of[s][:2] for s in slugs], cap, fetched, tz, credit, info.get("owner"))
+                            for mp, m, slugs, cap, info in items)
+            order_words = (" in order along the road" if by_pos else " in milepost order") if k > 1 else ""
+            restart_note = (f" {e(credit)} restarts mileposts where its highway names change, so they are not in order here."
+                            if restart else "")
             sections += (f'<h2 id="{anchor}">{e(route)} camera{"" if k == 1 else "s"}{", " + e(way) if way and k > 1 else ""}</h2>'
                          f'<p class="note">{k} {e(credit)} camera{"" if k == 1 else "s"}'
-                         f'{" in milepost order" if k > 1 else ""}. {note}</p>'
+                         f'{order_words}.{restart_note} {note}</p>'
                          f'<div class="cams">{cards}</div>')
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
         title = f'{sc["title"]} | Conditions Now'
         desc = (f"{n} live {credit} cameras on {sname} mountain passes and highways ({', '.join(order[:4])} and more), "
-                f"grouped by road in milepost order, each with its image time. Updated every 15 minutes.")
+                f"in order along each highway, each with its image time. Updated every 15 minutes.")
         hub = f"/states/{hub_slug(state)}/"
         trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
         first = seen[next(iter(seen))]["m"]
