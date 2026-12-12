@@ -2834,7 +2834,7 @@ def statecam_place(title):
     """'Hwy 80 at Kingvale WB' -> 'Kingvale WB' under the I-80 heading ('OR 58 at Willamette Pass' -> 'Willamette Pass');
     a trailing ', milepost 31' goes too (the card shows the milepost); other wording stays as the agency or we wrote it."""
     t = re.sub(r",?\s*milepost [\d.]+(?=,|$)|\s*\(MP [\d.]+\)", "", title).strip(" ,")
-    t = re.sub(r"^(Hwy|I-|US|SR|OR)\s*-?\s*\d+\s+([Aa]t\s+|on\s+|(?=(near|(west|east|north|south) of|\d+ miles?) ))", "", t)
+    t = re.sub(r"^(Hwy|I-|US|SR|OR|MT|S-)\s*-?\s*\d+\s+([Aa]t\s+|on\s+|(?=(near|(west|east|north|south) of|\d+ miles?) ))", "", t)
     t = re.sub(r"^MP\s*[\d.]+:?\s*", "", t).replace(" @ ", " at ")  # WSDOT 'I-90 at MP 52: Snoqualmie Summit'
     t = re.sub(r"^\((.*)\)$", r"\1", t)  # WSDOT 'I-90 at MP 164.5 (Looking East)' -> 'I-90, looking east'
     road = re.match(r"(I-\d+|US \d+|SR \d+)\b", title)
@@ -2996,12 +2996,12 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
 <p>{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked every 15 minutes; last check {checked}.</p></div>
-<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(DOT_NAMES[state][0])}</a>.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
+<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {sections}
 <h2>Where this comes from</h2>
-<p>Camera images from {e(credit)}, copied every 15 minutes; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
-Official reports and chain controls from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
+<p>Camera images from {e(sc.get("credit_full") or credit)}, copied every 15 minutes; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
+{e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
 A reading under an image is our own, not {e(credit)}’s; it comes from our image model alone, which says “can’t tell” unless it is sure.
 Conditions change fast: check the official report right before you drive.</p>
 {odot_disclaimer() if odot else ""}

@@ -1,5 +1,5 @@
 {
- "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12).",
+ "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12). Montana (2026-12-12): route, milepost ('mrm'), latitude and longitude from MDT's public RWIS station layer (mt.cdn.iteris-atis.com/geojson/icons/metadata/icons.rwis.geojson, what 511mt.net reads; 41/41 matched by image URL, read 2026-12-12).",
  "CA": {
   "slug": "california",
   "agency": "Caltrans",
@@ -1278,6 +1278,268 @@
     "mp": 130.5,
     "lat": 45.94719,
     "lon": -119.33623
+   }
+  }
+ },
+ "MT": {
+  "slug": "montana",
+  "agency": "MDT",
+  "all_url": "https://www.511mt.net/",
+  "all_name": "MDT’s 511MT map",
+  "credit_full": "the Montana Department of Transportation (MDT)",
+  "reports_words": "Official road reports",
+  "title": "MDT Cameras: Live Montana Road & Pass Webcams",
+  "routes": {
+   "I-90": "west to east",
+   "US 89": "south to north",
+   "MT 200": "west to east"
+  },
+  "cams": {
+   "https://mt.cdn.iteris-atis.com/rwis_images/150150-00-01.jpg": {
+    "route": "I-90",
+    "mp": 6.4,
+    "lat": 47.41889,
+    "lon": -115.59334
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/150120-00-01.jpg": {
+    "route": "I-90",
+    "mp": 33.0,
+    "lat": 47.2986,
+    "lon": -115.10363
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/150110-00-01.jpg": {
+    "route": "I-90",
+    "mp": 110.3,
+    "lat": 46.87143,
+    "lon": -113.88582
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/150020-00-01.jpg": {
+    "route": "I-90",
+    "mp": 145.8,
+    "lat": 46.71854,
+    "lon": -113.29534
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267080-00-01.jpg": {
+    "route": "I-90",
+    "mp": 233.0,
+    "lat": 45.91966,
+    "lon": -112.41181
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267082-00-03.jpg": {
+    "route": "I-90",
+    "mp": 233.0,
+    "lat": 45.91966,
+    "lon": -112.41181
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267081-00-02.jpg": {
+    "route": "I-90",
+    "mp": 233.0,
+    "lat": 45.91966,
+    "lon": -112.41181
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267083-00-04.jpg": {
+    "route": "I-90",
+    "mp": 233.0,
+    "lat": 45.91966,
+    "lon": -112.41181
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564122-00-02.jpg": {
+    "route": "I-90",
+    "mp": 273.7,
+    "lat": 45.9185,
+    "lon": -111.61768
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564110-00-01.jpg": {
+    "route": "I-90",
+    "mp": 302.0,
+    "lat": 45.74347,
+    "lon": -111.11682
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564020-00-01.jpg": {
+    "route": "I-90",
+    "mp": 321.8,
+    "lat": 45.66682,
+    "lon": -110.80395
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564023-00-04.jpg": {
+    "route": "I-90",
+    "mp": 321.8,
+    "lat": 45.66682,
+    "lon": -110.80395
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564021-00-02.jpg": {
+    "route": "I-90",
+    "mp": 321.8,
+    "lat": 45.66682,
+    "lon": -110.80395
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564022-00-03.jpg": {
+    "route": "I-90",
+    "mp": 321.8,
+    "lat": 45.66682,
+    "lon": -110.80395
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564080-00-01.jpg": {
+    "route": "I-90",
+    "mp": 333.9,
+    "lat": 45.64446,
+    "lon": -110.55409
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564082-00-03.jpg": {
+    "route": "I-90",
+    "mp": 333.9,
+    "lat": 45.64446,
+    "lon": -110.55409
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/263000-00-01.jpg": {
+    "route": "I-90",
+    "mp": 452.3,
+    "lat": 45.79376,
+    "lon": -108.46799
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/263031-00-02.jpg": {
+    "route": "I-90",
+    "mp": 468.6,
+    "lat": 45.78,
+    "lon": -108.16341
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/263040-00-01.jpg": {
+    "route": "I-90",
+    "mp": 552.3,
+    "lat": 45.02839,
+    "lon": -107.31729
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301071-00-02.jpg": {
+    "route": "MT 200",
+    "mp": 90.8,
+    "lat": 47.0877,
+    "lon": -112.37232
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301070-00-01.jpg": {
+    "route": "MT 200",
+    "mp": 90.8,
+    "lat": 47.0877,
+    "lon": -112.37232
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301020-00-01.jpg": {
+    "route": "MT 200",
+    "mp": 110.4,
+    "lat": 47.2922,
+    "lon": -112.15183
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564000-00-01.jpg": {
+    "route": "MT 87",
+    "mp": 1.2,
+    "lat": 44.72814,
+    "lon": -111.47012
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564003-00-04.jpg": {
+    "route": "MT 87",
+    "mp": 1.2,
+    "lat": 44.72814,
+    "lon": -111.47012
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564001-00-02.jpg": {
+    "route": "MT 87",
+    "mp": 1.2,
+    "lat": 44.72814,
+    "lon": -111.47012
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/564002-00-03.jpg": {
+    "route": "MT 87",
+    "mp": 1.2,
+    "lat": 44.72814,
+    "lon": -111.47012
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267050-00-01.jpg": {
+    "route": "S-278",
+    "mp": 32.0,
+    "lat": 45.32883,
+    "lon": -113.23417
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267052-00-03.jpg": {
+    "route": "S-278",
+    "mp": 32.0,
+    "lat": 45.32883,
+    "lon": -113.23417
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267051-00-02.jpg": {
+    "route": "S-278",
+    "mp": 32.0,
+    "lat": 45.32883,
+    "lon": -113.23417
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301130-00-01.jpg": {
+    "route": "S-279",
+    "mp": 30.5,
+    "lat": 46.97488,
+    "lon": -112.35798
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301132-00-03.jpg": {
+    "route": "S-279",
+    "mp": 30.5,
+    "lat": 46.97488,
+    "lon": -112.35798
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301131-00-02.jpg": {
+    "route": "S-279",
+    "mp": 30.5,
+    "lat": 46.97488,
+    "lon": -112.35798
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301133-00-04.jpg": {
+    "route": "S-279",
+    "mp": 30.5,
+    "lat": 46.97488,
+    "lon": -112.35798
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267020-00-01.jpg": {
+    "route": "US 12",
+    "mp": 27.9,
+    "lat": 46.56148,
+    "lon": -112.30931
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267022-00-03.jpg": {
+    "route": "US 12",
+    "mp": 27.9,
+    "lat": 46.56148,
+    "lon": -112.30931
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/267021-00-02.jpg": {
+    "route": "US 12",
+    "mp": 27.9,
+    "lat": 46.56148,
+    "lon": -112.30931
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301120-00-01.jpg": {
+    "route": "US 89",
+    "mp": 28.5,
+    "lat": 46.84066,
+    "lon": -110.69522
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301123-00-03.jpg": {
+    "route": "US 89",
+    "mp": 28.5,
+    "lat": 46.84066,
+    "lon": -110.69522
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301121-00-02.jpg": {
+    "route": "US 89",
+    "mp": 28.5,
+    "lat": 46.84066,
+    "lon": -110.69522
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301122-00-04.jpg": {
+    "route": "US 89",
+    "mp": 28.5,
+    "lat": 46.84066,
+    "lon": -110.69522
+   },
+   "https://mt.cdn.iteris-atis.com/rwis_images/301000-00-01.jpg": {
+    "route": "US 89",
+    "mp": 53.5,
+    "lat": 47.1429,
+    "lon": -110.82309
    }
   }
  }
