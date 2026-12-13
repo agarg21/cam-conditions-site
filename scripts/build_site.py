@@ -1209,8 +1209,8 @@ def strip_tags(h):
 def iowa_level(cond):
     """Iowa DOT winter-driving wording -> status level. Only wording we can map with confidence; else unknown."""
     t = cond.lower()
-    if re.search(r"impassable|\bclosed\b|closure", t):
-        return "closed"
+    if re.search(r"impassable|\bclosed\b|closure|travel not advised|travel is not advised", t):
+        return "closed"  # Q40: Iowa DOT's purple "Travel Not Advised" sits next to Impassable, above covered roads
     if "generally clear" in t:
         return "clear"
     if re.search(r"travel not advised|covered|snow|\bice\b|icy|slush|frozen|slippery", t):
@@ -1242,6 +1242,190 @@ def iowa_segments(run_dir, c):
         rows.append({"key": key, "kind": title.split(":", 1)[1].strip().rstrip("."), "cond": cond.rstrip("."),
                      "where": where, "fc": fc, "lv": iowa_level(cond + " " + title)})
     return sorted(rows, key=lambda r: r["key"])
+
+
+# Q40: Iowa DOT's 511 winter map legend, most severe first (iowadot.gov/511/road-condition-definitions, read 2026-12-13):
+# Impassable or Closed, Travel Not Advised, Completely covered with ice, Completely Covered, Partially covered with ice,
+# Partially Covered, Seasonal. Key, words on the hub, pattern on the segment's title wording, level.
+IA_CLASSES = [("closed", "impassable or closed", r"impassable|\bclosed\b", "closed"),
+              ("notravel", "travel not advised", r"travel not advised", "closed"),
+              ("iceall", "completely covered with ice", r"completely covered with ice", "snowice"),
+              ("covered", "completely covered", r"completely covered", "snowice"),
+              ("icepart", "partially covered with ice", r"partially covered with ice", "snowice"),
+              ("partial", "partially covered", r"partially covered", "snowice"),
+              ("normal", "seasonal", r"seasonal", "clear")]
+IA_FC_BAD = r"(?<!no )(?:snow|sleet|freezing|\bice\b|icy|blizzard|flurr|wintry)"
+
+
+def lower1(s):
+    """'Between Exit 17 ...' -> 'between Exit 17 ...' (first letter only, so place names keep their capitals)."""
+    return s[:1].lower() + s[1:]
+
+
+def ia_class(kind):
+    return next((k for k, _, pat, _ in IA_CLASSES if re.search(pat, kind or "", re.I)), "unknown")
+
+
+def ia_statewide(run_dir):
+    """Iowa hub (Q40): every Iowa DOT winter-driving segment statewide (iowa_winter_driving.json already holds all ~600),
+    tallied by Iowa DOT's own legend wording, not-seasonal segments listed worst first. None when the copy is missing."""
+    data = load_run_json(run_dir, "iowa_winter_driving.json")
+    feats = (((data or {}).get("data") or {}).get("mapFeaturesQuery") or {}).get("mapFeatures")
+    if not feats:
+        return None
+    lvl = {k: lv for k, _, _, lv in IA_CLASSES}
+    cls, rows, fc_bad, gust, calm = {}, [], {}, 0, {}
+    for f in feats:
+        title = txt(f.get("title") or f.get("tooltip"))
+        if ":" not in title:
+            continue
+        route, kind = (x.strip() for x in title.split(":", 1))
+        kind = kind.rstrip(".")
+        k = ia_class(kind)
+        cls[k] = cls.get(k, 0) + 1
+        d = f.get("description") or ""
+        m = re.search(r"<span data-test-desc-phrase=[^>]*>(.*?)</span>", d, re.S)
+        cond = strip_tags(m.group(1)).rstrip(".") if m else kind
+        first = re.search(r"<p>(.*?)<span", d, re.S)
+        where = strip_tags(first.group(1)).rstrip(". ") if first else ""
+        seg = re.search(r"data-test-desc-segments='([^']*)'", d)
+        seg = html.unescape(seg.group(1)).split(" -- ", 1)[-1].strip() if seg else ""
+        fc = re.search(r"<p data-test-desc-ndfd>(.*?)</p>", d, re.S)
+        fc = re.sub(r"^Forecast Weather \(next 6 hours\):\s*", "", strip_tags(fc.group(1))) if fc else ""
+        if fc and re.search(IA_FC_BAD, fc, re.I):
+            fc_bad[route] = fc_bad.get(route, 0) + 1
+        g = re.search(r"gusts of up to (\d+) mph", fc, re.I)
+        gust = max(gust, int(g.group(1))) if g else gust
+        if k == "normal":
+            if cond:
+                calm[cond] = calm.get(cond, 0) + 1
+            continue
+        lv = lvl.get(k) or iowa_level(kind + " " + cond)
+        bb = f.get("bbox") or [0, 0, 0, 0]
+        rows.append({"route": route, "kind": kind, "cond": cond, "seg": seg, "where": where, "fc": fc, "lv": lv, "cls": k,
+                     "bbox": bb})
+    order = ["closed", "notravel", "iceall", "covered", "icepart", "partial", "unknown", "normal"]
+    num = lambda x: int(re.sub(r"\D", "", x) or 0)
+    kinds = {"I": 0, "US": 1, "IA": 2}
+    rows.sort(key=lambda r: (order.index(r["cls"]), kinds.get(re.split(r"[- ]", r["route"])[0], 3), num(r["route"]),
+                             r["route"], r["bbox"][0]))
+    return {"total": sum(cls.values()), "routes": len({r for r in (txt(f.get("title")).split(":")[0] for f in feats) if r}),
+            "cls": cls, "rows": rows, "fc_bad": fc_bad, "gust": gust,
+            "calm": max(calm, key=calm.get) if calm else ""}  # Iowa DOT's own sentence for 'Seasonal'
+
+
+def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-35")):
+    """Iowa hub first screen (Q40, 'iowa road conditions' 40.5K/mo): can I drive across Iowa right now? Verdict from Iowa
+    DOT's winter driving report in its legend words, the 6-hour forecast it publishes per segment, then the worst segments
+    with our copies of the I-80 / I-35 cameras on them. Returns (top, rest). cams: [(route, lat, lon, manifest cam)]."""
+    tz = CORRIDOR_TZ
+    n, cls, rows = sw["total"], sw["cls"], sw["rows"]
+    words = {k: w for k, w, _, _ in IA_CLASSES}
+    lvl = {k: lv for k, _, _, lv in IA_CLASSES}
+    host = e(link.split("//")[1].rstrip("/"))
+    snowy = [k for k in ("iceall", "covered", "icepart", "partial") if cls.get(k)]
+    if not n:
+        lv, label, ks = "unknown", "Iowa DOT’s winter driving report is unavailable", ()
+    elif cls.get("closed"):
+        lv, label, ks = "closed", "Impassable or closed roads reported", ("closed", "notravel")
+    elif cls.get("notravel"):
+        lv, label, ks = "closed", "Travel not advised on some roads", ("notravel",)
+    elif snowy:
+        lv = "snowice"
+        label = ("Roads completely covered in places" if any(k in snowy for k in ("iceall", "covered"))
+                 else "Roads partially covered in places")
+        ks = tuple(snowy)
+    elif cls.get("normal") and not cls.get("unknown"):
+        lv, label, ks = "clear", "Seasonal conditions on every segment", ()
+    elif cls.get("normal"):
+        lv, label, ks = "unknown", "Seasonal where reported", ("unknown",)
+    else:
+        lv, label, ks = "unknown", "Iowa DOT wording we can’t place", ("unknown",)
+    focus = ""
+    rts = list(dict.fromkeys(r["route"] for r in rows if r["cls"] in ks))
+    if rts:
+        parts = []
+        for k in ks:
+            if not cls.get(k):
+                continue
+            on = list(dict.fromkeys(r["route"] for r in rows if r["cls"] == k))
+            named = (", ".join(f'<span class="route-name">{e(x)}</span>' for x in on[:4])
+                     + (f" and {len(on) - 4} more routes" if len(on) > 4 else ""))
+            parts.append(f'{e(words.get(k, "wording we can’t place"))} on {cls[k]} of {n} segment'
+                         f'{"s" if n != 1 else ""} ({named})')
+        focus = (f'<p class="verdict__official">Iowa DOT reports {"; ".join(parts)}.</p>' if ks != ("unknown",) else
+                 f'<p class="verdict__official">We can’t place Iowa DOT’s wording on {cls.get("unknown", 0)} of '
+                 f'{n} segments; see the rows below for its own words.</p>')
+    chips = [(k, cls.get(k, 0)) for k in ("closed", "notravel")] + [
+        (k, cls.get(k, 0)) for k in ("iceall", "covered", "icepart", "partial", "unknown", "normal") if cls.get(k)]
+    tally = "".join(f'<li class="{LEVELS[lvl.get(k, "unknown") if c else "clear"][0]}"><span class="status-mark">{c} '
+                    f'{words.get(k, "without wording we can place")}</span></li>' for k, c in (chips if n else []))
+    fcb = sw["fc_bad"]
+    if n:
+        fc_txt = ("Iowa DOT’s 6-hour forecast mentions snow, sleet or ice on "
+                  f'{sum(fcb.values())} segment{"s" if sum(fcb.values()) != 1 else ""} ('
+                  + ", ".join(e(r) for r in sorted(fcb, key=lambda r: -fcb[r])[:4])
+                  + (f" and {len(fcb) - 4} more routes" if len(fcb) > 4 else "") + ")"
+                  if fcb else "Iowa DOT’s 6-hour forecast mentions no snow, sleet or ice on any segment")
+        fc_txt += f'; wind gusts up to {sw["gust"]} mph.' if sw["gust"] else "."
+        fc_html = f'<p class="verdict__stale">{fc_txt}</p>'
+    else:
+        fc_html = ""
+    inter = []  # Q40 review: one line per interstate we have a page for, its worst wording and how many segments say it
+    for sh in interstates if n else ():
+        on = [r for r in rows if r["route"] == sh]
+        k = next((k for k in ("closed", "notravel", "iceall", "covered", "icepart", "partial", "unknown")
+                  if any(r["cls"] == k for r in on)), None)
+        c_k = sum(r["cls"] == k for r in on)
+        inter.append(f'<dt>{e(sh)}</dt><dd>' + (f'{e(words.get(k, "wording we can’t place"))} on {c_k} segment'
+                                                 f'{"s" if c_k != 1 else ""}' if k else "seasonal on every segment")
+                     + '</dd>')
+    focus += f'<dl>{"".join(inter)}</dl>' if inter else ""
+    checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z") if fetched else ""
+    gloss = (f'<p class="verdict__stale">Seasonal, in Iowa DOT’s words: “{e(sw["calm"])}.”</p>'
+             if sw.get("calm") and cls.get("normal") and lv == "clear" else "")
+    verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="Iowa road status now">'
+               f'<p class="verdict__source">Right now across Iowa, from Iowa DOT’s winter driving report</p>'
+               f'<h2 class="verdict__label">{e(label)}</h2>{focus}'
+               f'<ul class="tally">{tally}</ul>{gloss}{fc_html}'
+               f'<p class="verdict__meta">Counts and wording as published by Iowa DOT for its {n} winter-driving segments on '
+               f'{sw["routes"]} interstate, US and Iowa highway routes, checked {checked}. This report covers the road '
+               f'surface only: crashes, construction and other closures are on <a href="{link}">{host}</a>. '
+               f'Check it right before you drive.</p></section>')
+
+    def li(r):
+        say = r["cond"] or r["kind"]  # Iowa DOT's own sentence ("The roadway is completely covered with snow")
+        where = f'{r["route"]}: {r["where"] or r["seg"]}'
+        return (f'<li class="{LEVELS[r["lv"]][0]}"><span class="status-mark">{e(say)}</span>'
+                f'<span class="segments__where">{e(where)}</span>'
+                + (f'<span class="segments__fc">Iowa DOT forecast, next 6 hours: {e(r["fc"])}</span>' if r["fc"] else "")
+                + '</li>')
+    first, rest = rows[:8], rows[8:]
+    seg_html = cam_html = ""
+    if rows:
+        seg_html = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
+                    + (f'<details class="segments-more"><summary>{len(rest)} more segments, worst first</summary>'
+                       f'<ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else ""))
+        shown, figs, pad = set(), [], 0.03  # a camera inside (or ~2 miles beyond) the segment's bounding box
+        for r in first:
+            w, s, ea, nn = (r["bbox"] + [0, 0, 0, 0])[:4]
+            for route, lat, lon, m in cams:
+                key = (m["pass"], m["cam"])
+                if (route == r["route"] and w - pad <= lon <= ea + pad and s - pad <= lat <= nn + pad
+                        and key not in shown and len(figs) < 4):
+                    shown.add(key)
+                    figs.append(f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(route)} Iowa webcam: '
+                                f'{e(m["title"])}" width="640" height="360" {LAZY if figs else ""}decoding="async">'
+                                f'<figcaption data-nosnippet><span>{e(m["title"])}</span>'
+                                f'<span>Near this camera: {e(r["kind"].lower())}, {e(r["route"])} '
+                                f'{e(lower1(r["where"] or r["seg"]))}</span>'
+                                f'{cam_when(m, fetched, checked, tz)}</figcaption></figure>')
+        on = sorted({route for route, *_ in cams})
+        cam_html = ((f'<h3>Cameras on these roads</h3><div class="cams">{"".join(figs)}</div>' if figs else "")
+                    + f'<p class="note">We copy Iowa DOT’s cameras on {" and ".join(on) or "I-80 and I-35"} only; '
+                    f'for cameras on other highways, see <a href="{link}">{host}</a>.</p>')
+    top = verdict + seg_html + cam_html
+    return top, ""
 
 
 def nws_forecast(lat, lon):
@@ -2711,6 +2895,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
     dot, link = DOT_NAMES["IA"]
     order = ["closed", "snowice", "caution", "clear", "unknown"]
+    ia_cams = []  # Q40: (route, lat, lon, manifest cam) for our I-80 / I-35 copies, placed on the hub's worst segments
     for c in corridors:
         if c.get("source") in CORRIDOR_AGENCY:
             ag = CORRIDOR_AGENCY[c["source"]]
@@ -2782,6 +2967,9 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
         for m in cams:
             m["site_url"] = mirror(m)
+            cfg = c["cams"][m["cam"]] if isinstance(m.get("cam"), int) and m["cam"] < len(c["cams"]) else {}
+            if cfg.get("lat") is not None and cfg.get("lon") is not None and cfg.get("title") == m.get("title"):
+                ia_cams.append((c["route"], cfg["lat"], cfg["lon"], m))
         name, path = c["name"], f"/roads/{c['slug']}/"
         title = f"{c['short']} Iowa Road Conditions & Webcams | Conditions Now"
         desc = (f"{c['short']} road conditions across Iowa between {c['between']}: Iowa DOT's winter driving report "
@@ -2852,11 +3040,25 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
           "mainEntity": {"@type": "ItemList", "itemListElement": [
               {"@type": "ListItem", "position": i, "name": f"{c['short']} in Iowa", "url": f"{BASE}{p}"}
               for i, (c, p, *_) in enumerate(out, 1)]}}
+    try:
+        sw = ia_statewide(run_dir) if run_dir else None
+        top_html = ia_statewide_html(sw, link, ia_cams, fetched)[0] if sw else ""
+    except Exception as ex:  # a feed changing shape must never stop the deploy
+        print(f"Iowa statewide failed: {type(ex).__name__}: {ex}")
+        sw, top_html = None, ""
+    if sw and sw["total"]:
+        # Q40: 'iowa road conditions' 40.5K/mo (3-5x in winter); people ask whether roads are closed or travel not advised
+        title = "Iowa Road Conditions Now: Closures, Travel Not Advised & Cameras | Conditions Now"
+        desc = (f"Can you drive across Iowa right now? Iowa DOT's winter driving report for all {sw['total']} highway "
+                f"segments: impassable, travel not advised, covered roads, worst first, with I-80 and I-35 cameras. "
+                f"Updated every 15 minutes.")
+        ld["name"], ld["description"] = title, desc
     body = f"""
 {crumbs_html([("All passes", "/"), ("Iowa", None)])}
 <div class="board-intro"><h1>Iowa road conditions</h1>
-<p>{dot}'s winter driving report and live cameras for I-80 and I-35, checked every 15 minutes. Last check {checked}.</p></div>
-<section class="board" id="passes"><ul>{rows_html}</ul></section>
+<p>{dot}'s winter driving report{" for every highway segment statewide" if sw else ""} and live cameras for I-80 and I-35, checked every 15 minutes. Last check {checked}.</p></div>
+{top_html}
+{"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{rows_html}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road-condition wording and camera images from the Iowa Department of Transportation via <a href="{link}">511ia.org</a>,
 shown with Iowa DOT's permission. Closures, crashes and construction: check <a href="{link}">511ia.org</a> before you drive.</p>
