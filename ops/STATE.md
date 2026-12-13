@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-13T18:17-18:52Z Q40 P3 follow-up shipped (a933058, live ~18:50Z): MT hub I-15/I-94 every section in road order (feed-omitted sections shown 'No report from MDT'), IA intro shorter, footer opens hash-targeted <details>. Prior: 16:18Z MT hub (0c28c98).
+last_run: 2026-12-13T20:16-20:24Z no-op (Idaho still intermittent 403: collects 18:34/18:56/19:40Z saved 332/332/385 of 387; no new owner answer). Prior: 18:17Z Q40 P3 follow-up shipped (a933058); Q40 ND/IA/MT done, measure GSC ~12-27.
