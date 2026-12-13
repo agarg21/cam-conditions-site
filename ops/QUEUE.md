@@ -137,6 +137,10 @@
    Title 'Iowa Road Conditions Now: Closures, Travel Not Advised & Cameras'. iowa_level: 'travel not advised' now ranks with impassable (I-80/I-35 road pages showed it as 'Snow or ice').
    QA py_compile, sample collect 386/387 + build 93, Playwright 320/390/1280 clean (calm + synthetic storm); reviewer PASS_WITH_P3 (5 P3 fixed); design avg 4.0; personas clarity 4/4/4, avg 3.83.
    P3 left: 4-line intro pushes the verdict down on phones; no crash/closure events (D13 covers condition wording; other 511ia layers not asked). NEXT: MT hub.
+   MT SHIPPED 2026-12-13 ~16:45Z (0c28c98): verdict first from MDT's 511MT feed (459 sections it rates; map lists 1,019, disclosed): 'No section marked Road Closed; snow, ice or slush on 227 of 459 sections',
+   I-15/I-90/I-94 lines (I-90 links its road page), legend chips (0 Road Closed / 0 Severe always shown), reduced visibility 47, no update time + no crash closures said; worst roads first; pass cams on snow/ice/closed sections (exact mdt_segments); then passes board.
+   Title 'Montana Road Conditions Now: Closures, Snow & Ice, Pass Cameras'. QA py_compile, sample collect 386/387, build 93, Playwright 320/390/1280 + synthetic closed/severe/unplaced/empty; reviewer FAIL (4 P2) -> FAIL (1 P2 'No closures' overclaim) -> PASS_WITH_P3; design avg 3.83; personas clarity 4/4/4, avg 3.75.
+   P3 left: I-15 section list like I-90's (family persona); route numbers on non-interstate rows (MDT feed has corridor ids only); Bozeman pass-row 'Wet road, take care Wet' and I-90 row 'segments' (shared templates); mdt_place 'Macdonald'; ~60-word fine print. Q40 ND/IA/MT done: measure GSC from ~12-27.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
