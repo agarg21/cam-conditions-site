@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-13T08:16-08:22Z no-op (Idaho still 403: collects 06:45/07:04/07:24/07:43Z saved 332/332/332/331 of 387; no new owner answer). Prior: 08:18Z 12-12 Q39 Montana shipped (497acf6); all 4 Q39 pages done; next: measure GSC from ~12-26.
+last_run: 2026-12-13T10:16-10:22Z no-op (Idaho still intermittent 403: collects 09:18/09:37/09:57Z saved 332/332/386 of 387; no new owner answer). Prior: 08:18Z 12-12 Q39 Montana shipped (497acf6); all 4 Q39 pages done; next: measure GSC from ~12-26.
