@@ -21,7 +21,7 @@ import os
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -95,7 +95,8 @@ def public_feeds(passes):
 def nd_calm(r):
     """NDDOT's green "Seasonal / Good" segment with nothing else said (the usual state of most of the 749 segments)."""
     return (r.get("ConditionCategory") == "Green" and "seasonal" in str(r.get("CondDesc") or "").lower()
-            and not any(r.get(k) not in (None, "", "None") for k in ("CondSecDesc", "Comment", "VisiDesc", "PrecipDesc")))
+            and not any(r.get(k) not in (None, "", "None") for k in ("CondSecDesc", "Comment", "VisiDesc", "PrecipDesc"))
+            and str(r.get("TravelSpeeds") or "Normal") in ("Normal", "None"))  # reduced speeds count on the ND hub
 
 
 ND_KEEP = ("HwyDesc", "PublicFrom", "PublicTo", "MPFrom", "MPTo", "SegmentName", "CondDesc", "ConditionDesc", "CondExtent",
@@ -115,16 +116,19 @@ def slim(fname, body, routes):
     if fname == "nd_roads.json":
         keep = {r.replace("-", " ") for r in routes}  # "I-94" -> NDDOT's HwyDesc "I 94"
         now = datetime.now(timezone.utc)
-        old = 0
+        old, newest = 0, None
         for f in feats:
             p = f.get("properties") or {}
             try:
                 t = datetime.fromisoformat(str(p.get("EditTime"))[:19]).replace(tzinfo=ND_TZ)
                 old += (now - t).total_seconds() > ND_OLD_H * 3600
+                if t <= now + timedelta(hours=1):  # a mistyped future edit time never counts as the newest
+                    newest = max(newest, t) if newest else t
             except ValueError:
                 old += 1
         d["cn_statewide"] = {"segments": len(feats), "routes": len({(f.get("properties") or {}).get("HwyDesc") for f in feats}),
-                             "old": old, "old_h": ND_OLD_H}
+                             "old": old, "old_h": ND_OLD_H,  # newest: NDDOT's latest segment edit (Central, as published)
+                             "newest": newest.isoformat() if newest else None}
         out = []
         for f in feats:
             p = f.get("properties") or {}
