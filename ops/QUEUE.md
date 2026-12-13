@@ -131,6 +131,12 @@
    GSC why: /states/north-dakota/ 'URL is unknown to Google' (never crawled); it is in the sitemap (read 12-11) and linked from home + ND road pages, canonical self, robots allow: no defect, crawl pending. Every sitemap lastmod is the build date (Google may ignore lastmod): optional later fix.
    QA py_compile, sample collect 384/387 + build 93 pages, Playwright 320/390/1280 clean; reviewer FAIL (P2: unescaped VisiDesc, stale I-94 shown as good, 'No current report' on one blank segment) -> fixed -> PASS_WITH_P3. Design 4/4/4/4/4/4; personas clarity 5/4/4, avg 3.83.
    P3 left: both-direction rows show one direction; within a class interstates sort before 'all lanes'/reduced state roads; verdict small print dense; interstate board rows lack the stale note. NEXT: IA hub (next run), then MT.
+   IA SHIPPED 2026-12-13 ~14:55Z (5ea618a): verdict from Iowa DOT's winter driving report for all 615 segments on 123 routes (the feed already held them all), tally in Iowa DOT's legend words
+   (iowadot.gov/511/road-condition-definitions: impassable or closed / travel not advised / completely covered (with ice) / partially covered (with ice) / seasonal), I-80 + I-35 lines, Iowa DOT's own
+   'Seasonal' sentence, its 6-hour forecast (snow/sleet/ice mentions, max gust), worst roads first + our I-80/I-35 cams within ~2 mi of them. Feed has no per-segment update time: page shows our check time.
+   Title 'Iowa Road Conditions Now: Closures, Travel Not Advised & Cameras'. iowa_level: 'travel not advised' now ranks with impassable (I-80/I-35 road pages showed it as 'Snow or ice').
+   QA py_compile, sample collect 386/387 + build 93, Playwright 320/390/1280 clean (calm + synthetic storm); reviewer PASS_WITH_P3 (5 P3 fixed); design avg 4.0; personas clarity 4/4/4, avg 3.83.
+   P3 left: 4-line intro pushes the verdict down on phones; no crash/closure events (D13 covers condition wording; other 511ia layers not asked). NEXT: MT hub.
 00. **Q33 Check the student's snow calls (D33) at the first daylight collects 12-05.** open, first. Expect 'student snow' in the
    cascade tally and pass pages showing 'Cameras show some snow or slush on the lanes' + the 'our own image model' line. Then daily in
    drift: student snow vs fresh official reports; if under 60% agree over 20+ pairs, raise snow_gate to 0.95 and say so.
