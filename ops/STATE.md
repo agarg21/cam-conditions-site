@@ -1,5 +1,5 @@
 # State
-run: 2026-12-13T12:17Z operator (Q40 North Dakota hub)
+run: none
 holds-api: 2026-12-04 Anthropic credit empty (D30/D31): readings run student-only automatically; Q6a installments paused until a probe succeeds.
 active: Q21c: 12-03 full day $3.81 ~ $114/month OVER D24 (storm day; 12-02 calm $1.25); D32 storm batch shipped 12-05 (measure after top-up); no new reading pages until under $50; Q6a paused (D31). Q31 done 14:36Z 12-04: no-API mode works (student-only, 0 bare at first light, pages show 'can't tell' + last clear look time).
 live: 59 passes (WA 9, OR 14, CA 10, ID 17, MT 8, WY 1; webcam-first template on 41: Snoqualmie, Stevens, White, Blewett, Sherman, Loup Loup, Satus, Manastash, Wauconda, Donner, Echo, Brockway, Government Camp, Willamette, Santiam, Tejon, Deadman, Conway, Black Butte, Fredonyer, Snowmans Hill, Hatchet, Bennett, Ochoco, Tombstone, Siskiyou, Sexton, Stage Road, Canyon Creek, Deadman Pass OR, Tollgate, Stinkingwater, Battle Mountain, + all 8 MT (12-10 roll 10); every ODOT + MDT pass done) + /states/montana/ statewide MDT sections (12-07) + road pages /roads/{i-94-north-dakota,i-29-north-dakota,i-80-california,i-90-washington,i-80-iowa,i-35-iowa,big-bear,lake-tahoe,us-395-eastern-sierra,highway-50,highway-88,i-84-oregon,highway-26-oregon,i-5-oregon,i-84-idaho,i-90-montana,i-5-california,highway-89-california,us-95-idaho,highway-58-oregon,i-82-washington}/ + state hubs /states/{washington,oregon,california,idaho,montana,iowa,north-dakota}/ + /states/{california,oregon,washington,montana}/cameras/ (Q39) + /sources/; collector ~every 15 min; images mirrored; wordmark ConditionsNow.
@@ -17,4 +17,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-13T10:16-10:22Z no-op (Idaho still intermittent 403: collects 09:18/09:37/09:57Z saved 332/332/386 of 387; no new owner answer). Prior: 08:18Z 12-12 Q39 Montana shipped (497acf6); all 4 Q39 pages done; next: measure GSC from ~12-26.
+last_run: 2026-12-13T12:17-12:45Z Q40 North Dakota hub shipped (2f16e6c): 'can I drive across ND now?' verdict from NDDOT wording, worst roads first with cams; next Q40 Iowa, then Montana. Prior: 10:16Z no-op (Idaho 403).
