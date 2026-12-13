@@ -1112,7 +1112,7 @@ def mdt_place(desc):
     out = []
     for i, w in enumerate(str(desc).split()):
         core = w.strip("(),")
-        if re.match(r"^(US|MT|I|S)-?\d", core) or re.match(r"^[A-Z]{2}/[A-Z]{2}$", core) or core in ("US", "MT", "MM", "N", "S", "E", "W", "NW", "NE", "SW", "SE"):
+        if re.match(r"^(US|MT|I|S)-?\d", core) or re.match(r"^[A-Z]{2}/[A-Z]{2}$", core) or core in ("US", "MT", "MM", "MP", "N", "S", "E", "W", "NW", "NE", "SW", "SE"):
             out.append(w)
         elif i and core.lower() in MDT_SMALL:
             out.append(w.lower())
@@ -1144,7 +1144,8 @@ def mt_statewide(run_dir):
         base = route[:7] if route[:7] in inter else None
         key = (base, desc.upper()) if base else ("id", sid)
         g = groups.setdefault(key, {"route": inter.get(base, ""), "where": mdt_place(desc) if desc else "Section not named in MDT's list",
-                                    "start": start, "rc": route, "words": [], "vis": False})
+                                    "start": start, "rc": route, "words": [], "vis": False, "ids": []})
+        g["ids"].append(sid)
         for code in str((v or {}).get("road_condition") or "").split(","):
             code = code.strip().lower()
             if code == "reduced_vis":
@@ -1153,24 +1154,161 @@ def mt_statewide(run_dir):
                 w = MDT_WORDS.get(code) or code.replace("_", " ").capitalize()
                 if w not in g["words"]:
                     g["words"].append(w)
-    counts, rows = {}, []
+    counts, rows, worsts, inter_w, vis = {}, [], {}, {}, 0
     for g in groups.values():
-        words = sorted(g["words"], key=lambda w: MDT_RANK.index(w) if w in MDT_RANK else 0)
+        words = sorted(g["words"], key=lambda w: MDT_RANK.index(w) if w in MDT_RANK else len(MDT_RANK))
+        vis += 1 if g["vis"] else 0
         if not words:
             counts["none"] = counts.get("none", 0) + 1
             continue
         worst = words[0]
+        worsts[worst] = worsts.get(worst, 0) + 1
+        if g["route"]:  # Q40: per interstate, how many sections carry each worst word
+            iw = inter_w.setdefault(g["route"], {"n": 0})
+            iw["n"] += 1
+            iw[worst] = iw.get(worst, 0) + 1
         bucket = ("season" if worst == "Closed for the season" else "dry" if worst == "Dry"
+                  else "unknown" if worst not in MDT_RANK  # a code we can't place is never an all-clear
                   else classify({"road": "snow" if worst == "Severe Driving Conditions" else worst}))
         counts[bucket] = counts.get(bucket, 0) + 1
         if bucket == "dry":
             continue
         rows.append({"route": g["route"], "where": g["where"], "lv": "closed" if bucket == "season" else bucket,
                      "cond": "; ".join(words) + ("; reduced visibility" if g["vis"] else ""), "worst": worst,
+                     "ids": g["ids"],
                      "key": (MDT_RANK.index(worst) if worst in MDT_RANK else 0, 0 if g["route"] else 1, g["route"], g["rc"],
                              g["start"])})
     rows.sort(key=lambda r: r["key"])
-    return {"total": len(groups), "rows": rows, "counts": counts}
+    for sh in inter.values():  # an interstate with no report at all still gets a line
+        inter_w.setdefault(sh, {"n": 0})
+    on_map = len({(r[:7], d.upper()) if r[:7] in inter else ("id", k) for k, (r, d, *_) in secs.items()})
+    return {"total": len(groups), "rows": rows, "counts": counts, "worsts": worsts, "inter": inter_w, "vis": vis,
+            "on_map": on_map}
+
+
+# Q40 Montana verdict chips: MDT's own legend words, grouped only where the legend repeats a word (Snow ..., Icy ...).
+MT_CHIPS = [("closed", "Road Closed", ("Road Closed",)),
+            ("closed", "Severe Driving Conditions", ("Severe Driving Conditions",)),
+            ("snowice", "Snow Covered or Packed Snow", ("Snow Covered", "Packed Snow")),
+            ("snowice", "Icy", ("Icy",)),
+            ("snowice", "Packed Snow Patches or Icy Patches", ("Packed Snow Patches", "Icy Patches")),
+            ("snowice", "Slush", ("Slush",)),
+            ("caution", "Wet", ("Wet",)),
+            ("clear", "Dry", ("Dry",)),
+            ("closed", "Closed for the season", ("Closed for the season",))]
+
+
+def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=None):
+    """Montana hub first screen (Q40, 'montana road conditions' 27.1K/mo): can I drive across Montana right now? Verdict
+    from MDT's 511MT section report in its legend words, one line per interstate, then the worst sections first with our
+    copies of the MDT cameras on them (cams: {section id: [(pass slug, manifest cam)]}, from passes.json mdt_segments).
+    MDT's feed has no update time and no crash or event closures, so the page says so and points to 511mt.net."""
+    tz = ZoneInfo("America/Denver")
+    n, rows, wc, c = sw["total"], sw["rows"], sw["worsts"], sw["counts"]
+    host = e(link.split("//")[1].rstrip("/"))
+    snowy = sum(wc.get(w, 0) for w in ("Snow Covered", "Packed Snow", "Icy", "Packed Snow Patches", "Icy Patches", "Slush"))
+    reported = n - c.get("none", 0)
+    odd = sum(k for w, k in wc.items() if w not in MDT_RANK)  # MDT wording we can't place
+    if not reported:
+        lv, label = "unknown", "MDT’s road report is unavailable"
+    elif wc.get("Road Closed"):
+        lv, label = "closed", "Road closures reported"
+    elif wc.get("Severe Driving Conditions"):
+        lv, label = "closed", "Severe driving conditions in places"
+    elif snowy:
+        lv = "snowice"
+        label = f"No section marked Road Closed; snow, ice or slush on {snowy} of {n} sections"
+    elif odd:
+        lv, label = "unknown", f"MDT wording we can’t place on {odd} section{'s' if odd != 1 else ''}"
+    elif wc.get("Wet"):
+        lv, label = "caution", "No section marked Road Closed; wet in places, no snow or ice"
+    elif wc.get("Dry"):
+        lv, label = "clear", "No section marked Road Closed; dry where MDT reports"
+    else:
+        lv, label = "unknown", "No current report on open roads"
+    parts = [f'{e(w.lower() if w not in ("Road Closed",) else "road closed")} on {wc[w]}' for w in
+             ("Road Closed", "Severe Driving Conditions") if wc.get(w)]
+    if snowy and lv == "closed":  # a snow verdict already says it in the label
+        parts.append(f"snow, ice or slush on {snowy}")
+    focus = (f'<p class="verdict__official">MDT reports {", ".join(parts)} of its {n} road sections.</p>'
+             if parts else "")
+    inter = []
+    snow_words = ("Snow Covered", "Packed Snow", "Icy", "Packed Snow Patches", "Icy Patches", "Slush")
+    for sh, iw in sorted(sw["inter"].items()):
+        k_n = iw["n"]
+        worst = next((w for w in MDT_RANK if iw.get(w)), None)
+        bad = sum(iw.get(w, 0) for w in snow_words)
+        odd_i = sum(v for w, v in iw.items() if w != "n" and w not in MDT_RANK)
+        if not k_n:
+            dd = "no report from MDT right now"
+        elif worst in ("Road Closed", "Severe Driving Conditions"):
+            dd = "; ".join(f'{e(w)} on {iw[w]} of {k_n} sections' for w in ("Road Closed", "Severe Driving Conditions")
+                           if iw.get(w)) + (f'; snow, ice or slush on {bad} more' if bad else "")
+        elif bad:
+            dd = f'Snow, ice or slush on {bad} of {k_n} sections (worst: {e(worst)})'
+        elif odd_i:
+            dd = f'wording we can’t place on {odd_i} of {k_n} sections'
+        elif worst in ("Wet", "Closed for the season"):
+            dd = f'{e(worst)} on {iw[worst]} of {k_n} sections, no snow or ice'
+        else:
+            dd = f'Dry on all {k_n} sections MDT reports'
+        rp = (road_pages or {}).get(sh)
+        dt = f'<a href="{rp}">{e(sh)}</a>' if rp else e(sh)
+        inter.append(f'<dt>{dt}</dt><dd>{dd}</dd>')
+    focus += f'<dl>{"".join(inter)}</dl>' if inter else ""
+    chips = [(lvl, words, sum(wc.get(w, 0) for w in ws)) for lvl, words, ws in MT_CHIPS]
+    chips = [(lvl, words, k) for i, (lvl, words, k) in enumerate(chips) if k or i < 2] if reported else []
+    if odd and reported:
+        chips.append(("unknown", "wording we can’t place", odd))
+    if c.get("none") and reported:
+        chips.append(("unknown", "no report from MDT", c["none"]))
+    tally = "".join(f'<li class="{LEVELS[lvl if k else "clear"][0]}"><span class="status-mark">{k} {e(words)}</span></li>'
+                    for lvl, words, k in chips)
+    extra = (f'<p class="verdict__stale">MDT also marks reduced visibility on {sw["vis"]} section'
+             f'{"s" if sw["vis"] != 1 else ""}.</p>' if sw["vis"] else "")
+    checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z") if fetched else ""
+    verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="Montana road status now">'
+               f'<p class="verdict__source">Right now across Montana, from MDT’s 511MT road report</p>'
+               f'<h2 class="verdict__label">{e(label)}</h2>{focus}'
+               f'<ul class="tally">{tally}</ul>{extra}'
+               f'<p class="verdict__meta">Counts in MDT’s own 511MT map words for the {n} road-condition sections its feed '
+               f'rates right now' + (f' (its map lists {sw["on_map"]:,}; the rest carry no report)' if sw.get("on_map", 0) > n else "")
+               + f'; an interstate section counts once for both directions. Checked {checked}. MDT gives no update time for a section, and crashes, road work and other closures are not in '
+               f'this report: check <a href="{link}">{host}</a> right before you drive.</p></section>')
+
+    def li(r):
+        where = f'{r["route"]}: {r["where"]}' if r["route"] else r["where"]
+        return (f'<li class="{LEVELS[r["lv"]][0]}"><span class="status-mark">{e(r["cond"])}</span>'
+                f'<span class="segments__where">{e(where)}</span></li>')
+    live = [r for r in rows if r["worst"] != "Closed for the season"]
+    season = [r for r in rows if r["worst"] == "Closed for the season"]
+    first, rest = live[:8], live[8:] + season
+    seg_html, cam_html, figs = "", "", []
+    if rows:
+        seg_html = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
+                    + (f'<details class="segments-more"><summary>{len(rest)} more sections that are not dry, worst first'
+                       f'</summary><ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else "")
+                    + '<p class="note">Section names as MDT publishes them; route numbers shown for interstates only.</p>')
+        figs, shown = [], set()
+        for r in [r for r in live if r["lv"] in ("closed", "snowice")]:  # worst first: pass cameras on snow/ice/closed sections
+            for slug, m in [x for sid in r["ids"] for x in cams.get(sid, [])]:
+                if slug in shown or len(figs) >= 4:
+                    continue
+                shown.add(slug)
+                where = f'{r["route"]}: {r["where"]}' if r["route"] else r["where"]
+                figs.append(f'<figure class="cam"><img src="{m["site_url"]}" alt="Montana webcam: {e(m["title"])}" '
+                            f'width="640" height="360" {LAZY if figs else ""}decoding="async">'
+                            f'<figcaption data-nosnippet><span>{e(m["title"])} (<a href="/passes/{slug}/">pass page</a>)</span>'
+                            f'<span>MDT on {e(where)}: {e(r["cond"])}</span>'
+                            f'{cam_when(m, fetched, checked, tz)}</figcaption></figure>')
+        if figs:
+            cam_html = (f'<h3>Cameras on roads with snow or ice</h3><div class="cams">{"".join(figs)}</div>'
+                        + '<p class="note">' + (f'<a href="{cams_page}">All our MDT cameras on one page, by highway</a>; '
+                                                if cams_page else "")
+                        + f'MDT’s other cameras are on <a href="{link}">{host}</a>.</p>')
+    if cams_page and not figs:
+        cam_html += f'<p class="board-intro__cams"><a href="{cams_page}">All our MDT cameras on one page, by highway</a></p>'
+    return verdict + seg_html + cam_html
 
 
 def mt_statewide_html(sw, link):
@@ -3749,14 +3887,39 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         disclaimer = odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in items) else ""
         msw = mt_statewide(run_dir) if state == "MT" else None
         h1 = f"{sname} {phrase}: all passes now" if state in HUB_PHRASE else f"{sname} mountain pass conditions"
-        if msw:  # Q20: "montana road conditions" (27,100/mo) is the target; the hub adds MDT's statewide sections
-            roads = [sh for _, sh, *_ in road_items.get(state, [])]
-            title = f"{sname} Road Conditions Statewide: Passes, {', '.join(roads) or 'Highways'} & Webcams | Conditions Now"
-            desc = (f"{sname} road conditions statewide: MDT's 511MT report for all {msw['total']:,} road sections, worst first, "
-                    f"plus {lead} pass reports and live webcams. Updated every 15 minutes.")
+        mt_top = ""
+        if msw:  # Q20/Q40: "montana road conditions" (27,100/mo): the first screen answers 'can I drive across Montana now?'
+            title = f"{sname} Road Conditions Now: Closures, Snow & Ice, Pass Cameras | Conditions Now"
+            desc = (f"Can you drive across {sname} right now? MDT's 511MT report for the {msw['total']:,} road sections it rates: "
+                    f"closures, severe driving, snow and ice, worst first, with {lead} pass cameras. Updated every 15 minutes.")
             ld["name"], ld["description"] = title, desc
-            h1 = f"{sname} road and pass conditions"
-        body = f"""
+            h1 = f"{sname} road conditions"
+            mt_cams = {}  # MDT section id -> [(pass slug, our copy of its first saved camera)], from passes.json mdt_segments
+            for q, *_ in items:
+                m = next((c for c in manifest.get("cams", []) if c["pass"] == q["slug"] and c.get("saved") and c.get("site_url")), None)
+                for sid in q.get("mdt_segments", []) if m else ():
+                    mt_cams.setdefault(sid, []).append((q["slug"], m))
+            try:
+                mt_top = mt_verdict_html(msw, dot_link, mt_cams, fetched, cam_pages[state][0] if state in cam_pages else None,
+                                         {sh: rp for rp, sh, *_ in road_items.get(state, [])})
+            except Exception as ex:  # a feed changing shape must never stop the deploy
+                print(f"Montana statewide failed: {type(ex).__name__}: {ex}")
+                mt_top = ""  # the older layout below still shows MDT's statewide sections
+        if mt_top:
+            body = f"""
+{crumbs_html([("All passes", "/"), (sname, None)])}
+<div class="board-intro"><h1>{e(h1)}</h1>
+<p>MDT's report for {msw["total"]:,} highway sections, plus {len(names)} passes with webcams. Checked every 15 minutes; last {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p></div>
+{mt_top}
+<h2 id="passes-now">Mountain passes and I-90</h2>
+<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}{fc_line(items, road_items.get(state, []))}
+<section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>
+<h2>Where this comes from</h2>
+<p>Road reports and camera images (unmodified) from <a href="{dot_link}">{e(dot_name)}</a>; forecasts on each pass page from the
+<a href="https://www.weather.gov/">National Weather Service</a>. Conditions change fast: check the official report right before you drive.</p>
+"""
+        else:
+            body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(h1)}</h1>
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes{", plus MDT's statewide road report" if msw else ""}, checked every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
