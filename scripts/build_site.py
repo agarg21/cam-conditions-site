@@ -1154,12 +1154,16 @@ def mt_statewide(run_dir):
                 w = MDT_WORDS.get(code) or code.replace("_", " ").capitalize()
                 if w not in g["words"]:
                     g["words"].append(w)
-    counts, rows, worsts, inter_w, vis = {}, [], {}, {}, 0
+    counts, rows, worsts, inter_w, vis, inter_rows = {}, [], {}, {}, 0, {}
     for g in groups.values():
         words = sorted(g["words"], key=lambda w: MDT_RANK.index(w) if w in MDT_RANK else len(MDT_RANK))
         vis += 1 if g["vis"] else 0
         if not words:
             counts["none"] = counts.get("none", 0) + 1
+            if g["route"]:  # Q40 P3: every interstate section in road order, a no-report one included
+                inter_rows.setdefault(g["route"], []).append(
+                    {"where": g["where"], "lv": "unknown", "start": g["start"],
+                     "cond": "No report from MDT" + ("; reduced visibility" if g["vis"] else "")})
             continue
         worst = words[0]
         worsts[worst] = worsts.get(worst, 0) + 1
@@ -1171,6 +1175,10 @@ def mt_statewide(run_dir):
                   else "unknown" if worst not in MDT_RANK  # a code we can't place is never an all-clear
                   else classify({"road": "snow" if worst == "Severe Driving Conditions" else worst}))
         counts[bucket] = counts.get(bucket, 0) + 1
+        if g["route"]:
+            inter_rows.setdefault(g["route"], []).append(
+                {"where": g["where"], "start": g["start"], "lv": {"season": "closed", "dry": "clear"}.get(bucket, bucket),
+                 "cond": "; ".join(words) + ("; reduced visibility" if g["vis"] else "")})
         if bucket == "dry":
             continue
         rows.append({"route": g["route"], "where": g["where"], "lv": "closed" if bucket == "season" else bucket,
@@ -1182,8 +1190,17 @@ def mt_statewide(run_dir):
     for sh in inter.values():  # an interstate with no report at all still gets a line
         inter_w.setdefault(sh, {"n": 0})
     on_map = len({(r[:7], d.upper()) if r[:7] in inter else ("id", k) for k, (r, d, *_) in secs.items()})
+    seen = {k for k in groups if k[0] != "id"}  # Q40 P3: an interstate section the feed leaves out still gets a row
+    for sid, (route, desc, start, *_) in secs.items():
+        base = route[:7]
+        if base in inter and (base, desc.upper()) not in seen:
+            seen.add((base, desc.upper()))
+            inter_rows.setdefault(inter[base], []).append(
+                {"where": mdt_place(desc), "lv": "unknown", "start": start, "cond": "No report from MDT"})
+    for v in inter_rows.values():
+        v.sort(key=lambda r: r["start"])  # MDT's linear order (I-15 Idaho line north, I-90/I-94 west to east)
     return {"total": len(groups), "rows": rows, "counts": counts, "worsts": worsts, "inter": inter_w, "vis": vis,
-            "on_map": on_map}
+            "on_map": on_map, "inter_rows": inter_rows}
 
 
 # Q40 Montana verdict chips: MDT's own legend words, grouped only where the legend repeats a word (Snow ..., Icy ...).
@@ -1253,7 +1270,8 @@ def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=
         else:
             dd = f'Dry on all {k_n} sections MDT reports'
         rp = (road_pages or {}).get(sh)
-        dt = f'<a href="{rp}">{e(sh)}</a>' if rp else e(sh)
+        anchor = (f'#{sh.lower()}' if sw.get("inter_rows", {}).get(sh) else None)
+        dt = f'<a href="{rp or anchor}">{e(sh)}</a>' if rp or anchor else e(sh)
         inter.append(f'<dt>{dt}</dt><dd>{dd}</dd>')
     focus += f'<dl>{"".join(inter)}</dl>' if inter else ""
     chips = [(lvl, words, sum(wc.get(w, 0) for w in ws)) for lvl, words, ws in MT_CHIPS]
@@ -1308,7 +1326,30 @@ def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=
                         + f'MDT’s other cameras are on <a href="{link}">{host}</a>.</p>')
     if cams_page and not figs:
         cam_html += f'<p class="board-intro__cams"><a href="{cams_page}">All our MDT cameras on one page, by highway</a></p>'
-    return verdict + seg_html + cam_html
+    # Q40 P3 (persona: a family on I-15): every section of each interstate in road order, in MDT's words. An interstate
+    # with its own road page (I-90) links there instead of repeating it.
+    ir, blocks = sw.get("inter_rows", {}), []
+    for sh in sorted(ir):
+        rs = ir[sh]
+        if not rs:
+            continue
+        rp = (road_pages or {}).get(sh)
+        way = {"I-15": ", Idaho line north to Canada", "I-90": ", Idaho line east to Wyoming",
+               "I-94": ", Billings east to North Dakota"}.get(sh, "")  # MDT's linear order (config/mdt_sections.json note)
+        if rp:
+            blocks.append(f'<p id="{sh.lower()}"><a href="{rp}">{e(sh)} in Montana: all {len(rs)} sections, plus cameras</a></p>')
+            continue
+        nr = sum(1 for r in rs if r["lv"] == "unknown")
+        way += f' ({nr} with no report from MDT)' if nr else ""
+        lis = "".join(f'<li class="{LEVELS[r["lv"]][0]}"><span class="status-mark">{e(r["cond"])}</span>'
+                      f'<span class="segments__where">{e(r["where"])}</span></li>' for r in rs)
+        blocks.append(f'<details class="segments-more" id="{sh.lower()}"><summary>{e(sh)}: all {len(rs)} sections{way}'
+                      f'</summary><ul class="segments">{lis}</ul></details>')
+    inter_html = (f'<h2 id="interstates">Interstates, section by section</h2>{"".join(blocks)}'
+                  f'<p class="note">Each interstate section counts once for both directions and lists both directions’ '
+                  f'conditions; section names as MDT publishes them. ' + (f'Checked {checked}; c' if checked else 'C')
+                  + f'rashes, road work and other closures are not in this report: check <a href="{link}">{host}</a>.</p>' if blocks else "")
+    return verdict + seg_html + cam_html + inter_html
 
 
 def mt_statewide_html(sw, link):
@@ -1904,7 +1945,10 @@ el.textContent=h<1?"under an hour ago":Math.floor(h)+" hour"+(Math.floor(h)===1?
 document.querySelectorAll("[data-img]").forEach(function(el){var m=Math.floor((n-Date.parse(el.getAttribute("data-img")))/6e4);
 if(!(m>=0))return;el.textContent=m<60?m+" min old":Math.floor(m/60)+" h "+(m%60)+" min old";
 var f=el.closest("figure");if(f&&m>30)f.classList.add("cam--old");});}
-u();setInterval(u,6e4);})();</script></body></html>
+u();setInterval(u,6e4);
+function o(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS")d.open=true;}
+addEventListener("hashchange",o);o();
+document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a)setTimeout(o,0);});})();</script></body></html>
 """
 
 
@@ -3194,7 +3238,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     body = f"""
 {crumbs_html([("All passes", "/"), ("Iowa", None)])}
 <div class="board-intro"><h1>Iowa road conditions</h1>
-<p>{dot}'s winter driving report{" for every highway segment statewide" if sw else ""} and live cameras for I-80 and I-35, checked every 15 minutes. Last check {checked}.</p></div>
+<p>{f"{dot}’s report on every highway segment, with I-80 and I-35 cameras, checked every 15 minutes." if sw and top_html else f"{dot}'s winter driving report" + (" for every highway segment statewide" if sw else "") + f" and live cameras for I-80 and I-35, checked every 15 minutes. Last check {checked}."}</p></div>
 {top_html}
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{rows_html}</ul></section>
 <h2>Where this comes from</h2>
