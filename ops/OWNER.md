@@ -155,7 +155,8 @@
   12-14). The block is still on and off: 13 of 59 completed collects from 12-14 06:05Z to 12-15 01:57Z got every Idaho image (22%); the longest gap was
   3 h 44 min (11:56-15:40Z), so with D37b (our last copy, < 3 h old, with its time) the pages had an image for all but about 45 min.
   UPDATE 2026-12-15 06:50Z: a longer gap since: no Idaho image from 01:39Z to 06:34Z (4 h 55 min), so the pages had no camera image from the
-  04:54Z check to the 06:34Z one (about 1 h 40 min). They now link Idaho 511's own cameras when that happens. Still recommend YES.
+  04:54Z check to the 06:34Z one (about 1 h 40 min). They now link Idaho 511's own cameras when that happens.
+  Again 12-15 10:04Z to 13:58Z (3 h 54 min): no camera image for about 40 min, with that note and the links showing. Still recommend YES.
   Scope: only the 2 cameras each page already has; no added cameras, no extra requests to Idaho, same URLs, $0; up to 8 passes per run.
   Adding more Idaho cameras still waits for ITD. Recommend YES. Also: was the ITD web form (D37) sent? A yes or no is enough.
 - D38 (2026-12-09 10:45Z, operator, Q37 done) What next for search: rebuild the biggest pass pages first (Snoqualmie, then Stevens,

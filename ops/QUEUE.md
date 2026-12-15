@@ -9,7 +9,8 @@
    last fetched image < 3 h old with its time instead of 'offline').
    SHIPPED 2026-12-15 06:29Z (962447f): no image and every miss is an Idaho 403 -> pass + road pages say Idaho 511 is refusing our requests and
    link each camera's newest image there (no_cams_html); any other failure still says 'offline'. Built with all 54 refused: 19 pages show it,
-   320/390/1280 clean. NEXT: see it live during the next block > 3 h (D37b log line '0 of 54'); on the webcam template (if D39 is yes) use it too.
+   320/390/1280 clean. VERIFIED 2026-12-15 14:18Z in the deployed artifact of the 13:38Z collect (D37b '0 of 54'): 18 pass pages + I-84 and
+   US 95 show the note, none says 'offline'; images back on Idaho pages after the 13:58Z collect. NEXT: on the webcam template (if D39 is yes) use it too.
 00. **Q38 Webcam-first pass pages (owner YES 2026-12-09 16:17 IST: "lets do the webcam focused rebuild").** open, FIRST after live defects. Spec: docs/plan/webcam-pages.md (who searches, what we give that others don't, scope v1 Snoqualmie/Stevens/White/Blewett/Donner, measure). Run 1: GSC baseline for webcam/camera queries + add the missing WSDOT cameras for Snoqualmie and Stevens (verify each image and timestamp). Run 2: page template (camera grid in road order, age on each image, our reading per camera via the student model, official status line, title/H1/alt). Run 3: 3-hour summit thumbnails (check size first) + roll to the other 3 passes. Same QA and persona check as always.
    RUN 1 DONE 2026-12-09 12:18-12:50Z. Baseline (GSC 12-09 snapshot, new webcam_queries section, 11-10..12-07, queries containing
    'cam'): 7 clicks / 786 impr on 56 pages; Snoqualmie 0/56 pos 62, Stevens 0/14 pos 65, Donner 0/36 pos 65, Blewett 0/7 pos 14, White
