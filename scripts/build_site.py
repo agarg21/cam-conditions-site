@@ -403,6 +403,21 @@ def strip_html(items, name, credit, tz, current=None, where="summit"):
             f'so you can see if it is getting worse. Times are {e(credit)}’s own image times. At night some pictures are dark.</p></section>')
 
 
+def no_cams_html(manifest, slug):
+    """What a page says when it has no camera image to show. 'Offline' only when that may be true: when the agency's server
+    refused our requests (HTTP 403, Q34) and our own copy is too old (D37b), the cameras may be working, so say that and
+    link each camera's newest image at the agency."""
+    miss = [m for m in manifest.get("cams", []) if m.get("pass") == slug and not m.get("saved")]
+    who = {next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), None) for m in miss}
+    if not miss or None in who or not all("HTTP Error 403" in (m.get("error") or "") for m in miss):
+        return '<p class="note">These cameras are offline right now.</p>'
+    name = f"{who.pop()} 511"
+    items = "".join(f'<li><a href="{html.escape(m["url"])}" rel="noopener">{html.escape(m["title"])}</a></li>' for m in miss)
+    return (f'<div><p class="note">We can’t show these cameras right now: {name}’s camera server is refusing our requests. '
+            f'The cameras may still be working. See the newest image{"" if len(miss) == 1 else "s"} on {name}:</p>'
+            f'<ul class="checklist">{items}</ul></div>')
+
+
 def cam_when(m, fetched, checked, tz):
     """Caption time for one camera: 'checked <run time>', or for a D37b copy the image's own time, its age and why."""
     st = m.get("stale_t")
@@ -2950,7 +2965,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
     return page, worst, label, note
 
 
-def build_report_corridor(c, segs, cams, fetched, alerts=()):
+def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
     """A report-list road page (Q20a): every official report on the route, wording as published, plus the agency's cameras
     along it. ODOT TripCheck road & weather reports (/roads/i-84-oregon/; "order": west-east for US 26, south-north for
     I-5) or Idaho 511 road-condition segments (/roads/i-84-idaho/). Returns (html, worst, label)."""
@@ -3032,7 +3047,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=()):
         f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
         f'width="640" height="{389 if c["source"] == "idaho-511" else 360 if c["source"] in ("nd-rcrs", "mdt-rwis") else 480}" {LAZY if i else ""}decoding="async">'
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
-        f'</figcaption></figure>' for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
+        f'</figcaption></figure>' for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on {e(short)}</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
@@ -3095,7 +3110,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                     alerts = ALERTS[c["source"]](run_dir, c)
                 except Exception as ex:
                     print(f"alerts failed for {c['slug']}: {type(ex).__name__}: {ex}")
-            page, worst, label = build_report_corridor(c, segs, cams, fetched, alerts)
+            page, worst, label = build_report_corridor(c, segs, cams, fetched, alerts, manifest)
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
@@ -3702,7 +3717,7 @@ def build():
             f'<figcaption data-nosnippet><span>{e(c["title"])}</span>{cam_when(c, fetched, checked, tz)}'
             f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">Newest image from {e(short_credit)}</a>'
             f'</figcaption></figure>'
-            for i, c in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
+            for i, c in enumerate(cams)) or no_cams_html(manifest, p["slug"])
         credit = CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])
         if web and p.get("read", True):
             caps = webcam_caps(p, wreads.get(p["slug"], []), cams, fetched, tz, dict(caps))
