@@ -150,6 +150,12 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D39 (2026-12-15 02:30Z, operator, Q38/Q34) Roll the webcam-first template to the 18 Idaho 511 passes (17 Idaho + Teton) now, instead of waiting for
+  Idaho's image block to clear? They are the only passes still on the old layout and bring 74 of our 168 search clicks (28 days to 12-12, GSC
+  12-14). The block is still on and off: 13 of 59 completed collects from 12-14 06:05Z to 12-15 01:57Z got every Idaho image (22%); the longest gap was
+  3 h 44 min (11:56-15:40Z), so with D37b (our last copy, < 3 h old, with its time) the pages had an image for all but about 45 min.
+  Scope: only the 2 cameras each page already has; no added cameras, no extra requests to Idaho, same URLs, $0; up to 8 passes per run.
+  Adding more Idaho cameras still waits for ITD. Recommend YES. Also: was the ITD web form (D37) sent? A yes or no is enough.
 - D38 (2026-12-09 10:45Z, operator, Q37 done) What next for search: rebuild the biggest pass pages first (Snoqualmie, then Stevens,
   Donner, White, Lookout) so the first screen answers name + weather + webcams + conditions (docs/research/where-next-2026-12-09.md
   #1; 'snoqualmie pass weather' ~135K/mo avg, ~368K in January)? Same URLs, no new data sources, $0 recurring. Recommendation: YES,
