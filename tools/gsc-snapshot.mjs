@@ -263,6 +263,19 @@ export function renderMarkdown(snapshot) {
     const ctr = row.ctr_percent === null ? "UNKNOWN" : `${row.ctr_percent}%`;
     lines.push(`| ${row.url} | ${row.clicks} | ${row.impressions} | ${ctr} | ${row.average_position ?? "UNKNOWN"} |`);
   }
+  const prev = snapshot.gsc.previous_period;
+  if (prev) lines.push("", `## Previous 28 days (${prev.period_start} to ${prev.period_end})`, "",
+    `- ${prev.latest_known_impressions} impressions, ${prev.latest_known_clicks} clicks, ${prev.latest_known_ctr_percent ?? "UNKNOWN"}% CTR, average position ${prev.latest_known_average_position ?? "UNKNOWN"}`);
+  const fam = snapshot.gsc.query_families;
+  if (fam?.rows?.length) {
+    lines.push("", `## Query families, 28 days (${fam.note})`, "", "| Family | Clicks | Impressions | CTR | Position |", "|---|---:|---:|---:|---:|");
+    for (const row of fam.rows) lines.push(`| ${row.family} | ${row.latest_known_clicks} | ${row.latest_known_impressions} | ${row.latest_known_ctr_percent ?? "UNKNOWN"}% | ${row.latest_known_average_position ?? "UNKNOWN"} |`);
+  }
+  const daily = snapshot.gsc.daily;
+  if (daily?.length) {
+    lines.push("", "## Daily (finalized)", "", "| Date | Clicks | Impressions | Position |", "|---|---:|---:|---:|");
+    for (const row of daily) lines.push(`| ${row.date} | ${row.clicks} | ${row.impressions} | ${row.average_position ?? "UNKNOWN"} |`);
+  }
   const cam = snapshot.gsc.webcam_queries;
   if (cam) {
     const sum = (key) => cam.page_rows.reduce((total, row) => total + Number(row[key] ?? 0), 0);
@@ -288,6 +301,18 @@ export function renderMarkdown(snapshot) {
 // 11-26 28-day table lost the San Diego, Orlando, San Antonio and DC family-hotel pages (528/124/112/132 impr. on 11-24;
 // Muse 11-27 #3). The API allows 25,000.
 export const PAGE_ROW_LIMIT = 1000;
+
+// Query families for the public summary: RE2 regexes on the query text (GSC queries are lowercase); totals only.
+export const QUERY_FAMILIES = [
+  ["webcam / camera", "cam"],
+  ["road conditions / report", "condition|report"],
+  ["weather / forecast / snow", "weather|forecast|snow"],
+  ["closed / open / closure", "clos|open"],
+  ["chains / traction", "chain|traction"],
+  ["today / now / current", "today|now|current|live"],
+  ["pass / summit / hill (any)", "pass|summit|hill"],
+  ["interstate or highway number", "i-?[0-9]|hwy|highway|us ?[0-9]|route"],
+];
 
 export async function collectSnapshot({ credentials, monitor, now = new Date() }) {
   const accessToken = await getAccessToken(credentials);
@@ -337,6 +362,18 @@ export async function collectSnapshot({ credentials, monitor, now = new Date() }
     dimensionFilterGroups: [{ filters: [{ dimension: "query", operator: "includingRegex", expression: "cam" }] }],
     rowLimit: PAGE_ROW_LIMIT,
   });
+  // 15-day review (owner 2026-11-30, run 2026-12-15): daily totals (date rows only) and the previous 28 days' totals, so
+  // the trend is visible without a browser; plus totals per query family (regex on the query, no query text kept).
+  const dailyPayload = await querySearchAnalytics(accessToken, { ...window, dataState: "final", type: "web", dimensions: ["date"], rowLimit: 100 });
+  const prevEnd = new Date(Date.parse(`${window.startDate}T00:00:00Z`) - 86_400_000);
+  const prevStart = new Date(prevEnd.getTime() - 27 * 86_400_000);
+  const prevPayload = await querySearchAnalytics(accessToken, { startDate: isoDate(prevStart), endDate: isoDate(prevEnd), dataState: "final", type: "web", rowLimit: 1 });
+  const families = [];
+  for (const [name, expression] of QUERY_FAMILIES) {
+    const payload = await querySearchAnalytics(accessToken, { ...window, dataState: "final", type: "web", rowLimit: 1,
+      dimensionFilterGroups: [{ filters: [{ dimension: "query", operator: "includingRegex", expression }] }] });
+    families.push({ family: name, ...normalizeAggregate(payload.rows?.[0]) });
+  }
   const sitemapPayload = await getSitemap(accessToken, monitor.sitemap);
   // 118+ URLs one at a time ran past the 10-minute job limit (11-19, 11-23). Inspect 6 at a time; a URL whose
   // call fails or times out is recorded as UNKNOWN instead of failing the whole snapshot.
@@ -382,6 +419,10 @@ export async function collectSnapshot({ credentials, monitor, now = new Date() }
         snapshot_date: window.endDate,
         page_rows: normalizePageRows(pagePayload.rows),
       },
+      daily: (dailyPayload.rows ?? []).map((row) => ({ date: row.keys?.[0], clicks: Number(row.clicks ?? 0), impressions: Number(row.impressions ?? 0),
+        average_position: row.position == null ? null : Number(Number(row.position).toFixed(2)) })),
+      previous_period: { period_start: isoDate(prevStart), period_end: isoDate(prevEnd), ...normalizeAggregate(prevPayload.rows?.[0]) },
+      query_families: { note: "totals of queries matching each pattern; families overlap; no query text kept", rows: families },
       webcam_queries: {
         status: "finalized",
         filter: "query contains 'cam' (webcam, camera, cams); page totals only",
