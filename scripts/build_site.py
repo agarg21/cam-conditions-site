@@ -757,11 +757,12 @@ def wsdot_segments(run_dir, c):
         if not st:
             continue
         restr = [f"{d}: {t}" if d else t for d, t in st.get("restrictions", [])]
-        road = st.get("road") or ""
-        cond = "; ".join(x for x in [road] + restr if x) or "No report"
+        road = (st.get("road") or "").strip()
+        bare = road[:-1] if road.endswith(".") else road  # WSDOT ends some reports with a full stop: no "places.; Eastbound"
+        cond = "; ".join(x for x in [bare if restr else road] + restr if x) or "No report"
         lv = classify(st)
         rows.append({"mp": None, "mp2": None, "dir": "", "where": wp["where"], "lon": wp["lon"], "lat": wp.get("lat", 0.0), "cond": cond,
-                     "kind": (road[:1].upper() + road[1:].lower()) if road else "No report", "lv": lv,
+                     "kind": (bare[:1].upper() + bare[1:].lower()) if bare else "No report", "lv": lv,
                      "updated": st.get("updated"), "expired": False})
     for r in wsdot_alert_rows(run_dir, c):
         if r["cat"] not in WSDOT_REPORT_CATS:
@@ -2971,6 +2972,14 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
     return page, worst, label, note
 
 
+def worst_of(n, agency, source):
+    """What a road row's status stands for: "worst of 20 ODOT reports", or the plain words for one report or none."""
+    noun = "segment" if source in SEGMENT_SOURCES else "report"
+    if n > 1:
+        return f"worst of {n} {agency} {noun}s"
+    return f"the only {agency} {noun} now" if n else f"no {agency} {noun}s now"
+
+
 def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
     """A report-list road page (Q20a): every official report on the route, wording as published, plus the agency's cameras
     along it. ODOT TripCheck road & weather reports (/roads/i-84-oregon/; "order": west-east for US 26, south-north for
@@ -2996,7 +3005,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
     by_kind = {}
     for s_ in segs:
         by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
-    tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} {noun}: '
+    tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">'
+                    f'{f"{len(v)} of {len(segs)} {noun}" if len(segs) > 1 else f"1 {noun[:-1]}"}: '
                     f'{e(kind[:1].lower() + kind[1:])}</span></li>'
                     for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
 
@@ -3020,7 +3030,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
         where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{agency} closure</strong>: {e(a["msg"])}</li>'
                                                         for a in [x for x in alerts if x["closed"]][:3]) + "</ul>") + where_now
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
-                    f'<p class="verdict__source">Right now, worst {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
+                    f'<p class="verdict__source">Right now, {"the only" if len(segs) == 1 else "worst"} {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>'
                     f'<ul class="tally">{tally}</ul>{where_now}'
                     f'<p class="verdict__meta">Wording as published by {ag["agency"]}. {ag["meta"]}'
@@ -3128,8 +3138,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
-                f'<span class="pass-row__road">worst of {len(segs)} {ag["agency"]} '
-                f'{"segments" if c["source"] in SEGMENT_SOURCES else "reports"}</span>'
+                f'<span class="pass-row__road">{e(worst_of(len(segs), ag["agency"], c["source"]))}</span>'
                 f'</span>{thumb}</a></li>'), ""))
             continue
         if c.get("source") == "caltrans-cc":
