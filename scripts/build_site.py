@@ -2686,7 +2686,13 @@ def status_line(st, level, state, tz, chains=None):
     cls, label = LEVELS[level]
     label = (st or {}).get("label") or label
     dot = DOT_NAMES[state][0]
-    when = f", updated {st['updated'].astimezone(tz).strftime('%-I:%M %p %Z')}" if st and st.get("updated") else ""
+    when = ""
+    if st and st.get("updated"):
+        up = st["updated"].astimezone(tz)
+        when = f", updated {up.strftime('%-I:%M %p %Z')}"
+        # A report from before today needs its day: at 10 AM, "updated 9:58 PM" alone hides that it is 12 hours old.
+        if st.get("age_h") is not None and (up + timedelta(hours=st["age_h"])).date() != up.date():
+            when += up.strftime(", %b %-d")
     old = " (old report)" if st and st.get("stale_h") else ""
     ch = (": no chain rules reported" if chains == "None reported" else f": chains {e(chains[0].lower() + chains[1:])}") if st and chains else ""
     src = f"Official {e(dot)} report{when}{old}{ch}" if st else f"No official {e(dot)} report this check"
