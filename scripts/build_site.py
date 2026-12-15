@@ -418,6 +418,20 @@ def no_cams_html(manifest, slug):
             f'<ul class="checklist">{items}</ul></div>')
 
 
+def missed_cams(cams, credit, place):
+    """Webcam pages: name the cameras whose image we did not get this check and link the agency's newest image. One miss
+    is usually a single bad fetch (Blewett 2026-12-15: WSDOT's next image was fine), so never call the camera 'offline'."""
+    if not cams:
+        return ""
+    if len(cams) > 4:
+        return f"We got no usable image from {len(cams)} cameras this check."
+    links = [f'<a href="{html.escape(c["image"])}" rel="noopener">{html.escape(place(c))}</a>' for c in cams]
+    sep = "; " if any("," in place(c) for c in cams) else ", "  # 'Spout Springs, looking east; Elgin'
+    names = links[0] if len(links) == 1 else sep.join(links[:-1]) + (sep if sep == "; " else " ") + "and " + links[-1]
+    opens = "The link opens" if len(links) == 1 else "The links open"
+    return f"We got no usable image this check from {names}. {opens} {html.escape(credit)}’s newest image{'' if len(links) == 1 else 's'}."
+
+
 def cam_when(m, fetched, checked, tz):
     """Caption time for one camera: 'checked <run time>', or for a D37b copy the image's own time, its age and why."""
     st = m.get("stale_t")
@@ -3452,7 +3466,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
 <p>{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked every 15 minutes; last check {checked}.</p></div>
-<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
+<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{f" We got no usable image from {off} of the cameras on our pages this check." if off > 0 else ""}</p>
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {sections}
 <h2>Where this comes from</h2>
@@ -3751,11 +3765,13 @@ def build():
             if web.get("anchor"):  # lead camera not at the summit itself (Tejon: Lebec, ~1 mi off): name its place instead
                 anchor = lead_word = web["anchor"]
             lead_html = (webcam_fig(lead, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
-                         if lead else f'<p class="note">The {e(lead_word)} camera is offline right now.</p>')
+                         if lead else f'<p class="note">We got no usable image from the {e(lead_word)} camera this check. '
+                                      f'<a href="{e(p["cams"][lead_i]["image"])}" rel="noopener">See {e(short_credit)}’s newest image</a></p>')
             grid_html = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides,
                                            anchor=anchor)
-                                for i, c in enumerate(rest)) or '<p class="note">These cameras are offline right now.</p>'
-            off = len(p["cams"]) - len(cams)
+                                for i, c in enumerate(rest))
+            got = {c["cam"] for c in cams}
+            missed = [c for i, c in enumerate(p["cams"]) if i not in got and i != lead_i]  # a missing lead says so in its own place
         fc_html = "".join(
             f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>'
             f'{fc_temp(x)}'
@@ -3783,9 +3799,15 @@ def build():
                                     "", place(c), flags=re.I)
             span = (f"from {site(rest[0])} to {site(rest[-1])}" if len(rest) >= 2 and site(rest[0]) != site(rest[-1]) else
                     f"at {site(rest[0])}" if rest else "")
-            grid_sec = "" if one else f"""<h2>All {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
-<p class="note">{len(rest)} more {e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if span.startswith("from") else ""}{" " + e(span) if span else ""}; {e(lead_word)} camera above.
-Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{f" {off} camera{'s are' if off != 1 else ' is'} offline this check." if off > 0 else ""}</p>
+            miss = missed_cams(missed, short_credit, place)
+            if one:
+                grid_sec = ""
+            elif not rest:
+                grid_sec = f'<h2>Other {e(name)} cameras</h2>\n<p class="note">{miss}</p>'
+            else:
+                grid_sec = f"""<h2>{"All" if lead else "Other"} {e(name)} cameras, {e(sides[0])} to {e(sides[1])}</h2>
+<p class="note">{len(rest)} {"more " if lead else ""}{e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if span.startswith("from") else ""}{" " + e(span) if span else ""}{f"; {e(lead_word)} camera above" if lead else ""}.
+Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} minutes old are greyed.{" " + miss if miss else ""}</p>
 <div class="cams">{grid_html}</div>"""
             body = f"""
 {crumbs_html(trail)}<h1 class="page-title">{e(name)} webcam{"" if one else "s"} and road conditions</h1>
