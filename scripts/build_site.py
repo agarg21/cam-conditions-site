@@ -792,7 +792,7 @@ def wsdot_segments(run_dir, c):
         where = where[:1].upper() + where[1:]
         st = {"road": cond, "restrictions": []}
         lv = classify(st)
-        kind = re.sub(r"^the road is\s+", "", cond.rstrip(". "), flags=re.I)
+        kind = re.sub(r"^the (?:road|roads|roadway) (?:is|are)\s+", "", cond.rstrip(". "), flags=re.I)
         rows.append({"mp": None, "mp2": None, "dir": "" if r["dir"] == "Both Directions" else r["dir"].lower(),
                      "where": where or c["route"], "lon": r["lon"], "cond": cond,
                      "kind": (kind[:1].upper() + kind[1:]) if kind else "No report", "lv": lv,
