@@ -71,6 +71,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nws  # noqa: E402  (stdlib only)
 from collect import old_image  # noqa: E402  (stdlib only)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -195,23 +196,17 @@ def fetch_thumbs(rels, token=None):
     return sum(os.path.exists(os.path.join(THUMBS, r)) for r in rels)
 
 
-def nws(url):
-    import urllib.request
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/geo+json"})
-    with urllib.request.urlopen(req, timeout=10) as r:
-        return json.loads(r.read())
-
-
 def storm_trigger(p, now):
     """Why storm mode should be on for this pass right now, or "" (NWS alerts, then gridpoint snowfall)."""
-    pt = f'{p["lat"]:.4f},{p["lon"]:.4f}'
-    for f in nws(f"https://api.weather.gov/alerts/active?point={pt}").get("features", []):
+    w = nws.bundle(p["lat"], p["lon"], now)
+    for f in w["alerts"] or []:
         ev = f["properties"].get("event", "")
         if ev in STORM_EVENTS:
             return f'{ev} until {f["properties"].get("ends") or f["properties"].get("expires")}'
-    grid = nws(nws(f"https://api.weather.gov/points/{pt}")["properties"]["forecastGridData"])
+    if w["alerts"] is None or w["grid"] is None:
+        raise LookupError("no NWS answer and no recent copy")
     mm = 0.0
-    for v in grid["properties"].get("snowfallAmount", {}).get("values", []):
+    for v in w["grid"]["snowfallAmount"]["values"]:
         start = datetime.fromisoformat(v["validTime"].split("/")[0])
         if now - timedelta(hours=1) <= start < now + timedelta(hours=24):
             mm += v.get("value") or 0.0
@@ -224,15 +219,14 @@ def update_storms(passes, now):
         storms = json.load(open(STORMS))
     except (OSError, ValueError):
         storms = {}
-    import concurrent.futures as cf
+    nws.refresh([(p["lat"], p["lon"]) for p in passes.values()], parts=("alerts", "grid"), budget=45)
 
     def check(p):
         try:
             return storm_trigger(p, now)
-        except Exception as ex:  # NWS down: keep what we knew
+        except Exception as ex:  # NWS down and no recent copy: keep what we knew
             return ex
-    with cf.ThreadPoolExecutor(6) as ex:  # 3 requests per pass; one after another this was 90 s of every daylight run
-        found = dict(zip(passes, ex.map(check, passes.values())))
+    found = {slug: check(p) for slug, p in passes.items()}
     for slug, why in found.items():
         if isinstance(why, Exception):
             print("storm check failed:", slug, type(why).__name__)

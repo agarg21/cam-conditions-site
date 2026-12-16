@@ -12,6 +12,8 @@ Never our readings, labels or anything else from the dataset.
   keep/cams/index.json              {"saved_at": run time, "cams": {"<pass>/<cam>": {"url", "t"}}}
   keep/cams/<pass>/<cam>.jpg        the newest image fetched from a D37b host, at most MAX_AGE old
 
+  keep/nws/<lat>_<lon>.json         the last NWS alerts and forecast for each point (written by nws.py itself)
+
   keep/seen.json                    {camera url: {"photo": hash, "t": first run that got this photo, "last": latest run}}
 
   keep.py seen    after the fetch, before the readings: marks cameras that still send a photo we already had ("since" in
@@ -24,6 +26,8 @@ import os
 import shutil
 import sys
 from datetime import datetime, timedelta, timezone
+
+import nws
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEEP = os.path.join(ROOT, "keep")
@@ -158,7 +162,8 @@ def save_cams():
 
 
 def save():
-    for what, fn in (("status", lambda: save_status(datetime.now(timezone.utc))), ("camera copies", save_cams)):
+    for what, fn in (("status", lambda: save_status(datetime.now(timezone.utc))), ("camera copies", save_cams),
+                     ("NWS points", nws.prune)):
         try:
             print(f"keep: {what}:", fn())
         except Exception as ex:  # noqa: BLE001

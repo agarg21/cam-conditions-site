@@ -15,7 +15,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 
 ## Repo map
 - `scripts/collect.py` (every ~15 min via `.github/workflows/collect.yml`, self-chaining), `scripts/build_site.py`,
-  `scripts/hf_push.py` (one HF commit per collect run; upload_hf.py kept for manual use), `scripts/keep.py` (public-only copy carried between runs in the Actions cache: never put readings or labels in it), `scripts/discover.py` (+ discover.yml), `scripts/bakeoff.py` (+ bakeoff.yml; trigger by pushing
+  `scripts/hf_push.py` (one HF commit per collect run; upload_hf.py kept for manual use), `scripts/keep.py` (public-only copy carried between runs in the Actions cache: never put readings or labels in it), `scripts/nws.py` (all api.weather.gov requests, shared by the storm check and the build; last answers in `keep/nws/`), `scripts/discover.py` (+ discover.yml), `scripts/bakeoff.py` (+ bakeoff.yml; trigger by pushing
   `ops/bakeoff-request.json`).
 - `tools/gsc-snapshot.mjs` + `.github/workflows/gsc-snapshot.yml`: daily read-only Search Console snapshot (pages, indexing) to
   `ops/gsc-snapshots/`; query rows only in the private HF dataset `gsc/`. Read it instead of opening Search Console.

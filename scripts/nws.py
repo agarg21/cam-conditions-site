@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""National Weather Service data (api.weather.gov) for the points our pages show: alerts, gridpoint forecast, text periods.
+
+Why: until 2026-12-16 the storm check (read_cams.py) and the page build asked NWS the same questions one after the other,
+once each, with no second try. When NWS was slow at 22:06-22:10Z, 27 of 59 pass pages lost their forecast and their alerts
+(Government Camp among them, in a snowstorm) and the home page counted the passes it had no answer for as having no alert.
+
+Now both use refresh() + bundle():
+  - a part already fetched this run is not asked for again; forecasts (NWS re-issues them every hour or more) are asked for
+    every second run, alerts every run; a point's grid address is kept for days;
+  - what failed is asked for again, inside a time budget;
+  - what still failed comes from the copy the last runs left in keep/nws/ (Actions cache, public data only), at most
+    MAX_AGE old, and bundle() says so ("old") so the page can.
+"""
+import concurrent.futures as cf
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIR = os.path.join(ROOT, "keep", "nws")
+API = "https://api.weather.gov"
+UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
+# A part younger than this is good enough: alerts = fetched earlier in this same run, forecasts = this run or the last one
+REUSE = {"alerts": timedelta(minutes=10), "grid": timedelta(minutes=25), "periods": timedelta(minutes=25)}
+# An older copy than this is never shown (outlook() also drops gridpoint data NWS itself updated over 12 h ago)
+MAX_AGE = {"alerts": timedelta(hours=3), "grid": timedelta(hours=12), "periods": timedelta(hours=12)}
+POINT_AGE = timedelta(days=3)  # which forecast grid a point belongs to almost never changes
+LAYERS = ("snowfallAmount", "temperature", "snowLevel", "probabilityOfPrecipitation", "iceAccumulation")
+PERIOD = ("name", "startTime", "endTime", "isDaytime", "temperature", "temperatureUnit", "shortForecast", "detailedForecast")
+ALERT = ("event", "status", "messageType", "ends", "expires")
+TRIES, PAUSE, TIMEOUT, WORKERS = 3, 5, 10, 6
+GIVE_UP = 12  # failures in a row that end a round of questions: NWS is down or tired, asking on would not help it or us
+FAILED = set()  # (key, part) asked for in this process and not received
+
+
+def key(lat, lon):
+    return f"{lat:.4f},{lon:.4f}"
+
+
+def _path(k):
+    return os.path.join(DIR, k.replace(",", "_") + ".json")
+
+
+def _load(k):
+    try:
+        with open(_path(k)) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save(k, d):
+    os.makedirs(DIR, exist_ok=True)
+    tmp = _path(k) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f)
+    os.replace(tmp, _path(k))
+
+
+def _age(d, part, now):
+    """Age of a saved part, or None when there is none (or its time makes no sense)."""
+    try:
+        a = now - datetime.fromisoformat(d[part]["t"])
+        return a if a >= timedelta(minutes=-1) else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _get(url, timeout):
+    """JSON from NWS; `timeout` seconds for the whole answer, not per packet."""
+    end = time.monotonic() + timeout
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/geo+json"})
+    buf = []
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        while chunk := r.read1(65536):
+            buf.append(chunk)
+            if time.monotonic() > end:
+                raise TimeoutError("slow answer")
+    return json.loads(b"".join(buf))
+
+
+def _fetch(k, part, d, timeout):
+    """One part of one point, trimmed to what our pages use. Raises on anything unusable."""
+    if part == "alerts":
+        fs = _get(f"{API}/alerts/active?point={k}", timeout)["features"]
+        return [{"properties": {x: f["properties"].get(x) for x in ALERT}} for f in fs]
+    if part == "point":
+        p = _get(f"{API}/points/{k}", timeout)["properties"]
+        return {"grid": p["forecastGridData"], "periods": p["forecast"]}
+    p = _get(d["point"]["v"][part], timeout)["properties"]
+    if part == "periods":
+        if not p["periods"]:
+            raise ValueError("no periods")
+        return [{x: q.get(x) for x in PERIOD} for q in p["periods"][:14]]
+    return {"updateTime": p["updateTime"], **{x: {"values": (p.get(x) or {}).get("values", [])} for x in LAYERS}}
+
+
+def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
+    """Bring the saved copy of every (lat, lon) up to date, alerts first. Never raises; stops asking after `budget` seconds.
+    Returns {(key, part): error name} for what NWS did not give us."""
+    t_end = time.monotonic() + budget
+    keys = list(dict.fromkeys(key(*p) for p in points))
+    data = {k: _load(k) for k in keys}
+    now = datetime.now(timezone.utc)
+    stages = [[p for p in parts if p == "alerts"], ["point"], [p for p in parts if p != "alerts"]]
+    err, asked, streak = {}, 0, [0]
+
+    def due(k, part):
+        a = _age(data[k], part, now)
+        if part == "point":
+            return any(due(k, p) for p in stages[2]) and (a is None or a > POINT_AGE)
+        return a is None or a > REUSE[part]
+
+    def one(job):
+        k, part = job
+        left = t_end - time.monotonic()
+        if left < 1:
+            return job, None, "NoTimeLeft"
+        if streak[0] >= GIVE_UP:
+            return job, None, "NotAsked"
+        if part in ("grid", "periods") and not data[k].get("point"):
+            return job, None, "NoPoint"
+        try:
+            v = _fetch(k, part, data[k], min(TIMEOUT, left))
+            streak[0] = 0
+            return job, v, None
+        except urllib.error.HTTPError as ex:
+            if ex.code == 404 and part in ("grid", "periods"):
+                return job, None, "GridMoved"
+            why = f"HTTP{ex.code}"
+        except Exception as ex:  # noqa: BLE001 (timeouts, resets, half answers: all the same to us)
+            why = type(ex).__name__
+        streak[0] += 1
+        return job, None, why
+    with cf.ThreadPoolExecutor(WORKERS) as ex:
+        for n in range(TRIES):
+            for stage in stages:
+                jobs = [(k, p) for p in stage for k in keys if due(k, p)]
+                streak[0] = 0
+                for (k, part), v, why in ex.map(one, jobs):
+                    asked += why not in ("NoTimeLeft", "NoPoint", "NotAsked")
+                    if why:
+                        err[k, part] = why
+                        if why == "GridMoved":
+                            data[k].pop("point", None)
+                    else:
+                        err.pop((k, part), None)
+                        data[k][part] = {"t": datetime.now(timezone.utc).isoformat(), "v": v}
+            if not err or t_end - time.monotonic() < PAUSE + 1:
+                break
+            if n + 1 < TRIES:
+                time.sleep(PAUSE)
+    for k in keys:
+        _save(k, data[k])
+    for k in keys:
+        for p in parts:
+            (FAILED.add if (k, p) in err else FAILED.discard)((k, p))
+    bad = {}
+    for (_, part), why in err.items():
+        bad[f"{part} {why}"] = bad.get(f"{part} {why}", 0) + 1
+    none = sum(1 for k in keys if _age(data[k], parts[0], now) is None)
+    print(f"NWS: {len(keys)} points, {asked} requests in {budget - (t_end - time.monotonic()):.0f} s, "
+          f"not received: {bad or 'none'}; points without any copy of {parts[0]}: {none}")
+    return err
+
+
+def bundle(lat, lon, now=None):
+    """{"periods": [...], "grid": {...} or None, "alerts": [...] or None, "old": {part: time of our copy}}. A part missing
+    or over MAX_AGE comes back empty; "old" names the parts NWS did not give us this run, so shown from an earlier one."""
+    now = now or datetime.now(timezone.utc)
+    k = key(lat, lon)
+    d, out = _load(k), {"periods": [], "grid": None, "alerts": None, "old": {}}
+    for part in ("periods", "grid", "alerts"):
+        a = _age(d, part, now)
+        if a is None or a > MAX_AGE[part]:
+            continue
+        v = d[part]["v"]
+        if part == "periods":
+            v = [x for x in v if not _over(x.get("endTime"), now)]
+        elif part == "alerts":
+            v = [f for f in v if not _over(f["properties"].get("ends") or f["properties"].get("expires"), now)]
+        out[part] = v
+        if (k, part) in FAILED:
+            out["old"][part] = datetime.fromisoformat(d[part]["t"])
+    return out
+
+
+def _over(t, now):
+    try:
+        return datetime.fromisoformat(t) <= now
+    except (TypeError, ValueError):
+        return False
+
+
+def prune(days=3):
+    """Forget points no page has used for a while (called by keep.py save)."""
+    n = 0
+    for name in os.listdir(DIR) if os.path.isdir(DIR) else []:
+        path = os.path.join(DIR, name)
+        d = _load(name[:-5].replace("_", ",")) if name.endswith(".json") else {}
+        ts = [x["t"] for x in d.values() if isinstance(x, dict) and x.get("t")]
+        if not ts or datetime.fromisoformat(max(ts)) < datetime.now(timezone.utc) - timedelta(days=days):
+            os.remove(path)
+        else:
+            n += 1
+    return n

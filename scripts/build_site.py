@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 import history as hist
 import keep
+import nws as weather
 import read_cams
 from collect import OLD_IMG_MIN, card_file, image_time, old_image
 
@@ -1747,47 +1748,6 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
     return top, ""
 
 
-def nws_forecast(lat, lon):
-    try:
-        pt = get_json(f"https://api.weather.gov/points/{lat:.4f},{lon:.4f}")
-        fc = get_json(pt["properties"]["forecast"])
-        return fc["properties"]["periods"][:14]
-    except Exception:
-        return []
-
-
-NWS_GOT = {}  # (lat, lon) -> bundle fetched this build
-
-
-def nws_bundle(lat, lon):
-    """Text periods, gridpoint data and active alerts for one point (Q15). Missing parts come back empty. Once per build."""
-    if (lat, lon) not in NWS_GOT:
-        NWS_GOT[lat, lon] = nws_fetch(lat, lon)
-    return NWS_GOT[lat, lon]
-
-
-def nws_fetch(lat, lon):
-    out = {"periods": [], "grid": None, "alerts": None}
-    ll = f"{lat:.4f},{lon:.4f}"
-    try:
-        pt = get_json(f"https://api.weather.gov/points/{ll}")["properties"]
-    except Exception:
-        return out
-    try:
-        out["periods"] = get_json(pt["forecast"])["properties"]["periods"][:14]
-    except Exception:
-        pass
-    try:
-        out["grid"] = get_json(pt["forecastGridData"])["properties"]
-    except Exception:
-        pass
-    try:
-        out["alerts"] = get_json(f"https://api.weather.gov/alerts/active?point={ll}").get("features", [])
-    except Exception:
-        pass
-    return out
-
-
 def iso_dur(s):
     m = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?", s)
     if not m:
@@ -1830,7 +1790,45 @@ OUTLOOK_HOURS = 12
 OUTLOOK_MAX_AGE_H = 12  # an older gridpoint forecast is not shown
 
 
+def hour_words(tz):
+    """time -> '4 PM' or '4:30 PM' in tz."""
+    return lambda t: t.astimezone(tz).strftime("%-I %p") if t.astimezone(tz).minute == 0 else t.astimezone(tz).strftime("%-I:%M %p")
+
+
+def alert_words(nws, now, tz):
+    """The alerts at the point, as NWS names them: ['NWS Winter Storm Watch until 4 PM Sun', ...] (3 at most)."""
+    hm, out = hour_words(tz), []
+    for f in (nws.get("alerts") or [])[:3]:
+        pr = f.get("properties", {})
+        if pr.get("status") != "Actual" or pr.get("messageType") == "Cancel" or not pr.get("event"):
+            continue
+        end = pr.get("ends") or pr.get("expires")
+        try:
+            end = datetime.fromisoformat(end)
+            day = "" if end.astimezone(tz).date() == now.astimezone(tz).date() else end.astimezone(tz).strftime(" %a")
+            until = f" until {hm(end)}{day}"
+        except (TypeError, ValueError):
+            until = ""
+        out.append(f"NWS {pr['event']}{until}")
+    return out
+
+
 def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
+    """Q15 "Next 12 hours" for one point: (label, lines, updated) or None. An alert shows even when NWS's numbers did not load
+    (updated is then None), and a missing alert answer is said: no line would read as "no alert"."""
+    nws = nws or {}
+    o = outlook_numbers(nws, elev_ft, now, tz, place, there)
+    if o:
+        if nws.get("alerts") is None:
+            o[1].append("NWS alerts for this spot did not load at this check.")
+        return o
+    words = alert_words(nws, now, tz)
+    if not words:
+        return None
+    return words[0], [w + "." for w in words[1:]] + ["The NWS snow and temperature forecast for these hours did not load."], None
+
+
+def outlook_numbers(nws, elev_ft, now, tz, place, there):
     """Q15 "Next 12 hours" lines from NWS gridpoint data and alerts. Returns (label, lines, updated) or None.
 
     Only NWS numbers, converted and rounded (mm -> in, degC -> F, m -> ft to the nearest 100). Never changes the
@@ -1845,24 +1843,9 @@ def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
     if (now - updated).total_seconds() > OUTLOOK_MAX_AGE_H * 3600:
         return None
     t0, t1 = now, now + timedelta(hours=OUTLOOK_HOURS)
-    hm = lambda t: t.astimezone(tz).strftime("%-I %p") if t.astimezone(tz).minute == 0 else t.astimezone(tz).strftime("%-I:%M %p")
-    lines, label = [], None
-    # alerts at the point, as NWS names them
-    for f in (nws.get("alerts") or [])[:3]:
-        pr = f.get("properties", {})
-        if pr.get("status") != "Actual" or pr.get("messageType") == "Cancel" or not pr.get("event"):
-            continue
-        end = pr.get("ends") or pr.get("expires")
-        try:
-            end = datetime.fromisoformat(end)
-            day = "" if end.astimezone(tz).date() == now.astimezone(tz).date() else end.astimezone(tz).strftime(" %a")
-            until = f" until {hm(end)}{day}"
-        except (TypeError, ValueError):
-            until = ""
-        if label:
-            lines.append(f"NWS {pr['event']}{until}.")
-        else:
-            label = f"NWS {pr['event']}{until}"
+    hm = hour_words(tz)
+    words = alert_words(nws, now, tz)
+    label, lines = (words[0] if words else None), [w + "." for w in words[1:]]
     try:
         snow = grid_series(grid, "snowfallAmount")
         temp = window(grid_series(grid, "temperature"), t0, t1)
@@ -1931,19 +1914,41 @@ def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
     return label, lines, updated
 
 
+def old_time(t, now, tz):
+    """'1:49 PM PST', with the day when it is not today's."""
+    t = t.astimezone(tz)
+    return t.strftime("%-I:%M %p %Z") + ("" if t.date() == now.astimezone(tz).date() else t.strftime(", %b %-d"))
+
+
+def weather_html(nws, p, what, now, tz):
+    """The forecast block: every NWS period and where it comes from; without one, what happened and NWS's own page."""
+    fc_html = forecast_html(nws.get("periods"))
+    if not fc_html:
+        link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"
+        return (f'<p class="note">The National Weather Service forecast did not load at our last check. '
+                f'<a href="{link}">See it on weather.gov</a>.</p>')
+    t = nws["old"].get("periods")
+    copy = f" NWS did not answer at this check: this is the forecast it gave us at {old_time(t, now, tz)}." if t else ""
+    return f'{fc_html}<p class="note">{what}.{copy}</p>'
+
+
 def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="the answers above", at="", spot="for this spot"):
     o = outlook(nws, p["elev_ft"], now, tz, place, there)
     if not o:
-        return ""
+        what = "forecast for the next 12 hours" + (" and its alerts" if nws["alerts"] is None else "")
+        return (f'<p class="note">The National Weather Service {what} did not load at our last check. '
+                f'<a href="https://forecast.weather.gov/MapClick.php?lat={p["lat"]:.4f}&lon={p["lon"]:.4f}">See NWS</a>.</p>')
     label, lines, updated = o
+    when = f', updated {updated.astimezone(tz).strftime("%-I:%M %p %Z")}' if updated else ""
+    old = [t for k, t in nws["old"].items() if k != "periods"]
+    copy = f" NWS did not answer at this check: this is what it gave us at {old_time(min(old), now, tz)}." if old else ""
     link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"
     body = "".join(f"<li>{e(x)}</li>" for x in lines)
     return (f'<section data-nosnippet class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast">'
             f'<h2 class="outlook__ask">Next {OUTLOOK_HOURS} hours{e(at)}</h2>'
             f'<p class="outlook__label">{e(label)}</p><ul class="outlook__lines">{body}</ul>'
-            f'<p class="outlook__meta">National Weather Service forecast {e(spot)}, updated '
-            f'{updated.astimezone(tz).strftime("%-I:%M %p %Z")}. A forecast, not a road report: it doesn’t change '
-            f'{above}. <a href="{link}">NWS forecast</a></p></section>')
+            f'<p class="outlook__meta">National Weather Service forecast {e(spot)}{when}.{copy} A forecast, not a road report: '
+            f'it doesn’t change {above}. <a href="{link}">NWS forecast</a></p></section>')
 
 
 
@@ -3312,8 +3317,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
         f'<a class="cam__live" href="{e(m["url"])}" rel="noopener">Newest image from Caltrans</a></figcaption></figure>'
         for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
-    nws = nws_bundle(fcp["lat"], fcp["lon"]) if fcp else {}
-    fc = nws.get("periods") or []
+    nws = weather.bundle(fcp["lat"], fcp["lon"]) if fcp else {}
     # Q15: "Next 12 hours" card at the forecast point; needs that point's elevation (config fc.elev_ft, USGS 3DEP)
     has_fc = bool(fcp.get("elev_ft") and fcp.get("spot"))
     now_utc = datetime.now(timezone.utc)
@@ -3321,7 +3325,6 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
                              above="the chain controls above", at=f' at {fcp["spot"]}', spot=fcp["note"]) if has_fc else "")
     # board note from the same outlook() and clock as the card, so the row and the page agree
     note = fc_note(outlook(nws, fcp["elev_ft"], now_utc, tz, place=fcp["spot"], there="there")) if has_fc else ""
-    fc_html = forecast_html(fc)
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on these roads</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
@@ -3340,7 +3343,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
 <p class="note">Camera images from Caltrans. {e(c.get("cam_note", ""))}</p>
 {related_html}
 <h2>{e(fcp.get("name", short))} weather</h2>
-{f'{fc_html}<p class="note">Forecast from the National Weather Service, {e(fcp.get("note", ""))}.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
+{weather_html(nws, fcp, f'Forecast from the National Weather Service, {e(fcp.get("note", ""))}', now_utc, tz) if fcp else ""}
 {rules_html("CA", chain_rules)}
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check chain controls and closures on <a href="{link}">{dot}</a> right before you leave.</li>
@@ -4086,7 +4089,7 @@ def build():
         shutil.copy(os.path.join(ROOT, "site", icon), os.path.join(SITE, icon))
     urls, summary, pages = ["/"], [], []
     hubs = hub_states(passes)
-    past, new_rows, changes, fc_notes, page_caps = {}, [], {}, {}, {}
+    past, new_rows, changes, fc_notes, page_caps, fc_gaps = {}, [], {}, {}, {}, set()  # fc_gaps: no NWS alerts or forecast
     for r in hist.load(fetched):
         past.setdefault(r["p"], []).append(r)
     reads = {}
@@ -4103,15 +4106,11 @@ def build():
     step("strips")
     daylights = last_daylight(passes, fetched)
     step("daylight views")
-    import concurrent.futures as cf
-    with cf.ThreadPoolExecutor(6) as ex:  # Q15: NWS text, gridpoint and alerts per pass, fetched side by side
-        road_fc = []  # the road pages' own points, in the same pool
-        if os.path.exists(path_cor):
-            with open(path_cor) as f:
-                road_fc = [c["fc"] for c in json.load(f)["ready"] if c.get("fc")]
-        road_fc = ex.map(lambda f: nws_bundle(f["lat"], f["lon"]), road_fc)
-        bundles = dict(zip([p["slug"] for p in passes], ex.map(lambda p: nws_bundle(p["lat"], p["lon"]), passes)))
-        list(road_fc)
+    road_fc = []  # Q15: NWS text, gridpoint and alerts for every pass and for the road pages' own points
+    if os.path.exists(path_cor):
+        with open(path_cor) as f:
+            road_fc = [c["fc"] for c in json.load(f)["ready"] if c.get("fc")]
+    weather.refresh([(x["lat"], x["lon"]) for x in passes + road_fc])
     step("NWS")
 
     def mirror(c, max_w=None):
@@ -4174,10 +4173,12 @@ def build():
         for c in cams:
             c["site_url"] = mirror(c)
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
-        nws = bundles.get(p["slug"]) or {}
+        nws = weather.bundle(p["lat"], p["lon"])
         now_utc = datetime.now(timezone.utc)
-        fc_notes[p["slug"]] = fc_note(outlook(nws, p["elev_ft"], now_utc, tz))
-        fc = nws.get("periods") or []
+        look = outlook(nws, p["elev_ft"], now_utc, tz)
+        fc_notes[p["slug"]] = fc_note(look)
+        if nws["alerts"] is None or not look or not look[2]:
+            fc_gaps.add(p["slug"])
         name = p["name"].split(" (")[0]
         web = p.get("webcam")  # Q38 webcam-first template (docs/plan/webcam-pages.md)
         one = web and len(p["cams"]) == 1  # single-camera pass (Wauconda, Snowmans Hill...): singular copy, no 'All cameras' grid
@@ -4234,7 +4235,6 @@ def build():
                                 for i, c in enumerate(rest))
             got = {c["cam"] for c in cams}
             missed = [c for i, c in enumerate(p["cams"]) if i not in got and i != lead_i]  # a missing lead says so in its own place
-        fc_html = forecast_html(fc)
         summit = p.get("summit", True)
         path = f"/passes/{p['slug']}/"
         trail = [("All passes", "/")]
@@ -4278,7 +4278,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''))}</div>
 <h2>{e(name)} weather</h2>
-{f'{fc_html}<p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
+{weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
 {history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name), p["state"] not in NOT_CARRIED)}
 <h2>About {e(name)}</h2>
 <dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>
@@ -4305,7 +4305,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from {e(credit)}.{" The line under each image is our own reading, not " + e(credit) + "’s." if p.get("read", True) else " Soon each camera will get its own reading: snow on the road, visibility and traffic."}</p>
 <h2>{e(name)} weather</h2>
-{f'{fc_html}<p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
+{weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
 {history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name), p["state"] not in NOT_CARRIED)}
 <h2>About {e(name)}</h2>
 <dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>
@@ -4376,8 +4376,10 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         m = sum(1 for *_, note in roads if note)  # road pages (Caltrans chain-control areas) with a note
         where = " and ".join(x for x in (f'{n} pass{"es" if n > 1 else ""}' if n else "",
                                          f'{m} road area{"s" if m > 1 else ""}' if m else "") if x)
-        return (f'<p class="board-intro__fc">NWS alerts, snow or freezing rain in the next {OUTLOOK_HOURS} hours '
-                f'at {where}.</p>' if where else "")
+        g = sum(1 for q, *_ in items if q["slug"] in fc_gaps)  # said, so that no note on those rows does not read as "nothing coming"
+        gap = f'NWS alerts or forecasts did not load for {g} pass{"es" if g > 1 else ""} at this check.' if g else ""
+        text = f"NWS alerts, snow or freezing rain in the next {OUTLOOK_HOURS} hours at {where}." if where else ""
+        return f'<p class="board-intro__fc">{" ".join(x for x in (text, gap) if x)}</p>' if text or gap else ""
 
     all_roads = [r for v in road_items.values() for r in v]
     tally, changed_line = tally_html(summary), chain_line(summary) + changed_html(summary) + fc_line(summary, all_roads)
