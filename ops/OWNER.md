@@ -157,6 +157,8 @@
   UPDATE 2026-12-15 06:50Z: a longer gap since: no Idaho image from 01:39Z to 06:34Z (4 h 55 min), so the pages had no camera image from the
   04:54Z check to the 06:34Z one (about 1 h 40 min). They now link Idaho 511's own cameras when that happens.
   Again 12-15 10:04Z to 13:58Z (3 h 54 min): no camera image for about 40 min, with that note and the links showing. Still recommend YES.
+  UPDATE 2026-12-16 17:05Z: longest gap so far, none since 11:50Z (5 h and counting), so from about 14:50Z the 18 pages had the note and links, no image.
+  Image age is now handled for Idaho (ec58bfd), so the template would show it correctly. Still recommend YES; the ITD form (D37) is what ends the gaps.
   Scope: only the 2 cameras each page already has; no added cameras, no extra requests to Idaho, same URLs, $0; up to 8 passes per run.
   Adding more Idaho cameras still waits for ITD. Recommend YES. Also: was the ITD web form (D37) sent? A yes or no is enough.
 - D38 (2026-12-09 10:45Z, operator, Q37 done) What next for search: rebuild the biggest pass pages first (Snoqualmie, then Stevens,
