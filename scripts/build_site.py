@@ -1954,6 +1954,17 @@ LEVELS = {
     "unknown": ("is-unknown", "No current report"),
 }
 
+# States whose official road report we do not carry at all (Teton Pass: WYDOT publishes no feed and no reuse terms, OWNER D25).
+# "No current report" would blame the agency for our gap: on 2026-12-16 the page said it while WYDOT had chain law on WY 22.
+NOT_CARRIED = {"WY"}
+
+
+def status_label(st, level, state):
+    """The status words for boards, lists and verdicts: the report's own label, else the level's."""
+    if not st and state in NOT_CARRIED:
+        return f"See {DOT_NAMES[state][0]}\u2019s report"
+    return (st or {}).get("label") or LEVELS[level][1]
+
 
 STALE_HOURS = 12  # an official report older than this is flagged "old report" (DOTs can leave one up for days)
 
@@ -2118,6 +2129,10 @@ def answers(st, level, state):
     Returns (rows, remaining_restrictions) where rows = [(question, answer, detail)].
     """
     dot = DOT_NAMES[state][0]
+    if not st and state in NOT_CARRIED:
+        return [("Open?", f"Check {dot}", "We don\u2019t carry its closures."),
+                ("Chains?", f"Check {dot}", "We don\u2019t carry its chain law notices."),
+                ("Snow on the road?", f"Check {dot}", "We don\u2019t carry its road report.")], []
     if not st:
         return [("Open?", "Unknown", "No current official report."),
                 ("Chains?", "Unknown", "No current official report."),
@@ -2177,9 +2192,8 @@ def answers(st, level, state):
 SHOWN_Q = {"Chains?": "Do I need chains?"}  # display wording; history keys keep the short form
 
 
-def verdict(st, level, state, tz=TZ, name="", official=None, last=None):
-    cls, label = LEVELS[level]
-    label = (st or {}).get("label") or label
+def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find=""):
+    cls, label = LEVELS[level][0], status_label(st, level, state)
     dot, link = DOT_NAMES[state]
     link = official or (st or {}).get("link") or link  # the agency's page for this pass or segment when it has one (owner)
     rows, other = answers(st, level, state)
@@ -2189,6 +2203,13 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None):
         return SHOWN_Q.get(q, q)
     qa = "".join(f'<dt>{shown(q)}</dt><dd><strong>{e(a)}</strong> <span class="verdict__quote">{e(d)}</span></dd>'
                  for q, a, d in rows)
+    if not st and state in NOT_CARRIED:
+        return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
+                f'<p class="verdict__source">This page doesn\u2019t carry the official road report</p>'
+                f'<h2 class="verdict__label">{e(label)}</h2>'
+                f'<p class="verdict__official">{dot} publishes closures, chain law and road conditions for this pass on its own site, '
+                f'and we don\u2019t have them here. <a href="{link}">Open {dot}\u2019s road report</a> before you drive.{" " + e(find) if find else ""}</p>'
+                f'<dl class="answers">{qa}</dl></section>')
     if not st:
         return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
                 f'<p class="verdict__source">Right now, from {dot}</p>'
@@ -2278,13 +2299,14 @@ THUMBS_MAX = 6  # Q17: camera pictures per pass page in "Last 24 hours"
 GAP = 50 * 60  # seconds between checks before we call it a gap in our history
 
 
-def history_html(rows, tz, dot, reads=None, thumb=None):
+def history_html(rows, tz, dot, reads=None, thumb=None, official=True):
     """Last 24 hours of the official report for one pass: a colour strip plus the changes, newest first.
 
     rows: this pass's history rows, oldest first, ending with the current run. Each span is a run of checks
     where the status, label and the three answers stayed the same. Gaps (no check for 50+ min) are left blank.
     thumb(reading row) -> (url, width, height, alt) or None: the image a camera item was read from (Q17); at most
     THUMBS_MAX of the shown camera items get one.
+    official=False (NOT_CARRIED): only our camera readings; a row saying the agency had no report would be untrue.
     """
     if len(rows) < 2:
         return ""
@@ -2313,6 +2335,8 @@ def history_html(rows, tz, dot, reads=None, thumb=None):
     today = r30(t1).date()
     at = lambda t: (day(t) if r30(t).date() != today else "") + hm(t)
     cam_row, cam_note = ("", "") if reads is None else cam_strip_html(reads, t0, t1)
+    if not official and not cam_row:
+        return ""
     # A stretch without checks is blank in the strip, but the list must not start a new "Since ..." after it when the
     # report says the same as before: that reads as a change (2026-12-16, all 59 pages after a 50 min gap).
     told = []  # [key, first row, last row, [(last check before a gap, first check after it)]]
@@ -2323,7 +2347,7 @@ def history_html(rows, tz, dot, reads=None, thumb=None):
         else:
             told.append([key, a, b, []])
     items = []  # (time, html), newest first after sorting: official report spans and our camera reading runs together
-    for i, (key, a, b, gaps) in enumerate(reversed(told)):
+    for i, (key, a, b, gaps) in enumerate(reversed(told if official else [])):
         lv, lb, op, ch, sn = key
         when = f"Since {at(a['_t'])}" if i == 0 else (
             at(a["_t"]) if hm(a["_t"]) == hm(b["_t"]) and r30(a["_t"]).date() == r30(b["_t"]).date()
@@ -2362,9 +2386,13 @@ def history_html(rows, tz, dot, reads=None, thumb=None):
     changes = sum(spans[i][0] != spans[i - 1][0] for i in range(1, len(spans)))
     lead = "No change in the official report." if changes == 0 else f"{changes} change{'s' if changes > 1 else ''} in the official report."
     strip = f'<div class="history__strip" aria-hidden="true">{"".join(segs)}</div>'
-    if cam_row:
+    if not official:
+        strip = cam_row
+        lead = f"What our camera readings showed. {dot}\u2019s official report is not on this page."
+    elif cam_row:
         strip = f'<p class="history__row-label" aria-hidden="true">Official report</p>{strip}{cam_row}'
-    label = "Official report and our camera readings, last 24 hours" if cam_row else "Official report, last 24 hours"
+    label = ("Our camera readings, last 24 hours" if not official else
+             "Official report and our camera readings, last 24 hours" if cam_row else "Official report, last 24 hours")
     ticks = [t0 + (t1 - t0) * k / 4 for k in range(5)]
     axis = "".join(f"<span>{'Now' if k == 4 else at(t)}</span>" for k, t in enumerate(ticks))
     return (f'<h2>Last 24 hours</h2><section data-nosnippet class="history" aria-label="{label}">'
@@ -2373,8 +2401,9 @@ def history_html(rows, tz, dot, reads=None, thumb=None):
             f'<p class="history__axis" aria-hidden="true">{axis}</p>'
             f'<ol class="history__list">{"".join(shown)}</ol>'
             + (f'<p class="note">{more} earlier change{"s" if more > 1 else ""} not shown.</p>' if more > 0 else "")
-            + f'<p class="note">What {e(dot)}\'s report said at our checks (about every 15 minutes), with times rounded to the half hour. '
-              f'Blank stretches are times we have no check.{start_note}</p>{cam_note}</section>')
+            + (f'<p class="note">What {e(dot)}\'s report said at our checks (about every 15 minutes), with times rounded to the half hour. '
+               f'Blank stretches are times we have no check.{start_note}</p>' if official else "")
+            + f'{cam_note}</section>')
 
 
 def hist_key(r):
@@ -2602,7 +2631,7 @@ def related_html(p, summary):
     def item(q, st, lv):
         return (f'<li><a href="/passes/{q["slug"]}/">{e(q["name"].split(" (")[0])}</a> '
                 f'<span class="related__route">{e(q["route"])}, {STATE_NAMES[q["state"]]}</span> '
-                f'<span class="{LEVELS[lv][0]}"><span class="status-mark">{e((st or {}).get("label") or LEVELS[lv][1])}</span></span></li>')
+                f'<span class="{LEVELS[lv][0]}"><span class="status-mark">{e(status_label(st, lv, q["state"]))}</span></span></li>')
     others = sorted(((km(p["lat"], p["lon"], q["lat"], q["lon"]), q, st, lv) for q, st, lv in summary
                      if q["slug"] != p["slug"]), key=lambda x: x[0])
     same = [x for x in others if x[1]["route"] == p["route"]]
@@ -2955,8 +2984,7 @@ def live_words(c, credit):
 
 def status_line(st, level, state, tz, chains=None, last=None):
     """Q38: the official report in one line at the top of a webcam page; the full answers follow further down."""
-    cls, label = LEVELS[level]
-    label = (st or {}).get("label") or label
+    cls, label = LEVELS[level][0], status_label(st, level, state)
     dot = DOT_NAMES[state][0]
     when = ""
     if st and st.get("updated"):
@@ -2967,7 +2995,8 @@ def status_line(st, level, state, tz, chains=None, last=None):
             when += up.strftime(", %b %-d")
     old = " (old report)" if st and st.get("stale_h") else ""
     ch = (": no chain rules reported" if chains == "None reported" else f": chains {e(chains[0].lower() + chains[1:])}") if st and chains else ""
-    src = f"Official {e(dot)} report{when}{old}{ch}" if st else f"No official {e(dot)} report this check"
+    src = f"Official {e(dot)} report{when}{old}{ch}" if st else (
+        f"We don\u2019t carry {e(dot)}\u2019s official report here" if state in NOT_CARRIED else f"No official {e(dot)} report this check")
     if not st and last:
         src += f". Last one, seen {last_seen(*last, tz)}: {e(last_report_words(last[0]))}"
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
@@ -3723,7 +3752,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         page_of = {}  # slug -> (name, path, level, label)
         for slug, (p, st, lv) in passes.items():
             if p["state"] == state:
-                page_of[slug] = (p["name"].split(" (")[0], f"/passes/{slug}/", lv, (st or {}).get("label") or LEVELS[lv][1])
+                page_of[slug] = (p["name"].split(" (")[0], f"/passes/{slug}/", lv, status_label(st, lv, p["state"]))
         for slug, c in roads.items():
             if c["state"] == state:
                 lv, label = ROAD_STATUS.get(slug, ("unknown", LEVELS["unknown"][1]))
@@ -4086,6 +4115,8 @@ def build():
                 re.search(r"chains? (are )?(advised|recommended)", t, re.I) for k, t in st.get("restrictions", []) if k not in INFO_ONLY):
             st["label"] = "Chains advised"  # Idaho 511 "Snow Chains Recommended" on a road it calls dry or wet
         ans = {q: a for q, a, _ in answers(st, level, p["state"])[0]}
+        if not st and p["state"] in NOT_CARRIED:
+            ans = dict.fromkeys(ans, "Unknown")  # the history rows keep what they always said, so nothing reads as a change
         if (level == "snowice" and not st.get("label") and st.get("road") and ans.get("Snow on the road?") == "None reported"
                 and ans.get("Chains?") in ("Required", "Required for some vehicles", "Traction tires required")):
             st["label"] = LAST_CHAINS[ans["Chains?"]].capitalize()  # the report says bare or wet: the chain rule sets the colour
@@ -4116,6 +4147,10 @@ def build():
         official = f"the official {dot_short} report, " if p["state"] != "WY" else ""
         desc = (f"{name}: live webcam analysis, {official}chains and the forecast. "
                 f"Updated every 15 minutes; open for the latest.")
+        if p["state"] in NOT_CARRIED and not web:  # no chain status to promise
+            title = f"{name} Road Conditions: Webcams & Forecast | Conditions Now"
+            desc = (f"{name}: live webcam analysis, the pass forecast and a link to {dot_short}\u2019s official road report. "
+                    f"Updated every 15 minutes; open for the latest.")
         if web:
             n_cams = len(p["cams"])
             desc = (f"{name} webcams: {'both' if n_cams == 2 else 'all ' + str(n_cams)} {dot_short} cameras on {p['route']} in road order, each with its "
@@ -4199,10 +4234,10 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
 {grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
-<div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last)}</div>
+<div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''))}</div>
 <h2>{e(name)} weather</h2>
 {f'{fc_html}<p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
-{history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name))}
+{history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name), p["state"] not in NOT_CARRIED)}
 <h2>About {e(name)}</h2>
 <dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>
 <dt>Highway</dt><dd>{e(p["route"])}, {STATE_NAMES[p["state"]]}</dd>
@@ -4221,7 +4256,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             body = f"""
 {sign}
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
-{verdict(st, level, p['state'], tz, name, p.get('official_url'), last)}
+{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''))}
 {camread}
 {outlook_html(nws, p, now_utc, tz)}
 <h2>{e(name)} webcams</h2>
@@ -4229,7 +4264,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 <p class="note">Camera images from {e(credit)}.{" The line under each image is our own reading, not " + e(credit) + "’s." if p.get("read", True) else " Soon each camera will get its own reading: snow on the road, visibility and traffic."}</p>
 <h2>{e(name)} weather</h2>
 {f'{fc_html}<p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
-{history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name))}
+{history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name), p["state"] not in NOT_CARRIED)}
 <h2>About {e(name)}</h2>
 <dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>
 <dt>Highway</dt><dd>{e(p["route"])}, {STATE_NAMES[p["state"]]}</dd>
@@ -4272,12 +4307,14 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
                    "clear": "clear or no chain controls", "unknown": "without a report"}
 
     def tally_html(items):
-        counts = {k: sum(1 for *_, lv in items if lv == k) for k in LEVELS}
+        away = sum(1 for q, st, _ in items if not st and q["state"] in NOT_CARRIED)  # not "without a report": the agency has one
+        counts = {k: sum(1 for *_, lv in items if lv == k) - (away if k == "unknown" else 0) for k in LEVELS}
         red = {q["state"] == "CA" for q, _, lv in items if lv == "snowice"}  # Caltrans reports chain controls, not snow
         words = dict(tally_words, snowice="with chain controls" if red == {True} else
                      "with snow, ice or chain controls" if True in red else tally_words["snowice"])
         return "".join(f'<li class="{LEVELS[k][0]}"><span class="status-mark">{n} {words[k]}</span></li>'
-                       for k, n in counts.items() if n)
+                       for k, n in counts.items() if n) + (
+            f'<li class="is-unknown"><span class="status-mark">{away} with the official report on the agency\u2019s site only</span></li>' if away else "")
 
     def changed_html(items):
         n = sum(1 for q, *_ in items if changes.get(q["slug"]))
@@ -4308,7 +4345,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         return "".join(
             f'<li><a class="pass-row" href="/passes/{p["slug"]}/">{shield(p["route"])}'
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
-            f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{(st or {}).get("label") or LEVELS[lv][1]}</span>'
+            f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
             f'<span class="pass-row__road">{"" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
             f'{chain_tag(st, lv, state)}{stale_tag(st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
@@ -4475,7 +4512,7 @@ We download camera images every 15 minutes and serve our own copies, credited to
 <li><strong>Washington:</strong> cameras and mountain pass reports from <a href="https://wsdot.com/travel/real-time/mountainpasses">WSDOT</a>.</li>
 <li><strong>Oregon:</strong> cameras and road and weather reports from the Oregon Department of Transportation, via the <a href="https://www.tripcheck.com/">TripCheck</a> API.</li>
 <li><strong>California:</strong> cameras and chain controls from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>.</li>
-<li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras and road conditions from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass camera is operated by <a href="https://www.wyoroad.info/">WYDOT</a>.</li>
+<li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras and road conditions from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>

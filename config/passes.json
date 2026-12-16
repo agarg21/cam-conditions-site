@@ -2339,6 +2339,8 @@
    "lon": -110.95492,
    "elev_ft": 8429,
    "between": "Victor, Idaho and Jackson, Wyoming",
+   "official_url": "https://www.wyoroad.info/highway/conditions/roadclosures.html",
+   "official_find": "On its statewide list, look for WY 22, \u201cBetween Wilson and the Idaho State Line\u201d.",
    "cams": [
     {
      "title": "WY 22 at Teton Pass",
