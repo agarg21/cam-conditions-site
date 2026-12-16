@@ -29,7 +29,7 @@ Road status (semantic only)
 | Level | Class | Colour / tint | Label | Triggered by (official wording) |
 |---|---|---|---|---|
 | Closed | `.is-closed` | #2b1a3d / #ece6f3 | Closed | "closed", "closure" |
-| Snow or ice | `.is-snowice` | #b42318 / #fde7e4 | Snow or ice on the road | snow, ice, slush, chains required, R-1/R-2/R-3, chain control |
+| Snow or ice | `.is-snowice` | #b42318 / #fde7e4 | Snow or ice on the road (Caltrans: Chain controls R-1 to R-3; it reports no road surface) | snow, ice, slush, chains required, R-1/R-2/R-3, chain control |
 | Caution | `.is-caution` | #f5c400 / #fff6cc (ink #5c4500) | Wet road, take care | wet, standing water, traction tires, fog |
 | Clear | `.is-clear` | #1f7a4d / #e2f2e9 | Clear road (CA: No chain controls now) | bare, dry, no chain controls |
 | Unknown | `.is-unknown` | #6b7280 / #eceef1 | No current report | nothing usable |

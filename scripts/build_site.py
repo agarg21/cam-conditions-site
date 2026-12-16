@@ -590,12 +590,22 @@ def caltrans_status(route, cc_rows, near=None):
            and close(c["cc"])]
     if not pts:
         return None
-    active = [p for p in pts if p["statusData"]["status"] not in ("R-0", "")]
-    pick = active or pts[:1]
-    lines = sorted({p["statusData"]["statusDescription"] for p in pick})
-    return {"road": " ".join(lines), "weather": "", "temp": "", "restrictions": [],
-            "updated": None, "chain_points": len(active),
-            "label": None if active else "No chain controls now"}
+    code = lambda p: p["statusData"].get("status") or ""
+    words = lambda p: re.sub(r"\s+", " ", p["statusData"].get("statusDescription") or "").strip()
+    lv = lambda p: cc_level(code(p), words(p))
+    active = [p for p in pts if lv(p) in ("closed", "snowice")]
+    none = [p for p in pts if code(p) == "R-0"]
+    pick = active or none[:1]  # anything else (a garbled row) says nothing we can repeat
+    lines = sorted({words(p) for p in pick})
+    # Caltrans names the control, not the road surface: say "Chain controls R-2", never "Snow or ice on the road"
+    top = max((code(p) for p in active if lv(p) == "snowice"), default="")
+    label = (None if any(lv(p) == "closed" for p in active) else CC_KIND[top] if top else
+             "No chain controls now" if none else None)
+    # truck screening (TS) stops trucks only: its own line, as on the road pages, and it never colours the pass
+    trucks = sorted({words(p) for p in pts if code(p) == "TS" and words(p)})
+    return {"road": " ".join(lines), "weather": "", "temp": "", "restrictions": [("Trucks", t) for t in trucks],
+            "updated": None, "chain_points": len(active), "label": label,
+            "level": min(map(lv, active), default="clear" if none else "unknown")}  # "closed" < "snowice"
 
 
 def txt(v):
@@ -882,8 +892,8 @@ def nd_level(text, category):
     """NDDOT condition wording (legend: Closed / Blocked, No Travel Advised, Ice / Compacted Snow, Snow Covered,
     Scattered Snow Drifts, Frost, Wet / Slush, Seasonal / Good) -> status level. Green = NDDOT's "Seasonal / Good"."""
     t = text.lower()
-    if re.search(r"\bclosed\b|blocked", t):
-        return "closed"
+    if re.search(r"\bclosed\b|blocked|no travel advised|travel (is )?not advised", t):
+        return "closed"  # the hub already counts No Travel Advised with closures, and so does Iowa's Travel Not Advised
     if re.search(r"travel advised|snow|\bice\b|icy|frost|drift|slush", t):
         return "snowice"
     if re.search(r"\bwet\b", t):
@@ -984,7 +994,7 @@ def nd_statewide(run_dir, corridor_routes):
     order = ["closed", "snowice", "caution", "unknown", "clear"]
     num = lambda x: int(re.sub(r"\D", "", x) or 0)
     kind = {"I": 0, "US": 1, "ND": 2}
-    rows.sort(key=lambda x: (order.index(x["lv"]), "no travel" not in x["cond"].lower(), x["cls"] == "normal",
+    rows.sort(key=lambda x: (order.index(x["lv"]), "no travel" in x["cond"].lower(), x["cls"] == "normal",
                              kind.get(x["route"].split("-")[0], 3), "Travel speeds" not in x["cond"],
                              num(x["route"]), x["route"], x["mp"]))
     alerts = []
@@ -1923,13 +1933,15 @@ def stale_tag(st):
     return f'<span class="pass-row__stale">Old report: {age_words(st["stale_h"])} old</span>'
 
 
-INFO_ONLY = {"Notes", "Snow beside the road"}  # shown, but not used to pick the status colour
+INFO_ONLY = {"Notes", "Snow beside the road", "Trucks"}  # shown, but not used to pick the status colour
 
 
 def classify(st):
     """Map official DOT wording to one of the five road-status levels."""
     if not st:
         return "unknown"
+    if st.get("level"):  # Caltrans: from the chain-control code itself, not from words in its sentence
+        return st["level"]
     text = " ".join([st.get("road", "")] + [t for k, t in st.get("restrictions", []) if k not in INFO_ONLY]).lower()
     text = text.replace("no chain controls", "").replace("no restrictions", "").replace("no report", "")
     if not text.strip():
@@ -2071,7 +2083,7 @@ def answers(st, level, state):
     none_said = re.search(r"no restrictions?|no chain controls?|\br-0\b", ctext, re.I)
     ctext = re.sub(r"no chain controls?[^.;]*", "", ctext, flags=re.I)
     if chain_feed and not st.get("chain_points"):
-        ans = "None reported"
+        ans = "None reported" if level != "unknown" else "Unknown"
     elif re.search(r"chains?[^.;]{0,40}\brequired|\br-[123]\b|chain controls? (are )?in effect", ctext, re.I):
         some = (re.search(r"towing|10,000|gvw|commercial|truck|oversize|semi|vehicles over", ctext, re.I)
                 and not re.search(r"all vehicles", ctext, re.I))
@@ -2997,6 +3009,49 @@ def caltrans_segments(cc_rows, c):
     return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
 
 
+HOT_MAX = 8  # sections named in a road page's verdict; the rest are counted and linked
+
+
+def hot_rank(s):
+    """How early a section belongs in a road page's verdict, from the agency's own wording: 0 closed, 1 no travel advised,
+    2 severe driving or chains required (Caltrans R-3), 3 covered or icy (R-2), 4 in places, patches, frost, slush (R-1)."""
+    t = f'{s["cond"]} {s["kind"]}'.lower()  # Iowa DOT's class ("completely covered with ice") is in the kind
+    if re.search(r"no travel|travel (is )?not advised", t):
+        return 1
+    if s["lv"] == "closed":
+        return 0
+    if s["kind"].startswith("Chain controls R-"):
+        return {"3": 2, "2": 3}.get(s["kind"][-1], 4)
+    if re.search(r"severe driving|chains? (are )?required|traction tires required", t):
+        return 2
+    if re.search(r"covered|compact|packed|\bic[ey]\b|\bsnow\b", t) and not re.search(r"patch|spots|places|partially|scattered", t):
+        return 3
+    return 4
+
+
+def hot_list(segs, li, noun, anchor, what):
+    """The verdict's list of closed, snowy or icy sections: worst first, road order within a level, at most HOT_MAX.
+    What is left out is counted with a link to the full list (a closed section used to drop out when eight snowy ones
+    came before it on the road, and nothing said the list was cut)."""
+    hot = sorted((s for s in segs if s["lv"] in ("closed", "snowice")), key=hot_rank)  # sorted() keeps road order in a level
+    if not hot:
+        return ""
+    more = len(hot) - HOT_MAX
+    tail = ""
+    if more > 0:
+        plain = noun[:-1] if more == 1 else noun
+        left = {s["lv"] for s in hot[HOT_MAX:]}
+        if "closed" in left:
+            what = "a closure" if left == {"closed"} else what.replace(" or ", ", ") + " or a closure"
+        tail = f'<li><a href="#{anchor}">{more} more {plain} with {what}</a></li>'
+    return f'<ul class="checklist">{"".join(li(s) for s in hot[:HOT_MAX])}{tail}</ul>'
+
+
+def more_closures(n, agency, anchor):
+    """Link to the alerts below when a page names only the first three closure alerts on top."""
+    return f'<li><a href="#{anchor}">{n} more {agency} closure alert{"s" if n > 1 else ""}</a> below</li>' if n > 0 else ""
+
+
 def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest=None):
     """A Caltrans chain-control area page (e.g. /roads/big-bear/): every chain-control point on the routes in,
     wording as published, plus the Caltrans cameras on the climbs and the NWS forecast. Returns (html, worst, label)."""
@@ -3007,11 +3062,13 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     worst = min((s["lv"] for s in segs), key=order.index) if segs else "unknown"
     kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
     label = ("No chain controls now" if worst == "clear" else
-             (kinds[0] if len(kinds) == 1 and worst == "snowice" else LEVELS[worst][1]))
+             (kinds[0] if len(kinds) == 1 else "Chain controls in effect") if worst == "snowice" else LEVELS[worst][1])
     shut = list(dict.fromkeys(s["where"] for s in segs if s["lv"] == "closed"))
     if worst == "closed" and len(shut) <= 2 and any(s["lv"] != "closed" for s in segs):
         # Q20 Highway 89: one seasonal closure (Monitor Pass) on a 240-mile route; say where, not "Closed" for all of it
         label = "Closed at " + " and ".join(w.title() if w.isupper() else w for w in shut)
+    elif worst == "closed" and any(s["lv"] != "closed" for s in segs):
+        label = f'Closed at {sum(1 for s in segs if s["lv"] == "closed")} checkpoints'  # not "Closed" for every road in the area
     name, short, path = c["name"], c["short"], f"/roads/{c['slug']}/"
     names = [x["name"] for x in c["cc_routes"]]
     route_words = c.get("route_words") or (  # I-5 California: two stretches of one route
@@ -3029,11 +3086,25 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
                     f'{e(kind[:1].lower() + kind[1:])}</span></li>'
                     for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
     active = [s for s in segs if s["lv"] in ("closed", "snowice")]
-    where_now = ""
-    if active:
-        where_now = '<ul class="checklist">' + "".join(
-            f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"])}</li>'
-            for s in active[:8]) + "</ul>"
+    if len(active) > HOT_MAX and len({s["route"] for s in active}) > 1:
+        # a storm: one line per route, so a long first route (I-80, 36 checkpoints) can't push the others off the list
+        lines = []
+        for rt in names:
+            rs = [s for s in segs if s["route"] == rt]
+            on_rt = sorted((s for s in rs if s["lv"] in ("closed", "snowice")), key=hot_rank)
+            if not on_rt:
+                continue
+            at = []
+            for k in dict.fromkeys(s["kind"] for s in on_rt):
+                pts = [s["where"] for s in on_rt if s["kind"] == k]
+                spots = list(dict.fromkeys(pts))
+                at.append(f"{k[:1].lower() + k[1:]} at " + (" and ".join(spots) if k == "Closed" and len(spots) <= 2 else str(len(pts))))
+            lines.append(f'<li><strong>{e(rt)}</strong>: {e("; ".join(at))} ({len(rs)} checkpoint{"s" if len(rs) > 1 else ""} in all)</li>')
+        where_now = f'<ul class="checklist">{"".join(lines)}</ul>'
+    else:
+        where_now = hot_list(segs, lambda s: (
+            f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"] if len(active) <= HOT_MAX else s["kind"])}</li>'),
+            "checkpoints", "sections", "chain controls")
     truck_now = truck_html = ""
     if trucks:  # Caltrans truck screening (TS): trucks stop and must carry chains; the car rows above still apply
         at = "; ".join(f'{t["route"]} {t["where"]}{", " + t["dir"] if t["dir"] else ""}' for t in trucks)
@@ -3104,7 +3175,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
 <p class="route-line">{shield(c['route'])}<span>{e(route_words)} between {e(c['between'])}</span></p>
 {verdict_html}
 {out_html}
-<h2>Chain controls on {e(on)}</h2>
+<h2 id="sections">Chain controls on {e(on)}</h2>
 {seg_html}{truck_html}
 <p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each route. Wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 <h2>{e(short)} road webcams</h2>
@@ -3149,6 +3220,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
     worst = min((s["lv"] for s in segs), key=order.index) if segs else "unknown"
     kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
     label = kinds[0] if len(kinds) == 1 and worst != "unknown" else LEVELS[worst][1]
+    if worst == "closed" and all(hot_rank(s) == 1 for s in segs if s["lv"] == "closed"):
+        label = "No travel advised"  # NDDOT: not a closure, so never call it one
     short, path = c["short"], f"/roads/{c['slug']}/"
     title = f"{short} {stname} Road Conditions & Webcams | Conditions Now"
     wsdot_pass_names = " and ".join(re.sub(r"\s+(I-\d+|US \d+|SR ?\d+)$", "", w["name"]).strip()  # "Manastash Ridge"
@@ -3187,14 +3260,14 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
             return ""
         t = s["updated"].astimezone(tz).strftime("%-I:%M %p %Z, %b %-d")
         return f'{ag["agency"]} report updated {t}' + (f'. {ag["expired_one"]}' if s["expired"] and ag["expired_one"] else "")
-    hot = [s for s in segs if s["lv"] in ("closed", "snowice")]
-    where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{e(where(s))}</strong>: {e(s["cond"])}</li>'
-                                                    for s in hot[:8]) + "</ul>") if hot else ""
+    where_now = hot_list(segs, lambda s: f'<li><strong>{e(where(s))}</strong>: {e(s["cond"])}</li>', noun, "sections",
+                         "snow, ice or required chains" if c["source"] in ("odot-rw", "wsdot-alerts") else "snow or ice")
     n_exp, exp_txt = sum(1 for s in segs if s["expired"]), ag["expired"]
     n_closed = sum(1 for a in alerts if a["closed"])
     if n_closed:  # closure alerts go at the top of the verdict, wording as published
         where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{agency} closure</strong>: {e(a["msg"])}</li>'
-                                                        for a in [x for x in alerts if x["closed"]][:3]) + "</ul>") + where_now
+                                                        for a in [x for x in alerts if x["closed"]][:3])
+                     + more_closures(n_closed - 3, agency, "alerts") + "</ul>") + where_now
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
                     f'<p class="verdict__source">Right now, {"the only" if len(segs) == 1 else "worst"} {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>'
@@ -3216,7 +3289,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
         return f'{agency} updated {a["updated"].astimezone(tz).strftime("%-I:%M %p %Z, %b %-d, %Y")}' if a["updated"] else ""
     alerts_html = ""
     if c["source"] in ALERTS:
-        alerts_html = (f'<h2>{agency} alerts on {e(short)}</h2><ul class="segments">' + "".join(
+        alerts_html = (f'<h2 id="alerts">{agency} alerts on {e(short)}</h2><ul class="segments">' + "".join(
             f'<li class="{"is-closed" if a["closed"] else "is-unknown"}"><span class="status-mark">{e(a["cat"])}'
             f'{f" ({agency} flags a road closure)" if a["closed"] and a["cat"] != "Closure" else ""}</span>'
             f'<span class="segments__where">{e(a["msg"])}</span>'
@@ -3241,7 +3314,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
 <h1 class="page-title">{e(short)} {stname} road conditions</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across {stname}, {e(c['between'])}</span></p>
 {verdict_html}
-<h2>{e(short)} road {"conditions" if noun == "segments" else "reports"} by section</h2>
+<h2 id="sections">{e(short)} road {"conditions" if noun == "segments" else "reports"} by section</h2>
 <ul class="segments">{seg_html}</ul>
 <p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {checked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 {alerts_html}<h2>{e(short)} {stname} webcams</h2>
@@ -3374,14 +3447,16 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                         f'<p class="verdict__source">Right now, worst segment on {e(c["short"])} in Iowa, from {dot}</p>'
                         f'<h2 class="verdict__label">{e(label)}</h2>'
                         f'<ul class="tally">{tally}</ul>'
-                        f'<p class="verdict__meta">Wording as published by {dot}. Closures, crashes and construction are not '
+                        + hot_list(segs, lambda s: f'<li><strong>{e(s["where"])}</strong>: {e(s["kind"])}</li>', "segments",
+                                   "sections", "snow or ice")
+                        + f'<p class="verdict__meta">Wording as published by {dot}. Closures, crashes and construction are not '
                         f'included here: see <a href="{link}">511ia.org</a> right before you drive.</p></section>')
         body = f"""
 {crumbs_html(trail)}
 <h1 class="page-title">{e(c['short'])} Iowa road conditions</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across Iowa, between {e(c['between'])}</span></p>
 {verdict_html}
-<h2>{e(c['short'])} road conditions by segment</h2>
+<h2 id="sections">{e(c['short'])} road conditions by segment</h2>
 <ul class="segments">{seg_html}</ul>
 <p class="note">{"West to east" if c.get("order") == "lon" else "South to north"}. Segments and wording from <a href="{link}">{dot}</a>, checked {checked}.</p>
 <h2>{e(c['short'])} Iowa webcams</h2>
@@ -3737,7 +3812,8 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=()):
         focus += f'<p class="verdict__stale">{n_unk} of {n} segments have no condition we can read.</p>'
     if closed_alerts:
         focus += ('<ul class="checklist">' + "".join(f'<li><strong>NDDOT closure</strong>: {e(a["msg"])}</li>'
-                                                     for a in closed_alerts[:3]) + "</ul>")
+                                                     for a in closed_alerts[:3])
+                  + more_closures(len(closed_alerts) - 3, "NDDOT", "alerts") + "</ul>")
     chips = [(k, cls.get(k, 0)) for k in ("closed", "notravel")] + [
         (k, cls.get(k, 0)) for k in ("ice", "snow", "wet", "unknown", "normal") if cls.get(k)]
     lvl = {"closed": "closed", "notravel": "closed", "ice": "snowice", "snow": "snowice", "wet": "caution",
@@ -3806,7 +3882,7 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=()):
         f'<span class="segments__fc">{e("; ".join(x for x in (a["dir"], when(a["updated"], "%-I:%M %p %Z, %b %-d, %Y")) if x))}</span></li>'
         for a in alerts) or '<li class="is-unknown"><span class="status-mark">No NDDOT alerts right now</span></li>'
     top = verdict + seg_html + cam_html
-    rest_html = (f'<h2>NDDOT alerts statewide</h2><ul class="segments">{al_html}</ul>'
+    rest_html = (f'<h2 id="alerts">NDDOT alerts statewide</h2><ul class="segments">{al_html}</ul>'
                  f'<p class="note">Wording as published by NDDOT; rest-area notices and alerts past NDDOT\u2019s own end time are '
                  f'left out. Check <a href="{link}">{e(link.split("//")[1].rstrip("/"))}</a> right before you drive.</p>')
     return top, rest_html
@@ -4085,7 +4161,10 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 
     def tally_html(items):
         counts = {k: sum(1 for *_, lv in items if lv == k) for k in LEVELS}
-        return "".join(f'<li class="{LEVELS[k][0]}"><span class="status-mark">{n} {tally_words[k]}</span></li>'
+        red = {q["state"] == "CA" for q, _, lv in items if lv == "snowice"}  # Caltrans reports chain controls, not snow
+        words = dict(tally_words, snowice="with chain controls" if red == {True} else
+                     "with snow, ice or chain controls" if True in red else tally_words["snowice"])
+        return "".join(f'<li class="{LEVELS[k][0]}"><span class="status-mark">{n} {words[k]}</span></li>'
                        for k, n in counts.items() if n)
 
     def changed_html(items):
@@ -4118,7 +4197,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<li><a class="pass-row" href="/passes/{p["slug"]}/">{shield(p["route"])}'
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{(st or {}).get("label") or LEVELS[lv][1]}</span>'
-            f'<span class="pass-row__road">{"" if (st or {}).get("label") else e((st or {}).get("road") or "")}</span>'
+            f'<span class="pass-row__road">{"" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
             f'{chain_tag(st, lv, state)}{stale_tag(st)}{changes.get(p["slug"], "")}'
             f'{fc_tag(p["slug"])}</span>'
             f'{thumb(p["slug"])}</a></li>'
