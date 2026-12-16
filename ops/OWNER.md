@@ -268,3 +268,5 @@
   who signs (himself as an individual running conditionsnow.com?), the address for the MOU, then Claude in chat replies with
   questions (individual OK? good-standing needed? IP rule?) and the filled company block, unsigned. Not a lawyer: owner may want a
   lawyer to read the indemnity clause before signing.
+  UPDATE 2026-12-16 19:10Z (operator): should the same reply to WYDOT also ask to quote its road report for WY 22 (open/closed, chain law, conditions)?
+  Recommend YES: Teton Pass is our only page without an official status, and the MOU covers images only. Until then the page links to WYDOT's report.
