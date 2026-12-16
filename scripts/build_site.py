@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 import history as hist
 import keep
 import read_cams
-from collect import card_file
+from collect import OLD_IMG_MIN, card_file, image_time, old_image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "_site")
@@ -160,7 +160,12 @@ def stale_fill_hf(run_dir, manifest, fetched):
             for m in old.get("cams", []):
                 k = (m.get("pass"), m.get("cam"))
                 if k in need and k not in found and m.get("saved") and m.get("url") == need[k].get("url"):
-                    found[k] = (f'{folder}/{k[0]}/{k[1]}.jpg', ot)
+                    try:  # the run that first got this photo: a camera stuck for over 3 h is not "under 3 h old"
+                        first = datetime.fromisoformat(m["since"])
+                    except (KeyError, TypeError, ValueError):
+                        first = ot
+                    if first > fetched - STALE_MAX:
+                        found[k] = (f'{folder}/{k[0]}/{k[1]}.jpg', first)
         tmp = tempfile.mkdtemp(prefix="stale-")
 
         def get(item):
@@ -489,15 +494,35 @@ def missed_cams(cams, credit, place):
     return f"We got no usable image this check from {names}. {opens} {html.escape(credit)}’s newest image{'' if len(links) == 1 else 's'}."
 
 
+def old_cls(m, fetched):
+    """' cam--old' for a camera card whose image is over OLD_IMG_MIN old (a D37b copy says its age itself)."""
+    return " cam--old" if not m.get("stale_t") and old_image(m, fetched) else ""
+
+
 def cam_when(m, fetched, checked, tz):
-    """Caption time for one camera: 'checked <run time>', or for a D37b copy the image's own time, its age and why."""
+    """Caption time for one camera, on every page: 'Image 6:15 AM PST (2 min old)' when the agency gives the image's own
+    time; 'Same image since 5:02 AM MST' when it does not but keeps sending a photo we first got over OLD_IMG_MIN ago
+    (Monida Pass, 2026-12-16); for a D37b copy when we copied it and why; else 'checked <run time>'. Over OLD_IMG_MIN the
+    card is greyed (old_cls, and the page script while it stays open) and says 'Old image'."""
     st = m.get("stale_t")
     if not st:
-        return f'<time datetime="{fetched.isoformat()}">checked {checked}</time>'
+        t, exact = image_time(m)
+        if not t or not (exact or old_image(m, fetched)):
+            return f'<time datetime="{fetched.isoformat()}">checked {checked}</time>'
+        mins = max(0, int((fetched - t).total_seconds() // 60))
+        ago = f"{mins} min old" if mins < 60 else f"{mins // 60} h {mins % 60} min old"
+        at = t.astimezone(tz)
+        day = "" if at.date() == fetched.astimezone(tz).date() else at.strftime(", %b %-d")
+        age = f'<span data-img="{t.isoformat()}">{ago}</span>'
+        if not exact:
+            return (f'<time datetime="{t.isoformat()}">Same image since {at.strftime("%-I:%M %p %Z")}{day}</time>'
+                    f'<span class="cam__old">At least {age}: it may not show the road now</span>')
+        return (f'<time datetime="{t.isoformat()}">Image {at.strftime("%-I:%M %p %Z")}{day} ({age})</time>'
+                f'<span class="cam__old">Old image: it may not show the road now</span>')
     mins = max(0, int((fetched - st).total_seconds() // 60))
     ago = f"{mins}m ago" if mins < 60 else f"{mins // 60}h {mins % 60}m ago" if mins % 60 else f"{mins // 60}h ago"
     who = next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), "The agency")
-    return (f'<time datetime="{st.isoformat()}">Image from {st.astimezone(tz).strftime("%-I:%M %p")} ({ago})</time>'
+    return (f'<time datetime="{st.isoformat()}">Our copy from {st.astimezone(tz).strftime("%-I:%M %p")} ({ago})</time>'
             f'<span class="cam__stale">{who}’s camera server is refusing our newer requests.</span>')
 
 
@@ -1413,7 +1438,7 @@ def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=
                     continue
                 shown.add(slug)
                 where = f'{r["route"]}: {r["where"]}' if r["route"] else r["where"]
-                figs.append(f'<figure class="cam"><img src="{m["site_url"]}" alt="Montana webcam: {e(m["title"])}" '
+                figs.append(f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="Montana webcam: {e(m["title"])}" '
                             f'width="640" height="360" {LAZY if figs else ""}decoding="async">'
                             f'<figcaption data-nosnippet><span>{e(m["title"])} (<a href="/passes/{slug}/">pass page</a>)</span>'
                             f'<span>MDT on {e(where)}: {e(r["cond"])}</span>'
@@ -1692,7 +1717,7 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
                 if (route == r["route"] and w - pad <= lon <= ea + pad and s - pad <= lat <= nn + pad
                         and key not in shown and len(figs) < 4):
                     shown.add(key)
-                    figs.append(f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(route)} Iowa webcam: '
+                    figs.append(f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(route)} Iowa webcam: '
                                 f'{e(m["title"])}" width="640" height="360" {LAZY if figs else ""}decoding="async">'
                                 f'<figcaption data-nosnippet><span>{e(m["title"])}</span>'
                                 f'<span>Near this camera: {e(r["kind"].lower())}, {e(r["route"])} '
@@ -2687,6 +2712,8 @@ def camread_html(p, rows, cams, fetched, tz, credit):
         cls = "is-unknown"
         head = ("No camera image to read right now" if not cams else
                 "Too dark for a camera reading" if dark else "Can’t tell from cameras right now")
+        read_set = [c for c in cams if c["cam"] in p.get("read_cams", read_cams.READ_CAMS)]
+        stuck = not dark and bool(read_set) and all(old_cls(c, fetched) for c in read_set)
         clear = [r for r in rows if confident(r)]
         recent = [r for r in latest.values() if confident(r) and (fetched - r["_t"]).total_seconds() <= CALM]
         if recent and not dark:
@@ -2707,6 +2734,10 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             r = clear[-1]
             lines.append(f"Last clear look: {hm(r['_t'])}{'' if r['_t'].astimezone(tz).date() == fetched.astimezone(tz).date() else ' yesterday'}, "
                          f"{LANE_WORDS[r['s']]}.")
+        if stuck:  # read_cams never reads an old image: say why there is no reading
+            lines.append(f"The newest image we get is more than {OLD_IMG_MIN} minutes old, so we don’t read it."
+                         if len(read_set) == 1 else
+                         f"The newest images we get are more than {OLD_IMG_MIN} minutes old, so we don’t read them.")
         if dark and cams:
             lines.append("Next reading after first light.")
     # trend, for drivers arriving later
@@ -2882,31 +2913,6 @@ def cap_line(caps, c):
     return f'<span class="cam__reading">{e(caps[c["cam"]])}</span>' if c["cam"] in caps else ""
 
 
-OLD_IMG_MIN = 30  # Q38: an image older than this (agency's own Last-Modified time) is greyed and marked "Old image"
-
-
-def img_time(c):
-    """The agency's own time for this image (Last-Modified, recorded by collect.py), or None."""
-    try:
-        return datetime.fromisoformat(c["lm"]) if c.get("lm") else None
-    except ValueError:
-        return None
-
-
-def img_age_html(c, fetched, checked, tz):
-    """Q38 caption time: 'Image 6:15 AM PST (2 min old)' from the agency's own image time; images older than
-    OLD_IMG_MIN say 'Old image'. A D37b copy or a camera without the header keeps the old caption."""
-    t = img_time(c)
-    if c.get("stale_t") or not t:
-        return cam_when(c, fetched, checked, tz), False
-    mins = max(0, int((fetched - t).total_seconds() // 60))
-    old = mins > OLD_IMG_MIN
-    ago = f"{mins} min old" if mins < 60 else f"{mins // 60} h {mins % 60} min old"
-    return (f'<time datetime="{t.isoformat()}">Image {t.astimezone(tz).strftime("%-I:%M %p %Z")} '
-            f'(<span data-img="{t.isoformat()}">{ago}</span>)</time>'
-            f'<span class="cam__old">Old image: it may not show the road now</span>'), old
-
-
 def mp_words(c, ref_mp, sides, anchor="the summit"):
     """'6.8 mi west of the summit' from mileposts (road miles along the route); within 0.5 mi: 'at the summit'.
     A pass page that is not a summit ("summit": false, e.g. Government Camp) measures from the place instead."""
@@ -2928,9 +2934,9 @@ def webcam_fig(c, i, name, route, fetched, checked, tz, caps, credit, ref_mp=Non
                anchor="the summit"):
     """One camera card for the webcam-first pass pages (Q38): image, place + milepost, agency image time and age,
     our reading when we have one, and the link to the agency's newest image."""
-    when, old = img_age_html(c, fetched, checked, tz)
+    when, old = cam_when(c, fetched, checked, tz), old_cls(c, fetched)
     where = mp_words(c, ref_mp, sides, anchor)
-    cls = "cam" + (" cam--lead" if lead else "") + (" cam--old" if old else "")
+    cls = "cam" + (" cam--lead" if lead else "") + old
     return (f'<figure class="{cls}"><img src="{c["site_url"]}" alt="{e(cam_alt(name, route, c))}" '
             f'width="640" height="480" {LAZY if i and not lead else ""}decoding="async">'
             f'<figcaption data-nosnippet><span class="cam__title">{e(c["title"])}</span>'
@@ -3247,9 +3253,9 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     if not seg_html:
         seg_html = '<ul class="segments"><li class="is-unknown"><span class="status-mark">No current report</span></li></ul>'
     cam_html = "".join(
-        f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} road webcam: {e(m["title"])}" '
+        f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(short)} road webcam: {e(m["title"])}" '
         f'width="640" height="480" {LAZY if i else ""}decoding="async">'
-        f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+        f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
         f'<a class="cam__live" href="{e(m["url"])}" rel="noopener">Newest image from Caltrans</a></figcaption></figure>'
         for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
     nws = nws_bundle(fcp["lat"], fcp["lon"]) if fcp else {}
@@ -3396,7 +3402,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
             f'<p class="note">Incidents, collisions, construction and closures as {agency} lists them, {c.get("order_words") or "west to east"}, checked {checked}. '
             f'Rest-area notices{" and alerts past NDDOT’s own end time" if c["source"] == "nd-rcrs" else ""} are left out.</p>')
     cam_html = "".join(
-        f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
+        f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
         f'width="640" height="{389 if c["source"] == "idaho-511" else 360 if c["source"] in ("nd-rcrs", "mdt-rwis") else 480}" {LAZY if i else ""}decoding="async">'
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
         f'</figcaption></figure>' for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
@@ -3535,9 +3541,9 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                         f'{e(kind.lower())}</span></li>'
                         for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
         cam_html = "".join(
-            f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(c["short"])} Iowa webcam: {e(m["title"])}" '
+            f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(c["short"])} Iowa webcam: {e(m["title"])}" '
             f'width="640" height="360" {LAZY if i else ""}decoding="async">'
-            f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
+            f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
             f'</figcaption></figure>' for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
         trail = [("All passes", "/"), ("Iowa", "/states/iowa/"), (c["short"], None)]
         verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
@@ -3678,13 +3684,13 @@ def statecam_fig(m, route, mp, links, cap, fetched, tz, credit, owner=None):
     """One camera card on a state camera page (Q39): image (lazy), place, milepost, agency image time and age, our
     reading when the pass page has one, the pages it belongs to and the agency's newest image. A camera the agency
     serves for someone else ("owner": Tollgate Trailfinders on TripCheck) credits that owner, as the pass page does."""
-    when, old = img_age_html(m, fetched, fetched.astimezone(tz).strftime("%-I:%M %p %Z"), tz)
+    when, old = cam_when(m, fetched, fetched.astimezone(tz).strftime("%-I:%M %p %Z"), tz), old_cls(m, fetched)
     place = statecam_place(m["title"])
     who = owner or credit
     mp = None if mp is None else Decimal(str(mp)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)  # 221.45 -> 221.5
     alt = (f"{who} camera: {route} at milepost {mp}, {place}" if mp is not None else f"{who} camera: {route}, {place}")
     pages = ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in links)
-    return (f'<figure class="cam{" cam--old" if old else ""}"><img src="{m["site_url"]}" alt="{e(alt)}" width="640" '
+    return (f'<figure class="cam{old}"><img src="{m["site_url"]}" alt="{e(alt)}" width="640" '
             f'height="480" {LAZY}decoding="async"><figcaption data-nosnippet><span class="cam__title">{e(place)}</span>'
             f'{f"<span>Milepost {mp}</span>" if mp is not None else ""}{when}'
             f'{f"""<span class="cam__reading">{e(cap)}</span>""" if cap else ""}'
@@ -3963,7 +3969,7 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=()):
                 if route == r["route"] and lo - 2 <= mp <= hi + 2 and m["cam"] not in shown and len(figs) < 4:
                     shown.add(m["cam"])
                     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
-                    figs.append(f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(route)} {e(sname)} webcam: '
+                    figs.append(f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(route)} {e(sname)} webcam: '
                                 f'{e(m["title"])}" width="640" height="360" {LAZY if figs else ""}decoding="async">'
                                 f'<figcaption data-nosnippet><span>{e(m["title"])}</span>'
                                 f'<span>On {e(where(r))}: {e(r["cond"])}</span>{cam_when(m, fetched, checked, tz)}'
@@ -4120,7 +4126,7 @@ def build():
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
         cam_html = "".join(
-            f'<figure class="cam"><img src="{c["site_url"]}" alt="{e(name)} webcam: {e(c["title"])}" '
+            f'<figure class="cam{old_cls(c, fetched)}"><img src="{c["site_url"]}" alt="{e(name)} webcam: {e(c["title"])}" '
             f'width="640" height="480" {LAZY if i else ""}decoding="async">'
             f'<figcaption data-nosnippet><span>{e(c["title"])}</span>{cam_when(c, fetched, checked, tz)}'
             f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">Newest image from {e(short_credit)}</a>'
@@ -4190,7 +4196,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {lead_html}
 {daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
 {camread}
-{strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None, lead_word)}
+{strip_html(strips.get(p["slug"], []), name, short_credit, tz, image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
 {grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last)}</div>

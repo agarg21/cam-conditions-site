@@ -243,6 +243,50 @@ def last_modified(url):
         return None
 
 
+# Servers whose Last-Modified is the photo's own time: it matches the time printed on the image to within a few minutes (read
+# on all 387 images 2026-12-16). Idaho 511 stamps every answer with the moment we ask, Iowa DOT re-stamps its files: Monida
+# Pass sent its 4:42 AM photo all morning as brand new. Those two get no "lm"; same_since (keep.py seen) covers them.
+TIMED_HOSTS = ("cwwp2.dot.ca.gov", "tripcheck.com", "images.wsdot.wa.gov", "mt.cdn.iteris-atis.com", "www.dot.nd.gov")
+RESTAMP = timedelta(minutes=10)  # an image time this much later than our first copy of the same photo is a new stamp, not a new photo
+OLD_IMG_MIN = 30  # an image older than this is greyed, marked "Old image" and never read (pages, read_cams)
+IDAHO_BAR = 0.09  # Idaho 511 adds a black bar with its own clock (9% of the height, under the photo): not part of the photo
+
+
+def photo_hash(body, url):
+    """What stays the same while a camera sends the same photo: the file's hash, or for Idaho 511 (which may redraw its
+    clock bar under an unchanged photo) the hash of the pixels above that bar, which include the camera's own clock."""
+    if "511.idaho.gov" in url:
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(body)).convert("RGB")
+            w, h = im.size
+            return "px:" + hashlib.sha1(im.crop((0, 0, w, h - int(h * IDAHO_BAR))).tobytes()).hexdigest()
+        except Exception:  # noqa: BLE001 (no Pillow, odd file): the file's own hash still catches an identical answer
+            pass
+    return hashlib.sha1(body).hexdigest()
+
+
+def image_time(c):
+    """Latest time this manifest image can have been taken, as (time, exact): the agency's own image time, or earlier when
+    we already had the same photo then ("since", from keep.py seen). (None, False) when neither is known."""
+    t = {}
+    for k in ("lm", "since"):
+        try:
+            t[k] = datetime.fromisoformat(c[k])
+        except (KeyError, TypeError, ValueError):
+            pass
+    if "lm" in t and ("since" not in t or t["lm"] - t["since"] < RESTAMP):
+        return t["lm"], True
+    return t.get("since"), False
+
+
+def old_image(c, now):
+    """True when the image is known to be more than OLD_IMG_MIN old at `now`."""
+    t, _ = image_time(c)
+    return bool(t) and now - t > timedelta(minutes=OLD_IMG_MIN + 1)  # the pages count whole minutes
+
+
 def caltrans_placeholder(body):
     """True when a Caltrans camera sends its text card instead of a photo ('Temporarily Unavailable', 'Down for
     Construction'): a valid 320x260 JPEG, white with dark-blue words above Caltrans' usual grey time bar, re-stamped
@@ -324,8 +368,8 @@ def camera(rec, out, hosts):
         if problem is None:
             with open(os.path.join(out, rec["pass"], f'{rec["cam"]}.jpg'), "wb") as f:
                 f.write(body)
-            rec["saved"] = True
-            if last_modified(url):
+            rec.update(saved=True, photo=photo_hash(body, url), got=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+            if any(h in url for h in TIMED_HOSTS) and last_modified(url):
                 rec["lm"] = last_modified(url)
         else:
             rec.update(saved=False, problem=problem)

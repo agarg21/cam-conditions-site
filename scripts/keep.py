@@ -12,6 +12,10 @@ Never our readings, labels or anything else from the dataset.
   keep/cams/index.json              {"saved_at": run time, "cams": {"<pass>/<cam>": {"url", "t"}}}
   keep/cams/<pass>/<cam>.jpg        the newest image fetched from a D37b host, at most MAX_AGE old
 
+  keep/seen.json                    {camera url: {"photo": hash, "t": first run that got this photo, "last": latest run}}
+
+  keep.py seen    after the fetch, before the readings: marks cameras that still send a photo we already had ("since" in
+                  manifest.json), so an agency that re-stamps a stuck image (Idaho 511, Iowa DOT) can't make it look new
   keep.py save    after the build (always exits 0: losing this copy must never fail a run)
 """
 import glob
@@ -26,6 +30,8 @@ KEEP = os.path.join(ROOT, "keep")
 STATUS, CAMS = os.path.join(KEEP, "status"), os.path.join(KEEP, "cams")
 HOSTS = ("511.idaho.gov",)      # same hosts as build_site.STALE_HOSTS
 MAX_AGE = timedelta(hours=3)    # same limit as build_site.STALE_MAX
+SEEN = os.path.join(KEEP, "seen.json")
+SEEN_AGE = timedelta(days=2)    # forget a camera we got no image from for this long
 FRESH = timedelta(minutes=50)   # saved by the run before this one: nothing newer can be in the dataset
 
 
@@ -59,6 +65,56 @@ def cam_copies(need, fetched):
     return out, bool(saved_at and timedelta(0) <= fetched - saved_at <= FRESH)
 
 
+def newest_manifest():
+    runs = sorted(glob.glob(os.path.join(ROOT, "out", "*", "*", "manifest.json")))
+    if not runs:
+        return None, None
+    with open(runs[-1]) as f:
+        return runs[-1], json.load(f)
+
+
+def seen():
+    """Compare each camera's photo with the one the runs before got. Same photo: its manifest row gets "since" = the first
+    run that had it (the photo is at least that old). Returns a log line."""
+    path, man = newest_manifest()
+    if not man:
+        return None
+    try:
+        with open(SEEN) as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
+    now, out, n, stuck = datetime.fromisoformat(man["fetched_at"]), {}, 0, []
+    for u, x in old.items():
+        try:
+            if timedelta(0) <= now - datetime.fromisoformat(x["last"]) <= SEEN_AGE and datetime.fromisoformat(x["t"]) <= now:
+                out[u] = x
+        except (KeyError, TypeError, ValueError):
+            continue
+    prev = dict(out)  # two pages can share one camera: compare both with the earlier runs, never with each other
+    for m in man.get("cams", []):
+        u, h = m.get("url"), m.get("photo")
+        if not (m.get("saved") and u and h):
+            continue
+        x = prev.get(u)
+        if x and x.get("photo") == h:
+            n += 1
+            m["since"] = x["t"]
+            out[u] = {"photo": h, "t": x["t"], "last": man["fetched_at"]}
+            if now - datetime.fromisoformat(x["t"]) > timedelta(minutes=30):
+                stuck.append(f'{m["pass"]}/{m["cam"]} since {x["t"][:16]}Z')
+        else:
+            out[u] = {"photo": h, "t": m.get("got") or man["fetched_at"], "last": man["fetched_at"]}
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(man, f, indent=1)
+    os.replace(tmp, path)
+    os.makedirs(KEEP, exist_ok=True)
+    with open(SEEN, "w") as f:
+        json.dump(out, f)
+    return f'{n} of {len(man.get("cams", []))} cameras sent the photo we already had; over 30 min: {", ".join(stuck) or "none"}'
+
+
 def save_status(now):
     os.makedirs(STATUS, exist_ok=True)
     days = {(now - timedelta(days=n)).date().isoformat() + ".jsonl" for n in (0, 1)}
@@ -75,12 +131,10 @@ def save_status(now):
 
 
 def save_cams():
-    runs = sorted(glob.glob(os.path.join(ROOT, "out", "*", "*", "manifest.json")))
-    if not runs:
+    path, man = newest_manifest()
+    if not man:
         return None
-    with open(runs[-1]) as f:
-        man = json.load(f)
-    run_dir, t = os.path.dirname(runs[-1]), datetime.fromisoformat(man["fetched_at"])
+    run_dir, t = os.path.dirname(path), datetime.fromisoformat(man["fetched_at"])
     _, idx = cams_index()
     for m in man.get("cams", []):
         src = os.path.join(run_dir, str(m.get("pass")), f'{m.get("cam")}.jpg')
@@ -88,7 +142,7 @@ def save_cams():
             dst = os.path.join(CAMS, str(m["pass"]), f'{m["cam"]}.jpg')
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy(src, dst)
-            idx[f'{m["pass"]}/{m["cam"]}'] = {"url": m["url"], "t": man["fetched_at"]}
+            idx[f'{m["pass"]}/{m["cam"]}'] = {"url": m["url"], "t": m.get("since") or man["fetched_at"]}
     live = {}
     for k, x in idx.items():
         path = os.path.join(CAMS, f"{k}.jpg")
@@ -112,5 +166,14 @@ def save():
     return 0
 
 
+def mark_seen():
+    try:
+        print("seen:", seen())
+    except Exception as ex:  # noqa: BLE001 (the pages then show images as before)
+        print("seen: failed:", type(ex).__name__, str(ex)[:150])
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(save() if sys.argv[1:] == ["save"] else (print(__doc__) or 2))
+    cmd = {"save": save, "seen": mark_seen}.get(" ".join(sys.argv[1:]))
+    sys.exit(cmd() if cmd else (print(__doc__) or 2))

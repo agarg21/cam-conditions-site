@@ -172,6 +172,7 @@ p, li { max-width: var(--w-read); }
 .cam__old { display: none; font-weight: 600; }
 .cam--old img { opacity: .55; filter: grayscale(1); }
 .cam--old .cam__old { display: block; }
+.cam--old figcaption time { white-space: normal; }  /* an old image's time can carry its day: wrap, never cut */
 .cam__live { font-size: var(--t-xs); }
 .note { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
 

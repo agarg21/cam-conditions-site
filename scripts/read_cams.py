@@ -71,6 +71,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from collect import old_image  # noqa: E402  (stdlib only)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "readings")
@@ -656,16 +657,21 @@ def read():
         last[(r["p"], r["c"])] = max(last.get((r["p"], r["c"]), r["_t"]), r["_t"])
         if r.get("f") == "y" or (r.get("s") in ("partly", "covered", "ice") and float(r.get("k") or 0) >= SHOW_K):
             snowy.add(r["p"])
-    cand = []
+    cand, too_old = [], []
     for c in manifest.get("cams", []):
         p = passes.get(c["pass"])
         if not p or not c.get("saved") or c["cam"] not in p.get("read_cams", READ_CAMS):
             continue
         if b.sun_elevation(p["lat"], p["lon"], now) < MIN_SUN:
             continue
+        if old_image(c, now):  # a stuck camera: its photo says nothing about the road now
+            too_old.append(f'{c["pass"]}/{c["cam"]}')
+            continue
         if now - last.get((c["pass"], c["cam"]), now - 2 * CALM_GAP) < MIN_GAP:
             continue
         cand.append(c)
+    if too_old:
+        print("not read, image over 30 min old:", ", ".join(too_old))
     storm = update_storms({c['pass']: passes[c['pass']] for c in cand}, now) if cand else {}
     due = [c for c in cand if c["pass"] in storm or c["pass"] in snowy
            or now - last.get((c["pass"], c["cam"]), now - 2 * CALM_GAP) >= CALM_GAP]
@@ -987,7 +993,7 @@ def webcam():
     with open(os.path.join(ROOT, "config", "passes.json")) as f:
         passes = {p["slug"]: p for p in json.load(f)["ready"] if p.get("webcam") and p.get("read", True)}
     cams = [c for c in manifest.get("cams", []) if c["pass"] in passes and c.get("saved")
-            and c["cam"] not in passes[c["pass"]].get("read_cams", READ_CAMS)
+            and c["cam"] not in passes[c["pass"]].get("read_cams", READ_CAMS) and not old_image(c, now)
             and b.sun_elevation(passes[c["pass"]]["lat"], passes[c["pass"]]["lon"], now) >= MIN_SUN]
     if not cams:
         print("webcam: no unread webcam-page cameras in daylight this run")
