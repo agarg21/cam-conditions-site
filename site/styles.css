@@ -183,6 +183,13 @@ p, li { max-width: var(--w-read); }
 .forecast__temp { font: 800 var(--t-xl)/1 var(--f-display); margin: var(--s-2) 0; }
 .forecast__text { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
 .forecast__snow { font-size: var(--t-sm); margin-top: var(--s-1); }
+.forecast__peak { margin: 0 0 var(--s-3); font-weight: 700; }
+.forecast__next { margin: var(--s-4) 0 var(--s-2); font-size: var(--t-base); }
+.forecast-later { list-style: none; margin: 0; padding: 0; max-width: 48rem; border-top: 1px solid var(--c-line); }
+.forecast-later li { display: grid; grid-template-columns: 7rem 3rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline;
+  max-width: none; padding: var(--s-2) 0; border-bottom: 1px solid var(--c-line); }
+.forecast__deg { font: 800 var(--t-base)/1.2 var(--f-display); }
+.forecast__what .forecast__snow { display: block; margin-top: 0; font-weight: 600; }
 
 /* Pass facts */
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--s-1) var(--s-4); max-width: var(--w-read); margin: 0; }

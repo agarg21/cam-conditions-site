@@ -2107,18 +2107,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None):
             f'{" ODOT marks this report as past its expiry time, so trust the cameras more." if st.get("expired") else ""}</p></section>')
 
 
-def pick_periods(periods, tz):
-    """Now, tonight, tomorrow and the weekend (Sat/Sun daytime), at most 6 NWS periods, in order."""
-    if not periods:
-        return []
-    keep = list(range(min(3, len(periods))))  # now, then the next two periods (covers tonight)
-    days = [i for i, x in enumerate(periods) if i >= 3 and x.get("isDaytime")]
-    keep += days[:1]  # tomorrow
-    for i in days:
-        name = periods[i].get("name", "")
-        if name.startswith(("Saturday", "Sunday")) and "Night" not in name and len(keep) < 6:
-            keep.append(i)
-    return [periods[i] for i in sorted(set(keep))][:6]
+FC_CELLS = 4  # periods shown as big cells: now through tomorrow; every later period NWS gives is a row below
 
 
 def fc_temp(x):
@@ -2129,6 +2118,45 @@ def fc_temp(x):
 def snow_note(x):
     m = re.search(r"New snow accumulation[^.]*\.", x.get("detailedForecast") or "")
     return f'<div class="forecast__snow">{e(m.group(0))}</div>' if m else ""
+
+
+def snow_short(x):
+    """NWS's amount for a one-line row: 'New snow accumulation of 9 to 13 inches possible.' -> 'New snow: 9 to 13 inches'."""
+    m = re.search(r"New snow accumulation of ([^.]*?)(?: possible)?\.", x.get("detailedForecast") or "")
+    return f'<span class="forecast__snow">New snow: {e(m.group(1))}</span>' if m else ""
+
+
+def snow_range(x):
+    """(low, high) inches when NWS gives this period's new snow in whole inches ('9 to 13 inches'), else None ('around one inch',
+    'less than half an inch' and 'little or no' are all smaller than any range)."""
+    m = re.search(r"New snow accumulation of (?:around )?(\d+)(?: to (\d+))? inches", x.get("detailedForecast") or "")
+    return (int(m.group(1)), int(m.group(2) or m.group(1))) if m else None
+
+
+def forecast_html(periods):
+    """Every NWS period in order, none left out: until 2026-12-16 only daytime Saturday and Sunday followed tomorrow, which hid
+    Friday and every later night, often the heaviest snow of a storm. Four big cells, then one row per later period."""
+    if not periods:
+        return ""
+    cells = "".join(
+        f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
+        f'<div class="forecast__text">{e(x["shortForecast"])}</div>{snow_note(x)}</div>' for x in periods[:FC_CELLS])
+    amounts = [(r, x["name"]) for x in periods if (r := snow_range(x))]
+    peak = ""
+    if amounts:
+        top = max((r for r, _ in amounts), key=lambda r: (r[1], r[0]))
+        names = [n for r, n in amounts if r == top]
+        inches = f"{top[0]} to {top[1]} inches" if top[0] != top[1] else f"about {top[0]} inches"
+        when = (f"{inches} {names[0]}" if len(names) == 1 else f"{inches} each, {names[0]} and {names[1]}" if len(names) == 2 else
+                f"{inches} in each of {len(names)} periods, first {names[0]}")
+        peak = f'<p class="forecast__peak">Most new snow in this forecast: {e(when)}.</p>'
+    rows = "".join(
+        f'<li><span class="forecast__name">{e(x["name"])}</span>'
+        f'<span class="forecast__deg">{"" if x.get("temperature") is None else str(x["temperature"]) + "°" + e(x.get("temperatureUnit") or "")}</span>'
+        f'<span class="forecast__what"><span class="forecast__text">{e(x["shortForecast"])}</span>{snow_short(x)}</span></li>'
+        for x in periods[FC_CELLS:])
+    return (f'{peak}<div class="forecast">{cells}</div>'
+            + (f'<h3 class="forecast__next">After that</h3><ul class="forecast-later">{rows}</ul>' if rows else ""))
 
 
 # ---------------------------------------------------------------- build
@@ -3007,10 +3035,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
                              above="the chain controls above", at=f' at {fcp["spot"]}', spot=fcp["note"]) if has_fc else "")
     # board note from the same outlook() and clock as the card, so the row and the page agree
     note = fc_note(outlook(nws, fcp["elev_ft"], now_utc, tz, place=fcp["spot"], there="there")) if has_fc else ""
-    fc_html = "".join(
-        f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
-        f'<div class="forecast__text">{e(x["shortForecast"])}</div>{snow_note(x)}</div>'
-        for x in pick_periods(fc, tz))
+    fc_html = forecast_html(fc)
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on these roads</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
@@ -3029,7 +3054,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
 <p class="note">Camera images from Caltrans. {e(c.get("cam_note", ""))}</p>
 {related_html}
 <h2>{e(fcp.get("name", short))} weather</h2>
-{f'<div class="forecast">{fc_html}</div><p class="note">Forecast from the National Weather Service, {e(fcp.get("note", ""))}.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
+{f'{fc_html}<p class="note">Forecast from the National Weather Service, {e(fcp.get("note", ""))}.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
 {rules_html("CA", chain_rules)}
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check chain controls and closures on <a href="{link}">{dot}</a> right before you leave.</li>
@@ -3841,12 +3866,7 @@ def build():
                                 for i, c in enumerate(rest))
             got = {c["cam"] for c in cams}
             missed = [c for i, c in enumerate(p["cams"]) if i not in got and i != lead_i]  # a missing lead says so in its own place
-        fc_html = "".join(
-            f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>'
-            f'{fc_temp(x)}'
-            f'<div class="forecast__text">{e(x["shortForecast"])}</div>'
-            f'{snow_note(x)}</div>'
-            for x in pick_periods(fc, tz))
+        fc_html = forecast_html(fc)
         summit = p.get("summit", True)
         path = f"/passes/{p['slug']}/"
         trail = [("All passes", "/")]
@@ -3890,7 +3910,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass; its image shows {e(short_credit)}’s own time. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'))}</div>
 <h2>{e(name)} weather</h2>
-{f'<div class="forecast">{fc_html}</div><p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
+{f'{fc_html}<p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
 {history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name))}
 <h2>About {e(name)}</h2>
 <dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>
@@ -3917,7 +3937,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from {e(credit)}.{" The line under each image is our own reading, not " + e(credit) + "’s." if p.get("read", True) else " Soon each camera will get its own reading: snow on the road, visibility and traffic."}</p>
 <h2>{e(name)} weather</h2>
-{f'<div class="forecast">{fc_html}</div><p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
+{f'{fc_html}<p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
 {history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name))}
 <h2>About {e(name)}</h2>
 <dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>
