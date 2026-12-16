@@ -150,6 +150,10 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D40 (2026-12-16 20:55Z, operator, Q12/D16; not urgent, needed by late January) The site checks every 15 minutes again (it had slipped to 20-25), so
+  our private image archive grows ~1.8 GB a day instead of ~1.35. Free Hugging Face storage (100 GB, ~20 GB used) would then fill about 2027-03-10 instead
+  of late April, even with the 30-day thinning you approved (D16b). Keep full detail for 20 days instead of 30? Recommend YES: $0, and labelled or reviewed
+  images and the hour around every status change stay. The other way is a paid plan (price not checked). Nothing is deleted until you answer.
 - D39 (2026-12-15 02:30Z, operator, Q38/Q34) Roll the webcam-first template to the 18 Idaho 511 passes (17 Idaho + Teton) now, instead of waiting for
   Idaho's image block to clear? They are the only passes still on the old layout and bring 74 of our 168 search clicks (28 days to 12-12, GSC
   12-14). The block is still on and off: 13 of 59 completed collects from 12-14 06:05Z to 12-15 01:57Z got every Idaho image (22%); the longest gap was
