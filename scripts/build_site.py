@@ -792,7 +792,7 @@ def idaho_segments(run_dir, c):
         cond = "; ".join(x for x in (road, special) if x) or "No report"
         updated = datetime.fromtimestamp(r["LastUpdated"], timezone.utc) if r.get("LastUpdated") else None
         rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": "", "where": name, "lon": 0.0,
-                     "cond": cond, "kind": (road[:1].upper() + road[1:].lower()) if road else ("Special conditions" if special else "No report"),
+                     "cond": cond, "kind": kind_words(road, [special] if special else [], lv) or special or "No report",
                      "lv": lv, "updated": updated,
                      "expired": bool(updated and (datetime.now(timezone.utc) - updated).total_seconds() > IDAHO_STALE_H * 3600)})
     return sorted(rows, key=lambda r: (r["mp"], r["mp2"]))
@@ -845,7 +845,7 @@ def wsdot_segments(run_dir, c):
         cond = "; ".join(x for x in [bare if restr else road] + restr if x) or "No report"
         lv = classify(st)
         rows.append({"mp": None, "mp2": None, "dir": "", "where": wp["where"], "lon": wp["lon"], "lat": wp.get("lat", 0.0), "cond": cond,
-                     "kind": (bare[:1].upper() + bare[1:].lower()) if bare else "No report", "lv": lv,
+                     "kind": kind_words(bare, [t for _, t in st.get("restrictions", [])], lv) or "No report", "lv": lv,
                      "updated": st.get("updated"), "expired": False})
     for r in wsdot_alert_rows(run_dir, c):
         if r["cat"] not in WSDOT_REPORT_CATS:
@@ -1948,6 +1948,23 @@ def stale_tag(st):
 INFO_ONLY = {"Notes", "Snow beside the road", "Trucks"}  # shown, but not used to pick the status colour
 
 
+# Words for snow, ice or frost on the road, shared by the status colour and the "Snow on the road?" answer so the two
+# cannot disagree ("bare and dry with frost in places" used to be a "Clear road"). Whole words: "ice" is also in "device".
+# Not a frozen road: frost heaves (broken pavement), snow chains and snow tires (gear).
+SNOW_WORDS = re.compile(r"snow(?! (?:chain|tire))|\b(?:ice|iced|icy|icing)\b|slush|frost(?! ?heav)|compact|packed", re.I)
+NO_SNOW = re.compile(r"\bno (?:snow|ice)(?: (?:or|and) (?:snow|ice))?\b", re.I)
+
+
+def kind_words(road, restrictions, lv):
+    """A road page's headline wording for one report: the road surface, plus the chain rule or special condition when that is
+    what sets the colour (a red "Dry" hid "Blowing Snow")."""
+    road = road[:1].upper() + road[1:].lower()
+    if not road or classify({"road": road, "restrictions": []}) == lv:
+        return road
+    extra = [t for t in dict.fromkeys(t.strip().rstrip(".") for t in restrictions) if not re.match(r"no restrictions", t, re.I)]
+    return "; ".join([road] + extra)
+
+
 def classify(st):
     """Map official DOT wording to one of the five road-status levels."""
     if not st:
@@ -1960,9 +1977,11 @@ def classify(st):
         return "unknown"
     if re.search(r"\b(closed|closure)\b", text) and "not closed" not in text:
         return "closed"
-    if re.search(r"snow|ice|icy|slush|chains? (are )?required|\br-[123]\b|chain control|traction tires required", text):
+    if (SNOW_WORDS.search(NO_SNOW.sub("", text))
+            or re.search(r"chains? (are )?required|\br-[123]\b|chain control|traction (tires|devices) required", text)):
         return "snowice"
-    if re.search(r"wet|standing water|traction tires|carry chains|fog|caution|severe driving", text):
+    if re.search(r"wet|standing water|traction (tires|devices)|carry chains|chains? (are )?(advised|recommended)|freezing|fog|caution|"
+                 r"severe driving", text):
         return "caution"
     if re.search(r"bare|dry|no chain|open", text) or st.get("road"):
         return "clear"
@@ -2120,7 +2139,7 @@ def answers(st, level, state):
         snow = ("Not reported", "This feed doesn't describe the road surface. Check the camera images on this page.")
     else:
         q = f"{dot}: \u201c{road.rstrip('.')}\u201d"
-        if re.search(r"snow|slush|\bice\b|icy|frost|compact", road, re.I) and not re.search(r"\bno (snow|ice)\b", road, re.I):
+        if SNOW_WORDS.search(NO_SNOW.sub("", road)):
             snow = ("In places" if re.search(r"in places|spots|areas of|patch", road, re.I) else "Yes", q)
         elif re.search(r"bare|dry|wet", road, re.I):
             snow = ("None reported", q)
@@ -2415,6 +2434,22 @@ def changed_tag(ch, now, tz):
         return (f'<span class="pass-row__changed">{head} {when} from \u201c{e(was)}\u201d '
                 f'to \u201c{e(now_is[0])}\u201d</span>')
     return f'<span class="pass-row__changed">{head} {when}, was \u201c{e(was)}\u201d</span>'
+
+
+def zoned(html, tz, board_tz, now):
+    """Add the zone to a board row's times when it is not the board's own ("Last check 5:49 AM PST" stood above Idaho's
+    "changed 6:49 AM", which is Mountain time and read as the future). Agency wording in quotes is left as published."""
+    if now.astimezone(tz).utcoffset() == now.astimezone(board_tz).utcoffset():
+        return html
+    z = now.astimezone(tz).strftime("%Z")
+    return re.sub(r"\u201c[^\u201d]*\u201d|\b\d{1,2}(?::\d\d)? [AP]M\b(?! [A-Z]{2,4}T\b)",
+                  lambda m: m[0] if m[0][0] == "\u201c" else f"{m[0]} {z}", html)
+
+
+def board_zone(items):
+    """The zone most passes on a board use (Idaho: Mountain; its four northern passes are Pacific)."""
+    zs = [q.get("tz", "America/Los_Angeles") for q, *_ in items]
+    return ZoneInfo(max(dict.fromkeys(zs), key=zs.count))
 
 
 CHAIN_RULE_ANSWERS = {"Advised", "Required", "Required for some vehicles", "Traction tires required"}
@@ -4039,9 +4074,15 @@ def build():
             if age_h >= STALE_HOURS:
                 st["stale_h"] = age_h
         if st and level == "caution" and not st.get("label") and any(
-                re.search(r"carry chains|traction tires", t, re.I) for _, t in st.get("restrictions", [])):
+                re.search(r"carry chains|traction (tires|devices)", t, re.I) for _, t in st.get("restrictions", [])):
             st["label"] = "Carry chains or traction tires"
+        elif st and level == "caution" and not st.get("label") and any(
+                re.search(r"chains? (are )?(advised|recommended)", t, re.I) for k, t in st.get("restrictions", []) if k not in INFO_ONLY):
+            st["label"] = "Chains advised"  # Idaho 511 "Snow Chains Recommended" on a road it calls dry or wet
         ans = {q: a for q, a, _ in answers(st, level, p["state"])[0]}
+        if (level == "snowice" and not st.get("label") and st.get("road") and ans.get("Snow on the road?") == "None reported"
+                and ans.get("Chains?") in ("Required", "Required for some vehicles", "Traction tires required")):
+            st["label"] = LAST_CHAINS[ans["Chains?"]].capitalize()  # the report says bare or wet: the chain rule sets the colour
         row = {"t": fetched.isoformat(), "p": p["slug"], "lv": level,
                "lb": (st or {}).get("label") or LEVELS[level][1], "op": ans.get("Open?"), "ch": ans.get("Chains?"),
                "sn": ans.get("Snow on the road?"), "road": ((st or {}).get("road") or "")[:200],
@@ -4257,14 +4298,14 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
     def fc_tag(slug):
         return f'<span class="pass-row__fc">{e(fc_notes[slug])}</span>' if fc_notes.get(slug) else ""
 
-    def board_rows(state):
+    def board_rows(state, btz=TZ):
         return "".join(
             f'<li><a class="pass-row" href="/passes/{p["slug"]}/">{shield(p["route"])}'
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{(st or {}).get("label") or LEVELS[lv][1]}</span>'
             f'<span class="pass-row__road">{"" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
-            f'{chain_tag(st, lv, state)}{stale_tag(st)}{changes.get(p["slug"], "")}'
-            f'{fc_tag(p["slug"])}</span>'
+            f'{chain_tag(st, lv, state)}{stale_tag(st)}'
+            f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
 
@@ -4304,7 +4345,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
                  else f"{sname} {phrase.title()}: {two} Now | Conditions Now")
         desc = (f"{sname} {phrase} for {len(names)} mountain passes ({lead}): official {dot_name} reports, chain rules "
                 f"and live webcams. Updated every 15 minutes; open for the latest.")
-        tz = ZoneInfo(items[0][0].get("tz", "America/Los_Angeles"))
+        tz = board_zone(items)
         credits = sorted({CAM_CREDIT.get(q.get("source", ""), dot_name) for q, *_ in items})
         first = next((c for q, *_ in items for c in manifest.get("cams", []) if c["pass"] == q["slug"] and c.get("saved")), None)
         img = f'{BASE}/cams/{first["pass"]}/{first["cam"]}.jpg' if first else None
@@ -4346,7 +4387,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {mt_top}
 <h2 id="passes-now">Mountain passes and I-90</h2>
 <ul class="tally">{tally_html(items)}</ul>{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}
-<section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>
+<section class="board" id="passes"><ul>{board_rows(state, tz)}{corridor_rows.get(state, "")}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road reports and camera images (unmodified) from <a href="{dot_link}">{e(dot_name)}</a>; forecasts on each pass page from the
 <a href="https://www.weather.gov/">National Weather Service</a>. Conditions change fast: check the official report right before you drive.</p>
@@ -4359,7 +4400,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 <ul class="tally">{tally_html(items)}</ul>{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}{
 f'<p class="board-intro__cams"><a href="{cam_pages[state][0]}">All {cam_pages[state][1]} of our {e(cam_pages[state][2])} cameras on one page, by highway</a></p>'
 if state in cam_pages else ""}</div>
-<section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>
+<section class="board" id="passes"><ul>{board_rows(state, tz)}{corridor_rows.get(state, "")}</ul></section>
 {mt_statewide_html(msw, dot_link) if msw else ""}
 <h2>Where this comes from</h2>
 <p>Road reports{" and camera images" if credits == [dot_name] else ""} from <a href="{dot_link}">{e(dot_name)}</a>{"" if credits == [dot_name] else "; camera images from " + e(" and ".join(credits))}; forecasts on each pass page from the
