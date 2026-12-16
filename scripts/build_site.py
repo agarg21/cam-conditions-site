@@ -653,6 +653,21 @@ def txt(v):
     return str(v or "").strip()
 
 
+OTHER_HAZARD = re.compile(r"(animals on roadway|rock ?fall|falling rocks?|slides?|high winds?|fog)", re.I)
+
+
+def split_special(special):
+    """Idaho 511 puts every special condition in one comma list ("Animals on Roadway, Snow Chains Recommended"), so the
+    answer to "Do I need chains?" quoted the animals too. Chain wording and the hazards we know become two entries, both as
+    published; a list with any other words stays whole, so a chain rule never loses a condition attached to it."""
+    parts = [t.strip() for t in special.split(",") if t.strip()]
+    hazards = [t for t in parts if OTHER_HAZARD.fullmatch(t)]
+    rest = [t for t in parts if t not in hazards]
+    if not hazards or not any(re.search(r"chain|traction", t, re.I) for t in rest):
+        return [special] if special else []
+    return [", ".join(rest), ", ".join(hazards)]
+
+
 def idaho_status(run_dir, p):
     """Nearest Idaho 511 road-condition segment on the pass's highway, within 3 km of the summit."""
     rows = load_run_json(run_dir, "idaho_winterroads.json")
@@ -675,7 +690,7 @@ def idaho_status(run_dir, p):
     if road.lower() in ("", "no report"):
         return None
     special = txt(r.get("Special Conditions"))
-    restr = [("Special conditions", special)] if special else []
+    restr = [("Special conditions", t) for t in split_special(special)]
     where = r.get("LocationDescription", "")
     seg = re.split(r"\s+from\s+MP\b", where, maxsplit=1)[0].strip()
     return {"road": road, "weather": txt(r.get("Weather Conditions")), "temp": "",
