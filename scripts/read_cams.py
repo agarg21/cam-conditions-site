@@ -224,11 +224,18 @@ def update_storms(passes, now):
         storms = json.load(open(STORMS))
     except (OSError, ValueError):
         storms = {}
-    for slug, p in passes.items():
+    import concurrent.futures as cf
+
+    def check(p):
         try:
-            why = storm_trigger(p, now)
+            return storm_trigger(p, now)
         except Exception as ex:  # NWS down: keep what we knew
-            print("storm check failed:", slug, type(ex).__name__)
+            return ex
+    with cf.ThreadPoolExecutor(6) as ex:  # 3 requests per pass; one after another this was 90 s of every daylight run
+        found = dict(zip(passes, ex.map(check, passes.values())))
+    for slug, why in found.items():
+        if isinstance(why, Exception):
+            print("storm check failed:", slug, type(why).__name__)
             continue
         if not why:
             continue

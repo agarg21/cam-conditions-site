@@ -24,10 +24,14 @@ jobs:
     timeout-minutes: 18
     outputs:
       shadow: ${{ steps.shadow_stage.outputs.n }}
+      t0: ${{ steps.t0.outputs.t0 }}
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
+      - name: Note the start time (the next run starts 15 min after this one did, see `next`)
+        id: t0
+        run: echo "t0=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - name: Install Pillow (collect skips Caltrans 'Temporarily Unavailable' cards; no check without it)
         continue-on-error: true
@@ -205,8 +209,9 @@ jobs:
         run: python3 scripts/student_shadow.py run
 
   # GitHub's cron is unreliable on this repo (1 run in 8 h), so each run
-  # schedules the next one ~15 min later. The cron above restarts the chain
-  # if it ever breaks; the concurrency group keeps it to one run at a time.
+  # schedules the next one 15 min after its own START (runner start-up adds ~15 s, hence 885). Until 2026-12-16 it
+  # waited 13 min after the END of the run, so as runs grew the checks drifted to 20-25 min apart while every page said 15.
+  # The cron above restarts the chain if it ever breaks; the concurrency group keeps it to one run at a time.
   next:
     needs: collect
     if: always()
@@ -216,6 +221,12 @@ jobs:
       - name: Wait, then start the next run
         env:
           GH_TOKEN: ${{ github.token }}
+          T0: ${{ needs.collect.outputs.t0 }}
         run: |
-          sleep 780
+          wait=780   # start time unknown (the job died before its first step)
+          if [ -n "$T0" ]; then wait=$(( 885 - $(date +%s) + T0 )); fi
+          if [ "$wait" -lt 60 ]; then wait=60; fi
+          if [ "$wait" -gt 885 ]; then wait=885; fi
+          echo "next run in $wait s"
+          sleep "$wait"
           gh workflow run collect.yml --repo "$GITHUB_REPOSITORY" --ref main

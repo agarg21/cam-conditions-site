@@ -15,6 +15,7 @@ import os
 import re
 from decimal import Decimal, ROUND_HALF_UP
 import shutil
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -1740,8 +1741,17 @@ def nws_forecast(lat, lon):
         return []
 
 
+NWS_GOT = {}  # (lat, lon) -> bundle fetched this build
+
+
 def nws_bundle(lat, lon):
-    """Text periods, gridpoint data and active alerts for one point (Q15). Missing parts come back empty."""
+    """Text periods, gridpoint data and active alerts for one point (Q15). Missing parts come back empty. Once per build."""
+    if (lat, lon) not in NWS_GOT:
+        NWS_GOT[lat, lon] = nws_fetch(lat, lon)
+    return NWS_GOT[lat, lon]
+
+
+def nws_fetch(lat, lon):
     out = {"periods": [], "grid": None, "alerts": None}
     ll = f"{lat:.4f},{lon:.4f}"
     try:
@@ -3210,7 +3220,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     on = c.get("on") or f"the roads to {short}"  # e.g. "US 395 and SR 203" for a highway page
     ask = f"Are chains required on {c['on']}?" if c.get("on") else f"Are chains required to {short}?"
     desc = (f"{ask} Caltrans chain controls for every checkpoint on {route_words}, "
-            f"live Caltrans cameras and the {fcp.get('name', short)} forecast. Updated every 15 minutes; open for the latest.")
+            f"live Caltrans cameras and the {fcp.get('name', short)} forecast. Updated about every 15 minutes; open for the latest.")
     by_kind = {}
     for s_ in segs:
         by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
@@ -3359,7 +3369,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
     wsdot_pass_names = " and ".join(re.sub(r"\s+(I-\d+|US \d+|SR ?\d+)$", "", w["name"]).strip()  # "Manastash Ridge"
                                     for w in c.get("wsdot_passes", []))
     desc = (f"{short} road conditions across {stname}, {c['between']}: {ag['desc'].format(route=c['route'], passes=wsdot_pass_names)} "
-            f"and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
+            f"and {len(c['cams'])} live cameras. Updated about every 15 minutes; open for the latest.")
     noun = "segments" if c["source"] in SEGMENT_SOURCES else "reports"
     agency = ag["agency"]
     by_kind, both_note = {}, ""
@@ -3556,7 +3566,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         name, path = c["name"], f"/roads/{c['slug']}/"
         title = f"{c['short']} Iowa Road Conditions & Webcams | Conditions Now"
         desc = (f"{c['short']} road conditions across Iowa between {c['between']}: Iowa DOT's winter driving report "
-                f"for every segment and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
+                f"for every segment and {len(c['cams'])} live cameras. Updated about every 15 minutes; open for the latest.")
         seg_html = "".join(
             f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
             f'<span class="segments__where">{e(s["where"])}</span>'
@@ -3618,7 +3628,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     hub = "/states/iowa/"
     title = "Iowa Road Conditions: I-80 & I-35 Webcams | Conditions Now"
     desc = ("Iowa road conditions on I-80 and I-35: Iowa DOT's winter driving report and live cameras along each "
-            "interstate. Updated every 15 minutes; open for the latest.")
+            "interstate. Updated about every 15 minutes; open for the latest.")
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{hub}", "url": f"{BASE}{hub}",
           "name": title, "description": desc, "inLanguage": "en-US", "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
           "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), ("Iowa", f"{BASE}{hub}")]),
@@ -3636,12 +3646,12 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         title = "Iowa Road Conditions Now: Closures, Travel Not Advised & Cameras | Conditions Now"
         desc = (f"Can you drive across Iowa right now? Iowa DOT's winter driving report for all {sw['total']} highway "
                 f"segments: impassable, travel not advised, covered roads, worst first, with I-80 and I-35 cameras. "
-                f"Updated every 15 minutes.")
+                f"Updated about every 15 minutes.")
         ld["name"], ld["description"] = title, desc
     body = f"""
 {crumbs_html([("All passes", "/"), ("Iowa", None)])}
 <div class="board-intro"><h1>Iowa road conditions</h1>
-<p>{f"{dot}’s report on every highway segment, with I-80 and I-35 cameras, checked every 15 minutes." if sw and top_html else f"{dot}'s winter driving report" + (" for every highway segment statewide" if sw else "") + f" and live cameras for I-80 and I-35, checked every 15 minutes. Last check {checked}."}</p></div>
+<p>{f"{dot}’s report on every highway segment, with I-80 and I-35 cameras, checked about every 15 minutes." if sw and top_html else f"{dot}'s winter driving report" + (" for every highway segment statewide" if sw else "") + f" and live cameras for I-80 and I-35, checked about every 15 minutes. Last check {checked}."}</p></div>
 {top_html}
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{rows_html}</ul></section>
 <h2>Where this comes from</h2>
@@ -3689,7 +3699,7 @@ def statecam_down(state, sname, sc, credit, page_of, manifest, fetched, tz):
     title, path = f'{sc["title"]} | Conditions Now', f"/states/{hub_slug(state)}/cameras/"
     hub = f"/states/{hub_slug(state)}/"
     desc = (f"{len(done)} {credit} cameras on {sname} mountain passes and highways, with the official road report for each "
-            f"pass. Checked every 15 minutes.")
+            f"pass. Checked about every 15 minutes.")
     trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",
@@ -3857,7 +3867,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
         title = f'{sc["title"]} | Conditions Now'
         desc = (f"{n} live {credit} cameras on {sname} mountain passes and highways ({', '.join(order[:4])} and more), "
-                f"in order along each highway, each with its image time. Updated every 15 minutes.")
+                f"in order along each highway, each with its image time. Updated about every 15 minutes.")
         hub = f"/states/{hub_slug(state)}/"
         trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
         first = seen[next(iter(seen))]["m"]
@@ -3870,12 +3880,12 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         body = f"""
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
-<p>{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked every 15 minutes; last check {checked}.</p></div>
+<p>{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked about every 15 minutes; last check {checked}.</p></div>
 <p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{f" We got no usable image from {off} of the cameras on our pages this check." if off > 0 else ""}</p>
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {sections}
 <h2>Where this comes from</h2>
-<p>Camera images from {e(sc.get("credit_full") or credit)}, copied every 15 minutes; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
+<p>Camera images from {e(sc.get("credit_full") or credit)}, copied about every 15 minutes; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
 {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
 A reading under an image is our own, not {e(credit)}’s; it comes from our image model alone, which says “can’t tell” unless it is sure.
 Conditions change fast: check the official report right before you drive.</p>
@@ -4021,6 +4031,12 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=()):
 
 
 def build():
+    t_step, steps = [time.monotonic()], []
+
+    def step(name):
+        """Where this build's time goes (one log line at the end): the sooner it is done, the fresher the pages."""
+        steps.append(f"{name} {time.monotonic() - t_step[0]:.0f} s")
+        t_step[0] = time.monotonic()
     with open(os.path.join(ROOT, "config", "passes.json")) as f:
         passes = json.load(f)["ready"]
     with open(os.path.join(ROOT, "config", "chain-rules.json")) as f:
@@ -4065,12 +4081,23 @@ def build():
     for r in read_cams.load(fetched, hours=2, fname=read_cams.webcam_file):
         wreads.setdefault(r["p"], []).append(r)
     stamp = int(fetched.timestamp())
+    step("feeds")
     history_thumbs({p["slug"]: reads[p["slug"]] for p in passes if p.get("read", True) and p["slug"] in reads}, fetched)
+    step("history pictures")
     strips = summit_strips(passes, fetched)
+    step("strips")
     daylights = last_daylight(passes, fetched)
+    step("daylight views")
     import concurrent.futures as cf
     with cf.ThreadPoolExecutor(6) as ex:  # Q15: NWS text, gridpoint and alerts per pass, fetched side by side
+        road_fc = []  # the road pages' own points, in the same pool
+        if os.path.exists(path_cor):
+            with open(path_cor) as f:
+                road_fc = [c["fc"] for c in json.load(f)["ready"] if c.get("fc")]
+        road_fc = ex.map(lambda f: nws_bundle(f["lat"], f["lon"]), road_fc)
         bundles = dict(zip([p["slug"] for p in passes], ex.map(lambda p: nws_bundle(p["lat"], p["lon"]), passes)))
+        list(road_fc)
+    step("NWS")
 
     def mirror(c, max_w=None):
         """Copy the collected image into the site and return its URL (we serve our own copies). With max_w, a wider
@@ -4146,18 +4173,18 @@ def build():
         dot_short = {"Caltrans QuickMap": "Caltrans", "ODOT TripCheck": "ODOT"}.get(DOT_NAMES[p["state"]][0], DOT_NAMES[p["state"]][0])
         official = f"the official {dot_short} report, " if p["state"] != "WY" else ""
         desc = (f"{name}: live webcam analysis, {official}chains and the forecast. "
-                f"Updated every 15 minutes; open for the latest.")
+                f"Updated about every 15 minutes; open for the latest.")
         if p["state"] in NOT_CARRIED and not web:  # no chain status to promise
             title = f"{name} Road Conditions: Webcams & Forecast | Conditions Now"
             desc = (f"{name}: live webcam analysis, the pass forecast and a link to {dot_short}\u2019s official road report. "
-                    f"Updated every 15 minutes; open for the latest.")
+                    f"Updated about every 15 minutes; open for the latest.")
         if web:
             n_cams = len(p["cams"])
             desc = (f"{name} webcams: {'both' if n_cams == 2 else 'all ' + str(n_cams)} {dot_short} cameras on {p['route']} in road order, each with its "
-                    f"age, our reading of the road, {official}chains and the forecast. Updated every 15 minutes.")
+                    f"age, our reading of the road, {official}chains and the forecast. Updated about every 15 minutes.")
             if one:
                 desc = (f"{name} webcam: the {dot_short} camera on {p['route']} with its image time, our reading of the road, "
-                        f"{official}chains and the forecast. Updated every 15 minutes.")
+                        f"{official}chains and the forecast. Updated about every 15 minutes.")
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
         cam_html = "".join(
@@ -4233,7 +4260,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
+{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''))}</div>
 <h2>{e(name)} weather</h2>
 {f'{fc_html}<p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
@@ -4321,6 +4348,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         return (f'<p class="board-intro__changed">{n} pass{"es" if n > 1 else ""} changed {"their" if n > 1 else "its"} official '
                 f'report in the last 24 hours.</p>' if n else "")
 
+    step("pass pages")
     corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules)
     try:
         cam_pages = build_camera_pages(manifest, fetched, summary, page_caps, urls)
@@ -4364,14 +4392,14 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         groups += f'<h2><a href="/states/{hub_slug(st)}/">{STATE_NAMES[st]}</a></h2><ul>{corridor_rows.get(st, "")}</ul>'
     home = f"""
 <div class="board-intro"><h1>Mountain passes right now</h1>
-<p>Live DOT cameras and official road reports, checked every 15 minutes. Last check {checked}.</p>
+<p>Live DOT cameras and official road reports, checked about every 15 minutes. Last check {checked}.</p>
 <ul class="tally">{tally}</ul>{changed_line}</div>
 <section class="board" id="passes">{groups}</section>
 {odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in summary) else ""}
 """
     with open(os.path.join(SITE, "index.html"), "w") as f:
         f.write(head("Mountain pass conditions and live cameras | Conditions Now",
-                     "Is the pass snowy right now? Live DOT cameras, official road reports and chain rules for Snoqualmie, Stevens, Donner, Santiam, Lookout and more, checked every 15 minutes.",
+                     "Is the pass snowy right now? Live DOT cameras, official road reports and chain rules for Snoqualmie, Stevens, Donner, Santiam, Lookout and more, checked about every 15 minutes.",
                      "/") + home + FOOT)
     for state in sorted(hubs, key=STATE_ORDER.index):
         items = [x for x in summary if x[0]["state"] == state]
@@ -4387,7 +4415,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         title = (f"{sname} {phrase.title()}: {two} & All {len(names)} Passes Now | Conditions Now" if len(names) > 2
                  else f"{sname} {phrase.title()}: {two} Now | Conditions Now")
         desc = (f"{sname} {phrase} for {len(names)} mountain passes ({lead}): official {dot_name} reports, chain rules "
-                f"and live webcams. Updated every 15 minutes; open for the latest.")
+                f"and live webcams. Updated about every 15 minutes; open for the latest.")
         tz = board_zone(items)
         credits = sorted({CAM_CREDIT.get(q.get("source", ""), dot_name) for q, *_ in items})
         first = next((c for q, *_ in items for c in manifest.get("cams", []) if c["pass"] == q["slug"] and c.get("saved")), None)
@@ -4408,7 +4436,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         if msw:  # Q20/Q40: "montana road conditions" (27,100/mo): the first screen answers 'can I drive across Montana now?'
             title = f"{sname} Road Conditions Now: Closures, Snow & Ice, Pass Cameras | Conditions Now"
             desc = (f"Can you drive across {sname} right now? MDT's 511MT report for the {msw['total']:,} road sections it rates: "
-                    f"closures, severe driving, snow and ice, worst first, with {lead} pass cameras. Updated every 15 minutes.")
+                    f"closures, severe driving, snow and ice, worst first, with {lead} pass cameras. Updated about every 15 minutes.")
             ld["name"], ld["description"] = title, desc
             h1 = f"{sname} road conditions"
             mt_cams = {}  # MDT section id -> [(pass slug, our copy of its first saved camera)], from passes.json mdt_segments
@@ -4426,7 +4454,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(h1)}</h1>
-<p>MDT's report for {msw["total"]:,} highway sections, plus {len(names)} passes with webcams. Checked every 15 minutes; last {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p></div>
+<p>MDT's report for {msw["total"]:,} highway sections, plus {len(names)} passes with webcams. Checked about every 15 minutes; last {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p></div>
 {mt_top}
 <h2 id="passes-now">Mountain passes and I-90</h2>
 <ul class="tally">{tally_html(items)}</ul>{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}
@@ -4439,7 +4467,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(h1)}</h1>
-<p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes{", plus MDT's statewide road report" if msw else ""}, checked every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
+<p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes{", plus MDT's statewide road report" if msw else ""}, checked about every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
 <ul class="tally">{tally_html(items)}</ul>{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}{
 f'<p class="board-intro__cams"><a href="{cam_pages[state][0]}">All {cam_pages[state][1]} of our {e(cam_pages[state][2])} cameras on one page, by highway</a></p>'
 if state in cam_pages else ""}</div>
@@ -4461,7 +4489,7 @@ if state in cam_pages else ""}</div>
         shorts = [sh for _, sh, *_ in items]
         title = f"{sname} Road Conditions: {' & '.join(shorts)} Webcams | Conditions Now"
         desc = (f"{sname} road conditions on {' and '.join(shorts)}: {dot_name}'s road report for every segment and live "
-                f"cameras along each interstate. Updated every 15 minutes; open for the latest.")
+                f"cameras along each interstate. Updated about every 15 minutes; open for the latest.")
         ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
               "name": title, "description": desc, "inLanguage": "en-US",
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
@@ -4485,12 +4513,12 @@ if state in cam_pages else ""}</div>
             title = f"{sname} Road Conditions Now: Closures, No-Travel Advisories & Cameras | Conditions Now"
             desc = (f"Can you drive across {sname} right now? {dot_name}'s report for all {sw['total']} highway segments: "
                     f"closures, no-travel advisories, snow and ice, worst first, with {' and '.join(shorts)} cameras. "
-                    f"Updated every 15 minutes.")
+                    f"Updated about every 15 minutes.")
             ld["name"], ld["description"] = title, desc
         body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} road conditions</h1>
-<p>{e(dot_name)}'s road report{" for every highway segment statewide" if sw else ""} and live cameras for {e(" and ".join(shorts))}, checked every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p></div>
+<p>{e(dot_name)}'s road report{" for every highway segment statewide" if sw else ""} and live cameras for {e(" and ".join(shorts))}, checked about every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p></div>
 {top_html}
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{corridor_rows.get(st, "")}</ul></section>
 {rest_html}
@@ -4507,7 +4535,7 @@ as published. Conditions change fast: check the official map right before you dr
     sources = f"""
 <h1>Data sources</h1>
 <p>Conditions Now brings together information that state transportation departments and the National Weather Service publish.
-We download camera images every 15 minutes and serve our own copies, credited to the agency that took them.</p>
+We download camera images about every 15 minutes and serve our own copies, credited to the agency that took them.</p>
 <ul class="checklist">
 <li><strong>Washington:</strong> cameras and mountain pass reports from <a href="https://wsdot.com/travel/real-time/mountainpasses">WSDOT</a>.</li>
 <li><strong>Oregon:</strong> cameras and road and weather reports from the Oregon Department of Transportation, via the <a href="https://www.tripcheck.com/">TripCheck</a> API.</li>
@@ -4535,6 +4563,8 @@ We download camera images every 15 minutes and serve our own copies, credited to
         f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     with open(os.path.join(SITE, "CNAME"), "w") as f:
         f.write("conditionsnow.com\n")
+    step("home, hubs and files")
+    print("build time:", ", ".join(steps))
     print(f"built {len(urls)} pages into {SITE}")
 
 

@@ -189,11 +189,12 @@ def fetch(url, timeout=20, headers=None, data=None):
         return r.status, r.read(), r.headers.get("Content-Type", "")
 
 
-# One agency's silent server must not stop every page. 387 cameras are fetched one by one, so ~80 Caltrans timeouts would pass
-# the job's 18 minutes and nothing would deploy (2026-12-16 05:07Z: this step hung until the job was killed). Normal: 4-5 min.
+# One agency's silent server must not stop every page. 387 cameras are fetched one at a time, so ~80 Caltrans timeouts would pass
+# the job's 18 minutes and nothing would deploy (2026-12-16 05:07Z: this step hung until the job was killed). Normal: ~1-2 min.
 HOST_MISSES = 3      # this many requests in a row without an answer: leave that server alone until the others are done
 HOST_SECONDS = 180   # most time spent waiting on one server per run (normal: under 40 s)
 CAMS_SECONDS = 480   # most time for all cameras
+HOST_GAP = 0.5       # seconds between two requests to the same server (be polite to DOT servers)
 
 
 class Hosts:
@@ -379,8 +380,34 @@ def camera(rec, out, hosts):
         if not answered:
             rec["no_answer"] = True
     hosts.note(url, time.monotonic() - t0, answered)
-    time.sleep(0.5)  # be polite to DOT servers
     return True
+
+
+def in_turn(recs, ask, gap=HOST_GAP, clock=time.monotonic, sleep=time.sleep):
+    """Ask for every camera, one request at a time, taking turns between servers: each server still gets its cameras in
+    order with at least `gap` seconds between our requests, but we no longer stand still for one agency's pause while the
+    six others are free (that was 3.2 of this step's 4.5 minutes). The server with the most cameras left goes first.
+    ask(rec) returns False when it did not contact the server (no pause needed). Returns those records."""
+    todo, ready, not_asked = {}, {}, []
+    for rec in recs:
+        todo.setdefault(urlparse(rec["url"]).netloc, []).append(rec)
+    for q in todo.values():
+        q.reverse()  # pop() from the end = original order
+    while todo:
+        now = clock()
+        free = [h for h in todo if ready.get(h, now) <= now]
+        if not free:
+            sleep(min(ready[h] for h in todo) - now)
+            continue
+        host = max(free, key=lambda h: len(todo[h]))
+        rec = todo[host].pop()
+        if not todo[host]:
+            del todo[host]
+        if ask(rec):
+            ready[host] = clock() + gap
+        else:
+            not_asked.append(rec)
+    return not_asked
 
 
 def main():
@@ -395,20 +422,17 @@ def main():
             passes = passes + json.load(f)["ready"]
 
     manifest = {"fetched_at": now.isoformat(), "cams": []}
-    hosts, later = Hosts(), []
+    hosts = Hosts()
     for p in passes:
         os.makedirs(os.path.join(out, p["slug"]), exist_ok=True)
         for i, cam in enumerate(p["cams"]):
-            rec = {"pass": p["slug"], "cam": i, "title": cam["title"], "url": cam["image"]}
-            manifest["cams"].append(rec)
-            if not camera(rec, out, hosts):
-                later.append(rec)
+            manifest["cams"].append({"pass": p["slug"], "cam": i, "title": cam["title"], "url": cam["image"]})
+    later = in_turn(manifest["cams"], lambda rec: camera(rec, out, hosts))
     if later:
         print(f"{len(later)} cameras not asked in the first round; asking again", flush=True)
         hosts.second_chance()
-        for rec in later:
-            if not camera(rec, out, hosts):
-                hosts.of(rec["url"])["skip"] += 1
+        for rec in in_turn(later, lambda rec: camera(rec, out, hosts)):
+            hosts.of(rec["url"])["skip"] += 1
     hosts.report()
     print("cameras done", flush=True)
 
