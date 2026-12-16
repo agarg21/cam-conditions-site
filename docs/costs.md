@@ -1,4 +1,4 @@
-# Anthropic API bill, Conditions Now (2026-12-15 23:24Z)
+# Anthropic API bill, Conditions Now (2026-12-16 14:34Z)
 
 Aggregates only. Live readings = our student model first, then Sonnet when it is unsure (D21); 1 camera per calm pass every
 3 h in daylight (Q21c; calm Sonnet reads go through the Message Batches API at half price), 2 cameras about hourly when snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure
@@ -12,18 +12,19 @@ Readings stop for the month at the $40 cap (D11). Training labels and tests are 
 - Measured price per read: Sonnet $0.0054 (batch $0.0027), Opus $0.0168.
 - Labels and tests this month: $7.83; all time $20.40 of $40.
 
-- **Recurring running cost (live readings) projected: $69/month of the $50 ceiling** (D24; last 3 full day(s) at OLDER settings, so it overstates; first full day at today's settings is 2026-12-06, reported the next morning): OVER, optimise before adding spend.
+- **Recurring running cost (live readings) projected: $0/month of the $50 ceiling** (D24; last 7 full day(s), no paid reads).
+- **Nothing is being billed now:** every reading after 2026-12-03 came from our own model. When reads were last paid for (2026-12-01 to 2026-12-03, 3 full day(s), 3 with a storm) they cost $2.30/day, about $69/month; expect a bill again only after an API top-up (D30).
 - One-time costs (labels, tests) are outside the ceiling; any single one over $5 needs the owner's OK (D24).
 
 ## Steady state
 
-- Last 3 full day(s) at OLDER settings, so it overstates; first full day at today's settings is 2026-12-06, reported the next morning: **$2.30/day, about $69/month** for live readings.
+- Last 7 full day(s), no paid reads: **$0.00/day, about $0/month** for live readings.
+- Before 2026-12-06 (older settings, last 3 full days): $2.30/day, about $69/month.
+- Calm days: none paid for at today's settings.
+- Storm days: none paid for at today's settings.
+- That fits under the $40 cap.
 
-- Calm days: none yet.
-- Days with a storm (3): $2.30/day.
-- At that rate the $40 cap is reached around day 18 of a month; after that pages show no camera reading.
-
-- Snow shown because two readers agree (Sonnet unsure, Sonnet and Opus both see snow; D22), last 3 full days: 47 readings on 3 day(s).
+- Snow shown because two readers agree (Sonnet unsure, Sonnet and Opus both see snow; D22), last 7 full days: 0 readings on 0 day(s).
 
 ## By day (UTC)
 
@@ -43,4 +44,5 @@ Readings stop for the month at the $40 cap (D11). Training labels and tests are 
 | 2026-12-12 | 0 | 0 | 0 | 195 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-13 | 0 | 0 | 0 | 214 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-14 | 0 | 0 | 0 | 202 | 0 | 0 | 0 | 0 (0) | 0.00 |
-| 2026-12-15 | 0 | 0 | 0 | 210 | 0 | 0 | 0 | 0 (0) | 0.00 |
+| 2026-12-15 | 0 | 0 | 0 | 215 | 0 | 0 | 0 | 0 (0) | 0.00 |
+| 2026-12-16 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 0 (0) | 0.00 |
