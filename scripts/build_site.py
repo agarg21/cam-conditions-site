@@ -2230,7 +2230,8 @@ def hist_key(r):
 def last_change(rows):
     """The newest change in the official report among this pass's last 24 hours of rows (oldest first).
 
-    Returns (time, what changed, what it was) or None when nothing changed. Same key as history_html,
+    Returns (time, what changed, what it was[, what it is now]) or None when nothing changed. An answer (chains, snow)
+    carries its new value too, because the board row shows no answers of its own. Same key as history_html,
     so the board and the pass page always agree.
     """
     for i in range(len(rows) - 1, 0, -1):
@@ -2240,7 +2241,7 @@ def last_change(rows):
                 return b["_t"], None, a["lb"]
             for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow on the road", "sn")):
                 if a.get(k) != b.get(k):
-                    return b["_t"], q, a.get(k) or "Not reported"
+                    return b["_t"], q, a.get(k) or "Not reported", b.get(k) or "Not reported"
             return b["_t"], None, a["lb"]
     return None
 
@@ -2249,11 +2250,66 @@ def changed_tag(ch, now, tz):
     """Board-row note for a change in the official report in the last 24 hours; empty when none."""
     if not ch:
         return ""
-    t, what, was = ch
+    t, what, was, *now_is = ch
     lt = t.astimezone(tz)
     when = (lt.strftime("%a ") if lt.date() != now.astimezone(tz).date() else "") + lt.strftime("%-I:%M %p")
     head = f"{what} changed" if what else "Changed"
+    if now_is:
+        return (f'<span class="pass-row__changed">{head} {when} from \u201c{e(was)}\u201d '
+                f'to \u201c{e(now_is[0])}\u201d</span>')
     return f'<span class="pass-row__changed">{head} {when}, was \u201c{e(was)}\u201d</span>'
+
+
+CHAIN_RULE_ANSWERS = {"Advised", "Required", "Required for some vehicles", "Traction tires required"}
+
+
+def chain_rule(st, level, state):
+    """(our plain answer, the agency's quoted wording) when this pass's official report carries a chain or traction-tire
+    rule or advice, else None. Same answer as "Do I need chains?" on the pass page."""
+    if not st:
+        return None
+    _, ans, detail = next(r for r in answers(st, level, state)[0] if r[0] == "Chains?")
+    return (ans, detail) if ans in CHAIN_RULE_ANSWERS else None
+
+
+def chain_tag(st, level, state):
+    """Board-row line with the official chain wording, when the row does not already say it. The status mark names only the
+    worst thing in the report, so "Snow or ice on the road" hid "Chains Required" (found 2026-12-16 on 11 rows)."""
+    rule = chain_rule(st, level, state)
+    if not rule or state == "CA":  # Caltrans: the row's road wording is the chain control itself
+        return ""
+    ans, detail = rule
+    if ans == "Advised" and "chains" in (st.get("label") or "").lower():
+        return ""
+    said = detail if len(detail) <= 110 else ans.lower()
+    return f'<span class="pass-row__chains">Chains and tires: {e(said)}</span>'
+
+
+def chain_line(items):
+    """Board intro: how many passes' official reports carry a chain or traction-tire rule, and where chains are required."""
+    rules = [(q, chain_rule(st, lv, q["state"])) for q, st, lv in items]
+    rules = [(q, r[0]) for q, r in rules if r]
+    if not rules:
+        return ""
+    n = len(rules)
+    must = [q["name"].split(" (")[0] + (" (some vehicles)" if a == "Required for some vehicles" else "")
+            for q, a in rules if a.startswith("Required")]
+    out = f'Chain or traction-tire rules or advice at {n} pass{"es" if n > 1 else ""}'
+    if must:
+        out += ("; chains required at " + (f"{len(must)} of them" if len(must) > 4 else
+                ", ".join(must[:-1]) + (" and " if len(must) > 1 else "") + must[-1]))
+    return f'<p class="board-intro__chains">{e(out)}.</p>'
+
+
+def road_chain_tag(segs):
+    """Road row: how many of its official reports carry a chain rule (ODOT), with the strictest one quoted."""
+    has = [s["chains"] for s in segs if s.get("chains")]
+    if not has:
+        return ""
+    worst = max(has, key=lambda t: (bool(re.search(r"required", t, re.I)), has.count(t)))
+    where = f"in {len(has)} of {len(segs)} reports" if len(segs) > 1 else "in this report"
+    strict = "strictest: " if len(set(has)) > 1 else ""
+    return f'<span class="pass-row__chains">Chain or tire rules {where}, {strict}\u201c{e(worst.strip().rstrip("."))}\u201d</span>'
 
 
 def pass_fact(p, name):
@@ -3166,7 +3222,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
                 f'<span class="pass-row__road">{e(worst_of(len(segs), ag["agency"], c["source"]))}</span>'
-                f'</span>{thumb}</a></li>'), ""))
+                f'{road_chain_tag(segs)}</span>{thumb}</a></li>'), ""))
             continue
         if c.get("source") == "caltrans-cc":
             try:
@@ -3929,7 +3985,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
                 f'at {where}.</p>' if where else "")
 
     all_roads = [r for v in road_items.values() for r in v]
-    tally, changed_line = tally_html(summary), changed_html(summary) + fc_line(summary, all_roads)
+    tally, changed_line = tally_html(summary), chain_line(summary) + changed_html(summary) + fc_line(summary, all_roads)
     def fc_tag(slug):
         return f'<span class="pass-row__fc">{e(fc_notes[slug])}</span>' if fc_notes.get(slug) else ""
 
@@ -3939,7 +3995,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{(st or {}).get("label") or LEVELS[lv][1]}</span>'
             f'<span class="pass-row__road">{"" if (st or {}).get("label") else e((st or {}).get("road") or "")}</span>'
-            f'{stale_tag(st)}{changes.get(p["slug"], "")}'
+            f'{chain_tag(st, lv, state)}{stale_tag(st)}{changes.get(p["slug"], "")}'
             f'{fc_tag(p["slug"])}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
@@ -4021,7 +4077,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 <p>MDT's report for {msw["total"]:,} highway sections, plus {len(names)} passes with webcams. Checked every 15 minutes; last {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p></div>
 {mt_top}
 <h2 id="passes-now">Mountain passes and I-90</h2>
-<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}{fc_line(items, road_items.get(state, []))}
+<ul class="tally">{tally_html(items)}</ul>{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}
 <section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road reports and camera images (unmodified) from <a href="{dot_link}">{e(dot_name)}</a>; forecasts on each pass page from the
@@ -4032,7 +4088,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(h1)}</h1>
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes{", plus MDT's statewide road report" if msw else ""}, checked every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
-<ul class="tally">{tally_html(items)}</ul>{changed_html(items)}{fc_line(items, road_items.get(state, []))}{
+<ul class="tally">{tally_html(items)}</ul>{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}{
 f'<p class="board-intro__cams"><a href="{cam_pages[state][0]}">All {cam_pages[state][1]} of our {e(cam_pages[state][2])} cameras on one page, by highway</a></p>'
 if state in cam_pages else ""}</div>
 <section class="board" id="passes"><ul>{board_rows(state)}{corridor_rows.get(state, "")}</ul></section>

@@ -36,13 +36,19 @@ def settings_since():
         return None
 
 
+def window(now):
+    """Days to read back: at least DAYS, and always the whole month so far, because the price per read is the month's
+    ledger dollars divided by the month's reads (a shorter window drops early reads and inflates the price)."""
+    return max(DAYS, now.day - 1)
+
+
 def pull(now):
     if os.environ.get("COSTS_LOCAL"):
         return
     from huggingface_hub import hf_hub_download
     os.makedirs(RDIR, exist_ok=True)
     names = []
-    for k in range(DAYS + 1):
+    for k in range(window(now) + 1):
         d = (now - timedelta(days=k)).date()
         names += [f"{d.isoformat()}.jsonl", f"audit-{d.isoformat()}.jsonl"]
     months = {f"{now:%Y-%m}", f"{(now.replace(day=1) - timedelta(days=1)):%Y-%m}"}
@@ -72,7 +78,7 @@ def rows(name):
 def main():
     now = datetime.now(timezone.utc)
     pull(now)
-    days = [(now - timedelta(days=k)).date() for k in range(DAYS, -1, -1)]
+    days = [(now - timedelta(days=k)).date() for k in range(window(now), -1, -1)]
     per = {}
     for d in days:
         s = rows(f"{d.isoformat()}.jsonl")
@@ -103,21 +109,36 @@ def main():
         x = per[d]
         return (x["sonnet"] - x["batch"] / 2) * s_read + (x["storm"] + x["unsure"] + x["audit"] - x["obatch"] / 2) * o_read
 
-    full = [d for d in days if d < now.date() and per[d]["sonnet"]]
+    paid = [d for d in days if d < now.date() and per[d]["sonnet"]]  # full days with paid reads
+    full = [d for d in days if d < now.date() and (per[d]["sonnet"] or per[d]["student"])]  # student-only days cost $0
+    # Student-only mode (API credit empty, D30/D31): the newest full day has readings but no paid read. Then the projection is
+    # a true $0; otherwise it averages paid days only, so $0 days before a top-up never understate the bill after it.
+    off = bool(full) and not per[full[-1]]["sonnet"]
+    full = [d for d in full if not paid or d > paid[-1]] if off else paid
     last7 = full[-7:]
     since = settings_since()
     cur = [d for d in full if since is None or d >= since][-7:]  # full days at today's settings
     basis = cur or last7
     avg = sum(usd(d) for d in basis) / len(basis) if basis else 0.0
-    old7 = [d for d in full if since is not None and d < since][-7:]
+    old7 = [d for d in paid if since is not None and d < since][-7:]
     old_avg = sum(usd(d) for d in old7) / len(old7) if old7 else 0.0
     storm_days = [d for d in basis if per[d]["storm"]]
     calm_days = [d for d in basis if not per[d]["storm"]]
-    if cur or since is None:
+    if off:
+        how = f"last {len(basis)} full day(s), no paid reads"
+    elif cur or since is None:
         how = f"last {len(basis)} full day(s) at today's settings" + (f" (from {since.isoformat()})" if since else "")
     else:
         how = (f"last {len(basis)} full day(s) at OLDER settings, so it overstates; first full day at today's settings is "
                f"{since.isoformat()}, reported the next morning")
+
+    paid7 = paid[-7:]
+    paid_avg = sum(usd(d) for d in paid7) / len(paid7) if paid7 else 0.0
+    off_note = (f"- **Nothing is being billed now:** every reading after {max(paid).isoformat()} came from our own model. "
+                f"When reads were last paid for ({paid7[0].isoformat()} to {paid7[-1].isoformat()}, {len(paid7)} full day(s), "
+                f"{sum(1 for d in paid7 if per[d]['storm'])} with a storm) they cost ${paid_avg:.2f}/day, about ${paid_avg * 30:.0f}/month; "
+                f"expect a bill again only after an API top-up (D30)." if off and paid7 else
+                "- **Nothing is being billed now:** every reading comes from our own model." if off else "")
 
     lab = {}
     lp = os.path.join(ROOT, "docs", "bakeoff", "label-ledger.json")
@@ -139,13 +160,14 @@ def main():
          f"- Labels and tests this month: ${lab_month:.2f}; all time ${float(lab.get('spent_usd', 0)):.2f} of ${float(lab.get('budget_usd', 40)):.0f}.", "",
          f"- **Recurring running cost (live readings) projected: ${avg * 30:.0f}/month of the ${TOTAL_CAP:.0f} ceiling** (D24; {how})"
          + (": OVER, optimise before adding spend." if avg * 30 > TOTAL_CAP else "."),
+         *([off_note] if off_note else []),
          f"- One-time costs (labels, tests) are outside the ceiling; any single one over $5 needs the owner's OK (D24).", "",
          "## Steady state", "",
          f"- {how[0].upper() + how[1:]}: **${avg:.2f}/day, about ${avg * 30:.0f}/month** for live readings.",
          (f"- Before {since.isoformat()} (older settings, last {len(old7)} full days): ${old_avg:.2f}/day, about ${old_avg * 30:.0f}/month."
           if cur and old7 else "- Older settings: none in the last 14 days." if cur and since else ""),
-         (f"- Calm days ({len(calm_days)}): ${sum(usd(d) for d in calm_days) / len(calm_days):.2f}/day." if calm_days else "- Calm days: none yet."),
-         (f"- Days with a storm ({len(storm_days)}): ${sum(usd(d) for d in storm_days) / len(storm_days):.2f}/day." if storm_days else "- Storm days: none yet."),
+         (f"- Calm days ({len(calm_days)}): ${sum(usd(d) for d in calm_days) / len(calm_days):.2f}/day." if calm_days and not off else "- Calm days: none paid for at today's settings." if off else "- Calm days: none yet."),
+         (f"- Days with a storm ({len(storm_days)}): ${sum(usd(d) for d in storm_days) / len(storm_days):.2f}/day." if storm_days else "- Storm days: none paid for at today's settings." if off else "- Storm days: none yet."),
          (f"- At that rate the ${CAP:.0f} cap is reached around day {int(CAP / avg) + 1} of a month; after that pages show no camera reading."
           if avg * 30 > CAP else f"- That fits under the ${CAP:.0f} cap."), "",
          f"- Snow shown because two readers agree (Sonnet unsure, Sonnet and Opus both see snow; D22), last {len(last7)} full days: "
