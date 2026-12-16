@@ -66,7 +66,8 @@ def _age(d, part, now):
     """Age of a saved part, or None when there is none (or its time makes no sense)."""
     try:
         a = now - datetime.fromisoformat(d[part]["t"])
-        return a if a >= timedelta(minutes=-1) else None
+        # `now` can be the run's start (read_cams.py), minutes before we fetched this: that is new, not wrong
+        return max(a, timedelta(0)) if a >= timedelta(hours=-1) else None
     except (KeyError, TypeError, ValueError):
         return None
 
