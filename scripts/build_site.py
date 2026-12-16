@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import history as hist
+import keep
 import read_cams
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,6 +87,35 @@ STALE_BUDGET_S = 75
 
 
 def stale_fill(run_dir, manifest, fetched):
+    """Fill refused Idaho cameras with our last copy (D37b): first from the copy the run before left in keep/
+    (scripts/keep.py), then from our HF archive, then, when the archive has none or can't be reached, from an older keep/."""
+    need = {(m["pass"], m["cam"]): m for m in manifest.get("cams", []) if not m.get("saved")
+            and any(h in (m.get("url") or "") for h in STALE_HOSTS)}
+    if not need or not run_dir:
+        return 0
+    kept, fresh = keep.cam_copies(need, fetched)
+
+    def use_kept():
+        n = 0
+        for k, (path, t) in kept.items():
+            if not need[k].get("saved"):
+                need[k].update(saved=True, stale_src=path, stale_t=t)
+                n += 1
+        return n
+
+    n = use_kept() if fresh else 0
+    if n:
+        print(f"D37b: {n} of {len(need)} refused cameras shown from the last run's copy (< 3 h old)")
+    n += stale_fill_hf(run_dir, manifest, fetched)
+    if not fresh:
+        m = use_kept()
+        if m:
+            print(f"D37b: {m} of {len(need)} refused cameras shown from an earlier run's copy (< 3 h old)")
+        n += m
+    return n
+
+
+def stale_fill_hf(run_dir, manifest, fetched):
     """D37b (owner 2026-12-09): an Idaho camera we could not fetch this run shows the last image we did fetch, from our
     own HF archive (raw/<date>/<HHMM>/<pass>/<cam>.jpg), when it is under 3 h old. No request goes to Idaho. The copy
     is kept outside out/ (so hf_push never re-archives it as new) and is never read: read_cams ran before the build on
@@ -2215,14 +2245,27 @@ def history_html(rows, tz, dot, reads=None, thumb=None):
     today = r30(t1).date()
     at = lambda t: (day(t) if r30(t).date() != today else "") + hm(t)
     cam_row, cam_note = ("", "") if reads is None else cam_strip_html(reads, t0, t1)
+    # A stretch without checks is blank in the strip, but the list must not start a new "Since ..." after it when the
+    # report says the same as before: that reads as a change (2026-12-16, all 59 pages after a 50 min gap).
+    told = []  # [key, first row, last row, [(last check before a gap, first check after it)]]
+    for key, a, b in spans:
+        if told and told[-1][0] == key:
+            told[-1][3].append((told[-1][2]["_t"], a["_t"]))
+            told[-1][2] = b
+        else:
+            told.append([key, a, b, []])
     items = []  # (time, html), newest first after sorting: official report spans and our camera reading runs together
-    for i, (key, a, b) in enumerate(reversed(spans)):
+    for i, (key, a, b, gaps) in enumerate(reversed(told)):
         lv, lb, op, ch, sn = key
         when = f"Since {at(a['_t'])}" if i == 0 else (
             at(a["_t"]) if hm(a["_t"]) == hm(b["_t"]) and r30(a["_t"]).date() == r30(b["_t"]).date()
             else f"{at(a['_t'])} to {hm(b['_t'])}")
         bits = [f"{q}: {x}" for q, x in (("Chains", ch), ("Snow on the road", sn))
                 if x and x not in ("Not reported", "Not in this feed", "Unknown")]  # the label already says closed
+        if len(gaps) == 1:
+            bits.append(f"No check between {at(gaps[0][0])} and {hm(gaps[0][1])}")
+        elif gaps:
+            bits.append(f"{len(gaps)} stretches without a check")
         items.append((a["_t"], f'<li><span class="history__when">{when}</span>'
                      f'<span class="status-mark {LEVELS[lv][0]}">{e(dot)}: {e(lb)}</span>'
                      f'<span class="history__answers">{e(" · ".join(bits))}</span></li>'))

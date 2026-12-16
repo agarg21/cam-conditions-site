@@ -42,6 +42,16 @@ jobs:
       - name: Install Hugging Face client
         continue-on-error: true
         run: pip install --quiet huggingface_hub pillow
+      # What the last run left for this one (scripts/keep.py): official status rows and the newest Idaho images, so the
+      # pages keep them when Hugging Face refuses us (429s on 2026-12-16 07:42Z). Public data only.
+      - name: Restore the last run's copy (history, refused cameras)
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/restore@v4
+        with:
+          path: keep
+          key: keep-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: keep-
       - name: Load the last day of official status history
         continue-on-error: true
         env:
@@ -107,6 +117,18 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python3 scripts/hf_push.py
+      - name: Copy what the next run needs
+        if: always()
+        continue-on-error: true
+        run: python3 scripts/keep.py save
+      - name: Save the copy for the next run
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@v4
+        with:
+          path: keep
+          key: keep-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
