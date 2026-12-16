@@ -33,6 +33,7 @@ jobs:
         continue-on-error: true
         run: pip install --quiet pillow
       - name: Fetch images and pass reports
+        timeout-minutes: 14   # backstop only: collect.py limits each server and the whole camera loop itself (see Hosts)
         env:
           WSDOT_ACCESS_CODE: ${{ secrets.WSDOT_ACCESS_CODE }}
           IDAHO511_KEY: ${{ secrets.IDAHO511_KEY }}

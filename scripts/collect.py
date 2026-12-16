@@ -18,10 +18,14 @@ Standard library only, so it runs on a bare GitHub Actions runner.
 import hashlib
 import json
 import os
+import signal
 import sys
+import threading
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -155,13 +159,78 @@ def keyed_feeds():
 LAST_MOD = {}  # url -> the image's Last-Modified time from the agency's server (Q38: age on every image)
 
 
+class Deadline:
+    """Hard limit on one request. urlopen's timeout restarts with every packet, so a server that trickles bytes can hold a
+    request for ever; this raises TimeoutError after `seconds` whatever the server does (main thread only, else no-op)."""
+    def __init__(self, seconds):
+        self.seconds = seconds
+        self.on = hasattr(signal, "SIGALRM") and threading.current_thread() is threading.main_thread()
+
+    def _stop(self, *_):
+        raise TimeoutError(f"no full answer in {self.seconds} s")
+
+    def __enter__(self):
+        if self.on:
+            self.old = signal.signal(signal.SIGALRM, self._stop)
+            signal.setitimer(signal.ITIMER_REAL, self.seconds)
+
+    def __exit__(self, *_):
+        if self.on:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, self.old)
+
+
 def fetch(url, timeout=20, headers=None, data=None):
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, **(headers or {})})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with Deadline(timeout + 10), urllib.request.urlopen(req, timeout=timeout) as r:
         lm = r.headers.get("Last-Modified")
         if lm:
             LAST_MOD[url] = lm
         return r.status, r.read(), r.headers.get("Content-Type", "")
+
+
+# One agency's silent server must not stop every page. 387 cameras are fetched one by one, so ~80 Caltrans timeouts would pass
+# the job's 18 minutes and nothing would deploy (2026-12-16 05:07Z: this step hung until the job was killed). Normal: 4-5 min.
+HOST_MISSES = 3      # this many requests in a row without an answer: leave that server alone until the others are done
+HOST_SECONDS = 180   # most time spent waiting on one server per run (normal: under 40 s)
+CAMS_SECONDS = 480   # most time for all cameras
+
+
+class Hosts:
+    """Per-server wait time and misses in a row, so a server that stops answering is left alone (kind to it, too)."""
+    def __init__(self, clock=time.monotonic):
+        self.clock, self.t0, self.s = clock, clock(), {}
+
+    def of(self, url):
+        return self.s.setdefault(urlparse(url).netloc, {"n": 0, "sec": 0.0, "row": 0, "max_row": HOST_MISSES, "miss": 0, "skip": 0})
+
+    def blocked(self, url):
+        """Why not to ask this server now, or None."""
+        h = self.of(url)
+        if self.clock() - self.t0 > CAMS_SECONDS:
+            return "camera time for this run used up"
+        if h["row"] >= h["max_row"]:
+            return "server not answering"
+        if h["sec"] > HOST_SECONDS:
+            return "server too slow"
+        return None
+
+    def note(self, url, seconds, answered):
+        h = self.of(url)
+        h["n"] += 1
+        h["sec"] += seconds
+        h["row"] = 0 if answered else h["row"] + 1
+        h["miss"] += not answered
+
+    def second_chance(self):
+        """After every other server is done: ask a silent one again, and stop at its first miss."""
+        for h in self.s.values():
+            if h["row"] >= h["max_row"]:
+                h["row"], h["max_row"] = 0, 1
+
+    def report(self):
+        for host, h in sorted(self.s.items(), key=lambda x: -x[1]["sec"]):
+            print(f"  {host}: {h['n']} asked, {h['sec']:.0f} s, {h['miss']} without an answer, {h['skip']} not asked")
 
 
 def last_modified(url):
@@ -208,6 +277,38 @@ def image_problem(body, url=""):
     return None
 
 
+def camera(rec, out, hosts):
+    """Fetch one camera into out/ and fill its manifest record. False when its server was left alone (see Hosts)."""
+    url = rec["url"]
+    why = hosts.blocked(url)
+    if why:
+        rec.update(saved=False, no_answer=True, error=f"not asked: {why}")
+        return False
+    for k in ("no_answer", "error"):
+        rec.pop(k, None)
+    t0, answered = time.monotonic(), True
+    try:
+        status, body, ctype = fetch(url)
+        rec.update(status=status, bytes=len(body), sha1=hashlib.sha1(body).hexdigest())
+        problem = image_problem(body, url) if status == 200 and ctype.startswith("image") else "not_image"
+        if problem is None:
+            with open(os.path.join(out, rec["pass"], f'{rec["cam"]}.jpg'), "wb") as f:
+                f.write(body)
+            rec["saved"] = True
+            if last_modified(url):
+                rec["lm"] = last_modified(url)
+        else:
+            rec.update(saved=False, problem=problem)
+    except Exception as e:  # camera offline, timeout, DNS
+        answered = isinstance(e, urllib.error.HTTPError)  # an HTTP error (403, 404, 503) is an answer
+        rec.update(saved=False, error=str(e)[:200])
+        if not answered:
+            rec["no_answer"] = True
+    hosts.note(url, time.monotonic() - t0, answered)
+    time.sleep(0.5)  # be polite to DOT servers
+    return True
+
+
 def main():
     now = datetime.now(timezone.utc)
     out = os.path.join(ROOT, "out", now.strftime("%Y-%m-%d"), now.strftime("%H%M"))
@@ -220,26 +321,22 @@ def main():
             passes = passes + json.load(f)["ready"]
 
     manifest = {"fetched_at": now.isoformat(), "cams": []}
+    hosts, later = Hosts(), []
     for p in passes:
         os.makedirs(os.path.join(out, p["slug"]), exist_ok=True)
         for i, cam in enumerate(p["cams"]):
             rec = {"pass": p["slug"], "cam": i, "title": cam["title"], "url": cam["image"]}
-            try:
-                status, body, ctype = fetch(cam["image"])
-                rec.update(status=status, bytes=len(body), sha1=hashlib.sha1(body).hexdigest())
-                problem = image_problem(body, cam["image"]) if status == 200 and ctype.startswith("image") else "not_image"
-                if problem is None:
-                    with open(os.path.join(out, p["slug"], f"{i}.jpg"), "wb") as f:
-                        f.write(body)
-                    rec["saved"] = True
-                    if last_modified(cam["image"]):
-                        rec["lm"] = last_modified(cam["image"])
-                else:
-                    rec.update(saved=False, problem=problem)
-            except Exception as e:  # camera offline, timeout, DNS
-                rec.update(saved=False, error=str(e)[:200])
             manifest["cams"].append(rec)
-            time.sleep(0.5)  # be polite to DOT servers
+            if not camera(rec, out, hosts):
+                later.append(rec)
+    if later:
+        print(f"{len(later)} cameras not asked in the first round; asking again", flush=True)
+        hosts.second_chance()
+        for rec in later:
+            if not camera(rec, out, hosts):
+                hosts.of(rec["url"])["skip"] += 1
+    hosts.report()
+    print("cameras done", flush=True)
 
     try:
         source, rows = wsdot_reports()

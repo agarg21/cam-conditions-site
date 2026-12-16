@@ -155,7 +155,9 @@ def stale_fill(run_dir, manifest, fetched):
         return 0
 
 
-STRIP_N, STRIP_STEP, STRIP_SLACK = 6, timedelta(minutes=30), timedelta(minutes=10)  # Q38 run 3b: summit cam, last 3 h
+# Q38 run 3b: summit cam, last 3 h. Slack = half a step, so every saved run falls in a slot: with 10 min, runs 19 and 70 min
+# old were both left out and the strip ended 90 min before the page (2026-12-16 05:57Z).
+STRIP_N, STRIP_STEP, STRIP_SLACK = 6, timedelta(minutes=30), timedelta(minutes=15)
 STRIP_W, STRIP_BUDGET_S = 240, 45
 # Sources whose terms say images must stay "not modified in any respect" (MDT terms of use §4, OWNER D7a): no strip for
 # them (resizing would modify, and 6 full 1280x720 copies are ~1 MB a page) and their daylight copy is the original file.
@@ -397,22 +399,35 @@ def strip_html(items, name, credit, tz, current=None, where="summit"):
         for url, w, h, it_t, lm in items)
     span = (current or items[-1][3]) - items[0][3]
     hrs = max(1, round(span.total_seconds() / 3600))
+    ts = [it[3] for it in items] + ([current] if current else [])
+    gap = " More than an hour between two pictures means we have none to show from that time." if any(
+        b - a > timedelta(hours=1) for a, b in zip(ts, ts[1:])) else ""
     return (f'<section class="strip" aria-labelledby="strip-h" data-nosnippet><h2 id="strip-h">{e(where[:1].upper() + where[1:])} camera, last {hrs} hour{"" if hrs == 1 else "s"}</h2>'
             f'<ol class="strip__list">{lis}</ol>'
             f'<p class="note">Our saved copies of {e(credit)}’s {e(where)} camera, about every 30 minutes, oldest first, '
-            f'so you can see if it is getting worse. Times are {e(credit)}’s own image times. At night some pictures are dark.</p></section>')
+            f'so you can see if it is getting worse. Times are {e(credit)}’s own image times. At night some pictures are dark.{gap}</p></section>')
+
+
+CAM_HOSTS = {"511.idaho.gov": "Idaho 511", "dot.ca.gov": "Caltrans", "tripcheck.com": "ODOT", "wsdot.wa.gov": "WSDOT",
+             "iteris-atis.com": "MDT", "dot.nd.gov": "NDDOT", "iowadot.gov": "Iowa DOT"}
 
 
 def no_cams_html(manifest, slug):
     """What a page says when it has no camera image to show. 'Offline' only when that may be true: when the agency's server
     refused our requests (HTTP 403, Q34) and our own copy is too old (D37b), the cameras may be working, so say that and
-    link each camera's newest image at the agency."""
+    link each camera's newest image at the agency. Same when its server did not answer at all (collect.Hosts)."""
     miss = [m for m in manifest.get("cams", []) if m.get("pass") == slug and not m.get("saved")]
+    items = "".join(f'<li><a href="{html.escape(m["url"])}" rel="noopener">{html.escape(m["title"])}</a></li>' for m in miss)
+    agency = {next((v for h, v in CAM_HOSTS.items() if h in (m.get("url") or "")), None) for m in miss}
+    if miss and len(agency) == 1 and None not in agency and all(m.get("no_answer") for m in miss):
+        name = agency.pop()
+        return (f'<div><p class="note">No images this check: {name}’s camera server did not answer us. '
+                f'The cameras may still be working. Try the newest image{"" if len(miss) == 1 else "s"} from {name}:</p>'
+                f'<ul class="checklist">{items}</ul></div>')
     who = {next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), None) for m in miss}
     if not miss or None in who or not all("HTTP Error 403" in (m.get("error") or "") for m in miss):
         return '<p class="note">These cameras are offline right now.</p>'
     name = f"{who.pop()} 511"
-    items = "".join(f'<li><a href="{html.escape(m["url"])}" rel="noopener">{html.escape(m["title"])}</a></li>' for m in miss)
     return (f'<div><p class="note">We can’t show these cameras right now: {name}’s camera server is refusing our requests. '
             f'The cameras may still be working. See the newest image{"" if len(miss) == 1 else "s"} on {name}:</p>'
             f'<ul class="checklist">{items}</ul></div>')
@@ -2939,7 +2954,7 @@ def caltrans_segments(cc_rows, c):
     return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
 
 
-def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
+def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest=None):
     """A Caltrans chain-control area page (e.g. /roads/big-bear/): every chain-control point on the routes in,
     wording as published, plus the Caltrans cameras on the climbs and the NWS forecast. Returns (html, worst, label)."""
     tz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
@@ -3025,7 +3040,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=()):
         f'width="640" height="480" {LAZY if i else ""}decoding="async">'
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
         f'<a class="cam__live" href="{e(m["url"])}" rel="noopener">Newest image from Caltrans</a></figcaption></figure>'
-        for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
+        for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
     nws = nws_bundle(fcp["lat"], fcp["lon"]) if fcp else {}
     fc = nws.get("periods") or []
     # Q15: "Next 12 hours" card at the forecast point; needs that point's elevation (config fc.elev_ft, USGS 3DEP)
@@ -3259,7 +3274,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
             for m in cams:
                 m["site_url"] = mirror(m)
-            page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {}, trucks)
+            page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {}, trucks, manifest)
             ROAD_STATUS[c["slug"]] = (worst, label)
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
@@ -3310,7 +3325,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             f'<figure class="cam"><img src="{m["site_url"]}" alt="{e(c["short"])} Iowa webcam: {e(m["title"])}" '
             f'width="640" height="360" {LAZY if i else ""}decoding="async">'
             f'<figcaption data-nosnippet><span>{e(m["title"])}</span><time datetime="{fetched.isoformat()}">checked {checked}</time>'
-            f'</figcaption></figure>' for i, m in enumerate(cams)) or '<p class="note">These cameras are offline right now.</p>'
+            f'</figcaption></figure>' for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
         trail = [("All passes", "/"), ("Iowa", "/states/iowa/"), (c["short"], None)]
         verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
                         f'<p class="verdict__source">Right now, worst segment on {e(c["short"])} in Iowa, from {dot}</p>'
@@ -3407,6 +3422,43 @@ def statecam_place(title):
     return (t[:1].upper() + t[1:]) if t else title
 
 
+def statecam_down(state, sname, sc, credit, page_of, manifest, fetched, tz):
+    """The state camera page on a check that brought no image at all from the agency: same URL, title and heading, a plain
+    sentence, and per pass or road page the official status and a link to each camera's newest image at the agency."""
+    rows, done = "", set()
+    for slug, (name, path, lv, label) in page_of.items():
+        cams = [m for m in manifest.get("cams", []) if m["pass"] == slug and m["url"] not in done]
+        done |= {m["url"] for m in cams}
+        if cams:
+            links = "".join(f'<li><a href="{e(m["url"])}" rel="noopener">{e(statecam_place(m["title"]))}</a></li>' for m in cams)
+            rows += (f'<h2><a href="{path}">{e(name)}</a></h2><p class="note">Official report: {e(label)}.</p>'
+                     f'<ul class="checklist">{links}</ul>')
+    if not rows:
+        return ""
+    checked = fetched.astimezone(ZoneInfo(tz or "America/Los_Angeles")).strftime("%-I:%M %p %Z")
+    title, path = f'{sc["title"]} | Conditions Now', f"/states/{hub_slug(state)}/cameras/"
+    hub = f"/states/{hub_slug(state)}/"
+    desc = (f"{len(done)} {credit} cameras on {sname} mountain passes and highways, with the official road report for each "
+            f"pass. Checked every 15 minutes.")
+    trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
+          "name": title, "description": desc, "inLanguage": "en-US",
+          "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
+          "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{hub}"), ("Cameras", f"{BASE}{path}")])}
+    body = f"""
+{crumbs_html(trail)}
+<div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
+<p>We got no images from {e(credit)}’s camera server at our last check, {checked}. The cameras may still be working: each link below opens {e(credit)}’s newest image. We check again about every 15 minutes.</p></div>
+<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.</p>
+{rows}
+<h2>Where this comes from</h2>
+<p>Cameras by {e(sc.get("credit_full") or credit)}. {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
+Conditions change fast: check the official report right before you drive.</p>
+{odot_disclaimer() if credit == "ODOT" else ""}
+"""
+    return head(title, desc, path, social(title, desc, path, None, None) + json_ld(ld)) + body + FOOT
+
+
 def statecam_fig(m, route, mp, links, cap, fetched, tz, credit, owner=None):
     """One camera card on a state camera page (Q39): image (lazy), place, milepost, agency image time and age, our
     reading when the pass page has one, the pages it belongs to and the agency's newest image. A camera the agency
@@ -3464,7 +3516,16 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             if m["pass"] in passes and rec["m"]["pass"] not in passes:
                 rec["m"] = m  # a pass page's copy carries its reading caption
             rec["slugs"].append(m["pass"])
-        if not seen:
+        if not seen:  # the agency's camera server failed this run: keep the URL (a 404 would drop it from Google), say so
+            page = statecam_down(state, sname, sc, credit, page_of, manifest, fetched, next(
+                (p.get("tz") for p, *_ in summary if p["state"] == state), None))
+            if page:
+                path = f"/states/{hub_slug(state)}/cameras/"
+                os.makedirs(os.path.join(SITE, path.strip("/")), exist_ok=True)
+                with open(os.path.join(SITE, path.strip("/"), "index.html"), "w") as f:
+                    f.write(page)
+                urls.append(path)
+                out[state] = (path, len(configured), credit)
             continue
         groups = {}
         for url, rec in seen.items():
