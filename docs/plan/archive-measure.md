@@ -1,6 +1,6 @@
 # Archive measurement (Q12b)
 
-Made 2026-12-14 21:38Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
+Made 2026-12-16 00:45Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
 Dup = the same picture as that camera's previous run (the DOT had not refreshed it). Kept after 30 days = what docs/plan/archive.md's policy would keep (frame nearest :00 per camera-hour, plus frames within 1 h of an official-status change); labeled and reviewed images are kept separately and not counted.
 
 | day | runs | cameras | frames | images | mean | JSON files | JSON | dup frames | kept after 30 d | kept size |
@@ -23,6 +23,8 @@ Dup = the same picture as that camera's previous run (the DOT had not refreshed 
 | 2026-12-11 | 71 | 386 | 23,326 | 1.03 GB | 44 KB | 428 | 41 MB | 948 (4%) | 9,283 (40%) | 414 MB |
 | 2026-12-12 | 72 | 386 | 24,416 | 1.31 GB | 54 KB | 432 | 42 MB | 915 (4%) | 9,393 (38%) | 481 MB |
 | 2026-12-13 | 72 | 386 | 24,633 | 1.31 GB | 53 KB | 432 | 42 MB | 1,055 (4%) | 9,694 (39%) | 492 MB |
+| 2026-12-14 | 71 | 386 | 24,366 | 1.32 GB | 54 KB | 428 | 41 MB | 939 (4%) | 9,281 (38%) | 494 MB |
+| 2026-12-15 | 70 | 386 | 23,907 | 1.28 GB | 53 KB | 424 | 41 MB | 1,043 (4%) | 9,821 (41%) | 504 MB |
 
 ## Latest complete day: 2026-12-08
 
