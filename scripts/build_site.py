@@ -686,12 +686,14 @@ def odot_segments(run_dir, c):
             road = ""
         chains = next((t for k, t in (st or {}).get("restrictions", []) if k == "Chains and tires"), "")
         cond = "; ".join(x for x in (road, chains) if x) or "No report"
-        kind = ((chains[:1].upper() + chains[1:].lower()) if lv == "caution" and chains else
-                (road[:1].upper() + road[1:].lower()) if road else "No report")
+        # the road surface alone, so the tally can count surface and chain rule separately (one report can carry both)
+        surface = classify({"road": road, "restrictions": []}) if road else "unknown"
+        road_kind = (road[:1].upper() + road[1:].lower()) if road else "No report"
+        kind = (chains[:1].upper() + chains[1:].lower()) if chains and (lv == "caution" or lv != surface) else road_kind
         lons = [x for x in (odot_ends(r)[0][1], odot_ends(r)[1][1]) if isinstance(x, (int, float))]
         rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": dirn, "where": name.title().replace(" - ", " to ").replace(" To ", " to "),
                      "lon": min(lons) if lons else 0.0,
-                     "cond": cond, "kind": kind, "lv": lv, "expired": bool((st or {}).get("expired")),
+                     "cond": cond, "kind": kind, "lv": lv, "surface": (surface, road_kind), "chains": chains, "expired": bool((st or {}).get("expired")),
                      "updated": (st or {}).get("updated")})
     if c.get("order") == "west-east":  # ODOT mileposts restart on each state highway along the route (US 26)
         return sorted(rows, key=lambda r: (r["lon"], r["dir"] != "eastbound"))
@@ -3016,9 +3018,20 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
             f"and {len(c['cams'])} live cameras. Updated every 15 minutes; open for the latest.")
     noun = "segments" if c["source"] in SEGMENT_SOURCES else "reports"
     agency = ag["agency"]
-    by_kind = {}
-    for s_ in segs:
-        by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
+    by_kind, both_note = {}, ""
+    if any(s_.get("chains") and s_["surface"][1] != "No report" for s_ in segs):
+        both_note = "One report can give both a road surface and a chain rule, so these counts overlap. "
+    if any(s_.get("chains") for s_ in segs):  # ODOT: a report can say both "Spots of Ice" and "Carry Chains", so count each
+        for s_ in segs:
+            if s_["surface"][1] != "No report" or not s_["chains"]:
+                by_kind.setdefault(s_["surface"], []).append(s_)
+        for s_ in segs:
+            if s_["chains"]:
+                rule = s_["chains"][:1].upper() + s_["chains"][1:].lower()
+                by_kind.setdefault((classify({"road": "", "restrictions": [("Chains and tires", rule)]}), rule), []).append(s_)
+    else:
+        for s_ in segs:
+            by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
     tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">'
                     f'{f"{len(v)} of {len(segs)} {noun}" if len(segs) > 1 else f"1 {noun[:-1]}"}: '
                     f'{e(kind[:1].lower() + kind[1:])}</span></li>'
@@ -3047,7 +3060,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None):
                     f'<p class="verdict__source">Right now, {"the only" if len(segs) == 1 else "worst"} {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>'
                     f'<ul class="tally">{tally}</ul>{where_now}'
-                    f'<p class="verdict__meta">Wording as published by {ag["agency"]}. {ag["meta"]}'
+                    f'<p class="verdict__meta">{both_note}Wording as published by {ag["agency"]}. {ag["meta"]}'
                     f'{f"; {n_exp} of {len(segs)} {exp_txt}, so trust the cameras more" if n_exp else ""}. '
                     + (f'{agency} lists {len(alerts) or "no"} {"other " if c["source"] == "wsdot-alerts" else ""}alert{"s" if len(alerts) != 1 else ""} on {e(c["route"])} now'
                        + (f' ({n_closed} marked as a closure)' if n_closed else "")
