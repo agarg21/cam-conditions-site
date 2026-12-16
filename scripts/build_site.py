@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 import history as hist
 import keep
 import read_cams
+from collect import card_file
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "_site")
@@ -258,14 +259,16 @@ def summit_strips(passes, fetched):
                             t = datetime.fromisoformat(c["lm"]) if c.get("lm") else run_t
                         except ValueError:
                             t = run_t
-                        jobs.append((c["pass"], f'{folder}/{c["pass"]}/{c["cam"]}.jpg', t, bool(c.get("lm")), run_t))
+                        jobs.append((c["pass"], f'{folder}/{c["pass"]}/{c["cam"]}.jpg', t, bool(c.get("lm")), run_t, w[1]))
 
         def get(job):
-            slug, path, t, has_lm, run_t = job
+            slug, path, t, has_lm, run_t, url = job
             rel = f'/cams/{slug}/strip/{run_t:%Y%m%d-%H%M}.jpg'
             dst = os.path.join(SITE, rel.lstrip("/"))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             src = hfraw.local(path)
+            if card_file(src, url):  # archived before collect.py knew this card
+                raise ValueError("agency card, not a photo")
             if not shrink_jpeg(src, dst, STRIP_W, quality=75):
                 shutil.copy(src, dst)
             w, h = jpeg_size(dst)
@@ -364,17 +367,19 @@ def last_daylight(passes, fetched):
                         except ValueError:
                             t = run_t
                         if bakeoff.sun_elevation(p["lat"], p["lon"], t) >= DAYLIGHT_SUN and t >= fetched - DAYLIGHT_BACK:
-                            return p["slug"], f'{folder}/{p["slug"]}/{lead_i}.jpg', t, bool(c.get("lm")), run_t
+                            return p["slug"], f'{folder}/{p["slug"]}/{lead_i}.jpg', t, bool(c.get("lm")), run_t, url
             return None
         jobs = [j for j in (find(p) for p in want) if j]
         as_is = {p["slug"] for p in want if p.get("source") in UNMODIFIED_SOURCES}
 
         def get(job):
-            slug, path, t, has_lm, run_t = job
+            slug, path, t, has_lm, run_t, url = job
             rel = f'/cams/{slug}/daylight/{run_t:%Y%m%d-%H%M}.jpg'
             dst = os.path.join(SITE, rel.lstrip("/"))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             src = hfraw.local(path)
+            if card_file(src, url):  # archived before collect.py knew this card
+                raise ValueError("agency card, not a photo")
             if slug in as_is or not shrink_jpeg(src, dst, DAYLIGHT_W, quality=75):
                 shutil.copy(src, dst)
             w, h = jpeg_size(dst)
@@ -440,6 +445,13 @@ def strip_html(items, name, credit, tz, current=None, where="summit"):
 
 CAM_HOSTS = {"511.idaho.gov": "Idaho 511", "dot.ca.gov": "Caltrans", "tripcheck.com": "ODOT", "wsdot.wa.gov": "WSDOT",
              "iteris-atis.com": "MDT", "dot.nd.gov": "NDDOT", "iowadot.gov": "Iowa DOT"}
+
+
+def card_words(cams, credit):
+    """Why there is no photo when the agency itself sends an 'unavailable' card for every one of these cameras, else ''."""
+    if not cams or not all(m.get("problem") == "placeholder" for m in cams):
+        return ""
+    return f"{credit} says {'this camera’s image is' if len(cams) == 1 else 'these cameras’ images are'} currently unavailable."
 
 
 def no_cams_html(manifest, slug):
@@ -2065,7 +2077,7 @@ def answers(st, level, state):
     if not st:
         return [("Open?", "Unknown", "No current official report."),
                 ("Chains?", "Unknown", "No current official report."),
-                ("Snow on the road?", "Unknown", "Check the cameras below.")], []
+                ("Snow on the road?", "Unknown", "Check the camera images on this page.")], []
     chain_feed = state == "CA"  # Caltrans chain controls: says nothing about closures or the road surface
     restr = st.get("restrictions", [])
     chains = [(d, t) for d, t in restr if d in CHAIN_KEYS and (d != "Special conditions" or re.search(r"chain|traction", t, re.I))]
@@ -2105,7 +2117,7 @@ def answers(st, level, state):
     chain_row = ("Chains?", ans, detail)
 
     if chain_feed or not road:
-        snow = ("Not reported", "This feed doesn't describe the road surface. Check the cameras below.")
+        snow = ("Not reported", "This feed doesn't describe the road surface. Check the camera images on this page.")
     else:
         q = f"{dot}: \u201c{road.rstrip('.')}\u201d"
         if re.search(r"snow|slush|\bice\b|icy|frost|compact", road, re.I) and not re.search(r"\bno (snow|ice)\b", road, re.I):
@@ -2121,7 +2133,7 @@ def answers(st, level, state):
 SHOWN_Q = {"Chains?": "Do I need chains?"}  # display wording; history keys keep the short form
 
 
-def verdict(st, level, state, tz=TZ, name="", official=None):
+def verdict(st, level, state, tz=TZ, name="", official=None, last=None):
     cls, label = LEVELS[level]
     label = (st or {}).get("label") or label
     dot, link = DOT_NAMES[state]
@@ -2136,9 +2148,9 @@ def verdict(st, level, state, tz=TZ, name="", official=None):
     if not st:
         return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
                 f'<p class="verdict__source">Right now, from {dot}</p>'
-                f'<h2 class="verdict__label">{label}</h2>'
+                f'<h2 class="verdict__label">{label}</h2>{last_report_html(last, dot, tz)}'
                 f'<dl class="answers">{qa}</dl>'
-                f'<p class="verdict__meta">Check the cameras below and <a href="{link}">{dot}</a>.</p></section>')
+                f'<p class="verdict__meta">Check the camera images on this page and <a href="{link}">{dot}</a>.</p></section>')
     extra = []
     if st.get("weather"):
         extra.append(f"<dt>Weather</dt><dd>{e(st['weather'])}</dd>")
@@ -2152,7 +2164,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None):
         ago = "under an hour ago" if h < 1 else f"{int(h)} hour{'s' if int(h) != 1 else ''} ago"
         when += f' (<span data-ago="{st["updated"].isoformat()}">{ago}</span>)'
     stale = (f'<p class="verdict__stale">Old report: {dot} last updated it {age_words(st["stale_h"])} ago. '
-             f'Conditions may have changed; check the cameras below and <a href="{link}">{dot}</a>.</p>'
+             f'Conditions may have changed; check the camera images on this page and <a href="{link}">{dot}</a>.</p>'
              if st.get("stale_h") else "")
     where = f" for {e(st['where'])}" if st.get("where") else ""
     return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
@@ -2342,6 +2354,53 @@ def last_change(rows):
                     return b["_t"], q, a.get(k) or "Not reported", b.get(k) or "Not reported"
             return b["_t"], None, a["lb"]
     return None
+
+
+def last_report(rows):
+    """The newest official report in this pass's last 24 hours when the current check found none, else None.
+
+    ODOT and Idaho 511 drop a report when it expires, often overnight, and the page then said only "Unknown" (Ochoco and
+    Stinkingwater, 2026-12-16 4 AM: spots of ice and chain advice until the check before). It never sets the colour or the answers.
+    """
+    if not rows or rows[-1]["lv"] != "unknown":
+        return None
+    return next((r for r in reversed(rows[:-1]) if r["lv"] != "unknown"), None)
+
+
+LAST_CHAINS = {"Advised": "chains advised", "Required": "chains required", "Traction tires required": "traction tires required",
+               "Required for some vehicles": "chains required for some vehicles"}
+
+
+def last_report_words(r):
+    """'\u201cSpots of Ice\u201d, chains advised': the agency's road wording (our label when it gave none) plus our plain chain answer."""
+    road = (r.get("road") or "").strip().rstrip(".")
+    road = "" if re.fullmatch(r"(no report|none|n/?a)", road, re.I) else road
+    if len(road) > 140:
+        road = road[:140].rsplit(" ", 1)[0] + "\u2026"
+    label = r.get("lb") or LEVELS[r["lv"]][1]
+    out = f"\u201c{road}\u201d" if road else label.lower()
+    if r["lv"] == "closed" and "clos" not in out.lower():
+        out = f"closed, {out}"
+    chains = LAST_CHAINS.get(r.get("ch"))
+    return out + (f", {chains}" if chains and "chain" not in out.lower() else "")
+
+
+def last_seen(r, now, tz):
+    lt = r["_t"].astimezone(tz)
+    return (lt.strftime("%a ") if lt.date() != now.astimezone(tz).date() else "") + lt.strftime("%-I:%M %p")
+
+
+def last_report_html(last, dot, tz):
+    """Verdict note under 'No current report': what the dropped report said, its own time and when we last saw it."""
+    if not last:
+        return ""
+    r, now = last
+    try:
+        up = f" {dot} had updated it at {local(datetime.fromisoformat(r['up']), tz)}." if r.get("up") else ""
+    except ValueError:
+        up = ""
+    return (f'<p class="verdict__stale">Last report, seen until our {last_seen(r, now, tz)} check: {e(last_report_words(r))}.{up} '
+            f'Conditions may have changed since.</p>')
 
 
 def changed_tag(ch, now, tz):
@@ -2591,7 +2650,8 @@ def camread_html(p, rows, cams, fetched, tz, credit):
     else:
         read_at = ""
         cls = "is-unknown"
-        head = "Too dark for a camera reading" if dark else "Can’t tell from cameras right now"
+        head = ("No camera image to read right now" if not cams else
+                "Too dark for a camera reading" if dark else "Can’t tell from cameras right now")
         clear = [r for r in rows if confident(r)]
         recent = [r for r in latest.values() if confident(r) and (fetched - r["_t"]).total_seconds() <= CALM]
         if recent and not dark:
@@ -2612,7 +2672,7 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             r = clear[-1]
             lines.append(f"Last clear look: {hm(r['_t'])}{'' if r['_t'].astimezone(tz).date() == fetched.astimezone(tz).date() else ' yesterday'}, "
                          f"{LANE_WORDS[r['s']]}.")
-        if dark:
+        if dark and cams:
             lines.append("Next reading after first light.")
     # trend, for drivers arriving later
     groups = {}
@@ -2852,7 +2912,7 @@ def live_words(c, credit):
     return f"Newest image from {credit}"
 
 
-def status_line(st, level, state, tz, chains=None):
+def status_line(st, level, state, tz, chains=None, last=None):
     """Q38: the official report in one line at the top of a webcam page; the full answers follow further down."""
     cls, label = LEVELS[level]
     label = (st or {}).get("label") or label
@@ -2867,6 +2927,8 @@ def status_line(st, level, state, tz, chains=None):
     old = " (old report)" if st and st.get("stale_h") else ""
     ch = (": no chain rules reported" if chains == "None reported" else f": chains {e(chains[0].lower() + chains[1:])}") if st and chains else ""
     src = f"Official {e(dot)} report{when}{old}{ch}" if st else f"No official {e(dot)} report this check"
+    if not st and last:
+        src += f". Last one, seen {last_seen(*last, tz)}: {e(last_report_words(last[0]))}"
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
             f'<span class="statusline__src">{src} · <a href="#report">details</a></span></p>')
 
@@ -3986,6 +4048,8 @@ def build():
                "up": st["updated"].isoformat() if st and st.get("updated") else None}
         new_rows.append(row)
         hist_rows = [r for r in past.get(p["slug"], []) if r["t"] != row["t"]] + [dict(row, _t=fetched)]
+        gone = last_report(hist_rows) if not st else None
+        last = (gone, fetched) if gone else None
         cams = [c for c in manifest.get("cams", []) if c["pass"] == p["slug"] and c.get("saved")]
         for c in cams:
             c["site_url"] = mirror(c)
@@ -4039,7 +4103,7 @@ def build():
             if web.get("anchor"):  # lead camera not at the summit itself (Tejon: Lebec, ~1 mi off): name its place instead
                 anchor = lead_word = web["anchor"]
             lead_html = (webcam_fig(lead, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
-                         if lead else f'<p class="note">We got no usable image from the {e(lead_word)} camera this check. '
+                         if lead else f'<p class="note">{e(card_words([m for m in manifest.get("cams", []) if m["pass"] == p["slug"] and m["cam"] == lead_i], short_credit)) or f"We got no usable image from the {e(lead_word)} camera this check."} '
                                       f'<a href="{e(p["cams"][lead_i]["image"])}" rel="noopener">See {e(short_credit)}’s newest image</a></p>')
             grid_html = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides,
                                            anchor=anchor)
@@ -4081,14 +4145,14 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             body = f"""
 {crumbs_html(trail)}<h1 class="page-title">{e(name)} webcam{"" if one else "s"} and road conditions</h1>
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
-{status_line(st, level, p['state'], tz, ans.get("Chains?"))}
+{status_line(st, level, p['state'], tz, ans.get("Chains?"), last)}
 {lead_html}
-{daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word) if lead else ''}
+{daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, img_time(lead) if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass; its image shows {e(short_credit)}’s own time. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
-<div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'))}</div>
+{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
+<div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last)}</div>
 <h2>{e(name)} weather</h2>
 {f'{fc_html}<p class="note">{"Summit forecast" if summit else "Forecast"} from the National Weather Service.</p>' if fc_html else '<p class="note">The forecast did not load. Try again in a few minutes.</p>'}
 {history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name))}
@@ -4110,7 +4174,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             body = f"""
 {sign}
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
-{verdict(st, level, p['state'], tz, name, p.get('official_url'))}
+{verdict(st, level, p['state'], tz, name, p.get('official_url'), last)}
 {camread}
 {outlook_html(nws, p, now_utc, tz)}
 <h2>{e(name)} webcams</h2>
@@ -4138,7 +4202,8 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         pages.append((p, path, head(title, desc, path, pass_meta(p, name, title, desc, path, cams, fetched, ld_trail)) + body + FOOT))
         urls.append(path)
         summary.append((p, st, level))
-        changes[p["slug"]] = changed_tag(last_change(hist_rows), fetched, tz)
+        changes[p["slug"]] = (f'<span class="pass-row__changed">Last report, seen {last_seen(gone, fetched, tz)}: {e(last_report_words(gone))}</span>'
+                              if gone else changed_tag(last_change(hist_rows), fetched, tz))
 
     for p, path, page in pages:  # written after the loop so related blocks can show every pass's current status
         os.makedirs(os.path.join(SITE, "passes", p["slug"]), exist_ok=True)

@@ -263,6 +263,34 @@ def caltrans_placeholder(body):
     return white >= 0.85 and 0.01 <= navy <= 0.2
 
 
+def odot_placeholder(body):
+    """True when ODOT TripCheck sends its text card ('This image is currently unavailable.') instead of a photo: the usual
+    328-px-wide frame with a pure white panel and black words. ODOT re-stamps the file every ~10 min (new Last-Modified)
+    while the printed 'Updated:' time stays at the last real photo, so the page called a dead camera minutes old (Ochoco
+    Summit and Cape Horn S, 2026-12-16). A photo, even a whiteout, has mid-greys; the card has almost none. Needs Pillow."""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(body))
+        if im.size[0] != 328 or not 280 <= im.size[1] <= 380:
+            return False
+        px = list(im.convert("RGB").crop((8, 60, 320, 260)).getdata())
+    except Exception:  # noqa: BLE001 (no Pillow, odd file): keep the image, as before
+        return False
+    white = sum(min(p) >= 245 for p in px) / len(px)
+    black = sum(max(p) <= 60 for p in px) / len(px)
+    return white >= 0.88 and 0.01 <= black <= 0.1 and white + black >= 0.95
+
+
+def card_file(path, url):
+    """True when a saved image file is an agency's 'unavailable' card (runs archived before we detected it)."""
+    try:
+        with open(path, "rb") as f:
+            return image_problem(f.read(), url) == "placeholder"
+    except OSError:
+        return False
+
+
 def image_problem(body, url=""):
     """Why this body is not a complete camera photo (None if it is). DOTs sometimes send an HTML/placeholder body
     or a cut-off file with an image Content-Type; the 2026-11-28 label job hit one (Blewett 00:02Z)."""
@@ -273,6 +301,8 @@ def image_problem(body, url=""):
     if b"\xff\xd9" not in body[-64:]:  # end-of-image marker; a few cameras pad a few bytes after it
         return "truncated"
     if "cwwp2.dot.ca.gov" in url and caltrans_placeholder(body):
+        return "placeholder"
+    if "tripcheck.com" in url and odot_placeholder(body):
         return "placeholder"
     return None
 
