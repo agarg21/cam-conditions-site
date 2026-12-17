@@ -38,3 +38,240 @@
    lost-trail-pass, pine-creek-pass). Live 22:20Z: Lost Trail 'Cameras at 1:33 PM: bare lanes', Pine Creek webcam caption 'Our reading
    at 2:12 PM: bare lanes' (student bare after release); Lolo still a defensible student snow call (12:33 PM). D37b keeps logging
    '54 of 54 refused cameras shown from our own copy'. Q34 stays blocked on ITD.
+
+## Moved from QUEUE.md 2026-12-17 (verbatim): notes of shipped work under Q38, Q39 and Q40, still open in QUEUE.md
+
+### Q38
+   RUN 1 DONE 2026-12-09 12:18-12:50Z. Baseline (GSC 12-09 snapshot, new webcam_queries section, 11-10..12-07, queries containing
+   'cam'): 7 clicks / 786 impr on 56 pages; Snoqualmie 0/56 pos 62, Stevens 0/14 pos 65, Donner 0/36 pos 65, Blewett 0/7 pos 14, White
+   none. Cameras (dfe87c8): Snoqualmie 2 -> 21 (every WSDOT cam MP 45.2 Tinkham Rd to MP 70.6 Easton), Stevens 2 -> 4 (Big Windy, Coles
+   Corner looking East); skipped Skykomish + Coles Corner West ('image unavailable'), Old Faithful MP 61.9 (overlay says W Stevens Pass),
+   MP 55.2 (no title). New cams appended (indices stable), every cam has 'mp' for the run-2 road-order grid; read_cams [0,1] (no cost
+   change). Display today: summit cams first, then the rest west to east. NEXT run 2: template per spec (road order, age per image,
+   student reading per camera, status line, title/H1/alt).
+   RUN 2 SHIPPED 2026-12-09 14:18-15:05Z (ae43dec): collect.py records each image's Last-Modified ('lm'; WSDOT and Caltrans both send
+   it, checked 14:17Z); passes.json "webcam": {"sides": [west, east]} on Snoqualmie + Stevens turns on the template: title '<Pass> Webcams:
+   Live <Route> Cameras & Road Conditions', H1 '<Pass> webcams and road conditions', one-line official status (label, time, chains,
+   '#report' link), summit camera large (on the first phone screen at 320/390), camread, next 12 h, then the other cameras by milepost
+   ('6.8 mi west of the summit'), each 'Image 6:15 AM PST (4 min old)' ticking in the browser, > 30 min greyed + 'Old image'; full verdict
+   below the grid. Other passes unchanged. NOT YET (run 2b): student reading on the never-read cameras (today only read_cams [0,1] get
+   a caption; needs the student to run on every webcam-pass camera in collect without adding rows to the Claude path, cost, drift or the
+   pass summary); 'last daylight view' after dark. Run 3 as planned (3-h summit thumbnails, roll to White, Blewett, Donner).
+   RUN 3a SHIPPED 2026-12-09 16:20-16:50Z (7982555): template on White (1 -> 3 WSDOT cams: Packwood MP 130.51, SR 410 Interchange
+   MP 185.5), Blewett (1 -> 2: Don Senn Memorial Interchange MP 185; sides south/north) and Donner (7 -> 14 Caltrans cams, Colfax MP 134.61
+   to Floriston MP 197.94, Caltrans absolute 'milepost' from cctvStatusD03.json; Whitmore Grade skipped, 'Temporarily Unavailable').
+   New 'webcam.lead' (Donner summit = cam 2; indices stable). White/Blewett read_cams [0]: no new reads. NEXT run 3b: 3-h summit
+   thumbnails (check size first); then 2b (student reading on unread cams) and roll to the other passes.
+   RUN 3b SHIPPED 2026-12-09 18:20-19:05Z (1f6a4f0): 'Summit camera, last 3 hours' under the lead camera + camread on all 5 webcam
+   pages: up to 6 frames ~30 min apart from our own HF raw/ archive (no agency requests), 240 px q75 (~10 KB each, ~300 KB per deploy;
+   repo unchanged), agency image time ('lm'), repeated image times dropped, hidden with < 2 frames. First live build (run 48376002256):
+   'strip: 25 summit frames for 5 of 5 webcam passes (5 runs, 3 s)'. NEXT run 2b: student reading on the unread cameras; then roll the
+   template to the other passes (Lookout waits on Q34).
+   RUN 2b SHIPPED 2026-12-09 20:18-20:50Z (148cc99): new collect step 'read_cams.py webcam' (after the readings, 3 min cap): the student
+   reads every webcam-page camera not in read_cams each daylight run (36 cams, ~7 s), through cascade_split with spot checks off and
+   student snow on (D33: these cameras' only reader); same guardrails (storm, snow 6 h, official snow/ice/chains, gates). Rows only in HF
+   readings/webcam-<date>.jsonl ("w": 1): never in the pass summary, snow6/storm, drift, costs or the ledger. Cards show 'Our reading at
+   <time>: ...' when < 45 min old, 'Too dark for our reading' after dark. First live run 48398996327: 35 captions, 7 bare, 28 can't tell
+   (storm 16 on Snoqualmie/Stevens/White). NEXT: roll the template to the other passes (Lookout waits on Q34); 'last daylight view'.
+   ROLL 1 SHIPPED 2026-12-09 22:18-22:55Z (71ce556): template on Echo Summit (2 -> 10 Caltrans D3 cams on US 50, Sly Park MP 58.88 to
+   Hwy 89 MP 103.59) and Brockway Summit (1 -> 4: Truckee Bypass, Northstar, summit, Hwy 28 at Hwy 267 Kings Beach without a milepost);
+   read_cams pinned (Echo [0, 1], Brockway [0]): no new Claude/student pass reads; new cams get webcam captions. NEXT roll: remaining
+   WSDOT passes (Sherman, Loup Loup, Satus, Manastash, Wauconda: need mp + nearby cams), then ODOT (Government Camp, Santiam,
+   Willamette first by demand), Caltrans D2/D7/D9; Lookout after Q34. Also 'last daylight view' after dark.
+   ROLL 2 SHIPPED 2026-12-10 00:20-01:00Z (3f7a88f): template on 4 more WSDOT passes: Sherman (2 summit views, MP 319.5; no other
+   WSDOT cam on SR 20 between Republic and Kettle Falls), Loup Loup (1 -> 2: + SR 20 MP 192.5 Winthrop Rader Rd), Satus (2 -> 3: + US 97
+   MP 2.2 Maryhill; Jones Rd MP 70.15 skipped, 43 mi past Toppenish), Manastash Ridge (1 -> 3: + I-82 MP 22.4 Selah Creek, MP 31.28 US 12
+   at North Yakima). Wauconda NOT rolled (one WSDOT cam; template copy assumes 2+). read_cams pinned. NEXT roll: ODOT (Government Camp,
+   Santiam, Willamette first by demand), then Caltrans D2/D7/D9; Lookout after Q34; 'last daylight view' after dark.
+   ROLL 3 SHIPPED 2026-12-10 02:18-02:55Z (4551024): ODOT template on Government Camp (2 -> 14: Brightwood MP 36.1 to OR 216 jct
+   MP 70.99; Clackamas County's ZigZag cam skipped, not ODOT's) and Willamette (2 -> 5: + Oakridge MP 35.48, Salt Creek Tunnel both ways
+   MP 55.95); mileposts from each image's ODOT overlay; default read_cams [0, 1] unchanged. 'summit': false pages say 'of Government
+   Camp' / 'Government Camp camera' instead of 'the summit'. discover.py now lists US 20 + OR 22 cams (feeds.txt f2f45b4). NEXT roll:
+   Santiam (US 20: Tombstone MP 63.64, Santiam Jct 74.8 EB/WB, Camp Sherman trailer 91.4?, Sisters 100; OR 22: Detroit 48.86/51.3;
+   check each image), then Caltrans D2/D7/D9; Lookout after Q34; 'last daylight view' after dark.
+   ROLL 4 SHIPPED 2026-12-10 04:18-04:50Z (a622d2e): ODOT template on Santiam (2 -> 7 US 20 cams: Tombstone MP 63.64, Santiam Jct
+   EB/WB 74.8, summit EB/WB 80.14 retitled 'looking east/west' per ODOT overlays, Camp Sherman trailer 91.4, Sisters 100); all
+   Last-Modified 04:11-04:12Z, viewed. OR 22 Detroit cams left out (other route: template measures US 20 mileposts). NEXT roll:
+   Caltrans D2/D7/D9 passes; Lookout after Q34; 'last daylight view' after dark.
+   ROLL 5 SHIPPED 2026-12-10 06:20-06:55Z (813b7ce): Tejon (2 -> 7 I-5 cams, Templin Hwy to Route 99; 4 from Caltrans D6;
+   lead = Lebec/Frazier Park, ~1 mi north of the summit, so new 'webcam.anchor' says 'x mi south of Lebec'; D7 postmiles put on
+   D6's absolute scale), Deadman (Obsidian Dome ~0.4 mi from the summit, Crestview) and Conway (summit, Bridgeport): template only,
+   no other US 395 cams in their segments. read_cams pinned. FOUND: Tejon cam 1 (Smokey Bear Rd) serves Caltrans' 'Temporarily
+   Unavailable' JPEG (16,936 B, valid JPEG, so collect saves and shows it; pre-existing). NEXT: detect that placeholder in
+   collect.image_problem (same bytes on every Caltrans cam? check 2+ before matching); D2 Black Butte + Fredonyer (2 cams each;
+   single-cam Snowman's/Hatchet wait like Wauconda); Lookout after Q34; 'last daylight view' after dark.
+   ROLL 6 SHIPPED 2026-12-10 08:18-08:45Z (7b7d255): collect.image_problem 'placeholder' = Caltrans text card ('Temporarily
+   Unavailable', 'Down for Construction'): 320x260 like every Caltrans photo and re-stamped every few min (bytes never repeat), so
+   matched by >= 85% white + 1-20% navy text (9 cards caught; 0 hits on 85 live Caltrans photos + 198 storm frames, whiteout max 0.88
+   white but no navy); Pillow installed before collect, fail-open. Live run 48505074602: saved 281/337 (54 Idaho 403 + Tejon Smokey
+   Bear + Hwy 89 Burney cards). Template on Black Butte (2 -> 10 D2 I-5 cams, Dunsmuir MP 730.2 to North Weed 747.9) and Fredonyer
+   (its 2 cams; Johnson Grade, SR36-SR44, Townhill, East Riverside all serve the card). read_cams pinned. getdata() is deprecated in
+   Pillow 14 (2027-10): swap before then. NEXT: Lookout after Q34; 'last daylight view' after dark; single-cam passes (Wauconda,
+   Snowman's, Hatchet) need copy for one camera.
+   DAYLIGHT SHIPPED 2026-12-10 10:18-11:00Z (a22e0eb): after dark (sun < -6 deg) each webcam page shows 'Dark now: last daylight
+   view' under the lead camera: our HF copy of the lead cam's newest image with sun >= 0 deg at its agency time (<= 18 h back; 480 px;
+   no agency requests; 40 s budget, fail-open). Live run 48527323441: 18 of 19 dark webcam passes, 4 runs read, 2 s; images
+   3:42-4:31 PM PST, checked daylight. Tejon none until tonight (its lead cam is new since 06:20Z).
+   ROLL 7 SHIPPED 2026-12-10 12:18-12:55Z (ffd3e11): one-camera template ('one' = 1 cam in config: '<Pass> Webcam: Live <Route>
+   Camera' title, singular H1/description, no 'All cameras' grid, note 'We show one <DOT> camera for this pass') on Wauconda,
+   Snowmans Hill, Hatchet Mountain, Bennett, Ochoco, Tombstone; all 6 images current (Last-Modified 11:31-12:16Z), viewed. Caltrans
+   D2 elevations put Snowman (4,498 ft) and Hatchet (4,366) at their summits; ODOT overlays say Ochoco Summit and Tombstone Summit;
+   Wauconda ('Wauconda East', MP 289) and Bennett (OR 35 at Meadows Dr, MP 63.80) use webcam.anchor (place, not 'summit').
+   read_cams default [0, 1] covers cam 0: no new reads. NEXT: Lookout after Q34; 2-cam ODOT passes (Siskiyou, Sexton, Stage Road,
+   Canyon Creek, Deadman OR, Tollgate, Battle Mountain, Stinkingwater) by demand; Hatchet could add Caltrans Montgomery Creek
+   (PM 58.51, ~9.7 mi west) and SR299-SR89 Burney (~11.9 mi east; check it is not the card); Montana/WY passes.
+   ROLL 8 SHIPPED 2026-12-10 14:18-14:50Z (ded5c15): template on the 4 I-5 ODOT passes, sides south/north, mileposts from ODOT's
+   inventory + overlays: Siskiyou 2 -> 14 (CA border MP 0.2 to Ashland N Mountain Ave 16.7; lead Summit MP 4.62, Exit 6 at 5.0 reads
+   'at the summit'; cam 1 retitled 'looking south' per overlay), Sexton 2 -> 6 (+ Grants Pass Exit 58 NB/SB, Hugo NB/SB), Stage Road
+   2 -> 3 and Canyon Creek 2 -> 3 (+ Barton Rd/Glendale MP 83.5 on both). All 17 new images Last-Modified 14:16-14:17Z, viewed.
+   read_cams default [0, 1]: no new Claude reads. NEXT: Tollgate (most impressions of the 2-cam ODOT pages: 170, pos 11.7; needs OR 204
+   mileposts), Deadman (I-84), Battle Mountain (+ Cape Horn N pid5153), Stinkingwater; Hatchet extras; Lookout after Q34.
+   ROLL 9 SHIPPED 2026-12-10 16:18-16:55Z (8c3619f): template on the last 4 ODOT passes (discovery now lists OR 204 + US 395,
+   fc06190): Deadman 2 -> 11 (one view per site up Cabbage Hill: Mission MP 219.61 to Meacham 239.89), Tollgate 2 -> 5 (Sand Shed
+   10.66, Spout Springs WB, Elgin 39.45), Stinkingwater 2 -> 5 (Burns 135.0, Drinkwater Pass 174.53 + 184.9), Battle Mountain 2 -> 3
+   (Cape Horn NB pid5153). All 17 images Last-Modified 16:17-16:18Z, viewed. FOUND: Tollgate's lead cam (pid4411) is Tollgate
+   Trailfinders' camera on TripCheck (overlay 'Camera courtesy of Tollgate Trailfinders'), not ODOT's: new cam "owner" field credits it
+   on the card + page note (pre-existing on the live page since launch). Span text now names places, not views ('at Cape Horn').
+   All ODOT passes now webcam-first. NEXT: Hatchet extras; Montana/WY/ID passes (Idaho after Q34); Lookout after Q34.
+   ROLL 10 SHIPPED 2026-12-10 18:18-19:05Z (97a1194): template on all 8 Montana MDT passes from MDT's RWIS feed (icons.rwis.geojson
+   gives route + 'mrm' milepost per station): Bozeman 2 -> 6 (+ summit roadway/pullout, Bozeman MP 302.0 looking east, Livingston River
+   Hill MP 333.9 looking west), Kings Hill 2 -> 5 (+ roadway, north, Monarch Canyon MP 53.5 looking south, 25 mi north), Homestake 2 -> 4,
+   Flesher 2 -> 4, Raynolds 2 -> 4, MacDonald, Big Hole 2 -> 3, Rogers 2 -> 3 (+ Bowmans MP 110.4, 19.6 mi east). Rogers/Raynolds stations
+   sit near, not at, the summit: webcam.anchor names the pass. 18 new images Last-Modified 18:02-18:17Z, viewed. MDT terms say 'not
+   modified': new UNMODIFIED_SOURCES = no resized 3-h strip on MDT pages, daylight copy served as the original file. Span drops MDT view
+   words ('Homestake Pass, roadway' -> 'at Homestake Pass'). MDT images are big (60-270 KB): ~+3 MB per collect run to HF raw/.
+   NEXT: Hatchet extras; Teton (WY, Idaho 511 feed: after Q34) and Idaho passes after Q34; Lookout after Q34.
+   HATCHET EXTRAS CHECKED 2026-12-10 20:20Z: Caltrans D2 cctvStatusD02.json lists Montgomery Creek (SR 299 PM 58.51, MP 172.666, ~9.7 mi
+   west) and SR299-SR89 Burney (MP 194.22, ~11.9 mi east) inService, but both images are the 'Temporarily Unavailable' card (viewed;
+   image_problem = placeholder; Last-Modified 20:00/19:53Z). Not added; Hatchet stays one-camera. Re-check only if the card goes away.
+   Every non-Idaho pass is now webcam-first; what is left of Q38 (17 Idaho passes incl. Lookout, Teton WY) waits on Q34 (Idaho still
+   403: collect 19:03-19:46Z saved 315/387). NEXT: Idaho roll after Q34, or with the existing 2 cameras per page if OWNER D39 is yes; measure webcam queries in GSC once data covers 12-16+.
+   FIX 2026-12-15 18:39Z (546e4a2, live): the headline status line said 'updated 9:58 PM PST' at 10 AM with no day (Satus, 12 h old report);
+   status_line now adds the date when the report's local day is before the build's ('9:58 PM PST, Dec 14'). Same-day times unchanged.
+   FIX 2026-12-15 20:49Z (81659e4, live): road rows with one report said 'worst of 1 WSDOT reports' (home, WA hub, I-82), now 'the only WSDOT
+   report now' (none: 'no ODOT reports now'); WSDOT's closing full stop dropped before the chain wording ('places.; Eastbound' on I-90 WA).
+   FIX 2026-12-15 22:49Z (3cb28ec, live): one bad fetch of Blewett's second camera made its page say '0 more WSDOT cameras' and 'These cameras
+   are offline right now' under a working summit camera. Webcam pages now name each missed camera and link the agency's newest image (5+ missed: a
+   count); a missing lead camera says so in its own place and 'summit camera above' is dropped; state camera pages say 'no usable image', not
+   'offline'. The old template (Idaho/Teton) and road pages keep their wording.
+   FIX 2026-12-16 00:47Z (406cfa4, live): the tally on the 4 Oregon road pages put each ODOT report in one group, so chain rules on icy sections
+   went uncounted (I-84 '12 of 20 carry chains', really 15; I-5 6 of 8, really 8; US 26 3 of 9, really 8; OR 58 none, really 2 of 2). Road surface and
+   chain rule are now counted separately, with a note that the counts overlap; a bare road with chains required is labelled by the chain rule.
+   FIX 2026-12-16 02:49Z (c59254b, live): board rows (home, state hubs) named only the worst thing in a report, so 11 snow/ice passes hid their chain
+   rule (Tollgate 'Chains Required on vehicles towing or over 10,000 GVW'; Malad said only 'Chains changed 5:37 PM, was Not reported'; Siskiyou's 'was Carry
+   chains' read as if it had ended). Rows now quote it ('Chains and tires: ...'), ODOT road rows count it, the intro says how many passes and where chains
+   are required, and answer changes say from what to what. Nearby/other-pass lists on pass pages still show the status mark only.
+   FIX 2026-12-16 04:53Z (a354872, live): the weather block on all 59 pass pages and the 8 California road pages skipped Friday and every night after tomorrow (it kept
+   only daytime Saturday and Sunday), so on 33 passes the snowiest NWS period was missing: Snoqualmie showed Thu -> Sat while NWS had 9 to 13 in Friday Night, Stevens 12 to 18.
+   Now all 14 NWS periods show (4 cells, then a row each) with 'Most new snow in this forecast: ...' on top (NWS's own range, not a sum).
+   Same deploy (f0977f7): the I-90 WA tally counted WSDOT's 'The roads are bare and dry' apart from 'bare and dry' (1 of 5 + 3 of 5); now 4 of 5.
+   FIX 2026-12-16 06:44Z (523e148, live): the 05:07Z collect hung in collect.py until the 18 min job limit and nothing deployed for 50 min (04:53-05:43Z). Cameras are fetched
+   one by one (387) with a 20 s timeout each, so one silent agency server (~100 Caltrans or ODOT cameras) was enough to stop every page; which server hung is unknown (no log then).
+   Now: 30 s hard limit per image; a server is left alone after 3 requests in a row without an answer (asked once more at the end) or 180 s of waiting; 480 s for all cameras; the log
+   names each server's time. Normal: 4-38 s per server. Found with it: an agency outage would have 404'd its /states/<state>/cameras/ page (not built without images); it now stays with links.
+   Road pages say the server did not answer instead of 'offline'. Summit strip: slots of +-10 min dropped saved runs (39 of 539 builds had a gap over an hour); now +-15 min (1 of 539).
+   FIX 2026-12-16 08:50Z (16c6553, live): Hugging Face answered 429 to every request of the 07:38Z collect (07:42-07:49Z; the only one in the last 220 successful runs; cause unknown). That
+   deploy (07:49-08:09Z) had no 24 h history, no 'changed' notes, no summit strips and 0 of 54 Idaho copies, and the run's images and status rows were not saved. Now scripts/keep.py leaves official status
+   rows (2 days) + the newest Idaho images (3 MB, public data only: forks can read this repo's caches) in the Actions cache for the next run; history.py falls back to it and puts lost rows back
+   in HF afterwards; D37b reads it first (fewer HF requests). Verified live 09:09Z: Idaho refused, 54 of 54 from the copy. The 429 path itself is only tested offline (real HF client refused, 7 fault cases).
+   Still lost in an HF refusal: that run's raw images, strips, our readings (private, so never cached). Same push: after a 50+ min gap in our checks the 24 h list repeated an unchanged
+   report as 'Since Tue 10:30 PM' (as if it had changed then); now one row with 'No check between 10:00 PM and 10:30 PM' (58 of 59 pass pages had such a gap; the 59 lists repeat nothing).
+   FIX 2026-12-16 10:51Z (e55938b, live): the verdict on road pages listed the first 8 snowy/closed sections in road order and dropped the rest without a word (I-84 Oregon 8 of 9, I-90 Montana
+   8 of 10), so in a storm a closed section after eight snowy ones was never named. Now worst first (closed, no travel advised, chains required, covered, then patches), then 'N more ...' linking to the
+   full list; Caltrans areas with several routes get one line per route past 8; Iowa road pages list theirs too (had none); more than 3 closure alerts are counted. Also: California pass pages would
+   have said 'Snow or ice on the road' under chain controls (Caltrans reports no road surface; the same page said 'Not reported'): now 'Chain controls R-2', truck screening is its own line and
+   never colours the pass; an area with several closed checkpoints says 'Closed at 6 checkpoints', not 'Closed'; ND road pages say 'No travel advised' (were 'Snow or ice on the road').
+   FIX 2026-12-16 12:54Z (815b9fb, live): ODOT's 'This image is currently unavailable' card was shown as a live camera: Ochoco's only camera (last real photo 3:44 PM 12-15) and Battle Mountain's
+   Cape Horn northbound (1:46 AM 12-15). ODOT re-stamps the card about every 10 min, so the pages called it minutes old and 'too dark for our reading', and Ochoco's 'last 3 hours' was six cards.
+   collect.image_problem now catches it (odot_placeholder; 2 of 2 cards, 0 false on 104 live + 14 daylight photos and 1,330 whitened copies); strips and the daylight view skip archived cards; the page says
+   'ODOT says this camera's image is currently unavailable' and keeps the last daylight photo. The other 104 saved ODOT images print the same time we show. Same push: when an agency drops a report (ODOT
+   does it overnight: Ochoco, Stinkingwater, Santiam this morning) the page said only 'Unknown'; it now adds the last wording we saw, the agency's update time and our last check ('"Spots of Ice", chains advised'),
+   also on board rows; status colour and answers stay unknown. 'Check the cameras below' -> 'the camera images on this page' (webcam pages have them above).
+   FIX 2026-12-16 15:02Z (7ab6f42, live): frost was missing from the words that set a status (classify), so /roads/i-90-washington/ said 'Bare and wet' as the worst report while WSDOT reported frost in
+   places at Spokane (2 of 5 sections by 14:18Z), and a pass reporting only frost would have been a green 'Clear road' beside 'Snow on the road? In places'. One word list (SNOW_WORDS) now sets both; whole words
+   ('ice' matched 'device', 'service'), frost heaves and snow chains/tires are not snow. 'Snow Chains Recommended' on a dry road is 'Chains advised'; chains required on a bare road says so, not 'Snow or ice'; road
+   pages no longer headline a red 'Dry' when a special condition or chain rule sets the colour. Same push: home and hub rows gave Mountain times with no zone under 'Last check 5:49 AM PST' ('changed 6:49 AM');
+   a time in another zone than the board's now names it (home: MST rows; Idaho hub runs on MST, its 4 northern passes say PST).
+   FIX 2026-12-16 16:59Z (ec58bfd, live): image age is now shown on every page, not only webcam pages. The 21 road pages, the ND/IA/MT hubs and the Idaho template said 'checked 7:59 AM' under an image of any
+   age, and read_cams read old images as if they were current. Found: Idaho 511 stamps each answer with the moment we ask (Last-Modified = Date) and Iowa DOT re-stamps its files, so neither header is an image time
+   (its server still sent Monida's 4:42 AM MST photo at 9:26 AM); the other five agencies' header matches the clock printed on the photo. Now: 'Image 8:11 AM PST (37 min old)' where the header is real; for Idaho and Iowa
+   keep.py seen compares each photo with the last runs' (Actions cache, hashes only) and says 'Same image since ...'; over 30 min = greyed, 'may not show the road now', and never read (the pass's other camera is
+   read instead). D37b copies say 'Our copy from' (was 'Image from': the photo can be ~15 min older) and count their 3 h from the first run that got that photo. D39: the webcam template is safe for Idaho now
+   (before this it would have shown the request time as the photo's time). Not caught: an Idaho photo stuck under 30 min, or stuck before our first copy of it.
+   FIX 2026-12-16 19:03Z (7210fe7, live): Teton Pass said 'WYDOT: No current report' (verdict, 24 h list, home row, nearby lists) since launch. WYDOT did have one: its closures page (copy read by web fetch, 01:52Z
+   12-16) listed WY 22 Wilson to the Idaho line with Chain Law Level 1, falling rock, no trailers. We never read WYDOT's report (no feed, no reuse terms: D25). Now NOT_CARRIED (build_site.py): the page says we don't carry it,
+   links WYDOT's list and names the row to find; title no longer promises chain status; 24 h block shows camera readings only; the home tally counts it apart from 'without a report'. We do not quote WYDOT's text. Use NOT_CARRIED for
+   any future pass whose report we can't read.
+   FIX 2026-12-16 20:39Z (d30f354, c6bbf21, live): every page said 'every 15 minutes' but checks were 20 min apart all week (median 21, p90 25 on 12-16): each run waited 13 min after the END of the last one, and runs had grown
+   to 13 min. Now the next run is timed from the last one's START (885 s, at least 60 s rest), and a run is shorter: cameras are still asked one at a time, but taking turns between servers (same 0.5 s pause per agency;
+   collect.in_turn), storm check and road forecasts side by side. First run: start to live 6.5 min (was 13.5; fetch 4:37 -> 2:10, build 3:20 -> 0:44). Pages say 'about every 15 minutes'. Build logs 'build time:' per
+   step; what is left is NWS (storm check ~100 s + build 32 s ask for the same alerts and grids twice: share them if runs pass 12 min again). Side effects: HF archive +35% (Q12), reads after a top-up (Q21c).
+   Same push: 'Do I need chains?' on Idaho passes quotes only the chain wording; animals and rock fall have their own line (split_special). Tested on a synthetic report: Idaho had dropped Pine Creek's chain advice by then.
+   FIX 2026-12-16 22:39Z (6540c9f, c931c7d; live): weather.gov timed out during the 22:04Z run, so 27 of 59 pass pages had no forecast and no alert (Government Camp, chains required, among them) and home said 'NWS alerts, snow or
+   freezing rain at 10 passes' (the next full answer: 19), without a word about the gap. The 20:47Z run's storm check failed for 30 passes too. Cause: each question was asked once, storm check and build asked twice for the same, no copy kept. Now
+   scripts/nws.py does all NWS requests: one fetch per run shared by both, up to 3 tries in a time limit (stops after 12 failures in a row), alerts every run, forecasts every second run, last good answers in keep/nws/ (1.6 MB; alerts
+   used up to 3 h, forecasts 12 h, past periods and alerts dropped). Pages say when they show our copy and from when, or that alerts/forecast did not load with a link to NWS; home and hubs count those passes. NWS time in the build: 18 s (was 32-135).
+   FIX 2026-12-17 00:38Z (8ee3948, live): alerts ignored NWS's start time, so a watch issued days ahead was the headline of 'Next 12 hours' ('NWS High Wind Watch until 4 AM Mon' at Donner's neighbours on Wednesday; it starts
+   Sunday) and home counted it ('in the next 12 hours at 17 passes and 3 road areas'; no alert at any of our 16 alerted points started within 23 h). Now only alerts on now or starting within 12 h lead; the rest is a line 'Later: NWS ...
+   from 4 AM Sun to 4 AM Mon' and a separate count on home and hubs ('NWS alerts that start later: 13 passes and 3 road areas'). Worst first (NWS severity), before the cut at 3; a warning with no end says so instead of giving the time its
+   message expires; a date replaces the weekday from 6 days on.
+   FIX 2026-12-17 02:37Z (cac596f, live): Caltrans's server gave our 01:19Z check no answer, and all 10 California passes said Caltrans had 'No current report'; from the next check they said 'Changed 5:33 PM, was No current report'
+   and home counted them as changed reports (48 passes; 38 without them). A road page on several Caltrans districts (I-5, SR 89) would have said 'No chain controls now' with one district missing, and the failed row cleared the
+   official-chains block for the student's bare answer. Every feed (WSDOT, ODOT, Idaho, MDT, Iowa, ND, Caltrans per district) now goes through scripts/reports.py: no answer -> our copy from keep/reports/ up to 60 min old, with its check
+   time on the pass, road, hub and home pages; older -> 'Report not loaded' + the last wording seen; a missing district -> 'Report only partly loaded'. Such a check adds no status row. collect.py asks a silent feed once more; the build
+   gives up on Caltrans after 2 silent districts (40 s, was 180 s). 1 of the last 60 runs had such a failure. Not yet met by a real outage (next one: grep the collect log for 'did not arrive'). The California filter on old rows in build()
+   ('ca_seen') can be deleted after 12-18.
+   FIX 2026-12-17 04:39Z (908e5e5, live): our plain chain answer did not say what the report said. White Pass 'Traction Tires Required, Chains required on Vehicles over 10,000' read 'chains required for some vehicles' (cars looked
+   exempt); Stevens and Blewett 'Traction Tires Advised' read 'chains advised'; Snoqualmie lost 'except all wheel drive' on its first screen; 14 Oregon passes called ODOT's 'Carry Chains or Traction Tires' (a rule: 'You must have ...',
+   tripcheck.com Chain-Law) 'Advised'. Now chain_answer() reads clause by clause, strictest first; Caltrans R-1/R-2/R-3 get their exceptions (CC_ANSWERS). Status rows keep the coarse 'ch' (read_cams guardrails, archive) and add 'cx'
+   (exact); a pass's 24 h list and 'Chains changed' notes use the old words until all its rows have cx (~12-18 04:40Z), so nothing reads as a change. CHECK then: Stevens' 24 h list says 'Traction tires advised'; after that the WA
+   label line in exact_chains() can go.
+   FIX 2026-12-17 06:36Z (4a48a6a, live): road rows on home and the state hubs never said a report was old, and counted sections without a report: I-94 North Dakota was a plain green 'Seasonal conditions, worst of 33' with
+   23 of the 33 last updated over 18 h ago; I-84 Idaho 'Dry, worst of 16' with 3 of the 16 unreported. Now 'Old reports: 23 of 33 ...' (bold when half are old or the headline rests on old ones only, else a plain line) and 'worst of 13 ...; 3
+   more have no report'; the same line leads the road page's verdict when bold. WSDOT reports on /roads/i-90-washington/ and i-82 were never flagged (pass pages flag the same report at 12 h): now they are. MDT and Iowa give no update time.
+   FIX 2026-12-17 08:36Z (0e92683, live): state camera pages (Q39) never read the status of ODOT, WSDOT and MDT road pages (only Caltrans areas set ROAD_STATUS), yet counted them as reports: the MDT camera page showed I-90 as a green
+   'Clear road, worst of 3 reports' while MDT had snow on 5 of 41 sections on our own I-90 page, and the ODOT page showed I-84 as 'Carry chains' with spots of ice in 6 of 20 reports. Every road page outside Iowa now sets it; wording 'worst on our
+   3 pages: I-90 roads', the note says what that status stands for ('worst of 41 MDT segments'), and a page without a report is counted apart. Same push, the P3 of 4a48a6a: nearby lists, camera pages and the home and hub intros say when a report is
+   old (the 19 'clear' on home included old Idaho reports without a word).
+   FIX 2026-12-17 10:37Z (8ba20d9, 83027d1, live): pages called NWS's forecast the 'Summit forecast', but NWS makes it for the average height of its own square (about 1.5 miles): 6,457 ft at Echo Summit (7,382 ft), 4,055 ft at Lookout
+   (4,725 ft). 12 of 59 passes are off by 300 ft or more (6 too low, so too warm: Echo, Lookout, Manastash, Fourth of July, Bennett, Sherman; 6 too high: Willow Creek, Rogers, Willamette, Pine Creek, Tombstone, Horseshoe Bend). They now name
+   the height and which way the pass differs (nws.bundle 'elev_ft', build_site.height_words); numbers stay NWS's. Not done: asking NWS for a neighbouring square nearer the pass's height (Lookout's eastern neighbour is 4,764 ft and 3 C colder).
+   FIX 2026-12-17 12:35Z (eff79f3, live; first real ND snow and ice since launch): 'Worst roads first' did not use the agency's own order. NDDOT's legend puts ice above snow, but the ND hub opened with 7 snowy I-29 rows and
+   /roads/i-29-north-dakota/ left two of its three 'Ice' segments (to the Canadian border) behind '2 more segments'. Now NDDOT, MDT and Iowa DOT sections sort by their legend (hot_rank 'hot', nd_rank), and tally lines on every road page go worst
+   first (tally_key). MDT's slush no longer outranks icy patches (I-15 said 'worst: Slush'). ND rows said '(northbound)' or '(eastbound)' where NDDOT's report covers the whole road: now a direction shows only when the two differ (collect keeps
+   BidirectionalPair). ND verdict counts ice and snow apart, each with its routes; old reports no longer say 'trust the cameras more' on a page without an image. Not done (P3): '1 of 749 were last updated'; ND verdict could
+   count rain on icy segments (9 at 12:32Z). Still unseen in ND: No Travel Advised, Closed (tested on synthetic data only).
+   SHIPPED 2026-12-17 (b392b0c; rest of spec item 6, 'snow amount, wind'): an NWS alert in 'Next 12 hours' showed only its name and times, so Snoqualmie had a Winter Storm Watch and no word of the 1 to 3 feet. Now NWS's own WHAT sentence stands under each
+   alert, word for word, 'for the whole alert area' (nws.what, build_site.alerts_at); alerts without one (special weather statements) are unchanged; a text shared by two alerts is shown once. Home and hub rows still give name and times only.
+   NEXT: read the California pages at the first real chain control (NWS has snow at Donner Sunday night 12-20); so far the wording is tested on synthetic data only.
+### Q39
+   CALIFORNIA SHIPPED 2026-12-12 02:17-02:52Z (15ff4a7; live 02:51Z): /states/california/cameras/ (title per spec): 78 of 79 Caltrans cams (1 offline) from 10 passes + 8 road pages, one card per image, 13 highway groups in milepost order (config/camera-pages.json: route + absolute mp from cwwp2 cctvStatus feeds; D7 feed gives county postmiles, so Tejon cams keep the pass config mp), index board worst official report first (status only from pages about that highway alone: Lake Tahoe/Big Bear/395+203 never colour one; else 'No road-wide report'), Caltrans image time + age, student captions from the pass pages ($0), all cam images lazy (phone first load ~200 KB). CA hub links it. QA: py_compile, sample build 90 pages, Playwright 320/390/1280 no overflow/errors; reviewer PASS_WITH_P3 (design 4/4/5/4/4; personas clarity 4/4/4, avg ~3.9). P3 left: SR 89 'Closed at Monitor Pass' (seasonal, no cam near) tops the index all winter; place names '267'/'Hwy 89' from pass titles; index thumbs lazy. NEXT: ODOT (disclaimer) then WSDOT, one per run; measure GSC 'caltrans cameras' from ~12-26.
+   OREGON SHIPPED 2026-12-12 04:18-04:50Z (eeb5075; live 04:47Z): /states/oregon/cameras/ 'ODOT Cameras: Live Oregon Road & Pass Webcams': all 95 ODOT cams from 14 passes + 4 road pages, 8 highway groups; route + lat/lon from ODOT TripCheck's public camera inventory (cctvinventory.js, 95/95 matched by filename), mileposts from our configs. US 26 ordered along the road ('position_routes': ODOT restarts mileposts at Sunset/Mt Hood/Warm Springs/Ochoco/John Day; page says so), others by milepost with a milepost-less cam after its neighbour (Hood River exit 64). Tollgate cam credits Tollgate Trailfinders; ODOT disclaimer; OR hub links it. Shared fixes: milepost rounding half-up (CA 14.25 -> 14.3), '(MP x)' and ', milepost x' dropped from place names. QA py_compile, sample collect 386/387 + build 91 pages, Playwright 320/390/1280 clean; reviewer PASS_WITH_P3 (design 4/4/5/4/4; personas clarity 4/4/4, avg 4.0); P3s fixed: direction parse, description. P3 left: no warning if a US 26 cam lacks lat; three I-5 cards named just 'Siskiyou, looking north/south' (mileposts differ). NEXT: WSDOT page; measure GSC 'odot cameras' from ~12-26.
+   WASHINGTON SHIPPED 2026-12-12 06:18-06:50Z (24e9dc1): /states/washington/cameras/ 'WSDOT Cameras: Live Washington Road & Pass Webcams': 56 of 57 WSDOT cams (Elk Heights I-90 MP 92.1
+   not_jpeg this check) from 9 passes + 2 road pages, 6 highway groups (I-90 27, I-82 12, SR 20 5, US 97 5, US 2 4, US 12 3); route + milepost from WSDOT camera titles, lat/lon from
+   WSDOT's public TravelInfoCamerasWeather layer (57/57 matched). statecam_place drops 'MP x:' (WSDOT titles), '@' -> 'at', bare '(Looking East)' -> 'I-90, looking east'; CA/OR names unchanged.
+   QA py_compile, sample collect 385/387 + build 92 pages, Playwright 320/390/1280 clean (WA, WA hub, OR, CA); reviewer PASS_WITH_P3 (design 4/4/5/3/4/4; personas clarity 4/4/4,
+   avg ~3.7). P3 left (shared): 1-decimal mileposts ('Stampede Pass Exit 62' shows 63.0); 'last check' time precedes some road-cam image times; offline cam not named;
+   'Vantage Br. (View East)', 'Ritzville (1)' kept as WSDOT wrote them. NEXT: MDT page (~1K/mo) or measure GSC '<DOT> cameras' from ~12-26.
+   MONTANA SHIPPED 2026-12-12 08:18-08:45Z (497acf6): /states/montana/cameras/ 'MDT Cameras: Live Montana Road & Pass Webcams': all 41 MDT cams from 8 passes + /roads/i-90-montana/,
+   7 highway groups (I-90 19, US 89 5, MT 87 4, S-279 4, MT 200 3, S-278 3, US 12 3); route + milepost (mrm) + lat/lon from MDT's public RWIS layer (icons.rwis.geojson, 41/41 matched).
+   statecam_place strips 'MT 200 '/'S-278 ' prefixes; config 'all_name' (MDT's 511MT map), 'credit_full' (full MDT name, terms §4), 'reports_words' ('Official road reports': MDT has no chain controls).
+   QA py_compile, sample collect 385/387 + build 93 pages, Playwright 320/390/1280 clean; reviewer FAIL (P2 short MDT credit) -> fixed -> PASS_WITH_P3 (design 4/4/5/3/4/4; personas clarity 4/4/4, avg ~3.7).
+   P3 left: 'Livingston (River Hill)' vs 'Livingston River Hill' names; S-279 in meta description. ALL 4 Q39 PAGES DONE. NEXT: measure GSC '<DOT> cameras' from ~12-26 (no new work until then).
+### Q40
+   ND SHIPPED 2026-12-13 ~12:40Z (2f16e6c): verdict from NDDOT wording (legend tally incl. 0 closed / 0 no travel, visibility, reduced speeds, NDDOT newest update, per-interstate stale count), worst roads first + I-94/I-29 cams on those segments, then Interstates, alerts. Title 'North Dakota Road Conditions Now: Closures, No-Travel Advisories & Cameras'. Storm test (synthetic no-travel I-94 + closed US-2) rendered right.
+   GSC why: /states/north-dakota/ 'URL is unknown to Google' (never crawled); it is in the sitemap (read 12-11) and linked from home + ND road pages, canonical self, robots allow: no defect, crawl pending. Every sitemap lastmod is the build date (Google may ignore lastmod): optional later fix.
+   QA py_compile, sample collect 384/387 + build 93 pages, Playwright 320/390/1280 clean; reviewer FAIL (P2: unescaped VisiDesc, stale I-94 shown as good, 'No current report' on one blank segment) -> fixed -> PASS_WITH_P3. Design 4/4/4/4/4/4; personas clarity 5/4/4, avg 3.83.
+   P3 left: both-direction rows show one direction; within a class interstates sort before 'all lanes'/reduced state roads; verdict small print dense; interstate board rows lack the stale note. NEXT: IA hub (next run), then MT.
+   IA SHIPPED 2026-12-13 ~14:55Z (5ea618a): verdict from Iowa DOT's winter driving report for all 615 segments on 123 routes (the feed already held them all), tally in Iowa DOT's legend words
+   (iowadot.gov/511/road-condition-definitions: impassable or closed / travel not advised / completely covered (with ice) / partially covered (with ice) / seasonal), I-80 + I-35 lines, Iowa DOT's own
+   'Seasonal' sentence, its 6-hour forecast (snow/sleet/ice mentions, max gust), worst roads first + our I-80/I-35 cams within ~2 mi of them. Feed has no per-segment update time: page shows our check time.
+   Title 'Iowa Road Conditions Now: Closures, Travel Not Advised & Cameras'. iowa_level: 'travel not advised' now ranks with impassable (I-80/I-35 road pages showed it as 'Snow or ice').
+   QA py_compile, sample collect 386/387 + build 93, Playwright 320/390/1280 clean (calm + synthetic storm); reviewer PASS_WITH_P3 (5 P3 fixed); design avg 4.0; personas clarity 4/4/4, avg 3.83.
+   P3 left: 4-line intro pushes the verdict down on phones; no crash/closure events (D13 covers condition wording; other 511ia layers not asked). NEXT: MT hub.
+   MT SHIPPED 2026-12-13 ~16:45Z (0c28c98): verdict first from MDT's 511MT feed (459 sections it rates; map lists 1,019, disclosed): 'No section marked Road Closed; snow, ice or slush on 227 of 459 sections',
+   I-15/I-90/I-94 lines (I-90 links its road page), legend chips (0 Road Closed / 0 Severe always shown), reduced visibility 47, no update time + no crash closures said; worst roads first; pass cams on snow/ice/closed sections (exact mdt_segments); then passes board.
+   Title 'Montana Road Conditions Now: Closures, Snow & Ice, Pass Cameras'. QA py_compile, sample collect 386/387, build 93, Playwright 320/390/1280 + synthetic closed/severe/unplaced/empty; reviewer FAIL (4 P2) -> FAIL (1 P2 'No closures' overclaim) -> PASS_WITH_P3; design avg 3.83; personas clarity 4/4/4, avg 3.75.
+   P3 left: route numbers on non-interstate rows (MDT feed has corridor ids only); Bozeman pass-row 'Wet road, take care Wet' and I-90 row 'segments' (shared templates); mdt_place 'Macdonald'; ~60-word fine print. Q40 ND/IA/MT done: measure GSC from ~12-27.
+   P3 FOLLOW-UP SHIPPED 2026-12-13 ~18:35Z (a933058): MT verdict I-15/I-94 names link to a new 'Interstates, section by section' list: every MDT section in road order (I-15 28 Idaho line north to Canada, I-94 13 Billings east to ND), MDT wording, both directions merged, sections missing from the feed shown 'No report from MDT' + counted in the summary; I-90 links its road page; check time + closures-not-included note. Footer JS opens a <details> targeted by the URL hash (all pages). IA intro 4 -> 3 lines at 390 px.
+   QA py_compile, sample collect 385/387, build 93, Playwright 320/390/1280 clean (+ anchor open, no-JS); reviewer FAIL (P2: feed-omitted sections vanished while summary said 'all N') -> PASS_WITH_P3; design 4.0; personas clarity 4/4/4, avg 3.9. P3 left: directions merged in one row (as I-90 page).
