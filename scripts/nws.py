@@ -14,6 +14,7 @@ Now both use refresh() + bundle():
 
 Road pages cross many NWS zones: refresh_area() + along() give the alerts at each camera and pass along a road from one
 question per run (2026-12-17: the I-90 Washington page had no word of a Winter Storm Warning at Snoqualmie Pass).
+statewide() reads the same answer for a whole state, with NWS's own names for the parts of it an alert covers (state hubs).
 """
 import concurrent.futures as cf
 import json
@@ -220,12 +221,26 @@ def _inside(geom, lat, lon):
     return False
 
 
-def refresh_area(points, budget=40):
-    """Alerts for the road pages' (lat, lon) points: one question for every alert in the states they cross, matched to each
-    point by zone, instead of one question per point and run. A point's zones are kept for days. Never raises."""
+def _names(state, timeout):
+    """{zone id: [type, name]} for every NWS land zone in a state: "public" (forecast zones), "county" and "fire"."""
+    out = {}
+    for f in _get(f"{API}/zones?area={state}", timeout)["features"]:
+        p = f["properties"]
+        if p.get("name") and p.get("type") in ("public", "county", "fire"):
+            out[f["id"].split("/zones/")[1]] = [p["type"], p["name"]]
+    if not any(t == "public" for t, _ in out.values()):
+        raise ValueError("no forecast zones")
+    return out
+
+
+def refresh_area(points, hubs=(), budget=40):
+    """Alerts for the road pages' (lat, lon) points: one question for every alert in the states they cross (and the states in
+    `hubs`), matched to each point by zone, instead of one question per point and run. A point's zones and a hub state's zone
+    names are kept for days. Never raises."""
     t_end, now, asked = time.monotonic() + budget, datetime.now(timezone.utc), 0
     keys = list(dict.fromkeys(key(*p) for p in points))
-    data = {k: _load(k) for k in keys}
+    named = {f"names-{st}": st for st in hubs}
+    data = {k: _load(k) for k in [*keys, *named]}
     FAILED.discard((AREA, "alerts"))
 
     def ask(k):
@@ -233,18 +248,18 @@ def refresh_area(points, budget=40):
         if left < 1:
             return k, None
         try:
-            return k, _zones(k, min(TIMEOUT, left))
+            return k, _names(named[k], min(TIMEOUT, left)) if k in named else _zones(k, min(TIMEOUT, left))
         except Exception:  # noqa: BLE001 (asked for again next run; said on the page when there is no copy)
             return k, None
     with cf.ThreadPoolExecutor(WORKERS) as ex:
         for _ in range(2):
-            due = [k for k in keys if (a := _age(data[k], "zones", now)) is None or a > ZONES_ASK]
+            due = [k for k in data if (a := _age(data[k], "zones", now)) is None or a > ZONES_ASK]
             for k, z in ex.map(ask, due):
                 asked += 1
                 if z:
                     data[k]["zones"] = {"t": datetime.now(timezone.utc).isoformat(), "v": z}
                     _save(k, data[k])
-    states = sorted({z.rsplit("/", 1)[1][:2] for k in keys for z in (data[k].get("zones") or {}).get("v", [])})
+    states = sorted({z.rsplit("/", 1)[1][:2] for k in keys for z in (data[k].get("zones") or {}).get("v", [])} | set(hubs))
     n = None
     for i in range(TRIES if states else 0):
         left = t_end - time.monotonic()
@@ -255,7 +270,7 @@ def refresh_area(points, budget=40):
             fs = _get(f"{API}/alerts/active?area={','.join(states)}", min(2 * TIMEOUT, left))["features"]
             v = [{"properties": {**{x: f["properties"].get(x) for x in ALERT}, "what": what(f["properties"].get("description"))},
                   "zones": f["properties"].get("affectedZones") or [], "geometry": f.get("geometry")} for f in fs]
-            _save(AREA, {"alerts": {"t": datetime.now(timezone.utc).isoformat(), "v": v}})
+            _save(AREA, {"alerts": {"t": datetime.now(timezone.utc).isoformat(), "v": v, "states": states}})
             n = len(v)
             break
         except Exception as ex:  # noqa: BLE001
@@ -265,7 +280,26 @@ def refresh_area(points, budget=40):
         FAILED.add((AREA, "alerts"))
     print(f"NWS roads: {len(keys)} points, {asked} requests in {budget - (t_end - time.monotonic()):.0f} s, "
           f"{'alerts not received' if n is None else f'{n} alerts in ' + ' '.join(states)}; "
-          f"points without zones: {sum(1 for k in keys if not data[k].get('zones'))}")
+          f"points without zones: {sum(1 for k in keys if not data[k].get('zones'))}; "
+          f"states without zone names: {' '.join(st for k, st in named.items() if not data[k].get('zones')) or 'none'}")
+
+
+def _match(alerts, points, now):
+    """([(alert, [names of the points it covers])], how many points have zones to check by) for [(name, lat, lon)]."""
+    zones, out = {}, []
+    for name, lat, lon in points:
+        z = _load(key(lat, lon))
+        za = _age(z, "zones", now)
+        if za is not None and za <= ZONES_MAX:
+            zones[name, lat, lon] = set(z["zones"]["v"])
+    for f in alerts:
+        if _over(f["properties"].get("ends") or f["properties"].get("expires"), now):
+            continue
+        at = [p[0] for p, z in zones.items()
+              if (_inside(f["geometry"], p[1], p[2]) if f.get("geometry") else z & set(f["zones"]))]
+        if at:
+            out.append((f, at))
+    return out, len(zones)
 
 
 def along(points, now=None):
@@ -274,23 +308,35 @@ def along(points, now=None):
     now = now or datetime.now(timezone.utc)
     d = _load(AREA)
     a = _age(d, "alerts", now)
-    zones = {}
-    for name, lat, lon in points:
-        z = _load(key(lat, lon))
-        za = _age(z, "zones", now)
-        if za is not None and za <= ZONES_MAX:
-            zones[name, lat, lon] = set(z["zones"]["v"])
-    out = {"alerts": None, "old": None, "n": len(zones), "of": len(points)}
-    if a is None or a > MAX_AGE["alerts"] or not zones:
+    found, n = _match((d.get("alerts") or {}).get("v") or [], points, now)
+    out = {"alerts": None, "old": None, "n": n, "of": len(points)}
+    if a is None or a > MAX_AGE["alerts"] or not n:
+        return out
+    out["alerts"] = found
+    if (AREA, "alerts") in FAILED:
+        out["old"] = datetime.fromisoformat(d["alerts"]["t"])
+    return out
+
+
+def statewide(state, points=(), now=None):
+    """Every alert in a state from the last refresh_area(): {"alerts": [(alert, [[zone type, NWS's name], ...], [names of the
+    points it covers])] or None, "old": as in along(), "zones": how many forecast zones the state has (None: names not
+    loaded), "counties": are those zones its counties?, "county_names": set}."""
+    now = now or datetime.now(timezone.utc)
+    d, z = _load(AREA), _load(f"names-{state}")
+    a, za = _age(d, "alerts", now), _age(z, "zones", now)
+    names = z["zones"]["v"] if za is not None and za <= ZONES_MAX else {}
+    public, county = ([n for t, n in names.values() if t == x] for x in ("public", "county"))
+    out = {"alerts": None, "old": None, "zones": len(public) or None, "counties": bool(public) and set(public) == set(county),
+           "county_names": set(county)}
+    if a is None or a > MAX_AGE["alerts"] or state not in d["alerts"].get("states", ()):
         return out
     out["alerts"] = []
+    at = {id(f): x for f, x in _match(d["alerts"]["v"], points, now)[0]}
     for f in d["alerts"]["v"]:
-        if _over(f["properties"].get("ends") or f["properties"].get("expires"), now):
-            continue
-        at = [p[0] for p, z in zones.items()
-              if (_inside(f["geometry"], p[1], p[2]) if f.get("geometry") else z & set(f["zones"]))]
-        if at:
-            out["alerts"].append((f, at))
+        ids = [x.split("/zones/")[1] for x in f["zones"] if x.rsplit("/", 1)[1][:2] == state]
+        if ids and not _over(f["properties"].get("ends") or f["properties"].get("expires"), now):
+            out["alerts"].append((f, [names[x] for x in ids if x in names], at.get(id(f), [])))
     if (AREA, "alerts") in FAILED:
         out["old"] = datetime.fromisoformat(d["alerts"]["t"])
     return out

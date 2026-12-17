@@ -1447,7 +1447,7 @@ MT_CHIPS = [("closed", "Road Closed", ("Road Closed",)),
             ("closed", "Closed for the season", ("Closed for the season",))]
 
 
-def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=None):
+def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=None, nws_card=""):
     """Montana hub first screen (Q40, 'montana road conditions' 27.1K/mo): can I drive across Montana right now? Verdict
     from MDT's 511MT section report in its legend words, one line per interstate, then the worst sections first with our
     copies of the MDT cameras on them (cams: {section id: [(pass slug, manifest cam)]}, from passes.json mdt_segments).
@@ -1583,7 +1583,7 @@ def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=
                   f'<p class="note">Each interstate section counts once for both directions and lists both directions’ '
                   f'conditions; section names as MDT publishes them. ' + (f'Checked {asked}; c' if asked else 'C')
                   + f'rashes, road work and other closures are not in this report: check <a href="{link}">{host}</a>.</p>' if blocks else "")
-    return verdict + seg_html + cam_html + inter_html
+    return verdict + nws_card + seg_html + cam_html + inter_html
 
 
 def mt_statewide_html(sw, link):
@@ -1728,7 +1728,7 @@ def ia_statewide(run_dir):
             "calm": max(calm, key=calm.get) if calm else ""}  # Iowa DOT's own sentence for 'Seasonal'
 
 
-def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-35")):
+def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-35"), nws_card=""):
     """Iowa hub first screen (Q40, 'iowa road conditions' 40.5K/mo): can I drive across Iowa right now? Verdict from Iowa
     DOT's winter driving report in its legend words, the 6-hour forecast it publishes per segment, then the worst segments
     with our copies of the I-80 / I-35 cameras on them. Returns (top, rest). cams: [(route, lat, lon, manifest cam)]."""
@@ -1839,7 +1839,7 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
         cam_html = ((f'<h3>Cameras on these roads</h3><div class="cams">{"".join(figs)}</div>' if figs else "")
                     + f'<p class="note">We copy Iowa DOT’s cameras on {" and ".join(on) or "I-80 and I-35"} only; '
                     f'for cameras on other highways, see <a href="{link}">{host}</a>.</p>')
-    top = verdict + seg_html + cam_html
+    top = verdict + nws_card + seg_html + cam_html
     return top, ""
 
 
@@ -2329,6 +2329,103 @@ def road_alerts_html(c, road, now, tz, spots="our cameras and pass pages", above
             f'<p class="outlook__meta">{f"{more} more on {all_us}. " if more > 0 else ""}National Weather Service alerts at {spots}, '
             f'{at}. Times are {now.astimezone(tz).strftime("%Z")}.{copy} A forecast, not a road report: it '
             f'doesn’t change the {above} above.</p></section>')
+
+
+# state code -> weather.statewide() for the hubs that carry a statewide road report (HUB_STATES), set by build(). Until 2026-12-17
+# /states/montana/ listed 459 road sections and said nothing of the Winter Storm Warning for its western passes.
+STATE_NWS = {}
+HUB_STATES = ("ND", "MT", "IA")
+STATE_ALERTS_OPEN, STATE_ALERTS_MAX, STATE_AREAS_MAX = 4, 30, 6  # alerts in view, alerts in all, area names before they fold
+
+
+def state_alerts(state, now, tz):
+    """[(starts later?, words, {what NWS says: ([[zone type, name]], [passes])})], ranked like road_alerts(); None when NWS's
+    alerts did not load. Two NWS offices can word one storm differently: one entry, each text with its own areas."""
+    got = STATE_NWS.get(state)
+    if not got or got["alerts"] is None:
+        return None
+    found = {}
+    for f, areas, at in got["alerts"]:
+        if x := alert_span(f["properties"], now, tz):
+            rank = (*x[:2], not WINTER.search(x[3]), x[2])
+            one = found.setdefault(x[3], [rank, {}])
+            one[0] = min(one[0], rank)
+            areas_, at_ = one[1].setdefault(x[4], ([], []))
+            areas_ += [a for a in areas if a not in areas_]
+            at_ += [p for p in at if p not in at_]
+    return [(rank[0], words, texts) for words, (rank, texts) in sorted(found.items(), key=lambda x: (x[1][0], x[0]))]
+
+
+def area_words(areas, at, state, got):
+    """(where an alert holds in plain words, the full list of its areas or "" when the words already name them all)."""
+    sname = STATE_NAMES[state]
+    names = sorted(dict.fromkeys(n for _, n in areas))
+    kinds = {t for t, _ in areas}
+    passes = f', including {some_places(at, 4)}' if at else ""
+    if not names:
+        return f"parts of {sname}{passes}", ""
+    if kinds == {"public"} and len(names) == got["zones"]:
+        return f"all of {sname}{passes}", ""
+    county = set(names) <= got["county_names"]
+    if len(names) <= STATE_AREAS_MAX:
+        # NWS's own names can hold commas: "Eastern Glacier, Western Toole, and Central Pondera"
+        said = "; ".join(names) if any(re.search(r",| and ", n) for n in names) else some_places(names, STATE_AREAS_MAX) + ((" counties" if len(names) > 1 else " County") if county else "")
+        return ("parts of " if kinds == {"county"} else "") + said + passes, ""
+    if kinds == {"public"}:
+        n = f'{len(names)} of {sname}’s {got["zones"]} {"counties" if got["counties"] else "NWS forecast areas"}'
+    else:
+        n = f'{"parts of " if kinds == {"county"} else ""}{len(names)} {"counties" if county else "NWS areas"}'
+    return n + passes, "; ".join(names)
+
+
+def state_alerts_html(state, now, tz):
+    """(the NWS alerts card of a state hub, one line about it for the top of the page or "")."""
+    got, found, sname = STATE_NWS.get(state), state_alerts(state, now, tz), STATE_NAMES[state]
+    if not got:
+        return "", ""
+    all_us = '<a href="https://www.weather.gov/">weather.gov</a>'
+    if found is None:
+        return f'<div data-nosnippet><p class="note">National Weather Service alerts for {sname} did not load at our last check. See {all_us}.</p></div>', ""
+    at = old_time(got["old"] or now, now, tz)
+    copy = f" NWS did not answer at this check: this is what it gave us at {at}." if got["old"] else ""
+    if not found:
+        return f'<div data-nosnippet><p class="note">No National Weather Service alerts anywhere in {sname} at {at}.{copy} See {all_us}.</p></div>', ""
+    seen = set()
+
+    def said(quotes):
+        """[(NWS's own sentence, its areas or "")]: in view for the first alert when there is one, else folded in one line."""
+        new = [x for x in quotes if x[0] and x[0] not in seen]  # two alerts can share a sentence: said once
+        first = not seen and len(new) == 1
+        seen.update(t for t, _ in new)
+        q = "".join(f'<span class="outlook__said">{f"{e(where)}: " if where else ""}“{e(t)}”</span>' for t, where in new)
+        return q if first or not q else f'<details class="segments-more"><summary>What NWS expects</summary>{q}</details>'
+
+    def li(x):
+        _, words, texts = x
+        areas, passes = [], []
+        for a, b in texts.values():
+            areas += [y for y in a if y not in areas]
+            passes += [y for y in b if y not in passes]
+        where, names = area_words(areas, passes, state, got)
+        many = len([t for t in texts if t]) > 1
+        quotes = said([(t, area_words(a, [], state, got)[0] if many else "") for t, (a, _) in texts.items()])
+        full = f'<details class="segments-more"><summary>All {names.count("; ") + 1} areas</summary>{e(names)}</details>' if names else ""
+        return f'<li><strong>{e(words)}</strong> in {e(where)}.{full}{quotes}</li>'
+    items = [li(x) for x in found[:STATE_ALERTS_MAX]]
+    first, rest, more = items[:STATE_ALERTS_OPEN], items[STATE_ALERTS_OPEN:], len(found) - len(items)
+    card = (f'<section data-nosnippet class="outlook" id="nws-alerts" aria-label="NWS weather alerts in {sname}">'
+            f'<h2 class="outlook__ask">Weather alerts in {sname}</h2><ul class="outlook__lines">{"".join(first)}</ul>'
+            + (f'<details class="segments-more"><summary>{len(rest)} more alert{"s" if len(rest) > 1 else ""}</summary>'
+               f'<ul class="outlook__lines">{"".join(rest)}</ul></details>' if rest else "")
+            + f'<p class="outlook__meta">{f"{more} more on {all_us}. " if more > 0 else ""}Every National Weather Service alert for {sname}, {at}; '
+            f'area names and quotes are NWS’s own. Times are {now.astimezone(tz).strftime("%Z")}.{copy} A forecast, not a road report: it '
+            f'doesn’t change the road report above.</p></section>')
+    named = [next((x for x in found if x[0] == part), None) for part in (False, True)]
+    words = [x[1].removeprefix("NWS ") for x in named if x]
+    n = len(found) - len(words)
+    line = (f'<p class="board-intro__fc"><span data-nosnippet>National Weather Service: {e("; ".join(words))}'
+            f'{f", and {n} more" if n else ""}. <a href="#nws-alerts">See where</a></span></p>')
+    return card, line
 
 
 def road_note(slug, now, tz):
@@ -4220,9 +4317,10 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
           "mainEntity": {"@type": "ItemList", "itemListElement": [
               {"@type": "ListItem", "position": i, "name": f"{c['short']} in Iowa", "url": f"{BASE}{p}"}
               for i, (c, p, *_) in enumerate(out, 1)]}}
+    nws_card, nws_line = state_alerts_html("IA", fetched, tz)
     try:
         sw = ia_statewide(run_dir) if run_dir else None
-        top_html = ia_statewide_html(sw, link, ia_cams, fetched)[0] if sw else ""
+        top_html = ia_statewide_html(sw, link, ia_cams, fetched, nws_card=nws_card)[0] if sw else ""
     except Exception as ex:  # a feed changing shape must never stop the deploy
         print(f"Iowa statewide failed: {type(ex).__name__}: {ex}")
         sw, top_html = None, ""
@@ -4236,8 +4334,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     body = f"""
 {crumbs_html([("All passes", "/"), ("Iowa", None)])}
 <div class="board-intro"><h1>Iowa road conditions</h1>
-<p>{f"{dot}’s report on every highway segment, with I-80 and I-35 cameras, checked about every 15 minutes." if sw and top_html else f"{dot}'s winter driving report" + (" for every highway segment statewide" if sw else "") + f" and live cameras for I-80 and I-35, checked about every 15 minutes. Last check {checked}."}</p>{late_html(feed_late(["iowa_winter_driving.json"]), dot, link, "511ia.org", tz, cls="board-intro__fc")}</div>
-{top_html}
+<p>{f"{dot}’s report on every highway segment, with I-80 and I-35 cameras, checked about every 15 minutes." if sw and top_html else f"{dot}'s winter driving report" + (" for every highway segment statewide" if sw else "") + f" and live cameras for I-80 and I-35, checked about every 15 minutes. Last check {checked}."}</p>{late_html(feed_late(["iowa_winter_driving.json"]), dot, link, "511ia.org", tz, cls="board-intro__fc")}{nws_line}</div>
+{top_html or nws_card}
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{rows_html}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road-condition wording and camera images from the Iowa Department of Transportation via <a href="{link}">511ia.org</a>,
@@ -4500,7 +4598,7 @@ Conditions change fast: check the official report right before you drive.</p>
     return out
 
 
-def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=()):
+def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=(), nws_card=""):
     """North Dakota hub (Q40, for 'north dakota road conditions'): the first screen answers 'can I drive across the state
     right now?' from NDDOT's own segment wording: a verdict with the statewide tally in NDDOT's legend words, then the
     worst segments first with our copies of the I-94 and I-29 cameras that sit on them. Returns (top, rest): top goes
@@ -4627,7 +4725,7 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=()):
         f'<span class="segments__fc">{e("; ".join(x for x in (a["dir"], when(a["updated"], "%-I:%M %p %Z, %b %-d, %Y")) if x))}</span></li>'
         for a in alerts) or (
             f'<li class="is-unknown"><span class="status-mark">{"NDDOT\u2019s alerts did not load at this check" if (feed_late(["nd_alerts.json"]) or {}).get("none") else "No NDDOT alerts right now"}</span></li>')
-    top = verdict + seg_html + cam_html
+    top = verdict + nws_card + seg_html + cam_html
     rest_html = (f'<h2 id="alerts">NDDOT alerts statewide</h2><ul class="segments">{al_html}</ul>'
                  f'<p class="note">Wording as published by NDDOT; rest-area notices and alerts past NDDOT\u2019s own end time are '
                  f'left out. Check <a href="{link}">{e(link.split("//")[1].rstrip("/"))}</a> right before you drive.</p>')
@@ -4705,8 +4803,12 @@ def build():
                     if not c.get("fc") or c.get("alert_places")}
     weather.refresh([(x["lat"], x["lon"]) for x in passes + road_fc])
     try:
-        weather.refresh_area([x[1:] for pts in road_pts.values() for x in pts])
+        edge = {st: {x["slug"] for c in roads if c.get("state") == st for x in c.get("related") or []} for st in HUB_STATES}  # Lookout Pass
+        hub_pts = {st: [(p["name"].split(" (")[0], p["lat"], p["lon"]) for p in passes if p["state"] == st or p["slug"] in edge[st]]
+                   for st in HUB_STATES}
+        weather.refresh_area([x[1:] for pts in [*road_pts.values(), *hub_pts.values()] for x in pts], HUB_STATES)
         ROAD_NWS.update({slug: weather.along(pts, fetched) for slug, pts in road_pts.items()})
+        STATE_NWS.update({st: weather.statewide(st, pts, fetched) for st, pts in hub_pts.items()})
     except Exception as ex:  # an NWS answer changing shape must never stop the deploy
         print(f"road alerts failed: {type(ex).__name__}: {ex}")
     step("NWS")
@@ -5087,6 +5189,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
                                              + [(f"{sh} roads", rp) for rp, sh, *_ in road_items.get(state, [])], 1)]}}
         disclaimer = odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in items) else ""
         msw = mt_statewide(run_dir) if state == "MT" else None
+        nws_card, nws_line = state_alerts_html(state, fetched, tz)
         h1 = f"{sname} {phrase}: all passes now" if state in HUB_PHRASE else f"{sname} mountain pass conditions"
         mt_top = ""
         if msw:  # Q20/Q40: "montana road conditions" (27,100/mo): the first screen answers 'can I drive across Montana now?'
@@ -5102,7 +5205,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
                     mt_cams.setdefault(sid, []).append((q["slug"], m))
             try:
                 mt_top = mt_verdict_html(msw, dot_link, mt_cams, fetched, cam_pages[state][0] if state in cam_pages else None,
-                                         {sh: rp for rp, sh, *_ in road_items.get(state, [])})
+                                         {sh: rp for rp, sh, *_ in road_items.get(state, [])}, nws_card)
             except Exception as ex:  # a feed changing shape must never stop the deploy
                 print(f"Montana statewide failed: {type(ex).__name__}: {ex}")
                 mt_top = ""  # the older layout below still shows MDT's statewide sections
@@ -5110,7 +5213,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(h1)}</h1>
-<p>MDT's report for {msw["total"]:,} highway sections, plus {len(names)} passes with webcams. Checked about every 15 minutes; last {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late(["mdt_road_conditions.json"]), "MDT", dot_link, dot_name, tz, cls="board-intro__fc")}</div>
+<p>MDT's report for {msw["total"]:,} highway sections, plus {len(names)} passes with webcams. Checked about every 15 minutes; last {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late(["mdt_road_conditions.json"]), "MDT", dot_link, dot_name, tz, cls="board-intro__fc")}{nws_line}</div>
 {mt_top}
 <h2 id="passes-now">Mountain passes and I-90</h2>
 <ul class="tally">{tally_html(items)}</ul>{late_line(items, tz)}{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}
@@ -5126,7 +5229,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes{", plus MDT's statewide road report" if msw else ""}, checked about every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
 <ul class="tally">{tally_html(items)}</ul>{late_line(items, tz)}{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}{
 f'<p class="board-intro__cams"><a href="{cam_pages[state][0]}">All {cam_pages[state][1]} of our {e(cam_pages[state][2])} cameras on one page, by highway</a></p>'
-if state in cam_pages else ""}</div>
+if state in cam_pages else ""}{nws_line}</div>{nws_card}
 <section class="board" id="passes"><ul>{board_rows(state, tz)}{corridor_rows.get(state, "")}</ul></section>
 {mt_statewide_html(msw, dot_link) if msw else ""}
 <h2>Where this comes from</h2>
@@ -5155,6 +5258,7 @@ if state in cam_pages else ""}</div>
                   for i, (rp, sh, *_) in enumerate(items, 1)]}}
         asis = f'<p class="note">{ND_ASIS}</p>' if st == "ND" else ""
         sw = nd_statewide(run_dir, shorts) if st == "ND" else None
+        nws_card, nws_line = state_alerts_html(st, fetched, CORRIDOR_TZ)
         top_html = rest_html = ""
         if sw:
             nd_cams = []  # (route, milepost, cam) for our copies on this state's road pages; milepost from NDDOT's title
@@ -5164,7 +5268,7 @@ if state in cam_pages else ""}</div>
                     mp = re.search(r"\bMP\s*([\d.]+)", m.get("title") or "")
                     if m["pass"] == slug and m.get("saved") and m.get("site_url") and mp:
                         nd_cams.append((sh, float(mp.group(1).rstrip(".")), m))
-            top_html, rest_html = statewide_html(sw, sname, dot_link, nd_cams, fetched, shorts)
+            top_html, rest_html = statewide_html(sw, sname, dot_link, nd_cams, fetched, shorts, nws_card)
             # Q40: 'north dakota road conditions' 74K/mo (301K in Jan); people ask about closures and no-travel advisories
             title = f"{sname} Road Conditions Now: Closures, No-Travel Advisories & Cameras | Conditions Now"
             desc = (f"Can you drive across {sname} right now? {dot_name}'s report for all {sw['total']} highway segments: "
@@ -5174,8 +5278,8 @@ if state in cam_pages else ""}</div>
         body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} road conditions</h1>
-<p>{e(dot_name)}'s road report{" for every highway segment statewide" if sw else ""} and live cameras for {e(" and ".join(shorts))}, checked about every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late(["nd_roads.json"]), dot_name, dot_link, dot_link.split("//")[1].rstrip("/"), CORRIDOR_TZ, cls="board-intro__fc") if st == "ND" else ""}</div>
-{top_html}
+<p>{e(dot_name)}'s road report{" for every highway segment statewide" if sw else ""} and live cameras for {e(" and ".join(shorts))}, checked about every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late(["nd_roads.json"]), dot_name, dot_link, dot_link.split("//")[1].rstrip("/"), CORRIDOR_TZ, cls="board-intro__fc") if st == "ND" else ""}{nws_line}</div>
+{top_html or nws_card}
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{corridor_rows.get(st, "")}</ul></section>
 {rest_html}
 <h2>Where this comes from</h2>
