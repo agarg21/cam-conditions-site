@@ -194,6 +194,7 @@ def fetch(url, timeout=20, headers=None, data=None):
 HOST_MISSES = 3      # this many requests in a row without an answer: leave that server alone until the others are done
 HOST_SECONDS = 180   # most time spent waiting on one server per run (normal: under 40 s)
 CAMS_SECONDS = 480   # most time for all cameras
+FEEDS_AGAIN_S = 60   # a report feed that gave no answer is asked for once more if the feeds have taken less than this
 HOST_GAP = 0.5       # seconds between two requests to the same server (be polite to DOT servers)
 
 
@@ -436,16 +437,19 @@ def main():
     hosts.report()
     print("cameras done", flush=True)
 
-    try:
-        source, rows = wsdot_reports()
-        manifest["wsdot_reports_source"] = source
-        with open(os.path.join(out, "wsdot_pass_reports.json"), "w") as f:
-            json.dump(rows, f, indent=1)
-    except Exception as e:
-        manifest["wsdot_reports_error"] = str(e)[:200]
+    def wsdot():
+        manifest.pop("wsdot_reports_error", None)
+        try:
+            source, rows = wsdot_reports()
+            manifest["wsdot_reports_source"] = source
+            with open(os.path.join(out, "wsdot_pass_reports.json"), "w") as f:
+                json.dump(rows, f, indent=1)
+        except Exception as e:
+            manifest["wsdot_reports_error"] = str(e)[:200]
+            return refused(e)
+        return True
 
-    manifest["feeds"] = {}
-    for fname, (url, hdr, *data) in {**public_feeds(passes), **keyed_feeds()}.items():
+    def feed(fname, url, hdr, *data):
         try:
             status, body, _ = fetch(url, timeout=40, headers=hdr, data=data[0] if data else None)
             json.loads(body)  # only keep valid JSON
@@ -454,8 +458,21 @@ def main():
             with open(os.path.join(out, fname), "wb") as f:
                 f.write(body)
             manifest["feeds"][fname] = {"status": status, "bytes": len(body)}
-        except Exception as e:  # keep going; the page falls back to "no current report"
+        except Exception as e:  # keep going; the build uses our copy of the last answer (reports.py) and says so
             manifest["feeds"][fname] = {"error": type(e).__name__}
+            return refused(e)
+        return True
+
+    def refused(e):
+        """An answer we must accept (403, 404, 429...) is not asked for again; silence, a reset or a server error is."""
+        return isinstance(e, urllib.error.HTTPError) and e.code < 500
+
+    manifest["feeds"], t0 = {}, time.monotonic()
+    asks = [wsdot] + [lambda k=k, v=v: feed(k, *v) for k, v in {**public_feeds(passes), **keyed_feeds()}.items()]
+    failed = [ask for ask in asks if not ask()]
+    if failed and time.monotonic() - t0 < FEEDS_AGAIN_S:
+        time.sleep(3)
+        print(f"{len(failed)} report feeds asked again; still missing: {sum(not ask() for ask in failed)}")
 
     with open(os.path.join(out, "manifest.json"), "w") as f:
         json.dump(manifest, f, indent=1)

@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Official road-report feeds (WSDOT, ODOT, Idaho 511, MDT, Iowa DOT, NDDOT, Caltrans chain controls): the last answer of each,
+carried from run to run in keep/reports/ (Actions cache, public data only), and what to say when an agency gave us none.
+
+Why: on 2026-12-17 01:19Z Caltrans's server did not answer. All 10 California passes then said Caltrans had "No current report",
+and 15 minutes later that the report had "Changed ..., was No current report": our failed check shown as the agency's news. A road
+page on two Caltrans districts (I-5) could even have said "No chain controls now" with one district's checkpoints missing.
+
+Now: a feed that did not arrive is read from our copy for up to COPY_MAX, and the pages say from which check it is; after that they
+say the report did not load, never that there is none. Such a check adds no row to the status history (history.py).
+
+  files in keep/reports/: the feeds as collect.py saves them, cc_d<NN>.json per Caltrans district, index.json {name: run time}
+"""
+import json
+import os
+import shutil
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DIR = os.path.join(ROOT, "keep", "reports")
+UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
+CC_URL = "https://cwwp2.dot.ca.gov/data/d{d}/cc/ccStatusD{d:02d}.json"  # Caltrans chain controls, one file per district
+COPY_MAX = timedelta(minutes=60)  # chain rules change within the hour: an older copy is never shown as the report
+LOOKUP_MAX = timedelta(days=7)    # ODOT's code list (words for its codes) hardly ever changes and is not a report
+LOOKUPS = {"odot_rw_metadata.json"}
+CC_TIMEOUT, CC_SILENT = 20, 2     # seconds per district; stop asking after this many in a row without an answer
+
+# What a usable answer looks like: an error message or an empty list is valid JSON too, and would read as "no reports"
+SHAPE = {
+    "wsdot_pass_reports.json": lambda d: isinstance(d, list) and len(d) > 0,
+    "wsdot_road_alerts.json": lambda d: isinstance(d["features"], list),
+    "idaho_winterroads.json": lambda d: isinstance(d, list) and len(d) > 0,
+    "odot_rw_reports.json": lambda d: isinstance(d["road-weather-reports"], list),
+    "odot_rw_metadata.json": lambda d: bool(d["road-weather-items"]),
+    "mdt_road_conditions.json": lambda d: isinstance(d, dict) and len(d) > 20,
+    "iowa_winter_driving.json": lambda d: (isinstance(d["data"]["mapFeaturesQuery"]["mapFeatures"], list)
+                                            and not d["data"]["mapFeaturesQuery"].get("error")),
+    "nd_roads.json": lambda d: len(d["features"]) > 0,
+    "nd_alerts.json": lambda d: isinstance(d["features"], list),
+}
+
+
+def usable(name, d):
+    try:
+        return bool(SHAPE.get(name, lambda x: len(x["data"]) > 0)(d))
+    except (KeyError, TypeError, IndexError):
+        return False
+
+
+def _json(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+class Reports:
+    """The official feeds of one build. get(name) -> the feed or None; late(names) -> what the page must say about them."""
+
+    def __init__(self, run_dir, fetched, folder=None):
+        self.run_dir, self.fetched, self.dir = run_dir, fetched, folder or DIR
+        self.index = _json(os.path.join(self.dir, "index.json")) or {}
+        self.mem, self.state = {}, {}  # state: name -> (time of the data shown or last seen, "new" | "copy" | "none")
+
+    def _time(self, name):
+        try:
+            t = datetime.fromisoformat(self.index[name])
+            return t if t <= self.fetched else None
+        except (KeyError, TypeError, ValueError):
+            return None
+
+    def _settle(self, name, d):
+        """Decide between this run's answer `d` and our copy."""
+        t = self._time(name)
+        if d is not None and usable(name, d):
+            self.mem[name], self.state[name] = d, (self.fetched, "new")
+            return
+        old = _json(os.path.join(self.dir, name)) if t and self.fetched - t <= (LOOKUP_MAX if name in LOOKUPS else COPY_MAX) else None
+        if old is not None and usable(name, old):
+            self.mem[name], self.state[name] = old, (t, "copy")
+        else:
+            self.mem[name], self.state[name] = None, (t, "none")
+        print(f"reports: {name} did not arrive; " + (f"using our copy of {t:%H:%MZ}" if self.mem[name] is not None else "no usable copy"))
+
+    def get(self, name):
+        if name not in self.state:
+            self._settle(name, _json(os.path.join(self.run_dir, name)) if self.run_dir else None)
+        return self.mem[name]
+
+    def caltrans(self, districts, fetch=None):
+        """Chain-control rows of these districts: {district: rows} ([] when there is neither an answer nor a copy)."""
+        fetch = fetch or _get
+        silent, got, again = 0, {}, []
+        for d in sorted(districts):
+            if silent >= CC_SILENT:
+                break
+            got[d], answered = fetch(CC_URL.format(d=d))
+            silent = 0 if answered else silent + 1
+            if not answered:  # a refusal (403, 404) is an answer: not asked for again
+                again.append(d)
+        if len(again) == 1 and silent < CC_SILENT:  # one slip while the others came through: ask that one again
+            got[again[0]], _ = fetch(CC_URL.format(d=again[0]))
+        out = {}
+        for d in sorted(districts):
+            name = cc_name(d)
+            self._settle(name, got.get(d))
+            out[d] = (self.mem[name] or {}).get("data") or []
+        return out
+
+    def late(self, names):
+        """None when every named feed arrived this run, else {"t": time of the oldest copy shown, or of the last answer we had
+        (None: unknown), "shown": True when all of them are shown from a copy, "none": [names we have nothing to show for]}."""
+        for n in names:
+            if n not in self.state:
+                self.get(n)
+        names = [n for n in names if n not in LOOKUPS or self.state[n][1] == "none"]  # a saved code list is as good as new
+        bad = [n for n in names if self.state[n][1] != "new"]
+        if not bad:
+            return None
+        none = [n for n in bad if self.state[n][1] == "none"]
+        ts = [self.state[n][0] for n in (none or bad) if self.state[n][0]]
+        return {"t": min(ts) if ts else None, "shown": not none, "none": none}
+
+    def save(self):
+        """Leave this run's good answers for the next run (called at the end of the build). Copies keep their own time."""
+        os.makedirs(self.dir, exist_ok=True)
+        for name, (t, how) in self.state.items():
+            if how != "new":
+                continue
+            src, dst = os.path.join(self.run_dir or "", name), os.path.join(self.dir, name)
+            if os.path.isfile(src):
+                shutil.copy(src, dst + ".tmp")
+            else:
+                with open(dst + ".tmp", "w") as f:
+                    json.dump(self.mem[name], f, separators=(",", ":"))
+            os.replace(dst + ".tmp", dst)
+            self.index[name] = t.isoformat()
+        with open(os.path.join(self.dir, "index.json.tmp"), "w") as f:
+            json.dump(self.index, f)
+        os.replace(os.path.join(self.dir, "index.json.tmp"), os.path.join(self.dir, "index.json"))
+        return sum(1 for _, how in self.state.values() if how == "new")
+
+
+def cc_name(district):
+    return f"cc_d{int(district):02d}.json"
+
+
+def _get(url):
+    """(JSON or None, did the server answer?). CC_TIMEOUT holds for the whole answer, not per packet."""
+    end, buf = time.monotonic() + CC_TIMEOUT, []
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"}),
+                                    timeout=CC_TIMEOUT) as r:
+            while chunk := r.read1(65536):
+                buf.append(chunk)
+                if time.monotonic() > end:
+                    return None, False
+        return json.loads(b"".join(buf)), True
+    except (urllib.error.HTTPError, ValueError):
+        return None, True
+    except Exception:  # noqa: BLE001 (timeouts, resets, DNS)
+        return None, False
