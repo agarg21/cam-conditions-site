@@ -289,6 +289,7 @@ p, li { max-width: var(--w-read); }
 .segments__where { font-size: var(--t-base); }
 .segments-more { margin: var(--s-2) 0 var(--s-4); font-size: var(--t-sm); }
 .segments-more summary { cursor: pointer; font-weight: 600; padding: var(--s-2) 0; }
+.outlook__lines .segments-more { margin: 0; }
 .segments__fc { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
 
 /* Q38 run 3b: summit camera, last 3 hours (webcam-first pass pages); 3 across on phones, 6 across from 480px */

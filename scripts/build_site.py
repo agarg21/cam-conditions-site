@@ -2223,10 +2223,11 @@ def note_text(note):
     return "; ".join(x for x in note if x)
 
 
-# road page slug -> weather.along() at its cameras and passes, set by build(): the report-list road pages (every one outside
-# California, whose pages have a "Next 12 hours" card for one point) cross many NWS zones, so each alert says where it holds.
+# road page slug -> weather.along() at its places (road_points), set by build(): a road crosses many NWS zones, so each alert
+# says where it holds. The California pages also have a "Next 12 hours" card for one point: its alerts move to this card.
 ROAD_NWS = {}
-ROAD_ALERTS_MAX, ROAD_PLACES_MAX = 5, 6
+ROAD_ALERTS_MAX, ROAD_PLACES_MAX = 8, 6  # SR 89 crosses five NWS offices: at 5 the Tahoe Winter Storm Watch was cut (2026-12-17)
+WINTER = re.compile(r"snow|winter|blizzard|\bic[ey]\b|freez", re.I)  # named before wind and fog of the same severity on a road
 
 
 # The few names that say too little on their own
@@ -2254,7 +2255,10 @@ def road_place(title):
 
 
 def road_points(c, passes):
-    """[(place, lat, lon)] along a road page's route: its cameras in page order, each of its passes where it fits best."""
+    """[(place, lat, lon)] along a road page's route: its cameras in page order, each of its passes where it fits best. The
+    California pages name theirs (config "alert_places"): Highway 88 has one camera for 75 miles, but 33 Caltrans checkpoints."""
+    if c.get("alert_places"):
+        return [(x["name"], x["lat"], x["lon"]) for x in c["alert_places"]]
     pts = []
     for x in c["cams"]:  # two cameras at one place are one place
         if x.get("lat") is not None and (name := road_place(x["title"])) not in [n for n, *_ in pts]:
@@ -2272,8 +2276,8 @@ def road_points(c, passes):
 
 
 def road_alerts(slug, now, tz):
-    """[(starts later?, words, what NWS says, [places])] for a road page, worst first within now and later; None when NWS's
-    alerts did not load. NWS splits one storm by zone: the same words and text at several places are one entry."""
+    """[(starts later?, words, what NWS says, [places])] for a road page, worst first within now and later (snow and ice
+    before the rest at the same severity); None when NWS's alerts did not load. NWS splits one storm by zone: the same words and text at several places are one entry."""
     got = ROAD_NWS.get(slug)
     if not got or got["alerts"] is None:
         return None
@@ -2281,7 +2285,8 @@ def road_alerts(slug, now, tz):
     for f, at in got["alerts"]:
         if x := alert_span(f["properties"], now, tz):
             found.setdefault(x, []).extend(at)
-    return [(late, words, what, list(dict.fromkeys(at))) for (late, _, _, words, what), at in sorted(found.items())]
+    rank = lambda x: (*x[0][:2], not WINTER.search(x[0][3]), *x[0][2:])
+    return [(late, words, what, list(dict.fromkeys(at))) for (late, _, _, words, what), at in sorted(found.items(), key=rank)]
 
 
 def some_places(at, n):
@@ -2291,26 +2296,29 @@ def some_places(at, n):
     return " and ".join(x for x in (", ".join(at[:-1]), at[-1]) if x)
 
 
-def road_alerts_html(c, stname, now, tz):
-    """The NWS alerts card of a report-list road page: each alert, where on this road it holds, what NWS expects."""
+def road_alerts_html(c, road, now, tz, spots="our cameras and pass pages", above="road report", roads="this road"):
+    """The NWS alerts card of a road page: each alert, where on this road it holds, what NWS expects."""
     got, found = ROAD_NWS.get(c["slug"]), road_alerts(c["slug"], now, tz)
     if not got:
         return ""
-    road = f'{e(c["short"])} in {stname}'
+    road = e(road)
     all_us = '<a href="https://www.weather.gov/">weather.gov</a>'
     if found is None:
         return f'<div data-nosnippet><p class="note">National Weather Service alerts for {road} did not load at our last check. See {all_us}.</p></div>'
     when = got["old"] or now
-    spots = (f'the {got["n"]} places we check on this road (our cameras and pass pages)' if got["n"] == got["of"] else
-             f'{got["n"]} of the {got["of"]} places we check on this road (our cameras and pass pages; the rest did not load)')
+    spots = (f'the {got["n"]} places we check on {roads} ({spots})' if got["n"] == got["of"] else
+             f'{got["n"]} of the {got["of"]} places we check on {roads} ({spots}; the rest did not load)')
     copy = f" NWS did not answer at this check: this is what it gave us at {old_time(when, now, tz)}." if got["old"] else ""
     at = old_time(when, now, tz)
     if not found:
         return (f'<div data-nosnippet><p class="note">No National Weather Service alerts for {road} at {at}, at {spots}.'
                 f'{copy} See {all_us}.</p></div>')
     body, texts = "", set()
-    for i, (_, words, what, places) in enumerate(found[:ROAD_ALERTS_MAX]):
+    fold = len({what for _, _, what, _ in found[:ROAD_ALERTS_MAX] if what}) > 2  # I-80 and SR 89: over 1,200 px on a phone
+    for _, words, what, places in found[:ROAD_ALERTS_MAX]:
         quote = f'<span class="outlook__said">NWS, for the whole alert area: “{e(what)}”</span>' if what and what not in texts else ""
+        if quote and texts - {""} and fold:
+            quote = f'<details class="segments-more"><summary>What NWS expects</summary>{quote}</details>'
         texts.add(what)
         where = f"all {len(places)} places we check" if len(places) == got["of"] > 2 else some_places(places, ROAD_PLACES_MAX)
         body += (f'<li><strong>{e(words)}</strong> at {e(where)}.{quote}</li>')
@@ -2320,16 +2328,20 @@ def road_alerts_html(c, stname, now, tz):
             f'<ul class="outlook__lines">{body}</ul>'
             f'<p class="outlook__meta">{f"{more} more on {all_us}. " if more > 0 else ""}National Weather Service alerts at {spots}, '
             f'{at}. Times are {now.astimezone(tz).strftime("%Z")}.{copy} A forecast, not a road report: it '
-            f'doesn’t change the road report above.</p></section>')
+            f'doesn’t change the {above} above.</p></section>')
 
 
 def road_note(slug, now, tz):
-    """Board-row note for a report-list road page, like fc_note(): (first alert in the next OUTLOOK_HOURS, first later one)."""
+    """Board-row note for a road page, like fc_note(): (alerts in the next OUTLOOK_HOURS, later ones): the first of each kind,
+    two kinds at most (one later kind when something comes sooner), and how many more alerts the page lists."""
     found, out = road_alerts(slug, now, tz) or [], []
     for part in (False, True):
-        xs = [x for x in found if x[0] == part]
-        out.append(f"{xs[0][1]} at {some_places(xs[0][3], 2)}" + (
-            f", and {len(xs) - 1} more alert{'s' if len(xs) > 2 else ''} on this road" if len(xs) > 1 else "") if xs else "")
+        xs, kinds = [x for x in found if x[0] == part], {}
+        for _, words, _, at in xs:  # "NWS Winter Storm Watch from 10 AM Sun to 4 PM Mon" -> "NWS Winter Storm Watch"
+            kinds.setdefault(re.split(r" (?:from|until) |,", words)[0], f"{words} at {some_places(at, 2)}")
+        named = list(kinds.values())[:1 if out and out[0] else 2]
+        more = len(xs) - len(named)
+        out.append("; ".join(named) + (f", and {more} more alert{'s' if more > 1 else ''}" if more else ""))
     return tuple(out)
 
 
@@ -3796,10 +3808,23 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     # Q15: "Next 12 hours" card at the forecast point; needs that point's elevation (config fc.elev_ft, USGS 3DEP)
     has_fc = bool(fcp.get("elev_ft") and fcp.get("spot"))
     now_utc = datetime.now(timezone.utc)
+    # NWS alerts along the whole page (2026-12-17: the I-5 page asked only at Black Butte, 600 miles from the Grapevine). When
+    # they loaded for every place, the card for one point leaves alerts to them; when not, it keeps its own.
+    many = len({x["route"] for x in c["cc_routes"]}) > 1
+    road_html = road_alerts_html(c, on, fetched, tz, "Caltrans chain-control points and cameras", "chain controls",
+                                 "these roads" if many else "this road")
+    got = ROAD_NWS.get(c["slug"])
+    along = bool(got) and got["alerts"] is not None and got["n"] == got["of"]
+    if nws and along:
+        nws = {**nws, "alerts": [], "old": {k: v for k, v in nws["old"].items() if k != "alerts"}}
     out_html = (outlook_html(nws, fcp, now_utc, tz, place=fcp["spot"], there="there",
                              above="the chain controls above", at=f' at {fcp["spot"]}', spot=fcp["note"]) if has_fc else "")
     # board note from the same outlook() and clock as the card, so the row and the page agree
     note = fc_note(outlook(nws, fcp["elev_ft"], now_utc, tz, place=fcp["spot"], there="there")) if has_fc else ("", "")
+    if along:
+        soon, later = road_note(c["slug"], fetched, tz)
+        here = note[0].replace("NWS forecast: ", f'NWS forecast for {fcp["spot"]}: ', 1) if note[0] else ""
+        note = "; ".join(x for x in (soon, here) if x), later
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on these roads</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
@@ -3809,6 +3834,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
 <h1 class="page-title">{e(short)} road conditions and chain control</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(route_words)} between {e(c['between'])}</span></p>
 {verdict_html}
+{road_html}
 {out_html}
 <h2 id="sections">Chain controls on {e(on)}</h2>
 {seg_html}{truck_html}
@@ -3996,7 +4022,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
 <h1 class="page-title">{e(short)} {stname} road conditions</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across {stname}, {e(c['between'])}</span></p>
 {verdict_html}
-{road_alerts_html(c, stname, fetched, tz)}
+{road_alerts_html(c, f'{c["short"]} in {stname}', fetched, tz)}
 <h2 id="sections">{e(short)} road {"conditions" if noun == "segments" else "reports"} by section</h2>
 <ul class="segments">{seg_html}</ul>
 <p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
@@ -4154,7 +4180,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 <h1 class="page-title">{e(c['short'])} Iowa road conditions</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across Iowa, between {e(c['between'])}</span></p>
 {verdict_html}
-{road_alerts_html(c, "Iowa", fetched, tz)}
+{road_alerts_html(c, f'{c["short"]} in Iowa', fetched, tz)}
 <h2 id="sections">{e(c['short'])} road conditions by segment</h2>
 <ul class="segments">{seg_html}</ul>
 <p class="note">{"West to east" if c.get("order") == "lon" else "South to north"}. Segments and wording from <a href="{link}">{dot}</a>, checked {report_time(late, checked, tz)}.</p>
@@ -4675,7 +4701,8 @@ def build():
         with open(path_cor) as f:
             roads = json.load(f)["ready"]
         road_fc = [c["fc"] for c in roads if c.get("fc")]
-        road_pts = {c["slug"]: road_points(c, {p["slug"]: p for p in passes}) for c in roads if not c.get("fc")}
+        road_pts = {c["slug"]: road_points(c, {p["slug"]: p for p in passes}) for c in roads
+                    if not c.get("fc") or c.get("alert_places")}
     weather.refresh([(x["lat"], x["lon"]) for x in passes + road_fc])
     try:
         weather.refresh_area([x[1:] for pts in road_pts.values() for x in pts])
