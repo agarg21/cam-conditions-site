@@ -1900,10 +1900,10 @@ def alert_words(nws, now, tz):
     return tuple([w for w, _ in x] for x in alerts_at(nws, now, tz))
 
 
-def alerts_at(nws, now, tz):
-    """alert_words() with what NWS says about each: ([(words, NWS's "WHAT" paragraph or ""), ...], [...]). A watch is often issued days ahead: "High Wind Watch until 4 AM Mon" under "Next 12 hours" read as
-    if it were on now (2026-12-17: all 16 alerts at our points were watches still 24 to 90 hours away)."""
-    hm, today, found = hour_words(tz), now.astimezone(tz).date(), ([], [])
+def alert_span(pr, now, tz):
+    """One alert as (starts after the next OUTLOOK_HOURS?, rank in SEVERITY, start, "NWS Winter Storm Warning from 4 PM to 4 PM
+    Sun", NWS's "WHAT" paragraph or ""); None for tests and cancelled ones."""
+    hm, today = hour_words(tz), now.astimezone(tz).date()
 
     def when(x):
         try:
@@ -1913,24 +1913,29 @@ def alerts_at(nws, now, tz):
 
     def day(t):  # a weekday alone names two dates from six days on
         return "" if t.date() == today else t.strftime(" %a" if (t.date() - today).days < 6 else " %b %-d")
+    ev = pr.get("event")
+    if pr.get("status") != "Actual" or pr.get("messageType") == "Cancel" or not ev:
+        return None
+    start, end = when(pr.get("onset")), when(pr.get("ends"))
+    if not end and not ev.endswith(("Warning", "Watch", "Advisory")):
+        end = when(pr.get("expires"))  # a statement ends when it expires; a warning without an end goes on until NWS ends it
+    if start and start <= now:
+        start = None
+    span = f" until {hm(end)}{day(end)}" if end else ", no end time given"
+    if start:
+        span = (f" from {hm(start)}{day(start) if not end or end.date() != start.date() else ''} to {hm(end)}{day(end)}" if end
+                else f" from {hm(start)}{day(start)}{span}")
+    sev = SEVERITY.index(pr.get("severity")) if pr.get("severity") in SEVERITY else len(SEVERITY)
+    return (bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS), sev, start or now, f"NWS {ev}{span}", pr.get("what") or "")
+
+
+def alerts_at(nws, now, tz):
+    """alert_words() with what NWS says about each: ([(words, NWS's "WHAT" paragraph or ""), ...], [...]). A watch is often issued days ahead: "High Wind Watch until 4 AM Mon" under "Next 12 hours" read as
+    if it were on now (2026-12-17: all 16 alerts at our points were watches still 24 to 90 hours away)."""
+    found, out = ([], []), []
     for f in nws.get("alerts") or []:
-        pr = f.get("properties", {})
-        ev = pr.get("event")
-        if pr.get("status") != "Actual" or pr.get("messageType") == "Cancel" or not ev:
-            continue
-        start, end = when(pr.get("onset")), when(pr.get("ends"))
-        if not end and not ev.endswith(("Warning", "Watch", "Advisory")):
-            end = when(pr.get("expires"))  # a statement ends when it expires; a warning without an end goes on until NWS ends it
-        if start and start <= now:
-            start = None
-        span = f" until {hm(end)}{day(end)}" if end else ", no end time given"
-        if start:
-            span = (f" from {hm(start)}{day(start) if not end or end.date() != start.date() else ''} to {hm(end)}{day(end)}" if end
-                    else f" from {hm(start)}{day(start)}{span}")
-        sev = SEVERITY.index(pr.get("severity")) if pr.get("severity") in SEVERITY else len(SEVERITY)
-        late = bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS)
-        found[late].append((sev, start or now, f"NWS {ev}{span}", pr.get("what") or ""))
-    out = []
+        if x := alert_span(f.get("properties", {}), now, tz):
+            found[x[0]].append(x[1:])
     for x in found:
         one = {}
         for *_, words, said in sorted(x):
@@ -2214,6 +2219,116 @@ def fc_note(o):
 
 def note_text(note):
     return "; ".join(x for x in note if x)
+
+
+# road page slug -> weather.along() at its cameras and passes, set by build(): the report-list road pages (every one outside
+# California, whose pages have a "Next 12 hours" card for one point) cross many NWS zones, so each alert says where it holds.
+ROAD_NWS = {}
+ROAD_ALERTS_MAX, ROAD_PLACES_MAX = 5, 6
+
+
+# The few names that say too little on their own
+ROAD_PLACES = {"Division #1": "Spokane", "Vantage Br.": "Vantage Bridge", "Siskiyou": "I-5 milepost 10",
+               "runaway truck ramp (Laurel Hill)": "Laurel Hill", "SD State Line": "the South Dakota line"}
+
+
+def road_place(title):
+    """A camera's title as a place on its road: "I-84 at Farewell Bend, eastbound, milepost 352" -> "Farewell Bend"."""
+    t = re.sub(r"\s*\(I \d+ .*\)$", "", title)  # NDDOT "Beach - East (I 94 MP 0.52)", "Fargo - South (I 29 & I 94 Interchange)"
+    t = re.sub(r"(\s+[NSEW]B| (North|South|East|West) Bound)?\s+-\s+(North|South|East|West)$", "", t)
+    if m := re.fullmatch(r"I-\d+ at MM ([\d.]+)(?: \((.*)\))?", t):  # Iowa DOT mile markers, with a name for some
+        t = m[2] or f"mile marker {m[1]}"
+    t = re.sub(r",?\s*milepost [\d.]+", "", t)
+    t = re.sub(r",?\s*\b(looking [a-z]+( to .*)?|(north|south|east|west)(bound)?( view)?)$", "", t, flags=re.I)
+    t = re.sub(r"\s*\((between|View|near) .*\)|\s*\(\d\)$", "", t)
+    if m := re.fullmatch(r"I-\d+ at MP ([\d.]+)(?: \(Looking \w+\))?", t):  # WSDOT, no name given
+        return f"milepost {m[1]}"
+    t = re.sub(r"^(I-|US |OR |SR )\d+( at MP [\d.]+:?)?\s*(at (the )?|in |on )?", "", t).replace(" @ ", " at ").strip(" ,")
+    t = re.sub(r" (\(I-\d+[^)]*\)|\((US|OR|SR) \d+[^)]*\))$", "", t)
+    t = re.sub(r"^near (?:[^()]* \((.*)\)|(.*))$", lambda m: m[1] or m[2], t)  # "near I-5 (Goshen)" -> "Goshen"
+    head_, _, tail = (t, "", "") if "(" in t else t.partition(", ")  # "Hood River, exit 64" -> "Hood River"; "Adams St, West Des Moines" -> the town
+    t = re.sub(r" (road-weather station|ESS)$", "", head_ if not tail or re.match(r"exit|near", tail) else tail)
+    return ROAD_PLACES.get(t, t) or title
+
+
+def road_points(c, passes):
+    """[(place, lat, lon)] along a road page's route: its cameras in page order, each of its passes where it fits best."""
+    pts = []
+    for x in c["cams"]:  # two cameras at one place are one place
+        if x.get("lat") is not None and (name := road_place(x["title"])) not in [n for n, *_ in pts]:
+            pts.append((name, x["lat"], x["lon"]))
+
+    def far(a, b):
+        return math.hypot(a[1] - b[1], (a[2] - b[2]) * math.cos(math.radians(a[1])))
+    for r in c.get("related") or []:
+        if p := passes.get(r["slug"]):
+            x = (r["name"].split(" (")[0], p["lat"], p["lon"])
+            extra = [(far(pts[i - 1], x) if i else 0) + (far(x, pts[i]) if i < len(pts) else 0)
+                     - (far(pts[i - 1], pts[i]) if 0 < i < len(pts) else 0) for i in range(len(pts) + 1)]
+            pts.insert(extra.index(min(extra)), x)
+    return pts
+
+
+def road_alerts(slug, now, tz):
+    """[(starts later?, words, what NWS says, [places])] for a road page, worst first within now and later; None when NWS's
+    alerts did not load. NWS splits one storm by zone: the same words and text at several places are one entry."""
+    got = ROAD_NWS.get(slug)
+    if not got or got["alerts"] is None:
+        return None
+    found = {}
+    for f, at in got["alerts"]:
+        if x := alert_span(f["properties"], now, tz):
+            found.setdefault(x, []).extend(at)
+    return [(late, words, what, list(dict.fromkeys(at))) for (late, _, _, words, what), at in sorted(found.items())]
+
+
+def some_places(at, n):
+    """"Hyak, Easton and Elk Heights"; past n of them, "Hyak, Easton and 4 more places"."""
+    if len(at) > n:
+        at = at[:n - 1] + [f"{len(at) - n + 1} more places"]
+    return " and ".join(x for x in (", ".join(at[:-1]), at[-1]) if x)
+
+
+def road_alerts_html(c, stname, now, tz):
+    """The NWS alerts card of a report-list road page: each alert, where on this road it holds, what NWS expects."""
+    got, found = ROAD_NWS.get(c["slug"]), road_alerts(c["slug"], now, tz)
+    if not got:
+        return ""
+    road = f'{e(c["short"])} in {stname}'
+    all_us = '<a href="https://www.weather.gov/">weather.gov</a>'
+    if found is None:
+        return f'<div data-nosnippet><p class="note">National Weather Service alerts for {road} did not load at our last check. See {all_us}.</p></div>'
+    when = got["old"] or now
+    spots = (f'the {got["n"]} places we check on this road (our cameras and pass pages)' if got["n"] == got["of"] else
+             f'{got["n"]} of the {got["of"]} places we check on this road (our cameras and pass pages; the rest did not load)')
+    copy = f" NWS did not answer at this check: this is what it gave us at {old_time(when, now, tz)}." if got["old"] else ""
+    at = old_time(when, now, tz)
+    if not found:
+        return (f'<div data-nosnippet><p class="note">No National Weather Service alerts for {road} at {at}, at {spots}.'
+                f'{copy} See {all_us}.</p></div>')
+    body, texts = "", set()
+    for i, (_, words, what, places) in enumerate(found[:ROAD_ALERTS_MAX]):
+        quote = f'<span class="outlook__said">NWS, for the whole alert area: “{e(what)}”</span>' if what and what not in texts else ""
+        texts.add(what)
+        where = f"all {len(places)} places we check" if len(places) == got["of"] > 2 else some_places(places, ROAD_PLACES_MAX)
+        body += (f'<li><strong>{e(words)}</strong> at {e(where)}.{quote}</li>')
+    more = len(found) - ROAD_ALERTS_MAX
+    return (f'<section data-nosnippet class="outlook" aria-label="NWS weather alerts on {e(c["short"])}">'
+            f'<h2 class="outlook__ask">Weather alerts on {road}</h2>'
+            f'<ul class="outlook__lines">{body}</ul>'
+            f'<p class="outlook__meta">{f"{more} more on {all_us}. " if more > 0 else ""}National Weather Service alerts at {spots}, '
+            f'{at}. Times are {now.astimezone(tz).strftime("%Z")}.{copy} A forecast, not a road report: it '
+            f'doesn’t change the road report above.</p></section>')
+
+
+def road_note(slug, now, tz):
+    """Board-row note for a report-list road page, like fc_note(): (first alert in the next OUTLOOK_HOURS, first later one)."""
+    found, out = road_alerts(slug, now, tz) or [], []
+    for part in (False, True):
+        xs = [x for x in found if x[0] == part]
+        out.append(f"{xs[0][1]} at {some_places(xs[0][3], 2)}" + (
+            f", and {len(xs) - 1} more alert{'s' if len(xs) > 2 else ''} on this road" if len(xs) > 1 else "") if xs else "")
+    return tuple(out)
 
 
 # ---------------------------------------------------------------- status
@@ -3879,6 +3994,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
 <h1 class="page-title">{e(short)} {stname} road conditions</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across {stname}, {e(c['between'])}</span></p>
 {verdict_html}
+{road_alerts_html(c, stname, fetched, tz)}
 <h2 id="sections">{e(short)} road {"conditions" if noun == "segments" else "reports"} by section</h2>
 <ul class="segments">{seg_html}</ul>
 <p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
@@ -3945,12 +4061,16 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             urls.append(path)
             thumb = (f'<img class="pass-row__thumb" src="{cams[0]["site_url"]}" alt="" width="112" height="84" '
                      f'loading="lazy" decoding="async">') if cams else ""
+            note = road_note(c["slug"], fetched, rtz)
+            board = timezone.utc if c["state"] == "ID" else TZ  # the Idaho board is on Mountain time, home on Pacific: always name US 95's zone
             other.setdefault(c["state"], []).append((path, c["short"], (
                 f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
                 f'<span class="pass-row__road">{e(worst_of(segs, ag["agency"], c["source"])) if segs or not late else ""}</span>'
-                f'{road_chain_tag(segs)}{road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}</span>{thumb}</a></li>'), ""))
+                f'{road_chain_tag(segs)}{road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}'
+                + (f'<span class="pass-row__fc">{zoned(e(note_text(note)), rtz, board, fetched)}</span>' if note_text(note) else "")
+                + f'</span>{thumb}</a></li>'), note))
             continue
         if c.get("source") == "caltrans-cc":
             try:
@@ -4032,6 +4152,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 <h1 class="page-title">{e(c['short'])} Iowa road conditions</h1>
 <p class="route-line">{shield(c['route'])}<span>{e(c['route'])} across Iowa, between {e(c['between'])}</span></p>
 {verdict_html}
+{road_alerts_html(c, "Iowa", fetched, tz)}
 <h2 id="sections">{e(c['short'])} road conditions by segment</h2>
 <ul class="segments">{seg_html}</ul>
 <p class="note">{"West to east" if c.get("order") == "lon" else "South to north"}. Segments and wording from <a href="{link}">{dot}</a>, checked {report_time(late, checked, tz)}.</p>
@@ -4054,10 +4175,12 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         urls.append(path)
         thumb = (f'<img class="pass-row__thumb" src="{first["site_url"]}" alt="" width="112" height="84" loading="lazy" '
                  f'decoding="async">') if first else ""
+        fc = note_text(road_note(c["slug"], fetched, tz))
         rows_html += (f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                       f'<span class="pass-row__name">{e(c["short"])} in Iowa</span>'
                       f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
-                      f'<span class="pass-row__road">{e(worst_of(segs, dot, "iowa-dot")) if segs or not late else ""}</span>{late_tag(late, dot, tz, True)}</span>{thumb}</a></li>')
+                      f'<span class="pass-row__road">{e(worst_of(segs, dot, "iowa-dot")) if segs or not late else ""}</span>{late_tag(late, dot, tz, True)}'
+                      + (f'<span class="pass-row__fc">{zoned(e(fc), tz, TZ, fetched)}</span>' if fc else "") + f'</span>{thumb}</a></li>')
         out.append((c, path, worst, label))
     hub = "/states/iowa/"
     title = "Iowa Road Conditions: I-80 & I-35 Webcams | Conditions Now"
@@ -4545,11 +4668,18 @@ def build():
     step("strips")
     daylights = last_daylight(passes, fetched)
     step("daylight views")
-    road_fc = []  # Q15: NWS text, gridpoint and alerts for every pass and for the road pages' own points
+    road_fc, road_pts = [], {}  # Q15: NWS text, gridpoint and alerts for every pass and for the road pages' own points
     if os.path.exists(path_cor):
         with open(path_cor) as f:
-            road_fc = [c["fc"] for c in json.load(f)["ready"] if c.get("fc")]
+            roads = json.load(f)["ready"]
+        road_fc = [c["fc"] for c in roads if c.get("fc")]
+        road_pts = {c["slug"]: road_points(c, {p["slug"]: p for p in passes}) for c in roads if not c.get("fc")}
     weather.refresh([(x["lat"], x["lon"]) for x in passes + road_fc])
+    try:
+        weather.refresh_area([x[1:] for pts in road_pts.values() for x in pts])
+        ROAD_NWS.update({slug: weather.along(pts, fetched) for slug, pts in road_pts.items()})
+    except Exception as ex:  # an NWS answer changing shape must never stop the deploy
+        print(f"road alerts failed: {type(ex).__name__}: {ex}")
     step("NWS")
 
     def mirror(c, max_w=None):
@@ -4845,15 +4975,17 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         cam_pages = {}
 
     def fc_line(items, roads=()):
-        notes = [fc_notes.get(q["slug"]) for q, *_ in items], [note for *_, note in roads]  # roads: only Caltrans areas have one
+        notes = [fc_notes.get(q["slug"]) for q, *_ in items], [note for *_, note in roads]
 
         def places(i):  # 0 = in the next OUTLOOK_HOURS, 1 = alerts that start later (a place can be in both)
             n, m = (sum(1 for x in k if x and x[i]) for k in notes)
             return " and ".join(x for x in (f'{n} pass{"es" if n > 1 else ""}' if n else "",
-                                            f'{m} road area{"s" if m > 1 else ""}' if m else "") if x)
+                                            f'{m} road{"s" if m > 1 else ""}' if m else "") if x)
         where, later = places(0), places(1)
         g = sum(1 for q, *_ in items if q["slug"] in fc_gaps)  # said, so that no note on those rows does not read as "nothing coming"
-        gap = f'NWS alerts or forecasts did not load for {g} pass{"es" if g > 1 else ""} at this check.' if g else ""
+        r = sum(1 for path, *_ in roads if (ROAD_NWS.get(path.strip("/").split("/")[-1]) or {"alerts": ()})["alerts"] is None)
+        gap = " and ".join(x for x in (f'{g} pass{"es" if g > 1 else ""}' if g else "", f'{r} road{"s" if r > 1 else ""}' if r else "") if x)
+        gap = f"NWS alerts or forecasts did not load for {gap} at this check." if gap else ""
         text = f"NWS alerts, snow or freezing rain in the next {OUTLOOK_HOURS} hours at {where}." if where else ""
         text += (" " if text else "") + (f"NWS alerts that start later: {later}." if later else "")
         return f'<p class="board-intro__fc">{" ".join(x for x in (text, gap) if x)}</p>' if text or gap else ""
