@@ -2037,7 +2037,7 @@ def height_words(nws, elev_ft, place):
         return ""
     below = cell < elev_ft
     return (f"{cell:,} ft. {place[0].upper()}{place[1:]} is about {round(abs(cell - elev_ft), -1):,} ft "
-            f"{'higher: usually colder, with snow more likely' if below else 'lower: usually a little warmer'}")
+            f"{'higher: usually colder, and rain can fall as snow there' if below else 'lower: usually a little warmer'}")
 
 
 def weather_html(nws, p, what, now, tz, place="the pass"):
