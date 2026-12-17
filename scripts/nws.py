@@ -31,7 +31,7 @@ MAX_AGE = {"alerts": timedelta(hours=3), "grid": timedelta(hours=12), "periods":
 POINT_AGE = timedelta(days=3)  # which forecast grid a point belongs to almost never changes
 LAYERS = ("snowfallAmount", "temperature", "snowLevel", "probabilityOfPrecipitation", "iceAccumulation")
 PERIOD = ("name", "startTime", "endTime", "isDaytime", "temperature", "temperatureUnit", "shortForecast", "detailedForecast")
-ALERT = ("event", "status", "messageType", "ends", "expires")
+ALERT = ("event", "status", "messageType", "severity", "onset", "ends", "expires")
 TRIES, PAUSE, TIMEOUT, WORKERS = 3, 5, 10, 6
 GIVE_UP = 12  # failures in a row that end a round of questions: NWS is down or tired, asking on would not help it or us
 FAILED = set()  # (key, part) asked for in this process and not received

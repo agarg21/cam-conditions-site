@@ -1795,22 +1795,45 @@ def hour_words(tz):
     return lambda t: t.astimezone(tz).strftime("%-I %p") if t.astimezone(tz).minute == 0 else t.astimezone(tz).strftime("%-I:%M %p")
 
 
+SEVERITY = ("Extreme", "Severe", "Moderate", "Minor")  # NWS's own scale, worst first
+
+
 def alert_words(nws, now, tz):
-    """The alerts at the point, as NWS names them: ['NWS Winter Storm Watch until 4 PM Sun', ...] (3 at most)."""
-    hm, out = hour_words(tz), []
-    for f in (nws.get("alerts") or [])[:3]:
-        pr = f.get("properties", {})
-        if pr.get("status") != "Actual" or pr.get("messageType") == "Cancel" or not pr.get("event"):
-            continue
-        end = pr.get("ends") or pr.get("expires")
+    """The alerts at the point, as NWS names them: (in effect now or starting within OUTLOOK_HOURS, starting later), 3 of
+    each at most, worst first, then by start: (["NWS Winter Weather Advisory until 10 PM"], ["NWS High Wind Watch from 4 AM
+    Sun to 4 AM Mon"]). A watch is often issued days ahead: "High Wind Watch until 4 AM Mon" under "Next 12 hours" read as
+    if it were on now (2026-12-17: all 16 alerts at our points were watches still 24 to 90 hours away)."""
+    hm, today, found = hour_words(tz), now.astimezone(tz).date(), ([], [])
+
+    def when(x):
         try:
-            end = datetime.fromisoformat(end)
-            day = "" if end.astimezone(tz).date() == now.astimezone(tz).date() else end.astimezone(tz).strftime(" %a")
-            until = f" until {hm(end)}{day}"
+            return datetime.fromisoformat(x).astimezone(tz)
         except (TypeError, ValueError):
-            until = ""
-        out.append(f"NWS {pr['event']}{until}")
-    return out
+            return None
+
+    def day(t):  # a weekday alone names two dates from six days on
+        return "" if t.date() == today else t.strftime(" %a" if (t.date() - today).days < 6 else " %b %-d")
+    for f in nws.get("alerts") or []:
+        pr = f.get("properties", {})
+        ev = pr.get("event")
+        if pr.get("status") != "Actual" or pr.get("messageType") == "Cancel" or not ev:
+            continue
+        start, end = when(pr.get("onset")), when(pr.get("ends"))
+        if not end and not ev.endswith(("Warning", "Watch", "Advisory")):
+            end = when(pr.get("expires"))  # a statement ends when it expires; a warning without an end goes on until NWS ends it
+        if start and start <= now:
+            start = None
+        span = f" until {hm(end)}{day(end)}" if end else ", no end time given"
+        if start:
+            span = (f" from {hm(start)}{day(start) if not end or end.date() != start.date() else ''} to {hm(end)}{day(end)}" if end
+                    else f" from {hm(start)}{day(start)}{span}")
+        sev = SEVERITY.index(pr.get("severity")) if pr.get("severity") in SEVERITY else len(SEVERITY)
+        late = bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS)
+        found[late].append((sev, start or now, f"NWS {ev}{span}"))
+    return tuple(list(dict.fromkeys(w for *_, w in sorted(x)))[:3] for x in found)
+
+
+LATER = "Later: "  # starts an outlook() line about an alert that begins after the next OUTLOOK_HOURS
 
 
 def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
@@ -1818,14 +1841,19 @@ def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
     (updated is then None), and a missing alert answer is said: no line would read as "no alert"."""
     nws = nws or {}
     o = outlook_numbers(nws, elev_ft, now, tz, place, there)
+    words, later = alert_words(nws, now, tz)
+    later = [f"{LATER}{w}." for w in later]
     if o:
+        o[1][:0] = later
         if nws.get("alerts") is None:
             o[1].append("NWS alerts for this spot did not load at this check.")
         return o
-    words = alert_words(nws, now, tz)
-    if not words:
+    if not words and not later:
         return None
-    return words[0], [w + "." for w in words[1:]] + ["The NWS snow and temperature forecast for these hours did not load."], None
+    gap = "The NWS snow and temperature forecast for these hours did not load"
+    if not words:
+        return gap, later, None
+    return words[0], later + [w + "." for w in words[1:]] + [f"{gap}."], None
 
 
 def outlook_numbers(nws, elev_ft, now, tz, place, there):
@@ -1844,7 +1872,7 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
         return None
     t0, t1 = now, now + timedelta(hours=OUTLOOK_HOURS)
     hm = hour_words(tz)
-    words = alert_words(nws, now, tz)
+    words, _ = alert_words(nws, now, tz)  # alerts that start later are added by outlook()
     label, lines = (words[0] if words else None), [w + "." for w in words[1:]]
     try:
         snow = grid_series(grid, "snowfallAmount")
@@ -1953,25 +1981,32 @@ def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="t
 
 
 def fc_note(o):
-    """Q15 home-board note from outlook(): only an NWS alert, new snow or freezing rain (the things that change a drive);
-    empty for "no new snow" and plain temperature lines, so calm days add nothing to the board."""
+    """Q15 home-board note from outlook(): only an NWS alert, new snow or freezing rain (the things that change a drive), as
+    (what falls in the next OUTLOOK_HOURS, alerts that start later); ("", "") for "no new snow" and plain temperature
+    lines, so calm days add nothing to the board."""
     if not o:
-        return ""
+        return "", ""
     label, lines, _ = o
     win = f"in the next {OUTLOOK_HOURS} h"
+    later = "; ".join(x[len(LATER):].rstrip(".") for x in lines if x.startswith(LATER))
 
     def snow_words(t):  # "About 3 in of new snow, starting around 4 PM" -> "about 3 in of new snow in the next 12 h, starting ..."
         amt, _, start = t.rstrip(".").partition(", ")
         return f"{amt[0].lower()}{amt[1:]} {win}" + (f", {start}" if start else "")
 
+    soon = ""
     if label.startswith("NWS "):
         snow = next((x for x in lines if "of new snow" in x), None)
-        return label + (f"; {snow_words(snow)}" if snow else "")
-    if "of new snow" in label:
-        return f"NWS forecast: {snow_words(label)}"
-    if label.startswith("Freezing rain: "):
-        return f"NWS forecast: freezing rain {win}, {label.split(': ', 1)[1]}"
-    return ""
+        soon = label + (f"; {snow_words(snow)}" if snow else "")
+    elif "of new snow" in label:
+        soon = f"NWS forecast: {snow_words(label)}"
+    elif label.startswith("Freezing rain: "):
+        soon = f"NWS forecast: freezing rain {win}, {label.split(': ', 1)[1]}"
+    return soon, later
+
+
+def note_text(note):
+    return "; ".join(x for x in note if x)
 
 
 # ---------------------------------------------------------------- status
@@ -3324,7 +3359,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     out_html = (outlook_html(nws, fcp, now_utc, tz, place=fcp["spot"], there="there",
                              above="the chain controls above", at=f' at {fcp["spot"]}', spot=fcp["note"]) if has_fc else "")
     # board note from the same outlook() and clock as the card, so the row and the page agree
-    note = fc_note(outlook(nws, fcp["elev_ft"], now_utc, tz, place=fcp["spot"], there="there")) if has_fc else ""
+    note = fc_note(outlook(nws, fcp["elev_ft"], now_utc, tz, place=fcp["spot"], there="there")) if has_fc else ("", "")
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on these roads</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
@@ -3564,7 +3599,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<span class="pass-row__name">{e(c["short"])} roads</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
                 f'<span class="pass-row__road">{len(segs)} Caltrans chain-control checkpoints</span>'
-                + (f'<span class="pass-row__fc">{e(note)}</span>' if note else "")
+                + (f'<span class="pass-row__fc">{e(note_text(note))}</span>' if note_text(note) else "")
                 + f'</span>{thumb}</a></li>'), note))
             continue
         try:
@@ -4372,19 +4407,24 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         cam_pages = {}
 
     def fc_line(items, roads=()):
-        n = sum(1 for q, *_ in items if fc_notes.get(q["slug"]))
-        m = sum(1 for *_, note in roads if note)  # road pages (Caltrans chain-control areas) with a note
-        where = " and ".join(x for x in (f'{n} pass{"es" if n > 1 else ""}' if n else "",
-                                         f'{m} road area{"s" if m > 1 else ""}' if m else "") if x)
+        notes = [fc_notes.get(q["slug"]) for q, *_ in items], [note for *_, note in roads]  # roads: only Caltrans areas have one
+
+        def places(i):  # 0 = in the next OUTLOOK_HOURS, 1 = alerts that start later (a place can be in both)
+            n, m = (sum(1 for x in k if x and x[i]) for k in notes)
+            return " and ".join(x for x in (f'{n} pass{"es" if n > 1 else ""}' if n else "",
+                                            f'{m} road area{"s" if m > 1 else ""}' if m else "") if x)
+        where, later = places(0), places(1)
         g = sum(1 for q, *_ in items if q["slug"] in fc_gaps)  # said, so that no note on those rows does not read as "nothing coming"
         gap = f'NWS alerts or forecasts did not load for {g} pass{"es" if g > 1 else ""} at this check.' if g else ""
         text = f"NWS alerts, snow or freezing rain in the next {OUTLOOK_HOURS} hours at {where}." if where else ""
+        text += (" " if text else "") + (f"NWS alerts that start later: {later}." if later else "")
         return f'<p class="board-intro__fc">{" ".join(x for x in (text, gap) if x)}</p>' if text or gap else ""
 
     all_roads = [r for v in road_items.values() for r in v]
     tally, changed_line = tally_html(summary), chain_line(summary) + changed_html(summary) + fc_line(summary, all_roads)
     def fc_tag(slug):
-        return f'<span class="pass-row__fc">{e(fc_notes[slug])}</span>' if fc_notes.get(slug) else ""
+        t = note_text(fc_notes.get(slug, ()))
+        return f'<span class="pass-row__fc">{e(t)}</span>' if t else ""
 
     def board_rows(state, btz=TZ):
         return "".join(
