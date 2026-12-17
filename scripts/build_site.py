@@ -1040,6 +1040,15 @@ ND_CLASSES = [("closed", "closed or blocked", r"closed|blocked"), ("notravel", "
               ("normal", "seasonal / good", r"seasonal|good")]
 
 
+# The same legend as a worst-first order for lists (hot_rank: 0 closed, 1 no travel advised, from 2 the agency's snow and ice).
+ND_RANK = [r"\bice\b|icy|compacted", r"\bsnow\b(?!.*drift)", r"drift", r"frost", r"slush|\bwet\b"]
+
+
+def nd_rank(main):
+    """NDDOT's main condition -> its place in the legend, 2 (ice) to 6 (slush, wet); 7 when it says nothing we can place."""
+    return next((2 + i for i, pat in enumerate(ND_RANK) if re.search(pat, main or "", re.I)), 7)
+
+
 def nd_mp(v):
     """NDDOT milepost as a float; 0 when missing or not a number (a bad value never stops the build)."""
     try:
@@ -1085,7 +1094,7 @@ def nd_statewide(run_dir, corridor_routes):
         return None
     now = datetime.now(timezone.utc)
     names = {"E": "eastbound", "W": "westbound", "N": "northbound", "S": "southbound"}
-    rows, seen, counts = [], set(), {}
+    rows, seen, counts = [], {}, {}
     cls, vis, slow, newest, stale = {}, {}, 0, nd_time(sw.get("newest")), {}
     for f in d.get("features") or []:  # Q40 tally by NDDOT's own main condition (each direction counts, as NDDOT's total)
         r = f.get("properties") or {}
@@ -1111,20 +1120,25 @@ def nd_statewide(run_dir, corridor_routes):
             continue
         counts[lv] = counts.get(lv, 0) + 1  # segments (each direction counts, as in NDDOT's total)
         route = re.sub(r"^(I|US|ND) (\w+)$", r"\1-\2", txt(r.get("HwyDesc"))) or "NDDOT route"
+        # An undivided highway has one record (filed as E or N) for the whole road: "(eastbound)" would leave half of it out.
+        # I-29 has a pair that NDDOT doesn't mark as one (its mileposts differ), so an interstate keeps its label.
+        one_record = (r.get("BidirectionalPair") is False and txt(r.get("Direction")) in ("E", "N")
+                      and not re.match(r"I-\d+$", route))
         a, b = txt(r.get("PublicFrom")), txt(r.get("PublicTo"))
         where = f"{a} to {b}" if a and b else re.sub(r"^\s*\S+\s*-\s*", "", txt(r.get("SegmentName")))
         key = (route, round(nd_mp(r.get("MPFrom")), 1), round(nd_mp(r.get("MPTo")), 1), cond)
-        if key in seen:  # NDDOT publishes most segments once per direction; one row when both say the same
+        if key in seen:  # divided highways have a record per direction: one row, without a direction, when both say the same
+            seen[key]["dir"] = ""
             continue
-        seen.add(key)
         rows.append({"route": route, "where": where, "cond": cond, "lv": lv, "updated": nd_time(r.get("EditTime")),
-                     "dir": names.get(txt(r.get("Direction")), ""), "mp": nd_mp(r.get("MPFrom")),
-                     "mp2": nd_mp(r.get("MPTo")), "cls": nd_class(main)})
+                     "dir": "" if one_record else names.get(txt(r.get("Direction")), ""), "mp": nd_mp(r.get("MPFrom")),
+                     "mp2": nd_mp(r.get("MPTo")), "cls": nd_class(main), "rank": nd_rank(main)})
+        seen[key] = rows[-1]
     order = ["closed", "snowice", "caution", "unknown", "clear"]
     num = lambda x: int(re.sub(r"\D", "", x) or 0)
     kind = {"I": 0, "US": 1, "ND": 2}
-    rows.sort(key=lambda x: (order.index(x["lv"]), "no travel" in x["cond"].lower(), x["cls"] == "normal",
-                             kind.get(x["route"].split("-")[0], 3), "Travel speeds" not in x["cond"],
+    rows.sort(key=lambda x: (order.index(x["lv"]), "no travel" in x["cond"].lower(), x["cls"] == "normal", x["rank"],
+                             "also ice" not in x["cond"], kind.get(x["route"].split("-")[0], 3), "Travel speeds" not in x["cond"],
                              num(x["route"]), x["route"], x["mp"]))
     alerts = []
     for f in (load_run_json(run_dir, "nd_alerts.json") or {}).get("features") or []:
@@ -1160,7 +1174,7 @@ def nd_segments(run_dir, c):
         updated = nd_time(r.get("EditTime"))
         row = {"mp": float(r.get("MPFrom") or 0), "mp2": float(r.get("MPTo") or 0), "dir": txt(r.get("Direction")),
                "where": name, "lon": 0.0, "cond": cond, "kind": (main[:1].upper() + main[1:].lower()) if main else "No report",
-               "lv": lv, "updated": updated,
+               "lv": lv, "updated": updated, "hot": nd_rank(main),
                "expired": bool(updated and (now - updated).total_seconds() > ND_STALE_H * 3600)}
         rows.append(row)
     # NDDOT publishes most segments once per direction (sometimes with different names). Show the eastbound/northbound
@@ -1183,9 +1197,10 @@ def nd_segments(run_dir, c):
 
 
 def nd_alert_rows(run_dir, c):
-    """NDDOT alerts (incidents, warnings, closures) on the route, west to east, dropping any past NDDOT's own
+    """NDDOT alerts (incidents, warnings, closures) on the route, in the page's order (I-29 runs south to north), dropping any past NDDOT's own
     EffectiveUntil (the feed keeps some for months) and rest-area notices."""
     now = datetime.now(timezone.utc)
+    at = "CenterLat" if c.get("order") == "south-north" else "CenterLong"
     rows = []
     for f in (load_run_json(run_dir, "nd_alerts.json") or {}).get("features") or []:
         a = f.get("properties") or {}
@@ -1201,9 +1216,9 @@ def nd_alert_rows(run_dir, c):
         names = {"E": "eastbound", "W": "westbound", "N": "northbound", "S": "southbound"}
         rows.append({"cat": cat, "dir": names.get(txt(a.get("Direction")), ""), "closed": closed,
                      "msg": (f"{where}: " if where else "") + msg,
-                     "lon": a.get("CenterLong") if isinstance(a.get("CenterLong"), (int, float)) else 0.0,
+                     "pos": a.get(at) if isinstance(a.get(at), (int, float)) else 0.0,
                      "updated": nd_time(a.get("ModifyTime"))})
-    return sorted(rows, key=lambda r: r["lon"])
+    return sorted(rows, key=lambda r: r["pos"])
 
 
 # Agency wording for report-list road pages (build_report_corridor). ODOT's expiry is its own field; Idaho's "expired"
@@ -1275,7 +1290,8 @@ def mdt_segments(run_dir, c):
         else:
             lv, kind, cond = "unknown", "No report", "No report" + ("; reduced visibility" if vis else "")
         rows.append({"mp": None, "mp2": None, "dir": "", "where": name, "lon": 0.0, "cond": cond, "kind": kind,
-                     "lv": lv, "updated": None, "expired": False})
+                     "lv": lv, "updated": None, "expired": False,
+                     "hot": 2 + min((MDT_RANK.index(w) for w in words if w in MDT_RANK), default=len(MDT_RANK))})
     return rows
 
 
@@ -1317,8 +1333,8 @@ def mdt_status(run_dir, p):
 
 
 # Worst first, by the 511MT legend; "Closed for the season" goes last (planned winter closures, not today's hazard).
-MDT_RANK = ["Road Closed", "Severe Driving Conditions", "Snow Covered", "Packed Snow", "Icy", "Packed Snow Patches", "Slush",
-            "Icy Patches", "Wet", "Closed for the season", "Dry"]
+MDT_RANK = ["Road Closed", "Severe Driving Conditions", "Snow Covered", "Packed Snow", "Icy", "Packed Snow Patches",
+            "Icy Patches", "Slush", "Wet", "Closed for the season", "Dry"]
 MDT_SMALL = {"to", "with", "of", "the", "over", "through", "thru", "near", "and", "at", "in", "on", "from", "continuing"}
 
 
@@ -1637,7 +1653,8 @@ def iowa_segments(run_dir, c):
         bb = f.get("bbox") or [0, 0, 0, 0]
         key = (bb[0] + bb[2]) / 2 if c.get("order") == "lon" else (bb[1] + bb[3]) / 2
         rows.append({"key": key, "kind": title.split(":", 1)[1].strip().rstrip("."), "cond": cond.rstrip("."),
-                     "where": where, "fc": fc, "lv": iowa_level(cond + " " + title)})
+                     "where": where, "fc": fc, "lv": iowa_level(cond + " " + title),
+                     "hot": 2 + next((i for i, x in enumerate(IA_CLASSES) if x[0] == ia_class(title)), len(IA_CLASSES))})
     return sorted(rows, key=lambda r: r["key"])
 
 
@@ -3405,6 +3422,8 @@ HOT_MAX = 8  # sections named in a road page's verdict; the rest are counted and
 def hot_rank(s):
     """How early a section belongs in a road page's verdict, from the agency's own wording: 0 closed, 1 no travel advised,
     2 severe driving or chains required (Caltrans R-3), 3 covered or icy (R-2), 4 in places, patches, frost, slush (R-1)."""
+    if s["lv"] == "snowice" and "hot" in s:  # NDDOT, MDT and Iowa DOT publish a legend: their own order, from 2
+        return s["hot"]
     t = f'{s["cond"]} {s["kind"]}'.lower()  # Iowa DOT's class ("completely covered with ice") is in the kind
     if re.search(r"no travel|travel (is )?not advised", t):
         return 1
@@ -3417,6 +3436,13 @@ def hot_rank(s):
     if re.search(r"covered|compact|packed|\bic[ey]\b|\bsnow\b", t) and not re.search(r"patch|spots|places|partially|scattered", t):
         return 3
     return 4
+
+
+def tally_key(lv, kind, segs):
+    """Order of a road page's tally lines: by status level, then worst first inside one (ice used to follow snow on I-29, and
+    "completely covered" followed "partially covered" on I-80 Iowa, because the lines came in road order)."""
+    return (LEVEL_ORDER.index(lv), min(s["hot"] for s in segs) if all("hot" in s for s in segs) else
+            hot_rank({"lv": lv, "cond": kind, "kind": kind}))
 
 
 def hot_list(segs, li, noun, anchor, what):
@@ -3484,7 +3510,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
     tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} checkpoints: '
                     f'{e(kind[:1].lower() + kind[1:])}</span></li>'
-                    for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
+                    for (lv, kind), v in sorted(by_kind.items(), key=lambda x: tally_key(*x[0], x[1])))
     active = [s for s in segs if s["lv"] in ("closed", "snowice")]
     if len(active) > HOT_MAX and len({s["route"] for s in active}) > 1:
         # a storm: one line per route, so a long first route (I-80, 36 checkpoints) can't push the others off the list
@@ -3686,7 +3712,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">'
                     f'{f"{len(v)} of {len(segs)} {noun}" if len(segs) > 1 else f"1 {noun[:-1]}"}: '
                     f'{e(kind[:1].lower() + kind[1:])}</span></li>'
-                    for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
+                    for (lv, kind), v in sorted(by_kind.items(), key=lambda x: tally_key(*x[0], x[1])))
 
     def where(s):
         if s["mp"] is None:  # WSDOT reports name their section in words, with no mileposts
@@ -3702,7 +3728,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     where_now = hot_list(segs, lambda s: f'<li><strong>{e(where(s))}</strong>: {e(s["cond"])}</li>', noun, "sections",
                          "snow, ice or required chains" if c["source"] in ("odot-rw", "wsdot-alerts") else "snow or ice")
     old_words, old_loud = old_reports(segs, ag["expired"])
-    old_note = (f'<p class="verdict__stale">Old report{"s" if len(segs) > 1 else ""}: {e(old_words)}, so trust the cameras more.</p>'
+    trust = "trust the cameras more" if cams else f'check <a href="{link}">{ag["site"]}</a> too'  # Idaho refused: no image here
+    old_note = (f'<p class="verdict__stale">Old report{"s" if len(segs) > 1 else ""}: {e(old_words)}, so {trust}.</p>'
                 if old_loud else "")
     n_closed = sum(1 for a in alerts if a["closed"])
     if n_closed:  # closure alerts go at the top of the verdict, wording as published
@@ -3714,7 +3741,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
                     f'<h2 class="verdict__label">{e(label)}</h2>{late_note}{old_note}'
                     f'<ul class="tally">{tally}</ul>{where_now}'
                     f'<p class="verdict__meta">{both_note}Wording as published by {ag["agency"]}. {ag["meta"]}'
-                    f'{f"; {e(old_words)}, so trust the cameras more" if old_words and not old_loud else ""}. '
+                    f'{f"; {e(old_words)}, so {trust}" if old_words and not old_loud else ""}. '
                     + (f'{agency}\u2019s alerts did not load at this check: see <a href="{link}">{ag["site"]}</a> right before you drive.</p></section>'
                        if no_alerts else
                        f'{agency} lists {len(alerts) or "no"} {"other " if c["source"] == "wsdot-alerts" else ""}alert{"s" if len(alerts) != 1 else ""} on {e(c["route"])} now'
@@ -3740,7 +3767,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
             for a in alerts) + (f'' if alerts else f'<li class="is-unknown"><span class="status-mark">{agency}\u2019s alerts did not load at this check</span></li>'
                                 if no_alerts else f'<li class="is-unknown"><span class="status-mark">No {agency} alerts on '
                                 f'{e(c["route"])} right now</span></li>') + '</ul>'
-            f'<p class="note">Incidents, collisions, construction and closures as {agency} lists them, {c.get("order_words") or "west to east"}, checked {report_time(late_alerts, checked, tz)}. '
+            f'<p class="note">Incidents, collisions, construction and closures as {agency} lists them, {c.get("order_words") or ("south to north" if c.get("order") == "south-north" else "west to east")}, checked {report_time(late_alerts, checked, tz)}. '
             f'Rest-area notices{" and alerts past NDDOT’s own end time" if c["source"] == "nd-rcrs" else ""} are left out.</p>')
     cam_html = "".join(
         f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
@@ -3891,7 +3918,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
         tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} segments: '
                         f'{e(kind.lower())}</span></li>'
-                        for (lv, kind), v in sorted(by_kind.items(), key=lambda x: order.index(x[0][0])))
+                        for (lv, kind), v in sorted(by_kind.items(), key=lambda x: tally_key(*x[0], x[1])))
         cam_html = "".join(
             f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(c["short"])} Iowa webcam: {e(m["title"])}" '
             f'width="640" height="360" {LAZY if i else ""}decoding="async">'
@@ -4268,16 +4295,19 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=()):
         lv, label, ks = "clear", "No closures; seasonal conditions", ()
     else:
         lv, label, ks = "unknown", "No current report", ()
-    rts = routes_of(ks)
     focus = ""
-    if rts:
-        k_n = sum(cls.get(k, 0) for k in ks)
-        named = (", ".join(f'<span class="route-name">{e(x)}</span>' for x in rts[:4])
-                 + (f" and {len(rts) - 4} more" if len(rts) > 4 else ""))
+    if ks:  # one count per legend word with its own roads: the old line gave one total for "ice or compacted snow or snow ..."
         say = {"closed": "closures", "notravel": "no travel advised", "ice": "ice or compacted snow",
                "snow": "snow, drifts, frost or slush", "wet": "wet roads"}
-        focus = (f'<p class="verdict__official">NDDOT reports {" or ".join(say[k] for k in ks if cls.get(k))} on {k_n} of '
-                 f'{n} segments: {named}{" routes" if len(rts) > 4 else ""}.</p>')
+        parts = []
+        for k in ks:
+            rts = routes_of((k,))
+            if not cls.get(k) or not rts:
+                continue
+            named = (", ".join(f'<span class="route-name">{e(x)}</span>' for x in rts[:4])
+                     + (f" and {len(rts) - 4} more route{'s' if len(rts) > 5 else ''}" if len(rts) > 4 else ""))
+            parts.append(f'{say[k]} on {cls[k]} of {n} segments ({named})')
+        focus = f'<p class="verdict__official">NDDOT reports {"; ".join(parts)}.</p>' if parts else ""
     if n_unk and n_unk < n and lv != "unknown":
         focus += f'<p class="verdict__stale">{n_unk} of {n} segments have no condition we can read.</p>'
     if closed_alerts:
@@ -4313,7 +4343,7 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=()):
                f'<h2 class="verdict__label">{e(label)}</h2>{focus}{inter_html}'
                f'<ul class="tally">{tally}</ul>{extra_html}'
                f'<p class="verdict__meta">Counts and wording as published by NDDOT for its {n} road-condition segments on '
-               f'{sw["routes"]} interstate, US and state highway routes (each direction counts).'
+               f'{sw["routes"]} interstate, US and state highway routes (a divided highway counts once per direction).'
                + (f' NDDOT\u2019s newest update {newest.astimezone(tz).strftime("%-I:%M %p %Z, %b %-d")}; it updates '
                   f'5 a.m. to 10 p.m. Central.' if newest else "")
                + f'{old} Check <a href="{link}">{e(link.split("//")[1].rstrip("/"))}</a> right before you drive.</p></section>')

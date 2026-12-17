@@ -104,7 +104,8 @@ def nd_calm(r):
 
 
 ND_KEEP = ("HwyDesc", "PublicFrom", "PublicTo", "MPFrom", "MPTo", "SegmentName", "CondDesc", "ConditionDesc", "CondExtent",
-           "CondSecDesc", "VisiDesc", "PrecipDesc", "TravelSpeeds", "Comment", "Direction", "ConditionCategory", "EditTime")
+           "CondSecDesc", "VisiDesc", "PrecipDesc", "TravelSpeeds", "Comment", "Direction", "BidirectionalPair", "ConditionCategory",
+           "EditTime")
 ND_TZ = ZoneInfo("America/Chicago")  # NDDOT times are Central, no offset
 ND_OLD_H = 18  # same as build_site.ND_STALE_H: NDDOT updates 5 a.m. to 10 p.m. Central
 
