@@ -2,8 +2,8 @@
 """Official status history: what each pass's DOT report said at every collector run.
 
 Stored as compact JSONL in the private Hugging Face dataset (status/<UTC date>.jsonl), one row per pass per run:
-  {"t": run time, "p": pass slug, "lv": level, "lb": label, "op": open?, "ch": chains?, "sn": snow?, "road": wording,
-   "up": report updated time}
+  {"t": run time, "p": pass slug, "lv": level, "lb": label, "op": open?, "ch": chains?, "cx": exact chain answer (from 2026-12-17; "ch" stays
+   the coarse one), "sn": snow?, "road": wording, "up": report updated time}
 Only official wording and our plain answers derived from it; no camera readings or per-image labels.
 
   history.py pull   download today's and yesterday's files into history/ (missing file = empty day)

@@ -712,7 +712,7 @@ def caltrans_status(route, cc_rows, near=None):
     # truck screening (TS) stops trucks only: its own line, as on the road pages, and it never colours the pass
     trucks = sorted({words(p) for p in pts if code(p) == "TS" and words(p)})
     return {"road": " ".join(lines), "weather": "", "temp": "", "restrictions": [("Trucks", t) for t in trucks],
-            "updated": None, "chain_points": len(active), "label": label,
+            "updated": None, "chain_points": len(active), "label": label, "cc_top": top,
             "level": min(map(lv, active), default="clear" if none else "unknown")}  # "closed" < "snowice"
 
 
@@ -2261,6 +2261,75 @@ def same_dirs(items):
     return "; ".join(f"{d}: \u201c{t.strip().rstrip('.')}\u201d" for d, t in items if t)
 
 
+TIRES = r"traction (?:tires?|devices?)"
+# Caltrans chain-control levels in plain words (config/chain-rules.json, from Caltrans's own chain control page)
+CC_ANSWERS = {"R-1": "Required, except cars with snow tires", "R-2": "Required, except all-wheel drive with snow tires", "R-3": "Required"}
+
+
+def chain_answer(texts):
+    """The agency's chain or traction-tire wording as one plain answer, the strictest rule first; None when it has none.
+
+    Until 2026-12-17 every advice was "Advised" and every partial rule "Required for some vehicles": White Pass ("Traction Tires
+    Required, Chains required on Vehicles over 10,000 ...") read as if cars had no rule, Stevens ("Traction Tires Advised") as
+    "chains advised", and Oregon's "Carry Chains or Traction Tires" (ODOT: "You must have chains or traction tires in or on
+    your vehicle") as advice. Read clause by clause: "Oversize Vehicles Prohibited" next to a chain rule does not limit it.
+    """
+    f, wheel = set(), "all-wheel"
+    clauses = [c for t in texts for c in re.split(r"[.;]|,(?!\d)(?!\s*(?:except|excluding|unless|on|for|or|and|if)\b)", t)]
+    for c in clauses:
+        if re.search(r"\bno chain|\bnot (?:currently )?required|no longer required", c, re.I):
+            continue
+        if re.search(rf"{TIRES}[^.;]{{0,60}}(?<!not )\b(?:allowed|permitted|acceptable)", c, re.I):
+            f.add("tires_do")
+        elif re.search(rf"\bchains? or {TIRES}[^.;]{{0,60}}\brequired", c, re.I):
+            f.add("either")
+        elif re.search(r"\bchains?\b[^.;]{0,60}\brequired|chain controls? (?:are )?in effect", c, re.I):
+            every = re.search(r"\ball vehicles\b(?! (?:over|rated|towing|weighing|with))", c, re.I)
+            if re.search(r"towing|10,000|gvw|gross vehicle|commercial|truck|semi|vehicles over|single drive", c, re.I) and not every:
+                f.add("some")
+            elif m := re.search(r"(?:except|excluding)[^.;]*?\b(?:(all|four|4)[- ]?wheel|awd|4wd)", c, re.I):
+                f.add("not_awd")
+                wheel = "four-wheel" if (m[1] or m[0][-3:]).lower() in ("four", "4", "4wd") else "all-wheel"
+            else:
+                f.add("all")
+        elif re.search(rf"{TIRES}[^.;]{{0,60}}\brequired", c, re.I):
+            f.add("tires")
+        elif re.search(r"\bcarry chains", c, re.I):
+            f.add("carry")
+        elif re.search(rf"{TIRES}[^.;]*(?:advised|recommended)|traction advisory", c, re.I):
+            f.add("tires_adv")
+        elif re.search(r"advised|recommended", c, re.I) and re.search(r"chain|tire", c, re.I):
+            f.add("adv")
+    if "all" in f and "tires_do" not in f:
+        return "Required"
+    if "not_awd" in f:
+        return f"Required, except {wheel} drive"
+    if f & {"either", "tires_do"}:
+        return "Chains or traction tires required"
+    if "tires" in f:
+        return "Traction tires required" + ("; chains for some vehicles" if "some" in f else "")
+    rest = ("Carry chains or traction tires" if "carry" in f else "Traction tires advised" if "tires_adv" in f else
+            "Advised" if "adv" in f else None)
+    if "some" in f:
+        return "Required for some vehicles" + (f"; {rest[0].lower() + rest[1:]}" if rest and rest != "Advised" else "")
+    return rest
+
+
+def chain_key(a):
+    """The coarse answer the status history has always stored as "ch" (read_cams.py CHAIN_RULES and the archive read it)."""
+    if a and "some vehicles" in a:
+        return "Required for some vehicles"
+    if a and (a.startswith("Required") or a == "Chains or traction tires required"):
+        return "Required"
+    return "Advised" if a in ("Carry chains or traction tires", "Traction tires advised") else a
+
+
+def chain_words(a):
+    """The chain answer inside a sentence: 'Required, except ...' -> 'chains required, except ...'."""
+    low = a[:1].lower() + a[1:]
+    return low if re.search(r"^(?:carry|traction|chains)", low) else f"chains {low}"
+
+
 def answers(st, level, state):
     """Plain answers to what drivers search for: open? chains? snow on the road?
 
@@ -2292,17 +2361,12 @@ def answers(st, level, state):
 
     ctext = " ".join(t for _, t in chains) + (" " + road if chain_feed else "")
     none_said = re.search(r"no restrictions?|no chain controls?|\br-0\b", ctext, re.I)
-    ctext = re.sub(r"no chain controls?[^.;]*", "", ctext, flags=re.I)
     if chain_feed and not st.get("chain_points"):
         ans = "None reported" if level != "unknown" else "Unknown"
-    elif re.search(r"chains?[^.;]{0,40}\brequired|\br-[123]\b|chain controls? (are )?in effect", ctext, re.I):
-        some = (re.search(r"towing|10,000|gvw|commercial|truck|oversize|semi|vehicles over", ctext, re.I)
-                and not re.search(r"all vehicles", ctext, re.I))
-        ans = "Required for some vehicles" if some else "Required"
-    elif re.search(r"traction tires? (are )?required", ctext, re.I):
-        ans = "Traction tires required"
-    elif re.search(r"advised|carry chains|recommended", ctext, re.I):
-        ans = "Advised"
+    elif chain_feed and st.get("cc_top") in CC_ANSWERS:
+        ans = CC_ANSWERS[st["cc_top"]]
+    elif rule := chain_answer([t for _, t in chains] + ([road] if chain_feed else [])):
+        ans = rule
     elif none_said:
         ans = "None reported"
     else:
@@ -2552,6 +2616,17 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
             + f'{cam_note}</section>')
 
 
+def exact_chains(rows, state):
+    """Show the exact chain answer ("cx", stored since 2026-12-17) in a pass's last 24 hours once every row has one. Before
+    that the coarse one stays, so that a new way to say the same rule is not shown as a change in the report."""
+    exact = all("cx" in r for r in rows)
+    for r in rows:
+        if exact:
+            r["ch"] = r["cx"]
+        elif state == "WA" and r["lb"] == "Carry chains or traction tires":  # our old label for WSDOT's "Traction Tires Advised"
+            r["lb"] = "Traction tires advised"
+
+
 def hist_key(r):
     return (r["lv"], r["lb"], r.get("op"), r.get("ch"), r.get("sn"))
 
@@ -2586,8 +2661,7 @@ def last_report(rows):
     return next((r for r in reversed(rows[:-1]) if r["lv"] != "unknown"), None)
 
 
-LAST_CHAINS = {"Advised": "chains advised", "Required": "chains required", "Traction tires required": "traction tires required",
-               "Required for some vehicles": "chains required for some vehicles"}
+NO_CHAIN_RULE = {None, "", "None reported", "Not reported", "Unknown"}  # any other chain answer is a rule or advice
 
 
 def last_report_words(r):
@@ -2600,8 +2674,8 @@ def last_report_words(r):
     out = f"\u201c{road}\u201d" if road else label.lower()
     if r["lv"] == "closed" and "clos" not in out.lower():
         out = f"closed, {out}"
-    chains = LAST_CHAINS.get(r.get("ch"))
-    return out + (f", {chains}" if chains and "chain" not in out.lower() else "")
+    ch = r.get("cx") or r.get("ch")
+    return out + (f", {chain_words(ch)}" if ch not in NO_CHAIN_RULE and "chain" not in out.lower() else "")
 
 
 def last_seen(r, now, tz):
@@ -2652,16 +2726,13 @@ def board_zone(items):
     return ZoneInfo(max(dict.fromkeys(zs), key=zs.count))
 
 
-CHAIN_RULE_ANSWERS = {"Advised", "Required", "Required for some vehicles", "Traction tires required"}
-
-
 def chain_rule(st, level, state):
     """(our plain answer, the agency's quoted wording) when this pass's official report carries a chain or traction-tire
     rule or advice, else None. Same answer as "Do I need chains?" on the pass page."""
     if not st:
         return None
     _, ans, detail = next(r for r in answers(st, level, state)[0] if r[0] == "Chains?")
-    return (ans, detail) if ans in CHAIN_RULE_ANSWERS else None
+    return (ans, detail) if ans not in NO_CHAIN_RULE and not ans.startswith("Check ") else None
 
 
 def chain_tag(st, level, state):
@@ -2671,7 +2742,7 @@ def chain_tag(st, level, state):
     if not rule or state == "CA":  # Caltrans: the row's road wording is the chain control itself
         return ""
     ans, detail = rule
-    if ans == "Advised" and "chains" in (st.get("label") or "").lower():
+    if chain_words(ans) == (st.get("label") or "").lower() and "required" not in ans.lower():  # a rule keeps its full wording
         return ""
     said = detail if len(detail) <= 110 else ans.lower()
     return f'<span class="pass-row__chains">Chains and tires: {e(said)}</span>'
@@ -2684,12 +2755,16 @@ def chain_line(items):
     if not rules:
         return ""
     n = len(rules)
-    must = [q["name"].split(" (")[0] + (" (some vehicles)" if a == "Required for some vehicles" else "")
-            for q, a in rules if a.startswith("Required")]
+    short = lambda q: q["name"].split(" (")[0]
+    note = lambda a: (" (some vehicles)" if "some vehicles" in a else " (traction tires allowed)" if a.startswith("Chains or") else
+                      f" ({m[1]})" if (m := re.match(r"Required, (except .*)", a)) else "")
+    must = [short(q) + note(a) for q, a in rules if chain_key(a) in ("Required", "Required for some vehicles")]
+    tires = [short(q) for q, a in rules if a.startswith("Traction tires required")]
     out = f'Chain or traction-tire rules or advice at {n} pass{"es" if n > 1 else ""}'
-    if must:
-        out += ("; chains required at " + (f"{len(must)} of them" if len(must) > 4 else
-                ", ".join(must[:-1]) + (" and " if len(must) > 1 else "") + must[-1]))
+    for what, at in (("chains", must), ("traction tires", tires)):
+        if at:
+            out += (f"; {what} required at " + (f"{len(at)} of them" if len(at) > 4 else
+                    ", ".join(at[:-1]) + (" and " if len(at) > 1 else "") + at[-1]))
     return f'<p class="board-intro__chains">{e(out)}.</p>'
 
 
@@ -3142,7 +3217,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None):
         if st.get("age_h") is not None and (up + timedelta(hours=st["age_h"])).date() != up.date():
             when += up.strftime(", %b %-d")
     old = " (old report)" if st and st.get("stale_h") else ""
-    ch = (": no chain rules reported" if chains == "None reported" else f": chains {e(chains[0].lower() + chains[1:])}") if st and chains else ""
+    ch = (": no chain rules reported" if chains == "None reported" else f": {e(chain_words(chains))}") if st and chains else ""
     asof = f", as of our {hm(late['t'], tz)} check (not loaded since)" if late and late["shown"] else ""
     src = f"Official {e(dot)} report{when}{old}{asof}{ch}" if st else (
         f"We don\u2019t carry {e(dot)}\u2019s official report here" if state in NOT_CARRIED else
@@ -4312,29 +4387,33 @@ def build():
             st["age_h"] = age_h
             if age_h >= STALE_HOURS:
                 st["stale_h"] = age_h
-        if st and level == "caution" and not st.get("label") and any(
+        ans = {q: a for q, a, _ in answers(st, level, p["state"])[0]}
+        advice = {"Carry chains or traction tires", "Traction tires advised", "Advised"}
+        if st and level == "caution" and not st.get("label") and ans.get("Chains?") in advice:
+            st["label"] = "Chains advised" if ans["Chains?"] == "Advised" else ans["Chains?"]
+        elif st and level == "caution" and not st.get("label") and any(
                 re.search(r"carry chains|traction (tires|devices)", t, re.I) for _, t in st.get("restrictions", [])):
             st["label"] = "Carry chains or traction tires"
         elif st and level == "caution" and not st.get("label") and any(
                 re.search(r"chains? (are )?(advised|recommended)", t, re.I) for k, t in st.get("restrictions", []) if k not in INFO_ONLY):
             st["label"] = "Chains advised"  # Idaho 511 "Snow Chains Recommended" on a road it calls dry or wet
-        ans = {q: a for q, a, _ in answers(st, level, p["state"])[0]}
         if not st and p["state"] in NOT_CARRIED:
             ans = dict.fromkeys(ans, "Unknown")  # the history rows keep what they always said, so nothing reads as a change
         if (level == "snowice" and not st.get("label") and st.get("road") and ans.get("Snow on the road?") == "None reported"
-                and ans.get("Chains?") in ("Required", "Required for some vehicles", "Traction tires required")):
-            st["label"] = LAST_CHAINS[ans["Chains?"]].capitalize()  # the report says bare or wet: the chain rule sets the colour
+                and chain_key(ans.get("Chains?")) in ("Required", "Required for some vehicles", "Traction tires required")):
+            st["label"] = chain_words(ans["Chains?"])[:1].upper() + chain_words(ans["Chains?"])[1:]  # the report says bare or wet: the chain rule sets the colour
         row = {"t": fetched.isoformat(), "p": p["slug"], "lv": level,
-               "lb": (st or {}).get("label") or LEVELS[level][1], "op": ans.get("Open?"), "ch": ans.get("Chains?"),
+               "lb": (st or {}).get("label") or LEVELS[level][1], "op": ans.get("Open?"), "ch": chain_key(ans.get("Chains?")), "cx": ans.get("Chains?"),
                "sn": ans.get("Snow on the road?"), "road": ((st or {}).get("road") or "")[:200],
                "up": st["updated"].isoformat() if st and st.get("updated") else None}
-        hist_rows = [r for r in past.get(p["slug"], []) if r["t"] != row["t"]]
+        hist_rows = [dict(r) for r in past.get(p["slug"], []) if r["t"] != row["t"]]
         gone = last_report(hist_rows + [dict(row, _t=fetched)]) if not st else None
         if not late:  # a feed that did not load is no check of the report: no row, so its return is no "change" either
             new_rows.append(row)
             hist_rows.append(dict(row, _t=fetched))
         h_now = fetched if late else None
         last = (gone, fetched) if gone else None
+        exact_chains(hist_rows, p["state"])
         cams = [c for c in manifest.get("cams", []) if c["pass"] == p["slug"] and c.get("saved")]
         for c in cams:
             c["site_url"] = mirror(c)
@@ -4516,7 +4595,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         return (f'<img class="pass-row__thumb" src="{c["site_url"]}" alt="" '
                 f'width="112" height="84" loading="lazy" decoding="async">') if c else ""
 
-    tally_words = {"closed": "closed", "snowice": "with snow or ice", "caution": "wet or chains advised",
+    tally_words = {"closed": "closed", "snowice": "with snow or ice", "caution": "wet or with chain or tire notices",
                    "clear": "clear or no chain controls", "unknown": "without a report"}
 
     def tally_html(items):

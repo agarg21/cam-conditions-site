@@ -72,6 +72,7 @@ Space `--s-1`…`--s-7`: 4, 8, 12, 16, 24, 32, 48 px. Radius: `--r-photo` 4px (c
 
 ## Writing
 - Plain verbs, sentence case, no hype. Name things as drivers do ("chains", "snow on the road"), not as feeds do ("R-2", "RWIS").
+- The chain answer keeps who the rule applies to (`chain_answer`): "Required, except all-wheel drive", "Traction tires required; chains for some vehicles", "Carry chains or traction tires", "Traction tires advised". Never "chains advised" when the agency only named traction tires, nor "advised" for a rule.
 - Quote official wording exactly and say whose it is and when.
 - Errors give direction: "The official report did not load. Check WSDOT."
 
