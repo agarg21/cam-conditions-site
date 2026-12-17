@@ -2026,7 +2026,21 @@ def old_time(t, now, tz):
     return t.strftime("%-I:%M %p %Z") + ("" if t.date() == now.astimezone(tz).date() else t.strftime(", %b %-d"))
 
 
-def weather_html(nws, p, what, now, tz):
+HEIGHT_GAP = 300  # ft (about 1 degree F): from here on the page says which height NWS's numbers are for
+
+
+def height_words(nws, elev_ft, place):
+    """NWS forecasts for the average height of its own square, not for the road: 6,457 ft at Echo Summit (7,382 ft). Says so
+    when the two are HEIGHT_GAP or more apart; the numbers stay NWS's, only the direction of the difference is named."""
+    cell = nws.get("elev_ft")
+    if cell is None or abs(cell - elev_ft) < HEIGHT_GAP:
+        return ""
+    below = cell < elev_ft
+    return (f"{cell:,} ft. {place[0].upper()}{place[1:]} is about {round(abs(cell - elev_ft), -1):,} ft "
+            f"{'higher: usually colder, with snow more likely' if below else 'lower: usually a little warmer'}")
+
+
+def weather_html(nws, p, what, now, tz, place="the pass"):
     """The forecast block: every NWS period and where it comes from; without one, what happened and NWS's own page."""
     fc_html = forecast_html(nws.get("periods"))
     if not fc_html:
@@ -2035,6 +2049,9 @@ def weather_html(nws, p, what, now, tz):
                 f'<a href="{link}">See it on weather.gov</a>.</p>')
     t = nws["old"].get("periods")
     copy = f" NWS did not answer at this check: this is the forecast it gave us at {old_time(t, now, tz)}." if t else ""
+    high = height_words(nws, p["elev_ft"], place) if p.get("elev_ft") else ""
+    if high:  # never "Summit forecast" for numbers that are not the summit's
+        what = what.replace("Summit forecast", "Forecast", 1) + f". NWS made it for {e(high)}"
     return f'{fc_html}<p class="note">{what}.{copy}</p>'
 
 
@@ -2049,7 +2066,8 @@ def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="t
     old = [t for k, t in nws["old"].items() if k != "periods"]
     copy = f" NWS did not answer at this check: this is what it gave us at {old_time(min(old), now, tz)}." if old else ""
     link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"
-    body = "".join(f"<li>{e(x)}</li>" for x in lines)
+    high = height_words(nws, p["elev_ft"], place) if updated else ""  # `updated` = NWS's numbers are on the card
+    body = "".join(f"<li>{e(x)}</li>" for x in lines + ([f"These numbers are for {high}."] if high else []))
     return (f'<section data-nosnippet class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast">'
             f'<h2 class="outlook__ask">Next {OUTLOOK_HOURS} hours{e(at)}</h2>'
             f'<p class="outlook__label">{e(label)}</p><ul class="outlook__lines">{body}</ul>'
@@ -3563,7 +3581,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
 <p class="note">Camera images from Caltrans. {e(c.get("cam_note", ""))}</p>
 {related_html}
 <h2>{e(fcp.get("name", short))} weather</h2>
-{weather_html(nws, fcp, f'Forecast from the National Weather Service, {e(fcp.get("note", ""))}', now_utc, tz) if fcp else ""}
+{weather_html(nws, fcp, f'Forecast from the National Weather Service, {e(fcp.get("note", ""))}', now_utc, tz, fcp.get("spot") or "this place") if fcp else ""}
 {rules_html("CA", chain_rules)}
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check chain controls and closures on <a href="{link}">{dot}</a> right before you leave.</li>

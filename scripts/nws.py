@@ -98,7 +98,7 @@ def _fetch(k, part, d, timeout):
         if not p["periods"]:
             raise ValueError("no periods")
         return [{x: q.get(x) for x in PERIOD} for q in p["periods"][:14]]
-    return {"updateTime": p["updateTime"], **{x: {"values": (p.get(x) or {}).get("values", [])} for x in LAYERS}}
+    return {"updateTime": p["updateTime"], "elev_m": (p.get("elevation") or {}).get("value"), **{x: {"values": (p.get(x) or {}).get("values", [])} for x in LAYERS}}
 
 
 def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
@@ -171,11 +171,17 @@ def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
 
 
 def bundle(lat, lon, now=None):
-    """{"periods": [...], "grid": {...} or None, "alerts": [...] or None, "old": {part: time of our copy}}. A part missing
-    or over MAX_AGE comes back empty; "old" names the parts NWS did not give us this run, so shown from an earlier one."""
+    """{"periods": [...], "grid": {...} or None, "alerts": [...] or None, "old": {part: time of our copy}, "elev_ft": the
+    height NWS forecasts for here or None}. A part missing or over MAX_AGE comes back empty; "old" names the parts NWS did
+    not give us this run, so shown from an earlier one. The height is the grid square's (about 1.5 miles wide), up to 925 ft
+    from the pass's own (Echo Summit); it never changes, so it is used from a grid copy of any age."""
     now = now or datetime.now(timezone.utc)
     k = key(lat, lon)
-    d, out = _load(k), {"periods": [], "grid": None, "alerts": None, "old": {}}
+    d, out = _load(k), {"periods": [], "grid": None, "alerts": None, "old": {}, "elev_ft": None}
+    try:
+        out["elev_ft"] = round(float(d["grid"]["v"]["elev_m"]) * 3.28084)
+    except (KeyError, TypeError, ValueError):
+        pass  # no grid copy yet, or one saved before 2026-12-17
     for part in ("periods", "grid", "alerts"):
         a = _age(d, part, now)
         if a is None or a > MAX_AGE[part]:
