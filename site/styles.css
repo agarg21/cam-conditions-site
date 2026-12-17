@@ -159,6 +159,7 @@ p, li { max-width: var(--w-read); }
   background: var(--c-surface); padding: var(--s-3) var(--s-5) var(--s-4); }
 .outlook__ask { margin: 0 0 var(--s-1); font-size: var(--t-base); font-weight: 700; }
 .outlook__label { font: 800 var(--t-lg)/1.2 var(--f-display); margin: 0; }
+.outlook__said { display: block; margin: var(--s-1) 0 0; overflow-wrap: anywhere; }
 .outlook__lines { margin: var(--s-2) 0 0; padding-left: var(--s-5); }
 .outlook__lines li { margin: var(--s-1) 0; }
 .outlook__meta { margin: var(--s-2) 0 0; font-size: var(--t-xs); color: var(--c-asphalt-muted); }

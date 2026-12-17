@@ -1896,7 +1896,12 @@ SEVERITY = ("Extreme", "Severe", "Moderate", "Minor")  # NWS's own scale, worst 
 def alert_words(nws, now, tz):
     """The alerts at the point, as NWS names them: (in effect now or starting within OUTLOOK_HOURS, starting later), 3 of
     each at most, worst first, then by start: (["NWS Winter Weather Advisory until 10 PM"], ["NWS High Wind Watch from 4 AM
-    Sun to 4 AM Mon"]). A watch is often issued days ahead: "High Wind Watch until 4 AM Mon" under "Next 12 hours" read as
+    Sun to 4 AM Mon"])."""
+    return tuple([w for w, _ in x] for x in alerts_at(nws, now, tz))
+
+
+def alerts_at(nws, now, tz):
+    """alert_words() with what NWS says about each: ([(words, NWS's "WHAT" paragraph or ""), ...], [...]). A watch is often issued days ahead: "High Wind Watch until 4 AM Mon" under "Next 12 hours" read as
     if it were on now (2026-12-17: all 16 alerts at our points were watches still 24 to 90 hours away)."""
     hm, today, found = hour_words(tz), now.astimezone(tz).date(), ([], [])
 
@@ -1924,8 +1929,14 @@ def alert_words(nws, now, tz):
                     else f" from {hm(start)}{day(start)}{span}")
         sev = SEVERITY.index(pr.get("severity")) if pr.get("severity") in SEVERITY else len(SEVERITY)
         late = bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS)
-        found[late].append((sev, start or now, f"NWS {ev}{span}"))
-    return tuple(list(dict.fromkeys(w for *_, w in sorted(x)))[:3] for x in found)
+        found[late].append((sev, start or now, f"NWS {ev}{span}", pr.get("what") or ""))
+    out = []
+    for x in found:
+        one = {}
+        for *_, words, said in sorted(x):
+            one[words] = one.get(words) or said
+        out.append(list(one.items())[:3])
+    return tuple(out)
 
 
 LATER = "Later: "  # starts an outlook() line about an alert that begins after the next OUTLOOK_HOURS
@@ -2084,10 +2095,21 @@ def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="t
     copy = f" NWS did not answer at this check: this is what it gave us at {old_time(min(old), now, tz)}." if old else ""
     link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"
     high = height_words(nws, p["elev_ft"], place) if updated else ""  # `updated` = NWS's numbers are on the card
-    body = "".join(f"<li>{e(x)}</li>" for x in lines + ([f"These numbers are for {high}."] if high else []))
+    # How much snow, how strong the wind: NWS's own sentence under the alert it belongs to ("Winter Storm Watch from 4 PM"
+    # beside "under 1 in of new snow" hid the 1 to 3 feet NWS expects by Sunday). One text can cover two alerts: said once.
+    said, texts = {}, set()
+    for words, text in [x for part in alerts_at(nws, now, tz) for x in part]:
+        if text and text not in texts:
+            said[words] = text
+            texts.add(text)
+
+    def quote(x, tag):
+        t = said.get(x.removeprefix(LATER).rstrip("."))
+        return f'<{tag} class="outlook__said">NWS, for the whole alert area: “{e(t)}”</{tag}>' if t else ""
+    body = "".join(f'<li>{e(x)}{quote(x, "span")}</li>' for x in lines + ([f"These numbers are for {high}."] if high else []))
     return (f'<section data-nosnippet class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast">'
             f'<h2 class="outlook__ask">Next {OUTLOOK_HOURS} hours{e(at)}</h2>'
-            f'<p class="outlook__label">{e(label)}</p><ul class="outlook__lines">{body}</ul>'
+            f'<p class="outlook__label">{e(label)}</p>{quote(label, "p")}<ul class="outlook__lines">{body}</ul>'
             f'<p class="outlook__meta">National Weather Service forecast {e(spot)}{when}.{copy} A forecast, not a road report: '
             f'it doesn’t change {above}. <a href="{link}">NWS forecast</a></p></section>')
 

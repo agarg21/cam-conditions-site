@@ -15,6 +15,7 @@ Now both use refresh() + bundle():
 import concurrent.futures as cf
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -33,6 +34,7 @@ LAYERS = ("snowfallAmount", "temperature", "snowLevel", "probabilityOfPrecipitat
 PERIOD = ("name", "startTime", "endTime", "isDaytime", "temperature", "temperatureUnit", "shortForecast", "detailedForecast")
 ALERT = ("event", "status", "messageType", "severity", "onset", "ends", "expires")
 TRIES, PAUSE, TIMEOUT, WORKERS = 3, 5, 10, 6
+WHAT_MAX = 420  # characters; the longest "WHAT" of a land alert on 2026-12-17 had 329
 GIVE_UP = 12  # failures in a row that end a round of questions: NWS is down or tired, asking on would not help it or us
 FAILED = set()  # (key, part) asked for in this process and not received
 
@@ -85,11 +87,22 @@ def _get(url, timeout):
     return json.loads(b"".join(buf))
 
 
+def what(text):
+    """The "* WHAT..." paragraph of an NWS alert word for word (amounts, wind speeds), or "" when it has none (special
+    weather statements). Whole sentences only: an unusually long one ends at the last full sentence within WHAT_MAX."""
+    m = re.search(r"^\*\s*WHAT\s*\.\.\.(.*?)(?=\n\s*\n|\n\s*\*|\Z)", text or "", re.S | re.M)
+    w = " ".join(m[1].split()) if m else ""
+    if len(w) > WHAT_MAX:
+        w = w[:w.rfind(". ", 0, WHAT_MAX) + 1]  # no sentence ends in time: nothing
+    return w
+
+
 def _fetch(k, part, d, timeout):
     """One part of one point, trimmed to what our pages use. Raises on anything unusable."""
     if part == "alerts":
         fs = _get(f"{API}/alerts/active?point={k}", timeout)["features"]
-        return [{"properties": {x: f["properties"].get(x) for x in ALERT}} for f in fs]
+        return [{"properties": {**{x: f["properties"].get(x) for x in ALERT}, "what": what(f["properties"].get("description"))}}
+                for f in fs]
     if part == "point":
         p = _get(f"{API}/points/{k}", timeout)["properties"]
         return {"grid": p["forecastGridData"], "periods": p["forecast"]}
