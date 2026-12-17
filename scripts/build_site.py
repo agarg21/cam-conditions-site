@@ -878,6 +878,7 @@ def odot_segments(run_dir, c):
     return sorted(rows, key=lambda r: (r["mp"], r["dir"] not in ("eastbound", "northbound")))
 
 
+STALE_HOURS = 12  # an official report older than this is flagged "old report" (DOTs can leave one up for days)
 IDAHO_STALE_H = 12  # an Idaho 511 segment report older than this is flagged on corridor pages
 
 
@@ -941,6 +942,11 @@ WSDOT_REPORT_CATS = ("Road Report", "Pass Report")  # condition reports; every o
 WSDOT_SKIP_CATS = ("Rest Area",)  # rest-area notices are not about driving the road
 
 
+def wsdot_old(t):
+    """True for a WSDOT report a pass page would call old (Satus, 22 hours on 2026-12-17): the road pages say so too."""
+    return bool(t and (datetime.now(timezone.utc) - t).total_seconds() >= STALE_HOURS * 3600)
+
+
 def wsdot_segments(run_dir, c):
     """WSDOT's own condition reports on the corridor (Q20a, /roads/i-90-washington/): the mountain pass report for each pass
     on the route (c["wsdot_passes"]: [{name, where, lon}]) plus every "Road Report" alert on the route, west to east.
@@ -953,11 +959,11 @@ def wsdot_segments(run_dir, c):
         restr = [f"{d}: {t}" if d else t for d, t in st.get("restrictions", [])]
         road = (st.get("road") or "").strip()
         bare = road[:-1] if road.endswith(".") else road  # WSDOT ends some reports with a full stop: no "places.; Eastbound"
-        cond = "; ".join(x for x in [bare if restr else road] + restr if x) or "No report"
+        cond = re.sub(r"\.(?=; )", "", "; ".join(x for x in [bare if restr else road] + restr if x)) or "No report"
         lv = classify(st)
         rows.append({"mp": None, "mp2": None, "dir": "", "where": wp["where"], "lon": wp["lon"], "lat": wp.get("lat", 0.0), "cond": cond,
                      "kind": kind_words(bare, [t for _, t in st.get("restrictions", [])], lv) or "No report", "lv": lv,
-                     "updated": st.get("updated"), "expired": False})
+                     "updated": st.get("updated"), "expired": wsdot_old(st.get("updated"))})
     for r in wsdot_alert_rows(run_dir, c):
         if r["cat"] not in WSDOT_REPORT_CATS:
             continue
@@ -974,7 +980,7 @@ def wsdot_segments(run_dir, c):
         rows.append({"mp": None, "mp2": None, "dir": "" if r["dir"] == "Both Directions" else r["dir"].lower(),
                      "where": where or c["route"], "lon": r["lon"], "cond": cond,
                      "kind": (kind[:1].upper() + kind[1:]) if kind else "No report", "lv": lv,
-                     "updated": r["updated"], "expired": False, "lat": r["lat"]})
+                     "updated": r["updated"], "expired": wsdot_old(r["updated"]), "lat": r["lat"]})
     return sorted(rows, key=lambda r: route_pos(c, r))
 
 
@@ -1217,7 +1223,7 @@ CORRIDOR_AGENCY = {
                   "desc": "every Idaho 511 road-condition segment on {route}"},
     "wsdot-alerts": {"state": "WA", "agency": "WSDOT", "reports": "WSDOT pass report and road report", "site": "wsdot.com",
                      "meta": "WSDOT writes these reports by hand and covers only some sections, so check the cameras for the rest",
-                     "expired": "", "expired_one": "",
+                     "expired": f"were last updated more than {STALE_HOURS} hours ago", "expired_one": "",
                      "cams": "WSDOT",
                      "wording": "Road and traction wording here is WSDOT’s own and can change within the hour once snow falls.",
                      "desc": "the WSDOT {passes} report, WSDOT road reports and alerts on {route}"},
@@ -1236,7 +1242,7 @@ CORRIDOR_AGENCY["mdt-rwis"] = {
     "cams": "the Montana Department of Transportation (MDT)",
     "wording": "Road wording here is MDT’s own 511MT map legend and can change within the hour once snow falls.",
     "desc": "every MDT road-condition section on {route}"}
-SEGMENT_SOURCES = ("idaho-511", "nd-rcrs", "mdt-rwis")  # corridor sources whose rows are road sections, not reports
+SEGMENT_SOURCES = ("idaho-511", "nd-rcrs", "mdt-rwis", "iowa-dot")  # corridor sources whose rows are road sections, not reports
 
 
 def mdt_segments(run_dir, c):
@@ -2103,9 +2109,6 @@ def status_label(st, level, state):
     if isinstance(st, NotLoaded):
         return "Report not loaded"
     return (st or {}).get("label") or LEVELS[level][1]
-
-
-STALE_HOURS = 12  # an official report older than this is flagged "old report" (DOTs can leave one up for days)
 
 
 def age_words(h):
@@ -3564,12 +3567,45 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     return page, worst, label, note
 
 
-def worst_of(n, agency, source):
-    """What a road row's status stands for: "worst of 20 ODOT reports", or the plain words for one report or none."""
+def worst_of(segs, agency, source):
+    """What a road row's status stands for: "worst of 20 ODOT reports", or the plain words for one report or none. Sections
+    without a report are counted apart: I-84 Idaho said "Dry, worst of 16 segments" while 3 of the 16 had no report."""
     noun = "segment" if source in SEGMENT_SOURCES else "report"
-    if n > 1:
+    n, k = len(segs), sum(1 for s in segs if not s["cond"].startswith("No report"))
+    if n < 2:
+        return f"the only {agency} {noun} now" if n else f"no {agency} {noun}s now"
+    left, none = n - k, "no report" if noun == "segment" else "no road condition"
+    if not k:
+        return f"{n} {agency} {noun}s, all with {none}"
+    if not left:
         return f"worst of {n} {agency} {noun}s"
-    return f"the only {agency} {noun} now" if n else f"no {agency} {noun}s now"
+    return (f"worst of {k} {agency} {noun}s" if k > 1 else f"from 1 {agency} {noun}") + f"; {left} more {'has' if left == 1 else 'have'} {none}"
+
+
+def old_reports(segs, expired):
+    """(words, loud) for the reports on a road that are old by its agency's rule (CORRIDOR_AGENCY "expired"), ("", False)
+    when none are. Loud: at least half of them, or every report behind the headline, so the headline itself is old news."""
+    old = [s for s in segs if s["expired"]]
+    if not old or not expired:
+        return "", False
+    top = min((s["lv"] for s in segs), key=LEVEL_ORDER.index)
+    words = expired if len(old) > 1 else re.sub(r"^are ", "is ", re.sub(r"^were ", "was ", expired))
+    return (f"{len(old)} of {len(segs)} {words}" if len(segs) > 1 else f"this report {words}",
+            len(old) * 2 >= len(segs) or all(s["expired"] for s in segs if s["lv"] == top))
+
+
+def road_old_tag(segs, expired):
+    """The old-report note on a road's board row, as pass rows have (stale_tag)."""
+    words, loud = old_reports(segs, expired)
+    if not words:
+        return ""
+    if len(segs) == 1 and segs[0]["updated"] and "hours ago" in expired:
+        age = (datetime.now(timezone.utc) - segs[0]["updated"]).total_seconds() / 3600
+        return f'<span class="pass-row__stale">Old report: {age_words(age)} old</span>'
+    words = re.sub(r"^this report is ", "", words)
+    if loud:
+        return f'<span class="pass-row__stale">Old report{"s" if len(segs) > 1 else ""}: {e(words)}</span>'
+    return f'<span class="pass-row__road">{e(words)}</span>'
 
 
 def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late=None, late_alerts=None):
@@ -3636,7 +3672,9 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
         return f'{ag["agency"]} report updated {t}' + (f'. {ag["expired_one"]}' if s["expired"] and ag["expired_one"] else "")
     where_now = hot_list(segs, lambda s: f'<li><strong>{e(where(s))}</strong>: {e(s["cond"])}</li>', noun, "sections",
                          "snow, ice or required chains" if c["source"] in ("odot-rw", "wsdot-alerts") else "snow or ice")
-    n_exp, exp_txt = sum(1 for s in segs if s["expired"]), ag["expired"]
+    old_words, old_loud = old_reports(segs, ag["expired"])
+    old_note = (f'<p class="verdict__stale">Old report{"s" if len(segs) > 1 else ""}: {e(old_words)}, so trust the cameras more.</p>'
+                if old_loud else "")
     n_closed = sum(1 for a in alerts if a["closed"])
     if n_closed:  # closure alerts go at the top of the verdict, wording as published
         where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{agency} closure</strong>: {e(a["msg"])}</li>'
@@ -3644,10 +3682,10 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
                      + more_closures(n_closed - 3, agency, "alerts") + "</ul>") + where_now
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
                     f'<p class="verdict__source">{right_now(late, tz)}, {"the only" if len(segs) == 1 and not late_note else "worst"} {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
-                    f'<h2 class="verdict__label">{e(label)}</h2>{late_note}'
+                    f'<h2 class="verdict__label">{e(label)}</h2>{late_note}{old_note}'
                     f'<ul class="tally">{tally}</ul>{where_now}'
                     f'<p class="verdict__meta">{both_note}Wording as published by {ag["agency"]}. {ag["meta"]}'
-                    f'{f"; {n_exp} of {len(segs)} {exp_txt}, so trust the cameras more" if n_exp else ""}. '
+                    f'{f"; {e(old_words)}, so trust the cameras more" if old_words and not old_loud else ""}. '
                     + (f'{agency}\u2019s alerts did not load at this check: see <a href="{link}">{ag["site"]}</a> right before you drive.</p></section>'
                        if no_alerts else
                        f'{agency} lists {len(alerts) or "no"} {"other " if c["source"] == "wsdot-alerts" else ""}alert{"s" if len(alerts) != 1 else ""} on {e(c["route"])} now'
@@ -3756,8 +3794,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
-                f'<span class="pass-row__road">{e(worst_of(len(segs), ag["agency"], c["source"])) if segs or not late else ""}</span>'
-                f'{road_chain_tag(segs)}{late_tag(late, ag["agency"], rtz, rtz != TZ)}</span>{thumb}</a></li>'), ""))
+                f'<span class="pass-row__road">{e(worst_of(segs, ag["agency"], c["source"])) if segs or not late else ""}</span>'
+                f'{road_chain_tag(segs)}{road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}</span>{thumb}</a></li>'), ""))
             continue
         if c.get("source") == "caltrans-cc":
             try:
@@ -3863,7 +3901,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         rows_html += (f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                       f'<span class="pass-row__name">{e(c["short"])} in Iowa</span>'
                       f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
-                      f'<span class="pass-row__road">{f"worst of {len(segs)} segments" if segs or not late else ""}</span>{late_tag(late, dot, tz, True)}</span>{thumb}</a></li>')
+                      f'<span class="pass-row__road">{e(worst_of(segs, dot, "iowa-dot")) if segs or not late else ""}</span>{late_tag(late, dot, tz, True)}</span>{thumb}</a></li>')
         out.append((c, path, worst, label))
     hub = "/states/iowa/"
     title = "Iowa Road Conditions: I-80 & I-35 Webcams | Conditions Now"
