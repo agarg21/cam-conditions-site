@@ -1962,6 +1962,58 @@ def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
     return words[0], later + [w + "." for w in words[1:]] + [f"{gap}."], None
 
 
+# What NWS's hourly weather layer can name beyond plain rain and snow, worst first, with the words for it. The ice and
+# blowing-snow ones can head the card when there is no alert and no measurable snow; plain fog is only a line.
+HAZARDS = (("freezing_rain", "freezing rain"), ("freezing_drizzle", "freezing drizzle"), ("sleet", "sleet"),
+           ("freezing_fog", "freezing fog"), ("blowing_snow", "blowing snow"), ("fog", "fog"))
+COVERAGE = ("slight_chance", "isolated", "patchy", "chance", "scattered", "areas", "likely", "numerous", "widespread", "definite")
+
+
+def hourly_weather(grid, t0, t1):
+    """{weather: [(start, end, coverage, intensity)]} inside [t0, t1) from nws.hourly(); None for a saved copy without it."""
+    if grid.get("weather") is None:
+        return None
+    out = {}
+    for valid, kinds in grid["weather"]:
+        a, d = valid.split("/")
+        a = datetime.fromisoformat(a)
+        b = a + iso_dur(d)
+        if b > t0 and a < t1:
+            for w, cov, how in kinds:
+                out.setdefault(w, []).append((max(a, t0), min(b, t1), cov, how))
+    return out
+
+
+def hazard_words(kinds, t0, t1, hm):
+    """[(weather, "Areas of freezing fog until around 10 AM")] for the HAZARDS NWS forecasts in the window, worst first."""
+    out = []
+    for key, name in HAZARDS:
+        xs = sorted(kinds.get(key) or [], key=lambda x: x[:2])
+        if not xs:
+            continue
+        cov = max((x[2] for x in xs), key=lambda c: COVERAGE.index(c) if c in COVERAGE else -1)
+        if key == "fog" and any(x[3] == "heavy" for x in xs):  # NWS's own word for heavy fog
+            name = "dense fog" if all(x[3] == "heavy" for x in xs) else "fog, dense at times,"
+        words = {"slight_chance": "slight chance of {}", "chance": "chance of {}", "areas": "areas of {}", "patchy": "patchy {}",
+                 "isolated": "isolated {}", "scattered": "scattered {}", "widespread": "widespread {}",
+                 "likely": "{} likely"}.get(cov, "{}").format(name)
+        start, end = xs[0][0], max(x[1] for x in xs)
+        gap = any(b[0] > a for a, b in zip((max(y[1] for y in xs[:i + 1]) for i in range(len(xs))), xs[1:]))
+        if gap and "at times" not in words:
+            words += " at times"
+        early, late = start <= t0 + timedelta(minutes=30), end >= t1
+        if early and late:
+            span = f" for the next {OUTLOOK_HOURS} hours"
+        elif early:
+            span = f" until around {hm(end)}"
+        elif late:
+            span = f" from around {hm(start)}"
+        else:
+            span = f" from around {hm(start)} to {hm(end)}"
+        out.append((key, words[0].upper() + words[1:] + span))
+    return out
+
+
 def outlook_numbers(nws, elev_ft, now, tz, place, there):
     """Q15 "Next 12 hours" lines from NWS gridpoint data and alerts. Returns (label, lines, updated) or None.
 
@@ -1986,6 +2038,7 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
         lvl = window(grid_series(grid, "snowLevel"), t0, t1)
         pop = window(grid_series(grid, "probabilityOfPrecipitation"), t0, t1)
         ice = grid_series(grid, "iceAccumulation")
+        kinds = hourly_weather(grid, t0, t1)
     except (ValueError, KeyError, TypeError):
         return None
     if not temp or not pop:
@@ -2005,6 +2058,21 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
             lines.append(f"Freezing rain: about {ice_in:.2f} in of ice.")
         else:
             label = f"Freezing rain: about {ice_in:.2f} in of ice"
+    for kind, said in hazard_words(kinds or {}, t0, t1, hm):
+        if kind == "freezing_rain" and ice_in >= 0.01:
+            continue  # said above, with the amount
+        if kind == "freezing_fog":
+            said += ": it can leave black ice on the road"  # weather.gov/safety/fog-freezing, read 2026-12-17
+        if label or kind == "fog":
+            lines.append(said + ".")
+        else:
+            label = said
+    # What NWS's hourly forecast says falls here. Its square counts for the pass only when it is not much higher (its snow may
+    # be rain at the pass) or much lower (its rain may be snow at the pass) than the road.
+    off = (nws.get("elev_ft") or elev_ft) - elev_ft
+    snows = off < HEIGHT_GAP and bool({"snow", "snow_showers"} & set(kinds or ()))
+    rains = off > -HEIGHT_GAP and bool({"rain", "rain_showers", "drizzle"} & set(kinds or ()))
+    falls = "rain and snow" if rains and snows else "snow" if snows else "rain"
     p_max = round(max(v for _, _, v in pop))
     lvl_above = bool(lvl) and min(v for _, _, v in lvl) * 3.28084 > elev_ft
     pop_line = f"Chance of rain or snow: up to {p_max}%." if p_max >= 10 else "Dry: chance of rain or snow under 10%."
@@ -2013,7 +2081,9 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
         lo = int(round(min(v for _, _, v in lvl) * 3.28084, -2))
         hi = int(round(max(v for _, _, v in lvl) * 3.28084, -2))
         rng = f"{lo:,} ft" if lo == hi else f"{lo:,} to {hi:,} ft"
-        if hi < elev_ft:
+        if (hi < elev_ft and rains) or (lo > elev_ft and snows):  # the snow level alone would say the opposite of NWS's hours
+            where = f"{'below' if hi < elev_ft else 'above'} {place} ({elev_ft:,} ft), but NWS’s hourly forecast here has {falls}"
+        elif hi < elev_ft:
             where = f"below {place} ({elev_ft:,} ft): any rain or snow falls as snow {there}"
         elif lo > elev_ft:
             where = f"above {place} ({elev_ft:,} ft): rain more likely than snow {there}"
@@ -2040,8 +2110,8 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
             lines.append(f"32°F or colder all {OUTLOOK_HOURS} hours ({lo_f}°F to {hi_f}°F).")
     if label or p_max < 30:
         lines.insert(pop_at, pop_line)
-        label = label or "No new snow forecast"
-    elif lvl_above:
+        label = label or ("Little or no new snow forecast" if snows else "No new snow forecast")
+    elif (lvl_above or rains) and not snows:
         label = f"No new snow forecast; up to {p_max}% chance of rain"
     else:
         label = f"Little or no new snow forecast; up to {p_max}% chance of rain or snow"
@@ -2137,6 +2207,8 @@ def fc_note(o):
         soon = f"NWS forecast: {snow_words(label)}"
     elif label.startswith("Freezing rain: "):
         soon = f"NWS forecast: freezing rain {win}, {label.split(': ', 1)[1]}"
+    elif re.search(r"freezing (rain|drizzle)|sleet", label, re.I):
+        soon = f"NWS forecast: {label[0].lower()}{label[1:]}"
     return soon, later
 
 

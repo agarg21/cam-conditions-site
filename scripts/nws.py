@@ -97,6 +97,16 @@ def what(text):
     return w
 
 
+def hourly(p):
+    """NWS's 'weather' layer, what falls or hangs in the air hour by hour: [[validTime, [[weather, coverage, intensity], ...]], ...]."""
+    out = []
+    for v in (p.get("weather") or {}).get("values") or []:
+        w = [[x["weather"], x.get("coverage"), x.get("intensity")] for x in v.get("value") or [] if x.get("weather")]
+        if w:
+            out.append([v["validTime"], w])
+    return out
+
+
 def _fetch(k, part, d, timeout):
     """One part of one point, trimmed to what our pages use. Raises on anything unusable."""
     if part == "alerts":
@@ -111,7 +121,7 @@ def _fetch(k, part, d, timeout):
         if not p["periods"]:
             raise ValueError("no periods")
         return [{x: q.get(x) for x in PERIOD} for q in p["periods"][:14]]
-    return {"updateTime": p["updateTime"], "elev_m": (p.get("elevation") or {}).get("value"), **{x: {"values": (p.get(x) or {}).get("values", [])} for x in LAYERS}}
+    return {"updateTime": p["updateTime"], "elev_m": (p.get("elevation") or {}).get("value"), "weather": hourly(p), **{x: {"values": (p.get(x) or {}).get("values", [])} for x in LAYERS}}
 
 
 def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
