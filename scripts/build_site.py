@@ -1882,7 +1882,9 @@ def f_of(c):
 
 
 OUTLOOK_HOURS = 12
-OUTLOOK_MAX_AGE_H = 12  # an older gridpoint forecast is not shown
+# An older gridpoint forecast is not shown. NWS offices issue one about every 12 hours, not to the minute: at a limit of 12 four
+# Montana passes lost theirs for hours while Great Falls' 11:31 PM one was still NWS's newest at 11:45 AM (2026-12-17).
+OUTLOOK_MAX_AGE_H = 18
 
 
 def hour_words(tz):
@@ -2165,7 +2167,7 @@ def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="t
         return (f'<p class="note">The National Weather Service {what} did not load at our last check. '
                 f'<a href="https://forecast.weather.gov/MapClick.php?lat={p["lat"]:.4f}&lon={p["lon"]:.4f}">See NWS</a>.</p>')
     label, lines, updated = o
-    when = f', updated {updated.astimezone(tz).strftime("%-I:%M %p %Z")}' if updated else ""
+    when = f', updated {old_time(updated, now, tz)}' if updated else ""
     old = [t for k, t in nws["old"].items() if k != "periods"]
     copy = f" NWS did not answer at this check: this is what it gave us at {old_time(min(old), now, tz)}." if old else ""
     link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"

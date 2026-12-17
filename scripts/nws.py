@@ -30,7 +30,7 @@ API = "https://api.weather.gov"
 UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
 # A part younger than this is good enough: alerts = fetched earlier in this same run, forecasts = this run or the last one
 REUSE = {"alerts": timedelta(minutes=10), "grid": timedelta(minutes=25), "periods": timedelta(minutes=25)}
-# An older copy than this is never shown (outlook() also drops gridpoint data NWS itself updated over 12 h ago)
+# An older copy than this is never shown (outlook() also drops gridpoint data NWS itself updated over 18 h ago)
 MAX_AGE = {"alerts": timedelta(hours=3), "grid": timedelta(hours=12), "periods": timedelta(hours=12)}
 POINT_AGE = timedelta(days=3)  # which forecast grid a point belongs to almost never changes
 LAYERS = ("snowfallAmount", "temperature", "snowLevel", "probabilityOfPrecipitation", "iceAccumulation")
