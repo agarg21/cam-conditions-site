@@ -2123,6 +2123,18 @@ def stale_tag(st):
     return f'<span class="pass-row__stale">Old report: {age_words(st["stale_h"])} old</span>'
 
 
+def status_note(st, tz):
+    """What must be said beside a status wherever it is repeated (nearby lists, camera pages): the report is old, or it is
+    from an earlier check because the feed did not load. Plain text, empty when the report is fresh."""
+    st = st or {}
+    return "; ".join(x for x in (f"as of {hm(st['late_t'], tz, True)}" if st.get("late_t") else "",
+                                 f'old report: {age_words(st["stale_h"])} old' if st.get("stale_h") else "") if x)
+
+
+def note_tag(note):
+    return f' <span class="pass-row__stale">{e(note[:1].upper() + note[1:])}</span>' if note else ""
+
+
 INFO_ONLY = {"Notes", "Snow beside the road", "Trucks"}  # shown, but not used to pick the status colour
 
 
@@ -2855,9 +2867,8 @@ def related_html(p, summary):
     def item(q, st, lv):
         return (f'<li><a href="/passes/{q["slug"]}/">{e(q["name"].split(" (")[0])}</a> '
                 f'<span class="related__route">{e(q["route"])}, {STATE_NAMES[q["state"]]}</span> '
-                f'<span class="{LEVELS[lv][0]}"><span class="status-mark">{e(status_label(st, lv, q["state"]))}</span></span>'
-                + (f' <span class="related__route">{e("as of " + hm((st or {})["late_t"], ZoneInfo(q.get("tz", "America/Los_Angeles")), True))}</span>'
-                   if (st or {}).get("late_t") else "") + '</li>')
+                f'<span class="{LEVELS[lv][0]}"><span class="status-mark">{e(status_label(st, lv, q["state"]))}</span>'
+                f'{note_tag(status_note(st, ZoneInfo(q.get("tz", "America/Los_Angeles"))))}</span></li>')
     others = sorted(((km(p["lat"], p["lon"], q["lat"], q["lon"]), q, st, lv) for q, st, lv in summary
                      if q["slug"] != p["slug"]), key=lambda x: x[0])
     same = [x for x in others if x[1]["route"] == p["route"]]
@@ -3783,6 +3794,11 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             late, late_alerts = map(feed_late, road_feeds(c))
             page, worst, label = build_report_corridor(c, segs, cams, fetched, alerts, manifest, late, late_alerts)
             rtz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
+            old_words, loud = old_reports(segs, ag["expired"])
+            ROAD_STATUS[c["slug"]] = (worst, label, "; ".join(x for x in (
+                f"as of {hm(late['t'], rtz, True)}" if late and late["shown"] else "",
+                (old_words if len(segs) == 1 else f"old reports: {old_words}") if loud else "") if x),
+                worst_of(segs, ag["agency"], c["source"]) if segs else "")
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
@@ -3809,7 +3825,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 m["site_url"] = mirror(m)
             late = feed_late(road_feeds(c)[0])
             page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {}, trucks, manifest, late)
-            ROAD_STATUS[c["slug"]] = (worst, label)
+            ROAD_STATUS[c["slug"]] = (worst, label, f"as of {hm(late['t'], TZ, True)}" if late and late["shown"] else "",
+                                      f"{len(segs)} Caltrans checkpoints" if segs else "")
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
@@ -3943,7 +3960,10 @@ shown with Iowa DOT's permission. Closures, crashes and construction: check <a h
     return {"IA": rows_html, **{st: "".join(r for *_, r, _n in v) for st, v in other.items()}}, other
 
 
-ROAD_STATUS = {}  # Caltrans road-area slug -> (worst level, label), set by build_corridors; read by the camera pages
+# road page slug -> (worst level, label, old or late note, what the status stands for), set by build_corridors for every
+# road page outside Iowa; read by the camera pages. Until 2026-12-17 only Caltrans pages were in it, so the MDT camera page
+# called I-90 a green "Clear road, worst of 3 reports" while MDT had five snowy sections on our own I-90 page.
+ROAD_STATUS = {}
 LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]
 
 
@@ -3964,12 +3984,12 @@ def statecam_down(state, sname, sc, credit, page_of, manifest, fetched, tz):
     """The state camera page on a check that brought no image at all from the agency: same URL, title and heading, a plain
     sentence, and per pass or road page the official status and a link to each camera's newest image at the agency."""
     rows, done = "", set()
-    for slug, (name, path, lv, label) in page_of.items():
+    for slug, (name, path, lv, label, old, _what) in page_of.items():
         cams = [m for m in manifest.get("cams", []) if m["pass"] == slug and m["url"] not in done]
         done |= {m["url"] for m in cams}
         if cams:
             links = "".join(f'<li><a href="{e(m["url"])}" rel="noopener">{e(statecam_place(m["title"]))}</a></li>' for m in cams)
-            rows += (f'<h2><a href="{path}">{e(name)}</a></h2><p class="note">Official report: {e(label)}.</p>'
+            rows += (f'<h2><a href="{path}">{e(name)}</a></h2><p class="note">Official report: {e(label)}{f" ({e(old)})" if old else ""}.</p>'
                      f'<ul class="checklist">{links}</ul>')
     if not rows:
         return ""
@@ -4037,14 +4057,15 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         if state.startswith("_") or state not in STATE_NAMES:
             continue
         sname, credit = STATE_NAMES[state], sc["agency"]
-        page_of = {}  # slug -> (name, path, level, label)
+        page_of = {}  # slug -> (name, path, level, label, old or late note, what a road page's status stands for)
         for slug, (p, st, lv) in passes.items():
             if p["state"] == state:
-                page_of[slug] = (p["name"].split(" (")[0], f"/passes/{slug}/", lv, status_label(st, lv, p["state"]))
+                page_of[slug] = (p["name"].split(" (")[0], f"/passes/{slug}/", lv, status_label(st, lv, p["state"]),
+                                 status_note(st, ZoneInfo(p.get("tz", "America/Los_Angeles"))), "")
         for slug, c in roads.items():
             if c["state"] == state:
-                lv, label = ROAD_STATUS.get(slug, ("unknown", LEVELS["unknown"][1]))
-                page_of[slug] = (f'{c["short"]} roads', f"/roads/{slug}/", lv, label)
+                page_of[slug] = (f'{c["short"]} roads', f"/roads/{slug}/",
+                                 *ROAD_STATUS.get(slug, ("unknown", LEVELS["unknown"][1], "", "")))
         configured = {cam["image"] for slug in page_of for cam in (passes[slug][0] if slug in passes else roads[slug])["cams"]}
         seen = {}
         for m in manifest.get("cams", []):
@@ -4086,15 +4107,18 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             return c["route"] == route and all(rname(x["route"]) == route for x in c.get("cc_routes", []))
 
         def worst(route, items):
-            """The worst official report among the pages about this highway, or None when no page is about it alone."""
+            """(page with the worst official report among the pages about this highway, pages with a report, pages without);
+            (None, 0, 0) when no page is about it alone. On a tie a fresh report goes before an
+            old one, then for snow or a closure the pass, because it says where."""
             pgs = [page_of[s] for s in dict.fromkeys(s for _mp, _m, slugs, *_r in items for s in slugs) if about(s, route)]
             pgs += [page_of[s] for s in page_of if about(s, route) and page_of[s] not in pgs]
             if not pgs:
-                return None, 0
-            top = min(pgs, key=lambda x: LEVEL_ORDER.index(x[2]))
+                return None, 0, 0
+            top = min(pgs, key=lambda x: (LEVEL_ORDER.index(x[2]), bool(x[4]), x[2] in ("closed", "snowice") and bool(x[5])))
             if top[2] not in ("closed", "snowice"):  # a report we could not load may be worse: never call the highway clear
                 top = next((x for x in pgs if x[3] in NOT_LOADED), top)
-            return top, len(pgs)
+            none = sum(1 for x in pgs if x[2] == "unknown")
+            return top, len(pgs) - none, none
 
         lv_of = lambda r: worst(r, groups[r])[0][2] if worst(r, groups[r])[0] else "unknown"
         order = sorted(groups, key=lambda r: (LEVEL_ORDER.index(lv_of(r)), -len(groups[r]), r))
@@ -4120,22 +4144,25 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                     items = sorted(items, key=lambda x: (key[id(x)], x[1]["title"]))
             mps = [x[0] for x in items if x[0] is not None]
             restart = by_pos and mps != sorted(mps)
-            (w, j) = worst(route, items)
+            w, j, none = worst(route, items)
             anchor = re.sub(r"[^a-z0-9]+", "-", route.lower()).strip("-")
             k = len(items)
             if w:
-                wname, wpath, wlv, wlabel = w
-                said = f"worst of {j} reports: {e(wname)}" if j > 1 else f"report: {e(wname)}"
-                note = (f'{f"Worst of our {j} official {e(route)} reports" if j > 1 else "Official report"}: '
-                        f'{e(wlabel)} (<a href="{wpath}">{e(wname)}</a>).')
+                wname, wpath, wlv, wlabel, wnote, what = w
+                many = j > 1 and wlv != "unknown"
+                said = (f"worst on our {j} pages: {e(wname)}" if many else f"report: {e(wname)}")
+                note = (f'{f"Worst official report on our {j} {e(route)} pages" if many else "Official report"}: {e(wlabel)} '
+                        f'(<a href="{wpath}">{e(wname)}</a>{"".join(", " + e(x) for x in (what, wnote) if x)}).'
+                        + (f' {none} more of our {e(route)} pages {"has" if none == 1 else "have"} no current report.'
+                           if none and wlv != "unknown" else ""))
             else:
-                wlv, wlabel = "unknown", "No road-wide report"
+                wlv, wlabel, wnote = "unknown", "No road-wide report", ""
                 said = "on " + ", ".join(e(page_of[s][0]) for s in dict.fromkeys(s for _mp, _m, sl, *_r in items for s in sl))
                 note = "No page of ours reports on this road alone; each camera links to the page that reports on its area."
             index_rows += (f'<li><a class="pass-row" href="#{anchor}">{shield(route)}'
                            f'<span class="pass-row__name">{e(route)}</span>'
                            f'<span class="pass-row__status {LEVELS[wlv][0]}"><span class="status-mark">{e(wlabel)}</span>'
-                           f'<span class="pass-row__road">{k} camera{"" if k == 1 else "s"}; {said}</span></span>'
+                           f'<span class="pass-row__road">{k} camera{"" if k == 1 else "s"}; {said}</span>{note_tag(wnote)}</span>'
                            f'<img class="pass-row__thumb" src="{items[0][1]["site_url"]}" alt="" width="112" height="84" '
                            f'loading="lazy" decoding="async"></a></li>')
             cards = "".join(statecam_fig(m, route, mp, [page_of[s][:2] for s in slugs], cap, fetched, tz, credit, info.get("owner"))
@@ -4650,8 +4677,10 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
 
     def changed_html(items):
         n = sum(1 for q, *_ in items if q["slug"] in moved)
-        return (f'<p class="board-intro__changed">{n} pass{"es" if n > 1 else ""} changed {"their" if n > 1 else "its"} official '
-                f'report in the last 24 hours.</p>' if n else "")
+        old = sum(1 for _, st, _ in items if (st or {}).get("stale_h"))  # the tally above counts these by what they last said
+        text = (f'{n} pass{"es" if n > 1 else ""} changed {"their" if n > 1 else "its"} official report in the last 24 hours.' if n else "")
+        text += (" " if n and old else "") + (f'{old} pass{"es have" if old > 1 else " has"} an official report {STALE_HOURS} or more hours old.' if old else "")
+        return f'<p class="board-intro__changed">{text}</p>' if text else ""
 
     def late_line(items, tz=TZ):
         """Board intro: the agencies whose report did not load this run, how many passes that is, and what those rows show."""
