@@ -433,8 +433,13 @@ def open_feeds():
                 ll = lambda x: (x.get("start-lat") or x.get("end-lat"), x.get("start-long") or x.get("end-long"))
                 near("ODOT incidents", rows, ("odot-tripcheck",),
                      lambda r: [ll(loc(r).get("start-location") or {}), ll(loc(r).get("end-location") or {})], lambda r: loc(r).get("route-id"))
-                for r in rows[:4]:
-                    print("   row:", json.dumps(r)[:2500])
+                print("\n  -- ODOT incidents: every different headline")
+                for h in sorted({str(r.get("headline")) for r in rows}):
+                    print("    ", h[:300])
+                print("\n  -- ODOT incidents that are closures, long delays, crashes or weather")
+                for r in rows:
+                    if r.get("impact-id") not in ("0", "1", "7") or r.get("event-type-id") not in ("RW", "LE", "MS"):
+                        print("     " + json.dumps({k: v for k, v in r.items() if v not in ("", [])})[:1800])
             else:
                 print("  ", json.dumps(clean(data))[:6000])
     else:
