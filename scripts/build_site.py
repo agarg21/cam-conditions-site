@@ -19,6 +19,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import closures
 import history as hist
 import keep
 import nws as weather
@@ -2931,6 +2932,51 @@ def chain_words(a):
     return low if re.search(r"^(?:carry|traction|chains)", low) else f"chains {low}"
 
 
+def list_time(lcs):
+    """'updated 10:13 PM PST': the time Caltrans put on its lane closure list."""
+    return f'updated {hm(lcs["t"], TZ, True)}'
+
+
+def closure_line(x, lcs, what=True):
+    """'closed eastbound, Colfax to Dutch Flat (26 to 41 mi west of the summit), until 6 AM Sat; emergency work', as plain text."""
+    say, work = closures.words(x)
+    return ", ".join(t for t in (say[:1].lower() + say[1:] if what else "", closures.where(x, lcs["ref"], lcs["sides"], lcs["anchor"]),
+                                 closures.until(x, REPORTS.fetched, TZ)) if t) + f"; {work}"
+
+
+CLOSURES_MAX = 4
+
+
+def closures_html(st):
+    """Answers rows: what Caltrans has closed on this road right now besides a full closure (that is the "open?" answer), and the
+    full closures it has planned for the next days. Nothing when the list did not load (the "open?" answer says so)."""
+    lcs = (st or {}).get("lcs")
+    if not lcs:
+        return ""
+    now = [x for x in lcs["now"] if x["rank"]]
+    li = [f"<li><strong>{e(closures.words(x)[0])}</strong>, {e(closure_line(x, lcs, False))}</li>" for x in now[:CLOSURES_MAX]]
+    if len(now) > CLOSURES_MAX:
+        li.append(f'<li>{len(now) - CLOSURES_MAX} more on <a href="{DOT_NAMES["CA"][1]}">QuickMap</a></li>')
+    body = f'<ul class="answers__list">{"".join(li)}</ul>' if li else (
+        f'<strong>No lanes closed</strong> <span class="verdict__quote">On the same list, for the same stretch of {e(lcs["road"].split(" between ")[0])}.</span>' if lcs["ok"] and len(now) == len(lcs["now"]) else "")
+    out = f"<dt>Roadwork now</dt><dd>{body}</dd>" if body else ""
+    if lcs["planned"]:
+        rows = "".join(f'<li><strong>{e(closures.words(x)[0])}</strong> from {e(hm(x["start"], TZ))}{"" if x["start"] > REPORTS.fetched else " (not marked as started)"}, '
+                       f'{e(closure_line(x, lcs, False))}</li>' for x in lcs["planned"][:CLOSURES_MAX])
+        out += f'<dt>Full closures planned</dt><dd><ul class="answers__list">{rows}</ul></dd>'
+    return out
+
+
+def pass_closures(p, lists, now):
+    """closures.on_pass() for one pass, with the words its page needs. None when Caltrans's list did not load or is old."""
+    lcs = closures.on_pass(p, lists, now, km) if p.get("lcs") else None
+    if not lcs:
+        return None
+    web, spec = p.get("webcam") or {}, p["lcs"]
+    return dict(lcs, ref=p["cams"][web.get("lead", 0)].get("mp"), sides=tuple(web.get("sides", ("west", "east"))),
+                anchor=web.get("anchor") or "the summit", road=f'{p["route"]} between {spec["from"]} and {spec["to"]}')
+
+
 def answers(st, level, state):
     """Plain answers to what drivers search for: open? chains? snow on the road?
 
@@ -2953,17 +2999,22 @@ def answers(st, level, state):
     other = [(d, t) for d, t in restr if (d, t) not in chains]
 
     road = (st.get("road") or "").strip()
-    if level == "closed":
+    if (lcs := st.get("lcs")) and (shut := closures.label(lcs)):  # Caltrans's lane closure list (closures.py), before the chain codes
+        opened = (shut, "Caltrans\u2019s lane closure list, " + list_time(lcs) + ": " + shut_words(st))
+    elif level == "closed":
         opened = ("Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure.")
+    elif chain_feed and lcs and lcs["ok"]:  # never "open": a sudden storm or crash closure may not be on the list
+        opened = ("No full closure listed", f"Caltrans\u2019s lane closure list, {list_time(lcs)}, has none on {lcs['road']}. "
+                  "A sudden storm or crash closure may not be on it: check QuickMap.")
     elif chain_feed:
-        opened = ("Not in this feed", "Caltrans chain controls don't report closures. Check QuickMap.")
+        opened = ("Not reported", "Caltrans\u2019s lane closure list did not load at this check. Check QuickMap.")
     else:
         opened = ("No closure reported", f"{dot}'s report doesn't mention a closure.")
 
     ctext = " ".join(t for _, t in chains) + (" " + road if chain_feed else "")
     none_said = re.search(r"no restrictions?|no chain controls?|\br-0\b", ctext, re.I)
     if chain_feed and not st.get("chain_points"):
-        ans = "None reported" if level != "unknown" else "Unknown"
+        ans = "None reported" if level != "unknown" and not st.get("cc_lost") else "Unknown"
     elif chain_feed and st.get("cc_top") in CC_ANSWERS:
         ans = CC_ANSWERS[st["cc_top"]]
     elif rule := chain_answer([t for _, t in chains] + ([road] if chain_feed else [])):
@@ -2975,7 +3026,8 @@ def answers(st, level, state):
     if chains:
         detail = same_dirs(chains)
     elif chain_feed:
-        detail = f"Caltrans: \u201c{road.rstrip('.')}\u201d" if road else "Caltrans chain-control points on this highway."
+        detail = (f"Caltrans: \u201c{road.rstrip('.')}\u201d" if road else "Caltrans\u2019s chain-control list did not load at this check."
+                  if st.get("cc_lost") else "Caltrans chain-control points on this highway.")
     else:
         detail = f"{dot}'s report doesn't list chain rules here."
     chain_row = ("Chains?", ans, detail)
@@ -3025,7 +3077,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
                 f'<h2 class="verdict__label">{label}</h2>{up}{late_html(late, AGENCY[state], link, dot, tz)}{last_report_html(last, dot, tz)}'
                 f'<dl class="answers">{qa}{next_html(nxt, tz)}</dl>'
                 f'<p class="verdict__meta">Check the camera images on this page and <a href="{link}">{dot}</a>.</p></section>')
-    extra = [next_html(nxt, tz)]
+    extra = [next_html(nxt, tz), closures_html(st)]
     if st.get("weather"):
         extra.append(f"<dt>Weather</dt><dd>{e(st['weather'])}</dd>")
     if st.get("temp"):
@@ -3043,7 +3095,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
     where = f" for {e(st['where'])}" if st.get("where") else ""
     return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
             f'<p class="verdict__source">{right_now(late, tz)}, from the official {dot} report{where}{when}</p>'
-            f'<h2 class="verdict__label">{label}</h2>{up}{late_html(late, AGENCY[state], link, dot, tz)}{stale}'
+            f'<h2 class="verdict__label">{label}</h2>{up}{late_html(late, AGENCY[state], link, dot, tz, "chain-control report" if state == "CA" else "report")}{stale}'
             f'<dl class="answers">{qa}{"".join(extra)}</dl>'
             f'<p class="verdict__meta">Answers repeat {dot}\'s wording; anything it doesn\'t cover says \u201cnot reported\u201d. '
             f'Full report: <a href="{link}">{dot}</a>.'
@@ -3798,6 +3850,13 @@ def live_words(c, credit):
     return f"Newest image from {credit}"
 
 
+def shut_words(st, brief=False):
+    """Where the full closure behind a "Closed" status is, or ''. brief: beside that label, so one closure needs no second "closed"."""
+    lcs = (st or {}).get("lcs")
+    full = [x for x in (lcs or {}).get("now", []) if x["rank"] == 0]
+    return ". Also ".join(closure_line(x, lcs, not (brief and len(full) == 1)) for x in full)
+
+
 def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=None):
     """Q38: the official report in one line at the top of a webcam page; the full answers follow further down."""
     cls, label = LEVELS[level][0], status_label(st, level, state)
@@ -3821,6 +3880,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
             f'<span class="statusline__src">{src} · <a href="#report">details</a></span>'
             + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
+            + (f'<span class="statusline__next">Caltrans lane closure list: {e(shut_words(st, True))}</span>' if shut_words(st) else "")
             + "</p>")
 
 CORRIDOR_TZ = ZoneInfo("America/Chicago")
@@ -4989,6 +5049,12 @@ def build():
                 if c.get("source") == "caltrans-cc":
                     cc_districts |= {int(d) for x in c["cc_routes"] for d in cc_dists(x, c)}
     cc_rows = [r for rows in REPORTS.caltrans(cc_districts).values() for r in rows]
+    shut_lists = {}
+    try:
+        with_lcs = [p for p in passes if p.get("lcs")]
+        shut_lists = REPORTS.closures({d for p in with_lcs for d in p["lcs"]["districts"]}, {p["cc_route"] for p in with_lcs})
+    except Exception as ex:  # a feed changing shape must never stop the deploy: the pages then say the list did not load
+        print(f"lane closures failed: {type(ex).__name__}: {ex}")
 
     os.makedirs(SITE, exist_ok=True)
     shutil.copy(os.path.join(ROOT, "site", "styles.css"), os.path.join(SITE, "styles.css"))
@@ -5071,6 +5137,18 @@ def build():
         elif late and st:
             st["late_t"] = late["t"]
             st["label"] = re.sub(r" now$", "", st.get("label") or "") or None  # "No chain controls now" was true at that check
+        try:
+            lcs = pass_closures(p, shut_lists, fetched)
+        except Exception as ex:
+            print(f"lane closures failed for {p['slug']}: {type(ex).__name__}: {ex}")
+            lcs = None
+        if lcs and (shut := closures.label(lcs)):
+            print(f"lane closures: {p['slug']}: {shut}")
+            if not st:  # the chain-control list is missing: a closure we do know of is still said
+                st = {"road": "", "weather": "", "temp": "", "restrictions": [], "updated": None, "chain_points": 0, "cc_lost": True}
+            st.update(level="closed", label=shut)
+        if lcs and st:
+            st["lcs"] = lcs
         level = classify(st)
         if st and st.get("updated"):
             age_h = (fetched - st["updated"]).total_seconds() / 3600
@@ -5098,7 +5176,9 @@ def build():
                 and chain_key(ans.get("Chains?")) in ("Required", "Required for some vehicles", "Traction tires required")):
             st["label"] = chain_words(ans["Chains?"])[:1].upper() + chain_words(ans["Chains?"])[1:]  # the report says bare or wet: the chain rule sets the colour
         row = {"t": fetched.isoformat(), "p": p["slug"], "lv": level,
-               "lb": (st or {}).get("label") or LEVELS[level][1], "op": ans.get("Open?"), "ch": chain_key(ans.get("Chains?")), "cx": ans.get("Chains?"),
+               "lb": (st or {}).get("label") or LEVELS[level][1],
+               # the rows keep the words they always had, so the lane closure list (2026-12-18) does not read as a change of the report
+               "op": ans.get("Open?") if p["state"] != "CA" or not st else "Closed" if level == "closed" else "Not in this feed", "ch": chain_key(ans.get("Chains?")), "cx": ans.get("Chains?"),
                "sn": ans.get("Snow on the road?"), "road": ((st or {}).get("road") or "")[:200],
                "up": st["updated"].isoformat() if st and st.get("updated") else None}
         hist_rows = [dict(r) for r in past.get(p["slug"], []) if r["t"] != row["t"]]
@@ -5358,7 +5438,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<li><a class="pass-row" href="/passes/{p["slug"]}/">{shield(p["route"])}'
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
-            f'<span class="pass-row__road">{"" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
+            f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
             f'{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv)}{stale_tag(st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
@@ -5525,7 +5605,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <ul class="checklist">
 <li><strong>Washington:</strong> cameras and mountain pass reports from <a href="https://wsdot.com/travel/real-time/mountainpasses">WSDOT</a>.</li>
 <li><strong>Oregon:</strong> cameras and road and weather reports from the Oregon Department of Transportation, via the <a href="https://www.tripcheck.com/">TripCheck</a> API.</li>
-<li><strong>California:</strong> cameras and chain controls from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>.</li>
+<li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>.</li>
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras and road conditions from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission.</li>

@@ -9,8 +9,9 @@ page on two Caltrans districts (I-5) could even have said "No chain controls now
 Now: a feed that did not arrive is read from our copy for up to COPY_MAX, and the pages say from which check it is; after that they
 say the report did not load, never that there is none. Such a check adds no row to the status history (history.py).
 
-  files in keep/reports/: the feeds as collect.py saves them, cc_d<NN>.json per Caltrans district, index.json {name: run time}
+  files in keep/reports/: the feeds as collect.py saves them, cc_d<NN>.json (chain controls) and lcs_d<NN>.json (lane closures) per Caltrans district, index.json {name: run time}
 """
+import csv
 import json
 import os
 import shutil
@@ -19,10 +20,13 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
 
+import closures
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "keep", "reports")
 UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
 CC_URL = "https://cwwp2.dot.ca.gov/data/d{d}/cc/ccStatusD{d:02d}.json"  # Caltrans chain controls, one file per district
+LCS_URL = "https://cwwp2.dot.ca.gov/data/d{d}/lcs/lcsStatusD{d:02d}.csv"  # Caltrans lane closures (closures.py); the JSON is 6 times larger
 COPY_MAX = timedelta(minutes=60)  # chain rules change within the hour: an older copy is never shown as the report
 LOOKUP_MAX = timedelta(days=7)    # ODOT's code list (words for its codes) hardly ever changes and is not a report
 LOOKUPS = {"odot_rw_metadata.json"}
@@ -45,6 +49,8 @@ SHAPE = {
 
 def usable(name, d):
     try:
+        if name.startswith("lcs_"):  # no closure on our roads is an answer; a list with no rows at all is not
+            return d["n"] > 0 and d["t"] > 0
         return bool(SHAPE.get(name, lambda x: len(x["data"]) > 0)(d))
     except (KeyError, TypeError, IndexError):
         return False
@@ -64,6 +70,7 @@ class Reports:
     def __init__(self, run_dir, fetched, folder=None):
         self.run_dir, self.fetched, self.dir = run_dir, fetched, folder or DIR
         self.index = _json(os.path.join(self.dir, "index.json")) or {}
+        self.silent = 0  # Caltrans requests in a row without an answer
         self.mem, self.state = {}, {}  # state: name -> (time of the data shown or last seen, "new" | "copy" | "none")
 
     def _time(self, name):
@@ -91,20 +98,30 @@ class Reports:
             self._settle(name, _json(os.path.join(self.run_dir, name)) if self.run_dir else None)
         return self.mem[name]
 
-    def caltrans(self, districts, fetch=None):
-        """Chain-control rows of these districts: {district: rows} ([] when there is neither an answer nor a copy)."""
-        fetch = fetch or _get
-        silent, got, again = 0, {}, []
+    def _districts(self, url, districts, fetch):
+        """One Caltrans file per district. A server that is silent twice in a row is not asked again in this build."""
+        got, again = {}, []
         for d in sorted(districts):
-            if silent >= CC_SILENT:
+            if self.silent >= CC_SILENT:
                 break
-            got[d], answered = fetch(CC_URL.format(d=d))
-            silent = 0 if answered else silent + 1
+            got[d], answered = fetch(url.format(d=d))
+            self.silent = 0 if answered else self.silent + 1
             if not answered:  # a refusal (403, 404) is an answer: not asked for again
                 again.append(d)
-        if len(again) == 1 and silent < CC_SILENT:  # one slip while the others came through: ask that one again
-            got[again[0]], _ = fetch(CC_URL.format(d=again[0]))
-        out = {}
+        if len(again) == 1 and self.silent < CC_SILENT:  # one slip while the others came through: ask that one again
+            got[again[0]], _ = fetch(url.format(d=again[0]))
+        return got
+
+    def closures(self, districts, routes, fetch=None):
+        """Caltrans lane closures of these districts: {"3": closures.parse() result, or None without an answer or a copy}."""
+        got = self._districts(LCS_URL, districts, fetch or (lambda url: _get(url, lambda b: closures.parse(b.decode("utf-8-sig"), routes))))
+        for d in sorted(districts):
+            self._settle(lcs_name(d), got.get(d))
+        return {str(d): self.mem[lcs_name(d)] for d in districts}
+
+    def caltrans(self, districts, fetch=None):
+        """Chain-control rows of these districts: {district: rows} ([] when there is neither an answer nor a copy)."""
+        got, out = self._districts(CC_URL, districts, fetch or _get), {}
         for d in sorted(districts):
             name = cc_name(d)
             self._settle(name, got.get(d))
@@ -149,18 +166,22 @@ def cc_name(district):
     return f"cc_d{int(district):02d}.json"
 
 
-def _get(url):
-    """(JSON or None, did the server answer?). CC_TIMEOUT holds for the whole answer, not per packet."""
+def lcs_name(district):
+    return f"lcs_d{int(district):02d}.json"
+
+
+def _get(url, read=json.loads):
+    """(the answer read as JSON (or with `read`) or None, did the server answer?). CC_TIMEOUT holds for the whole answer, not per packet."""
     end, buf = time.monotonic() + CC_TIMEOUT, []
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"}),
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, text/csv"}),
                                     timeout=CC_TIMEOUT) as r:
             while chunk := r.read1(65536):
                 buf.append(chunk)
                 if time.monotonic() > end:
                     return None, False
-        return json.loads(b"".join(buf)), True
-    except (urllib.error.HTTPError, ValueError):
+        return read(b"".join(buf)), True
+    except (urllib.error.HTTPError, ValueError, KeyError, csv.Error):
         return None, True
     except Exception:  # noqa: BLE001 (timeouts, resets, DNS)
         return None, False

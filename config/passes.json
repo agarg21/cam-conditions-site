@@ -505,7 +505,7 @@
    "lon": -120.3477,
    "elev_ft": 7221,
    "route": "I-80",
-   "cc_route": "I-80",
+   "cc_route": "I-80", "lcs": {"districts": [3], "mp": [134.6, 198.2], "km": 10, "from": "Colfax", "to": "Floriston"},
    "between": "Sacramento and Reno",
    "read": true,
    "read_cams": [
@@ -581,7 +581,7 @@
    "lon": -120.03,
    "elev_ft": 7382,
    "route": "US 50",
-   "cc_route": "US-50",
+   "cc_route": "US-50", "lcs": {"districts": [3], "mp": [58.8, 103.7], "km": 10, "from": "Pollock Pines", "to": "South Lake Tahoe"},
    "between": "Placerville and South Lake Tahoe",
    "read_cams": [
     0,
@@ -640,7 +640,7 @@
    "lon": -118.87707,
    "elev_ft": 4144,
    "route": "I-5",
-   "cc_route": "I-5",
+   "cc_route": "I-5", "lcs": {"districts": [6, 7], "mp": [184.0, 220.8], "km": 25, "from": "Templin Highway", "to": "Highway 99"},
    "cc_km": 25,
    "between": "Santa Clarita and Bakersfield",
    "read_cams": [
@@ -677,7 +677,7 @@
    "lon": -119.00833,
    "elev_ft": 8047,
    "route": "US 395",
-   "cc_route": "US-395",
+   "cc_route": "US-395", "lcs": {"districts": [9], "mp": [259.0, 285.5], "km": 15, "from": "Mammoth Lakes", "to": "Lee Vining"},
    "cc_km": 15,
    "between": "Mammoth Lakes and Lee Vining",
    "webcam": {
@@ -708,7 +708,7 @@
    "lon": -119.18194,
    "elev_ft": 8143,
    "route": "US 395",
-   "cc_route": "US-395",
+   "cc_route": "US-395", "lcs": {"districts": [9], "mp": [285.4, 310.7], "km": 15, "from": "Lee Vining", "to": "Bridgeport"},
    "cc_km": 12,
    "between": "Lee Vining and Bridgeport",
    "webcam": {
@@ -779,7 +779,7 @@
    "lon": -122.3539,
    "elev_ft": 3945,
    "route": "I-5",
-   "cc_route": "I-5",
+   "cc_route": "I-5", "lcs": {"districts": [2], "mp": [727.6, 748.0], "km": 10, "from": "Dunsmuir", "to": "Weed"},
    "cc_km": 5,
    "between": "Mount Shasta and Weed",
    "read_cams": [
@@ -808,7 +808,7 @@
    "lon": -122.2139,
    "elev_ft": 4481,
    "route": "SR 89",
-   "cc_route": "SR-89",
+   "cc_route": "SR-89", "lcs": {"districts": [2], "mp": [233.0, 243.2], "km": 8, "from": "I-5", "to": "McCloud"},
    "cc_km": 6,
    "between": "Mount Shasta and McCloud",
    "webcam": {
@@ -833,7 +833,7 @@
    "lon": -121.76694,
    "elev_ft": 4325,
    "route": "SR 299",
-   "cc_route": "SR-299",
+   "cc_route": "SR-299", "lcs": {"districts": [2], "mp": [171.0, 189.0], "km": 15, "from": "Montgomery Creek", "to": "Burney"},
    "cc_km": 6,
    "between": "Redding and Burney",
    "webcam": {
@@ -864,7 +864,7 @@
    "lon": -120.86746,
    "elev_ft": 5754,
    "route": "SR 36",
-   "cc_route": "SR-36",
+   "cc_route": "SR-36", "lcs": {"districts": [2], "mp": [223.2, 244.0], "km": 12, "from": "Westwood", "to": "Susanville"},
    "cc_km": 6,
    "between": "Westwood and Susanville",
    "read_cams": [
@@ -908,7 +908,7 @@
    "lon": -120.0713,
    "elev_ft": 7202,
    "route": "SR 267",
-   "cc_route": "SR-267",
+   "cc_route": "SR-267", "lcs": {"districts": [3], "mp": [0.0, 11.0], "km": 12, "from": "Truckee", "to": "Kings Beach"},
    "cc_km": 8,
    "between": "Truckee and Kings Beach",
    "read_cams": [
