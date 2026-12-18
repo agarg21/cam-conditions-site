@@ -2255,6 +2255,45 @@ def hazard_words(kinds, t0, t1, hm):
     return out
 
 
+SNOW_SAID = re.compile(r"New snow accumulation of (less than |around )?(?:(\d+) to )?(\d+|one|half an)(?:-| )?inch(?:es)?( possible)?")
+PERIOD_MIN = timedelta(hours=3)  # a forecast period counts for the card when this much of it is inside the next OUTLOOK_HOURS
+
+
+def period_words(name):
+    """NWS's period name inside a sentence: 'This Afternoon' -> 'this afternoon', 'Friday Night' -> 'Friday night'."""
+    return name.lower() if re.match(r"(This|Today|Tonight|Overnight|Rest)\b", name) else name.replace(" Night", " night")
+
+
+def snow_said(nws, snow, t0, t1):
+    """NWS's own words for the new snow of the periods in the window, "10 to 14 in of new snow possible Friday", or "".
+
+    The gridpoint amounts of the same forecast run lower than its text: on 2026-12-18 at or below the low end of the worded
+    range in 86 of 135 periods (White Pass: 7.5 in against '10 to 14 inches' further down the same page). NWS does not say why, so nothing is
+    scaled: the words are quoted with the period they are for. "" when they name under an inch ("Under 1 in" says that), when
+    the gridpoint data has more than they do (then the larger number stays), or when it has no snow in those hours."""
+    out, most = [], 0.0
+    for x in (nws.get("periods") or [])[:3]:
+        try:
+            a, b = (max(datetime.fromisoformat(x["startTime"]), t0), min(datetime.fromisoformat(x["endTime"]), t1))
+        except (KeyError, TypeError, ValueError):
+            continue
+        m = SNOW_SAID.search(x.get("detailedForecast") or "")
+        if not m or b - a < PERIOD_MIN or total(snow, a, b) <= 0:
+            continue
+        how, lo, hi, maybe = m.groups()
+        hi = {"one": 1, "half an": 0.5}.get(hi) or int(hi)
+        most += hi + (0.5 if how == "around " else 0)
+        if how == "less than " and hi <= 1 or hi < 1:
+            continue
+        amt = f"{lo} to {hi} in" if lo else f"{(how or '').strip()} {hi} in".strip()
+        out.append((amt, maybe or "", period_words(x.get("name") or "")))
+    if not out or most < total(snow, t0, t1) / 25.4:
+        return ""
+    amt, maybe, name = out[0]
+    words = f"{amt} of new snow{maybe} {name}" + "".join(f" and {w} {n}" for w, _, n in out[1:])
+    return words[0].upper() + words[1:]
+
+
 def outlook_numbers(nws, elev_ft, now, tz, place, there):
     """Q15 "Next 12 hours" lines from NWS gridpoint data and alerts. Returns (label, lines, updated) or None.
 
@@ -2285,14 +2324,15 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
     if not temp or not pop:
         return None
     sn_in = total(snow, t0, t1) / 25.4
-    if sn_in >= 0.1:
+    said = snow_said(nws, snow, t0, t1)
+    if sn_in >= 0.1 or said:
         first = min(max(a, t0) for a, b, v in snow if v > 0 and b > t0 and a < t1)
         when = "" if first <= t0 + timedelta(minutes=30) else f", starting around {hm(first)}"
-        amt = "Under 1 in" if sn_in < 1 else f"About {round(sn_in)} in"
+        amt = said or ("Under 1 in" if sn_in < 1 else f"About {round(sn_in)} in") + " of new snow"
         if label:
-            lines.append(f"{amt} of new snow{when}.")
+            lines.append(f"{amt}{when}.")
         else:
-            label = f"{amt} of new snow{when}"
+            label = f"{amt}{when}"
     ice_in = total(ice, t0, t1) / 25.4
     if ice_in >= 0.01:
         if label:
@@ -2438,7 +2478,8 @@ def fc_note(o):
 
     def snow_words(t):  # "About 3 in of new snow, starting around 4 PM" -> "about 3 in of new snow in the next 12 h, starting ..."
         amt, _, start = t.rstrip(".").partition(", ")
-        return f"{amt[0].lower()}{amt[1:]} {win}" + (f", {start}" if start else "")
+        # NWS's own words name their period ("10 to 14 in of new snow possible Friday")
+        return f"{amt[0].lower()}{amt[1:]}" + (f" {win}" if amt.endswith("of new snow") else "") + (f", {start}" if start else "")
 
     soon = ""
     if label.startswith("NWS "):
