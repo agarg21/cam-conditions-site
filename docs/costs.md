@@ -1,4 +1,4 @@
-# Anthropic API bill, Conditions Now (2026-12-17 10:02Z)
+# Anthropic API bill, Conditions Now (2026-12-18 09:49Z)
 
 Aggregates only. Live readings = our student model first, then Sonnet when it is unsure (D21); 1 camera per calm pass every
 3 h in daylight (Q21c; calm Sonnet reads go through the Message Batches API at half price), 2 cameras about hourly when snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure
@@ -46,4 +46,5 @@ Readings stop for the month at the $40 cap (D11). Training labels and tests are 
 | 2026-12-14 | 0 | 0 | 0 | 202 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-15 | 0 | 0 | 0 | 215 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-16 | 0 | 0 | 0 | 168 | 0 | 0 | 0 | 0 (0) | 0.00 |
-| 2026-12-17 | 0 | 0 | 0 | 19 | 0 | 0 | 0 | 0 (0) | 0.00 |
+| 2026-12-17 | 0 | 0 | 0 | 231 | 0 | 0 | 0 | 0 (0) | 0.00 |
+| 2026-12-18 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 0 (0) | 0.00 |
