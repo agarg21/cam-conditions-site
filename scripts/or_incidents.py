@@ -43,6 +43,8 @@ KEEP = ("incident-id", "event-type-id", "event-subtype-id", "update-time", "crea
         "headline", "comments")
 
 _PRIVATE = re.compile(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+|\b[Cc]ontact(?:s|:| person| [A-Z][a-z]+ [A-Z])|(?i:\b(?:project|site|traffic) (?:manager|inspector|engineer|supervisor)\b|\bsuperintendent\b|\bforeman\b)")
+_RAMP = re.compile(r"\bramps?\b|\bexit \d+\w? (?:is |will be )?closed", re.I)
+_CALM = re.compile(r"traffic impacts: no traffic impacts", re.I)  # long urban projects that ODOT itself says change nothing for drivers
 _LIMIT = re.compile(r"\bclosed to (?:\w+ )?(?:commercial|truck|semi|vehicles|traffic)|\blocal traffic\b[^.]*\bonly\b|\bonly local traffic\b", re.I)
 
 
@@ -65,7 +67,8 @@ def slim(data):
         row = {k: r.get(k) for k in KEEP}
         row.update(headline=plain(r.get("headline")), comments=plain(r.get("comments")))
         row["location"] = {"route-id": loc.get("route-id"), "hwy-id": loc.get("hwy-id"), "direction": loc.get("direction"),
-                           "start-milepost": a.get("start-milepost"), "end-milepost": b.get("end-milepost"), "where": a.get("location-desc")}
+                           "start-milepost": a.get("start-milepost"), "end-milepost": b.get("end-milepost"), "where": a.get("location-desc"),
+                           "to": b.get("location-desc"), "at": [a.get("start-lat"), a.get("start-long")]}
         row["off-road-only"] = bool((r.get("off-hwy-lanes") or {}).get("affected-lanes")) and not (r.get("travel-lanes") or {}).get("affected-lanes")
         out.append(row)
     return {"updated": (data.get("organization-information") or {}).get("last-update-time"), "incidents": out}
@@ -86,8 +89,27 @@ def _time(s):
         return None
 
 
+def _town(s):
+    """ODOT's 'I-84, 19 miles West of La Grande' -> '19 miles west of La Grande'; a crossing after a town is left out."""
+    t = re.sub(r"^[^,]*,\s*", "", (s or "").strip())
+    t = re.sub(r"\bIntersection with [^,]*?\b(US|ORE?|I-?)\s?(\d+)\b", lambda m: f"the {'I-' if m[1][0] == 'I' else {'ORE': 'OR '}.get(m[1], m[1] + ' ')}{m[2]} junction", t)
+    t = re.sub(r",\s*(?:Intersection with .*|the \S+ ?\d+ junction)$", "", t)
+    t = re.sub(r"\b(North|South|East|West)(?= of\b)", lambda m: m[0].lower(), t)
+    return re.sub(r"^Intersection with ", "the junction with ", t)
+
+
+def place(a, b=None):
+    """'3 miles east of Pendleton', 'Pendleton to La Grande' (a long stretch, by town), 'near Portland', or ''."""
+    a, b = _town(a), _town(b)
+    if not b or a == b:
+        return a
+    a, b = (re.sub(r"^\d+ miles? \w+ of ", "", x) for x in (a, b))
+    return f"near {a}" if a == b else f"{a} to {b}"
+
+
 def rows(data, now):
-    """Every incident that can matter to a driver, with wa_alerts' keys plus "hwy" (ODOT's number) and "mps" (low, high milepost)."""
+    """Every incident that can matter to a driver, with wa_alerts' keys plus "hwy" (ODOT's number), "mps" (low, high milepost or None),
+    "route", "at" (lat, lon) and "spot" (where, in ODOT's words)."""
     out = []
     for r in data.get("incidents") or []:
         kind, sub, impact = str(r.get("event-type-id")), str(r.get("event-subtype-id")), str(r.get("impact-id"))
@@ -100,12 +122,14 @@ def rows(data, now):
             continue
         ms = [m for m in (_num(loc.get("start-milepost")), _num(loc.get("end-milepost"))) if m is not None]
         hwy = _num(loc.get("hwy-id"))
-        if not ms or hwy is None:
-            continue
         msg = " ".join(re.sub(r"(?<![.!?])$", ".", t.strip()) for t in (r.get("headline"), r.get("comments")) if (t or "").strip())
         desc = (r.get("impact-desc") or "").strip()
+        if closed and _RAMP.search(msg) and not wa_alerts.says_shut(msg):  # a closed ramp is not a closed highway
+            closed = False
         out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed, "planned": kind in PLANNED,
-                    "way": WAY.get(str(loc.get("direction")).upper(), ""), "hwy": int(hwy), "mps": (min(ms), max(ms)), "updated": up,
+                    "way": WAY.get(str(loc.get("direction")).upper(), ""), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
+                    "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "spot": place(loc.get("where"), loc.get("to")),
+                    "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,
                     "impact": "" if impact in QUIET or not desc else "ODOT lists it as \u201c" + desc + "\u201d" if closed else desc[:1].lower() + desc[1:],
                     "limit": bool(_LIMIT.search(msg))})
     return out
@@ -118,7 +142,7 @@ def on_pass(p, found_rows, now):
     out = []
     for r in found_rows:
         part = next((v for k, v in spec["hwy"].items() if int(k) == r["hwy"]), None)
-        if not part or r["mps"][0] > part[1] or r["mps"][1] < part[0]:
+        if not part or not r["mps"] or r["mps"][0] > part[1] or r["mps"][1] < part[0]:
             continue
         mp = (max(r["mps"][0], part[0]), min(r["mps"][1], part[1]))  # only the part of a long work zone that is on this road
         out.append(dict(r, mp=mp, off=max(mp[0] - ref, ref - mp[1], 0),
@@ -127,3 +151,16 @@ def on_pass(p, found_rows, now):
     return {"rows": out, "ref": ref, "sides": tuple(spec.get("sides") or web.get("sides", ("west", "east"))), "dot": "ODOT",
             "anchor": web.get("anchor") or ("the summit" if p.get("summit", True) else name), "name": name, "route": p["route"],
             "report": "road report", "road": f'{p["route"]} between {spec["from"]} and {spec["to"]}'}
+
+
+def on_road(c, found_rows, now, same):
+    """Every incident on a road page's route (corridors.json), matched by ODOT's route name, in the page's order. Projects that ODOT says
+    have no effect on traffic are left out."""
+    i = 0 if c.get("order") == "south-north" else 1
+    out = []
+    for r in found_rows:
+        if same(r["route"], c["route"]) and (r["closed"] or not r["calm"]):
+            mp = "" if not r["mps"] else f"MP {r['mps'][0]:g}" + (f" to {r['mps'][1]:g}" if r["mps"][1] != r["mps"][0] else "")
+            out.append(dict(r, at_words=", ".join(t for t in (r["way"], mp, r["spot"]) if t),
+                            old=not (r["fresh"] and r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+    return sorted(out, key=lambda r: r["at"][i] if isinstance(r["at"][i], (int, float)) else 0.0)

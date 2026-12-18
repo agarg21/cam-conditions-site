@@ -124,3 +124,28 @@ def label(found):
     if near:
         return f"Closed{way}"
     return f"{found['route']} closed{way} {where(min(full, key=lambda r: r['off']), dict(found, anchor=found['name']))}"
+
+
+def road_label(rows, route):
+    """The same for a road page (or_incidents.on_road, id_events.on_road): 'I-84 closed eastbound, 3 miles east of Pendleton', 'I-84
+    closed near Caldwell', 'I-84 closed in 2 places', or None."""
+    spots = {}
+    for r in shut({"rows": rows}):
+        spots.setdefault(r["spot"], set()).add(r["way"])
+    if not spots:
+        return None
+    if len(spots) > 1:
+        return f"{route} closed in {len(spots)} places"
+    (spot, ways), = spots.items()
+    way = f" {min(ways)}" if len(ways) == 1 and "" not in ways else ""
+    return f"{route} closed{way}" + (f" {spot}" if spot.startswith(("near ", "at ")) else f", {spot}" if spot else "")
+
+
+def road_top(rows):
+    """What a driver must see at the top of a road page: closures, then alerts that speak of one, then crashes and hazards of the last
+    two days, the newest first."""
+    found = {"rows": rows}
+    first = shut(found)
+    first += [r for r in maybe_shut(found) if r not in first]
+    rest = [r for r in rows if r not in first and not (r["planned"] or r.get("later") or r.get("old"))]
+    return first + sorted(rest, key=lambda r: r["updated"], reverse=True)

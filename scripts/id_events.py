@@ -27,6 +27,7 @@ PASSING_DAYS = 3  # a crash or hazard without an end time that Idaho 511 has not
 UNSURE_DAYS = 30  # a full closure without an end time, untouched for longer, is quoted but never the headline
 TOP_HOURS = 48    # an older crash or hazard is listed, but not at the top of the page
 FEED_TZ = ZoneInfo("America/Boise")  # the schedule's dates are Mountain wall time (always marked -07:00, in summer too); its hours are local
+PACIFIC_LAT = 45.42  # Idaho north of the Salmon River near Riggins is on Pacific time
 DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 _WAYS = re.compile(r"\s+(?:(?:north|south|east|west)bound|[NSEW]B)$", re.I)
 
@@ -89,6 +90,8 @@ def rows(data, now, tz):
             continue
         if re.search(r"\bramps?\b", msg, re.I):  # "Road Construction on ramp from I-90 Westbound to SH-41. All lanes closed."
             continue
+        if re.search(r"Mon, Tue, Wed, Thu, Fri, Sat, Sun: Paused all day", msg):  # a project on hold
+            continue
         work = kind == "roadwork"
         full = bool(r.get("IsFullClosure"))
         if not work and not full and not end and not (up and now - up <= timedelta(days=PASSING_DAYS)):
@@ -138,3 +141,18 @@ def on_pass(p, found_rows, road, now, km, same):
     return {"rows": out, "ref": 0, "sides": tuple(spec.get("sides") or ("west", "east")), "dot": "Idaho 511", "report": "road report",
             "anchor": spec.get("anchor") or "the summit", "name": name, "route": p["route"],
             "road": f'{p["route"]} between {spec["from"]} and {spec["to"]}'}
+
+
+def on_road(c, data, now, km, near, same):
+    """Every event on a road page's route (corridors.json), matched by road name, in the page's order. near(points): 'near Caldwell',
+    'Caldwell to Tuttle' or ''. US 95 crosses into Pacific time, so each event without a zone in its sentence gets the one of its place."""
+    i, out = 0 if c.get("order") == "south-north" else 1, []
+    for one in data or []:
+        north = isinstance(one.get("Latitude"), (int, float)) and one["Latitude"] > PACIFIC_LAT
+        for r in rows([one], now, ZoneInfo("America/Los_Angeles") if north else FEED_TZ):
+            if same(r["road"], c["route"]):
+                mp = re.search(r"\bM[MP] \(?(\d[\d.]*)\b", r["msg"])
+                spot = near(r["pts"]) or (f"at milepost {mp[1].rstrip('.')}" if mp else "")
+                out.append(dict(r, spot=spot, at_words=spot if not spot.startswith("at milepost") else "",  # its sentence names the direction and mileposts
+                                old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+    return sorted(out, key=lambda r: min(q[i] for q in r["pts"]))

@@ -611,7 +611,8 @@ def road_feeds(c):
     """(feeds with the road page's reports, feeds with its alerts)."""
     if c.get("source") == "caltrans-cc":
         return [reports.cc_name(d) for d in sorted({int(d) for x in c["cc_routes"] for d in cc_dists(x, c)})], []
-    return {"odot-rw": (["odot_rw_reports.json", "odot_rw_metadata.json"], []), "idaho-511": (["idaho_winterroads.json"], []),
+    return {"odot-rw": (["odot_rw_reports.json", "odot_rw_metadata.json"], ["odot_incidents.json"]),
+            "idaho-511": (["idaho_winterroads.json"], ["idaho_events.json"]),
             "wsdot-alerts": ((["wsdot_pass_reports.json"] if c.get("wsdot_passes") else []) + ["wsdot_road_alerts.json"],
                              ["wsdot_road_alerts.json"]),
             "nd-rcrs": (["nd_roads.json"], ["nd_alerts.json"]), "mdt-rwis": (["mdt_road_conditions.json"], []),
@@ -1290,14 +1291,14 @@ CORRIDOR_AGENCY = {
                 "meta": "ODOT crews write these reports, so some are hours old",
                 "expired": "are past ODOT’s expiry time", "expired_one": "ODOT marks it as past its expiry time",
                 "cams": "ODOT", "wording": "Chain and tire wording here is ODOT’s own and can change within the hour once snow falls.",
-                "desc": "every ODOT TripCheck road report on {route}, chain advisories"},
+                "desc": "every ODOT TripCheck road report and alert on {route}, chain advisories"},
     "idaho-511": {"state": "ID", "agency": "Idaho 511", "reports": "Idaho 511 road-condition segment", "site": "511.idaho.gov",
                   "meta": "Each segment shows when ITD last updated it",
                   "expired": f"were last updated more than {IDAHO_STALE_H} hours ago",
                   "expired_one": "",
                   "cams": "the Idaho Transportation Department",
                   "wording": "Road wording here is the Idaho Transportation Department’s own and can change within the hour once snow falls.",
-                  "desc": "every Idaho 511 road-condition segment on {route}"},
+                  "desc": "every Idaho 511 road-condition segment and alert on {route}"},
     "wsdot-alerts": {"state": "WA", "agency": "WSDOT", "reports": "WSDOT pass report and road report", "site": "wsdot.com",
                      "meta": "WSDOT writes these reports by hand and covers only some sections, so check the cameras for the rest",
                      "expired": f"were last updated more than {STALE_HOURS} hours ago", "expired_one": "",
@@ -1361,7 +1362,8 @@ CORRIDOR_SEGMENTS = {"odot-rw": odot_segments, "idaho-511": idaho_segments, "wsd
                      "nd-rcrs": nd_segments, "mdt-rwis": mdt_segments}
 ALERTS = {"wsdot-alerts": lambda run_dir, c: [a for a in wsdot_alert_rows(run_dir, c)
                                               if a["cat"] not in WSDOT_REPORT_CATS + WSDOT_SKIP_CATS],
-          "nd-rcrs": nd_alert_rows}
+          "nd-rcrs": nd_alert_rows, "odot-rw": lambda run_dir, c: odot_road_rows(run_dir, c), "idaho-511": lambda run_dir, c: idaho_road_rows(run_dir, c)}
+PLACED = ("odot-rw", "idaho-511")  # road pages whose alerts have a place, hours and a closure flag we read (wa_alerts.road_label, road_top)
 
 
 # 511MT map legend wording for each road-condition code (511mt.net legend, read 2026-11-28).
@@ -2514,13 +2516,15 @@ def note_text(note):
 # road page slug -> weather.along() at its places (road_points), set by build(): a road crosses many NWS zones, so each alert
 # says where it holds. The California pages also have a "Next 12 hours" card for one point: its alerts move to this card.
 ROAD_NWS = {}
+PASS_BY_SLUG = {}  # slug -> pass, set by build(): places to name on a road page
 ROAD_ALERTS_MAX, ROAD_PLACES_MAX = 8, 6  # SR 89 crosses five NWS offices: at 5 the Tahoe Winter Storm Watch was cut (2026-12-17)
 WINTER = re.compile(r"snow|winter|blizzard|\bic[ey]\b|freez", re.I)  # named before wind and fog of the same severity on a road
 
 
 # The few names that say too little on their own
 ROAD_PLACES = {"Division #1": "Spokane", "Vantage Br.": "Vantage Bridge", "Siskiyou": "I-5 milepost 10",
-               "runaway truck ramp (Laurel Hill)": "Laurel Hill", "SD State Line": "the South Dakota line"}
+               "runaway truck ramp (Laurel Hill)": "Laurel Hill", "SD State Line": "the South Dakota line", "Wye interchange": "Boise\u2019s Wye interchange",
+               "Valley interchange": "the Valley interchange", "Concrete (Cottonwood)": "Cottonwood"}
 
 
 def road_place(title):
@@ -3125,6 +3129,19 @@ def idaho_road_events(run_dir, p, roads):
     late, tz = feed_late(["idaho_events.json"]), ZoneInfo(p.get("tz") or "America/Boise")
     found = id_events.on_pass(p, id_events.rows(data, REPORTS.fetched, tz), roads[p["slug"]], REPORTS.fetched, km, lambda a, b: norm_route(a) == norm_route(b))
     return dict(found, t=late["t"] if late else REPORTS.fetched, tz=tz)
+
+
+def odot_road_rows(run_dir, c):
+    """or_incidents.on_road() for an Oregon road page; [] when ODOT's list did not load (road_feeds says so on the page)."""
+    data = load_run_json(run_dir, "odot_incidents.json")
+    return or_incidents.on_road(c, or_incidents.rows(data, REPORTS.fetched), REPORTS.fetched, lambda a, b: norm_route(a) == norm_route(b)) if data else []
+
+
+def idaho_road_rows(run_dir, c):
+    """id_events.on_road() for an Idaho road page; [] when Idaho 511's list did not load (road_feeds says so on the page)."""
+    spots = road_points(c, PASS_BY_SLUG)
+    return id_events.on_road(c, load_run_json(run_dir, "idaho_events.json"), REPORTS.fetched, km, lambda pts: closures.near({"at": pts}, spots, km),
+                             lambda a, b: norm_route(a) == norm_route(b))
 
 
 ALERT_QUOTE = 260  # characters of one agency alert on a page; the rest is a link away
@@ -4514,6 +4531,14 @@ def road_old_tag(segs, expired):
     return f'<span class="pass-row__road">{e(words)}</span>'
 
 
+def top_shows(alerts, r):
+    """Is this alert one of those a road page quotes in its verdict?"""
+    return any(x is r for x in wa_alerts.road_top(alerts)[:ROAD_TOP_MAX])
+
+
+ROAD_TOP_MAX, ROAD_ALERTS_OPEN = 3, 6  # alerts in a road page's verdict; with more alerts than this, road work is folded
+
+
 def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late=None, late_alerts=None):
     """A report-list road page (Q20a): every official report on the route, wording as published, plus the agency's cameras
     along it. ODOT TripCheck road & weather reports (/roads/i-84-oregon/; "order": west-east for US 26, south-north for
@@ -4538,6 +4563,9 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
                          f'so this list is incomplete. Check <a href="{link}">{ag["site"]}</a>.</p>')
         if worst not in ("closed", "snowice"):
             worst, label = "unknown", "Reports only partly loaded" if segs else "Report not loaded"
+    shut = wa_alerts.road_label(alerts, c["route"]) if c["source"] in PLACED else None
+    if shut:  # a closure on the agency's list comes before any report on the surface
+        worst, label = "closed", shut
     short, path = c["short"], f"/roads/{c['slug']}/"
     title = f"{short} {stname} Road Conditions & Webcams | Conditions Now"
     wsdot_pass_names = " and ".join(re.sub(r"\s+(I-\d+|US \d+|SR ?\d+)$", "", w["name"]).strip()  # "Manastash Ridge"
@@ -4579,22 +4607,48 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     where_now = hot_list(segs, lambda s: f'<li><strong>{e(where(s))}</strong>: {e(s["cond"])}</li>', noun, "sections",
                          "snow, ice or required chains" if c["source"] in ("odot-rw", "wsdot-alerts") else "snow or ice")
     old_words, old_loud = old_reports(segs, ag["expired"])
+    old_loud = old_loud and not shut  # the headline is then the alert, not a report
     trust = "trust the cameras more" if cams else f'check <a href="{link}">{ag["site"]}</a> too'  # Idaho refused: no image here
     old_note = (f'<p class="verdict__stale">Old report{"s" if len(segs) > 1 else ""}: {e(old_words)}, so {trust}.</p>'
                 if old_loud else "")
     n_closed = sum(1 for a in alerts if a["closed"])
-    if n_closed:  # closure alerts go at the top of the verdict, wording as published
+    alerts_now = ""  # right under a closure headline, else after the report counts
+    if c["source"] in PLACED:
+        top = wa_alerts.road_top(alerts)
+        if top:
+            alerts_now = ('<ul class="checklist">' + "".join(
+                f'<li><strong>{agency} {"closure" if r["closed"] and not r["planned"] else "alert"}</strong>'
+                f'{", " + e(r["at_words"]) if r["at_words"] else ""}: {e(alert_quote(r))}</li>' for r in top[:ROAD_TOP_MAX])
+                + (f'<li><a href="#alerts">{len(top) - ROAD_TOP_MAX} more {agency} alert{"s" if len(top) > ROAD_TOP_MAX + 1 else ""}</a> below</li>' if len(top) > ROAD_TOP_MAX else "")
+                + "</ul>")
+    elif n_closed:  # closure alerts go at the top of the verdict, wording as published
         where_now = ('<ul class="checklist">' + "".join(f'<li><strong>{agency} closure</strong>: {e(a["msg"])}</li>'
                                                         for a in [x for x in alerts if x["closed"]][:3])
                      + more_closures(n_closed - 3, agency, "alerts") + "</ul>") + where_now
+    closed_html = ""
+    if c["source"] in PLACED and not shut:
+        look = f'check <a href="{link}">{ag["site"]}</a> right before you drive.'
+        when_list = f"{agency}\u2019s alert list, checked {report_time(late_alerts, checked, tz)},"
+        maybe = wa_alerts.maybe_shut({"rows": alerts})
+        hours = " One is listed for other hours or days, below." if any(r.get("later") and r.get("full") for r in alerts) else ""
+        closed_html = '<dl class="answers"><dt>Road closed?</dt><dd>' + (
+            f'<strong>Yes, see the closed {noun[:-1]} above</strong> <span class="verdict__quote">{e(agency)}\u2019s road report says closed there: {look}</span>' if any(s_["lv"] == "closed" for s_ in segs) else
+            f'<strong>Not reported</strong> <span class="verdict__quote">{e(agency)}\u2019s alert list did not load at this check: {look}</span>' if no_alerts else
+            f'<strong>See {e(agency)}\u2019s alert above</strong> <span class="verdict__quote">It speaks of a closure or a limit for some traffic: read it, and {look}{hours}</span>' if maybe and top_shows(alerts, maybe[0]) else
+            f'<strong>No closure listed</strong> <span class="verdict__quote">{e(when_list)} marks none on {e(c["route"])} in {stname} now.{hours} '
+            f'A new crash or storm closure may not be on it yet: {look}</span>') + "</dd></dl>"
+    head_line = (f"{right_now(late_alerts, tz)} on {e(short)} in {stname}" if shut else
+                 f'{right_now(late, tz)}, {"the only" if len(segs) == 1 and not late_note else "worst"} {noun[:-1]} on {e(short)} in {stname}')
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
-                    f'<p class="verdict__source">{right_now(late, tz)}, {"the only" if len(segs) == 1 and not late_note else "worst"} {noun[:-1]} on {e(short)} in {stname}, from {dot}</p>'
+                    f'<p class="verdict__source">{head_line}, from {dot}</p>'
                     f'<h2 class="verdict__label">{e(label)}</h2>{late_note}{old_note}'
-                    f'<ul class="tally">{tally}</ul>{where_now}'
+                    f'{alerts_now if shut else ""}<ul class="tally">{tally}</ul>{"" if shut else alerts_now}{where_now}{closed_html}'
                     f'<p class="verdict__meta">{both_note}Wording as published by {ag["agency"]}. {ag["meta"]}'
                     f'{f"; {e(old_words)}, so {trust}" if old_words and not old_loud else ""}. '
                     + (f'{agency}\u2019s alerts did not load at this check: see <a href="{link}">{ag["site"]}</a> right before you drive.</p></section>'
-                       if no_alerts else
+                       if no_alerts and c["source"] not in PLACED else
+                       f'<a href="#alerts">{len(alerts)} {agency} alert{"s" if len(alerts) > 1 else ""} on {e(c["route"])}</a> below.</p></section>' if c["source"] in PLACED and alerts else
+                       "</p></section>" if c["source"] in PLACED else
                        f'{agency} lists {len(alerts) or "no"} {"other " if c["source"] == "wsdot-alerts" else ""}alert{"s" if len(alerts) != 1 else ""} on {e(c["route"])} now'
                        + (f' ({n_closed} marked as a closure)' if n_closed else "")
                        + f', below; check <a href="{link}">{ag["site"]}</a> right before you drive.</p></section>'
@@ -4606,10 +4660,34 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
         f'<span class="segments__where">{e(where(s))}</span>'
         + (f'<span class="segments__fc">{e(when(s))}</span>' if when(s) else "") + '</li>'
         for s in segs) or f'<li class="is-unknown"><span class="status-mark">{"Report not loaded" if late else "No current report"}</span></li>'
+    def placed_li(r):
+        """One alert of an agency whose rows we place: what, where and the agency's words, then its own delay estimate and time."""
+        up, words = r["updated"], alert_quote(r, 420)
+        shown = r["closed"] and not r["planned"]
+        meta = "; ".join(x for x in (r["impact"], f"{agency} updated " + (f"{up.astimezone(tz):%b %-d, %Y}" if fetched - up > timedelta(days=2) else hm(up, tz, True)) if up else "") if x)
+        return (f'<li class="{"is-closed" if shown else "is-unknown"}"><span class="status-mark">{e(r["cat"])}{f" ({agency} flags a road closure)" if shown and r["cat"] != "Closure" else ""}</span>'
+                f'<span class="segments__where">{f"""<strong>{e(r["at_words"][:1].upper() + r["at_words"][1:])}</strong>: """ if r["at_words"] else ""}{e(words)}</span>'
+                f'<span class="segments__fc">{e(meta[:1].upper() + meta[1:])}</span></li>')
+
     def alert_when(a):
         return f'{agency} updated {a["updated"].astimezone(tz).strftime("%-I:%M %p %Z, %b %-d, %Y")}' if a["updated"] else ""
     alerts_html = ""
-    if c["source"] in ALERTS:
+    left = {"odot-rw": "Rest areas, ramps, projects that ODOT says have no effect on traffic, and crash or weather notices it has not touched for 3 days are left out.",
+            "idaho-511": "Ramps, projects on hold and crashes it has not touched for 3 days are left out; work that starts within a week is listed."}.get(c["source"], "")
+    if c["source"] in PLACED and not (alerts or no_alerts):
+        alerts_html = (f'<h2 id="alerts">{agency} alerts on {e(short)}</h2><p class="note">No crash, closure, hazard or road work that affects traffic on {agency}\u2019s list now, '
+                       f'checked {report_time(late_alerts, checked, tz)}. {left}</p>')
+    elif c["source"] in PLACED and no_alerts:
+        alerts_html = f'<h2 id="alerts">{agency} alerts on {e(short)}</h2><p class="note">{agency}\u2019s alerts did not load at this check: see <a href="{link}">{ag["site"]}</a>.</p>'
+    elif c["source"] in PLACED:
+        work = [r for r in alerts if (r["planned"] or r.get("later")) and not r["closed"]] if len(alerts) > ROAD_ALERTS_OPEN else []
+        seen = [r for r in alerts if not any(r is w for w in work)]
+        fold = (f'<details class="segments-more"><summary>{len(work)} notice{"s" if len(work) > 1 else ""} of road work</summary><ul class="segments">{"".join(map(placed_li, work))}</ul></details>'
+                if work else "")
+        alerts_html = (f'<h2 id="alerts">{agency} alerts on {e(short)}</h2>' + (f'<ul class="segments">{"".join(map(placed_li, seen))}</ul>' if seen else "") + fold
+                       + f'<p class="note">Crashes, closures, hazards and road work as {agency} lists them, {"south to north" if c.get("order") == "south-north" else "west to east"}, '
+                       f'checked {report_time(late_alerts, checked, tz)}. {left}</p>')
+    elif c["source"] in ALERTS:
         alerts_html = (f'<h2 id="alerts">{agency} alerts on {e(short)}</h2><ul class="segments">' + "".join(
             f'<li class="{"is-closed" if a["closed"] else "is-unknown"}"><span class="status-mark">{e(a["cat"])}'
             f'{f" ({agency} flags a road closure)" if a["closed"] and a["cat"] != "Closure" else ""}</span>'
@@ -4688,14 +4766,20 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                     alerts = ALERTS[c["source"]](run_dir, c)
                 except Exception as ex:
                     print(f"alerts failed for {c['slug']}: {type(ex).__name__}: {ex}")
+                    alerts = None
             late, late_alerts = map(feed_late, road_feeds(c))
+            if alerts is None:  # never "no alerts" when we could not read them
+                alerts, late_alerts = [], {"t": None, "shown": False, "none": road_feeds(c)[1]}
+            said = f"on {ag['agency']}\u2019s alert list" if c["source"] in PLACED and (shut := wa_alerts.road_label(alerts, c["route"])) else ""
+            if said:
+                print(f"{ag['agency']} alerts: {c['slug']}: {shut}")
             page, worst, label = build_report_corridor(c, segs, cams, fetched, alerts, manifest, late, late_alerts)
             rtz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
             old_words, loud = old_reports(segs, ag["expired"])
             ROAD_STATUS[c["slug"]] = (worst, label, "; ".join(x for x in (
                 f"as of {hm(late['t'], rtz, True)}" if late and late["shown"] else "",
-                (old_words if len(segs) == 1 else f"old reports: {old_words}") if loud else "") if x),
-                worst_of(segs, ag["agency"], c["source"]) if segs else "")
+                (old_words if len(segs) == 1 else f"old reports: {old_words}") if loud and not said else "") if x),
+                said or (worst_of(segs, ag["agency"], c["source"]) if segs else ""))
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
@@ -4709,8 +4793,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
-                f'<span class="pass-row__road">{e(worst_of(segs, ag["agency"], c["source"])) if segs or not late else ""}</span>'
-                f'{road_chain_tag(segs)}{road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}'
+                f'<span class="pass-row__road">{e(said or worst_of(segs, ag["agency"], c["source"])) if said or segs or not late else ""}</span>'
+                f'{road_chain_tag(segs)}{"" if said else road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}'
                 + (f'<span class="pass-row__fc">{zoned(e(note_text(note)), rtz, board, fetched)}</span>' if note_text(note) else "")
                 + f'</span>{thumb}</a></li>'), note))
             continue
@@ -5279,6 +5363,7 @@ def build():
     checked = fetched.astimezone(TZ).strftime("%-I:%M %p %Z")
     global REPORTS
     REPORTS = reports.Reports(run_dir, fetched)
+    PASS_BY_SLUG.update({p["slug"]: p for p in passes})
     cc_districts = {int(p["source"].rsplit("-d", 1)[1]) for p in passes if p.get("source", "").startswith("caltrans-cwwp2-d")}
     path_cor = os.path.join(ROOT, "config", "corridors.json")
     road_lcs = []
