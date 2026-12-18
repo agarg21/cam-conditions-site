@@ -6,6 +6,7 @@ Writes to out/<UTC date>/<UTC time>/:
   manifest.json                 what was fetched, sizes, hashes, HTTP status
   wsdot_pass_reports.json       WSDOT's official road/weather/restriction text
   idaho_winterroads.json        Idaho 511 road-condition segments (needs IDAHO511_KEY)
+  idaho_events.json             Idaho 511 events: crashes, closures, road work (needs IDAHO511_KEY; slimmed by id_events.slim: no crew comments)
   odot_rw_reports.json          ODOT TripCheck road & weather reports (needs ODOT_KEY)
   odot_rw_metadata.json         ODOT code lists for those reports
   odot_incidents.json           ODOT TripCheck incidents: crashes, closures, road work (needs ODOT_KEY; slimmed by or_incidents.slim)
@@ -29,6 +30,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
+import id_events
 import or_incidents
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,6 +56,7 @@ def wsdot_reports():
 
 
 IDAHO_ROADS = "https://511.idaho.gov/api/v3/get/winterroads?key={key}&format=json"
+IDAHO_EVENTS = "https://511.idaho.gov/api/v2/get/event?key={key}&format=json"
 ODOT_API = "https://api.odot.state.or.us/tripcheck/{path}"
 
 
@@ -72,7 +75,7 @@ MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 51
 # call them), no faster than every 5 minutes (we run every ~15). Geometry is dropped: pages need only the attributes.
 ND_FEEDS = {"nd_roads.json": "https://travelfiles.dot.nd.gov/geojson_nc/roads.json",
             "nd_alerts.json": "https://travelfiles.dot.nd.gov/geojson_nc/alerts.json"}
-SLIM = {*ND_FEEDS, "odot_incidents.json"}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
+SLIM = {*ND_FEEDS, "odot_incidents.json", "idaho_events.json"}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
 IOWA_GRAPHQL = "https://511ia.org/api/graphql"  # what 511ia.org's map reads (CARS); D13 consent covers road-condition wording
 IOWA_QUERY = ("query MapFeatures($input: MapFeaturesArgs!) { mapFeaturesQuery(input: $input) { mapFeatures "
               "{ bbox tooltip uri ... on Event { title description priority color } } error { message type } } }")
@@ -120,6 +123,8 @@ def slim(fname, body, routes):
     d = json.loads(body)
     if fname == "odot_incidents.json":
         return json.dumps(or_incidents.slim(d), separators=(",", ":")).encode()
+    if fname == "idaho_events.json":
+        return json.dumps(id_events.slim(d), separators=(",", ":")).encode()
     feats = d.get("features") or []
     for f in feats:
         f.pop("geometry", None)
@@ -155,6 +160,7 @@ def keyed_feeds():
     feeds = {}
     if os.environ.get("IDAHO511_KEY"):
         feeds["idaho_winterroads.json"] = (IDAHO_ROADS.format(key=os.environ["IDAHO511_KEY"]), {})
+        feeds["idaho_events.json"] = (IDAHO_EVENTS.format(key=os.environ["IDAHO511_KEY"]), {})
     if os.environ.get("ODOT_KEY"):
         hdr = {"Ocp-Apim-Subscription-Key": os.environ["ODOT_KEY"]}
         feeds["odot_rw_reports.json"] = (ODOT_API.format(path="RW/Reports"), hdr)

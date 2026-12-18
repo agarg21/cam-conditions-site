@@ -37,6 +37,7 @@ SHAPE = {
     "wsdot_pass_reports.json": lambda d: isinstance(d, list) and len(d) > 0,
     "wsdot_road_alerts.json": lambda d: isinstance(d["features"], list),
     "idaho_winterroads.json": lambda d: isinstance(d, list) and len(d) > 0,
+    "idaho_events.json": lambda d: isinstance(d, list) and len(d) > 0,  # ~100 rows statewide, as for ODOT below
     "odot_rw_reports.json": lambda d: isinstance(d["road-weather-reports"], list),
     "odot_rw_metadata.json": lambda d: bool(d["road-weather-items"]),
     "odot_incidents.json": lambda d: len(d["incidents"]) > 0,  # ~90 rows statewide: an empty list is a broken answer, not a clear road

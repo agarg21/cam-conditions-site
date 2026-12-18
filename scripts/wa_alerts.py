@@ -98,9 +98,10 @@ def shut(found):
 
 def maybe_shut(found):
     """Alerts about a closure that the agency does not flag as one now, or that is planned work, or (ODOT) a road open to some traffic
-    only: quoted, never a "Closed" headline. ODOT's road work is left out unless flagged: its comments name side streets too."""
+    only: quoted, never a "Closed" headline. ODOT's road work is left out unless flagged: its comments name side streets too. So is
+    anything that Idaho 511's own schedule says is not in force now ("later")."""
     return [r for r in (found or {}).get("rows", []) if (r["closed"] and r["planned"])
-            or (not r["closed"] and not ("hwy" in r and r["planned"]) and (r.get("limit") or says_shut(r["msg"])))]
+            or (not r["closed"] and not r.get("later") and not ("hwy" in r and r["planned"]) and (r.get("limit") or says_shut(r["msg"])))]
 
 
 def where(r, found):

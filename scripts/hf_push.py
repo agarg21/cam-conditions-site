@@ -34,7 +34,7 @@ HIST = os.path.join(ROOT, "history")
 HIST_PULLED, HIST_DIRTY = os.path.join(HIST, ".pulled"), os.path.join(HIST, ".dirty")
 
 
-HOURLY = ("idaho_winterroads.json", "iowa_winter_driving.json", "odot_rw_reports.json",
+HOURLY = ("idaho_winterroads.json", "idaho_events.json", "iowa_winter_driving.json", "odot_rw_reports.json",
           "odot_rw_metadata.json", "odot_incidents.json", "mdt_road_conditions.json", "nd_roads.json")
 RUN_DIR = re.compile(r"raw/(\d{4}-\d{2}-\d{2})/(\d{4})/([^/]+)$")
 
