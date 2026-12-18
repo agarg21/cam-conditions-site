@@ -329,8 +329,9 @@ def idaho_joins():
             continue
         d, own = near[0]
         print(f"\n  -- {p['slug']} ({p['route']}): {d:.2f} km | own {say(by[own])} | {len(lines[own])} lines")
-        if len(near) > 1:
-            print(f"     next nearest on the route: {near[1][0]:.2f} km | {say(by[near[1][1]])}")
+        for d2, i in near[1:]:
+            if d2 < 35:
+                print(f"     also on the route: {d2:.2f} km | {say(by[i])} | ends " + "; ".join(f"{q[0]:.5f},{q[1]:.5f}" for q in ends(i)))
         for q in ends(own):
             print(f"     end {q[0]:.5f},{q[1]:.5f} | {km(p['lat'], p['lon'], *q):.1f} km from the summit")
             for r in rows:
