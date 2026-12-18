@@ -1,24 +1,24 @@
 
 === Idaho CCTV probe from this runner
-  CCTV probe 460: HTTP 403 | text/html | server CloudFront | b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">\n<HTML><HEAD><META HTTP-EQUIV="Content-Type" CONTENT="text'
-  CCTV probe 388: HTTP 403 | text/html | server CloudFront | b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">\n<HTML><HEAD><META HTTP-EQUIV="Content-Type" CONTENT="text'
+  CCTV probe 460: HTTP 200 | image/jpeg | 56364 bytes | starts b'\xff\xd8\xff\xdb'
+  CCTV probe 388: HTTP 200 | image/jpeg | 67850 bytes | starts b'\xff\xd8\xff\xdb'
 
 === WSDOT MountainPassConditions: HTTP 200
   1 | Blewett Pass US 97 | 47.335298205,-120.581068216 | elev 4102 | road Compact snow and ice. | /Date(1797557989553-0800)/
   2 | Cayuse Pass SR 123 | 46.865575,-121.53611 | elev 4675 | road SR 123 Cayuse Pass is closed for the season. For outdoor recreational information visit the Mount Rainier National Park road status page: https://www.nps.gov/mora/planyourvisit/road-status.htm | /Date(1796975313780-0800)/
   3 | Chinook Pass SR 410 | 46.8717,-121.515483 | elev 5430 | road SR 410 Chinook Pass is closed for the season due to adverse conditions and avalanche risk. Eastbound closure is at milepost 57, Crystal Mountain Boulevard, 12 miles west of the summit. Westbound closure is at milepost 74.5, Morse Creek, 5 miles east of the summit. | /Date(1796974852780-0800)/
   5 | Crystal to Greenwater SR 410 | 47.073008417,-121.577912874 | elev 2600 | road Bare and wet. | /Date(1797519630053-0800)/
-  15 | Disautel Pass SR 155 | 48.281757946,-119.143406439 | elev 3252 | road 1" new on roadway.  | /Date(1797538462877-0800)/
+  15 | Disautel Pass SR 155 | 48.281757946,-119.143406439 | elev 3252 | road Snow, slush and ice.  | /Date(1797560758630-0800)/
   14 | Loup Loup Pass SR 20 | 48.387763059,-119.889745723 | elev 4020 | road Compact snow and ice.  | /Date(1797543402303-0800)/
-  13 | Manastash Ridge I-82 | 46.881665326,-120.424877484 | elev 2672 | road Bare and wet | /Date(1797551469750-0800)/
+  13 | Manastash Ridge I-82 | 46.881665326,-120.424877484 | elev 2672 | road Bare and wet | /Date(1797565568470-0800)/
   6 | Mt. Baker Hwy SR 542 | 48.864609918,-121.668538475 | elev 4250 | road Bare and wet with compact snow and ice in places. | /Date(1797544588970-0800)/
   7 | North Cascade Hwy SR 20 | 48.503490448,-120.711911906 | elev 5477 | road SR 20 North Cascades Highway is closed for the winter from the Ross Dam trailhead at milepost 134, across Washington and Rainy passes, to the Silver Star Gate at Milepost 171, 21 miles west of Winthrop.  | /Date(1796744731533-0800)/
   8 | Satus Pass US 97 | 45.984722,-120.653611 | elev 3107 | road Bare and Wet | /Date(1797543747087-0800)/
   9 | Sherman Pass SR 20 | 48.606667,-118.48 | elev 5575 | road Compact snow and ice. | /Date(1797545851833-0800)/
-  11 | Snoqualmie Pass I-90 | 47.41,-121.405833 | elev 3022 | road Snow and slush in places | /Date(1797554879597-0800)/
-  10 | Stevens Pass US 2 | 47.745,-121.093333 | elev 4061 | road Snow and slush on roadway. | /Date(1797553708780-0800)/
+  11 | Snoqualmie Pass I-90 | 47.41,-121.405833 | elev 3022 | road Bare and wet with slush in places. | /Date(1797563522913-0800)/
+  10 | Stevens Pass US 2 | 47.745,-121.093333 | elev 4061 | road Snow and slush on roadway. | /Date(1797563328070-0800)/
   17 | Tiger Mountain SR18 | 47.465743292,-121.926995269 | elev 1377 | road Reports have ended for this season. Traditionally weather and road conditions are reported from November 1 to April 1. Should adverse weather occur that will impact travel, updates will be provided as information is available | /Date(1796975825907-0800)/
-  16 | Wauconda Pass SR 20 | 48.726184869,-118.959520117 | elev 4310 | road Compact snow and ice on roadway. | /Date(1797551285070-0800)/
+  16 | Wauconda Pass SR 20 | 48.726184869,-118.959520117 | elev 4310 | road Compact snow and ice with slush in places. | /Date(1797562793713-0800)/
   12 | White Pass  US 12 | 46.638333,-121.39 | elev 4500 | road Snow and slush on roadway | /Date(1797557438467-0800)/
 
 === WSDOT HighwayCameras: HTTP 200
@@ -361,8 +361,8 @@
      also on the route: 18.29 km | 746 | SH-55 | Jct I-84/Jct SH-44 (Eagle Road) from MP 36 to MP 43 | Dry | [] | ends 43.59637,-116.35465; 43.66239,-116.35465; 43.69093,-116.35397
      also on the route: 29.36 km | 489 | SH-55 | Banks/Smith's Ferry from MP 79 to MP 97 | Icy Patches | ['Animals on Roadway', 'Rock Fall'] | ends 44.30295,-116.08827; 44.08437,-116.11477
      end 43.91811,-116.19701 | 9.9 km from the summit
-        joins 488 | SH-55 | Horseshoe Bend/Banks from MP 65 to MP 79 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.05 km
         joins 447 | SH-52 | Emmett/Horseshoe Bend from MP 30 to MP 54 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.06 km
+        joins 488 | SH-55 | Horseshoe Bend/Banks from MP 65 to MP 79 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.05 km
      end 43.83477,-116.24525 | 0.2 km from the summit
         joins 444 | SH-55 | Jct SH-44/Spring Valley from MP 44 to MP 54 | Dry | [] | gap 0.11 km
 
@@ -505,116 +505,131 @@
       0.6 km | 521 | HayesHillSummit | 42.32996,-123.59136 | US199 MP 16.0 | http://www.TripCheck.com/roadcams/cams/HayesHillSummit_pid2523.JPG | US199 at Hayes Hill
 
 === ODOT RW/Reports nearest each pass above (build_site uses same route <= 10 km)
-  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-17T15:26:33.517-08:00
-  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-12-17T15:26:23.34-08:00
-  Smith Hill Summit I-5: 0.7 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-17T15:26:33.517-08:00
-  Smith Hill Summit I-5: 0.8 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-12-17T15:26:23.34-08:00
-  Stage Road Pass I-5: 0.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-17T15:26:33.517-08:00
-  Stage Road Pass I-5: 0.1 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-12-17T15:26:23.34-08:00
+  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-17T20:10:22.64-08:00
+  Sexton Summit I-5 (GNIS Sexton Mountain Pass): 1.0 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-12-17T20:10:15.57-08:00
+  Smith Hill Summit I-5: 0.7 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-17T20:10:22.64-08:00
+  Smith Hill Summit I-5: 0.8 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-12-17T20:10:15.57-08:00
+  Stage Road Pass I-5: 0.0 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-17T20:10:22.64-08:00
+  Stage Road Pass I-5: 0.1 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-12-17T20:10:15.57-08:00
   Canyon Creek Pass I-5: 0.6 km | CANYON CREEK PASS | I5 MP 87.4-99.1 | road 1.0 | entry 2026-12-17T15:14:24.81-08:00
-  Canyon Creek Pass I-5: 12.5 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-17T15:26:33.517-08:00
+  Canyon Creek Pass I-5: 12.5 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-17T20:10:22.64-08:00
   Bennett Pass OR 35: 0.3 km | BENNETT PASS/MT HOOD MEADOWS | OR35 MP 62.0-68.0 | road 2.0 | entry 2026-12-17T15:31:15.273-08:00
   Bennett Pass OR 35: 2.0 km | WHITE RIVER | OR35 MP 60.0-62.0 | road 2.0 | entry 2026-12-17T15:14:08.193-08:00
-  Ochoco Pass US 26: 47.8 km | CONDON | OR19 MP 22.1-73.6 | road 1.0 | entry 2026-12-17T15:01:53.483-08:00
-  Ochoco Pass US 26: 63.3 km | SHANIKO | US97 MP 56.04-56.04 | road 1.0 | entry 2026-12-17T15:03:13.19-08:00
-  Dixie Summit US 26: 8.4 km | AUSTIN | US26 MP 190.47-191.3 | road 0.0 | entry 2026-12-17T15:06:23.45-08:00
-  Dixie Summit US 26: 8.8 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 0.0 | entry 2026-12-17T15:06:26.287-08:00
-  Blue Mountain Summit US 26: 8.6 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 0.0 | entry 2026-12-17T15:06:26.287-08:00
-  Blue Mountain Summit US 26: 11.5 km | AUSTIN | US26 MP 190.47-191.3 | road 0.0 | entry 2026-12-17T15:06:23.45-08:00
-  Battle Mountain Summit US 395: 0.5 km | BATTLE MT SUMMIT | US395 MP 33.6-42.5 | road 2.0 | entry 2026-12-17T15:02:11.123-08:00
-  Battle Mountain Summit US 395: 26.4 km | PENDLETON SOUTH | US395 MP 3.0-15.0 | road 1.0 | entry 2026-12-17T15:04:36.113-08:00
-  Ritter Butte Summit US 395: 0.8 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-12-17T15:02:27.79-08:00
-  Ritter Butte Summit US 395: 44.8 km | BATTLE MT SUMMIT | US395 MP 33.6-42.5 | road 2.0 | entry 2026-12-17T15:02:11.123-08:00
-  Beech Creek Summit US 395: 27.1 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-12-17T15:02:27.79-08:00
-  Beech Creek Summit US 395: 49.2 km | AUSTIN | US26 MP 190.47-191.3 | road 0.0 | entry 2026-12-17T15:06:23.45-08:00
+  Ochoco Pass US 26: 0.1 km | OCHOCO SUMMIT | US26 MP 57.3-50.0 | road 2.0 | entry 2026-12-17T20:09:52.947-08:00
+  Ochoco Pass US 26: 47.8 km | CONDON | OR19 MP 22.1-73.6 | road 1.0 | entry 2026-12-17T20:01:52.803-08:00
+  Dixie Summit US 26: 8.4 km | AUSTIN | US26 MP 190.47-191.3 | road 6.0 | entry 2026-12-17T20:11:55.767-08:00
+  Dixie Summit US 26: 8.8 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 6.0 | entry 2026-12-17T20:12:17.58-08:00
+  Blue Mountain Summit US 26: 8.6 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 6.0 | entry 2026-12-17T20:12:17.58-08:00
+  Blue Mountain Summit US 26: 11.5 km | AUSTIN | US26 MP 190.47-191.3 | road 6.0 | entry 2026-12-17T20:11:55.767-08:00
+  Battle Mountain Summit US 395: 0.5 km | BATTLE MT SUMMIT | US395 MP 33.6-42.5 | road 2.0 | entry 2026-12-17T20:02:43.533-08:00
+  Battle Mountain Summit US 395: 26.4 km | PENDLETON SOUTH | US395 MP 3.0-15.0 | road 1.0 | entry 2026-12-17T20:04:57.7-08:00
+  Ritter Butte Summit US 395: 0.8 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-12-17T20:02:49.977-08:00
+  Ritter Butte Summit US 395: 14.3 km | LONG CREEK MT | US395 MP 90.49-97.18 | road 2.0 | entry 2026-12-17T20:12:58.81-08:00
+  Beech Creek Summit US 395: 8.8 km | LONG CREEK MT | US395 MP 90.49-97.18 | road 2.0 | entry 2026-12-17T20:12:58.81-08:00
+  Beech Creek Summit US 395: 27.1 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-12-17T20:02:49.977-08:00
   Tombstone Pass US 20: 2.0 km | TOMBSTONE | US20 MP 52.5-71.59 | road 2.0 | entry 2026-12-17T15:23:21.577-08:00
   Tombstone Pass US 20: 11.6 km | SANTIAM PASS SMT | US20 MP 71.59-88.0 | road 2.0 | entry 2026-12-17T15:46:13.5-08:00
   Stinkingwater Pass US 20: 1.1 km | STINKINGWATER SUMMIT | US20 MP 154.2-166.6 | road 1.0 | entry 2026-12-17T15:07:59.763-08:00
-  Stinkingwater Pass US 20: 36.2 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 2.0 | entry 2026-12-17T15:06:58.017-08:00
+  Stinkingwater Pass US 20: 36.2 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 1.0 | entry 2026-12-17T20:14:20.937-08:00
   Drinkwater Pass US 20: 16.1 km | STINKINGWATER SUMMIT | US20 MP 154.2-166.6 | road 1.0 | entry 2026-12-17T15:07:59.763-08:00
-  Drinkwater Pass US 20: 53.3 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 2.0 | entry 2026-12-17T15:06:58.017-08:00
-  Hayes Hill Summit US 199: 0.2 km | HAYES HILL SMT | US199 MP 14.0-17.0 | road 1.0 | entry 2026-12-17T15:26:51.933-08:00
-  Hayes Hill Summit US 199: 30.9 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-12-17T15:26:23.34-08:00
+  Drinkwater Pass US 20: 53.3 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 1.0 | entry 2026-12-17T20:14:20.937-08:00
+  Hayes Hill Summit US 199: 0.2 km | HAYES HILL SMT | US199 MP 14.0-17.0 | road 1.0 | entry 2026-12-17T20:10:34.34-08:00
+  Hayes Hill Summit US 199: 30.9 km | SEXTON PASS TO STAGE PASS NB | I5 MP 66.0-81.0 | road 1.0 | entry 2026-12-17T20:10:15.57-08:00
 
 === ODOT RW/Reports: HTTP 200
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "road-weather-reports": [{"station-id": "int", "entry-time": "str", "expiry-time": "str", "location": {"location-name": "str", "route-id": "str", "hwy-id": "str", "start-location": "dict", "end-location": "dict"}, "air-temperature": "float", "snowfall-accum-rate": "float", "adjacent-snow-depth": "float", "weather-conditions": {"weather-id": "float"}, "road-conditions": {"road-cond-id": "float"}, "commercial-vehicle-restriction": {"restriction-id": "float", "restriction-type": "str"}, "driving-restriction": {"restriction-id": "str", "restriction-start-milepost": "float", "restriction-end-milepost": "float"}, "comments": "str"}]}
-  93 items
+  103 items
+   {"station-id": 170, "entry-time": "2026-12-17T20:09:22.66-08:00", "expiry-time": "2026-12-18T04:09:22.347-08:00", "location": {"location-name": "MT BACHELOR", "route-id": "HWY372", "hwy-id": "372", "start-location": {"start-lat": 43.99031, "start-long": -121.43015, "start-milepost": 9.0}, "end-location": {"end-lat": 44.00237, "end-long": -121.66622, "end-milepost": 21.98}}, "air-temperature": -1.7, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 13.0, "weather-conditions": {"weather-id": 2.0}, "road-conditions": {"road-cond-id": 6.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
    {"station-id": 41, "entry-time": "2026-12-17T15:13:18.703-08:00", "expiry-time": "2026-12-17T23:11:00-08:00", "location": {"location-name": "N DOUGLAS COUNTY LINE", "route-id": "I5", "hwy-id": "1", "start-location": {"start-lat": 43.68094, "start-long": -123.19749, "start-milepost": 160.0}, "end-location": {"end-lat": 43.75373, "end-long": -123.13819, "end-milepost": 168.0}}, "air-temperature": 8.3, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 0.0, "weather-conditions": {"weather-id": 3.0}, "road-conditions": {"road-cond-id": 1.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
-   {"station-id": 43, "entry-time": "2026-12-17T15:13:36.743-08:00", "expiry-time": "2026-12-17T23:13:00-08:00", "location": {"location-name": "RICE HILL", "route-id": "I5", "hwy-id": "1", "start-location": {"start-lat": 43.51584, "start-long": -123.31421, "start-milepost": 146.49}, "end-location": {"end-lat": 43.53806, "end-long": -123.29154, "end-milepost": 148.49}}, "air-temperature": 8.9, "snowfall-accum-rate": 0.0, "adjacent-snow-depth": 0.0, "weather-conditions": {"weather-id": 3.0}, "road-conditions": {"road-cond-id": 1.0}, "commercial-vehicle-restriction": {"restriction-id": 0.0, "restriction-type": "No Restriction"}, "driving-restriction": {"restriction-id": "A", "restriction-start-milepost": 0.0, "restriction-end-milepost": 0.0}, "comments": ""}
 
 === ODOT RW/Metadata: HTTP 200
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "road-weather-items": {"weather-condition-list": [{"weather-id": "int", "weather-desc": "str"}], "road-condition-list": [{"road-cond-id": "int", "road-cond-desc": "str"}], "commercial-vehicle-restriction-list": [{"restriction-id": "int", "restriction-desc": "str", "restriction-type": "str"}], "driving-restriction-list": [{"restriction-id": "str", "restriction-desc": "str"}]}}
   0 items
 
-=== CORRIDOR ODOT RW/Reports: HTTP 200, 93 reports; route ids seen: ['I5', 'I84', 'OR138', 'OR140', 'OR173', 'OR19', 'OR204', 'OR22', 'OR230', 'OR238', 'OR273', 'OR3', 'OR31', 'OR35', 'OR42', 'OR58', 'OR6', 'OR62', 'OR66', 'OR7', 'OR82', 'US197', 'US199', 'US20', 'US26', 'US30', 'US395', 'US95', 'US97']
+=== CORRIDOR ODOT RW/Reports: HTTP 200, 103 reports; route ids seen: ['HWY372', 'I5', 'I84', 'OR11', 'OR138', 'OR140', 'OR173', 'OR19', 'OR204', 'OR207', 'OR22', 'OR230', 'OR238', 'OR273', 'OR3', 'OR31', 'OR35', 'OR42', 'OR58', 'OR6', 'OR62', 'OR66', 'OR7', 'OR82', 'OR86', 'US197', 'US199', 'US20', 'US26', 'US30', 'US395', 'US95', 'US97']
+
+  -- ODOT road-condition-list: No Report; Bare Pavement; Spots of Ice; Black Ice; Standing Water / Flooding; Snow Pack Breaking Up; Packed Snow
+
+  -- ODOT driving-restriction-list: <No Restriction>; Carry Chains or Traction Tires; Chains Required on vehicles towing or over 10,000 GVW; Chains Required on vehicles towing or single drive axle over 10,000 GVW; Chains Required. Traction tires allowed in place of chains on vehicles under 10,000 GVW and not towing. Vehicles towing must use chains.; Chains Required. Traction tires alone are not sufficient. See additional details.
 
   -- ODOT reports on I-84: 20
-     TROUTDALE - CASCADE LOCKS | MP 13.03-44.0 | 45.54143,-122.47744 to 45.66382,-121.89318 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:56:46.103-08:00 | expiry 2026-12-17T23:56:00-08:00
-     CASCADE LOCKS - HOOD RIVER | MP 44.0-64.0 | 45.66382,-121.89318 to 45.71054,-121.51058 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:32:40.767-08:00 | expiry 2026-12-17T23:32:00-08:00
-     HOOD RIVER - THE DALLES | MP 64.0-87.0 | 45.71054,-121.51058 to 45.60275,-121.13858 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:00:59.413-08:00 | expiry 2026-12-17T23:00:59.233-08:00
-     THE DALLES - RUFUS | MP 87.0-112.0 | 45.60275,-121.13858 to 45.70894,-120.69132 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T15:01:03.667-08:00 | expiry 2026-12-17T23:01:03.44-08:00
-     ARLINGTON | MP 112.0-150.0 | 45.70894,-120.69132 to 45.80247,-119.98942 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T15:01:17.677-08:00 | expiry 2026-12-17T23:01:17.497-08:00
-     HERMISTON | MP 167.58-193.0 | 45.83513,-119.63176 to 45.74835,-119.12044 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T15:05:47.613-08:00 | expiry 2026-12-17T23:05:47.427-08:00
-     PENDLETON | MP 193.0-215.99 | 45.74835,-119.12044 to 45.638836,-118.685077 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T15:04:32.4-08:00 | expiry 2026-12-17T23:04:32.21-08:00
-     CABBAGE HILL EB | MP 216.0-226.0 | 45.63874,-118.68493 to 45.58731,-118.56612 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:04:24.32-08:00 | expiry 2026-12-17T23:04:24.07-08:00
-     MEACHAM EB | MP 226.0-250.0 | 45.58731,-118.56612 to 45.364739,-118.279116 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:05:30.637-08:00 | expiry 2026-12-17T23:05:30.443-08:00
-     CABBAGE HILL WB | MP 226.0-216.0 | 45.58759,-118.56517 to 45.6391,-118.68473 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:04:20.343-08:00 | expiry 2026-12-17T23:04:20.14-08:00
-     PERRY EB | MP 250.0-261.0 | 45.364739,-118.279116 to 45.339819,-118.084843 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:06:50.797-08:00 | expiry 2026-12-17T23:06:50.603-08:00
-     MEACHAM WB | MP 250.0-226.0 | 45.364895,-118.278605 to 45.58759,-118.56517 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:05:26.907-08:00 | expiry 2026-12-17T23:05:26.707-08:00
-     PERRY WB | MP 261.0-250.0 | 45.340347,-118.085807 to 45.364895,-118.278605 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:06:22.617-08:00 | expiry 2026-12-17T23:06:22.433-08:00
-     LADD CANYON EB | MP 266.0-280.0 | 45.27988,-118.032 to 45.104837,-117.956292 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:06:54.52-08:00 | expiry 2026-12-17T23:06:54.333-08:00
-     LADD CANYON WB | MP 280.0-266.0 | 45.0906,-117.95064 to 45.104586,-117.955595 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:06:45.22-08:00 | expiry 2026-12-17T23:06:45.023-08:00
-     BAKER VALLEY | MP 285.0-299.9 | 45.03484,-117.9313 to 44.84378,-117.81651 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T15:08:22.24-08:00 | expiry 2026-12-17T23:08:22.05-08:00
-     PLEASANT VALLEY EB | MP 300.0-328.0 | 44.84233,-117.8165 to 44.58073,-117.45351 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:08:29.613-08:00 | expiry 2026-12-17T23:08:29.433-08:00
-     PLEASANT VALLEY WB | MP 328.0-300.0 | 44.58103,-117.45339 to 44.84208,-117.81602 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:08:32.637-08:00 | expiry 2026-12-17T23:08:32.453-08:00
-     BURNT RIVER CANYON | MP 328.0-352.0 | 44.580732,-117.453506 to 44.261043,-117.183201 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:08:39.857-08:00 | expiry 2026-12-17T23:08:39.67-08:00
-     THREE MILE HILL | MP 352.0-374.0 | 44.30147,-117.23785 to 44.05406,-116.98344 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:05:12.04-08:00 | expiry 2026-12-17T23:05:11.747-08:00
+     TROUTDALE - CASCADE LOCKS | hwy 2 | MP 13.03-44.0 | 45.54143,-122.47744 to 45.66382,-121.89318 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:56:46.103-08:00 | expiry 2026-12-17T23:56:00-08:00
+     CASCADE LOCKS - HOOD RIVER | hwy 2 | MP 44.0-64.0 | 45.66382,-121.89318 to 45.71054,-121.51058 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:32:40.767-08:00 | expiry 2026-12-17T23:32:00-08:00
+     HOOD RIVER - THE DALLES | hwy 2 | MP 64.0-87.0 | 45.71054,-121.51058 to 45.60275,-121.13858 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-12-17T20:00:46.3-08:00 | expiry 2026-12-18T04:00:46.013-08:00
+     THE DALLES - RUFUS | hwy 2 | MP 87.0-112.0 | 45.60275,-121.13858 to 45.70894,-120.69132 | road Bare Pavement | weather Intermittent Showers | chains <No Restriction> | entry 2026-12-17T20:00:49.097-08:00 | expiry 2026-12-18T04:00:48.8-08:00
+     ARLINGTON | hwy 2 | MP 112.0-150.0 | 45.70894,-120.69132 to 45.80247,-119.98942 | road Bare Pavement | weather Intermittent Showers | chains <No Restriction> | entry 2026-12-17T20:01:02.65-08:00 | expiry 2026-12-18T04:01:02.273-08:00
+     HERMISTON | hwy 6 | MP 167.58-193.0 | 45.83513,-119.63176 to 45.74835,-119.12044 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T20:06:24.67-08:00 | expiry 2026-12-18T04:06:24.45-08:00
+     PENDLETON | hwy 6 | MP 193.0-215.99 | 45.74835,-119.12044 to 45.638836,-118.685077 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T20:04:54.493-08:00 | expiry 2026-12-18T04:04:54.247-08:00
+     CABBAGE HILL EB | hwy 6 | MP 216.0-226.0 | 45.63874,-118.68493 to 45.58731,-118.56612 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:04:14.517-08:00 | expiry 2026-12-18T04:04:14.22-08:00
+     MEACHAM EB | hwy 6 | MP 226.0-250.0 | 45.58731,-118.56612 to 45.364739,-118.279116 | road Bare Pavement | weather Snow Flurries | chains Carry Chains or Traction Tires | entry 2026-12-17T20:06:29.9-08:00 | expiry 2026-12-18T04:06:29.68-08:00
+     CABBAGE HILL WB | hwy 6 | MP 226.0-216.0 | 45.58759,-118.56517 to 45.6391,-118.68473 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:02:06.82-08:00 | expiry 2026-12-18T04:02:06.56-08:00
+     PERRY EB | hwy 6 | MP 250.0-261.0 | 45.364739,-118.279116 to 45.339819,-118.084843 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:06:55.333-08:00 | expiry 2026-12-18T04:06:55.113-08:00
+     MEACHAM WB | hwy 6 | MP 250.0-226.0 | 45.364895,-118.278605 to 45.58759,-118.56517 | road Bare Pavement | weather Snow Flurries | chains Carry Chains or Traction Tires | entry 2026-12-17T20:05:33.087-08:00 | expiry 2026-12-18T04:05:32.86-08:00
+     PERRY WB | hwy 6 | MP 261.0-250.0 | 45.340347,-118.085807 to 45.364895,-118.278605 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:06:49.33-08:00 | expiry 2026-12-18T04:06:49.1-08:00
+     LADD CANYON EB | hwy 6 | MP 266.0-280.0 | 45.27988,-118.032 to 45.104837,-117.956292 | road Bare Pavement | weather Snow Flurries | chains Carry Chains or Traction Tires | entry 2026-12-17T20:07:15.847-08:00 | expiry 2026-12-18T04:07:15.597-08:00
+     LADD CANYON WB | hwy 6 | MP 280.0-266.0 | 45.0906,-117.95064 to 45.104586,-117.955595 | road Bare Pavement | weather Snow Flurries | chains Carry Chains or Traction Tires | entry 2026-12-17T20:07:12.41-08:00 | expiry 2026-12-18T04:07:12.17-08:00
+     BAKER VALLEY | hwy 6 | MP 285.0-299.9 | 45.03484,-117.9313 to 44.84378,-117.81651 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T15:08:22.24-08:00 | expiry 2026-12-17T23:08:22.05-08:00
+     PLEASANT VALLEY EB | hwy 6 | MP 300.0-328.0 | 44.84233,-117.8165 to 44.58073,-117.45351 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T20:08:36.823-08:00 | expiry 2026-12-18T04:08:36.587-08:00
+     PLEASANT VALLEY WB | hwy 6 | MP 328.0-300.0 | 44.58103,-117.45339 to 44.84208,-117.81602 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T20:08:39.843-08:00 | expiry 2026-12-18T04:08:39.593-08:00
+     BURNT RIVER CANYON | hwy 6 | MP 328.0-352.0 | 44.580732,-117.453506 to 44.261043,-117.183201 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T20:08:48.19-08:00 | expiry 2026-12-18T04:08:47.88-08:00
+     THREE MILE HILL | hwy 6 | MP 352.0-374.0 | 44.30147,-117.23785 to 44.05406,-116.98344 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T20:10:41.667-08:00 | expiry 2026-12-18T04:10:41.433-08:00
 
-  -- ODOT reports on US 26: 7
-     SUNSET SUMMIT | MP 37.73-45.43 | 45.75962,-123.2999 to 45.6829,-123.19716 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-12-17T15:37:58.58-08:00 | expiry 2026-12-17T23:37:58.33-08:00
-     GOVERNMENT CAMP | MP 42.5-60.0 | 45.34233,-121.93776 to 45.28391,-121.67884 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:13:30.027-08:00 | expiry 2026-12-17T23:13:00-08:00
-     BLUE BOX PASS | MP 59.57-67.0 | 45.2568,-121.7121 to 45.1668,-121.66463 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:02:41.067-08:00 | expiry 2026-12-17T23:02:40.89-08:00
-     WARM SPRINGS JCT | MP 67.0-75.5 | 45.1668,-121.66463 to 45.08994,-121.54793 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:02:32.947-08:00 | expiry 2026-12-17T23:02:32.777-08:00
-     AUSTIN | MP 190.47-191.3 | 44.57257,-118.5044 to 44.57607,-118.48937 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-17T15:06:23.45-08:00 | expiry 2026-12-17T23:06:23.17-08:00
-     ELDORADO PASS | MP 218.43-225.23 | 44.39695,-118.11283 to 44.3259,-118.0599 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-17T15:06:29.527-08:00 | expiry 2026-12-17T23:06:29.223-08:00
-     BROGAN HILL | MP 231.12-253.84 | 44.32412,-117.94494 to 44.25057,-117.52346 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:09:58.153-08:00 | expiry 2026-12-17T23:09:57.897-08:00
+  -- ODOT reports on US 26: 9
+     SUNSET SUMMIT | hwy 47 | MP 37.73-45.43 | 45.75962,-123.2999 to 45.6829,-123.19716 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-12-17T15:37:58.58-08:00 | expiry 2026-12-17T23:37:58.33-08:00
+     GOVERNMENT CAMP | hwy 26 | MP 42.5-60.0 | 45.34233,-121.93776 to 45.28391,-121.67884 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:13:30.027-08:00 | expiry 2026-12-17T23:13:00-08:00
+     OCHOCO SUMMIT | hwy 41 | MP 57.3-50.0 | 44.56551,-120.29939 to 44.50143,-120.38593 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:09:52.947-08:00 | expiry 2026-12-18T04:09:52.63-08:00
+     BLUE BOX PASS | hwy 53 | MP 59.57-67.0 | 45.2568,-121.7121 to 45.1668,-121.66463 | road Spots of Ice | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-17T20:05:12.47-08:00 | expiry 2026-12-18T04:05:12.097-08:00
+     WARM SPRINGS JCT | hwy 53 | MP 67.0-75.5 | 45.1668,-121.66463 to 45.08994,-121.54793 | road Spots of Ice | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-17T20:05:05.057-08:00 | expiry 2026-12-18T04:05:04.58-08:00
+     WARM SPRINGS GRADE | hwy 53 | MP 99.0-103.0 | 44.79873,-121.33471 to 44.76557,-121.2729 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T20:05:51.197-08:00 | expiry 2026-12-18T04:05:50.83-08:00
+     AUSTIN | hwy 5 | MP 190.47-191.3 | 44.57257,-118.5044 to 44.57607,-118.48937 | road Packed Snow | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T20:11:55.767-08:00 | expiry 2026-12-18T04:11:55.54-08:00
+     ELDORADO PASS | hwy 5 | MP 218.43-225.23 | 44.39695,-118.11283 to 44.3259,-118.0599 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-17T15:06:29.527-08:00 | expiry 2026-12-17T23:06:29.223-08:00
+     BROGAN HILL | hwy 5 | MP 231.12-253.84 | 44.32412,-117.94494 to 44.25057,-117.52346 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:09:58.153-08:00 | expiry 2026-12-17T23:09:57.897-08:00
 
   -- ODOT reports on I-5: 8
-     SISKIYOU SUMMIT NB | MP 1.0-11.0 | 42.01897,-122.60999 to 42.14437,-122.63824 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:27:24.81-08:00 | expiry 2026-12-17T23:27:00-08:00
-     SISKIYOU SUMMIT SB | MP 11.0-1.0 | 42.14506,-122.63873 to 42.01901,-122.61092 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:27:34.243-08:00 | expiry 2026-12-17T23:27:00-08:00
-     SEXTON PASS TO STAGE PASS NB | MP 66.0-81.0 | 42.56243,-123.37172 to 42.74703,-123.36824 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-12-17T15:26:23.34-08:00 | expiry 2026-12-17T23:26:00-08:00
-     SEXTON PASS TO STAGE PASS SB | MP 81.0-66.0 | 42.74747,-123.3684 to 42.56278,-123.37212 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-12-17T15:26:33.517-08:00 | expiry 2026-12-17T23:26:00-08:00
-     CANYON CREEK PASS | MP 87.4-99.1 | 42.79014,-123.26104 to 42.93554,-123.28446 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:14:24.81-08:00 | expiry 2026-12-17T23:14:00-08:00
-     ROBERTS MT HILL | MP 114.4-118.69 | 43.086366,-123.366557 to 43.140931,-123.364906 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:14:11.24-08:00 | expiry 2026-12-17T23:14:00-08:00
-     RICE HILL | MP 146.49-148.49 | 43.51584,-123.31421 to 43.53806,-123.29154 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:13:36.743-08:00 | expiry 2026-12-17T23:13:00-08:00
-     N DOUGLAS COUNTY LINE | MP 160.0-168.0 | 43.68094,-123.19749 to 43.75373,-123.13819 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:13:18.703-08:00 | expiry 2026-12-17T23:11:00-08:00
+     SISKIYOU SUMMIT NB | hwy 1 | MP 1.0-11.0 | 42.01897,-122.60999 to 42.14437,-122.63824 | road Bare Pavement | weather Clear / No Precip | chains Carry Chains or Traction Tires | entry 2026-12-17T20:00:06-08:00 | expiry 2026-12-18T03:59:00-08:00
+     SISKIYOU SUMMIT SB | hwy 1 | MP 11.0-1.0 | 42.14506,-122.63873 to 42.01901,-122.61092 | road Bare Pavement | weather Clear / No Precip | chains Carry Chains or Traction Tires | entry 2026-12-17T20:00:11.75-08:00 | expiry 2026-12-18T04:00:00-08:00
+     SEXTON PASS TO STAGE PASS NB | hwy 1 | MP 66.0-81.0 | 42.56243,-123.37172 to 42.74703,-123.36824 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-12-17T20:10:15.57-08:00 | expiry 2026-12-18T04:03:00-08:00
+     SEXTON PASS TO STAGE PASS SB | hwy 1 | MP 81.0-66.0 | 42.74747,-123.3684 to 42.56278,-123.37212 | road Bare Pavement | weather Ground Fog | chains Carry Chains or Traction Tires | entry 2026-12-17T20:10:22.64-08:00 | expiry 2026-12-18T04:10:00-08:00
+     CANYON CREEK PASS | hwy 1 | MP 87.4-99.1 | 42.79014,-123.26104 to 42.93554,-123.28446 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:14:24.81-08:00 | expiry 2026-12-17T23:14:00-08:00
+     ROBERTS MT HILL | hwy 1 | MP 114.4-118.69 | 43.086366,-123.366557 to 43.140931,-123.364906 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:14:11.24-08:00 | expiry 2026-12-17T23:14:00-08:00
+     RICE HILL | hwy 1 | MP 146.49-148.49 | 43.51584,-123.31421 to 43.53806,-123.29154 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:13:36.743-08:00 | expiry 2026-12-17T23:13:00-08:00
+     N DOUGLAS COUNTY LINE | hwy 1 | MP 160.0-168.0 | 43.68094,-123.19749 to 43.75373,-123.13819 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:13:18.703-08:00 | expiry 2026-12-17T23:11:00-08:00
 
   -- ODOT reports on OR 58: 2
-     WILLAMETTE PASS | MP 48.7-69.52 | 43.673488,-122.239375 to 43.526769,-121.943092 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:35:39.71-08:00 | expiry 2026-12-17T23:35:39.663-08:00
-     WILLAMETTE PASS EAST | MP 77.42-70.0 | 43.43496,-121.8586 to 43.52011,-121.94034 | road Snow Pack Breaking Up | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:09:51.707-08:00 | expiry 2026-12-17T23:09:00-08:00
+     WILLAMETTE PASS | hwy 18 | MP 48.7-69.52 | 43.673488,-122.239375 to 43.526769,-121.943092 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:35:39.71-08:00 | expiry 2026-12-17T23:35:39.663-08:00
+     WILLAMETTE PASS EAST | hwy 18 | MP 77.42-70.0 | 43.43496,-121.8586 to 43.52011,-121.94034 | road Snow Pack Breaking Up | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:09:51.707-08:00 | expiry 2026-12-17T23:09:00-08:00
 
   -- ODOT reports on US 20: 6
-     TOMBSTONE | MP 52.5-71.59 | 44.40587,-122.28028 to 44.4219,-122.00049 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:23:21.577-08:00 | expiry 2026-12-17T23:23:21.53-08:00
-     SANTIAM PASS SMT | MP 71.59-88.0 | 44.4219,-122.00049 to 44.42614,-121.7097 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:46:13.5-08:00 | expiry 2026-12-17T23:46:13.28-08:00
-     SISTERS | MP 88.2-100.12 | 44.42382,-121.70719 to 44.29367,-121.55787 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:01:49.707-08:00 | expiry 2026-12-17T23:01:49.453-08:00
-     BURNS | MP 132.51-132.51 | 43.59883,-119.04829 to 43.59883,-119.04829 | road Bare Pavement | weather Partly Cloudy | chains <No Restriction> | entry 2026-12-17T15:06:49.933-08:00 | expiry 2026-12-17T23:06:49.677-08:00
-     STINKINGWATER SUMMIT | MP 154.2-166.6 | 43.634632,-118.636836 to 43.753161,-118.474778 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:07:59.763-08:00 | expiry 2026-12-17T23:07:59.507-08:00
-     DRINKWATER SUMMIT | MP 174.4-184.7 | 43.784553,118.335053 to 43.93907,-117.33871 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:07:46.94-08:00 | expiry 2026-12-17T23:07:46.683-08:00
+     TOMBSTONE | hwy 16 | MP 52.5-71.59 | 44.40587,-122.28028 to 44.4219,-122.00049 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:23:21.577-08:00 | expiry 2026-12-17T23:23:21.53-08:00
+     SANTIAM PASS SMT | hwy 16 | MP 71.59-88.0 | 44.4219,-122.00049 to 44.42614,-121.7097 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:46:13.5-08:00 | expiry 2026-12-17T23:46:13.28-08:00
+     SISTERS | hwy 16 | MP 88.2-100.12 | 44.42382,-121.70719 to 44.29367,-121.55787 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:06:24.507-08:00 | expiry 2026-12-18T04:06:24.163-08:00
+     BURNS | hwy 7 | MP 132.51-132.51 | 43.59883,-119.04829 to 43.59883,-119.04829 | road Bare Pavement | weather Partly Cloudy | chains <No Restriction> | entry 2026-12-17T20:14:13.163-08:00 | expiry 2026-12-18T04:14:12.877-08:00
+     STINKINGWATER SUMMIT | hwy 7 | MP 154.2-166.6 | 43.634632,-118.636836 to 43.753161,-118.474778 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:07:59.763-08:00 | expiry 2026-12-17T23:07:59.507-08:00
+     DRINKWATER SUMMIT | hwy 7 | MP 174.4-184.7 | 43.784553,118.335053 to 43.93907,-117.33871 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:07:46.94-08:00 | expiry 2026-12-17T23:07:46.683-08:00
 
   -- ODOT reports on OR 22: 2
-     MARION FORKS | MP 66.23-73.0 | 44.61674,-121.94673 to 44.53785,-121.99496 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:43:05.113-08:00 | expiry 2026-12-17T23:43:04.867-08:00
-     SANTIAM JCT | MP 73.0-81.74 | 44.53785,-121.99496 to 44.43669,-121.93958 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:45:38.203-08:00 | expiry 2026-12-17T23:45:37.993-08:00
+     MARION FORKS | hwy 162 | MP 66.23-73.0 | 44.61674,-121.94673 to 44.53785,-121.99496 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:43:05.113-08:00 | expiry 2026-12-17T23:43:04.867-08:00
+     SANTIAM JCT | hwy 162 | MP 73.0-81.74 | 44.53785,-121.99496 to 44.43669,-121.93958 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:45:38.203-08:00 | expiry 2026-12-17T23:45:37.993-08:00
 
-  -- ODOT reports on OR 204: 2
-     TOLLGATE EB | MP 10.59-39.45 | 45.790119,-118.245596 to 45.5677,-117.9454 | road Snow Pack Breaking Up | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:07:30.897-08:00 | expiry 2026-12-17T23:07:30.71-08:00
-     TOLLGATE WB | MP 39.45-10.59 | 45.5677,-117.9454 to 45.790119,-118.245596 | road Snow Pack Breaking Up | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:07:27.227-08:00 | expiry 2026-12-17T23:07:27.033-08:00
+  -- ODOT reports on OR 204: 3
+     WESTON MOUNTAIN | hwy 330 | MP 0.4-10.58 | 45.822087,-118.410476 to 45.790194,-118.245793 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:05:09.05-08:00 | expiry 2026-12-18T04:05:08.8-08:00
+     TOLLGATE EB | hwy 330 | MP 10.59-39.45 | 45.790119,-118.245596 to 45.5677,-117.9454 | road Packed Snow | weather Snow Flurries | chains Carry Chains or Traction Tires | entry 2026-12-17T20:07:54.873-08:00 | expiry 2026-12-18T04:07:54.657-08:00
+     TOLLGATE WB | hwy 330 | MP 39.45-10.59 | 45.5677,-117.9454 to 45.790119,-118.245596 | road Packed Snow | weather Snow Flurries | chains Carry Chains or Traction Tires | entry 2026-12-17T20:07:39.03-08:00 | expiry 2026-12-18T04:07:38.73-08:00
 
-  -- ODOT reports on US 395: 5
-     PENDLETON SOUTH | MP 3.0-15.0 | 45.64692,-118.81762 to 45.48586,-118.83014 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T15:04:36.113-08:00 | expiry 2026-12-17T23:04:35.917-08:00
-     BATTLE MT SUMMIT | MP 33.6-42.5 | 45.32761,-119.00547 to 45.23558,-118.96753 | road Spots of Ice | weather Clear / No Precip | chains Carry Chains or Traction Tires | entry 2026-12-17T15:02:11.123-08:00 | expiry 2026-12-17T23:02:10.89-08:00
-     DEVINE SUMMIT | MP 47.3-59.6 | 43.86538,-118.93181 to 43.71424,-119.00712 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:06:58.017-08:00 | expiry 2026-12-17T23:06:57.75-08:00
-     MEADOWBROOK SUMMIT | MP 65.0-82.9 | 44.98776,-118.94936 to 44.81299,-119.06949 | road Spots of Ice | weather Clear / No Precip | chains Carry Chains or Traction Tires | entry 2026-12-17T15:02:27.79-08:00 | expiry 2026-12-17T23:02:27.59-08:00
-     LAKEVIEW | MP 142.64-142.64 | 42.19867,-120.34822 to 42.19867,-120.34822 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:10:57.303-08:00 | expiry 2026-12-17T23:10:00-08:00
+  -- ODOT reports on US 395: 7
+     PENDLETON SOUTH | hwy 28 | MP 3.0-15.0 | 45.64692,-118.81762 to 45.48586,-118.83014 | road Bare Pavement | weather Overcast | chains <No Restriction> | entry 2026-12-17T20:04:57.7-08:00 | expiry 2026-12-18T04:04:57.473-08:00
+     CANYON MOUNTAIN | hwy 48 | MP 10.3-18.27 | 44.28433,-118.96476 to 44.22366,-119.02976 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T20:12:53.25-08:00 | expiry 2026-12-18T04:12:52.92-08:00
+     BATTLE MT SUMMIT | hwy 28 | MP 33.6-42.5 | 45.32761,-119.00547 to 45.23558,-118.96753 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T20:02:43.533-08:00 | expiry 2026-12-18T04:02:43.307-08:00
+     DEVINE SUMMIT | hwy 48 | MP 47.3-59.6 | 43.86538,-118.93181 to 43.71424,-119.00712 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:14:20.937-08:00 | expiry 2026-12-18T04:14:20.637-08:00
+     MEADOWBROOK SUMMIT | hwy 28 | MP 65.0-82.9 | 44.98776,-118.94936 to 44.81299,-119.06949 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T20:02:49.977-08:00 | expiry 2026-12-18T04:02:49.737-08:00
+     LONG CREEK MT | hwy 28 | MP 90.49-97.18 | 44.7106,-119.10532 to 44.64931,-119.14418 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T20:12:58.81-08:00 | expiry 2026-12-18T04:12:58.583-08:00
+     LAKEVIEW | hwy 19 | MP 142.64-142.64 | 42.19867,-120.34822 to 42.19867,-120.34822 | road Bare Pavement | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-17T15:10:57.303-08:00 | expiry 2026-12-17T23:10:00-08:00
+
+  -- ODOT reports on OR 35: 4
+     WHITE RIVER | hwy 26 | MP 60.0-62.0 | 45.28391,-121.67884 to 45.30531,-121.66712 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:14:08.193-08:00 | expiry 2026-12-17T23:13:00-08:00
+     BENNETT PASS/MT HOOD MEADOWS | hwy 26 | MP 62.0-68.0 | 45.30531,-121.66712 to 45.33625,-121.57339 | road Spots of Ice | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:31:15.273-08:00 | expiry 2026-12-17T23:30:00-08:00
+     PARKDALE | hwy 26 | MP 68.0-83.55 | 45.33625,-121.57339 to 45.51812,-121.56598 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:31:25.17-08:00 | expiry 2026-12-17T23:31:00-08:00
+     HOOD RIVER | hwy 26 | MP 101.82-101.82 | 45.70754,-121.5028 to 45.70754,-121.5028 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-17T15:32:27.56-08:00 | expiry 2026-12-17T23:32:00-08:00
 
 === CORRIDOR ODOT Cctv/Inventory: HTTP 200, 1127 cameras
 
@@ -998,6 +1013,10 @@
      MP 50.45 | 532 | US395 at Alkali Lake | 42.96836,-119.99357 | http://www.TripCheck.com/roadcams/cams/US395 at Alkali Lake_pid2580.JPG | US395 at Alkali Lake
      MP 121.0 | 545 | US395 at Valley Falls | 42.48064,-120.28225 | http://www.TripCheck.com/roadcams/cams/US395 at Valley Falls_pid2635.JPG | US395 at Valley Falls - ORE31
      MP 144.0 | 202 | Lakeview | 42.17242,-120.34726 | http://www.TripCheck.com/roadcams/cams/Lakeview_pid2412.JPG | US395 at Lakeview
+
+  -- ODOT cameras on OR 35: 2
+     MP 63.8 | 850 | OR35 at Meadows Dr SB | 45.31122,-121.64452 | http://www.TripCheck.com/roadcams/cams/ORE35 at Meadows Dr SB_pid3874.jpg | OR35 at Meadows Dr
+     MP 83.51 | 911 | OR35 at Parkdale Maint SB | 45.51753,-121.56578 | http://www.TripCheck.com/roadcams/cams/ORE35 at Parkdale Maint SB_pid4121.jpg | OR35 at Parkdale Maint
 
 === CORRIDOR Idaho winterroads on I-84: HTTP 200, 16 segments
      I-84 | Oregon Line/Black Canyon MP 0 to MP 13 | Dry | special [] | updated 1797535100
