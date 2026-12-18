@@ -117,6 +117,7 @@
    "elev_ft": 3022,
    "route": "I-90",
    "wsdot_name": "Snoqualmie Pass I-90",
+   "wsdot_road": {"mp": [31, 110], "from": "North Bend", "to": "Ellensburg"},
    "between": "Seattle and Ellensburg",
    "read": true,
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/snoqualmie",
@@ -163,6 +164,7 @@
    "elev_ft": 4061,
    "route": "US 2",
    "wsdot_name": "Stevens Pass US 2",
+   "wsdot_road": {"mp": [28, 100], "from": "Gold Bar", "to": "Leavenworth"},
    "between": "Everett and Leavenworth",
    "read": true,
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/stevens",
@@ -204,6 +206,7 @@
    "elev_ft": 4500,
    "route": "US 12",
    "wsdot_name": "White Pass US 12",
+   "wsdot_road": {"mp": [131, 190], "from": "Packwood", "to": "Naches"},
    "between": "Packwood and Yakima",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/white",
    "webcam": {
@@ -238,6 +241,7 @@
    "elev_ft": 4102,
    "route": "US 97",
    "wsdot_name": "Blewett Pass US 97",
+   "wsdot_road": {"mp": [149.5, 185], "from": "SR 970", "to": "US 2"},
    "between": "Cle Elum and Wenatchee",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/blewett",
    "webcam": {
@@ -272,6 +276,7 @@
    "elev_ft": 5575,
    "route": "SR 20",
    "wsdot_name": "Sherman Pass SR 20",
+   "wsdot_road": {"mp": [302, 342], "from": "Republic", "to": "Kettle Falls"},
    "between": "Republic and Kettle Falls",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/sherman",
    "webcam": {
@@ -307,6 +312,7 @@
    "elev_ft": 4020,
    "route": "SR 20",
    "wsdot_name": "Loup Loup Pass SR 20",
+   "wsdot_road": {"mp": [201, 233], "from": "Twisp", "to": "Okanogan"},
    "between": "Twisp and Okanogan",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/loup-loup",
    "webcam": {
@@ -346,6 +352,7 @@
    "elev_ft": 3107,
    "route": "US 97",
    "wsdot_name": "Satus Pass US 97",
+   "wsdot_road": {"mp": [12, 61], "from": "Goldendale", "to": "Toppenish"},
    "between": "Goldendale and Toppenish",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/satus",
    "webcam": {
@@ -386,6 +393,7 @@
    "elev_ft": 2672,
    "route": "I-82",
    "wsdot_name": "Manastash Ridge I-82",
+   "wsdot_road": {"mp": [0, 30], "from": "Ellensburg", "to": "Selah"},
    "between": "Ellensburg and Yakima",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/manastash-ridge",
    "webcam": {
@@ -414,6 +422,7 @@
    "elev_ft": 4310,
    "route": "SR 20",
    "wsdot_name": "Wauconda Pass SR 20",
+   "wsdot_road": {"mp": [262, 302], "from": "Tonasket", "to": "Republic"},
    "between": "Tonasket and Republic",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/wauconda",
    "webcam": {
