@@ -9,6 +9,7 @@ also masks secrets in logs). Run by .github/workflows/discover.yml.
 import json
 import math
 import os
+import re
 import urllib.error
 import urllib.request
 import builtins
@@ -367,6 +368,17 @@ def open_feeds():
     with open(os.path.join(here, "..", "config", "passes.json")) as f:
         ready = json.load(f)["ready"]
 
+    def clean(r):
+        """The repo is public and this listing is committed: road crews' names and phone numbers sit in the free-text fields
+        (Idaho's 'Comment'), so those fields are listed by length only, and any phone number or email elsewhere is blanked."""
+        if isinstance(r, dict):
+            return {k: f"({len(v or '')} characters, not listed)" if k.lower() in ("comment", "comments") else clean(v) for k, v in r.items()}
+        if isinstance(r, list):
+            return [clean(v) for v in r]
+        if isinstance(r, str):
+            return re.sub(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+", "(removed)", r)
+        return r
+
     def flat(o, pre=""):
         if isinstance(o, dict):
             for k, v in o.items():
@@ -415,7 +427,7 @@ def open_feeds():
             data = json.loads(body)
             print("  shape:", json.dumps(shape(data))[:3000])
             if path == "Incidents":
-                rows = next((v for v in data.values() if isinstance(v, list)), []) if isinstance(data, dict) else data
+                rows = [clean(r) for r in next((v for v in data.values() if isinstance(v, list)), [])]
                 tell("ODOT incidents", rows)
                 loc = lambda r: r.get("location") or {}
                 ll = lambda x: (x.get("start-lat") or x.get("end-lat"), x.get("start-long") or x.get("end-long"))
@@ -424,7 +436,7 @@ def open_feeds():
                 for r in rows[:4]:
                     print("   row:", json.dumps(r)[:2500])
             else:
-                print("  ", json.dumps(data)[:6000])
+                print("  ", json.dumps(clean(data))[:6000])
     else:
         print("ODOT_KEY not set; skipping ODOT incidents")
     key = os.environ.get("IDAHO511_KEY")
@@ -437,7 +449,7 @@ def open_feeds():
         if st != 200:
             print("  ", body[:200])
             continue
-        rows = json.loads(body)
+        rows = [clean(r) for r in json.loads(body)]
         tell(f"Idaho {what}", rows)
         if what == "event":
             near("Idaho events", rows, ("idaho-511",), lambda r: [(r.get("Latitude"), r.get("Longitude")), (r.get("LatitudeSecondary"), r.get("LongitudeSecondary"))],
