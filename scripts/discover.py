@@ -466,8 +466,8 @@ def open_feeds():
 def idaho_road_points():
     """2026-12-18 (Q38): where each Idaho pass's stretch of road runs, for "Is it open?" from Idaho 511's events (scripts/id_events.py).
     An event has points, not a milepost field, so this turns the stretch's own Idaho 511 segments (config idaho_road "segs") into
-    [milepost, lat, lon] about every mile, for config/id-mileposts.json (one JSON line per pass here). Mileposts are interpolated along
-    the segment between the two in its name; US 93 over Willow Creek Summit has none, so there it is 500 + miles from the summit.
+    [miles from the summit, lat, lon] about every mile, for config/id-roads.json (one JSON line per pass here). Miles are measured along
+    the segments, negative on the first of the pass's two sides: some mileposts are not a mile apart (ID 55, US 95 over Lewiston Hill).
     Then every event within 3 km of a stretch, with the mileposts in its own text beside ours, and every full closure in the state."""
     key = os.environ.get("IDAHO511_KEY")
     if not key:
@@ -496,26 +496,22 @@ def idaho_road_points():
             if (ln[0][1] > ln[-1][1]) if east else (ln[0][0] > ln[-1][0]):
                 ln = ln[::-1]
             mp, total, run = idaho_place(r.get("LocationDescription"))[1], size(ln), 0.0
-            a, b = (min(mp), max(mp)) if mp else (0, total / 1.609344)
+            a, b = pts[-1][0] if pts else 0.0, total / 1.609344
             print(f"  {p['slug']}: segment {i} {r.get('LocationDescription')}: {len(lines)} lines {[round(size(x) / 1.609344, 1) for x in lines]} mi, mileposts {mp}")
             part, last = [], -9
             for n, q in enumerate(ln):
                 run += km(*ln[n - 1], *q) if n else 0
-                m = a + (b - a) * run / total
+                m = a + b * run / total
                 if m - last >= 0.9 or n == len(ln) - 1:
-                    part.append([round(m, 1), round(q[0], 4), round(q[1], 4)])
+                    part.append([m, round(q[0], 4), round(q[1], 4)])
                     last = m
-            if not mp and pts:
-                part = [[round(m + pts[-1][0], 1), y, x] for m, y, x in part]
             pts += part
         if not pts:
             continue
         at = min(pts, key=lambda x: km(p["lat"], p["lon"], x[1], x[2]))
-        if not any(idaho_place((by.get(i) or {}).get("LocationDescription"))[1] for i in spec["segs"]):
-            pts = [[round(500 + m - at[0], 1), y, x] for m, y, x in pts]
-            at = min(pts, key=lambda x: km(p["lat"], p["lon"], x[1], x[2]))
+        pts = [[round(m - at[0], 1), y, x] for m, y, x in pts]
         table[p["slug"]] = pts
-        print(f"  {p['slug']}: {len(pts)} points, {pts[0][0]} to {pts[-1][0]}; summit at {at[0]} ({km(p['lat'], p['lon'], at[1], at[2]):.2f} km away)")
+        print(f"  {p['slug']}: {len(pts)} points, {pts[0][0]} to {pts[-1][0]}; summit ({km(p['lat'], p['lon'], at[1], at[2]):.2f} km away)")
         for r in events:
             if norm_route(r.get("RoadwayName")) != norm_route(p["route"]):
                 continue
