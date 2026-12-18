@@ -220,7 +220,8 @@ def wsdot():
 # Q20 (2026-12-08 02:20Z): Highway 58 Oregon (Eugene to US 97 over Willamette Pass)
 CORRIDOR_ROUTES = {"I84": "I-84", "US26": "US 26", "I5": "I-5", "OR58": "OR 58",
                    "US20": "US 20", "OR22": "OR 22",  # Q38 (2026-12-10): Santiam Pass webcam page needs US 20 + OR 22 cams
-                   "OR204": "OR 204", "US395": "US 395"}  # Q38 roll 9 (2026-12-10): Tollgate + Battle Mountain webcam pages
+                   "OR204": "OR 204", "US395": "US 395",  # Q38 roll 9 (2026-12-10): Tollgate + Battle Mountain webcam pages
+                   "OR35": "OR 35"}  # Q38 (2026-12-18): Bennett Pass, for the sections that join it (odot_next)
 # Q20 (2026-12-08): Idaho road pages after I-84: US 95 (Oregon line to Canada), then I-15
 IDAHO_CORRIDOR_ROUTES = {"I84": "I-84", "US95": "US 95", "I15": "I-15"}
 
@@ -244,6 +245,8 @@ def corridors():
         reports = json.loads(body).get("road-weather-reports", []) if st == 200 else []
         print(f"\n=== CORRIDOR ODOT RW/Reports: HTTP {st}, {len(reports)} reports; route ids seen:",
               sorted({str(r.get('location', {}).get('route-id')) for r in reports})[:80])
+        for lst in ("road-condition-list", "driving-restriction-list"):  # every wording a report can carry
+            print(f"\n  -- ODOT {lst}:", "; ".join(next((str(v) for k, v in x.items() if k.endswith("desc")), "") for x in meta.get(lst, [])))
         for rid, name in CORRIDOR_ROUTES.items():
             rows = [r for r in reports if norm_route(r.get("location", {}).get("route-id")) == rid]
             rows.sort(key=lambda r: float(r["location"].get("start-location", {}).get("start-milepost") or 0))
@@ -251,7 +254,7 @@ def corridors():
             for r in rows:
                 loc = r["location"]
                 a, b = loc.get("start-location", {}), loc.get("end-location", {})
-                print(f"     {loc.get('location-name')} | MP {a.get('start-milepost')}-{b.get('end-milepost')}"
+                print(f"     {loc.get('location-name')} | hwy {loc.get('hwy-id')} | MP {a.get('start-milepost')}-{b.get('end-milepost')}"
                       f" | {a.get('start-lat')},{a.get('start-long')} to {b.get('end-lat')},{b.get('end-long')}"
                       f" | road {lookup('road-condition-list', 'road-cond-id', r.get('road-conditions', {}).get('road-cond-id'))}"
                       f" | weather {lookup('weather-condition-list', 'weather-id', r.get('weather-conditions', {}).get('weather-id'))}"
