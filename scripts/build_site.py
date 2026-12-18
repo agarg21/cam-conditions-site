@@ -882,6 +882,14 @@ STALE_HOURS = 12  # an official report older than this is flagged "old report" (
 IDAHO_STALE_H = 12  # an Idaho 511 segment report older than this is flagged on corridor pages
 
 
+def idaho_place(desc):
+    """Idaho 511's segment description -> (its own words with "/" as "to", (first, last milepost) or None)."""
+    desc = (desc or "").strip()
+    mm = re.search(r"(?:\bfrom\s+)?\bMP\s*([\d.]+)\s+to\s+MP\s*([\d.]+)", desc, re.I)
+    return (re.sub(r"\s*/\s*", " to ", desc[:mm.start() if mm else None].strip(" ,")),
+            (float(mm.group(1)), float(mm.group(2))) if mm else None)
+
+
 def idaho_segments(run_dir, c):
     """Every Idaho 511 road-condition segment on the corridor's route (Q20a, e.g. I-84), in milepost order.
     Wording as published: overall status, then special conditions. Segment names keep ITD's own words ("/" -> "to")."""
@@ -889,12 +897,10 @@ def idaho_segments(run_dir, c):
     for r in load_run_json(run_dir, "idaho_winterroads.json") or []:
         if norm_route(r.get("RoadwayName")) != norm_route(c["route"]):
             continue
-        desc = (r.get("LocationDescription") or "").strip()
-        mm = re.search(r"(?:\bfrom\s+)?\bMP\s*([\d.]+)\s+to\s+MP\s*([\d.]+)", desc, re.I)
-        if not mm:
+        name, mp = idaho_place(r.get("LocationDescription"))
+        if not mp:
             continue
-        m1, m2 = float(mm.group(1)), float(mm.group(2))
-        name = re.sub(r"\s*/\s*", " to ", desc[:mm.start()].strip(" ,"))
+        m1, m2 = mp
         road = txt(r.get("Overall Status"))
         if re.fullmatch(r"(no report|none|n/?a)?", road.strip(), re.I):
             road = ""
@@ -1329,16 +1335,32 @@ def mdt_status(run_dir, p):
           "where": p.get("mdt_where", ""), "updated": None}
     if "Severe Driving Conditions" in road and not any(w in road for w in ("Road Closed", "Closed for the season")):
         st["label"] = "Severe driving conditions"
-    st["next"] = mdt_next(data, p)
     return st
 
 
+def road_next(run_dir, p, fetched):
+    """Official sections of the road up to the pass (config mdt_next, idaho_next): the ones that join the pass's own at either
+    end, checked 2026-12-18 against the end points in each agency's own map. MacDonald Pass read "Wet" and "Snow on the road?
+    None reported" while MDT had both sides of it Snow Covered; Monida said "Wet" (Idaho 511) while MDT had Icy Patches on the
+    Montana side. Words are the agency's own; never part of the pass's own status or history."""
+    out = []
+    for key, name, dot, read in (("idaho_next", "idaho_winterroads.json", "Idaho 511", idaho_next),
+                                 ("mdt_next", "mdt_road_conditions.json", "MDT", mdt_next)):
+        if not p.get(key):
+            continue
+        data, own = load_run_json(run_dir, name), dot == AGENCY.get(p["state"])
+        lt = feed_late([name])
+        if not data:  # the page already says so of its own agency's feed; of the other one it must be said here
+            out += [] if own else [{"where": "", "dot": dot, "own": own, "lost": True, "words": [], "also": "", "lv": "unknown", "word": ""}]
+            continue
+        for x in read(data, p):
+            h = (fetched - x["updated"]).total_seconds() / 3600 if x.get("updated") else 0
+            out.append(dict(x, dot=dot, own=own, old_h=h if h >= STALE_HOURS else None, late_t=lt["t"] if lt and not own else None))
+    return out
+
+
 def mdt_next(data, p):
-    """The MDT sections that join the pass's own at either end (config mdt_next, checked 2026-12-18 against the end points in
-    MDT's geojson): MacDonald Pass read "Wet" and "Snow on the road? None reported" while MDT had the road up to it from Avon
-    and from Helena as Snow Covered. Words are MDT's own, worst first; never part of the pass's own status or history."""
-    if not p.get("mdt_next"):
-        return []
+    """MDT's joining sections, worst word first."""
     try:
         with open(os.path.join(ROOT, "config", "mdt_sections.json")) as f:
             names = json.load(f)["sections"]
@@ -1353,24 +1375,57 @@ def mdt_next(data, p):
         if where:
             lvs = [(classify({"road": "snow" if w == "Severe Driving Conditions" else w}), w) for w in words if w in MDT_RANK]
             lv, word = min(lvs, key=lambda x: LEVEL_ORDER.index(x[0])) if lvs else ("unknown", "")
-            out.append({"where": where, "words": words, "vis": "reduced_vis" in codes, "lv": lv, "word": word})
+            out.append({"where": where, "words": words, "also": "reduced visibility" if "reduced_vis" in codes else "", "lv": lv, "word": word,
+                        "surface": word})
     return out
 
 
+def idaho_next(rows, p):
+    """Idaho 511's joining segments, by their Id in its feed; the name shown is the feed's own of this run. An Id that is gone,
+    or now lies elsewhere, is left out and logged, never guessed."""
+    by, out = {str(r.get("Id")): r for r in rows}, []
+    for i in p["idaho_next"]:
+        r = by.get(i)
+        pts = [pts for ln in (r or {}).get("EncodedPolyline") or [] for pts in [decode_polyline(ln)]]
+        if not any(seg_km(p["lat"], p["lon"], a, b) <= IDAHO_NEXT_KM for ln in pts for a, b in zip(ln, ln[1:])):
+            print(f"idaho_next: {p['slug']}: segment {i} is {'elsewhere' if r else 'gone'}; left out (re-run scripts/discover.py)")
+            continue
+        where, mp = idaho_place(r.get("LocationDescription"))
+        road, special = txt(r.get("Overall Status")), txt(r.get("Special Conditions"))
+        if re.fullmatch(r"(no report|none|n/?a)?", road, re.I):
+            road = ""
+        parts = split_special(special)
+        rule = next((t for t in parts if re.search(r"chain|traction", t, re.I)), "")
+        lv = classify({"road": road, "restrictions": [("Special conditions", special)] if special else []})
+        out.append({"short": where, "where": where + (f", mileposts {mp[0]:g} to {mp[1]:g}" if mp else ""), "words": [road] if road else [],
+                    "also": special, "lv": lv, "surface": road, "chains": rule,
+                    "word": road if road and classify({"road": road}) == lv else rule or special or road,
+                    "updated": datetime.fromtimestamp(r["LastUpdated"], timezone.utc) if r.get("LastUpdated") else None})
+    return out
+
+
+IDAHO_NEXT_KM = 35  # a joining segment starts at most about 20 miles from the summit; farther ones are another trip's news
 LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]  # worst first
 
 
-def next_worse(st, level):
-    """[(MDT's word, [sections])], worst first, for the joining sections with snow, ice or a closure that the pass itself does
-    not have; else []."""
+def next_worse(nxt, st, level):
+    """[(the agency's word, [sections])], worst first, for the joining sections with snow, ice or a closure that the pass
+    itself does not have; else []."""
     if "Severe Driving Conditions" in (st or {}).get("road", "") and level == "caution":
         level = "snowice"  # MDT's own ranking puts it above snow
-    worse = [x for x in (st or {}).get("next") or [] if x["lv"] in ("closed", "snowice")
+    worse = [x for x in nxt or [] if x["lv"] in ("closed", "snowice")
              and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level)]
     by = {}
     for x in sorted(worse, key=lambda x: LEVEL_ORDER.index(x["lv"])):
-        by.setdefault(x["word"], []).append(x["where"])
+        by.setdefault(x["word"], []).append(", ".join(
+            [x.get("short") or x["where"]] + ([] if x["own"] else [x["dot"]]) + ([f"reported {age_words(x['old_h'])} ago"] if x.get("old_h") else [])))
     return list(by.items())
+
+
+def next_head(level, short=False):
+    """What stands before those words. With no report for the pass itself there is nothing to be worse than."""
+    road = "n the road up" if short else "n the road up to the pass"
+    return ("O" if level == "unknown" else "Worse o") + road
 
 
 def next_words(worse):
@@ -1378,24 +1433,49 @@ def next_words(worse):
     return "; ".join(f"{w}, {' and '.join(places)}" for w, places in worse)
 
 
-def next_tag(st, level):
+def next_tag(nxt, st, level):
     """Board row: the same warning, short."""
-    worse = next_worse(st, level)
-    return f'<span class="pass-row__chains">Worse next to the pass: {e("; ".join(w for w, _ in worse))}</span>' if worse else ""
+    worse = next_worse(nxt, st, level)
+    return (f'<span class="pass-row__chains">{next_head(level, True)}: {e("; ".join(w for w, _ in worse))}</span>' if worse else "")
 
 
-def next_answers(st, level, rows):
-    """"Snow on the road? None reported" is about MDT's section at the pass only. When a joining section has snow, ice or a
-    closure, the shown answer says so; the stored answers (history, board changes) stay the pass's own."""
-    worse = (st or {}).get("next") or []
-    said = lambda xs: " and ".join(dict.fromkeys(f"\u201c{w}\u201d" for w in (x["word"] for x in xs)))
-    shut, snow = [x for x in worse if x["lv"] == "closed"], [x for x in worse if x["lv"] == "snowice" and SNOW_WORDS.search(x["word"])]
+def next_html(nxt, tz):
+    """The answers row that lists every joining section, with the agency when it is not the pass's own."""
+    def words(x):
+        said = f'<strong>{e("; ".join(x["words"]))}</strong>' if x["words"] else f"no road report from {e(x['dot'])}"
+        return (said + (f"; {e(x['also'])}" if x["also"] else "")
+                + (f" (old report: {age_words(x['old_h'])} old)" if x.get("old_h") else "")
+                + (f" (as of our {hm(x['late_t'], tz)} check; not loaded since)" if x.get("late_t") else ""))
+    links = dict(DOT_NAMES.values())
+
+    def other(dot):
+        return f'<a href="{links[dot]}">{e(dot)}</a>'
+    li = "".join(f"<li>{other(x['dot'])}\u2019s report for the other side did not load at this check</li>" if x.get("lost") else
+                 f"<li>{e(x['where'])}{'' if x['own'] else ', ' + other(x['dot'])}: {words(x)}</li>" for x in nxt or [])
+    return f'<dt>Road up to the pass</dt><dd><ul class="answers__list">{li}</ul></dd>' if li else ""
+
+
+def next_answers(nxt, rows):
+    """"Snow on the road? None reported" is about the agency's section at the pass only. When a joining section has snow, ice,
+    a chain rule or a closure, the shown answer says so; the stored answers (history, board changes) stay the pass's own."""
+    nxt = nxt or []
+
+    def said(xs, key):
+        by = {}
+        for x in xs:
+            by.setdefault(x["dot"], dict())[x[key]] = 1
+        return " and ".join(f"{dot} has " + " and ".join(f"\u201c{w}\u201d" for w in ws) for dot, ws in by.items())
+    shut = [x for x in nxt if x["lv"] == "closed"]
+    snow = [x for x in nxt if x["lv"] == "snowice" and SNOW_WORDS.search(NO_SNOW.sub("", x["surface"]))]
+    chains = [x for x in nxt if x.get("chains")]
     out = []
     for q, a, d in rows:
         if q == "Open?" and shut and a == "No closure reported":
-            a, d = "Closed next to the pass", f"MDT has {said(shut)} on the road up to it, below."
+            a, d = "Closed on the road up", f"{said(shut, 'word')} on the road up to the pass, below."
+        elif q == "Chains?" and chains and a in ("Not reported", "None reported"):
+            a, d = "On the road up", f"{said(chains, 'chains')} on the road up to the pass, below."
         elif q == "Snow on the road?" and snow and a == "None reported":
-            a, d = "Next to the pass", f"{d} at the pass, {said(snow)} on the road up to it, below."
+            a, d = "On the road up", f"{d} at the pass. {said(snow, 'surface')} on the road up to it, below."
         out.append((q, a, d))
     return out
 
@@ -2835,7 +2915,8 @@ def answers(st, level, state):
 SHOWN_Q = {"Chains?": "Do I need chains?"}  # display wording; history keys keep the short form
 
 
-def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="", late=None):
+def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="", late=None, nxt=None, top=False):
+    """top: the page has no status_line() above it (Idaho, Teton), so the worse road up to the pass is named under the label."""
     cls, label = LEVELS[level][0], status_label(st, level, state)
     dot, link = DOT_NAMES[state]
     link = official or (st or {}).get("link") or link  # the agency's page for this pass or segment when it has one (owner)
@@ -2844,27 +2925,25 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
         if q == "Open?" and name:
             return f"Is {e(name)} open?"
         return SHOWN_Q.get(q, q)
-    rows = next_answers(st, level, rows)
+    rows = next_answers(nxt, rows)
+    worse = next_worse(nxt, st, level) if top else []
+    up = f'<p class="statusline__next">{next_head(level)}: {e(next_words(worse))}</p>' if worse else ""
     qa = "".join(f'<dt>{shown(q)}</dt><dd><strong>{e(a)}</strong> <span class="verdict__quote">{e(d)}</span></dd>'
                  for q, a, d in rows)
     if not st and state in NOT_CARRIED:
         return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
                 f'<p class="verdict__source">This page doesn\u2019t carry the official road report</p>'
-                f'<h2 class="verdict__label">{e(label)}</h2>'
+                f'<h2 class="verdict__label">{e(label)}</h2>{up}'
                 f'<p class="verdict__official">{dot} publishes closures, chain law and road conditions for this pass on its own site, '
                 f'and we don\u2019t have them here. <a href="{link}">Open {dot}\u2019s road report</a> before you drive.{" " + e(find) if find else ""}</p>'
-                f'<dl class="answers">{qa}</dl></section>')
+                f'<dl class="answers">{qa}{next_html(nxt, tz)}</dl></section>')
     if not st:
         return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
                 f'<p class="verdict__source">{right_now(late, tz)}, from {dot}</p>'
-                f'<h2 class="verdict__label">{label}</h2>{late_html(late, AGENCY[state], link, dot, tz)}{last_report_html(last, dot, tz)}'
-                f'<dl class="answers">{qa}</dl>'
+                f'<h2 class="verdict__label">{label}</h2>{up}{late_html(late, AGENCY[state], link, dot, tz)}{last_report_html(last, dot, tz)}'
+                f'<dl class="answers">{qa}{next_html(nxt, tz)}</dl>'
                 f'<p class="verdict__meta">Check the camera images on this page and <a href="{link}">{dot}</a>.</p></section>')
-    extra = []
-    if st.get("next"):
-        said = "".join(f'<li>{e(x["where"])}: {"<strong>" + e("; ".join(x["words"])) + "</strong>" if x["words"] else "no report from " + dot}'
-                       f'{"; reduced visibility" if x["vis"] else ""}</li>' for x in st["next"])
-        extra.append(f'<dt>Road up to the pass</dt><dd><ul class="answers__list">{said}</ul></dd>')
+    extra = [next_html(nxt, tz)]
     if st.get("weather"):
         extra.append(f"<dt>Weather</dt><dd>{e(st['weather'])}</dd>")
     if st.get("temp"):
@@ -2882,7 +2961,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
     where = f" for {e(st['where'])}" if st.get("where") else ""
     return (f'<section data-nosnippet class="verdict {cls}" aria-label="Current road status">'
             f'<p class="verdict__source">{right_now(late, tz)}, from the official {dot} report{where}{when}</p>'
-            f'<h2 class="verdict__label">{label}</h2>{late_html(late, AGENCY[state], link, dot, tz)}{stale}'
+            f'<h2 class="verdict__label">{label}</h2>{up}{late_html(late, AGENCY[state], link, dot, tz)}{stale}'
             f'<dl class="answers">{qa}{"".join(extra)}</dl>'
             f'<p class="verdict__meta">Answers repeat {dot}\'s wording; anything it doesn\'t cover says \u201cnot reported\u201d. '
             f'Full report: <a href="{link}">{dot}</a>.'
@@ -3648,7 +3727,7 @@ def live_words(c, credit):
     return f"Newest image from {credit}"
 
 
-def status_line(st, level, state, tz, chains=None, last=None, late=None):
+def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=None):
     """Q38: the official report in one line at the top of a webcam page; the full answers follow further down."""
     cls, label = LEVELS[level][0], status_label(st, level, state)
     dot = DOT_NAMES[state][0]
@@ -3670,7 +3749,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None):
         src += f". Last one, seen {last_seen(*last, tz)}: {e(last_report_words(last[0]))}"
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
             f'<span class="statusline__src">{src} · <a href="#report">details</a></span>'
-            + (f'<span class="statusline__next">Worse next to the pass: {e(next_words(worse))}</span>' if (worse := next_worse(st, level)) else "")
+            + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
             + "</p>")
 
 CORRIDOR_TZ = ZoneInfo("America/Chicago")
@@ -4855,6 +4934,7 @@ def build():
     for r in old_rows:
         if r["p"] not in ca or r["t"] in ca_seen:
             past.setdefault(r["p"], []).append(r)
+    nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h
     reads = {}
     for r in read_cams.load(fetched):
@@ -4931,6 +5011,11 @@ def build():
             st["age_h"] = age_h
             if age_h >= STALE_HOURS:
                 st["stale_h"] = age_h
+        try:
+            nxt = nexts[p["slug"]] = road_next(run_dir, p, fetched) if run_dir else []
+        except Exception as ex:
+            print(f"road up to the pass failed for {p['slug']}: {type(ex).__name__}: {ex}")
+            nxt = []
         ans = {q: a for q, a, _ in answers(st, level, p["state"])[0]}
         advice = {"Carry chains or traction tires", "Traction tires advised", "Advised"}
         if st and level == "caution" and not st.get("label") and ans.get("Chains?") in advice:
@@ -5058,14 +5143,14 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             body = f"""
 {crumbs_html(trail)}<h1 class="page-title">{e(name)} webcam{"" if one else "s"} and road conditions</h1>
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
-{status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late)}
+{status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt)}
 {lead_html}
 {daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
 {grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
-<div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late)}</div>
+<div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt)}</div>
 <h2>{e(name)} weather</h2>
 {weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
 {history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name), p["state"] not in NOT_CARRIED, h_now)}
@@ -5087,7 +5172,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             body = f"""
 {sign}
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
-{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late)}
+{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt, top=True)}
 {camread}
 {outlook_html(nws, p, now_utc, tz)}
 <h2>{e(name)} webcams</h2>
@@ -5209,7 +5294,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
             f'<span class="pass-row__road">{"" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
-            f'{chain_tag(st, lv, state)}{next_tag(st, lv)}{stale_tag(st)}'
+            f'{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv)}{stale_tag(st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)

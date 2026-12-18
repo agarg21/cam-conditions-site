@@ -1609,6 +1609,8 @@
    "lon": -115.69425,
    "elev_ft": 4725,
    "between": "Wallace, Idaho and Superior, Montana",
+   "idaho_next": ["761"],
+   "mdt_next": [{"ids": ["10443", "11440"]}],
    "cams": [
     {
      "title": "I-90 at Lookout Pass",
@@ -1631,6 +1633,7 @@
    "lon": -116.520554,
    "elev_ft": 3173,
    "between": "Coeur d'Alene and Kellogg",
+   "idaho_next": ["718", "761"],
    "cams": [
     {
      "title": "I-90 at Fourth of July summit",
@@ -1653,6 +1656,7 @@
    "lon": -114.57963,
    "elev_ft": 5230,
    "between": "Kooskia, Idaho and Missoula, Montana",
+   "mdt_next": [{"ids": ["10703"]}],
    "cams": [
     {
      "title": "US 12 at Lolo Pass",
@@ -1675,6 +1679,7 @@
    "lon": -113.9476,
    "elev_ft": 7008,
    "between": "Salmon, Idaho and Darby, Montana",
+   "mdt_next": [{"ids": ["10840"]}],
    "cams": [
     {
      "title": "US 93 at Lost Trail Pass",
@@ -1697,6 +1702,7 @@
    "lon": -112.2699698,
    "elev_ft": 6823,
    "between": "Idaho Falls and Dillon, Montana",
+   "mdt_next": [{"ids": ["10416", "11413", "10415", "11412"], "name": "Monida Pass to Lima"}],
    "cams": [
     {
      "title": "I-15 at Monida",
@@ -1719,6 +1725,7 @@
    "lon": -117.019624,
    "elev_ft": 2687,
    "between": "Lewiston and Moscow",
+   "idaho_next": ["413", "421"],
    "cams": [
     {
      "title": "US 95 at Lewiston Hill, northbound",
@@ -1741,6 +1748,7 @@
    "lon": -116.2451,
    "elev_ft": 4258,
    "between": "Boise and Horseshoe Bend",
+   "idaho_next": ["444", "488"],
    "cams": [
     {
      "title": "ID 55 at Horseshoe Bend Hill, northbound",
@@ -1763,6 +1771,7 @@
    "lon": -112.226516,
    "elev_ft": 5558,
    "between": "Malad City and Pocatello",
+   "idaho_next": ["555", "549"],
    "cams": [
     {
      "title": "I-15 at Malad Summit, northbound",
@@ -1785,6 +1794,7 @@
    "lon": -113.045856,
    "elev_ft": 5522,
    "between": "Burley, Idaho and Snowville, Utah",
+   "idaho_next": ["501"],
    "cams": [
     {
      "title": "I-84 at Sweetzer Summit, eastbound",
@@ -1829,6 +1839,7 @@
    "lon": -111.9177233,
    "elev_ft": 6109,
    "between": "Lava Hot Springs and Soda Springs",
+   "idaho_next": ["551"],
    "cams": [
     {
      "title": "US 30 at Fish Creek Summit, eastbound",
@@ -1851,6 +1862,7 @@
    "lon": -111.4066152,
    "elev_ft": 6283,
    "between": "Soda Springs and Montpelier",
+   "idaho_next": ["607"],
    "cams": [
     {
      "title": "US 30 at Georgetown Summit, eastbound",
@@ -1873,6 +1885,7 @@
    "lon": -111.1389454,
    "elev_ft": 6939,
    "between": "Montpelier, Idaho and the Wyoming line",
+   "idaho_next": ["611"],
    "cams": [
     {
      "title": "US 89 at Geneva Summit, eastbound",
@@ -1895,6 +1908,7 @@
    "lon": -111.1094599,
    "elev_ft": 6361,
    "between": "Montpelier, Idaho and the Wyoming line",
+   "idaho_next": ["607"],
    "cams": [
     {
      "title": "US 30 at Border Summit, eastbound",
@@ -1917,6 +1931,7 @@
    "lon": -113.974804,
    "elev_ft": 7178,
    "between": "Mackay and Challis",
+   "idaho_next": ["754"],
    "cams": [
     {
      "title": "US 93 at Willow Creek Summit, southbound",
@@ -1939,6 +1954,7 @@
    "lon": -116.029319,
    "elev_ft": 3766,
    "between": "Boise and Idaho City",
+   "idaho_next": ["462", "464"],
    "cams": [
     {
      "title": "ID 21 at Highland Valley Summit, northbound",
@@ -1961,6 +1977,7 @@
    "lon": -116.799153,
    "elev_ft": 3153,
    "between": "Weiser and Cambridge",
+   "idaho_next": ["455", "449"],
    "cams": [
     {
      "title": "US 95 at Midvale Hill, northbound",
@@ -2220,6 +2237,7 @@
     "10645"
    ],
    "mdt_where": "the Idaho line over Raynolds Pass to the junction with US 287",
+   "idaho_next": ["620"],
    "cams": [
     {
      "title": "MT 87 near Raynolds Pass, looking south",
@@ -2348,6 +2366,7 @@
    "between": "Victor, Idaho and Jackson, Wyoming",
    "official_url": "https://www.wyoroad.info/highway/conditions/roadclosures.html",
    "official_find": "On its statewide list, look for WY 22, \u201cBetween Wilson and the Idaho State Line\u201d.",
+   "idaho_next": ["634"],
    "cams": [
     {
      "title": "WY 22 at Teton Pass",
