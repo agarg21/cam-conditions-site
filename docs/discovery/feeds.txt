@@ -312,13 +312,15 @@
 === Idaho winterroads that join a pass's own segment: HTTP 200, 236 segments
 
   -- lookout-pass (I-90): 0.01 km | own 399 | I-90 | Wallace/Montana Line (Lookout Pass) from MP 62 to MP 74 | Slush | [] | 1 lines
-     next nearest on the route: 16.42 km | 761 | I-90 | Kingston/Wallace MP 43 to MP 62 | Slush | []
+     also on the route: 16.42 km | 761 | I-90 | Kingston/Wallace MP 43 to MP 62 | Slush | [] | ends 47.47232,-115.91531; 47.47320,-115.91171
      end 47.45443,-115.69490 | 0.7 km from the summit
      end 47.47232,-115.91531 | 16.7 km from the summit
         joins 761 | I-90 | Kingston/Wallace MP 43 to MP 62 | Slush | [] | gap 0.00 km
 
   -- fourth-of-july-pass (I-90): 0.00 km | own 760 | I-90 | Wolf Lodge/Kingston from MP 22 to MP 43 | Icy Patches | [] | 2 lines
-     next nearest on the route: 9.87 km | 718 | I-90 | US-95/Wolf Lodge from MP 12 to MP 22 | Wet | []
+     also on the route: 9.87 km | 718 | I-90 | US-95/Wolf Lodge from MP 12 to MP 22 | Wet | [] | ends 47.62340,-116.65192; 47.69884,-116.79685
+     also on the route: 19.90 km | 761 | I-90 | Kingston/Wallace MP 43 to MP 62 | Slush | [] | ends 47.47232,-115.91531; 47.47320,-115.91171
+     also on the route: 21.87 km | 408 | I-90 | Washington Line/US-95 from MP 0 to MP 12 | Wet | [] | ends 47.69831,-116.78780; 47.69650,-117.04184
      end 47.62424,-116.64481 | 9.3 km from the summit
         joins 681 | SH-97 | Harrison Jct/Jct I-90 from MP 61 to MP 96 | Wet | [] | gap 0.33 km
         joins 718 | I-90 | US-95/Wolf Lodge from MP 12 to MP 22 | Wet | [] | gap 0.54 km
@@ -327,13 +329,11 @@
         joins 718 | I-90 | US-95/Wolf Lodge from MP 12 to MP 22 | Wet | [] | gap 0.04 km
 
   -- lolo-pass (US 12): 0.02 km | own 435 | US-12 | Bald Mountain/Montana Line (Lolo Pass) from MP 128 to MP 174 | Wet | [] | 1 lines
-     next nearest on the route: 57.08 km | 431 | US-12 | SH-13/Bald Mountain from MP 74 to MP 128 | Wet | ['Rock Fall']
      end 46.63530,-114.58007 | 0.1 km from the summit
      end 46.38297,-115.23415 | 57.4 km from the summit
         joins 431 | US-12 | SH-13/Bald Mountain from MP 74 to MP 128 | Wet | ['Rock Fall'] | gap 0.26 km
 
   -- lost-trail-pass (US 93): 0.28 km | own 644 | US-93 | Salmon/Montana Line (Lost Trail Pass) from MP 304 to MP 351 | Icy Patches | ['Animals on Roadway', 'Rock Fall'] | 1 lines
-     next nearest on the route: 57.22 km | 636 | US-93 | Cow Creek Bridge/Salmon from MP 269 to MP 304 | Icy Patches | ['Animals on Roadway', 'Rock Fall']
      end 45.69347,-113.94832 | 0.5 km from the summit
      end 45.17318,-113.88737 | 57.5 km from the summit
         joins 753 | SH-28 | Leadore/Salmon MP 90 to MP 136 | Dry | ['Animals on Roadway'] | gap 0.00 km
@@ -341,21 +341,25 @@
         joins 642 | SH-28 | Leadore/Salmon | Dry | ['Animals on Roadway'] | gap 0.00 km
 
   -- monida-pass (I-15): 0.01 km | own 658 | I-15 | Dubois/Montana Line (Monida Pass) from MP 167 to MP 196 | Wet | [] | 1 lines
-     next nearest on the route: 39.29 km | 656 | I-15 | Roberts/Dubois from MP 134 to MP 167 | Dry | []
      end 44.55565,-112.30915 | 4.0 km from the summit
      end 44.17279,-112.24025 | 40.1 km from the summit
         joins 656 | I-15 | Roberts/Dubois from MP 134 to MP 167 | Dry | [] | gap 0.55 km
         joins 672 | SH-22 | Jct SH-33/Dubois from MP 24 to MP 69 | Dry | [] | gap 0.40 km
 
   -- lewiston-hill (US 95): 0.01 km | own 682 | US-95 | Lewiston/Genesee from MP 312 to MP 330 | Wet | [] | 2 lines
-     next nearest on the route: 4.35 km | 413 | US-95 | Sweetwater/Lewiston from MP 297 to MP 312 | Wet | []
+     also on the route: 4.35 km | 413 | US-95 | Sweetwater/Lewiston from MP 297 to MP 312 | Wet | [] | ends 46.43095,-116.98761; 46.36568,-116.79487
+     also on the route: 10.95 km | 421 | US-95 | Genesee/Viola from MP 330 to MP 354 | Wet | [] | ends 46.85727,-117.02167; 46.54944,-116.94903
+     also on the route: 20.30 km | 425 | US-95 | Cottonwood/Sweetwater from MP 251 to MP 297 | Dry | [] | ends 46.36623,-116.79494; 45.99751,-116.32537
      end 46.43582,-116.98892 | 3.9 km from the summit
         joins 413 | US-95 | Sweetwater/Lewiston from MP 297 to MP 312 | Wet | [] | gap 0.55 km
      end 46.43506,-116.99103 | 3.8 km from the summit
         joins 413 | US-95 | Sweetwater/Lewiston from MP 297 to MP 312 | Wet | [] | gap 0.53 km
 
   -- horseshoe-bend-hill (ID 55): 0.01 km | own 445 | SH-55 | Spring Valley/Horseshoe Bend from MP 54 to MP 65 | Dry | ['Animals on Roadway', 'Rock Fall'] | 1 lines
-     next nearest on the route: 0.05 km | 444 | SH-55 | Jct SH-44/Spring Valley from MP 44 to MP 54 | Dry | []
+     also on the route: 0.05 km | 444 | SH-55 | Jct SH-44/Spring Valley from MP 44 to MP 54 | Dry | [] | ends 43.83577,-116.24523; 43.68456,-116.32000
+     also on the route: 9.79 km | 488 | SH-55 | Horseshoe Bend/Banks from MP 65 to MP 79 | Dry | ['Animals on Roadway', 'Rock Fall'] | ends 44.08452,-116.11459; 43.91764,-116.19718
+     also on the route: 18.29 km | 746 | SH-55 | Jct I-84/Jct SH-44 (Eagle Road) from MP 36 to MP 43 | Dry | [] | ends 43.59637,-116.35465; 43.66239,-116.35465; 43.69093,-116.35397
+     also on the route: 29.36 km | 489 | SH-55 | Banks/Smith's Ferry from MP 79 to MP 97 | Icy Patches | ['Animals on Roadway', 'Rock Fall'] | ends 44.30295,-116.08827; 44.08437,-116.11477
      end 43.91811,-116.19701 | 9.9 km from the summit
         joins 488 | SH-55 | Horseshoe Bend/Banks from MP 65 to MP 79 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.05 km
         joins 447 | SH-52 | Emmett/Horseshoe Bend from MP 30 to MP 54 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.06 km
@@ -363,13 +367,14 @@
         joins 444 | SH-55 | Jct SH-44/Spring Valley from MP 44 to MP 54 | Dry | [] | gap 0.11 km
 
   -- malad-summit (I-15): 0.00 km | own 557 | I-15 | Jct SH-36/Downey (Malad Summit) from MP 17 to MP 27 | Dry | [] | 1 lines
-     next nearest on the route: 9.97 km | 549 | I-15 | Downey/Inkom from MP 27 to MP 58 | Dry | []
+     also on the route: 9.97 km | 549 | I-15 | Downey/Inkom from MP 27 to MP 58 | Dry | [] | ends 42.79927,-112.26427; 42.42676,-112.18401
+     also on the route: 11.62 km | 555 | I-15 | Utah Line/Jct SH-36 from MP 0 to MP 17 | Dry | [] | ends 42.00133,-112.19869; 42.23725,-112.22925
      end 42.43581,-112.17939 | 11.1 km from the summit
      end 42.23203,-112.23254 | 12.3 km from the summit
         joins 559 | SH-36 | Malad/Weston from MP 100 to MP 120 | Dry | [] | gap 0.34 km
 
   -- sweetzer-summit (I-84): 0.03 km | own 502 | I-84 | Sublett Rd IC/Utah line (Sweetzer Summit) from MP 245 to MP 276 | Dry | [] | 1 lines
-     next nearest on the route: 18.90 km | 501 | I-84 | Jct I-84 & I-86/Sublett Road IC from MP 222 to MP 245 | Dry | []
+     also on the route: 18.90 km | 501 | I-84 | Jct I-84 & I-86/Sublett Road IC from MP 222 to MP 245 | Dry | [] | ends 42.32618,-113.21120; 42.56961,-113.52303
      end 41.99932,-112.83354 | 29.1 km from the summit
      end 42.33055,-113.21744 | 19.6 km from the summit
 
@@ -380,46 +385,52 @@
         joins 613 | US-26 | Swan Valley/Wyoming Line from MP 377 to MP 403 | No Report | [] | gap 0.06 km
 
   -- fish-creek-summit (US 30): 0.01 km | own 596 | US-30 | Fish Creek Summit/Jct SH-34 from MP 376 to MP 387 | Dry | [] | 1 lines
-     next nearest on the route: 0.31 km | 551 | US-30 | McCammon/Fish Creek Summit from MP 359 to MP 376 | Dry | []
+     also on the route: 0.31 km | 551 | US-30 | McCammon/Fish Creek Summit from MP 359 to MP 376 | Dry | [] | ends 42.66090,-112.19938; 42.62723,-111.91979
+     also on the route: 17.89 km | 598 | US-30 | Soda Yard/Georgetown Summit from MP 399 to MP 419 | Dry | [] | ends 42.65148,-111.70129; 42.52730,-111.40367
      end 42.64889,-111.72746 | 15.7 km from the summit
         joins 594 | SH-34 | County Line/US-30 Jct from MP 35 to MP 50 | Dry | [] | gap 0.00 km
      end 42.62567,-111.92079 | 0.5 km from the summit
         joins 551 | US-30 | McCammon/Fish Creek Summit from MP 359 to MP 376 | Dry | [] | gap 0.19 km
 
   -- georgetown-summit (US 30): 0.01 km | own 598 | US-30 | Soda Yard/Georgetown Summit from MP 399 to MP 419 | Dry | [] | 1 lines
-     next nearest on the route: 0.29 km | 607 | US-30 | Georgetown Summit/Montpelier from MP 419 to MP 435 | Dry | []
+     also on the route: 0.29 km | 607 | US-30 | Georgetown Summit/Montpelier from MP 419 to MP 435 | Dry | [] | ends 42.52832,-111.40424; 42.32637,-111.29771
+     also on the route: 24.13 km | 609 | US-30 | Montpelier/Wyoming Line (Border Summit) from MP 435 to MP 455 | Dry | [] | ends 42.32753,-111.29771; 42.21355,-111.04723
+     also on the route: 29.41 km | 596 | US-30 | Fish Creek Summit/Jct SH-34 from MP 376 to MP 387 | Dry | [] | ends 42.64889,-111.72746; 42.62567,-111.92079
      end 42.65148,-111.70129 | 27.6 km from the summit
      end 42.52730,-111.40367 | 0.4 km from the summit
         joins 607 | US-30 | Georgetown Summit/Montpelier from MP 419 to MP 435 | Dry | [] | gap 0.12 km
 
   -- geneva-summit (US 89): 0.01 km | own 606 | US-89 | Montpelier/Wyoming LIne from MP 25 to MP 44 | Dry | [] | 1 lines
-     next nearest on the route: 13.17 km | 611 | US-89 | Utah Line/Montpelier from MP 0 to MP 25 | Dry | []
+     also on the route: 13.17 km | 611 | US-89 | Utah Line/Montpelier from MP 0 to MP 25 | Dry | [] | ends 42.31752,-111.29782; 42.00052,-111.40864
      end 42.40054,-111.04725 | 10.7 km from the summit
      end 42.32194,-111.29782 | 13.1 km from the summit
         joins 607 | US-30 | Georgetown Summit/Montpelier from MP 419 to MP 435 | Dry | [] | gap 0.49 km
         joins 611 | US-89 | Utah Line/Montpelier from MP 0 to MP 25 | Dry | [] | gap 0.49 km
 
   -- border-summit (US 30): 0.00 km | own 609 | US-30 | Montpelier/Wyoming Line (Border Summit) from MP 435 to MP 455 | Dry | [] | 1 lines
-     next nearest on the route: 20.11 km | 607 | US-30 | Georgetown Summit/Montpelier from MP 419 to MP 435 | Dry | []
+     also on the route: 20.11 km | 607 | US-30 | Georgetown Summit/Montpelier from MP 419 to MP 435 | Dry | [] | ends 42.52832,-111.40424; 42.32637,-111.29771
      end 42.32753,-111.29771 | 20.2 km from the summit
         joins 607 | US-30 | Georgetown Summit/Montpelier from MP 419 to MP 435 | Dry | [] | gap 0.13 km
      end 42.21355,-111.04723 | 5.1 km from the summit
 
   -- willow-creek-summit (US 93): 0.01 km | own 668 | US-93 | Mackay/McGowan Creek (willow creek summit) | Dry | ['Animals on Roadway'] | 1 lines
-     next nearest on the route: 14.92 km | 754 | US-93 | McGowan Creek/Cow Creek Bridge  | Dry | ['Animals on Roadway', 'Rock Fall']
+     also on the route: 14.92 km | 754 | US-93 | McGowan Creek/Cow Creek Bridge  | Dry | ['Animals on Roadway', 'Rock Fall'] | ends 44.75857,-113.99650; 44.35169,-114.05719
      end 44.33327,-114.05029 | 12.9 km from the summit
      end 43.91485,-113.61251 | 45.5 km from the summit
         joins 653 | US-93 | Arco/Mackay | Dry | ['Animals on Roadway'] | gap 0.10 km
 
   -- highland-valley-summit (ID 21): 0.01 km | own 463 | SH-21 | Lucky Peak Dam/Robie Creek from MP 11 to MP 22 | Dry | ['Animals on Roadway', 'Rock Fall'] | 1 lines
-     next nearest on the route: 4.70 km | 462 | SH-21 | Jct I-84 IC/Lucky Peak Dam from MP 0 to MP 11 | Dry | ['Animals on Roadway', 'Rock Fall']
+     also on the route: 4.70 km | 462 | SH-21 | Jct I-84 IC/Lucky Peak Dam from MP 0 to MP 11 | Dry | ['Animals on Roadway', 'Rock Fall'] | ends 43.54251,-116.16294; 43.52942,-116.04931
+     also on the route: 9.63 km | 464 | SH-21 | Robie Creek/Idaho City from MP 22 to MP 39 | Dry | ['Animals on Roadway', 'Rock Fall'] | ends 43.82545,-115.83095; 43.65101,-115.98224
+     also on the route: 32.36 km | 465 | SH-21 | Idaho CityBeaver Creek Summit from MP 39 to MP 60 | Icy Patches | ['Animals on Roadway', 'Fallen Tree', 'Rock Fall'] | ends 44.02964,-115.62234; 43.82546,-115.83124
      end 43.65105,-115.98184 | 9.7 km from the summit
         joins 464 | SH-21 | Robie Creek/Idaho City from MP 22 to MP 39 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.03 km
      end 43.52950,-116.05105 | 4.9 km from the summit
         joins 462 | SH-21 | Jct I-84 IC/Lucky Peak Dam from MP 0 to MP 11 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.14 km
 
   -- midvale-hill (US 95): 0.02 km | own 456 | US-95 | Weiser/Cambridge from MP 84 to MP 113 | Dry | [] | 1 lines
-     next nearest on the route: 16.87 km | 449 | US-95 | Cambridge/Council from MP 113 to MP 141 | Dry | ['Rock Fall']
+     also on the route: 16.87 km | 449 | US-95 | Cambridge/Council from MP 113 to MP 141 | Dry | ['Rock Fall'] | ends 44.79076,-116.43270; 44.57065,-116.67784
+     also on the route: 24.37 km | 455 | US-95 | Payette/Weiser from MP 69 to MP 84 | Dry | [] | ends 44.25643,-116.95800; 44.07486,-116.92321
      end 44.57165,-116.67661 | 17.1 km from the summit
         joins 448 | SH-71 | Oregon Line/Cambridge from MP 0 to MP 29 | Dry | ['Rock Fall'] | gap 0.02 km
         joins 449 | US-95 | Cambridge/Council from MP 113 to MP 141 | Dry | ['Rock Fall'] | gap 0.15 km
