@@ -932,6 +932,7 @@
    "lon": -121.8556,
    "elev_ft": 4817,
    "between": "Salem and Sisters",
+   "odot_next": [["US20", "TOMBSTONE"], ["OR22", "SANTIAM JCT"], ["US20", "SISTERS"]],
    "cams": [
     {
      "title": "US 20 at Santiam Pass, looking east",
@@ -988,6 +989,7 @@
    "lon": -122.0367,
    "elev_ft": 5128,
    "between": "Eugene and Chemult",
+   "odot_next": [["OR58", "WILLAMETTE PASS EAST"]],
    "cams": [
     {
      "title": "OR 58 at Willamette Pass",
@@ -1034,6 +1036,7 @@
    "elev_ft": 3880,
    "summit": false,
    "between": "Portland and Madras",
+   "odot_next": [["US26", "BLUE BOX PASS"]],
    "cams": [
     {
      "title": "US 26 at Government Camp",
@@ -1214,6 +1217,7 @@
    "lon": -118.505,
    "elev_ft": 3520,
    "between": "Pendleton and La Grande",
+   "odot_next": [["I84", "CABBAGE HILL"], ["I84", "PERRY"]],
    "cams": [
     {
      "title": "I-84 at Cabbage Hill / Deadman Pass, looking east",
@@ -1456,6 +1460,7 @@
    "lon": -121.64287,
    "elev_ft": 4667,
    "between": "Government Camp and Hood River",
+   "odot_next": [["OR35", "WHITE RIVER"], ["OR35", "PARKDALE"]],
    "cams": [
     {
      "title": "OR 35 at Meadows Drive, southbound",
@@ -1540,6 +1545,7 @@
    "lon": -122.14119,
    "elev_ft": 4221,
    "between": "Sweet Home and Santiam Junction",
+   "odot_next": [["US20", "SANTIAM PASS SMT"]],
    "cams": [
     {
      "title": "US 20 at Tombstone Pass",

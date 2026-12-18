@@ -816,11 +816,56 @@ def odot_ends(r):
     return a, b
 
 
+ODOT_DIRS = {"EB": "eastbound", "WB": "westbound", "NB": "northbound", "SB": "southbound"}
+
+
+def odot_name(r):
+    """('SISKIYOU SUMMIT', 'northbound') for 'SISKIYOU SUMMIT NB'; the second is '' for a report on both directions."""
+    name = (r.get("location", {}).get("location-name") or "").strip()
+    m = re.search(r"\s+(EB|WB|NB|SB)$", name)
+    return (name[:m.start()], ODOT_DIRS[m.group(1)]) if m else (name, "")
+
+
+def odot_place(name):
+    """ODOT's capitals in readable case: 'TROUTDALE - CASCADE LOCKS' -> 'Troutdale to Cascade Locks'."""
+    return name.title().replace(" - ", " to ").replace(" To ", " to ")
+
+
+def odot_both(rows, meta):
+    """One status from ODOT's report on a section, or from its two when it writes one per direction (Siskiyou, Meacham, Tollgate,
+    Sexton to Stage Pass). Until 2026-12-18 a pass page showed only one of the two. Same words: said once, with the older of
+    the two update times. Different words: both, the worse first, each with its direction."""
+    got = []
+    for r in rows:
+        st, (name, dirn) = odot_report(r, meta), odot_name(r)
+        if st:
+            got.append(dict(st, where=odot_place(name), dir=dirn))
+    if not got:
+        return None
+    got.sort(key=lambda s: LEVEL_ORDER.index(classify(s)))
+    if len(got) == 1:  # the other direction has no report (or ODOT writes only one): name the direction this one is for
+        one = got[0]
+        return dict(one, where=one["where"] + (f" ({one['dir']})" if one["dir"] else ""))
+
+    def both(vals):
+        """'A' when every direction says the same, else 'A (eastbound); B (westbound)'; a direction that says nothing is left out."""
+        if len(set(vals)) == 1:
+            return vals[0]
+        return "; ".join(f"{v.rstrip('.')} ({s['dir']})" for v, s in zip(vals, got) if v)
+    said = [dict(s["restrictions"]) for s in got]
+    keys = list(dict.fromkeys(k for s in got for k, _ in s["restrictions"]))
+    roads = ["" if re.fullmatch(r"(no report|none|n/?a)", s["road"].strip(), re.I) else s["road"] for s in got]
+    ups = [s["updated"] for s in got if s["updated"]]
+    return dict(got[0], road=both(roads) if any(roads) else got[0]["road"], weather=both([s["weather"] for s in got]),
+                restrictions=[(k, both([d.get(k, "") for d in said])) for k in keys],
+                updated=min(ups) if len(ups) == len(got) else None, expired=any(s["expired"] for s in got))
+
+
 def odot_status(run_dir, p):
-    """Nearest ODOT TripCheck road & weather report on the pass's highway, within 10 km."""
+    """Nearest ODOT TripCheck road & weather report on the pass's highway, within 10 km (both directions of it)."""
     data = load_run_json(run_dir, "odot_rw_reports.json") or {}
     meta = (load_run_json(run_dir, "odot_rw_metadata.json") or {}).get("road-weather-items", {})
-    best = None
+    best, on_route = None, []
     for r in data.get("road-weather-reports", []):
         loc = r.get("location", {})
         if norm_route(loc.get("route-id")) != norm_route(p.get("odot_route") or p["route"]):
@@ -828,12 +873,14 @@ def odot_status(run_dir, p):
         a, b = odot_ends(r)
         if None in a + b:
             continue
+        on_route.append(r)
         d = seg_km(p["lat"], p["lon"], a, b)
         if best is None or d < best[0]:
             best = (d, r)
     if not best or best[0] > 10:
         return None
-    return odot_report(best[1], meta)
+    name, dirn = odot_name(best[1])
+    return odot_both([best[1]] + [r for r in on_route if r is not best[1] and dirn and odot_name(r)[0] == name and odot_name(r)[1]], meta)
 
 
 def odot_segments(run_dir, c):
@@ -851,12 +898,7 @@ def odot_segments(run_dir, c):
             m2 = float(loc.get("end-location", {}).get("end-milepost"))
         except (TypeError, ValueError):
             continue
-        name = (loc.get("location-name") or "").strip()
-        dirn = ""
-        dm = re.search(r"\s+(EB|WB|NB|SB)$", name)
-        if dm:
-            dirn = {"EB": "eastbound", "WB": "westbound", "NB": "northbound", "SB": "southbound"}[dm.group(1)]
-            name = name[:dm.start()]
+        name, dirn = odot_name(r)
         st = odot_report(r, meta)
         lv = classify(st)
         road = (st or {}).get("road") or ""
@@ -869,7 +911,7 @@ def odot_segments(run_dir, c):
         road_kind = (road[:1].upper() + road[1:].lower()) if road else "No report"
         kind = (chains[:1].upper() + chains[1:].lower()) if chains and (lv == "caution" or lv != surface) else road_kind
         lons = [x for x in (odot_ends(r)[0][1], odot_ends(r)[1][1]) if isinstance(x, (int, float))]
-        rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": dirn, "where": name.title().replace(" - ", " to ").replace(" To ", " to "),
+        rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": dirn, "where": odot_place(name),
                      "lon": min(lons) if lons else 0.0,
                      "cond": cond, "kind": kind, "lv": lv, "surface": (surface, road_kind), "chains": chains, "expired": bool((st or {}).get("expired")),
                      "updated": (st or {}).get("updated")})
@@ -1339,13 +1381,14 @@ def mdt_status(run_dir, p):
 
 
 def road_next(run_dir, p, fetched):
-    """Official sections of the road up to the pass (config mdt_next, idaho_next): the ones that join the pass's own at either
+    """Official sections of the road up to the pass (config mdt_next, idaho_next, odot_next): the ones that join the pass's own at either
     end, checked 2026-12-18 against the end points in each agency's own map. MacDonald Pass read "Wet" and "Snow on the road?
     None reported" while MDT had both sides of it Snow Covered; Monida said "Wet" (Idaho 511) while MDT had Icy Patches on the
     Montana side. Words are the agency's own; never part of the pass's own status or history."""
     out = []
     for key, name, dot, read in (("idaho_next", "idaho_winterroads.json", "Idaho 511", idaho_next),
-                                 ("mdt_next", "mdt_road_conditions.json", "MDT", mdt_next)):
+                                 ("mdt_next", "mdt_road_conditions.json", "MDT", mdt_next),
+                                 ("odot_next", "odot_rw_reports.json", "ODOT", lambda d, p: odot_next(run_dir, d, p))):
         if not p.get(key):
             continue
         data, own = load_run_json(run_dir, name), dot == AGENCY.get(p["state"])
@@ -1402,6 +1445,36 @@ def idaho_next(rows, p):
                     "word": road if road and classify({"road": road}) == lv else rule or special or road,
                     "updated": datetime.fromtimestamp(r["LastUpdated"], timezone.utc) if r.get("LastUpdated") else None})
     return out
+
+
+def odot_next(run_dir, data, p):
+    """ODOT's reports on the joining sections, by highway and the name ODOT gives them (config odot_next: [highway, name]),
+    both directions in one line. Willamette Pass said "Snow on the road? None reported" (its own report: bare pavement) while ODOT
+    had "Snow Pack Breaking Up" on Willamette Pass East, 7 miles of the same climb (2026-12-18). ODOT drops a report when it
+    expires, often overnight: then the line says there is none; when all are gone the list goes too."""
+    meta = (load_run_json(run_dir, "odot_rw_metadata.json") or {}).get("road-weather-items", {})
+    out = []
+    for route, name in p["odot_next"]:
+        rows = [r for r in data.get("road-weather-reports", []) if norm_route(r.get("location", {}).get("route-id")) == norm_route(route)
+                and odot_name(r)[0] == name and None not in sum(odot_ends(r), ()) and seg_km(p["lat"], p["lon"], *odot_ends(r)) <= IDAHO_NEXT_KM]
+        st = odot_both(rows, meta)
+        short = ("" if norm_route(route) == norm_route(p["odot_route"]) else re.sub(r"(?<=[A-Z])(?=\d)", " ", route) + ", ") + odot_place(name)
+        if not st or st["expired"]:
+            out.append({"short": short, "where": short, "words": [], "also": "", "lv": "unknown", "surface": "", "word": "", "gone": True})
+            continue
+        loc = rows[0]["location"]
+        mp = sorted(x for x in (loc["start-location"].get("start-milepost"), loc["end-location"].get("end-milepost")) if isinstance(x, (int, float)))
+        road = "" if re.fullmatch(r"(no report|none|n/?a)?", st["road"].strip(), re.I) else st["road"]
+        said = dict(st["restrictions"])
+        chains, lv = said.get("Chains and tires", ""), classify(st)
+        rule = chain_answer([chains]) if chains else None
+        out.append({"short": short, "where": short + (f", mileposts {mp[0]:.0f} to {mp[1]:.0f}" if len(mp) == 2 and mp[1] - mp[0] >= 1 else ""),
+                    "words": [road] if road else [], "also": "; ".join(x for x in (chains, said.get("Notes", "")) if x), "lv": lv, "surface": road,
+                    "chains": chains, "updated": st["updated"],
+                    "word": road.split("; ")[0] if road and classify({"road": road}) == lv else chain_words(rule)[:1].upper() + chain_words(rule)[1:] if rule else road})  # worst direction first
+    if any(x.get("gone") for x in out):
+        print(f"odot_next: {p['slug']}: no report now for {', '.join(x['short'] for x in out if x.get('gone'))}")
+    return [] if all(x.get("gone") for x in out) else out
 
 
 IDAHO_NEXT_KM = 35  # a joining segment starts at most about 20 miles from the summit; farther ones are another trip's news
@@ -1474,10 +1547,19 @@ def next_answers(nxt, rows):
             a, d = "Closed on the road up", f"{said(shut, 'word')} on the road up to the pass, below."
         elif q == "Chains?" and chains and a in ("Not reported", "None reported"):
             a, d = "On the road up", f"{said(chains, 'chains')} on the road up to the pass, below."
+        elif q == "Chains?" and a not in NO_CHAIN_RULE and (more := [x for x in chains if chain_rank(chain_answer([x["chains"]])) > chain_rank(a)]):
+            a, d = f"{a} at the pass; stricter on the road up", f"{d} at the pass. {said(more, 'chains')} on the road up to it, below."
         elif q == "Snow on the road?" and snow and a == "None reported":
             a, d = "On the road up", f"{d} at the pass. {said(snow, 'surface')} on the road up to it, below."
         out.append((q, a, d))
     return out
+
+
+def chain_rank(a):
+    """How strict a chain answer is, so that a stricter rule on the road up is not hidden behind the pass's own."""
+    return (0 if a in NO_CHAIN_RULE else 1 if a in ("Advised", "Traction tires advised") else 2 if a.startswith("Carry") else
+            3 if a.startswith(("Required for some", "Traction tires required")) else 4 if a.startswith("Chains or traction") else
+            5 if a.startswith("Required, except") else 6)
 
 
 # Worst first, by the 511MT legend; "Closed for the season" goes last (planned winter closures, not today's hazard).
@@ -3137,17 +3219,6 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
             + (f'<p class="note">What {e(dot)}\'s report said at our checks (about every 15 minutes), with times rounded to the half hour. '
                f'Blank stretches are times we have no check.{start_note}</p>' if official else "")
             + f'{cam_note}</section>')
-
-
-def exact_chains(rows, state):
-    """Show the exact chain answer ("cx", stored since 2026-12-17) in a pass's last 24 hours once every row has one. Before
-    that the coarse one stays, so that a new way to say the same rule is not shown as a change in the report."""
-    exact = all("cx" in r for r in rows)
-    for r in rows:
-        if exact:
-            r["ch"] = r["cx"]
-        elif state == "WA" and r["lb"] == "Carry chains or traction tires":  # our old label for WSDOT's "Traction Tires Advised"
-            r["lb"] = "Traction tires advised"
 
 
 def hist_key(r):
@@ -4927,13 +4998,8 @@ def build():
     hubs = hub_states(passes)
     past, new_rows, changes, fc_notes, page_caps, fc_gaps = {}, [], {}, {}, {}, set()  # fc_gaps: no NWS alerts or forecast
     old_rows = hist.load(fetched)
-    # Until 2026-12-17 a Caltrans check that did not load was stored as "No current report" on all ten California passes at once
-    # (Caltrans itself lists every checkpoint all year). That is no check, not news; can go once those rows are a day old.
-    ca = {p["slug"] for p in passes if p["state"] == "CA"}
-    ca_seen = {r["t"] for r in old_rows if r["p"] in ca and r["lv"] != "unknown"}
     for r in old_rows:
-        if r["p"] not in ca or r["t"] in ca_seen:
-            past.setdefault(r["p"], []).append(r)
+        past.setdefault(r["p"], []).append(dict(r, ch=r.get("cx") or r.get("ch")))  # the exact chain answer; "ch" is stored coarse
     nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h
     reads = {}
@@ -5039,10 +5105,9 @@ def build():
         gone = last_report(hist_rows + [dict(row, _t=fetched)]) if not st else None
         if not late:  # a feed that did not load is no check of the report: no row, so its return is no "change" either
             new_rows.append(row)
-            hist_rows.append(dict(row, _t=fetched))
+            hist_rows.append(dict(row, ch=row["cx"], _t=fetched))
         h_now = fetched if late else None
         last = (gone, fetched) if gone else None
-        exact_chains(hist_rows, p["state"])
         cams = [c for c in manifest.get("cams", []) if c["pass"] == p["slug"] and c.get("saved")]
         for c in cams:
             c["site_url"] = mirror(c)
