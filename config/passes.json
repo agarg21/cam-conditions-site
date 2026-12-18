@@ -1640,6 +1640,7 @@
    "between": "Wallace, Idaho and Superior, Montana",
    "idaho_next": ["761"],
    "mdt_next": [{"ids": ["10443", "11440"]}],
+   "idaho_road": {"segs": ["761", "399"], "from": "Kingston", "to": "the Montana line"},
    "cams": [
     {
      "title": "I-90 at Lookout Pass",
@@ -1663,6 +1664,7 @@
    "elev_ft": 3173,
    "between": "Coeur d'Alene and Kellogg",
    "idaho_next": ["718", "761"],
+   "idaho_road": {"segs": ["718", "760", "761"], "from": "Coeur d'Alene", "to": "Wallace"},
    "cams": [
     {
      "title": "I-90 at Fourth of July summit",
@@ -1686,6 +1688,7 @@
    "elev_ft": 5230,
    "between": "Kooskia, Idaho and Missoula, Montana",
    "mdt_next": [{"ids": ["10703"]}],
+   "idaho_road": {"segs": ["431", "435"], "from": "Kooskia", "to": "the Montana line"},
    "cams": [
     {
      "title": "US 12 at Lolo Pass",
@@ -1709,6 +1712,7 @@
    "elev_ft": 7008,
    "between": "Salmon, Idaho and Darby, Montana",
    "mdt_next": [{"ids": ["10840"]}],
+   "idaho_road": {"segs": ["644"], "from": "Salmon", "to": "the Montana line", "sides": ["south", "north"]},
    "cams": [
     {
      "title": "US 93 at Lost Trail Pass",
@@ -1732,6 +1736,7 @@
    "elev_ft": 6823,
    "between": "Idaho Falls and Dillon, Montana",
    "mdt_next": [{"ids": ["10416", "11413", "10415", "11412"], "name": "Monida Pass to Lima"}],
+   "idaho_road": {"segs": ["656", "658"], "from": "Roberts", "to": "the Montana line", "sides": ["south", "north"]},
    "cams": [
     {
      "title": "I-15 at Monida",
@@ -1755,6 +1760,7 @@
    "elev_ft": 2687,
    "between": "Lewiston and Moscow",
    "idaho_next": ["413", "421"],
+   "idaho_road": {"segs": ["682", "421"], "from": "Lewiston", "to": "Viola", "sides": ["south", "north"], "anchor": "Lewiston Hill"},
    "cams": [
     {
      "title": "US 95 at Lewiston Hill, northbound",
@@ -1778,6 +1784,7 @@
    "elev_ft": 4258,
    "between": "Boise and Horseshoe Bend",
    "idaho_next": ["444", "488"],
+   "idaho_road": {"segs": ["444", "445"], "from": "the ID 44 junction", "to": "Horseshoe Bend", "sides": ["south", "north"], "anchor": "Horseshoe Bend Hill"},
    "cams": [
     {
      "title": "ID 55 at Horseshoe Bend Hill, northbound",
@@ -1801,6 +1808,7 @@
    "elev_ft": 5558,
    "between": "Malad City and Pocatello",
    "idaho_next": ["555", "549"],
+   "idaho_road": {"segs": ["555", "557", "549"], "from": "the Utah line", "to": "Inkom", "sides": ["south", "north"]},
    "cams": [
     {
      "title": "I-15 at Malad Summit, northbound",
@@ -1824,6 +1832,7 @@
    "elev_ft": 5522,
    "between": "Burley, Idaho and Snowville, Utah",
    "idaho_next": ["501"],
+   "idaho_road": {"segs": ["501", "502"], "from": "the I-86 junction", "to": "the Utah line"},
    "cams": [
     {
      "title": "I-84 at Sweetzer Summit, eastbound",
@@ -1846,6 +1855,7 @@
    "lon": -111.216172,
    "elev_ft": 6764,
    "between": "Swan Valley and Victor",
+   "idaho_road": {"segs": ["637"], "from": "Swan Valley", "to": "Victor", "sides": ["southwest", "northeast"]},
    "cams": [
     {
      "title": "ID 31 at Pine Creek Pass, eastbound",
@@ -1869,6 +1879,7 @@
    "elev_ft": 6109,
    "between": "Lava Hot Springs and Soda Springs",
    "idaho_next": ["551"],
+   "idaho_road": {"segs": ["551", "596"], "from": "McCammon", "to": "the ID 34 junction"},
    "cams": [
     {
      "title": "US 30 at Fish Creek Summit, eastbound",
@@ -1892,6 +1903,7 @@
    "elev_ft": 6283,
    "between": "Soda Springs and Montpelier",
    "idaho_next": ["607"],
+   "idaho_road": {"segs": ["598", "607"], "from": "Soda Springs", "to": "Montpelier", "sides": ["northwest", "south"]},
    "cams": [
     {
      "title": "US 30 at Georgetown Summit, eastbound",
@@ -1915,6 +1927,7 @@
    "elev_ft": 6939,
    "between": "Montpelier, Idaho and the Wyoming line",
    "idaho_next": ["611"],
+   "idaho_road": {"segs": ["606"], "from": "Montpelier", "to": "the Wyoming line"},
    "cams": [
     {
      "title": "US 89 at Geneva Summit, eastbound",
@@ -1938,6 +1951,7 @@
    "elev_ft": 6361,
    "between": "Montpelier, Idaho and the Wyoming line",
    "idaho_next": ["607"],
+   "idaho_road": {"segs": ["609"], "from": "Montpelier", "to": "the Wyoming line"},
    "cams": [
     {
      "title": "US 30 at Border Summit, eastbound",
@@ -1961,6 +1975,7 @@
    "elev_ft": 7178,
    "between": "Mackay and Challis",
    "idaho_next": ["754"],
+   "idaho_road": {"segs": ["668", "754"], "from": "Mackay", "to": "Cow Creek Bridge, north of Challis", "sides": ["southeast", "north"]},
    "cams": [
     {
      "title": "US 93 at Willow Creek Summit, southbound",
@@ -1984,6 +1999,7 @@
    "elev_ft": 3766,
    "between": "Boise and Idaho City",
    "idaho_next": ["462", "464"],
+   "idaho_road": {"segs": ["462", "463", "464"], "from": "Boise", "to": "Idaho City", "sides": ["west", "northeast"]},
    "cams": [
     {
      "title": "ID 21 at Highland Valley Summit, northbound",
@@ -2007,6 +2023,7 @@
    "elev_ft": 3153,
    "between": "Weiser and Cambridge",
    "idaho_next": ["455", "449"],
+   "idaho_road": {"segs": ["456"], "from": "Weiser", "to": "Cambridge", "sides": ["south", "north"], "anchor": "Midvale Hill"},
    "cams": [
     {
      "title": "US 95 at Midvale Hill, northbound",

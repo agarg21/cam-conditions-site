@@ -463,6 +463,80 @@ def open_feeds():
             print("   row:", json.dumps(r)[:2500])
 
 
+def idaho_road_points():
+    """2026-12-18 (Q38): where each Idaho pass's stretch of road runs, for "Is it open?" from Idaho 511's events (scripts/id_events.py).
+    An event has points, not a milepost field, so this turns the stretch's own Idaho 511 segments (config idaho_road "segs") into
+    [milepost, lat, lon] about every mile, for config/id-mileposts.json (one JSON line per pass here). Mileposts are interpolated along
+    the segment between the two in its name; US 93 over Willow Creek Summit has none, so there it is 500 + miles from the summit.
+    Then every event within 3 km of a stretch, with the mileposts in its own text beside ours, and every full closure in the state."""
+    key = os.environ.get("IDAHO511_KEY")
+    if not key:
+        print("IDAHO511_KEY not set; skipping Idaho road points")
+        return
+    from build_site import decode_polyline, idaho_place, norm_route
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "config", "passes.json")) as f:
+        passes = [p for p in json.load(f)["ready"] if p.get("idaho_road")]
+    st, body = get("https://511.idaho.gov/api/v3/get/winterroads?key=" + key + "&format=json")
+    by = {str(r["Id"]): r for r in json.loads(body)} if st == 200 else {}
+    st2, body2 = get("https://511.idaho.gov/api/v2/get/event?key=" + key + "&format=json")
+    events = json.loads(body2) if st2 == 200 else []
+    print(f"\n=== IDAHO ROAD POINTS: winterroads HTTP {st}, {len(by)} segments; events HTTP {st2}, {len(events)}")
+    table = {}
+    for p in passes:
+        spec, pts, east = p["idaho_road"], [], (p["idaho_road"].get("sides") or ["west"])[0] in ("west", "northwest", "southwest")
+        for i in spec["segs"]:
+            r = by.get(i)
+            lines = [ln for ln in map(decode_polyline, (r or {}).get("EncodedPolyline") or []) if len(ln) > 1]
+            if not lines:
+                print(f"  !! {p['slug']}: segment {i} gone")
+                continue
+            size = lambda ln: sum(km(*a, *b) for a, b in zip(ln, ln[1:]))
+            ln = max(lines, key=size)
+            if (ln[0][1] > ln[-1][1]) if east else (ln[0][0] > ln[-1][0]):
+                ln = ln[::-1]
+            mp, total, run = idaho_place(r.get("LocationDescription"))[1], size(ln), 0.0
+            a, b = (min(mp), max(mp)) if mp else (0, total / 1.609344)
+            print(f"  {p['slug']}: segment {i} {r.get('LocationDescription')}: {len(lines)} lines {[round(size(x) / 1.609344, 1) for x in lines]} mi, mileposts {mp}")
+            part, last = [], -9
+            for n, q in enumerate(ln):
+                run += km(*ln[n - 1], *q) if n else 0
+                m = a + (b - a) * run / total
+                if m - last >= 0.9 or n == len(ln) - 1:
+                    part.append([round(m, 1), round(q[0], 4), round(q[1], 4)])
+                    last = m
+            if not mp and pts:
+                part = [[round(m + pts[-1][0], 1), y, x] for m, y, x in part]
+            pts += part
+        if not pts:
+            continue
+        at = min(pts, key=lambda x: km(p["lat"], p["lon"], x[1], x[2]))
+        if not any(idaho_place((by.get(i) or {}).get("LocationDescription"))[1] for i in spec["segs"]):
+            pts = [[round(500 + m - at[0], 1), y, x] for m, y, x in pts]
+            at = min(pts, key=lambda x: km(p["lat"], p["lon"], x[1], x[2]))
+        table[p["slug"]] = pts
+        print(f"  {p['slug']}: {len(pts)} points, {pts[0][0]} to {pts[-1][0]}; summit at {at[0]} ({km(p['lat'], p['lon'], at[1], at[2]):.2f} km away)")
+        for r in events:
+            if norm_route(r.get("RoadwayName")) != norm_route(p["route"]):
+                continue
+            ms = []
+            for y, x in ((r.get("Latitude"), r.get("Longitude")), (r.get("LatitudeSecondary"), r.get("LongitudeSecondary"))):
+                if y and x:
+                    d, m = min((km(y, x, q[1], q[2]), q[0]) for q in pts)
+                    ms.append(f"{m} ({d:.1f} km off)")
+            if any(float(re.search(r"\(([\d.]+) km", m).group(1)) < 3 for m in ms):
+                print(f"     event {r['ID']} {r.get('EventType')} {r.get('DirectionOfTravel')} full={r.get('IsFullClosure')}: ours {' / '.join(ms)} | "
+                      + re.sub(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+", "(removed)", str(r.get("Description")))[:260])
+    for slug, pts in table.items():
+        print(f"POINTS {slug} " + json.dumps(pts, separators=(",", ":")))
+    print("\n  -- every full closure in the state")
+    for r in events:
+        if r.get("IsFullClosure") or r.get("EventType") not in ("roadwork",):
+            print("     " + re.sub(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+", "(removed)", json.dumps(
+                {k: r.get(k) for k in ("ID", "RoadwayName", "DirectionOfTravel", "Description", "EventType", "EventSubType", "LanesAffected", "StartDate",
+                                       "PlannedEndDate", "LastUpdated", "Recurrence", "RecurrenceSchedules")})))
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -473,7 +547,7 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 if __name__ == "__main__":
     print("\n=== Idaho CCTV probe from this runner")
     idaho_cctv_probe()
-    for fn in (open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
+    for fn in (idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
         try:
             fn()
         except Exception as e:
