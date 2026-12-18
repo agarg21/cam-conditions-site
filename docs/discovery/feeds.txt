@@ -1,7 +1,66 @@
 
 === Idaho CCTV probe from this runner
-  CCTV probe 460: HTTP 403 | text/html | server CloudFront | b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">\n<HTML><HEAD><META HTTP-EQUIV="Content-Type" CONTENT="text'
-  CCTV probe 388: HTTP 403 | text/html | server CloudFront | b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">\n<HTML><HEAD><META HTTP-EQUIV="Content-Type" CONTENT="text'
+  CCTV probe 460: HTTP 200 | image/jpeg | 54579 bytes | starts b'\xff\xd8\xff\xdb'
+  CCTV probe 388: HTTP 200 | image/jpeg | 57411 bytes | starts b'\xff\xd8\xff\xdb'
+
+=== ROAD PAGE ALERTS: ODOT Incidents HTTP 200, 101 rows; route names ['I205', 'I5', 'I82', 'I84', 'OR126B', 'OR127', 'OR138', 'OR141', 'OR18', 'OR213', 'OR219', 'OR22', 'OR224', 'OR229', 'OR238', 'OR241', 'OR242', 'OR35', 'OR38', 'OR39', 'OR42', 'OR47', 'OR542', 'OR58', 'OR6', 'OR8', 'OR82', 'OR86', 'OR99', 'OR99E', 'OR99EB', 'OR99W', 'US101', 'US197', 'US20', 'US26', 'US30', 'US30BY', 'US395', 'US97']
+     highway-26-oregon | US26 hwy 026 '' MP 5.85 to 9.96 | 45.49683,-122.56315 to 45.49196,-122.48293 | US26, Portland -> US26, Portland | RW/325 impact 0 | updated 2026-12-11T11:59:18-08:00 | Traffic Impacts: Lane closures, traffic shifts, shoulder closures and up to 20-minute traffic holds 8 a.m. to 5 p.m., weekdays.
+     i-5-oregon | I5 hwy 001 'NB' MP 277.39 to 279.45 | 45.21797,-122.81985 to 45.24388,-122.7992 | I-5, 5 miles North of Woodburn -> I-5, 5 miles South of Wilsonville | RW/325 impact 1 | updated 2026-11-25T06:56:52-08:00 | Road construction is occurring. Prepare to slow. Watch for workers.
+     highway-26-oregon | US26 hwy 047 '' MP 13.0 to None | 45.91044,-123.69473 to None,None | US26, 4 miles East of Necanicum -> None | OB/257 impact 1 | updated 2026-12-02T15:51:08-08:00 | Sunken grade. Prepare to slow.
+     highway-58-oregon | OR58 hwy 018 '' MP 42.0 to 44.0 | 43.72242,-122.34839 to 43.71277,-122.31165 | ORE58, 3 miles West of McCredie Springs -> ORE58, 1 mile West of McCredie Springs | RW/336 impact 1 | updated 2026-09-30T07:54:14-07:00 | Bridge work is occurring. Prepare to slow.
+     i-84-idaho | I84 hwy 002 'EB' MP 37.3 to 38.4 | 45.61278,-122.00744 to 45.6192,-121.98757 | I-84, 6 miles East of Multnomah Falls -> I-84, 7 miles West of Cascade Locks | RW/325 impact 1 | updated 2026-12-11T11:46:30-08:00 | Traffic impacts: No lane closures expected on I-84 at McCord Creek Bridge.
+     i-5-oregon | I5 hwy 001 'SB' MP 301.5 to 303.0 | 45.52309,-122.66555 to 45.54305,-122.67436 | I-5, 1 mile South of I-405 North Interchange -> I-5, 1 mile South of Portland, Intersection with Going St | RW/325 impact 7 | updated 2026-12-11T11:46:00-08:00 | Traffic Impacts: I-5 lane and ramp closures.
+     i-84-idaho | I84 hwy 002 'WB' MP 0.0 to 16.0 | 45.52982,-122.66517 to 45.54004,-122.41764 | I-84, Interstate 5 -> I-84, 1 mile East of Fairview, Intersection with 223rd Ave | RW/325 impact 7 | updated 2026-12-11T11:46:53-08:00 | Traffic Impacts: No traffic impacts.
+     i-84-idaho | I84 hwy 002 'EB' MP 0.0 to 16.0 | 45.52869,-122.66538 to 45.53986,-122.41773 | I-84, Interstate 5 -> I-84, 1 mile East of Fairview, Intersection with 223rd Ave | RW/325 impact 7 | updated 2026-12-11T11:54:47-08:00 | Traffic Impacts: No traffic impacts.
+     - | US97 hwy 004 '' MP 91.58 to 97.3 | 44.64495,-121.12535 to 44.60681,-121.13924 | US97, Madras -> US97, Madras | RW/325 impact 1 | updated 2026-12-12T14:07:51-08:00 | Road construction is occurring. Prepare to slow. Watch for workers.
+     highway-26-oregon | US26 hwy 053 '' MP 117.71 to 116.4 | 44.6388,-121.12958 to 44.6576,-121.13069 | US26, Intersection with The Dalles - California Highway US97 -> US26, 1 mile North of Madras | RW/325 impact 1 | updated 2026-12-12T14:08:10-08:00 | Road construction is occurring. Prepare to slow. Watch for workers.
+     - | US97 hwy 004 '' MP 117.2 to 118.7 | 44.33096,-121.17672 to 44.31016,-121.17205 | US97, 1 mile South of Terrebonne -> US97, 3 miles South of Terrebonne | RW/325 impact 7 | updated 2026-12-12T14:06:49-08:00 | Road construction is occurring causing minimal delay to traffic. Use caution and watch for workers.
+     - | OR35 hwy 026 '' MP 70.65 to None | 45.37386,-121.5668 to None,None | ORE35, 13 miles East of Intersection with Warm Springs Highway US26 -> None | DS/80 impact 0 | updated 2026-11-02T10:04:22-08:00 | A fire is in the area. Use caution.
+     i-5-oregon | I5 hwy 001 'SB' MP 284.0 to 291.0 | 45.30525,-122.76951 to 45.40373,-122.74465 | I-5, Wilsonville -> I-5, Tigard, Intersection with Lower Boones Ferry Rd | RW/325 impact 7 | updated 2026-12-11T12:03:27-08:00 | Traffic Impacts: No traffic impacts.
+     i-5-oregon | I5 hwy 001 'SB' MP 306.0 to None | 45.58519,-122.67975 to None,None | I-5, 1 mile South of Portland, Intersection with Victory Blvd -> None | RW/325 impact 7 | updated 2026-12-11T12:03:41-08:00 | Traffic Impacts: No traffic impacts.
+     i-84-idaho | I84 hwy 006 'EB' MP 240.0 to None | 45.47795,-118.39991 to None,None | I-84, 19 miles West of La Grande -> None | VH/90 impact 7 | updated 2026-11-03T15:57:57-08:00 | A hazardous materials cleanup is causing minimal delay to traffic. Use caution.
+     i-84-idaho | I84 hwy 002 'WB' MP 0.2 to None | 45.52675,-122.66455 to None,None | I-84, Interstate 5 -> None | RW/325 impact 1 | updated 2026-12-11T11:55:35-08:00 | Traffic Impacts: No traffic impacts.
+     i-84-idaho | I84 hwy 002 'WB' MP 1.2 to None | 45.52992,-122.64759 to None,None | I-84, Portland, Intersection with Lloyd Blvd -> None | RW/325 impact 1 | updated 2026-12-11T11:56:13-08:00 | Traffic Impacts: No traffic impacts.
+     i-84-idaho | I84 hwy 002 'WB' MP 13.3 to None | 45.54113,-122.47178 to None,None | I-84, Gresham, Intersection with 181st Ave -> None | RW/325 impact 1 | updated 2026-12-11T11:57:13-08:00 | Traffic Impacts: No traffic impacts.
+     i-5-oregon | I5 hwy 001 '' MP 27.47 to None | 42.31559,-122.84965 to None,None | I-5, Medford -> None | RW/325 impact 1 | updated 2026-11-25T10:26:55-08:00 | Road construction is occurring. Prepare to slow. Watch for workers.
+     - | US97 hwy 004 'NB' MP 149.58 to 145.2 | 43.9072,-121.35666 to 43.96858,-121.34681 | US97, 10 miles South of Bend -> US97, 5 miles South of Bend | RW/325 impact 7 | updated 2026-12-12T14:06:08-08:00 | Road construction is occurring causing minimal delay to traffic. Use caution and watch for workers.
+     - | OR35 hwy 026 '' MP 101.0 to None | 45.69803,-121.5037 to None,None | ORE35, 2 miles West of Hood River -> None | WT/430 impact 7 | updated 2026-11-25T08:51:48-08:00 | Winter conditions are occurring causing minimal delay to traffic. Use caution.
+     highway-26-oregon | US26 hwy 047 'EB' MP 0.0 to 8.0 | 45.94088,-123.91938 to 45.90732,-123.7881 | US26, Intersection with Oregon Coast Highway US101 -> US26, 1 mile West of Necanicum | RW/325 impact 7 | updated 2026-12-09T06:35:52-08:00 | Road construction is occurring causing minimal delay to traffic. Use caution and watch for workers.
+     - | US197 hwy 004 '' MP 28.0 to 32.0 | 45.31593,-121.14727 to 45.27287,-121.18933 | US197, 6 miles North of Tygh Valley -> US197, 2 miles North of Tygh Valley | OB/295 impact 7 | updated 2026-12-02T13:35:10-08:00 | A rock fall has occurred causing minimal delay to traffic. Use caution.
+     highway-26-oregon | US26 hwy 041 '' MP 86.0 to None | 44.56192,-119.84202 to None,None | US26, 12 miles West of Intersection with John Day Highway OR19 -> None | VH/370 impact 7 | updated 2026-12-18T00:38:57-08:00 | A crash has occurred with minimal delay to traffic. Prepare to slow or move over for worker safety.
+     i-5-oregon | I5 hwy 001 'SB' MP 299.23 to 286.0 | 45.49319,-122.67375 to 45.33351,-122.76954 | I-5, I-405 South Interchange -> I-5, Wilsonville, Intersection with Elligsen Rd | RW/330 impact 7 | updated 2026-12-18T09:16:53-08:00 | Maintenance has a moving operations are occurring causing minimal delay to traffic. Prepare to slow or move over for worker safety.
+     i-5-oregon | I5 hwy 001 'NB' MP 299.23 to 286.0 | 45.49343,-122.67349 to 45.33357,-122.76906 | I-5, I-405 South Interchange -> I-5, Wilsonville, Intersection with Elligsen Rd | RW/330 impact 7 | updated 2026-12-18T11:44:39-08:00 | Road maintenance operations are occurring causing minimal delay to traffic. Prepare to slow or move over for worker safety.
+     highway-26-oregon | US26 hwy 026 '' MP 9.61 to 9.72 | 45.49341,-122.48997 to 45.49296,-122.48787 | US26, Portland -> US26, Portland | RW/330 impact 1 | updated 2026-12-18T10:04:58-08:00 | Road maintenance operations with flaggers directing traffic between 160th and 170th AVE. Prepare to slow or move over for worker safety.
+     i-84-idaho | I84 hwy 006 'EB' MP 212.0 to None | 45.66342,-118.75698 to None,None | I-84, 3 miles East of Pendleton -> None | VH/405 impact 6 | updated 2026-12-18T11:50:11-08:00 | An unconfirmed report of a disabled vehicle, creating a hazard, has been received. Use caution.
+     i-5-oregon | I5 hwy 001 'SB' MP 302.61 to None | 45.53834,-122.66974 to None,None | I-5, 1 mile North of I-405 North Interchange -> None | RW/330 impact 1 | updated 2026-12-18T12:20:26-08:00 | Road maintenance operations will have the right lane closed at Broadway. Prepare to slow or move over for worker safety.
+
+  -- Idaho 511 events HTTP 200, 102 rows; road names ['I-15', 'I-15-BL', 'I-84', 'I-84 Eastbound', 'I-84 Westbound', 'I-84-BL', 'I-84-BL Eastbound', 'I-90', 'I-90 Westbound', 'SH-11', 'SH-16', 'SH-19', 'SH-21', 'SH-25', 'SH-27', 'SH-27 Northbound', 'SH-44', 'SH-45', 'SH-46', 'SH-52', 'SH-55', 'SH-69', 'SH-71', 'SH-74', 'SH-81', 'SH-97', 'US-20', 'US-26', 'US-30', 'US-91', 'US-93-BR', 'US-95']
+     I-84 Both roadwork/roadConstruction full=False | 43.5991080183285,-116.493420229105 to 43.5948814211601,-116.453651444078 | 1738353600-1798772400 upd 1791930390 | Road construction on I-84 Both Directions from Robinson Rd Overpass to Blackcat Rd Overpass. 1/31/2025 1:00 PM MT to 12/31/2026 8:00 PM MT Mon, Tue, Wed, Thu, Fri, Sat, Sun: Paused all day
+     I-84 Eastbound Unknown roadwork/plannedRoadwork full=False | 42.56868,-113.73535 to None,None | 1747604520-1811041200 upd 1777673763 | Planned roadwork on ramp from I-84 Eastbound to I-84-BL EB. 5/18/2025 3:42 PM to 5/22/2027 9:00 PM Mon, Tue, Wed, Thu, Fri, Sat, Sun: Active all day
+     I-84 East roadwork/roadConstruction full=False | 42.5681514696552,-113.796167188621 to None,None | 1709074500-1798077600 upd 1791320365 | Road construction on I-84 Eastbound Near N Overland Ave. 2/27/2024 3:55 PM MT to 12/23/2026 7:00 PM MT Mon, Tue, Wed, Thu, Fri, Sat, Sun: Active all day
+     I-84 Westbound Unknown roadwork/roadConstruction full=False | 42.56837,-113.78278 to None,None | 1747605900-1798070400 upd 1771519548 | Road construction on ramp from I-84 Westbound to SH-27. 5/18/2025 4:05 PM to 12/23/2026 5:00 PM Mon, Tue, Wed, Thu, Fri, Sat, Sun: Active all day
+     I-84-BL Eastbound Unknown roadwork/plannedRoadwork full=False | 42.56472,-113.74205 to None,None | 1774032660-1811011920 upd 1777673736 | Planned roadwork on ramp from I-84-BL Eastbound to I-84 Eastbound. 3/20/2026 12:51 PM to 5/22/2027 12:52 PM Mon, Tue, Wed, Thu, Fri, Sat, Sun: Active all day Activities: Use Caution.
+     US-95 Both roadwork/utilityWork full=False | 45.2260759024447,-116.321710908068 to 45.254938941377,-116.336489616335 | 1778594400-1797642000 upd 1796925369 | Utility work on US-95 Both Directions from Boulder Creek Rd (MP 180) to Adams Idaho County Line (MP 182). Lane Alternating. 5/12/2026 8:00 AM MT to 12/18/2026 6:00 PM MT Activities: Look Out for Flagger. Expect Delays: Under 15 minutes
+     US-95 Both roadwork/emergencyRepairs full=False | 44.8401373694564,-116.388582758628 to 44.8517757007405,-116.377577289778 | 1782748800-None upd 1787081714 | Emergency repairs on US-95 Both Directions from MM (145) to MM (146). 1 Right lane closed. 6/29/2026 10:00 AM Mon, Tue, Wed, Thu, Fri, Sat, Sun: Active all day
+     I-84 West roadwork/3111 full=False | 43.6624568305806,-116.659530351602 to 43.6801503819281,-116.688954820181 | 1698991200-1811462400 upd 1794578403 | Night Time Bridge Repair on I-84 Westbound from Franklin IC (MP 29) to Centennial IC (MP 27). All Lanes Affected. 11/3/2023 12:00 AM MT to 5/27/2027 6:00 PM MT Width Restriction: 24ft Speed Restriction: 55mph Activities: Use Caution.
+     I-84 East roadwork/longTermRoadConstruction full=False | 43.6800499731734,-116.689187015426 to 43.6622866668105,-116.659660000189 | 1698991200-1811462400 upd 1789507518 | Long term road construction on I-84 Eastbound from Centennial Way to Franklin Rd. 11/3/2023 12:00 AM MT to 5/27/2027 6:00 PM MT Mon, Tue, Wed, Thu, Fri, Sat, Sun: Active all day Width Restriction: 24ft Speed Restriction: 55mph Activities: Use Caution.
+     US-95 Both roadwork/utilityWork full=False | 44.3853825865202,-116.873508062425 to 44.3993704634867,-116.869688452477 | 1794319200-1798855200 upd 1793902891 | Utility work on US-95 Both Directions from MM (95) to MM (96). 11/10/2026 7:00 AM MT to 1/1/2027 7:00 PM MT Mon, Tue, Wed, Thu, Fri: Active all day, Sat, Sun: Paused all day
+     US-95 Unknown roadwork/roadConstruction full=False | 44.0249307939804,-116.923470571536 to 44.0847148572842,-116.923126536266 | 1790773200-1797645600 upd 1795128384 | Road construction on US-95 from NW 16th St (MP 65) to 7th Ave N (MP 69). 9/30/2026 7:00 AM MT to 12/18/2026 7:00 PM MT Activities: Consider Alternative Route, Expect Delays, Look Out for Flagger.
+     US-26 Both roadwork/roadConstruction full=False | 42.9239400000001,-114.71285538051 to None,None | 1784552400-1798077600 upd 1794872537 | Road construction on US-26 Both Directions Near US-26 (MP 150). 2 Lanes Closed. 7/20/2026 7:00 AM MT to 12/23/2026 7:00 PM MT Activities: Look Out for Flagger.
+     US-95 Both roadwork/roadConstruction full=False | 46.3156732886036,-116.582259196282 to 46.3326777361189,-116.598884370167 | 1794931800-1798012800 upd 1796934469 | Road Construction on US-95 Both Directions from Lewis Nez Perce County Line (MP 284) to US-95-BR (MP 286). 11/17/2026 8:10 AM PT to 12/23/2026 12:00 AM PT
+     US-95 Both roadwork/roadConstruction full=False | 45.3133164171292,-116.356588407223 to None,None | 1773057600-1797984000 upd 1796922409 | Road Construction on US-95 Both Directions Near Little Salmon River (MP 187). Lane Alternating. 3/9/2026 6:00 AM MT to 12/22/2026 5:00 PM MT Width Restriction: 0ft Speed Restriction: 65mph Activities: Alternating Direction of Travel, Look Out for Flagger. Expe
+     US-95 South roadwork/utilityWork full=False | 43.9527469943275,-116.917318057131 to 43.8981918483177,-116.947902285608 | 1796054400-1798718400 upd 1795611898 | Utility work on US-95 Southbound from SW 3rd Ave. (MP 60) to Echo Ave. (MP 55). All Shoulders Closed. 11/30/2026 9:00 AM MT to 12/31/2026 5:00 AM MT
+     I-84 West roadwork/utilityWork full=False | 43.4269597815202,-116.048105508236 to None,None | 1797865200-1798066800 upd 1796738444 | Utility work on I-84 Westbound Near Indian Creek (MP 67). All Ramps Closed. 12/21/2026 8:00 AM MT to 12/23/2026 4:00 PM MT
+     I-84 West roadwork/utilityWork full=False | 43.4269597815202,-116.048105508236 to None,None | 1798642800-1798758000 upd 1796738501 | Utility work on I-84 Westbound Near Indian Creek (MP 67). All Ramps Closed. 12/30/2026 8:00 AM MT to 12/31/2026 4:00 PM MT
+     I-84-BL Both roadwork/roadMarkingOperations full=False | 43.5919198840584,-116.523231195306 to 43.58673,-116.541115667275 | 1797692400-1798155000 upd 1796823063 | Mobile Road Maintenance on I-84-BL Both Directions from N 39th St (MP 61) to N Barger St (MP 60). 1 Right lane closed. 12/19/2026 8:00 AM MT to 12/24/2026 4:30 PM MT Activities: Look Out for Flagger.
+     I-84 West roadwork/roadMarkingOperations full=False | 43.1754358689991,-115.755816700162 to 43.3444104367696,-115.95271151414 | 1797656400-1797681600 upd 1797263510 | Mobile Road Maintenance on I-84 Westbound from I-84-BL (MP 90) to S Simco Rd (MP 74). Lanes Rolling. 12/18/2026 10:00 PM MT to 12/19/2026 5:00 AM MT Activities: Look Out for Flagger.
+     I-84 East roadwork/roadMarkingOperations full=False | 43.3441747250815,-115.952931299363 to 43.1751736311017,-115.755869554312 | 1797656400-1797681600 upd 1797263547 | Mobile Road Maintenance on I-84 Eastbound from S Simco Rd (MP 74) to I-84-BL (MP 90). Lanes Rolling. 12/18/2026 10:00 PM MT to 12/19/2026 5:00 AM MT Activities: Look Out for Flagger.
+     US-95 North roadwork/utilityWork full=False | 44.0532046138504,-116.925749435908 to None,None | 1797955200-1797966000 upd 1797340898 | Utility work on US-95 Northbound Near US-95-SPUR (MP 67). All Shoulders Closed. 12/22/2026 9:00 AM MT to 12/22/2026 12:00 PM MT
+     US-95 North generalInfo/AnimalOnRoadway full=False | 46.6868755590831,-116.992131381572 to 46.6252554632226,-116.991497782144 | 1797429360-1798704000 upd 1797429587 | Minor Animal on Roadway on US-95 Northbound from W Palouse River Dr (MP 340.0) to W Palouse River Dr (MP 334).
+     US-95 South roadwork/roadConstruction full=False | 44.0295199606235,-116.923479179161 to 44.0329107993493,-116.924045323734 | 1797260400-1798480800 upd 1797436153 | Road Construction on US-95 Southbound from Payette River (MP 65.5) to S Main St (MP 65.5). 12/14/2026 8:00 AM MT to 12/28/2026 11:00 AM MT Width Restriction: 11ft
+     I-84-BL Both roadwork/bridgeMaintenanceOperations full=False | 42.9235967993707,-114.937825589301 to 42.9235600000001,-114.930888524411 | 1797426000-1800057600 upd 1797524383 | Bridge Work on I-84-BL Both Directions from US-30 (MP 139) to S 800 E (MP 139). 12/16/2026 6:00 AM MT to 1/15/2027 5:00 PM MT Width Restriction: 12ft Activities: Reduced to Single Lane.
+     US-95 North roadwork/utilityWork full=False | 44.0781619702247,-116.923218582566 to None,None | 1799074800-1799452800 upd 1797543767 | Utility work on US-95 Northbound Near 3rd Ave N (MP 69). All Shoulders Closed. 1/4/2027 8:00 AM MT to 1/8/2027 5:00 PM MT
+     I-84 West accidentsAndIncidents/crash full=False | 43.5936030347331,-116.433716874595 to None,None | 1797624120-None upd 1797624368 | Crash on I-84 Westbound Near Ten Mile Road (MP 42). 2 Lanes Blocked.
 
 === IDAHO ROAD POINTS: winterroads HTTP 200, 236 segments; events HTTP 200, 102
   lookout-pass: segment 761 Kingston/Wallace MP 43 to MP 62: 2 lines [19.1, 19.3] mi, mileposts (43.0, 62.0)
@@ -95,57 +154,58 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      {"ID": 63025, "RoadwayName": "I-90 Westbound", "DirectionOfTravel": "Unknown", "Description": " Road Construction on ramp from I-90 Westbound to SH-41. All lanes closed. 11/9/2026 8:00 PM PT to 12/31/2026 5:00 AM PT", "EventType": "closures", "EventSubType": "roadConstruction", "LanesAffected": "All lanes closed", "StartDate": 1794283200, "PlannedEndDate": 1798722000, "LastUpdated": 1796860641, "Recurrence": "<b>Mon:</b><br/>8:00 PM - 12:00 AM<br/><br/><b>Tue, Wed, Fri:</b><br/>12:00 AM - 5:00 AM<br/>8:00 PM - 12:00 AM<br/><br/><b>Thu:</b><br/>12:00 AM - 5:00 AM<br/>7:00 AM - 7:00 PM<br/>8:00 PM - 12:00 AM<br/><br/><b>Sat:</b><br/>12:00 AM - 5:00 AM<br/><br/><b>Sun:</b><br/>Paused all day<br/><br/>", "RecurrenceSchedules": [{"StartDate": "11/9/2026 9:00:00 PM-07:00:00", "EndDate": "12/31/2026 6:00:00 AM-07:00:00", "Times": [{"StartTime": "20:00:00-07:00:00", "EndTime": "23:59:59-07:00:00"}], "DaysOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]}, {"StartDate": "11/9/2026 9:00:00 PM-07:00:00", "EndDate": "12/31/2026 6:00:00 AM-07:00:00", "Times": [{"StartTime": "00:00:00-07:00:00", "EndTime": "04:59:59-07:00:00"}], "DaysOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]}, {"StartDate": "11/9/2026 9:00:00 PM-07:00:00", "EndDate": "12/31/2026 6:00:00 AM-07:00:00", "Times": [{"StartTime": "07:00:00-07:00:00", "EndTime": "18:59:59-07:00:00"}], "DaysOfWeek": ["Thursday"]}]}
      {"ID": 63622, "RoadwayName": "US-95", "DirectionOfTravel": "North", "Description": "Minor Animal on Roadway on US-95 Northbound from W Palouse River Dr (MP 340.0) to W Palouse River Dr (MP 334).", "EventType": "generalInfo", "EventSubType": "AnimalOnRoadway", "LanesAffected": "No Data", "StartDate": 1797429360, "PlannedEndDate": 1798704000, "LastUpdated": 1797429587, "Recurrence": "", "RecurrenceSchedules": ""}
      {"ID": 63851, "RoadwayName": "N 1500", "DirectionOfTravel": "Both", "Description": " Bridge Work  on N 1500 Both Directions from E 3900 N (MP 86) to E 3800 N (MP 86). All lanes closed. 12/3/2026 7:00 AM MT to 4/30/2027 5:00 PM MT Activities: Consider Alternative Route.", "EventType": "closures", "EventSubType": "bridgeMaintenanceOperations", "LanesAffected": "All lanes closed", "StartDate": 1796306400, "PlannedEndDate": 1809126000, "LastUpdated": 1797603438, "Recurrence": "<b>Mon, Tue, Wed, Thu, Fri, Sat, Sun:</b><br/>Active all day<br/><br/>", "RecurrenceSchedules": [{"StartDate": "12/3/2026 7:00:00 AM-07:00:00", "EndDate": "4/30/2027 5:00:00 PM-07:00:00", "Times": [{"StartTime": "00:00:00-07:00:00", "EndTime": "23:59:59-07:00:00"}], "DaysOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}]}
-     {"ID": 63857, "RoadwayName": "US-12", "DirectionOfTravel": "East", "Description": " Crash on US-12 Eastbound Near MP 29. Lane Blocked.", "EventType": "accidentsAndIncidents", "EventSubType": "crash", "LanesAffected": "Lane Blocked", "StartDate": 1797614160, "PlannedEndDate": null, "LastUpdated": 1797614243, "Recurrence": "", "RecurrenceSchedules": ""}
+     {"ID": 63868, "RoadwayName": "I-84", "DirectionOfTravel": "West", "Description": " Crash on I-84 Westbound Near Ten Mile Road (MP 42). 2 Lanes Blocked.", "EventType": "accidentsAndIncidents", "EventSubType": "crash", "LanesAffected": "2 Lanes Blocked", "StartDate": 1797624120, "PlannedEndDate": null, "LastUpdated": 1797624368, "Recurrence": "", "RecurrenceSchedules": ""}
 
-=== OPEN ODOT Incidents: HTTP 200, 146364 bytes
+=== OPEN ODOT Incidents: HTTP 200, 142536 bytes
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "incidents": [{"incident-id": "str", "event-id": "str", "event-type-id": "str", "event-subtype-id": "str", "update-time": "str", "create-time": "str", "is-active": "str", "impact-id": "str", "impact-desc": "str", "headline": "str", "comments": "str", "location": {"location-name": "str", "route-id": "str", "hwy-id": "str", "direction": "str", "geometry-wkt-line": "str", "start-location": "dict", "end-location": "dict"}, "travel-lanes": {"decreasing-direction": "str", "decreasing-lane-count": "int", "increasing-direction": "str", "increasing-lane-count": "int", "lane-edge-reference": "str", "affected-lanes": "list"}, "off-hwy-lanes": {"affected-lanes": "list"}, "schedule": {"project-schedule": "dict"}, "info-url": "str", "files": []}]}
 
   -- ODOT incidents: fields (filled rows, different values, the commonest)
-     incident-id: 104, 104: 585519 (1) ; 598973 (1) ; 819600 (1) ; 819948 (1)
-     event-id: 104, 104: 22T046983 (1) ; 22T075374 (1) ; 22T088503 (1) ; 23T079513 (1)
-     event-type-id: 104, 7: RW (84) ; OB (6) ; VH (6) ; MS (3) ; DS (2) ; LE (2) ; WT (1)
-     event-subtype-id: 104, 17: 325 (65) ; 330 (14) ; 370 (4) ; 466 (3) ; 336 (2) ; 80 (2) ; 252 (2) ; 324 (2) ; 265 (2) ; 257 (1) ; 261 (1) ; 270 (1) ; 90 (1) ; 430 (1) ; 295 (1) ; 480 (1) ; 375 (1)
-     update-time: 104, 104: 2026-12-14T06:12:53-08:00 (1) ; 2026-12-11T11:59:18-08:00 (1) ; 2026-11-25T10:58:46-08:00 (1) ; 2026-12-11T12:02:47-08:00 (1)
-     create-time: 104, 104: 2022-06-10T12:07:40.153-07:00 (1) ; 2022-09-07T15:23:32.963-07:00 (1) ; 2022-10-21T10:25:45.673-07:00 (1) ; 2023-09-27T12:35:20.643-07:00 (1)
-     is-active: 104, 1: true (104)
-     impact-id: 104, 7: 7 (51) ; 1 (42) ; 0 (7) ; 4 (1) ; 5 (1) ; 6 (1) ; 2 (1)
-     impact-desc: 104, 7: No to Minimum Delay (51) ; Estimated delay under 20 minutes (42) ; Informational Only (7) ; Closure (1) ; Seasonal Closure (1) ; Unconfirmed (1) ; Estimated delay of 20 minutes - 2 hours (1)
-     headline: 104, 41: Road construction is occurring. Prepare to slow. Watch for workers. (26) ; Road construction is occurring causing minimal delay to traffic. Use caution and watch for (18) ; Traffic Impacts: No traffic impacts. (8) ; Road maintenance operations are occurring causing minimal delay to traffic. Prepare to slo (5)
-     comments: 104, 47: (0 characters, not listed) (48) ; (406 characters, not listed) (3) ; (206 characters, not listed) (2) ; (397 characters, not listed) (2)
-     location.location-name: 104, 48: OREGON COAST (11) ; PACIFIC (9) ; COLUMBIA RIVER (6) ; EAST PORTLAND FREEWAY (5)
-     location.route-id: 104, 42: US101 (11) ; I5 (9) ; I84 (7) ; US26 (6)
-     location.hwy-id: 104, 48: 009 (11) ; 001 (9) ; 002 (6) ; 064 (5)
-     location.direction: 104, 5:  (71) ; SB (10) ; NB (9) ; EB (7) ; WB (7)
-     location.geometry-wkt-line: 104, 5:  (99) ; LINESTRING (-13(removed)543 5(removed)8299, -13(removed)849 5(removed)0647) (2) ; LINESTRING (-13(removed)757 5(removed)7106, -13(removed)918 5(removed)8785, -13(removed)30 (1) ; LINESTRING (-13(removed)264 5(removed)3512, -13(removed)77 5(removed)3529) (1) ; LINESTRING (-13(removed)849 5(removed)1587, -13(removed)889 5(removed)0719, -13(removed)13 (1)
-     location.start-location.location-desc: 104, 93: I-84, Interstate 5 (3) ; US26, Portland (2) ; ORE18, Intersection with Hillsboro-Silverton Highway ORE219 (2) ; ORE99W, Intersection with Hillsboro - Silverton Highway ORE214 (2)
-     location.start-location.start-lat: 104, 102: 45.42554 (2) ; 45.49319 (2) ; 45.36273 (1) ; 45.49683 (1)
-     location.start-location.start-long: 104, 102: -122.76575 (2) ; -122.67375 (2) ; -122.61036 (1) ; -122.56315 (1)
-     location.start-location.start-milepost: 104, 93: 0.0 (6) ; 13.0 (2) ; 49.9 (2) ; 5.59 (2)
-     location.start-location.start-point-geometry-wkt: 104, 102: POINT (-13(removed)54325 5(removed)829922) (2) ; POINT (-13(removed)01343 5(removed)971726) (2) ; POINT (-13(removed)79958 5(removed)202249) (1) ; POINT (-13(removed)19607 5(removed)851194) (1)
-     location.end-location.location-desc: 65, 58: US26, Portland (2) ; I-84, 1 mile East of Fairview, Intersection with 223rd Ave (2) ; ORE99W, 1 mile South of Newberg (2) ; US101, Brookings (2)
-     location.end-location.end-lat: 62, 60: 45.42138 (2) ; 45.33351 (2) ; 45.36561 (1) ; 45.49196 (1)
-     location.end-location.end-long: 62, 60: -122.76569 (2) ; -122.76954 (2) ; -122.60045 (1) ; -122.48293 (1)
-     location.end-location.end-milepost: 65, 61: 16.0 (2) ; 5.88 (2) ; 8.0 (2) ; 286.0 (2)
-     travel-lanes.decreasing-direction: 104, 4: WB (48) ; NB (38) ; SB (14) ; EB (4)
-     travel-lanes.decreasing-lane-count: 104, 4: 1 (51) ; 2 (41) ; 3 (10) ; 4 (2)
-     travel-lanes.increasing-direction: 104, 4: EB (48) ; SB (38) ; NB (14) ; WB (4)
-     travel-lanes.increasing-lane-count: 104, 4: 1 (56) ; 2 (34) ; 3 (12) ; 4 (2)
-     travel-lanes.lane-edge-reference: 104, 1: left (104)
+     incident-id: 101, 101: 585519 (1) ; 598973 (1) ; 819600 (1) ; 819948 (1)
+     event-id: 101, 101: 22T046983 (1) ; 22T075374 (1) ; 22T088503 (1) ; 23T079513 (1)
+     event-type-id: 101, 7: RW (81) ; VH (7) ; OB (5) ; MS (3) ; DS (2) ; LE (2) ; WT (1)
+     event-subtype-id: 101, 17: 325 (65) ; 330 (11) ; 466 (3) ; 370 (3) ; 336 (2) ; 80 (2) ; 252 (2) ; 90 (2) ; 324 (2) ; 295 (2) ; 257 (1) ; 261 (1) ; 270 (1) ; 430 (1) ; 480 (1) ; 375 (1) ; 405 (1)
+     update-time: 101, 101: 2026-12-14T06:12:53-08:00 (1) ; 2026-12-11T11:59:18-08:00 (1) ; 2026-11-25T10:58:46-08:00 (1) ; 2026-12-11T12:02:47-08:00 (1)
+     create-time: 101, 101: 2022-06-10T12:07:40.153-07:00 (1) ; 2022-09-07T15:23:32.963-07:00 (1) ; 2022-10-21T10:25:45.673-07:00 (1) ; 2023-09-27T12:35:20.643-07:00 (1)
+     is-active: 101, 1: true (101)
+     impact-id: 101, 6: 7 (47) ; 1 (43) ; 0 (7) ; 6 (2) ; 4 (1) ; 5 (1)
+     impact-desc: 101, 6: No to Minimum Delay (47) ; Estimated delay under 20 minutes (43) ; Informational Only (7) ; Unconfirmed (2) ; Closure (1) ; Seasonal Closure (1)
+     headline: 101, 41: Road construction is occurring. Prepare to slow. Watch for workers. (26) ; Road construction is occurring causing minimal delay to traffic. Use caution and watch for (18) ; Traffic Impacts: No traffic impacts. (8) ; Road maintenance operations are occurring causing minimal delay to traffic. Prepare to slo (3)
+     comments: 101, 47: (0 characters, not listed) (45) ; (406 characters, not listed) (3) ; (206 characters, not listed) (2) ; (397 characters, not listed) (2)
+     location.location-name: 101, 47: OREGON COAST (11) ; PACIFIC (8) ; COLUMBIA RIVER (6) ; MT. HOOD (4)
+     location.route-id: 101, 40: US101 (11) ; I5 (8) ; I84 (8) ; US26 (6)
+     location.hwy-id: 101, 47: 009 (11) ; 001 (8) ; 002 (6) ; 026 (4)
+     location.direction: 101, 5:  (70) ; NB (9) ; EB (8) ; SB (7) ; WB (7)
+     location.geometry-wkt-line: 101, 5:  (96) ; LINESTRING (-13(removed)543 5(removed)8299, -13(removed)849 5(removed)0647) (2) ; LINESTRING (-13(removed)757 5(removed)7106, -13(removed)918 5(removed)8785, -13(removed)30 (1) ; LINESTRING (-13(removed)264 5(removed)3512, -13(removed)77 5(removed)3529) (1) ; LINESTRING (-13(removed)849 5(removed)1587, -13(removed)889 5(removed)0719, -13(removed)13 (1)
+     location.start-location.location-desc: 101, 90: I-84, Interstate 5 (3) ; US26, Portland (2) ; ORE18, Intersection with Hillsboro-Silverton Highway ORE219 (2) ; ORE99W, Intersection with Hillsboro - Silverton Highway ORE214 (2)
+     location.start-location.start-lat: 101, 100: 45.42554 (2) ; 45.36273 (1) ; 45.49683 (1) ; 45.5816 (1)
+     location.start-location.start-long: 101, 100: -122.76575 (2) ; -122.61036 (1) ; -122.56315 (1) ; -122.76696 (1)
+     location.start-location.start-milepost: 101, 92: 0.0 (6) ; 13.0 (2) ; 49.9 (2) ; 5.59 (2)
+     location.start-location.start-point-geometry-wkt: 101, 100: POINT (-13(removed)54325 5(removed)829922) (2) ; POINT (-13(removed)79958 5(removed)202249) (1) ; POINT (-13(removed)19607 5(removed)851194) (1) ; POINT (-13(removed)38187 5(removed)968827) (1)
+     location.end-location.location-desc: 63, 56: US26, Portland (2) ; I-84, 1 mile East of Fairview, Intersection with 223rd Ave (2) ; ORE99W, 1 mile South of Newberg (2) ; US101, Brookings (2)
+     location.end-location.end-lat: 60, 59: 45.42138 (2) ; 45.36561 (1) ; 45.49196 (1) ; 45.58358 (1)
+     location.end-location.end-long: 60, 59: -122.76569 (2) ; -122.60045 (1) ; -122.48293 (1) ; -122.76766 (1)
+     location.end-location.end-milepost: 63, 60: 16.0 (2) ; 5.88 (2) ; 286.0 (2) ; 9.3 (1)
+     travel-lanes.decreasing-direction: 101, 4: WB (49) ; NB (37) ; SB (11) ; EB (4)
+     travel-lanes.decreasing-lane-count: 101, 4: 1 (49) ; 2 (43) ; 3 (8) ; 4 (1)
+     travel-lanes.increasing-direction: 101, 4: EB (49) ; SB (37) ; NB (11) ; WB (4)
+     travel-lanes.increasing-lane-count: 101, 4: 1 (55) ; 2 (34) ; 3 (11) ; 0 (1)
+     travel-lanes.lane-edge-reference: 101, 1: left (101)
      travel-lanes.affected-lanes[]: 75, 1: None (75)
-     off-hwy-lanes.affected-lanes[]: 101, 1: None (101)
+     off-hwy-lanes.affected-lanes[]: 99, 1: None (99)
      schedule.project-schedule.start-date-time: 28, 21: 2026-11-18T21:00:00 (3) ; 2026-02-01T07:00:00 (2) ; 2026-07-13T06:00:00 (2) ; 2026-09-10T09:00:00 (2) ; 2026-12-01T08:00:00 (2) ; 2026-12-14T09:00:00 (2) ; 2022-05-27T00:00:00 (1) ; 2022-09-26T08:00:00 (1) ; 2022-10-21T10:00:00 (1) ; 2023-10-02T08:00:00 (1) ; 2024-05-27T08:00:00 (1) ; 2025-03-10T08:00:00 (1) ; 2026-03-31T14:00:00 (1) ; 2026-04-24T10:00:00 (1) ; 2026-03-23T07:00:00 (1) ; 2026-07-10T22:00:00 (1) ; 2026-07-10T09:00:00 (1) ; 2026-08-18T07:00:00 (1) ; 2026-09-14T10:00:00 (1) ; 2026-10-20T13:00:00 (1) ; 2026-11-30T08:00:00 (1)
      schedule.project-schedule.end-date-time: 28, 22: 2027-02-26T05:00:00 (3) ; 2026-12-31T23:00:00 (2) ; 2027-06-30T23:00:00 (2) ; 2027-03-15T10:00:00 (2) ; 2027-01-28T17:30:00 (2) ; 2027-11-30T11:00:00 (1) ; 2030-11-10T08:00:00 (1) ; 2027-06-09T10:00:00 (1) ; 2026-12-31T11:00:00 (1) ; 2027-10-29T08:00:00 (1) ; 2027-07-15T11:00:00 (1) ; 2026-12-24T10:00:00 (1) ; 2028-04-05T10:00:00 (1) ; 2027-07-15T17:00:00 (1) ; 2027-04-14T09:00:00 (1) ; 2027-04-09T10:00:00 (1) ; 2027-02-15T17:00:00 (1) ; 2028-11-14T10:00:00 (1) ; 2027-04-01T16:00:00 (1) ; 2027-03-15T16:00:00 (1) ; 2026-12-31T15:00:00 (1) ; 2027-01-31T15:00:00 (1)
-     info-url: 104, 1:  (104)
-     files[]: 104, 1: None (104)
-     location.end-location.end-point-geometry-wkt: 55, 54: POINT (-13(removed)24432 5(removed)459277) (2) ; POINT (-13(removed)6817 5(removed)556982) (1) ; POINT (-13(removed)8174 5(removed)317585) (1) ; POINT (-13(removed)28312 5(removed)371885) (1)
-     travel-lanes.affected-lanes[].lane-id: 53, 7: A (26) ; S (13) ; M (6) ; B (5) ; X (1) ; C (1) ; D (1)
-     travel-lanes.affected-lanes[].lane-type: 53, 8: lane (24) ; shoulder (13) ; median (6) ; right-lane (4) ; left-lane (2) ; middle-lane (2) ; cross-street (1) ; right-middle-lane (1)
-     travel-lanes.affected-lanes[].direction: 53, 5: EB (17) ; WB (16) ; SB (11) ; NB (8) ; BTH (1)
-     off-hwy-lanes.affected-lanes[].lane-id: 5, 2: RA (4) ; OF (1)
-     off-hwy-lanes.affected-lanes[].lane-type: 5, 2: rest-area (4) ; off-ramp (1)
-     off-hwy-lanes.affected-lanes[].direction: 5, 4: SB (2) ; NB (1) ; EB (1) ; WB (1)
+     info-url: 101, 1:  (101)
+     files[]: 101, 1: None (101)
+     location.end-location.end-point-geometry-wkt: 53, 53: POINT (-13(removed)6817 5(removed)556982) (1) ; POINT (-13(removed)8174 5(removed)317585) (1) ; POINT (-13(removed)28312 5(removed)371885) (1) ; POINT (-13(removed)2136 5(removed)475993) (1)
+     travel-lanes.affected-lanes[].lane-id: 47, 5: A (23) ; S (12) ; M (6) ; B (5) ; X (1)
+     travel-lanes.affected-lanes[].lane-type: 47, 7: lane (20) ; shoulder (12) ; median (6) ; right-lane (4) ; left-lane (3) ; cross-street (1) ; middle-lane (1)
+     travel-lanes.affected-lanes[].direction: 47, 5: WB (15) ; EB (14) ; SB (10) ; NB (7) ; BTH (1)
+     off-hwy-lanes.affected-lanes[].lane-id: 4, 1: RA (4)
+     off-hwy-lanes.affected-lanes[].lane-type: 4, 1: rest-area (4)
+     off-hwy-lanes.affected-lanes[].direction: 4, 4: NB (1) ; SB (1) ; EB (1) ; WB (1)
 
-  -- ODOT incidents on US 20 within 80 km of santiam-pass: 2
+  -- ODOT incidents on US 20 within 80 km of santiam-pass: 3
+     23 km | {"incident-id": "837422", "event-id": "26T130137", "event-type-id": "VH", "event-subtype-id": "90", "update-time": "2026-12-18T10:23:47-08:00", "create-time": "2026-12-14T12:37:33.307-08:00", "is-active": "true", "impact-id": "1", "impact-desc": "Estimated delay under 20 minutes", "headline": "A hazardous materials cleanup is occurring. Prepare to slow.", "comments": "(0 characters, not listed)", "location": {"location-name": "SANTIAM", "route-id": "US20", "hwy-id": "016", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US20, 3 miles West of Sisters", "start-lat": 44.33325, "start-long": -121.59163, "start-milepost": 96.9, "start-point-geometry-wkt": "POINT (-13(removed)24126 5(removed)182057)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": [{"lane-id": "A", "lane-type": "left-lane", "direction": "WB"}]}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      57 km | {"incident-id": "819903", "event-id": "26T079656", "event-type-id": "LE", "event-subtype-id": "252", "update-time": "2026-12-06T22:02:00-08:00", "create-time": "2026-09-08T11:05:40.973-07:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "Watch for signage along road for work that is being done off highway.", "comments": "(0 characters, not listed)", "location": {"location-name": "MCKENZIE-BEND", "route-id": "US20", "hwy-id": "017", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US20, Intersection with The Dalles - California Highway US97", "start-lat": 44.09148, "start-long": -121.30495, "start-milepost": 18.8, "start-point-geometry-wkt": "POINT (-13(removed)03512 5(removed)149668)"}, "end-location": {"location-desc": "US20, Intersection with The Dalles - California Highway US97", "end-lat": 44.08813, "end-long": -121.30608, "end-milepost": 19.05, "end-point-geometry-wkt": "POINT (-13(removed)28108 5(removed)835608)"}}, "travel-lanes": {"decreasing-direction": "NB", "decreasing-lane-count": 2, "increasing-direction": "SB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      58 km | {"incident-id": "819902", "event-id": "26T079388", "event-type-id": "LE", "event-subtype-id": "252", "update-time": "2026-12-06T22:01:49-08:00", "create-time": "2026-09-08T06:42:59.963-07:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "Watch for signage along road for work that is being done off highway.", "comments": "(0 characters, not listed)", "location": {"location-name": "MCKENZIE-BEND", "route-id": "US20", "hwy-id": "017", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US20, Intersection with The Dalles - California Highway US97", "start-lat": 44.08882, "start-long": -121.30587, "start-milepost": 19.0, "start-point-geometry-wkt": "POINT (-13(removed)3504 5(removed)667949)"}, "end-location": {"location-desc": "US20, 1 mile South of Intersection with The Dalles - California Highway US97", "end-lat": 44.07412, "end-long": -121.30235, "end-milepost": 20.0, "end-point-geometry-wkt": "POINT (-13(removed)27451 5(removed)122251)"}}, "travel-lanes": {"decreasing-direction": "NB", "decreasing-lane-count": 2, "increasing-direction": "SB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
 
@@ -156,12 +216,12 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      61 km | {"incident-id": "598973", "event-id": "22T075374", "event-type-id": "RW", "event-subtype-id": "325", "update-time": "2026-12-11T11:59:18-08:00", "create-time": "2022-09-07T15:23:32.963-07:00", "is-active": "true", "impact-id": "0", "impact-desc": "Informational Only", "headline": "Traffic Impacts: Lane closures, traffic shifts, shoulder closures and up to 20-minute traffic holds 8 a.m. to 5 p.m., weekdays.", "comments": "(383 characters, not listed)", "location": {"location-name": "MT. HOOD", "route-id": "US26", "hwy-id": "026", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US26, Portland", "start-lat": 45.49683, "start-long": -122.56315, "start-milepost": 5.85, "start-point-geometry-wkt": "POINT (-13(removed)19607 5(removed)851194)"}, "end-location": {"location-desc": "US26, Portland", "end-lat": 45.49196, "end-long": -122.48293, "end-milepost": 9.96, "end-point-geometry-wkt": "POINT (-13(removed)6817 5(removed)556982)"}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {"start-date-time": "2022-09-26T08:00:00", "end-date-time": "2030-11-10T08:00:00"}}}
      61 km | {"incident-id": "837419", "event-id": "26T131632", "event-type-id": "RW", "event-subtype-id": "330", "update-time": "2026-12-18T10:04:58-08:00", "create-time": "2026-12-18T09:58:16.903-08:00", "is-active": "true", "impact-id": "1", "impact-desc": "Estimated delay under 20 minutes", "headline": "Road maintenance operations with flaggers directing traffic between 160th and 170th AVE. Prepare to slow or move over for worker safety.", "comments": "(0 characters, not listed)", "location": {"location-name": "MT. HOOD", "route-id": "US26", "hwy-id": "026", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US26, Portland", "start-lat": 45.49341, "start-long": -122.48997, "start-milepost": 9.61, "start-point-geometry-wkt": "POINT (-13(removed)83355 5(removed)795367)"}, "end-location": {"location-desc": "US26, Portland", "end-lat": 45.49296, "end-long": -122.48787, "end-milepost": 9.72, "end-point-geometry-wkt": "POINT (-13(removed)52691 5(removed)342585)"}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 1, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": [{"lane-id": "A", "lane-type": "lane", "direction": "EB"}, {"lane-id": "A", "lane-type": "lane", "direction": "WB"}]}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
 
-  -- ODOT incidents on I-5 within 80 km of siskiyou-summit: 2
-     1 km | {"incident-id": "837399", "event-id": "26T131589", "event-type-id": "RW", "event-subtype-id": "330", "update-time": "2026-12-18T08:16:09-08:00", "create-time": "2026-12-18T08:15:30.437-08:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "Road maintenance operations are occurring causing minimal delay to traffic. Prepare to slow or move over for worker safety.", "comments": "(0 characters, not listed)", "location": {"location-name": "PACIFIC", "route-id": "I5", "hwy-id": "001", "direction": "NB", "geometry-wkt-line": "", "start-location": {"location-desc": "I-5, Siskiyou Summit", "start-lat": 42.05642, "start-long": -122.6098, "start-milepost": 4.0, "start-point-geometry-wkt": "POINT (-13(removed)65114 5(removed)08946)"}, "end-location": {"location-desc": "I-5, 5 miles North of Oregon - California Border", "end-lat": 42.06258, "end-long": -122.60484, "end-milepost": 4.5, "end-point-geometry-wkt": "POINT (-13(removed)9078 5(removed)417151)"}}, "travel-lanes": {"decreasing-direction": "SB", "decreasing-lane-count": 2, "increasing-direction": "NB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": [{"lane-id": "S", "lane-type": "shoulder", "direction": "NB"}]}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
+  -- ODOT incidents on I-5 within 80 km of siskiyou-summit: 1
      34 km | {"incident-id": "832343", "event-id": "26T121211", "event-type-id": "RW", "event-subtype-id": "325", "update-time": "2026-11-25T10:26:55-08:00", "create-time": "2026-11-19T23:51:30.73-08:00", "is-active": "true", "impact-id": "1", "impact-desc": "Estimated delay under 20 minutes", "headline": "Road construction is occurring. Prepare to slow. Watch for workers.", "comments": "(0 characters, not listed)", "location": {"location-name": "PACIFIC", "route-id": "I5", "hwy-id": "001", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "I-5, Medford", "start-lat": 42.31559, "start-long": -122.84965, "start-milepost": 27.47, "start-point-geometry-wkt": "POINT (-13(removed)31882 5(removed)630515)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "SB", "decreasing-lane-count": 2, "increasing-direction": "NB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
 
-  -- ODOT incidents on I-84 within 80 km of deadman-pass: 1
+  -- ODOT incidents on I-84 within 80 km of deadman-pass: 2
      16 km | {"incident-id": "826066", "event-id": "26T108446", "event-type-id": "VH", "event-subtype-id": "90", "update-time": "2026-11-03T15:57:57-08:00", "create-time": "2026-10-14T16:36:03.13-07:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "A hazardous materials cleanup is causing minimal delay to traffic. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "OLD OREGON TRAIL", "route-id": "I84", "hwy-id": "006", "direction": "EB", "geometry-wkt-line": "", "start-location": {"location-desc": "I-84, 19 miles West of La Grande", "start-lat": 45.47795, "start-long": -118.39991, "start-milepost": 240.0, "start-point-geometry-wkt": "POINT (-13(removed)6942 5(removed)493594)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": [{"lane-id": "S", "lane-type": "shoulder", "direction": "EB"}]}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
+     21 km | {"incident-id": "837434", "event-id": "26T131675", "event-type-id": "VH", "event-subtype-id": "405", "update-time": "2026-12-18T11:50:11-08:00", "create-time": "2026-12-18T11:48:46.72-08:00", "is-active": "true", "impact-id": "6", "impact-desc": "Unconfirmed", "headline": "An unconfirmed report of a disabled vehicle, creating a hazard, has been received. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "OLD OREGON TRAIL", "route-id": "I84", "hwy-id": "006", "direction": "EB", "geometry-wkt-line": "", "start-location": {"location-desc": "I-84, 3 miles East of Pendleton", "start-lat": 45.66342, "start-long": -118.75698, "start-milepost": 212.0, "start-point-geometry-wkt": "POINT (-13(removed)46974 5(removed)274512)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
 
   -- ODOT incidents on OR 204 within 80 km of tollgate: 0
 
@@ -186,7 +246,8 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      42 km | {"incident-id": "763023", "event-id": "25T077564", "event-type-id": "OB", "event-subtype-id": "261", "update-time": "2026-11-23T07:31:32-08:00", "create-time": "2025-09-15T10:59:16.447-07:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "Highway erosion is causing minimal delay to traffic. There is an abrupt edge to the roadway. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "PENDLETON-JOHN DAY", "route-id": "US395", "hwy-id": "028", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US395, 16 miles North of Long Creek", "start-lat": 44.89228, "start-long": -119.01278, "start-milepost": 73.2, "start-point-geometry-wkt": "POINT (-13(removed)91893 5(removed)024689)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "NB", "decreasing-lane-count": 1, "increasing-direction": "SB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": [{"lane-id": "S", "lane-type": "shoulder", "direction": "SB"}]}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      66 km | {"incident-id": "828424", "event-id": "26T113467", "event-type-id": "MS", "event-subtype-id": "466", "update-time": "2026-11-18T15:41:28-08:00", "create-time": "2026-10-29T09:28:16.403-07:00", "is-active": "true", "impact-id": "0", "impact-desc": "Informational Only", "headline": "Rest area closed for the season.", "comments": "(0 characters, not listed)", "location": {"location-name": "PENDLETON-JOHN DAY", "route-id": "US395", "hwy-id": "028", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US395, 4 miles South of Long Creek", "start-lat": 44.68511, "start-long": -119.10464, "start-milepost": 93.3, "start-point-geometry-wkt": "POINT (-13(removed)16163 5(removed)060935)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "NB", "decreasing-lane-count": 1, "increasing-direction": "SB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": [{"lane-id": "RA", "lane-type": "rest-area", "direction": "NB"}, {"lane-id": "RA", "lane-type": "rest-area", "direction": "SB"}]}, "schedule": {"project-schedule": {}}}
 
-  -- ODOT incidents on US 20 within 80 km of tombstone-pass: 2
+  -- ODOT incidents on US 20 within 80 km of tombstone-pass: 3
+     44 km | {"incident-id": "837422", "event-id": "26T130137", "event-type-id": "VH", "event-subtype-id": "90", "update-time": "2026-12-18T10:23:47-08:00", "create-time": "2026-12-14T12:37:33.307-08:00", "is-active": "true", "impact-id": "1", "impact-desc": "Estimated delay under 20 minutes", "headline": "A hazardous materials cleanup is occurring. Prepare to slow.", "comments": "(0 characters, not listed)", "location": {"location-name": "SANTIAM", "route-id": "US20", "hwy-id": "016", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US20, 3 miles West of Sisters", "start-lat": 44.33325, "start-long": -121.59163, "start-milepost": 96.9, "start-point-geometry-wkt": "POINT (-13(removed)24126 5(removed)182057)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": [{"lane-id": "A", "lane-type": "left-lane", "direction": "WB"}]}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      75 km | {"incident-id": "819903", "event-id": "26T079656", "event-type-id": "LE", "event-subtype-id": "252", "update-time": "2026-12-06T22:02:00-08:00", "create-time": "2026-09-08T11:05:40.973-07:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "Watch for signage along road for work that is being done off highway.", "comments": "(0 characters, not listed)", "location": {"location-name": "MCKENZIE-BEND", "route-id": "US20", "hwy-id": "017", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US20, Intersection with The Dalles - California Highway US97", "start-lat": 44.09148, "start-long": -121.30495, "start-milepost": 18.8, "start-point-geometry-wkt": "POINT (-13(removed)03512 5(removed)149668)"}, "end-location": {"location-desc": "US20, Intersection with The Dalles - California Highway US97", "end-lat": 44.08813, "end-long": -121.30608, "end-milepost": 19.05, "end-point-geometry-wkt": "POINT (-13(removed)28108 5(removed)835608)"}}, "travel-lanes": {"decreasing-direction": "NB", "decreasing-lane-count": 2, "increasing-direction": "SB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      75 km | {"incident-id": "819902", "event-id": "26T079388", "event-type-id": "LE", "event-subtype-id": "252", "update-time": "2026-12-06T22:01:49-08:00", "create-time": "2026-09-08T06:42:59.963-07:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "Watch for signage along road for work that is being done off highway.", "comments": "(0 characters, not listed)", "location": {"location-name": "MCKENZIE-BEND", "route-id": "US20", "hwy-id": "017", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US20, Intersection with The Dalles - California Highway US97", "start-lat": 44.08882, "start-long": -121.30587, "start-milepost": 19.0, "start-point-geometry-wkt": "POINT (-13(removed)3504 5(removed)667949)"}, "end-location": {"location-desc": "US20, 1 mile South of Intersection with The Dalles - California Highway US97", "end-lat": 44.07412, "end-long": -121.30235, "end-milepost": 20.0, "end-point-geometry-wkt": "POINT (-13(removed)27451 5(removed)122251)"}}, "travel-lanes": {"decreasing-direction": "NB", "decreasing-lane-count": 2, "increasing-direction": "SB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
 
@@ -196,17 +257,16 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
   -- ODOT incidents: every different headline
      A crash has occurred with minimal delay to traffic. Prepare to slow or move over for worker safety.
      A crash has occurred. Prepare to slow or move over for worker safety.
-     A crash has the right lane of the onramp to SB I-205 closed. Prepare to slow or move over for worker safety. Ramps Affected.
-     A crash has the right lanes closed. Prepare to slow or move over for worker safety.
      A fire is in the area and has many forest service roads closed. Use caution.
      A fire is in the area. Use caution.
      A hazardous materials cleanup is causing minimal delay to traffic. Use caution.
+     A hazardous materials cleanup is occurring. Prepare to slow.
      A landslide has occurred. Use an alternate route.
      A rock fall has occurred causing minimal delay to traffic. Use caution.
-     An unconfirmed report of hazardous debris has been received. Use caution.
+     An unconfirmed report of a disabled vehicle, creating a hazard, has been received. Use caution.
+     An unconfirmed report of falling rocks has been received. Use caution.
      Bridge work is occurring. Prepare to slow.
      Burning is taking place along the highway causing no to minimum delays. Use caution.
-     Hazardous debris is causing minimal delay to traffic. Use caution.
      Highway erosion is causing minimal delay to traffic. There is an abrupt edge to the roadway. Use caution.
      Maintenance has a moving operations are occurring causing minimal delay to traffic. Prepare to slow or move over for worker safety.
      Rest area closed for the season.
@@ -217,6 +277,7 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      Road maintenance operations are occurring. Prepare to slow or move over for worker safety.
      Road maintenance operations will have the left shoulder closed in a NB moving operation. Prepare to slow or move over for worker safety.
      Road maintenance operations will have the left shoulder closed in a SB moving operation. Prepare to slow or move over for worker safety.
+     Road maintenance operations will have the right lane closed at Broadway. Prepare to slow or move over for worker safety.
      Road maintenance operations with flaggers directing traffic between 160th and 170th AVE. Prepare to slow or move over for worker safety.
      Shoulder and lane closures on Hall blvd and on Omara Street with flagging Monday-Friday 9:00 am to 3:00 pm.
      Sunken grade. Prepare to slow.
@@ -246,32 +307,32 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      {"incident-id": "829516", "event-id": "26T115667", "event-type-id": "MS", "event-subtype-id": "466", "update-time": "2026-11-11T08:17:43-08:00", "create-time": "2026-11-05T06:14:15.203-08:00", "is-active": "true", "impact-id": "5", "impact-desc": "Seasonal Closure", "headline": "The highway is closed for the season. Use an alternate route.", "comments": "(121 characters, not listed)", "location": {"location-name": "MCKENZIE", "route-id": "OR242", "hwy-id": "015", "direction": "", "geometry-wkt-line": "LINESTRING (-13(removed)849 5(removed)1587, -13(removed)889 5(removed)0719, -13(removed)138 5(removed)3543, -13(removed)109 5(removed)042, -13(removed)2 5(removed)3086, -13(removed)806 5(removed)0478, -13(removed)846 5(removed)3018, -13(removed)28 5(removed)6384, -13(removed)224 5(removed)707, -13(removed)024 5(removed)5559, -13(removed)607 5(removed)9936, -13(removed)463 5(removed)0084, -13(removed)657 5(removed)5578, -13(removed)601 5(removed)6989, -13(removed)896 5(removed)3588, -13(removed)984 5(removed)9249, -13(removed)141 5(removed)162, -13(removed)312 5(removed)6905, -13(removed)738 5(removed)6415, -13(removed)335 5(removed)8371, -13(removed)881 5(removed)3491, -13(removed)779 5(removed)0022, -13(removed)284 5(removed)9088, -13(removed)627 5(removed)4295, -13(removed)191 5(removed)6156, -13(removed)167 5(removed)1553, -13(removed)699 5(removed)2467, -13(removed)726 5(removed)6807, -13(removed)618 5(removed)473, -13(removed)626 5(removed)8509, -13(removed)352 5(removed)9179, -13(removed)338 5(removed)6024, -13(removed)528 5(removed)1005, -13(removed)175 5(removed)6059, -13(removed)041 5(removed)8078, -13(removed)564 5(removed)0188, -13(removed)615 5(removed)4039, -13(removed)996 5(removed)3013, -13(removed)709 5(removed)3018, -13(removed)787 5(removed)2208, -13(remo
      {"incident-id": "833265", "event-id": "26T123010", "event-type-id": "WT", "event-subtype-id": "430", "update-time": "2026-11-25T08:51:48-08:00", "create-time": "2026-11-25T08:42:14.327-08:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "Winter conditions are occurring causing minimal delay to traffic. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "MT. HOOD", "route-id": "OR35", "hwy-id": "026", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "ORE35, 2 miles West of Hood River", "start-lat": 45.69803, "start-long": -121.5037, "start-milepost": 101.0, "start-point-geometry-wkt": "POINT (-13(removed)98673 5(removed)795223)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      {"incident-id": "834647", "event-id": "26T125927", "event-type-id": "OB", "event-subtype-id": "295", "update-time": "2026-12-02T13:35:10-08:00", "create-time": "2026-12-02T13:18:04.887-08:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "A rock fall has occurred causing minimal delay to traffic. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "THE DALLES-CALIFORNIA", "route-id": "US197", "hwy-id": "004", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US197, 6 miles North of Tygh Valley", "start-lat": 45.31593, "start-long": -121.14727, "start-milepost": 28.0, "start-point-geometry-wkt": "POINT (-13(removed)95229 5(removed)86738)"}, "end-location": {"location-desc": "US197, 2 miles North of Tygh Valley", "end-lat": 45.27287, "end-long": -121.18933, "end-milepost": 32.0, "end-point-geometry-wkt": "POINT (-13(removed)77991 5(removed)629036)"}}, "travel-lanes": {"decreasing-direction": "NB", "decreasing-lane-count": 2, "increasing-direction": "SB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
+     {"incident-id": "837422", "event-id": "26T130137", "event-type-id": "VH", "event-subtype-id": "90", "update-time": "2026-12-18T10:23:47-08:00", "create-time": "2026-12-14T12:37:33.307-08:00", "is-active": "true", "impact-id": "1", "impact-desc": "Estimated delay under 20 minutes", "headline": "A hazardous materials cleanup is occurring. Prepare to slow.", "comments": "(0 characters, not listed)", "location": {"location-name": "SANTIAM", "route-id": "US20", "hwy-id": "016", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US20, 3 miles West of Sisters", "start-lat": 44.33325, "start-long": -121.59163, "start-milepost": 96.9, "start-point-geometry-wkt": "POINT (-13(removed)24126 5(removed)182057)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": [{"lane-id": "A", "lane-type": "left-lane", "direction": "WB"}]}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      {"incident-id": "837343", "event-id": "26T131481", "event-type-id": "VH", "event-subtype-id": "370", "update-time": "2026-12-18T00:38:57-08:00", "create-time": "2026-12-17T19:53:19.193-08:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "A crash has occurred with minimal delay to traffic. Prepare to slow or move over for worker safety.", "comments": "(82 characters, not listed)", "location": {"location-name": "OCHOCO", "route-id": "US26", "hwy-id": "041", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "US26, 12 miles West of Intersection with John Day Highway OR19", "start-lat": 44.56192, "start-long": -119.84202, "start-milepost": 86.0, "start-point-geometry-wkt": "POINT (-13(removed)37306 5(removed)888)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 1, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      {"incident-id": "837374", "event-id": "26T131534", "event-type-id": "VH", "event-subtype-id": "375", "update-time": "2026-12-18T04:21:23-08:00", "create-time": "2026-12-18T03:07:42.77-08:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "A crash has occurred. Prepare to slow or move over for worker safety.", "comments": "(0 characters, not listed)", "location": {"location-name": "KLAMATH FALLS-LAKEVIEW", "route-id": "OR39", "hwy-id": "020", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "ORE140, 2 miles West of Intersection with Klamath Falls - Malin Highway US97B", "start-lat": 42.20652, "start-long": -121.7227, "start-milepost": 4.0, "start-point-geometry-wkt": "POINT (-13(removed)824 5(removed)763208)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
      {"incident-id": "837385", "event-id": "26T131551", "event-type-id": "VH", "event-subtype-id": "370", "update-time": "2026-12-18T05:53:40-08:00", "create-time": "2026-12-18T05:47:50.737-08:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "A crash has occurred with minimal delay to traffic. Prepare to slow or move over for worker safety.", "comments": "(0 characters, not listed)", "location": {"location-name": "WALLOWA LAKE", "route-id": "OR82", "hwy-id": "010", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "ORE82, 3 miles West of Lostine", "start-lat": 45.51274, "start-long": -117.46265, "start-milepost": 52.5, "start-point-geometry-wkt": "POINT (-13(removed)28515 5(removed)278266)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 1, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
-     {"incident-id": "837412", "event-id": "26T131613", "event-type-id": "OB", "event-subtype-id": "265", "update-time": "2026-12-18T09:18:26-08:00", "create-time": "2026-12-18T09:16:13.453-08:00", "is-active": "true", "impact-id": "6", "impact-desc": "Unconfirmed", "headline": "An unconfirmed report of hazardous debris has been received. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "EAST PORTLAND FREEWAY", "route-id": "I205", "hwy-id": "064", "direction": "SB", "geometry-wkt-line": "", "start-location": {"location-desc": "I-205, Intersection with SE Johnson Creek Blvd", "start-lat": 45.45341, "start-long": -122.57321, "start-milepost": 16.0, "start-point-geometry-wkt": "POINT (-13(removed)96989 5(removed)3454)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "SB", "decreasing-lane-count": 3, "increasing-direction": "NB", "increasing-lane-count": 3, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
-     {"incident-id": "837418", "event-id": "26T131634", "event-type-id": "VH", "event-subtype-id": "370", "update-time": "2026-12-18T10:03:04-08:00", "create-time": "2026-12-18T09:59:51.357-08:00", "is-active": "true", "impact-id": "2", "impact-desc": "Estimated delay of 20 minutes - 2 hours", "headline": "A crash has the right lanes closed. Prepare to slow or move over for worker safety.", "comments": "(0 characters, not listed)", "location": {"location-name": "PACIFIC", "route-id": "I5", "hwy-id": "001", "direction": "SB", "geometry-wkt-line": "", "start-location": {"location-desc": "I-5, Tigard, Intersection with Lower Boones Ferry Rd", "start-lat": 45.40373, "start-long": -122.74465, "start-milepost": 291.0, "start-point-geometry-wkt": "POINT (-13(removed)98586 5(removed)150084)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "SB", "decreasing-lane-count": 4, "increasing-direction": "NB", "increasing-lane-count": 4, "lane-edge-reference": "left", "affected-lanes": [{"lane-id": "C", "lane-type": "right-middle-lane", "direction": "SB"}, {"lane-id": "D", "lane-type": "right-lane", "direction": "SB"}]}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
-     {"incident-id": "837421", "event-id": "26T131637", "event-type-id": "VH", "event-subtype-id": "370", "update-time": "2026-12-18T10:18:00-08:00", "create-time": "2026-12-18T10:08:47.773-08:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "A crash has the right lane of the onramp to SB I-205 closed. Prepare to slow or move over for worker safety. Ramps Affected.", "comments": "(0 characters, not listed)", "location": {"location-name": "EAST PORTLAND FREEWAY", "route-id": "I205", "hwy-id": "064", "direction": "SB", "geometry-wkt-line": "", "start-location": {"location-desc": "I-205, NE Glisan St", "start-lat": 45.51839, "start-long": -122.56557, "start-milepost": 20.61, "start-point-geometry-wkt": "POINT (-13(removed)87326 5(removed)12579)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "SB", "decreasing-lane-count": 3, "increasing-direction": "NB", "increasing-lane-count": 4, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": [{"lane-id": "OF", "lane-type": "off-ramp", "direction": "SB"}]}, "schedule": {"project-schedule": {}}}
-     {"incident-id": "837420", "event-id": "26T131639", "event-type-id": "OB", "event-subtype-id": "265", "update-time": "2026-12-18T10:15:05-08:00", "create-time": "2026-12-18T10:13:24.603-08:00", "is-active": "true", "impact-id": "7", "impact-desc": "No to Minimum Delay", "headline": "Hazardous debris is causing minimal delay to traffic. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "LAKE OF THE WOODS", "route-id": "OR140", "hwy-id": "270", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "ORE140, 2 miles West of Odessa", "start-lat": 42.44949, "start-long": -122.11097, "start-milepost": 44.0, "start-point-geometry-wkt": "POINT (-13(removed)72705 5(removed)863521)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 1, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
+     {"incident-id": "837428", "event-id": "26T131650", "event-type-id": "OB", "event-subtype-id": "295", "update-time": "2026-12-18T11:13:04-08:00", "create-time": "2026-12-18T11:03:36.67-08:00", "is-active": "true", "impact-id": "6", "impact-desc": "Unconfirmed", "headline": "An unconfirmed report of falling rocks has been received. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "BAKER-COPPERFIELD", "route-id": "OR86", "hwy-id": "012", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "ORE86, 9 miles West of Richland", "start-lat": 44.79027, "start-long": -117.30162, "start-milepost": 32.01, "start-point-geometry-wkt": "POINT (-13(removed)26075 5(removed)303808)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 1, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
+     {"incident-id": "837429", "event-id": "26T131654", "event-type-id": "VH", "event-subtype-id": "370", "update-time": "2026-12-18T11:14:56-08:00", "create-time": "2026-12-18T11:09:07.663-08:00", "is-active": "true", "impact-id": "1", "impact-desc": "Estimated delay under 20 minutes", "headline": "A crash has occurred. Prepare to slow or move over for worker safety.", "comments": "(0 characters, not listed)", "location": {"location-name": "NORTH SANTIAM", "route-id": "OR22", "hwy-id": "162", "direction": "", "geometry-wkt-line": "", "start-location": {"location-desc": "ORE22, 2 miles West of Intersection with Santiam Highway US20", "start-lat": 44.44574, "start-long": -121.9701, "start-milepost": 80.0, "start-point-geometry-wkt": "POINT (-13(removed)04657 5(removed)275315)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 1, "increasing-direction": "EB", "increasing-lane-count": 1, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
+     {"incident-id": "837434", "event-id": "26T131675", "event-type-id": "VH", "event-subtype-id": "405", "update-time": "2026-12-18T11:50:11-08:00", "create-time": "2026-12-18T11:48:46.72-08:00", "is-active": "true", "impact-id": "6", "impact-desc": "Unconfirmed", "headline": "An unconfirmed report of a disabled vehicle, creating a hazard, has been received. Use caution.", "comments": "(0 characters, not listed)", "location": {"location-name": "OLD OREGON TRAIL", "route-id": "I84", "hwy-id": "006", "direction": "EB", "geometry-wkt-line": "", "start-location": {"location-desc": "I-84, 3 miles East of Pendleton", "start-lat": 45.66342, "start-long": -118.75698, "start-milepost": 212.0, "start-point-geometry-wkt": "POINT (-13(removed)46974 5(removed)274512)"}, "end-location": {}}, "travel-lanes": {"decreasing-direction": "WB", "decreasing-lane-count": 2, "increasing-direction": "EB", "increasing-lane-count": 2, "lane-edge-reference": "left", "affected-lanes": []}, "off-hwy-lanes": {"affected-lanes": []}, "schedule": {"project-schedule": {}}}
 
 === OPEN ODOT Incidents/Metadata: HTTP 200, 3093 bytes
   shape: {"organization-information": {"organization-id": "str", "organization-name": "str", "last-update-time": "str"}, "incident-metadata-items": {"event-types": [{"id": "str", "name": "str"}], "event-subtypes": [{"id": "str", "name": "str"}]}}
    {"organization-information": {"organization-id": "us.or..dot", "organization-name": "ODOT", "last-update-time": "2026-12-18T11:50:51.121Z"}, "incident-metadata-items": {"event-types": [{"id": "AL", "name": "Alarms and Security"}, {"id": "CN", "name": "Congestion"}, {"id": "DV", "name": "Devices"}, {"id": "DS", "name": "Disaster"}, {"id": "DR", "name": "Drill"}, {"id": "MS", "name": "Miscellaneous"}, {"id": "OB", "name": "Obstruction"}, {"id": "LE", "name": "Other Agency"}, {"id": "RW", "name": "Road Work"}, {"id": "SP", "name": "Special and Sporting Events"}, {"id": "VH", "name": "Vehicle Incident"}, {"id": "WT", "name": "Weather Event"}], "event-subtypes": [{"id": "30", "name": "Slow Traffic"}, {"id": "35", "name": "Stop and Go Traffic"}, {"id": "130", "name": "Widespread Power Outages"}, {"id": "145", "name": "RR Xing Equipment Failure"}, {"id": "150", "name": "Signal Not Working"}, {"id": "192", "name": "Ramp Gate Activation"}, {"id": "60", "name": "Air Crash"}, {"id": "65", "name": "Earthquake"}, {"id": "75", "name": "Explosion"}, {"id": "80", "name": "Fire"}, {"id": "85", "name": "Flood"}, {"id": "380", "name": "Hazmat"}, {"id": "95", "name": "Disaster"}, {"id": "105", "name": "Rail Crash"}, {"id": "110", "name": "Tsunami"}, {"id": "115", "name": "Volcanic Activity"}, {"id": "120", "name": "Wildfire"}, {"id": "465", "name": "Closure"}, {"id": "466", "name": "Long-term ATIS"}, {"id": "7", "name": "Rest area"}, {"id": "525", "name": "TOC Alert"}, {"id": "254", "name": "Obstruction on Roadway"}, {"id": "255", "name": "Road Surface Collapse"}, {"id": "257", "name": "Sunken Grade"}, {"id": "260", "name": "Avalanche"}, {"id": "261", "name": "Erosion"}, {"id": "265", "name": "Hazardous Debris"}, {"id": "270", "name": "Landslide"}, {"id": "275", "name": "Animal on Roadway"}, {"id": "280", "name": "Animal Struck - Hazard"}, {"id": "285", "name": "Downed Power Lines"}, {"id": "290", "name": "Hazardous Tree or Vegetation"}, {"id": "295", "name": "Rock fall"}, {"id": "300", "name": "Utility Pole Down"}, {"id": "305", "name": "High-water"}, {"id": "310", "name": "Pothole"}, {"id": "195", "name": "Amber Alert"}, {"id": "200", "name": "Police Activity"}, {"id": "248", "name": "Wrong Way Driver"}, {"id": "249", "name": "Pursuit"}, {"id": "252", "name": "Agency Assist"}, {"id": "485", "name": "Pedestrian in Roadway"}, {"id": "535", "name": "Missing Person Alert"}, {"id": "540", "name": "Fatal Other"}, {"id": "530", "name": "Chip Seal"}, {"id": "480", "name": "Controlled Burn"}, {"id": "324", "name": "Utility Work"}, {"id": "325", "name": "Road Construction"}, {"id": "330", "name": "Road Maintenance Operations"}, {"id": "336", "name": "Bridge Work"}, {"id": "345", "name": "Special Event"}, {"id": "370", "name": "Crash"}, {"id": "375", "name": "Crash"}, {"id": "460", "name": "Bridge Lift"}, {"id": "385", "name": "Spilled Load"}, {"id": "390", "name": "Vehicle Fire"}, {"id": "395", "name": "Hazard Tow"}, {"id": "400", "name": "Liquid Spillage"}, {"id": "405", "name": "Disabled Vehicle - Hazard"}, {"id": "416", "name": "Abandoned Vehicle - Hazard"}, {"id": "420", "name": "Crash Investigation"}, {"id": "90", "name": "Hazmat Cleanup"}, {"id": "425", "name": "Visibility Issues"}, {"id": "430", "name": "Winter"}, {"id": "435", "name": "Debris Flow Warning"}, {"id": "440", "name": "Flood Warning"}, {"id": "445", "name": "High Wind Warning"}, {"id": "450", "name": "Ice Warning"}]}}
 
-=== OPEN Idaho event: HTTP 200, 154816 bytes
+=== OPEN Idaho event: HTTP 200, 154836 bytes
 
   -- Idaho event: fields (filled rows, different values, the commonest)
      ID: 102, 102: 17 (1) ; 23 (1) ; 54 (1) ; 61 (1)
      SourceId: 102, 102: 469 (1) ; 4277 (1) ; 5004 (1) ; 5654 (1)
      Organization: 102, 1: ERS (102)
-     RoadwayName: 102, 57: US-95 (11) ; I-84 (8) ; US-20 (8) ; I-90 (5)
-     DirectionOfTravel: 102, 6: Both (51) ; Unknown (16) ; West (12) ; East (9) ; North (8) ; South (6)
+     RoadwayName: 102, 56: US-95 (11) ; I-84 (9) ; US-20 (8) ; I-90 (5)
+     DirectionOfTravel: 102, 6: Both (51) ; Unknown (16) ; West (13) ; North (8) ; East (8) ; South (6)
      Description: 102, 102:  Road construction on N McDermott Rd Both Directions from W McMillan Rd to W Chinden Blvd. (1) ;  Work on the shoulder on SH-81 near Poverty Gulch. 7/8/2024 9:29 PM Mon: 12:00 PM - 5:00 P (1) ;  Night Time Bridge Repair on N 10th Ave Both Directions At I-84. All Lanes Affected. 9/9/2 (1) ;  Avalanche Work on I-15 Southbound from MP 77 to MP 80. 12/3/2024 7:13 AM MT to 6/1/2027 6 (1)
      Reported: 102, 89: 1796130000 (4) ; 1793628000 (3) ; 1797656400 (3) ; 1700661600 (2)
      LastUpdated: 102, 102: 1788977210 (1) ; 1749675731 (1) ; 1794578524 (1) ; 1797541715 (1)
      StartDate: 102, 89: 1796130000 (4) ; 1793628000 (3) ; 1797656400 (3) ; 1700661600 (2)
      PlannedEndDate: 102, 72: None (10) ; 1798772400 (5) ; 1798070400 (4) ; 1811462400 (3)
-     LanesAffected: 102, 19: No Data (32) ; All lanes closed (15) ; All Shoulders Closed (11) ; Lane Alternating (7) ; 1 Right lane closed (6) ; All Lanes Affected (5) ; Lanes Alternating (4) ; Lane Affected (4) ; 1 Right Lane Intermittent (4) ; All Shoulders Affected (2) ; 2 Lanes Closed (2) ; All Ramps Closed (2) ; Lanes Rolling (2) ; Ramp Blocked (1) ; 1 Left lane closed (1) ; Lane Shift (1) ; All Lanes Intermittent (1) ; 2 Left Lanes Closed (1) ; Lane Blocked (1)
+     LanesAffected: 102, 19: No Data (32) ; All lanes closed (15) ; All Shoulders Closed (11) ; Lane Alternating (7) ; 1 Right lane closed (6) ; All Lanes Affected (5) ; Lanes Alternating (4) ; Lane Affected (4) ; 1 Right Lane Intermittent (4) ; All Shoulders Affected (2) ; 2 Lanes Closed (2) ; All Ramps Closed (2) ; Lanes Rolling (2) ; Ramp Blocked (1) ; 1 Left lane closed (1) ; Lane Shift (1) ; All Lanes Intermittent (1) ; 2 Left Lanes Closed (1) ; 2 Lanes Blocked (1)
      Latitude: 102, 101: 43.4269597815202 (2) ; 43.6485700000001 (1) ; 42.5168038430856 (1) ; 43.6706313757076 (1)
      Longitude: 102, 100: -116.048105508236 (2) ; -116.57294 (2) ; -116.47349 (1) ; -113.711287649613 (1)
      LatitudeSecondary: 102, 65: None (38) ; 43.6630000000001 (1) ; 43.0235227682509 (1) ; 43.60497 (1)
@@ -294,7 +355,7 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      RecurrenceSchedules[].Times[].EndTime: 103, 9: 23:59:59-07:00:00 (80) ; 16:59:59-07:00:00 (9) ; 18:59:59-07:00:00 (6) ; 04:59:59-07:00:00 (3) ; 19:59:59-07:00:00 (1) ; 17:29:59-07:00:00 (1) ; 21:59:59-07:00:00 (1) ; 17:59:59-07:00:00 (1) ; 06:59:59-07:00:00 (1)
      RecurrenceSchedules[].DaysOfWeek[]: 580, 7: Tuesday (91) ; Wednesday (90) ; Friday (89) ; Monday (88) ; Thursday (88) ; Saturday (70) ; Sunday (64)
      Cause: 102, 4: roadwork (98) ; Incident (2) ; restrictionClass (1) ; generalInfo (1)
-     FunctionalClass: 102, 6: 0 (36) ; 4 (19) ; 5 (15) ; 3 (13) ; 1 (10) ; 2 (9)
+     FunctionalClass: 102, 6: 0 (37) ; 4 (19) ; 5 (15) ; 3 (13) ; 1 (10) ; 2 (8)
      RecurrenceSchedules[]: 1, 1: None (1)
      RecurrenceSchedules: 4, 1:  (4)
      DetourInstructions[]: 11, 11: Head southeast on Highway 30 W (I-15-BL). Go for 33 ft. (1) ; Turn left onto Holstein St. Go for 190 ft. (1) ; Turn right onto W Washington Ave. Go for 0.1 mi. (1) ; Turn right onto Main St. Go for 0.1 mi. (1) ; Turn left onto Highway 30 W (I-15-BL). Go for 16 ft. (1) ; Arrive at Highway 30 W (I-15-BL). Your destination is on the left. (1) ; Head toward Pecan Ln on Houk Rd. Go for 1.0 mi. (1) ; Turn left onto Chicken Dinner Rd. Go for 0.7 mi. (1) ; Turn left onto Lowell Rd. Go for 1.0 mi. (1) ; Turn right. Go for 26 ft. (1) ; Arrive at your destination. (1)
@@ -369,7 +430,7 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
   -- Idaho alerts: fields (filled rows, different values, the commonest)
 
 === WSDOT MountainPassConditions: HTTP 200
-  1 | Blewett Pass US 97 | 47.335298205,-120.581068216 | elev 4102 | road Snow, slush and ice in places.  | /Date(1797606052587-0800)/
+  1 | Blewett Pass US 97 | 47.335298205,-120.581068216 | elev 4102 | road Mostly bare and wet, with slush and ice in places.  | /Date(1797621009097-0800)/
   2 | Cayuse Pass SR 123 | 46.865575,-121.53611 | elev 4675 | road SR 123 Cayuse Pass is closed for the season. For outdoor recreational information visit the Mount Rainier National Park road status page: https://www.nps.gov/mora/planyourvisit/road-status.htm | /Date(1796975313780-0800)/
   3 | Chinook Pass SR 410 | 46.8717,-121.515483 | elev 5430 | road SR 410 Chinook Pass is closed for the season due to adverse conditions and avalanche risk. Eastbound closure is at milepost 57, Crystal Mountain Boulevard, 12 miles west of the summit. Westbound closure is at milepost 74.5, Morse Creek, 5 miles east of the summit. | /Date(1796974852780-0800)/
   5 | Crystal to Greenwater SR 410 | 47.073008417,-121.577912874 | elev 2600 | road Bare and wet. | /Date(1797519630053-0800)/
@@ -378,13 +439,13 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
   13 | Manastash Ridge I-82 | 46.881665326,-120.424877484 | elev 2672 | road Bare and wet | /Date(1797605177857-0800)/
   6 | Mt. Baker Hwy SR 542 | 48.864609918,-121.668538475 | elev 4250 | road Bare and wet with compact snow and ice in places. | /Date(1797544588970-0800)/
   7 | North Cascade Hwy SR 20 | 48.503490448,-120.711911906 | elev 5477 | road SR 20 North Cascades Highway is closed for the winter from the Ross Dam trailhead at milepost 134, across Washington and Rainy passes, to the Silver Star Gate at Milepost 171, 21 miles west of Winthrop.  | /Date(1796744731533-0800)/
-  8 | Satus Pass US 97 | 45.984722,-120.653611 | elev 3107 | road Bare and Wet | /Date(1797607030840-0800)/
-  9 | Sherman Pass SR 20 | 48.606667,-118.48 | elev 5575 | road Compact snow and ice. | /Date(1797603218053-0800)/
-  11 | Snoqualmie Pass I-90 | 47.41,-121.405833 | elev 3022 | road Bare and wet with slush in places | /Date(1797604714233-0800)/
-  10 | Stevens Pass US 2 | 47.745,-121.093333 | elev 4061 | road Snow, slush and ice in places.  | /Date(1797605800990-0800)/
+  8 | Satus Pass US 97 | 45.984722,-120.653611 | elev 3107 | road Bare and Wet | /Date(1797621955207-0800)/
+  9 | Sherman Pass SR 20 | 48.606667,-118.48 | elev 5575 | road Bare and wet with ice in places. | /Date(1797625089503-0800)/
+  11 | Snoqualmie Pass I-90 | 47.41,-121.405833 | elev 3022 | road Bare and wet, Slush in places | /Date(1797622175157-0800)/
+  10 | Stevens Pass US 2 | 47.745,-121.093333 | elev 4061 | road Bare and wet with slush and ice in places.  | /Date(1797621046217-0800)/
   17 | Tiger Mountain SR18 | 47.465743292,-121.926995269 | elev 1377 | road Reports have ended for this season. Traditionally weather and road conditions are reported from November 1 to April 1. Should adverse weather occur that will impact travel, updates will be provided as information is available | /Date(1796975825907-0800)/
   16 | Wauconda Pass SR 20 | 48.726184869,-118.959520117 | elev 4310 | road Compact snow and ice.  | /Date(1797604307117-0800)/
-  12 | White Pass  US 12 | 46.638333,-121.39 | elev 4500 | road Bare and wet with slush in places | /Date(1797609289067-0800)/
+  12 | White Pass  US 12 | 46.638333,-121.39 | elev 4500 | road Bare and wet, with snow and slush in places. | /Date(1797623007310-0800)/
 
 === WSDOT HighwayCameras: HTTP 200
   1635 cameras; active 1635
@@ -642,37 +703,37 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
 
 === Idaho winterroads nearest each mountain pass (same route; build_site uses <= 3 km)
   Fourth of July Pass (I-90): 0.0 km | I-90 | Wolf Lodge/Kingston from MP 22 to MP 43 | Slush | updated 1797603315
-  White Bird Hill (US 95): 0.0 km | US-95 | White Bird/White Bird Hill from MP 223 to MP 234 | Dry | updated 1797603289
-  Geneva (US 89): 0.0 km | US-89 | Montpelier/Wyoming LIne from MP 25 to MP 44 | Dry | updated 1797596800
-  Georgetown (US 30): 0.0 km | US-30 | Soda Yard/Georgetown Summit from MP 399 to MP 419 | Dry | updated 1797597948
+  White Bird Hill (US 95): 0.0 km | US-95 | White Bird/White Bird Hill from MP 223 to MP 234 | Dry | updated 1797623219
+  Geneva (US 89): 0.0 km | US-89 | Montpelier/Wyoming LIne from MP 25 to MP 44 | Dry | updated 1797623532
+  Georgetown (US 30): 0.0 km | US-30 | Soda Yard/Georgetown Summit from MP 399 to MP 419 | Dry | updated 1797623121
   Lewiston Hill (US 95): 0.0 km | US-95 | Lewiston/Genesee from MP 312 to MP 330 | No Report | updated 1797603668
-  Fish Creek (US 30): 0.0 km | US-30 | Fish Creek Summit/Jct SH-34 from MP 376 to MP 387 | Dry | updated 1797597948
-  Beaver Creek (SH 21): 0.0 km | SH-21 | Idaho CityBeaver Creek Summit from MP 39 to MP 60 | Snow Covered | updated 1797614848
+  Fish Creek (US 30): 0.0 km | US-30 | Fish Creek Summit/Jct SH-34 from MP 376 to MP 387 | Dry | updated 1797623121
+  Beaver Creek (SH 21): 0.0 km | SH-21 | Idaho CityBeaver Creek Summit from MP 39 to MP 60 | Snow Covered | updated 1797623358
   Lolo Pass (US 12): 0.0 km | US-12 | Bald Mountain/Montana Line (Lolo Pass) from MP 128 to MP 174 | No Report | updated 1797603791
-  Lookout Pass (I-90): 0.0 km | I-90 | Wallace/Montana Line (Lookout Pass) from MP 62 to MP 74 | Snow Covered | updated 1797601503
-  Lost Trail Pass (US 93): 0.3 km | US-93 | Salmon/Montana Line (Lost Trail Pass) from MP 304 to MP 351 | Icy Patches | updated 1797600812
-  Malad (I-15): 0.0 km | I-15 | Jct SH-36/Downey (Malad Summit) from MP 17 to MP 27 | Dry | updated 1797599473
-  Midvale Hill (US 95): 0.0 km | US-95 | Weiser/Cambridge from MP 84 to MP 113 | Wet | updated 1797608682
+  Lookout Pass (I-90): 0.0 km | I-90 | Wallace/Montana Line (Lookout Pass) from MP 62 to MP 74 | Snow Covered | updated 1797624013
+  Lost Trail Pass (US 93): 0.3 km | US-93 | Salmon/Montana Line (Lost Trail Pass) from MP 304 to MP 351 | No Report | updated 1797625251
+  Malad (I-15): 0.0 km | I-15 | Jct SH-36/Downey (Malad Summit) from MP 17 to MP 27 | Dry | updated 1797623434
+  Midvale Hill (US 95): 0.0 km | US-95 | Weiser/Cambridge from MP 84 to MP 113 | Wet | updated 1797623270
   Monida Pass (I-15): 0.0 km | I-15 | Dubois/Montana Line (Monida Pass) from MP 167 to MP 196 | Wet | updated 1797599114
-  Nevada Line Pass (US 93): 0.0 km | US-93 | Nevada Line/Rogerson from MP 0 to MP 17 | Dry | updated 1797597399
-  Sweetzer (I-84): 0.0 km | I-84 | Sublett Rd IC/Utah line (Sweetzer Summit) from MP 245 to MP 276 | Dry | updated 1797597329
-  Willow Creek (US 93): 0.0 km | US-93 | Mackay/McGowan Creek (willow creek summit) | Dry | updated 1797598526
-  Cat Creek (US 20): 0.0 km | US-20 | Cat Creek Summit/Fairfield from MP 125 to MP 152 | Dry | updated 1797597358
-  Targee Pass (US 20): 0.0 km | US-20 | Chick Creek/Montana Line (Targee Pass) from MP 385 to MP 406 | No Report | updated 1797599994
-  Banner Creek (SH 21): 0.0 km | SH-21 | Grandjean Road/Banner Summit from MP 94 to MP 105 | Snow Covered | updated 1797614848
-  Bannock Pass (SH 29): 0.0 km | SH-29 | Leadore/Montana Line (Bannock Pass) | Packed Snow | updated 1797596630
-  Brownlee (SH 71): 0.0 km | SH-71 | Oregon Line/Cambridge from MP 0 to MP 29 | Snow Covered | updated 1797606608
-  Emigration Pass (SH 36): 0.0 km | SH-36 | Snowmobile Pullout/Ovid from MP 20 to MP 34 | Dry | updated 1797596800
-  Galena (SH 75): 0.0 km | SH-75 | Ketchum/Sawtooth City from MP 128 to MP 165 | Icy Patches | updated 1797598108
-  Gilmore (SH 28): 0.4 km | SH-28 | Lone Pine/Leadore (Gilmore Summit) | Icy Patches | updated 1797596619
-  Highland Valley (SH 21): 0.0 km | SH-21 | Lucky Peak Dam/Robie Creek from MP 11 to MP 22 | Wet | updated 1797616186
-  Holbrook (SH 38): 0.0 km | SH-38 | Malad/Holbrook (Holbrook Summit) from MP 0 to MP 24 | Dry | updated 1797599473
-  Horseshoe Bend Hill (SH 55): 0.0 km | SH-55 | Spring Valley/Horseshoe Bend from MP 54 to MP 65 | Dry | updated 1797597172
-  Mores Creek (SH 21): 0.0 km | SH-21 | Idaho CityBeaver Creek Summit from MP 39 to MP 60 | Snow Covered | updated 1797614848
-  Pine Creek Pass (SH 31): 0.0 km | SH-31 | Swan Valley/Victor (Pine Cr. Pass) from MP 0 to MP 21 | Packed Snow Patches | updated 1797600017
-  Reynolds Pass (SH 87): 0.0 km | SH-87 | Henry’s Lake/Montana Line (Raynolds Pass) from MP 0 to MP 9 | No Report | updated 1797599994
-  Teton Pass (SH 33): 8.9 km | SH-33 | Driggs/Wyoming Line (Teton Pass) from MP 140 to MP 155 | Packed Snow Patches | updated 1797600017
-  Border (US 30): 0.0 km | US-30 | Montpelier/Wyoming Line (Border Summit) from MP 435 to MP 455 | Dry | updated 1797596800
+  Nevada Line Pass (US 93): 0.0 km | US-93 | Nevada Line/Rogerson from MP 0 to MP 17 | Dry | updated 1797623029
+  Sweetzer (I-84): 0.0 km | I-84 | Sublett Rd IC/Utah line (Sweetzer Summit) from MP 245 to MP 276 | Dry | updated 1797622817
+  Willow Creek (US 93): 0.0 km | US-93 | Mackay/McGowan Creek (willow creek summit) | Dry | updated 1797623278
+  Cat Creek (US 20): 0.0 km | US-20 | Cat Creek Summit/Fairfield from MP 125 to MP 152 | Dry | updated 1797622866
+  Targee Pass (US 20): 0.0 km | US-20 | Chick Creek/Montana Line (Targee Pass) from MP 385 to MP 406 | Icy Patches | updated 1797621061
+  Banner Creek (SH 21): 0.0 km | SH-21 | Grandjean Road/Banner Summit from MP 94 to MP 105 | Snow Covered | updated 1797623358
+  Bannock Pass (SH 29): 0.0 km | SH-29 | Leadore/Montana Line (Bannock Pass) | Packed Snow | updated 1797624855
+  Brownlee (SH 71): 0.0 km | SH-71 | Oregon Line/Cambridge from MP 0 to MP 29 | Wet | updated 1797620877
+  Emigration Pass (SH 36): 0.0 km | SH-36 | Snowmobile Pullout/Ovid from MP 20 to MP 34 | Dry | updated 1797623532
+  Galena (SH 75): 0.0 km | SH-75 | Ketchum/Sawtooth City from MP 128 to MP 165 | Icy Patches | updated 1797620552
+  Gilmore (SH 28): 0.4 km | SH-28 | Lone Pine/Leadore (Gilmore Summit) | Icy Patches | updated 1797624851
+  Highland Valley (SH 21): 0.0 km | SH-21 | Lucky Peak Dam/Robie Creek from MP 11 to MP 22 | No Report | updated 1797623325
+  Holbrook (SH 38): 0.0 km | SH-38 | Malad/Holbrook (Holbrook Summit) from MP 0 to MP 24 | Dry | updated 1797623434
+  Horseshoe Bend Hill (SH 55): 0.0 km | SH-55 | Spring Valley/Horseshoe Bend from MP 54 to MP 65 | Dry | updated 1797622209
+  Mores Creek (SH 21): 0.0 km | SH-21 | Idaho CityBeaver Creek Summit from MP 39 to MP 60 | Snow Covered | updated 1797623358
+  Pine Creek Pass (SH 31): 0.0 km | SH-31 | Swan Valley/Victor (Pine Cr. Pass) from MP 0 to MP 21 | Slush | updated 1797623379
+  Reynolds Pass (SH 87): 0.0 km | SH-87 | Henry’s Lake/Montana Line (Raynolds Pass) from MP 0 to MP 9 | Icy Patches | updated 1797621025
+  Teton Pass (SH 33): 8.9 km | SH-33 | Driggs/Wyoming Line (Teton Pass) from MP 140 to MP 155 | Slush | updated 1797623379
+  Border (US 30): 0.0 km | US-30 | Montpelier/Wyoming Line (Border Summit) from MP 435 to MP 455 | Dry | updated 1797623532
 
 === Idaho winterroads that join a pass's own segment: HTTP 200, 236 segments
 
@@ -698,12 +759,12 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      end 46.38297,-115.23415 | 57.4 km from the summit
         joins 431 | US-12 | SH-13/Bald Mountain from MP 74 to MP 128 | Slush | [] | gap 0.26 km
 
-  -- lost-trail-pass (US 93): 0.28 km | own 644 | US-93 | Salmon/Montana Line (Lost Trail Pass) from MP 304 to MP 351 | Icy Patches | ['Animals on Roadway', 'Rock Fall'] | 1 lines
+  -- lost-trail-pass (US 93): 0.28 km | own 644 | US-93 | Salmon/Montana Line (Lost Trail Pass) from MP 304 to MP 351 | No Report | [] | 1 lines
      end 45.69347,-113.94832 | 0.5 km from the summit
      end 45.17318,-113.88737 | 57.5 km from the summit
-        joins 636 | US-93 | Cow Creek Bridge/Salmon from MP 269 to MP 304 | Dry | ['Animals on Roadway'] | gap 0.02 km
-        joins 642 | SH-28 | Leadore/Salmon | Dry | ['Animals on Roadway'] | gap 0.00 km
-        joins 753 | SH-28 | Leadore/Salmon MP 90 to MP 136 | Dry | ['Animals on Roadway'] | gap 0.00 km
+        joins 636 | US-93 | Cow Creek Bridge/Salmon from MP 269 to MP 304 | No Report | [] | gap 0.02 km
+        joins 642 | SH-28 | Leadore/Salmon | No Report | [] | gap 0.00 km
+        joins 753 | SH-28 | Leadore/Salmon MP 90 to MP 136 | No Report | [] | gap 0.00 km
 
   -- monida-pass (I-15): 0.01 km | own 658 | I-15 | Dubois/Montana Line (Monida Pass) from MP 167 to MP 196 | Wet | [] | 1 lines
      end 44.55565,-112.30915 | 4.0 km from the summit
@@ -726,8 +787,8 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      also on the route: 18.29 km | 746 | SH-55 | Jct I-84/Jct SH-44 (Eagle Road) from MP 36 to MP 43 | Dry | [] | ends 43.59637,-116.35465; 43.66239,-116.35465; 43.69093,-116.35397
      also on the route: 29.36 km | 489 | SH-55 | Banks/Smith's Ferry from MP 79 to MP 97 | Icy Patches | ['Animals on Roadway', 'Rock Fall'] | ends 44.30295,-116.08827; 44.08437,-116.11477
      end 43.91811,-116.19701 | 9.9 km from the summit
-        joins 447 | SH-52 | Emmett/Horseshoe Bend from MP 30 to MP 54 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.06 km
         joins 488 | SH-55 | Horseshoe Bend/Banks from MP 65 to MP 79 | Icy Patches | ['Animals on Roadway', 'Rock Fall'] | gap 0.05 km
+        joins 447 | SH-52 | Emmett/Horseshoe Bend from MP 30 to MP 54 | Dry | ['Animals on Roadway', 'Rock Fall'] | gap 0.06 km
      end 43.83477,-116.24525 | 0.2 km from the summit
         joins 444 | SH-55 | Jct SH-44/Spring Valley from MP 44 to MP 54 | Dry | [] | gap 0.11 km
 
@@ -743,11 +804,11 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      end 41.99932,-112.83354 | 29.1 km from the summit
      end 42.33055,-113.21744 | 19.6 km from the summit
 
-  -- pine-creek-pass (ID 31): 0.01 km | own 637 | SH-31 | Swan Valley/Victor (Pine Cr. Pass) from MP 0 to MP 21 | Packed Snow Patches | ['Animals on Roadway'] | 1 lines
+  -- pine-creek-pass (ID 31): 0.01 km | own 637 | SH-31 | Swan Valley/Victor (Pine Cr. Pass) from MP 0 to MP 21 | Slush | ['Animals on Roadway'] | 1 lines
      end 43.60364,-111.11125 | 9.2 km from the summit
      end 43.45130,-111.33989 | 16.7 km from the summit
-        joins 613 | US-26 | Swan Valley/Wyoming Line from MP 377 to MP 403 | Wet | ['Animals on Roadway'] | gap 0.06 km
-        joins 616 | US-26 | Ririe/Swan Valley from MP 350 to MP 377 | Wet | ['Animals on Roadway', 'Drifting Snow'] | gap 0.02 km
+        joins 616 | US-26 | Ririe/Swan Valley from MP 350 to MP 377 | No Report | [] | gap 0.02 km
+        joins 613 | US-26 | Swan Valley/Wyoming Line from MP 377 to MP 403 | No Report | [] | gap 0.06 km
 
   -- fish-creek-summit (US 30): 0.01 km | own 596 | US-30 | Fish Creek Summit/Jct SH-34 from MP 376 to MP 387 | Dry | [] | 1 lines
      also on the route: 0.31 km | 551 | US-30 | McCammon/Fish Creek Summit from MP 359 to MP 376 | Dry | [] | ends 42.66090,-112.19938; 42.62723,-111.91979
@@ -784,30 +845,30 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      end 43.91485,-113.61251 | 45.5 km from the summit
         joins 653 | US-93 | Arco/Mackay | Dry | ['Animals on Roadway'] | gap 0.10 km
 
-  -- highland-valley-summit (ID 21): 0.01 km | own 463 | SH-21 | Lucky Peak Dam/Robie Creek from MP 11 to MP 22 | Wet | ['Animals on Roadway', 'Rock Fall'] | 1 lines
-     also on the route: 4.70 km | 462 | SH-21 | Jct I-84 IC/Lucky Peak Dam from MP 0 to MP 11 | Wet | ['Animals on Roadway', 'Rock Fall'] | ends 43.54251,-116.16294; 43.52942,-116.04931
-     also on the route: 9.63 km | 464 | SH-21 | Robie Creek/Idaho City from MP 22 to MP 39 | Wet | ['Animals on Roadway', 'Rock Fall'] | ends 43.82545,-115.83095; 43.65101,-115.98224
-     also on the route: 32.36 km | 465 | SH-21 | Idaho CityBeaver Creek Summit from MP 39 to MP 60 | Snow Covered | [] | ends 44.02964,-115.62234; 43.82546,-115.83124
+  -- highland-valley-summit (ID 21): 0.01 km | own 463 | SH-21 | Lucky Peak Dam/Robie Creek from MP 11 to MP 22 | No Report | [] | 1 lines
+     also on the route: 4.70 km | 462 | SH-21 | Jct I-84 IC/Lucky Peak Dam from MP 0 to MP 11 | No Report | [] | ends 43.54251,-116.16294; 43.52942,-116.04931
+     also on the route: 9.63 km | 464 | SH-21 | Robie Creek/Idaho City from MP 22 to MP 39 | No Report | [] | ends 43.82545,-115.83095; 43.65101,-115.98224
+     also on the route: 32.36 km | 465 | SH-21 | Idaho CityBeaver Creek Summit from MP 39 to MP 60 | Snow Covered | ['Animals on Roadway', 'Rock Fall'] | ends 44.02964,-115.62234; 43.82546,-115.83124
      end 43.65105,-115.98184 | 9.7 km from the summit
-        joins 464 | SH-21 | Robie Creek/Idaho City from MP 22 to MP 39 | Wet | ['Animals on Roadway', 'Rock Fall'] | gap 0.03 km
+        joins 464 | SH-21 | Robie Creek/Idaho City from MP 22 to MP 39 | No Report | [] | gap 0.03 km
      end 43.52950,-116.05105 | 4.9 km from the summit
-        joins 462 | SH-21 | Jct I-84 IC/Lucky Peak Dam from MP 0 to MP 11 | Wet | ['Animals on Roadway', 'Rock Fall'] | gap 0.14 km
+        joins 462 | SH-21 | Jct I-84 IC/Lucky Peak Dam from MP 0 to MP 11 | No Report | [] | gap 0.14 km
 
   -- midvale-hill (US 95): 0.02 km | own 456 | US-95 | Weiser/Cambridge from MP 84 to MP 113 | Wet | ['Animals on Roadway', 'Rock Fall'] | 1 lines
-     also on the route: 16.87 km | 449 | US-95 | Cambridge/Council from MP 113 to MP 141 | Snow Covered | ['Animals on Roadway', 'Rock Fall'] | ends 44.79076,-116.43270; 44.57065,-116.67784
-     also on the route: 24.37 km | 455 | US-95 | Payette/Weiser from MP 69 to MP 84 | Dry | [] | ends 44.25643,-116.95800; 44.07486,-116.92321
+     also on the route: 16.87 km | 449 | US-95 | Cambridge/Council from MP 113 to MP 141 | Wet | ['Animals on Roadway', 'Rock Fall'] | ends 44.79076,-116.43270; 44.57065,-116.67784
+     also on the route: 24.37 km | 455 | US-95 | Payette/Weiser from MP 69 to MP 84 | Wet | [] | ends 44.25643,-116.95800; 44.07486,-116.92321
      end 44.57165,-116.67661 | 17.1 km from the summit
-        joins 448 | SH-71 | Oregon Line/Cambridge from MP 0 to MP 29 | Snow Covered | ['Animals on Roadway', 'Rock Fall'] | gap 0.02 km
-        joins 449 | US-95 | Cambridge/Council from MP 113 to MP 141 | Snow Covered | ['Animals on Roadway', 'Rock Fall'] | gap 0.15 km
+        joins 448 | SH-71 | Oregon Line/Cambridge from MP 0 to MP 29 | Wet | ['Animals on Roadway', 'Rock Fall'] | gap 0.02 km
+        joins 449 | US-95 | Cambridge/Council from MP 113 to MP 141 | Wet | ['Animals on Roadway', 'Rock Fall'] | gap 0.15 km
      end 44.25280,-116.95766 | 24.8 km from the summit
-        joins 455 | US-95 | Payette/Weiser from MP 69 to MP 84 | Dry | [] | gap 0.40 km
+        joins 455 | US-95 | Payette/Weiser from MP 69 to MP 84 | Wet | [] | gap 0.40 km
 
   -- raynolds-pass (MT 87): no segment on this route; any segment with an end within 15 km of the summit:
-     620 | SH-87 | Henry’s Lake/Montana Line (Raynolds Pass) from MP 0 to MP 9 | No Report | [] | end 44.71116,-111.46912 | 0.0 km
-     620 | SH-87 | Henry’s Lake/Montana Line (Raynolds Pass) from MP 0 to MP 9 | No Report | [] | end 44.63410,-111.32707 | 14.1 km
+     620 | SH-87 | Henry’s Lake/Montana Line (Raynolds Pass) from MP 0 to MP 9 | Icy Patches | ['Drifting Snow'] | end 44.71116,-111.46912 | 0.0 km
+     620 | SH-87 | Henry’s Lake/Montana Line (Raynolds Pass) from MP 0 to MP 9 | Icy Patches | ['Drifting Snow'] | end 44.63410,-111.32707 | 14.1 km
 
   -- teton-pass (WY 22): no segment on this route; any segment with an end within 15 km of the summit:
-     634 | SH-33 | Driggs/Wyoming Line (Teton Pass) from MP 140 to MP 155 | Packed Snow Patches | ['Animals on Roadway'] | end 43.54341,-111.04527 | 8.9 km
+     634 | SH-33 | Driggs/Wyoming Line (Teton Pass) from MP 140 to MP 155 | Slush | ['Animals on Roadway'] | end 43.54341,-111.04527 | 8.9 km
 
 === ODOT Cctv/Inventory: HTTP 200
   1127 cameras; first: {'device-id': 277, 'device-name': 'AstoriaUS101MeglerBrNB', 'latitude': 46.18785, 'longitude': -123.85347, 'hwy-id': '009', 'route-id': 'US101', 'milepoint': 3.7, 'cctv-url': 'http://www.TripCheck.com/roadcams/cams/AstoriaUS101MeglerBrNB_pid392.jpg', 'cctv-other': 'US101 at Astoria - ODOT District Office', 'last-update-time': '2026-12-18T03:43:56.43-08:00'}
@@ -880,7 +941,7 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
   Canyon Creek Pass I-5: 12.5 km | SEXTON PASS TO STAGE PASS SB | I5 MP 81.0-66.0 | road 1.0 | entry 2026-12-18T09:46:14.34-08:00
   Bennett Pass OR 35: 0.3 km | BENNETT PASS/MT HOOD MEADOWS | OR35 MP 62.0-68.0 | road 6.0 | entry 2026-12-18T10:11:02.77-08:00
   Bennett Pass OR 35: 2.0 km | WHITE RIVER | OR35 MP 60.0-62.0 | road 1.0 | entry 2026-12-18T10:13:43.14-08:00
-  Ochoco Pass US 26: 0.1 km | OCHOCO SUMMIT | US26 MP 57.3-50.0 | road 2.0 | entry 2026-12-18T06:36:55.87-08:00
+  Ochoco Pass US 26: 0.1 km | OCHOCO SUMMIT | US26 MP 57.3-50.0 | road 2.0 | entry 2026-12-18T10:25:30.123-08:00
   Ochoco Pass US 26: 47.8 km | CONDON | OR19 MP 22.1-73.6 | road 1.0 | entry 2026-12-18T09:31:42.82-08:00
   Dixie Summit US 26: 8.4 km | AUSTIN | US26 MP 190.47-191.3 | road 6.0 | entry 2026-12-18T10:16:40.833-08:00
   Dixie Summit US 26: 8.8 km | TIPTON SUMMIT | OR7 MP 0.07-25.0 | road 6.0 | entry 2026-12-18T10:17:11.01-08:00
@@ -893,7 +954,7 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
   Beech Creek Summit US 395: 8.8 km | LONG CREEK MT | US395 MP 90.49-97.18 | road 2.0 | entry 2026-12-18T10:17:37.73-08:00
   Beech Creek Summit US 395: 27.1 km | MEADOWBROOK SUMMIT | US395 MP 65.0-82.9 | road 2.0 | entry 2026-12-18T09:30:42.357-08:00
   Tombstone Pass US 20: 2.0 km | TOMBSTONE | US20 MP 52.5-71.59 | road 2.0 | entry 2026-12-18T09:49:34.353-08:00
-  Tombstone Pass US 20: 11.6 km | SANTIAM PASS SMT | US20 MP 71.59-88.0 | road 5.0 | entry 2026-12-18T07:32:43.127-08:00
+  Tombstone Pass US 20: 11.6 km | SANTIAM PASS SMT | US20 MP 71.59-88.0 | road 1.0 | entry 2026-12-18T10:29:33.457-08:00
   Stinkingwater Pass US 20: 1.1 km | STINKINGWATER SUMMIT | US20 MP 154.2-166.6 | road 2.0 | entry 2026-12-18T09:40:58.537-08:00
   Stinkingwater Pass US 20: 36.2 km | DEVINE SUMMIT | US395 MP 47.3-59.6 | road 2.0 | entry 2026-12-18T09:40:28.643-08:00
   Drinkwater Pass US 20: 16.1 km | STINKINGWATER SUMMIT | US20 MP 154.2-166.6 | road 2.0 | entry 2026-12-18T09:40:58.537-08:00
@@ -940,9 +1001,9 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      THREE MILE HILL | hwy 6 | MP 352.0-374.0 | 44.30147,-117.23785 to 44.05406,-116.98344 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-18T09:37:20.03-08:00 | expiry 2026-12-18T17:37:19.823-08:00
 
   -- ODOT reports on US 26: 9
-     SUNSET SUMMIT | hwy 47 | MP 37.73-45.43 | 45.75962,-123.2999 to 45.6829,-123.19716 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-18T07:32:48.947-08:00 | expiry 2026-12-18T15:32:48.84-08:00
+     SUNSET SUMMIT | hwy 47 | MP 37.73-45.43 | 45.75962,-123.2999 to 45.6829,-123.19716 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-18T10:29:40.487-08:00 | expiry 2026-12-18T18:29:40.387-08:00
      GOVERNMENT CAMP | hwy 26 | MP 42.5-60.0 | 45.34233,-121.93776 to 45.28391,-121.67884 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-18T10:13:15.613-08:00 | expiry 2026-12-18T18:13:00-08:00
-     OCHOCO SUMMIT | hwy 41 | MP 57.3-50.0 | 44.56551,-120.29939 to 44.50143,-120.38593 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-18T06:36:55.87-08:00 | expiry 2026-12-18T14:36:55.67-08:00
+     OCHOCO SUMMIT | hwy 41 | MP 57.3-50.0 | 44.56551,-120.29939 to 44.50143,-120.38593 | road Spots of Ice | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-12-18T10:25:30.123-08:00 | expiry 2026-12-18T18:25:29.933-08:00
      BLUE BOX PASS | hwy 53 | MP 59.57-67.0 | 45.2568,-121.7121 to 45.1668,-121.66463 | road Spots of Ice | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-12-18T09:32:33.09-08:00 | expiry 2026-12-18T17:32:32.873-08:00
      WARM SPRINGS JCT | hwy 53 | MP 67.0-75.5 | 45.1668,-121.66463 to 45.08994,-121.54793 | road Spots of Ice | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-18T09:32:37.153-08:00 | expiry 2026-12-18T17:32:36.957-08:00
      WARM SPRINGS GRADE | hwy 53 | MP 99.0-103.0 | 44.79873,-121.33471 to 44.76557,-121.2729 | road Bare Pavement | weather Partly Cloudy | chains <No Restriction> | entry 2026-12-18T09:33:36.117-08:00 | expiry 2026-12-18T17:33:35.91-08:00
@@ -961,12 +1022,12 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      N DOUGLAS COUNTY LINE | hwy 1 | MP 160.0-168.0 | 43.68094,-123.19749 to 43.75373,-123.13819 | road Bare Pavement | weather Overcast | chains Carry Chains or Traction Tires | entry 2026-12-18T10:05:30.243-08:00 | expiry 2026-12-18T18:05:00-08:00
 
   -- ODOT reports on OR 58: 2
-     WILLAMETTE PASS | hwy 18 | MP 48.7-69.52 | 43.673488,-122.239375 to 43.526769,-121.943092 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-18T07:29:35.14-08:00 | expiry 2026-12-18T15:29:00-08:00
+     WILLAMETTE PASS | hwy 18 | MP 48.7-69.52 | 43.673488,-122.239375 to 43.526769,-121.943092 | road No Report | weather No Report | chains Carry Chains or Traction Tires | entry 2026-12-18T10:25:55.953-08:00 | expiry 2026-12-18T18:25:00-08:00
      WILLAMETTE PASS EAST | hwy 18 | MP 77.42-70.0 | 43.43496,-121.8586 to 43.52011,-121.94034 | road Snow Pack Breaking Up | weather Snow Flurries | chains Carry Chains or Traction Tires | entry 2026-12-18T10:07:15.537-08:00 | expiry 2026-12-18T18:07:00-08:00
 
   -- ODOT reports on US 20: 6
      TOMBSTONE | hwy 16 | MP 52.5-71.59 | 44.40587,-122.28028 to 44.4219,-122.00049 | road Spots of Ice | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-18T09:49:34.353-08:00 | expiry 2026-12-18T17:49:34.237-08:00
-     SANTIAM PASS SMT | hwy 16 | MP 71.59-88.0 | 44.4219,-122.00049 to 44.42614,-121.7097 | road Snow Pack Breaking Up | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-18T07:32:43.127-08:00 | expiry 2026-12-18T15:32:43.007-08:00
+     SANTIAM PASS SMT | hwy 16 | MP 71.59-88.0 | 44.4219,-122.00049 to 44.42614,-121.7097 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-18T10:29:33.457-08:00 | expiry 2026-12-18T18:29:33.357-08:00
      SISTERS | hwy 16 | MP 88.2-100.12 | 44.42382,-121.70719 to 44.29367,-121.55787 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-12-18T09:34:05.217-08:00 | expiry 2026-12-18T17:34:05.023-08:00
      BURNS | hwy 7 | MP 132.51-132.51 | 43.59883,-119.04829 to 43.59883,-119.04829 | road Spots of Ice | weather Overcast | chains <No Restriction> | entry 2026-12-18T09:40:17.96-08:00 | expiry 2026-12-18T17:40:17.743-08:00
      STINKINGWATER SUMMIT | hwy 7 | MP 154.2-166.6 | 43.634632,-118.636836 to 43.753161,-118.474778 | road Spots of Ice | weather Partly Cloudy | chains Carry Chains or Traction Tires | entry 2026-12-18T09:40:58.537-08:00 | expiry 2026-12-18T17:40:58.337-08:00
@@ -974,7 +1035,7 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
 
   -- ODOT reports on OR 22: 2
      MARION FORKS | hwy 162 | MP 66.23-73.0 | 44.61674,-121.94673 to 44.53785,-121.99496 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-18T10:04:38.977-08:00 | expiry 2026-12-18T18:04:38.863-08:00
-     SANTIAM JCT | hwy 162 | MP 73.0-81.74 | 44.53785,-121.99496 to 44.43669,-121.93958 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-18T07:32:30.907-08:00 | expiry 2026-12-18T15:32:30.797-08:00
+     SANTIAM JCT | hwy 162 | MP 73.0-81.74 | 44.53785,-121.99496 to 44.43669,-121.93958 | road Bare Pavement | weather Rain | chains Carry Chains or Traction Tires | entry 2026-12-18T10:29:18.257-08:00 | expiry 2026-12-18T18:29:18.14-08:00
 
   -- ODOT reports on OR 204: 3
      WESTON MOUNTAIN | hwy 330 | MP 0.4-10.58 | 45.822087,-118.410476 to 45.790194,-118.245793 | road Bare Pavement | weather Intermittent Showers | chains Carry Chains or Traction Tires | entry 2026-12-18T09:32:34.677-08:00 | expiry 2026-12-18T17:32:34.503-08:00
@@ -1384,22 +1445,22 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      MP 83.51 | 911 | OR35 at Parkdale Maint SB | 45.51753,-121.56578 | http://www.TripCheck.com/roadcams/cams/ORE35 at Parkdale Maint SB_pid4121.jpg | OR35 at Parkdale Maint
 
 === CORRIDOR Idaho winterroads on I-84: HTTP 200, 16 segments
-     I-84 | Oregon Line/Black Canyon MP 0 to MP 13 | Dry | special [] | updated 1797597190
-     I-84 | Meridian IC/Broadway IC from MP 44 to MP 54 | Dry | special [] | updated 1797597196
-     I-84 | Boise, Broadway IC/Simco IC MP 54 to MP 71 | Dry | special [] | updated 1797597196
-     I-84 | Mountain Home/Glenns Ferry From MP 95 to MP 121 | Dry | special [] | updated 1797597202
-     I-84 | Broadway IC/ Mayfield-Orchard From MP 54 to MP 71 | Dry | special [] | updated 1797597202
-     I-84 | Caldwell (SH-44 IC)/Karcher IC from MP 25 to MP 33 | Dry | special [] | updated 1797597223
-     I-84 | Karcher IC/Meridian IC from MP 33 to MP 44 | Dry | special [] | updated 1797597223
-     I-84 | Black Canyon IC/SH-44 IC from MP 13 to MP 25 | Dry | special [] | updated 1797597223
-     I-84 | Ridgeway Road/Heyburn from MP 194 to MP 211 | Dry | special [] | updated 1797597280
-     I-84 | Heyburn/Jct I-84 & I-86 from MP 211 to MP 222 | Dry | special [] | updated 1797597280
-     I-84 | Jct I-84 & I-86/Sublett Road IC from MP 222 to MP 245 | Dry | special [] | updated 1797597329
-     I-84 | Sublett Rd IC/Utah line (Sweetzer Summit) from MP 245 to MP 276 | Dry | special [] | updated 1797597329
-     I-84 | Wendell/US-93 IC from MP 157 to MP 173 | Dry | special [] | updated 1797597348
-     I-84 | US-93 IC/Ridgeway Road from MP 173 to MP 194 | Dry | special [] | updated 1797597348
-     I-84 | Glenns Ferry/Bliss from MP 121 to MP 141 | Dry | special [] | updated 1797597358
-     I-84 | Bliss/Wendell from MP 141 to MP 157 | Dry | special [] | updated 1797597358
+     I-84 | Caldwell (SH-44 IC)/Karcher IC from MP 25 to MP 33 | Dry | special [] | updated 1797620960
+     I-84 | Karcher IC/Meridian IC from MP 33 to MP 44 | Dry | special [] | updated 1797620960
+     I-84 | Black Canyon IC/SH-44 IC from MP 13 to MP 25 | Dry | special [] | updated 1797620960
+     I-84 | Broadway IC/ Mayfield-Orchard From MP 54 to MP 71 | Dry | special [] | updated 1797620998
+     I-84 | Mountain Home/Glenns Ferry From MP 95 to MP 121 | Dry | special [] | updated 1797621002
+     I-84 | Meridian IC/Broadway IC from MP 44 to MP 54 | Dry | special [] | updated 1797622253
+     I-84 | Boise, Broadway IC/Simco IC MP 54 to MP 71 | Dry | special [] | updated 1797622253
+     I-84 | Ridgeway Road/Heyburn from MP 194 to MP 211 | Dry | special [] | updated 1797622767
+     I-84 | Heyburn/Jct I-84 & I-86 from MP 211 to MP 222 | Dry | special [] | updated 1797622767
+     I-84 | Jct I-84 & I-86/Sublett Road IC from MP 222 to MP 245 | Dry | special [] | updated 1797622817
+     I-84 | Sublett Rd IC/Utah line (Sweetzer Summit) from MP 245 to MP 276 | Dry | special [] | updated 1797622817
+     I-84 | Wendell/US-93 IC from MP 157 to MP 173 | Dry | special [] | updated 1797622834
+     I-84 | US-93 IC/Ridgeway Road from MP 173 to MP 194 | Dry | special [] | updated 1797622834
+     I-84 | Glenns Ferry/Bliss from MP 121 to MP 141 | Dry | special [] | updated 1797622866
+     I-84 | Bliss/Wendell from MP 141 to MP 157 | Dry | special [] | updated 1797622866
+     I-84 | Oregon Line/Black Canyon MP 0 to MP 13 | Dry | special [] | updated 1797623202
 
 === CORRIDOR Idaho cameras on I-84 (west to east): 70
      cam 303 ODOT | I-84 Snake River OR | 44.007,-116.941 | view 349 Enabled https://511.idaho.gov/map/Cctv/349 | 
@@ -1513,11 +1574,6 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
 === CORRIDOR Idaho winterroads on US 95: HTTP 200, 27 segments
      US-95 | Plummer/Sun Up Bay Rd from MP 396 to MP 411 | Wet | special [] | updated 1797583396
      US-95 | Latah Co Line/Plummer from MP 372 to MP 396 | Wet | special [] | updated 1797583396
-     US-95 | Oregon Line/Jct SH-55 from MP 0 to MP 26 | Dry | special ['Animals on Roadway'] | updated 1797596210
-     US-95 | Jct SH-55/Homedale from MP 26 to MP 35 | Dry | special ['Animals on Roadway'] | updated 1797596210
-     US-95 | Homedale/Parma from MP 35 to MP 46 | Dry | special ['Animals on Roadway'] | updated 1797596210
-     US-95 | Payette/Weiser from MP 69 to MP 84 | Dry | special [] | updated 1797597190
-     US-95 | Parma/Payette from MP 46 to MP 69 | Dry | special [] | updated 1797597190
      US-95 | Coeur d'Alene/Chilco from MP 430 to MP 442 | Wet | special [] | updated 1797600681
      US-95 | Chilco/Sagle from MP 442 to MP 469 | Wet | special [] | updated 1797600776
      US-95 | Genesee/Viola from MP 330 to MP 354 | Wet | special ['Animals on Roadway'] | updated 1797602247
@@ -1528,16 +1584,21 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      US-95 | Copeland/Canada Line from MP 523 to MP 538 | Slush | special [] | updated 1797603200
      US-95 | Sandpoint/Samuels from MP 474 to MP 486 | Wet | special [] | updated 1797603230
      US-95 | Sagle/Sandpoint from MP 469 to MP 474 | Wet | special [] | updated 1797603230
-     US-95 | Pinehurst/White Bird from MP 182 to MP 223 | Dry | special ['Rock Fall'] | updated 1797603289
-     US-95 | White Bird/White Bird Hill from MP 223 to MP 234 | Dry | special ['Rock Fall'] | updated 1797603289
-     US-95 | White Bird Hill/Cottonwood from MP 234 to MP 251 | Wet | special ['Rock Fall'] | updated 1797603326
      US-95 | Sweetwater/Lewiston from MP 297 to MP 312 | No Report | special [] | updated 1797603668
      US-95 | Lewiston/Genesee from MP 312 to MP 330 | No Report | special [] | updated 1797603668
-     US-95 | Cambridge/Council from MP 113 to MP 141 | Snow Covered | special ['Animals on Roadway', 'Rock Fall'] | updated 1797606608
-     US-95 | Weiser/Cambridge from MP 84 to MP 113 | Wet | special ['Animals on Roadway', 'Rock Fall'] | updated 1797608682
      US-95 | Cottonwood/Sweetwater from MP 251 to MP 297 | Wet | special ['Rock Fall'] | updated 1797608702
-     US-95 | Council/New Meadows from MP 141 to MP 161 | Snow Covered | special ['Animals on Roadway', 'Rock Fall'] | updated 1797609415
-     US-95 | New Meadows/Pinehurst from MP 161 to MP 182 | Snow Covered | special ['Animals on Roadway', 'Rock Fall'] | updated 1797609415
+     US-95 | Oregon Line/Jct SH-55 from MP 0 to MP 26 | Dry | special ['Animals on Roadway'] | updated 1797619585
+     US-95 | Jct SH-55/Homedale from MP 26 to MP 35 | Dry | special ['Animals on Roadway'] | updated 1797619585
+     US-95 | Homedale/Parma from MP 35 to MP 46 | Dry | special ['Animals on Roadway'] | updated 1797619585
+     US-95 | Cambridge/Council from MP 113 to MP 141 | Wet | special ['Animals on Roadway', 'Rock Fall'] | updated 1797620877
+     US-95 | Council/New Meadows from MP 141 to MP 161 | Wet | special ['Animals on Roadway', 'Rock Fall'] | updated 1797623165
+     US-95 | New Meadows/Pinehurst from MP 161 to MP 182 | Wet | special ['Animals on Roadway', 'Rock Fall'] | updated 1797623165
+     US-95 | Pinehurst/White Bird from MP 182 to MP 223 | Dry | special ['Rock Fall'] | updated 1797623179
+     US-95 | White Bird/White Bird Hill from MP 223 to MP 234 | Dry | special ['Rock Fall'] | updated 1797623219
+     US-95 | Payette/Weiser from MP 69 to MP 84 | Wet | special [] | updated 1797623236
+     US-95 | White Bird Hill/Cottonwood from MP 234 to MP 251 | Wet | special [] | updated 1797623252
+     US-95 | Weiser/Cambridge from MP 84 to MP 113 | Wet | special ['Animals on Roadway', 'Rock Fall'] | updated 1797623270
+     US-95 | Parma/Payette from MP 46 to MP 69 | Dry | special ['Animals on Roadway'] | updated 1797623288
 
 === CORRIDOR Idaho cameras on US 95 (south to north): 47
      cam 768 Idaho511 | Local US-95 at SR-140 Paradise  | 41.393645,-117.780589 | view 1038 Enabled https://511.idaho.gov/map/Cctv/1038 | 
@@ -1624,15 +1685,15 @@ POINTS midvale-hill [[-16.7,44.2528,-116.9577],[-15.8,44.2651,-116.9532],[-14.9,
      cam 415 RWIS | US-95 Five Mile Hill | 48.9322,-116.331 | view 586 Enabled https://511.idaho.gov/map/Cctv/586 | 
 
 === CORRIDOR Idaho winterroads on I-15: HTTP 200, 9 segments
-     I-15 | South Blackfoot IC/Bonneville Co Line from MP 89 to MP 112 | Dry | special [] | updated 1797593818
-     I-15 | Downey/Inkom from MP 27 to MP 58 | Dry | special [] | updated 1797597655
-     I-15 | Inkom/Pocatello from MP 58 to MP 72 | Dry | special [] | updated 1797598729
-     I-15 | Pocatello/South Blackfoot IC from MP 72 to MP 89 | Dry | special [] | updated 1797598729
      I-15 | Roberts/Dubois from MP 134 to MP 167 | Dry | special [] | updated 1797599114
      I-15 | Dubois/Montana Line (Monida Pass) from MP 167 to MP 196 | Wet | special [] | updated 1797599114
-     I-15 | Bonneville Co Line/Roberts from MP 112 to MP 134 | Dry | special [] | updated 1797599132
-     I-15 | Utah Line/Jct SH-36 from MP 0 to MP 17 | Dry | special [] | updated 1797599473
-     I-15 | Jct SH-36/Downey (Malad Summit) from MP 17 to MP 27 | Dry | special [] | updated 1797599473
+     I-15 | Downey/Inkom from MP 27 to MP 58 | Dry | special [] | updated 1797623277
+     I-15 | Utah Line/Jct SH-36 from MP 0 to MP 17 | Dry | special [] | updated 1797623434
+     I-15 | Jct SH-36/Downey (Malad Summit) from MP 17 to MP 27 | Dry | special [] | updated 1797623434
+     I-15 | Inkom/Pocatello from MP 58 to MP 72 | Dry | special [] | updated 1797623454
+     I-15 | Pocatello/South Blackfoot IC from MP 72 to MP 89 | Dry | special [] | updated 1797623454
+     I-15 | South Blackfoot IC/Bonneville Co Line from MP 89 to MP 112 | Dry | special [] | updated 1797623490
+     I-15 | Bonneville Co Line/Roberts from MP 112 to MP 134 | Dry | special [] | updated 1797624614
 
 === CORRIDOR Idaho cameras on I-15 (south to north): 17
      cam 1 UDOT | I-15 UT/ID State Line UT | 42.0011,-112.198 | view 1 Enabled https://511.idaho.gov/map/Cctv/1 | N/A
