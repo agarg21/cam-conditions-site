@@ -1329,7 +1329,75 @@ def mdt_status(run_dir, p):
           "where": p.get("mdt_where", ""), "updated": None}
     if "Severe Driving Conditions" in road and not any(w in road for w in ("Road Closed", "Closed for the season")):
         st["label"] = "Severe driving conditions"
+    st["next"] = mdt_next(data, p)
     return st
+
+
+def mdt_next(data, p):
+    """The MDT sections that join the pass's own at either end (config mdt_next, checked 2026-12-18 against the end points in
+    MDT's geojson): MacDonald Pass read "Wet" and "Snow on the road? None reported" while MDT had the road up to it from Avon
+    and from Helena as Snow Covered. Words are MDT's own, worst first; never part of the pass's own status or history."""
+    if not p.get("mdt_next"):
+        return []
+    try:
+        with open(os.path.join(ROOT, "config", "mdt_sections.json")) as f:
+            names = json.load(f)["sections"]
+    except Exception:
+        names = {}
+    out = []
+    for x in p["mdt_next"]:
+        codes = {c.strip().lower() for i in x["ids"] for c in str((data.get(i) or {}).get("road_condition") or "").split(",")}
+        words = {MDT_WORDS.get(c) or c.replace("_", " ").capitalize() for c in codes - {"", "unknown", "reduced_vis"}}
+        words = sorted(words, key=lambda w: MDT_RANK.index(w) if w in MDT_RANK else -1)
+        where = x.get("name") or (mdt_place(names[x["ids"][0]][1]) if x["ids"][0] in names else "")
+        if where:
+            lvs = [(classify({"road": "snow" if w == "Severe Driving Conditions" else w}), w) for w in words if w in MDT_RANK]
+            lv, word = min(lvs, key=lambda x: LEVEL_ORDER.index(x[0])) if lvs else ("unknown", "")
+            out.append({"where": where, "words": words, "vis": "reduced_vis" in codes, "lv": lv, "word": word})
+    return out
+
+
+LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]  # worst first
+
+
+def next_worse(st, level):
+    """[(MDT's word, [sections])], worst first, for the joining sections with snow, ice or a closure that the pass itself does
+    not have; else []."""
+    if "Severe Driving Conditions" in (st or {}).get("road", "") and level == "caution":
+        level = "snowice"  # MDT's own ranking puts it above snow
+    worse = [x for x in (st or {}).get("next") or [] if x["lv"] in ("closed", "snowice")
+             and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level)]
+    by = {}
+    for x in sorted(worse, key=lambda x: LEVEL_ORDER.index(x["lv"])):
+        by.setdefault(x["word"], []).append(x["where"])
+    return list(by.items())
+
+
+def next_words(worse):
+    """'Snow Covered, Avon to MacDonald Pass and MacDonald Pass to Helena; Wet, ...'."""
+    return "; ".join(f"{w}, {' and '.join(places)}" for w, places in worse)
+
+
+def next_tag(st, level):
+    """Board row: the same warning, short."""
+    worse = next_worse(st, level)
+    return f'<span class="pass-row__chains">Worse next to the pass: {e("; ".join(w for w, _ in worse))}</span>' if worse else ""
+
+
+def next_answers(st, level, rows):
+    """"Snow on the road? None reported" is about MDT's section at the pass only. When a joining section has snow, ice or a
+    closure, the shown answer says so; the stored answers (history, board changes) stay the pass's own."""
+    worse = (st or {}).get("next") or []
+    said = lambda xs: " and ".join(dict.fromkeys(f"\u201c{w}\u201d" for w in (x["word"] for x in xs)))
+    shut, snow = [x for x in worse if x["lv"] == "closed"], [x for x in worse if x["lv"] == "snowice" and SNOW_WORDS.search(x["word"])]
+    out = []
+    for q, a, d in rows:
+        if q == "Open?" and shut and a == "No closure reported":
+            a, d = "Closed next to the pass", f"MDT has {said(shut)} on the road up to it, below."
+        elif q == "Snow on the road?" and snow and a == "None reported":
+            a, d = "Next to the pass", f"{d} at the pass, {said(snow)} on the road up to it, below."
+        out.append((q, a, d))
+    return out
 
 
 # Worst first, by the 511MT legend; "Closed for the season" goes last (planned winter closures, not today's hazard).
@@ -1351,6 +1419,7 @@ def mdt_place(desc):
         else:
             t = w.lower().capitalize() if not w[:1] in "(" else "(" + w[1:].lower().capitalize()
             t = re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), t)
+            t = t.replace("Macdonald", "MacDonald")
             t = re.sub(r"([/-])([a-z])", lambda m: m.group(1) + m.group(2).upper(), t)
             t = re.sub(r"^(\(?)Jct\b", r"\1Jct", t)
             out.append(t)
@@ -2775,6 +2844,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
         if q == "Open?" and name:
             return f"Is {e(name)} open?"
         return SHOWN_Q.get(q, q)
+    rows = next_answers(st, level, rows)
     qa = "".join(f'<dt>{shown(q)}</dt><dd><strong>{e(a)}</strong> <span class="verdict__quote">{e(d)}</span></dd>'
                  for q, a, d in rows)
     if not st and state in NOT_CARRIED:
@@ -2791,6 +2861,10 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
                 f'<dl class="answers">{qa}</dl>'
                 f'<p class="verdict__meta">Check the camera images on this page and <a href="{link}">{dot}</a>.</p></section>')
     extra = []
+    if st.get("next"):
+        said = "".join(f'<li>{e(x["where"])}: {"<strong>" + e("; ".join(x["words"])) + "</strong>" if x["words"] else "no report from " + dot}'
+                       f'{"; reduced visibility" if x["vis"] else ""}</li>' for x in st["next"])
+        extra.append(f'<dt>Road up to the pass</dt><dd><ul class="answers__list">{said}</ul></dd>')
     if st.get("weather"):
         extra.append(f"<dt>Weather</dt><dd>{e(st['weather'])}</dd>")
     if st.get("temp"):
@@ -3595,7 +3669,9 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None):
     if not st and last:
         src += f". Last one, seen {last_seen(*last, tz)}: {e(last_report_words(last[0]))}"
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
-            f'<span class="statusline__src">{src} · <a href="#report">details</a></span></p>')
+            f'<span class="statusline__src">{src} · <a href="#report">details</a></span>'
+            + (f'<span class="statusline__next">Worse next to the pass: {e(next_words(worse))}</span>' if (worse := next_worse(st, level)) else "")
+            + "</p>")
 
 CORRIDOR_TZ = ZoneInfo("America/Chicago")
 CC_KIND = {"R-0": "No chain controls", "R-1": "Chain controls R-1", "R-2": "Chain controls R-2", "R-3": "Chain controls R-3"}
@@ -5133,7 +5209,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
             f'<span class="pass-row__road">{"" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
-            f'{chain_tag(st, lv, state)}{stale_tag(st)}'
+            f'{chain_tag(st, lv, state)}{next_tag(st, lv)}{stale_tag(st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)

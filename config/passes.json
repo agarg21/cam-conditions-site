@@ -1987,6 +1987,7 @@
     "10468",
     "11465"
    ],
+   "mdt_next": [{"ids": ["10467", "11464"]}, {"ids": ["10469", "11466"]}],
    "mdt_where": "9 miles east of Bozeman over Bozeman Pass",
    "cams": [
     {
@@ -2042,6 +2043,7 @@
     "10459",
     "11456"
    ],
+   "mdt_next": [{"ids": ["10421", "11418"], "name": "Feeley Hill Interchange to Butte, on I-15 and I-90"}, {"ids": ["10460", "11457"]}],
    "mdt_where": "6 to 16 miles east of Butte over Homestake Pass",
    "cams": [
     {
@@ -2086,6 +2088,7 @@
    "mdt_segments": [
     "10709"
    ],
+   "mdt_next": [{"ids": ["10706"]}, {"ids": ["10712"]}],
    "mdt_where": "MacDonald Pass",
    "cams": [
     {
@@ -2125,6 +2128,7 @@
    "mdt_segments": [
     "10539"
    ],
+   "mdt_next": [{"ids": ["10537"]}, {"ids": ["10540"]}],
    "mdt_where": "Rogers Pass",
    "cams": [
     {
@@ -2165,6 +2169,7 @@
    "mdt_segments": [
     "10824"
    ],
+   "mdt_next": [{"ids": ["11506"]}, {"ids": ["10827"]}],
    "mdt_where": "2 miles south of Kings Hill to Neihart",
    "cams": [
     {
@@ -2259,6 +2264,7 @@
    "mdt_segments": [
     "10678"
    ],
+   "mdt_next": [{"ids": ["10677"]}],
    "mdt_where": "the Polaris turnoff over Big Hole Pass to Wisdom",
    "cams": [
     {
@@ -2298,6 +2304,7 @@
    "mdt_segments": [
     "10680"
    ],
+   "mdt_next": [{"ids": ["10679"]}],
    "mdt_where": "the bottom of Flesher Pass (MP 24.5) to the junction with MT 200",
    "cams": [
     {

@@ -117,6 +117,7 @@ p, li { max-width: var(--w-read); }
 .verdict dt { font-weight: 600; }
 .verdict dd { margin: 0; }
 .answers dd strong { font-weight: 700; }  /* same face and size as the question (owner 2026-11-30) */
+.answers__list { margin: 0; padding-left: var(--s-5); }
 .route-name { white-space: nowrap; }  /* "I-29" never splits at its hyphen */
 .verdict__quote { display: block; color: var(--c-asphalt-muted); font-size: var(--t-sm); overflow-wrap: anywhere; }
 @media (max-width: 639px) {
@@ -168,6 +169,7 @@ p, li { max-width: var(--w-read); }
 .statusline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); max-width: 40rem;
   margin: var(--s-4) 0 var(--s-3); padding: var(--s-2) var(--s-3); border-left: 4px solid var(--status); background: var(--status-tint); }
 .statusline__src { font-size: var(--t-xs); color: var(--c-asphalt-muted); }
+.statusline__next { flex-basis: 100%; font-size: var(--t-sm); font-weight: 600; }  /* snow, ice or a closure on the road up to the pass */
 .cam--lead { max-width: 40rem; margin: 0 0 var(--s-5); }
 .cam__title { font-weight: 600; }
 .cam__old { display: none; font-weight: 600; }
