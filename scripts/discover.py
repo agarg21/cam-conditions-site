@@ -359,6 +359,93 @@ def idaho_cctv_probe():
             print(f"  CCTV probe {v}: {type(e).__name__}: {e}")
 
 
+def open_feeds():
+    """2026-12-18 (Q38): ODOT incidents and Idaho 511 events, for "Is it open?" on the Oregon and Idaho passes (as scripts/wa_alerts.py does
+    for Washington). Prints each feed's fields, the values its coded fields take, and every row on a pass's own highway within 80 km."""
+    from build_site import norm_route
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "config", "passes.json")) as f:
+        ready = json.load(f)["ready"]
+
+    def flat(o, pre=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                yield from flat(v, f"{pre}.{k}" if pre else k)
+        elif isinstance(o, list):
+            if not o:
+                yield pre + "[]", None
+            for v in o:
+                yield from flat(v, pre + "[]")
+        else:
+            yield pre, o
+
+    def tell(name, rows):
+        seen = {}
+        for r in rows:
+            for k, v in flat(r):
+                if "olyline" not in k:
+                    seen.setdefault(k, {}).setdefault(str(v)[:90], 0)
+                    seen[k][str(v)[:90]] += 1
+        print(f"\n  -- {name}: fields (filled rows, different values, the commonest)")
+        for k, vals in seen.items():
+            top = sorted(vals.items(), key=lambda x: -x[1])[:25 if len(vals) <= 25 else 4]
+            print(f"     {k}: {sum(vals.values())}, {len(vals)}: " + " ; ".join(f"{v} ({n})" for v, n in top))
+
+    def near(name, rows, sources, at, route):
+        for p in [p for p in ready if p["source"] in sources]:
+            hits = []
+            for r in rows:
+                pts = [x for x in at(r) if x[0] and x[1]]
+                d = min((km(p["lat"], p["lon"], *x) for x in pts), default=999)
+                if d < 80 and norm_route(route(r)) == norm_route(p["route"]):
+                    hits.append((d, r))
+            print(f"\n  -- {name} on {p['route']} within 80 km of {p['slug']}: {len(hits)}")
+            for d, r in sorted(hits, key=lambda x: x[0])[:12]:
+                print(f"     {d:.0f} km | " + json.dumps({k: v for k, v in r.items() if "olyline" not in k and v not in (None, "", [])})[:1800])
+
+    key = os.environ.get("ODOT_KEY")
+    if key:
+        hdr = {"Ocp-Apim-Subscription-Key": key, "Cache-Control": "no-cache"}
+        for path in ("Incidents", "Incidents/Metadata"):
+            st, body = get("https://api.odot.state.or.us/tripcheck/" + path, hdr)
+            print(f"\n=== OPEN ODOT {path}: HTTP {st}, {len(body)} bytes")
+            if st != 200:
+                print("  ", body[:200])
+                continue
+            data = json.loads(body)
+            print("  shape:", json.dumps(shape(data))[:3000])
+            if path == "Incidents":
+                rows = next((v for v in data.values() if isinstance(v, list)), []) if isinstance(data, dict) else data
+                tell("ODOT incidents", rows)
+                loc = lambda r: r.get("location") or {}
+                ll = lambda x: (x.get("start-lat") or x.get("end-lat"), x.get("start-long") or x.get("end-long"))
+                near("ODOT incidents", rows, ("odot-tripcheck",),
+                     lambda r: [ll(loc(r).get("start-location") or {}), ll(loc(r).get("end-location") or {})], lambda r: loc(r).get("route-id"))
+                for r in rows[:4]:
+                    print("   row:", json.dumps(r)[:2500])
+            else:
+                print("  ", json.dumps(data)[:6000])
+    else:
+        print("ODOT_KEY not set; skipping ODOT incidents")
+    key = os.environ.get("IDAHO511_KEY")
+    if not key:
+        print("IDAHO511_KEY not set; skipping Idaho events")
+        return
+    for what in ("event", "alerts"):
+        st, body = get(f"https://511.idaho.gov/api/v2/get/{what}?key={key}&format=json")
+        print(f"\n=== OPEN Idaho {what}: HTTP {st}, {len(body)} bytes")
+        if st != 200:
+            print("  ", body[:200])
+            continue
+        rows = json.loads(body)
+        tell(f"Idaho {what}", rows)
+        if what == "event":
+            near("Idaho events", rows, ("idaho-511",), lambda r: [(r.get("Latitude"), r.get("Longitude")), (r.get("LatitudeSecondary"), r.get("LongitudeSecondary"))],
+                 lambda r: r.get("RoadwayName"))
+        for r in rows[:4]:
+            print("   row:", json.dumps(r)[:2500])
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -369,7 +456,7 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 if __name__ == "__main__":
     print("\n=== Idaho CCTV probe from this runner")
     idaho_cctv_probe()
-    for fn in (wsdot, idaho, idaho_joins, oregon, corridors):
+    for fn in (open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
         try:
             fn()
         except Exception as e:
