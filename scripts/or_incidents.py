@@ -42,12 +42,12 @@ SUBTYPES = {  # ODOT Incidents/Metadata, read 2026-12-18 (only the kinds that sa
 KEEP = ("incident-id", "event-type-id", "event-subtype-id", "update-time", "create-time", "is-active", "impact-id", "impact-desc",
         "headline", "comments")
 
-_PRIVATE = re.compile(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+")
+_PRIVATE = re.compile(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+|\b[Cc]ontact(?:s|:| person| [A-Z][a-z]+ [A-Z])|(?i:\b(?:project|site|traffic) (?:manager|inspector|engineer|supervisor)\b|\bsuperintendent\b|\bforeman\b)")
 _LIMIT = re.compile(r"\bclosed to (?:\w+ )?(?:commercial|truck|semi|vehicles|traffic)|\blocal traffic\b[^.]*\bonly\b|\bonly local traffic\b", re.I)
 
 
 def plain(s):
-    """ODOT's free text without its markup, links, and any sentence that carries a phone number or an email address."""
+    """ODOT's free text without its markup, links, and any sentence that carries a phone number, an email address or a contact person."""
     s = re.sub(r"<!--.*?-->", " ", s or "", flags=re.S)
     s = re.sub(r"\[[^\]]*\]\([^)]*\)|https?://\S+", " ", s)
     s = wa_alerts.plain(s)

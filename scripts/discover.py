@@ -37,13 +37,21 @@ OREGON = [
 ]
 
 
+GOT = {}  # url -> answer: several listings read the same feed, and Idaho 511 allows 10 calls a minute
+
+
 def get(url, headers=None, timeout=40):
+    if url in GOT:
+        return GOT[url]
     h = {"User-Agent": UA, "Accept": "application/json"}
     h.update(headers or {})
     req = urllib.request.Request(url, headers=h)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read()
+            got = r.status, r.read()
+            if "/api" in url:
+                GOT[url] = got
+            return got
     except urllib.error.HTTPError as e:
         return e.code, e.read()[:300]
 
@@ -533,6 +541,37 @@ def idaho_road_points():
                                        "PlannedEndDate", "LastUpdated", "Recurrence", "RecurrenceSchedules")})))
 
 
+def road_page_alerts():
+    """2026-12-18 (Q38): which ODOT incidents and Idaho 511 events belong to the 4 Oregon and 2 Idaho road pages when matched by route name,
+    and which rows lie on the same ODOT highway numbers under another route name. Place fields, headline and impact only: no comments."""
+    from build_site import norm_route
+    from or_incidents import plain
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "corridors.json")) as f:
+        roads = [c for c in json.load(f)["ready"] if c["source"] in ("odot-rw", "idaho-511")]
+    ours = {norm_route(c["route"]): c["slug"] for c in roads}
+    key = os.environ.get("ODOT_KEY")
+    st, body = get("https://api.odot.state.or.us/tripcheck/Incidents", {"Ocp-Apim-Subscription-Key": key}) if key else (0, "{}")
+    rows = json.loads(body).get("incidents", []) if st == 200 else []
+    nums = {"001", "002", "006", "018", "047", "026", "053", "041", "005", "004"}
+    print(f"\n=== ROAD PAGE ALERTS: ODOT Incidents HTTP {st}, {len(rows)} rows; route names {sorted({str((r.get('location') or {}).get('route-id')) for r in rows})}")
+    for r in rows:
+        loc = r.get("location") or {}
+        a, b = loc.get("start-location") or {}, loc.get("end-location") or {}
+        slug = ours.get(norm_route(loc.get("route-id")))
+        if slug or loc.get("hwy-id") in nums:
+            print(f"     {slug or '-'} | {loc.get('route-id')} hwy {loc.get('hwy-id')} {loc.get('direction')!r} MP {a.get('start-milepost')} to {b.get('end-milepost')} | "
+                  f"{a.get('start-lat')},{a.get('start-long')} to {b.get('end-lat')},{b.get('end-long')} | {a.get('location-desc')} -> {b.get('location-desc')} | "
+                  f"{r.get('event-type-id')}/{r.get('event-subtype-id')} impact {r.get('impact-id')} | updated {r.get('update-time')} | {plain(r.get('headline'))[:200]}")
+    key = os.environ.get("IDAHO511_KEY")
+    st, body = get("https://511.idaho.gov/api/v2/get/event?key=" + key + "&format=json") if key else (0, "[]")
+    rows = json.loads(body) if st == 200 else []
+    print(f"\n  -- Idaho 511 events HTTP {st}, {len(rows)} rows; road names {sorted({str(r.get('RoadwayName')) for r in rows if re.match(r'(I|US|SH)-', str(r.get('RoadwayName')))})}")
+    for r in rows:
+        if norm_route(r.get("RoadwayName")) in ours or re.match(r"(I-84|US-95)", str(r.get("RoadwayName"))):
+            print(f"     {r.get('RoadwayName')} {r.get('DirectionOfTravel')} {r.get('EventType')}/{r.get('EventSubType')} full={r.get('IsFullClosure')} | "
+                  f"{r.get('Latitude')},{r.get('Longitude')} to {r.get('LatitudeSecondary')},{r.get('LongitudeSecondary')} | {r.get('StartDate')}-{r.get('PlannedEndDate')} upd {r.get('LastUpdated')} | {plain(r.get('Description'))[:260]}")
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -543,7 +582,7 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 if __name__ == "__main__":
     print("\n=== Idaho CCTV probe from this runner")
     idaho_cctv_probe()
-    for fn in (idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
+    for fn in (road_page_alerts, idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
         try:
             fn()
         except Exception as e:
