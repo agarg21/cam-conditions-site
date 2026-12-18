@@ -2135,8 +2135,8 @@ def alert_words(nws, now, tz):
 
 
 def alert_span(pr, now, tz):
-    """One alert as (starts after the next OUTLOOK_HOURS?, rank in SEVERITY, start, "NWS Winter Storm Warning from 4 PM to 4 PM
-    Sun", NWS's "WHAT" paragraph or ""); None for tests and cancelled ones."""
+    """One alert as (starts after the next OUTLOOK_HOURS?, rank in SEVERITY, start, "NWS Winter Storm Warning from 4 PM Fri to
+    4 PM Sun", NWS's "WHAT" paragraph or ""); None for tests and cancelled ones."""
     hm, today = hour_words(tz), now.astimezone(tz).date()
 
     def when(x):
@@ -2145,8 +2145,8 @@ def alert_span(pr, now, tz):
         except (TypeError, ValueError):
             return None
 
-    def day(t):  # a weekday alone names two dates from six days on
-        return "" if t.date() == today else t.strftime(" %a" if (t.date() - today).days < 6 else " %b %-d")
+    def day(t, named=False):  # a weekday alone names two dates from six days on
+        return "" if t.date() == today and not named else t.strftime(" %a" if (t.date() - today).days < 6 else " %b %-d")
     ev = pr.get("event")
     if pr.get("status") != "Actual" or pr.get("messageType") == "Cancel" or not ev:
         return None
@@ -2157,7 +2157,9 @@ def alert_span(pr, now, tz):
         start = None
     span = f" until {hm(end)}{day(end)}" if end else ", no end time given"
     if start:
-        span = (f" from {hm(start)}{day(start) if not end or end.date() != start.date() else ''} to {hm(end)}{day(end)}" if end
+        # "from 10 AM to 7 PM Sun" is all on Sunday, so a start today needs its day too: until 2026-12-18 a three-day storm
+        # warning starting in two hours read "from 4 AM to 4 PM Sun", as if it were Sunday only
+        span = (f" from {hm(start)}{day(start, True) if end.date() != start.date() else ''} to {hm(end)}{day(end)}" if end
                 else f" from {hm(start)}{day(start)}{span}")
     sev = SEVERITY.index(pr.get("severity")) if pr.get("severity") in SEVERITY else len(SEVERITY)
     return (bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS), sev, start or now, f"NWS {ev}{span}", pr.get("what") or "")
