@@ -11,12 +11,15 @@ mileposts in the sentence and from the point (config/wa-mileposts.json). Config 
 """
 import html
 import re
+from datetime import timedelta
 
 REPORT_CATS = ("Road Report", "Pass Report")  # road condition reports, not alerts
 SKIP_CATS = ("Rest Area",)
 PLANNED = ("Construction", "Maintenance")  # work with dates in its text, which may still lie ahead
 SUMMIT_MI = 10  # a closure this near the summit closes the pass; further out the page says where the road is closed
 POINT_KM = 3    # WSDOT's point must be this near the highway to place an alert by it
+TOP_HOURS = 48  # an older crash or hazard is listed, but not at the top of a road page
+LONG_MI = 8     # a longer closure is named by both its ends
 WAYS = ("northbound", "southbound", "eastbound", "westbound")
 
 _N = r"(\d{1,3}(?:\.\d+)?)"
@@ -26,6 +29,8 @@ _SHUT = re.compile(r"\b(?:is|are|remains?|has been|have been) (?:now |currently 
                    r"|\b(?:closed|blocked) (?:in|to|for) (?:both|all|through)\b|\b(?:road|highway|pass|roadway) closed\b", re.I)
 _PART = re.compile(r"\b(?:ramp|exit|shoulder|rest area|sno-?park|parking|(?:left|right|center|middle|one|two|single|climbing|passing|turn|hov) lanes?)\b", re.I)
 
+_RAMP_SHUT = re.compile(r"\bramps?\b(?:(?!\b(?:because|since|as|while|where|and|but|after)\b)[^.,;])*\bclos(?:ed|es?|ing)\b|\bramps?\b[^.,;]{0,40}\bblocked\b", re.I)
+_WILL_SHUT = re.compile(r"\bwill (?:also |both |fully |completely |be )*clos(?:e|ed)\b|\bfull(?: \w+)? closures?\b", re.I)
 
 _ROAD = re.compile(r"\b(?:I|US|SR|Highway|Interstate|State Route)[- ]?\d+\b", re.I)
 
@@ -70,6 +75,11 @@ def says_shut(msg):
     return any(_SHUT.search(s) and not _PART.search(s) for s in re.split(r"(?<=[a-z)])\.\s+", msg))
 
 
+def ramp_only(msg):
+    """The sentence closes a ramp and never the road. The agency's closed flag is then quoted, never the headline."""
+    return bool(_RAMP_SHUT.search(msg)) and not says_shut(msg)
+
+
 def on_pass(p, rows, points, km, ref=None):
     """The alerts on this pass's stretch, closures first, then nearest to the summit. rows: build_site.wsdot_alert_rows()."""
     spec = p["wsdot_road"]
@@ -84,7 +94,7 @@ def on_pass(p, rows, points, km, ref=None):
             continue
         off = max(at[0] - ref, ref - at[1], 0)
         way = r["dir"].lower()
-        out.append(dict(r, mp=at, off=off, way=way if way in WAYS else "", planned=r["type"] in PLANNED or r["cat"] in PLANNED))
+        out.append(dict(r, mp=at, off=off, way=way if way in WAYS else "", planned=r["type"] in PLANNED or r["cat"] in PLANNED or (r["closed"] and ramp_only(r["msg"]))))
     out.sort(key=lambda r: (not r["closed"], r["planned"], r["off"]))
     return {"rows": out, "ref": ref, "sides": tuple((p.get("webcam") or {}).get("sides", ("west", "east"))),
             "dot": "WSDOT", "report": "pass report", "anchor": (p.get("webcam") or {}).get("anchor") or "the summit", "name": p["name"].split(" (")[0], "route": p["route"],
@@ -126,8 +136,51 @@ def label(found):
     return f"{found['route']} closed{way} {where(min(full, key=lambda r: r['off']), dict(found, anchor=found['name']))}"
 
 
+def _joined(rows):
+    """Closures that touch or overlap, as groups: agencies post one long closure in pieces and once per direction. Rows without
+    mileposts stay alone. Pieces that only touch must close the same direction; two directions must share half of the longer one."""
+    groups = []
+    for r in sorted(rows, key=lambda r: (r["mps"] is None, r["mps"] or (0, 0))):
+        new = {"rows": [r], "mps": r["mps"], "ways": {r["way"]}}
+        while r["mps"]:
+            def meets(g):
+                if not g["mps"]:
+                    return False
+                (a, b), (x, y) = g["mps"], new["mps"]
+                if g["ways"] == new["ways"]:
+                    return max(a, x) - min(b, y) <= 1
+                return min(b, y) - max(a, x) >= max(b - a, y - x) / 2
+            g = next(filter(meets, groups), None)
+            if not g:
+                break
+            groups.remove(g)
+            new = {"rows": g["rows"] + new["rows"], "ways": g["ways"] | new["ways"],
+                   "mps": (min(g["mps"][0], new["mps"][0]), max(g["mps"][1], new["mps"][1]))}
+        groups.append(new)
+    return [g["rows"] for g in groups]
+
+
+def on_road(rows, now, spot):
+    """Alerts on a road page's route whose mileposts run through the whole state (Washington, North Dakota), in the order given.
+    Each row brings "ends": [(milepost or None, lat, lon)], one or two. spot(ends): 'near Easton', 'North Bend to Easton' or ''."""
+    out = []
+    for r in rows:
+        mps = [m for m, *_ in r["ends"] if m is not None]
+        place = spot(r["ends"])
+        out.append(dict(r, mps=(min(mps), max(mps)) if mps else None, spot=place, at_words=", ".join(t for t in (r["way"], place) if t),
+                        plans=not r["closed"] and any(_WILL_SHUT.search(s) and not _PART.search(s) for s in re.split(r"(?<=[a-z)])\.\s+", r["msg"])),
+                        old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+    for group in _joined(shut({"rows": out})):
+        if len(group) > 1:  # one closure in the headline; each alert keeps its own place in the list
+            ends = sorted((x for r in group for x in r["ends"]), key=lambda x: x[0])
+            place = spot([ends[0], ends[-1]])
+            for r in group:
+                r["spot"] = place
+    return out
+
+
 def road_label(rows, route):
-    """The same for a road page (or_incidents.on_road, id_events.on_road): 'I-84 closed eastbound, 3 miles east of Pendleton', 'I-84
+    """The same for a road page (on_road, or_incidents.on_road, id_events.on_road): 'I-84 closed eastbound, 3 miles east of Pendleton', 'I-84
     closed near Caldwell', 'I-84 closed in 2 places', or None."""
     spots = {}
     for r in shut({"rows": rows}):
@@ -138,7 +191,7 @@ def road_label(rows, route):
         return f"{route} closed in {len(spots)} places"
     (spot, ways), = spots.items()
     way = f" {min(ways)}" if len(ways) == 1 and "" not in ways else ""
-    return f"{route} closed{way}" + (f" {spot}" if spot.startswith(("near ", "at ")) else f", {spot}" if spot else "")
+    return f"{route} closed{way}" + (f" {spot}" if spot.startswith(("near ", "at ", "between ", "west of ", "east of ")) else f", {spot}" if spot else "")
 
 
 def road_top(rows):
