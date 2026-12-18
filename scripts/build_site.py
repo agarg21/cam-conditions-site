@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import closures
+import or_incidents
 import wa_alerts
 import history as hist
 import keep
@@ -3096,57 +3097,70 @@ def wsdot_road_alerts(run_dir, p, points):
     return dict(wa_alerts.on_pass(p, wsdot_alert_rows(run_dir, p), points.get(p["route"]), km, ref), t=late["t"] if late else REPORTS.fetched)
 
 
-ALERT_QUOTE = 260  # characters of one WSDOT alert on a page; the rest is a link away
+def odot_road_incidents(run_dir, p):
+    """or_incidents.on_pass() for one Oregon pass, with the time of the list. None when ODOT's incident list did not load."""
+    data = load_run_json(run_dir, "odot_incidents.json") if p.get("odot_road") else None
+    if data is None:
+        return None
+    late = feed_late(["odot_incidents.json"])
+    return dict(or_incidents.on_pass(p, or_incidents.rows(data, REPORTS.fetched), REPORTS.fetched), t=late["t"] if late else REPORTS.fetched)
+
+
+ALERT_QUOTE = 260  # characters of one agency alert on a page; the rest is a link away
 
 
 def alert_quote(r, size=ALERT_QUOTE):
-    """WSDOT's sentence in quotes, cut at a word when it is long."""
+    """The agency's sentence in quotes, cut at a word when it is long."""
     t = r["msg"].rstrip(". ")
     return f"\u201c{t}\u201d" if len(t) <= size else f"\u201c{t[:size].rsplit(' ', 1)[0].rstrip(',;:.')}\u2026\u201d"
 
 
 def alert_meta(r, found):
-    """'westbound, 6 mi west of the summit, updated 5:51 AM PST': what WSDOT's sentence may not say."""
+    """'westbound, 6 mi west of the summit, updated 5:51 AM PST': what the agency's sentence may not say (ODOT: its delay estimate too)."""
     up = r["updated"]
     old = up and REPORTS.fetched - up > timedelta(days=6)
-    return ", ".join(t for t in (r["way"], wa_alerts.where(r, found),
+    return ", ".join(t for t in (r["way"], wa_alerts.where(r, found), r.get("impact", ""),
                                  f"updated {up.astimezone(TZ):%b %-d, %Y}" if old else f"updated {hm(up, TZ, True)}" if up else "") if t)
 
 
-def wsdot_open(wa, level, road):
-    """The "open?" answer of a Washington pass: WSDOT's alerts first (minutes old), then its pass report (hours old)."""
-    if full := wa_alerts.shut(wa):
-        return wa_alerts.label(wa), "WSDOT alert: " + ". Also: ".join(f"{alert_quote(r)} ({alert_meta(r, wa)})" for r in full[:3])
+def alerts_open(found, level, road, state):
+    """The "open?" answer of a Washington or Oregon pass: the agency's alerts first (minutes old), then its report (often hours old)."""
+    dot, report = AGENCY[state], "pass report" if state == "WA" else "road report"
+    if full := wa_alerts.shut(found):
+        return wa_alerts.label(found), f"{dot} alert: " + ". Also: ".join(f"{alert_quote(r)} ({alert_meta(r, found)})" for r in full[:3])
     if level == "closed":
-        return "Closed", f"WSDOT: \u201c{road.rstrip('.')}\u201d" if road else "WSDOT reports a closure."
-    said = "WSDOT's pass report doesn't mention a closure"
-    if not wa:
+        return "Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure."
+    said = f"{dot}'s {report} doesn't mention a closure"
+    if not found:
         return "No closure reported", f"{said}. Its list of crashes and closures did not load at this check."
-    if some := wa_alerts.maybe_shut(wa):
-        return "See WSDOT\u2019s alert", f"{alert_quote(some[0])} ({alert_meta(some[0], wa)}). {said}."
-    return "No closure reported", f"{said}, and its alert list, checked {hm(wa['t'], TZ, True)}, has none on {wa['road']}."
+    if some := wa_alerts.maybe_shut(found):
+        return f"See {dot}\u2019s alert", f"{alert_quote(some[0])} ({alert_meta(some[0], found)}). {said}."
+    listed, t = f"its {'alert' if state == 'WA' else 'incident'} list, checked {hm(found['t'], TZ, True)},", found["road"]
+    return "No closure reported", (f"{said}, and {listed} has none on {t}." if state == "WA" else f"{said}, and {listed} has no closure on {t}.")
 
 
-def wsdot_alerts_html(st):
-    """Answers row: WSDOT's other alerts on this road (crashes, incidents, work), nearest first. Nothing when it has none."""
-    wa = (st or {}).get("wa")
-    told = [] if not wa else wa_alerts.shut(wa)[:3] or wa_alerts.maybe_shut(wa)[:1]
-    rest = [r for r in (wa or {}).get("rows", []) if not any(r is t for t in told)]
+def alerts_html(st):
+    """Answers row: the agency's other alerts on this road (crashes, incidents, work), nearest first. Nothing when it has none."""
+    found = (st or {}).get("alerts")
+    told = [] if not found else wa_alerts.shut(found)[:3] or wa_alerts.maybe_shut(found)[:1]
+    rest = [r for r in (found or {}).get("rows", []) if not any(r is t for t in told)]
     if not rest:
         return ""
-    li = [f'<li><strong>{e(r["cat"] or "Alert")}</strong>, {e(alert_meta(r, wa))}: {e(alert_quote(r))}</li>' for r in rest[:CLOSURES_MAX]]
+    dot, link = DOT_NAMES["WA" if found["dot"] == "WSDOT" else "OR"]
+    li = [f'<li><strong>{e(r["cat"] or "Alert")}</strong>, {e(alert_meta(r, found))}: {e(alert_quote(r))}</li>' for r in rest[:CLOSURES_MAX]]
     if len(rest) > CLOSURES_MAX:
-        li.append(f'<li>{len(rest) - CLOSURES_MAX} more on <a href="{DOT_NAMES["WA"][1]}">{DOT_NAMES["WA"][0]}</a></li>')
-    return f'<dt>{"Other " if told else ""}WSDOT alerts on this road</dt><dd><ul class="answers__list">{"".join(li)}</ul></dd>'
+        li.append(f'<li>{len(rest) - CLOSURES_MAX} more on <a href="{link}">{dot}</a></li>')
+    return f'<dt>{"Other " if told else ""}{found["dot"]} alerts on this road</dt><dd><ul class="answers__list">{"".join(li)}</ul></dd>'
 
 
-def wsdot_top(st):
+def alerts_top(st):
     """The alert a driver must see at the top of the page: a closure, or a crash or incident near the summit. '' without one."""
-    wa = (st or {}).get("wa")
-    if not wa:
+    found = (st or {}).get("alerts")
+    if not found:
         return ""
-    hot = wa_alerts.shut(wa) or wa_alerts.maybe_shut(wa) or [r for r in wa["rows"] if not r["planned"] and r["off"] <= wa_alerts.SUMMIT_MI]
-    return f"WSDOT alert, {alert_meta(hot[0], wa)}: {alert_quote(hot[0])}" if hot else ""
+    hot = (wa_alerts.shut(found) or [r for r in wa_alerts.maybe_shut(found) if not r.get("old")]
+           or [r for r in found["rows"] if not r["planned"] and not r.get("old") and r["off"] <= wa_alerts.SUMMIT_MI])
+    return f"{found['dot']} alert, {alert_meta(hot[0], found)}: {alert_quote(hot[0])}" if hot else ""
 
 
 def answers(st, level, state):
@@ -3173,8 +3187,8 @@ def answers(st, level, state):
     road = (st.get("road") or "").strip()
     if (lcs := st.get("lcs")) and (shut := closures.label(lcs)):  # Caltrans's lane closure list (closures.py), before the chain codes
         opened = (shut, "Caltrans\u2019s lane closure list, " + list_time(lcs) + ": " + shut_words(st))
-    elif "wa" in st:
-        opened = wsdot_open(st["wa"], level, road)
+    elif "alerts" in st:
+        opened = alerts_open(st["alerts"], level, road, state)
     elif level == "closed":
         opened = ("Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure.")
     elif chain_feed and lcs and lcs["ok"]:  # never "open": a sudden storm or crash closure may not be on the list
@@ -3217,8 +3231,8 @@ def answers(st, level, state):
         else:
             snow = ("Not reported", q)
     rows = [("Open?",) + opened, chain_row, ("Snow on the road?",) + snow]
-    if st.get("no_report"):  # the closure comes from WSDOT's alerts; its pass report is missing
-        rows[1:] = [(q, "Unknown", "WSDOT\u2019s pass report did not load.") for q in ("Chains?", "Snow on the road?")]
+    if st.get("no_report"):  # the closure comes from the agency's alerts; its report is missing
+        rows[1:] = [(q, "Unknown", st["no_report"] + ".") for q in ("Chains?", "Snow on the road?")]
     return rows, other
 
 
@@ -3253,7 +3267,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
                 f'<h2 class="verdict__label">{label}</h2>{up}{late_html(late, AGENCY[state], link, dot, tz)}{last_report_html(last, dot, tz)}'
                 f'<dl class="answers">{qa}{next_html(nxt, tz)}</dl>'
                 f'<p class="verdict__meta">Check the camera images on this page and <a href="{link}">{dot}</a>.</p></section>')
-    extra = [next_html(nxt, tz), closures_html(st), wsdot_alerts_html(st)]
+    extra = [next_html(nxt, tz), closures_html(st), alerts_html(st)]
     if st.get("weather"):
         extra.append(f"<dt>Weather</dt><dd>{e(st['weather'])}</dd>")
     if st.get("temp"):
@@ -4028,7 +4042,7 @@ def live_words(c, credit):
 
 def shut_words(st, brief=False):
     """Where the full closure behind a "Closed" status is, or ''. brief: beside that label, so one closure needs no second "closed"."""
-    if full := wa_alerts.shut((st or {}).get("wa")):
+    if full := wa_alerts.shut((st or {}).get("alerts")):
         return alert_quote(full[0], 160)
     lcs = (st or {}).get("lcs")
     full = [x for x in (lcs or {}).get("now", []) if x["rank"] == 0]
@@ -4049,7 +4063,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
     old = " (old report)" if st and st.get("stale_h") else ""
     ch = (": no chain rules reported" if chains == "None reported" else f": {e(chain_words(chains))}") if st and chains else ""
     asof = f", as of our {hm(late['t'], tz)} check (not loaded since)" if late and late["shown"] else ""
-    src = "WSDOT\u2019s pass report did not load at this check" if st and st.get("no_report") else f"Official {e(dot)} report{when}{old}{asof}{ch}" if st else (
+    src = st["no_report"] + " at this check" if st and st.get("no_report") else f"Official {e(dot)} report{when}{old}{asof}{ch}" if st else (
         f"We don\u2019t carry {e(dot)}\u2019s official report here" if state in NOT_CARRIED else
         f"{AGENCY[state]}\u2019s report did not load at our {hm(REPORTS.fetched, tz)} check" if isinstance(st, NotLoaded) else
         f"No official {e(dot)} report this check{asof}")
@@ -4059,7 +4073,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
             f'<span class="statusline__src">{src} · <a href="#report">details</a></span>'
             + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
             + (f'<span class="statusline__next">Caltrans lane closure list: {e(shut_words(st, True))}</span>' if state == "CA" and shut_words(st) else "")
-            + (f'<span class="statusline__next">{e(top)}</span>' if (top := wsdot_top(st)) else "")
+            + (f'<span class="statusline__next">{e(top)}</span>' if (top := alerts_top(st)) else "")
             + "</p>")
 
 CORRIDOR_TZ = ZoneInfo("America/Chicago")
@@ -5344,19 +5358,24 @@ def build():
             st.update(level="closed", label=shut)
         if lcs and st:
             st["lcs"] = lcs
-        if p.get("wsdot_road") and run_dir:
+        if (p.get("wsdot_road") or p.get("odot_road")) and run_dir:
+            dot = AGENCY[p["state"]]
             try:
-                wa = wsdot_road_alerts(run_dir, p, wa_points)
+                found = wsdot_road_alerts(run_dir, p, wa_points) if p.get("wsdot_road") else odot_road_incidents(run_dir, p)
             except Exception as ex:
-                print(f"WSDOT alerts failed for {p['slug']}: {type(ex).__name__}: {ex}")
-                wa = None
-            if shut := wa_alerts.label(wa):
-                print(f"WSDOT alerts: {p['slug']}: {shut}")
-                if not st:  # the pass report is missing: a closure we do know of is still said
-                    st = {"road": "", "weather": "", "temp": "", "restrictions": [], "updated": None, "no_report": True}
+                print(f"{dot} alerts failed for {p['slug']}: {type(ex).__name__}: {ex}")
+                found = None
+            for r in wa_alerts.maybe_shut(found):
+                print(f"{dot} alerts: {p['slug']}: not flagged as a closure now: {r['msg'][:160]}")
+            if shut := wa_alerts.label(found):
+                print(f"{dot} alerts: {p['slug']}: {shut}")
+                if not st:  # the report is missing: a closure we do know of is still said
+                    st = {"road": "", "weather": "", "temp": "", "restrictions": [], "updated": None,
+                          "no_report": "WSDOT\u2019s pass report did not load" if p["state"] == "WA" else
+                          "ODOT\u2019s road report did not load" if isinstance(st, NotLoaded) else "ODOT has no road report for this pass"}
                 st.update(level="closed", label=shut)
             if st:
-                st["wa"] = wa
+                st["alerts"] = found
         level = classify(st)
         if st and st.get("updated"):
             age_h = (fetched - st["updated"]).total_seconds() / 3600
@@ -5386,7 +5405,7 @@ def build():
         row = {"t": fetched.isoformat(), "p": p["slug"], "lv": level,
                "lb": (st or {}).get("label") or LEVELS[level][1],
                # the rows keep the words they always had, so the lane closure list (2026-12-18) does not read as a change of the report
-               "op": ans.get("Open?") if not st or p["state"] not in ("CA", "WA") else "Closed" if level == "closed" else "Not in this feed" if p["state"] == "CA" else "No closure reported", "ch": chain_key(ans.get("Chains?")), "cx": ans.get("Chains?"),
+               "op": ans.get("Open?") if not st or p["state"] not in ("CA", "WA", "OR") else "Closed" if level == "closed" else "Not in this feed" if p["state"] == "CA" else "No closure reported", "ch": chain_key(ans.get("Chains?")), "cx": ans.get("Chains?"),
                "sn": ans.get("Snow on the road?"), "road": ((st or {}).get("road") or "")[:200],
                "up": st["updated"].isoformat() if st and st.get("updated") else None}
         hist_rows = [dict(r) for r in past.get(p["slug"], []) if r["t"] != row["t"]]
@@ -5812,7 +5831,7 @@ as published. Conditions change fast: check the official map right before you dr
 We download camera images about every 15 minutes and serve our own copies, credited to the agency that took them.</p>
 <ul class="checklist">
 <li><strong>Washington:</strong> cameras, mountain pass reports, and alerts on crashes and closures from <a href="https://wsdot.com/travel/real-time/mountainpasses">WSDOT</a>.</li>
-<li><strong>Oregon:</strong> cameras and road and weather reports from the Oregon Department of Transportation, via the <a href="https://www.tripcheck.com/">TripCheck</a> API.</li>
+<li><strong>Oregon:</strong> cameras, road and weather reports, and incidents (crashes, closures, road work) from the Oregon Department of Transportation, via the <a href="https://www.tripcheck.com/">TripCheck</a> API.</li>
 <li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>.</li>
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras and road conditions from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>

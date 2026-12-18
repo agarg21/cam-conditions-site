@@ -15,7 +15,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 
 ## Repo map
 - `scripts/collect.py` (every ~15 min via `.github/workflows/collect.yml`, self-chaining), `scripts/build_site.py`,
-  `scripts/hf_push.py` (one HF commit per collect run; upload_hf.py kept for manual use), `scripts/keep.py` (public-only copy carried between runs in the Actions cache: never put readings or labels in it), `scripts/nws.py` (all api.weather.gov requests, shared by the storm check and the build; last answers in `keep/nws/`), `scripts/reports.py` (official report feeds: last good answers in `keep/reports/`, shown up to 60 min with their check time, then "Report not loaded"; a failed check is never "No current report" and adds no status row), `scripts/closures.py` (Caltrans lane closures on the 10 California passes and 8 California road pages, config `lcs`), `scripts/wa_alerts.py` (WSDOT crashes and closures on the 9 Washington passes, config `wsdot_road`), `scripts/discover.py` (+ discover.yml), `scripts/bakeoff.py` (+ bakeoff.yml; trigger by pushing
+  `scripts/hf_push.py` (one HF commit per collect run; upload_hf.py kept for manual use), `scripts/keep.py` (public-only copy carried between runs in the Actions cache: never put readings or labels in it), `scripts/nws.py` (all api.weather.gov requests, shared by the storm check and the build; last answers in `keep/nws/`), `scripts/reports.py` (official report feeds: last good answers in `keep/reports/`, shown up to 60 min with their check time, then "Report not loaded"; a failed check is never "No current report" and adds no status row), `scripts/closures.py` (Caltrans lane closures on the 10 California passes and 8 California road pages, config `lcs`), `scripts/wa_alerts.py` (WSDOT crashes and closures on the 9 Washington passes, config `wsdot_road`), `scripts/or_incidents.py` (the same from ODOT incidents on the 14 Oregon passes, config `odot_road`), `scripts/discover.py` (+ discover.yml), `scripts/bakeoff.py` (+ bakeoff.yml; trigger by pushing
   `ops/bakeoff-request.json`).
 - `tools/gsc-snapshot.mjs` + `.github/workflows/gsc-snapshot.yml`: daily read-only Search Console snapshot (pages, indexing) to
   `ops/gsc-snapshots/`; query rows only in the private HF dataset `gsc/`. Read it instead of opening Search Console.
@@ -51,6 +51,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
   New states per D23. Owner questions: write them in OWNER.md; Claude in chat pings the owner on WhatsApp (his own chat).
 - Honesty: never present a model reading as an official report; label it "our reading" with its confidence. Never invent
   conditions, closures, elevations or numbers; every figure has a source and date. "Unknown" beats a guess.
-- The repo is public: no secrets, no per-image labels, no personal data. Aggregates only in `docs/`.
+- The repo is public: no secrets, no per-image labels, no personal data. Feeds' free-text fields can hold road crews' names and phone
+  numbers (Idaho 511 `Comment`, ODOT `comments`): never commit or show them unfiltered, also not in a discovery listing. Aggregates only in `docs/`.
 - Git: never force-push, rebase, reset or rewrite history. Do not create, change or delete scheduled tasks.
 - Never use the owner's computer or browsers (no remote-device, Claude in Chrome or built-in browser tools).

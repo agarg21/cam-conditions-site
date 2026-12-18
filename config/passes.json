@@ -942,6 +942,7 @@
    "elev_ft": 4817,
    "between": "Salem and Sisters",
    "odot_next": [["US20", "TOMBSTONE"], ["OR22", "SANTIAM JCT"], ["US20", "SISTERS"]],
+   "odot_road": {"hwy": {"016": [31, 100]}, "at": 80.1, "from": "Sweet Home", "to": "Sisters"},
    "cams": [
     {
      "title": "US 20 at Santiam Pass, looking east",
@@ -999,6 +1000,7 @@
    "elev_ft": 5128,
    "between": "Eugene and Chemult",
    "odot_next": [["OR58", "WILLAMETTE PASS EAST"]],
+   "odot_road": {"hwy": {"018": [35, 87]}, "at": 62.0, "from": "Oakridge", "to": "US 97"},
    "cams": [
     {
      "title": "OR 58 at Willamette Pass",
@@ -1046,6 +1048,7 @@
    "summit": false,
    "between": "Portland and Madras",
    "odot_next": [["US26", "BLUE BOX PASS"]],
+   "odot_road": {"hwy": {"026": [24, 57.7], "053": [57, 71]}, "at": 54.0, "from": "Sandy", "to": "the OR 216 junction"},
    "cams": [
     {
      "title": "US 26 at Government Camp",
@@ -1136,6 +1139,7 @@
    "lon": -122.605,
    "elev_ft": 4310,
    "between": "Ashland, Oregon and Yreka, California",
+   "odot_road": {"hwy": {"001": [0, 19]}, "at": 4.3, "from": "the California line", "to": "Ashland"},
    "cams": [
     {
      "title": "I-5 at Siskiyou Summit, south",
@@ -1227,6 +1231,7 @@
    "elev_ft": 3520,
    "between": "Pendleton and La Grande",
    "odot_next": [["I84", "CABBAGE HILL"], ["I84", "PERRY"]],
+   "odot_road": {"hwy": {"006": [209, 265]}, "at": 229.2, "from": "Pendleton", "to": "La Grande"},
    "cams": [
     {
      "title": "I-84 at Cabbage Hill / Deadman Pass, looking east",
@@ -1303,6 +1308,7 @@
    "elev_ft": 4930,
    "summit": false,
    "between": "Weston and Elgin",
+   "odot_road": {"hwy": {"330": [0, 41]}, "at": 19.5, "from": "Weston", "to": "Elgin"},
    "cams": [
     {
      "title": "OR 204 at Tollgate",
@@ -1349,6 +1355,7 @@
    "lon": -123.38313,
    "elev_ft": 1963,
    "between": "Grants Pass and Wolf Creek",
+   "odot_road": {"hwy": {"001": [58, 99]}, "at": 69.0, "from": "Grants Pass", "to": "Canyonville"},
    "cams": [
     {
      "title": "I-5 at Sexton Summit, north",
@@ -1399,6 +1406,7 @@
    "lon": -123.36925,
    "elev_ft": 1820,
    "between": "Wolf Creek and Glendale",
+   "odot_road": {"hwy": {"001": [58, 99]}, "at": 80.0, "from": "Grants Pass", "to": "Canyonville"},
    "cams": [
     {
      "title": "I-5 at Stage Road Pass, southbound",
@@ -1434,6 +1442,7 @@
    "lon": -123.26008,
    "elev_ft": 2014,
    "between": "Glendale and Canyonville",
+   "odot_road": {"hwy": {"001": [58, 99]}, "at": 90.1, "from": "Grants Pass", "to": "Canyonville"},
    "cams": [
     {
      "title": "I-5 at Canyon Mountain, northbound",
@@ -1470,6 +1479,7 @@
    "elev_ft": 4667,
    "between": "Government Camp and Hood River",
    "odot_next": [["OR35", "WHITE RIVER"], ["OR35", "PARKDALE"]],
+   "odot_road": {"hwy": {"026": [57.7, 102]}, "at": 63.8, "from": "US 26", "to": "Hood River", "sides": ["south", "north"]},
    "cams": [
     {
      "title": "OR 35 at Meadows Drive, southbound",
@@ -1495,6 +1505,7 @@
    "lon": -120.3867,
    "elev_ft": 4746,
    "between": "Prineville and Mitchell",
+   "odot_road": {"hwy": {"041": [19, 98]}, "at": 49.9, "from": "Prineville", "to": "the OR 19 junction"},
    "cams": [
     {
      "title": "US 26 at Ochoco Summit",
@@ -1519,6 +1530,7 @@
    "lon": -118.97584,
    "elev_ft": 4290,
    "between": "Pilot Rock and Ukiah",
+   "odot_road": {"hwy": {"028": [14, 52]}, "at": 39.7, "from": "Pilot Rock", "to": "Ukiah"},
    "cams": [
     {
      "title": "US 395 at Battle Mountain, looking south",
@@ -1555,6 +1567,7 @@
    "elev_ft": 4221,
    "between": "Sweet Home and Santiam Junction",
    "odot_next": [["US20", "SANTIAM PASS SMT"]],
+   "odot_road": {"hwy": {"016": [31, 75]}, "at": 63.6, "from": "Sweet Home", "to": "Santiam Junction"},
    "cams": [
     {
      "title": "US 20 at Tombstone Pass",
@@ -1579,6 +1592,7 @@
    "lon": -118.53994,
    "elev_ft": 4853,
    "between": "Burns and Juntura",
+   "odot_road": {"hwy": {"007": [131, 190]}, "at": 160.9, "from": "Burns", "to": "Juntura"},
    "cams": [
     {
      "title": "US 20 at Stinkingwater Summit, eastbound",

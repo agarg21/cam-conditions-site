@@ -87,18 +87,20 @@ def on_pass(p, rows, points, km, ref=None):
         out.append(dict(r, mp=at, off=off, way=way if way in WAYS else "", planned=r["type"] in PLANNED or r["cat"] in PLANNED))
     out.sort(key=lambda r: (not r["closed"], r["planned"], r["off"]))
     return {"rows": out, "ref": ref, "sides": tuple((p.get("webcam") or {}).get("sides", ("west", "east"))),
-            "anchor": (p.get("webcam") or {}).get("anchor") or "the summit", "name": p["name"].split(" (")[0], "route": p["route"],
+            "dot": "WSDOT", "report": "pass report", "anchor": (p.get("webcam") or {}).get("anchor") or "the summit", "name": p["name"].split(" (")[0], "route": p["route"],
             "road": f'{p["route"]} between {spec["from"]} and {spec["to"]}'}
 
 
 def shut(found):
-    """The alerts that close the road now: WSDOT's own closed flag, and not planned work, whose hours are in its text."""
+    """The alerts that close the road now: the agency's own closed flag, and not planned work, whose hours are in its text."""
     return [r for r in (found or {}).get("rows", []) if r["closed"] and not r["planned"]]
 
 
 def maybe_shut(found):
-    """Alerts about a closure that WSDOT does not flag as one now, or that is planned work: quoted, never a "Closed" headline."""
-    return [r for r in (found or {}).get("rows", []) if (r["closed"] and r["planned"]) or (not r["closed"] and says_shut(r["msg"]))]
+    """Alerts about a closure that the agency does not flag as one now, or that is planned work, or (ODOT) a road open to some traffic
+    only: quoted, never a "Closed" headline. ODOT's road work is left out unless flagged: its comments name side streets too."""
+    return [r for r in (found or {}).get("rows", []) if (r["closed"] and r["planned"])
+            or (not r["closed"] and not ("hwy" in r and r["planned"]) and (r.get("limit") or says_shut(r["msg"])))]
 
 
 def where(r, found):

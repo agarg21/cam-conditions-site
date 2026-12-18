@@ -39,6 +39,7 @@ SHAPE = {
     "idaho_winterroads.json": lambda d: isinstance(d, list) and len(d) > 0,
     "odot_rw_reports.json": lambda d: isinstance(d["road-weather-reports"], list),
     "odot_rw_metadata.json": lambda d: bool(d["road-weather-items"]),
+    "odot_incidents.json": lambda d: len(d["incidents"]) > 0,  # ~90 rows statewide: an empty list is a broken answer, not a clear road
     "mdt_road_conditions.json": lambda d: isinstance(d, dict) and len(d) > 20,
     "iowa_winter_driving.json": lambda d: (isinstance(d["data"]["mapFeaturesQuery"]["mapFeatures"], list)
                                             and not d["data"]["mapFeaturesQuery"].get("error")),
