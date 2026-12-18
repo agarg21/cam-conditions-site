@@ -293,6 +293,52 @@ def corridors():
                 print(f"     cam {c['Id']} {c.get('Source')} | {c.get('Location')} | {c.get('Latitude')},{c.get('Longitude')}"
                       f" | view {v['Id']} {v['Status']} {v['Url']} | {v.get('Description')}")
 
+def idaho_joins():
+    """2026-12-18 (Q38): which Idaho 511 segments join the one a pass page shows. Prints, for every pass that uses Idaho 511,
+    its own segment and each end point (with the distance to the summit), then every segment of any route with an end within
+    0.6 km of that end. build_site reads the picked Ids from config/passes.json (idaho_next)."""
+    key = os.environ.get("IDAHO511_KEY")
+    if not key:
+        print("IDAHO511_KEY not set; skipping Idaho joins")
+        return
+    from build_site import decode_polyline, norm_route, seg_km
+    st, body = get("https://511.idaho.gov/api/v3/get/winterroads?key=" + key + "&format=json")
+    rows = json.loads(body) if st == 200 else []
+    print(f"\n=== Idaho winterroads that join a pass's own segment: HTTP {st}, {len(rows)} segments")
+    lines = {r["Id"]: [pts for pts in map(decode_polyline, r.get("EncodedPolyline") or []) if pts] for r in rows}
+
+    def ends(i):
+        """Loose ends of a segment: an end point of one of its lines that no other line of it touches."""
+        pts = [x for ln in lines[i] for x in (ln[0], ln[-1])]
+        loose = [p for n, p in enumerate(pts) if not any(m // 2 != n // 2 and km(*p, *q) < 0.05 for m, q in enumerate(pts))]
+        return loose or pts
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "config", "passes.json")) as f:
+        passes = [p for p in json.load(f)["ready"] if p["source"] == "idaho-511" or p["slug"] == "raynolds-pass"]
+    for p in passes:
+        near = sorted((min(seg_km(p["lat"], p["lon"], a, b) for ln in lines[r["Id"]] for a, b in zip(ln, ln[1:])), r["Id"])
+                      for r in rows if norm_route(r.get("RoadwayName")) == norm_route(p["route"]) and any(len(x) > 1 for x in lines[r["Id"]]))
+        by = {r["Id"]: r for r in rows}
+        say = lambda r: f"{r['Id']} | {r.get('RoadwayName')} | {r.get('LocationDescription')} | {r.get('Overall Status')} | {r.get('Special Conditions')}"
+        if not near:
+            print(f"\n  -- {p['slug']} ({p['route']}): no segment on this route; any segment with an end within 15 km of the summit:")
+            for r in rows:
+                for q in ends(r["Id"]):
+                    if km(p["lat"], p["lon"], *q) < 15:
+                        print(f"     {say(r)} | end {q[0]:.5f},{q[1]:.5f} | {km(p['lat'], p['lon'], *q):.1f} km")
+            continue
+        d, own = near[0]
+        print(f"\n  -- {p['slug']} ({p['route']}): {d:.2f} km | own {say(by[own])} | {len(lines[own])} lines")
+        if len(near) > 1:
+            print(f"     next nearest on the route: {near[1][0]:.2f} km | {say(by[near[1][1]])}")
+        for q in ends(own):
+            print(f"     end {q[0]:.5f},{q[1]:.5f} | {km(p['lat'], p['lon'], *q):.1f} km from the summit")
+            for r in rows:
+                gap = min((km(*q, *x) for x in ends(r["Id"])), default=99)
+                if r["Id"] != own and gap < 0.6:
+                    print(f"        joins {say(r)} | gap {gap:.2f} km")
+
+
 def idaho_cctv_probe():
     """2026-12-08: every 511.idaho.gov/map/Cctv image has failed from GitHub runners since 2026-12-06 ~18:20Z (fine from
     elsewhere). One plain request each to two cameras, to record what the runner gets back (status, type, size or error)."""
@@ -319,7 +365,7 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 if __name__ == "__main__":
     print("\n=== Idaho CCTV probe from this runner")
     idaho_cctv_probe()
-    for fn in (wsdot, idaho, oregon, corridors):
+    for fn in (wsdot, idaho, idaho_joins, oregon, corridors):
         try:
             fn()
         except Exception as e:
