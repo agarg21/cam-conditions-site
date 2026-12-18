@@ -107,6 +107,12 @@
    "district": 8,
    "tz": "America/Los_Angeles",
    "between": "San Bernardino, Redlands, Lucerne Valley and Big Bear Lake",
+   "lcs": [
+    {"route": "SR-330", "name": "SR 330", "districts": [8], "mp": [0, 15.3]},
+    {"route": "SR-18", "name": "SR 18", "districts": [8], "mp": [3, 58.8]},
+    {"route": "SR-38", "name": "SR 38", "districts": [8], "mp": [4, 56.1]},
+    {"route": "SR-138", "name": "SR 138", "districts": [8], "mp": [94.4, 105.4]}
+   ],
    "cc_routes": [
     {
      "route": "SR-330",
@@ -188,6 +194,13 @@
    "district": 3,
    "tz": "America/Los_Angeles",
    "between": "Colfax, Placerville, Truckee and the California shore of Lake Tahoe",
+   "lcs": [
+    {"route": "I-80", "name": "I-80", "districts": [3], "mp": [127, 211]},
+    {"route": "US-50", "name": "US 50", "districts": [3], "mp": [48.7, 103.7]},
+    {"route": "SR-89", "name": "SR 89", "districts": [3], "mp": [31, 81.5]},
+    {"route": "SR-28", "name": "SR 28", "districts": [3], "mp": [0, 11]},
+    {"route": "SR-267", "name": "SR 267", "districts": [3], "mp": [0, 11]}
+   ],
    "cc_routes": [
     {
      "route": "I-80",
@@ -305,6 +318,10 @@
    "district": 9,
    "tz": "America/Los_Angeles",
    "between": "Johannesburg, Lone Pine, Bishop, Mammoth Lakes, Lee Vining, Bridgeport and the Nevada line",
+   "lcs": [
+    {"route": "US-395", "name": "US 395", "districts": [9], "mp": [70, 353.8]},
+    {"route": "SR-203", "name": "SR 203", "districts": [9], "mp": [0, 9.1], "winter": "past the Mammoth Mountain Main Lodge, from the winter closure gate to the Madera county line"}
+   ],
    "cc_routes": [
     {
      "route": "US-395",
@@ -408,6 +425,9 @@
    "district": 3,
    "tz": "America/Los_Angeles",
    "between": "Placerville, Pollock Pines, Kyburz, Echo Summit and Meyers",
+   "lcs": [
+    {"route": "US-50", "name": "US 50", "districts": [3], "mp": [48.7, 103.7]}
+   ],
    "cc_routes": [
     {
      "route": "US-50",
@@ -492,6 +512,9 @@
    "district": 10,
    "tz": "America/Los_Angeles",
    "between": "Jackson, Pine Grove, Kirkwood, Carson Pass and Woodfords",
+   "lcs": [
+    {"route": "SR-88", "name": "SR 88", "districts": [10], "mp": [45, 122]}
+   ],
    "cc_routes": [
     {
      "route": "SR-88",
@@ -543,6 +566,9 @@
    "district": 3,
    "tz": "America/Los_Angeles",
    "between": "Applegate, Colfax, Donner Summit, Truckee and Mogul (Nevada)",
+   "lcs": [
+    {"route": "I-80", "name": "I-80", "districts": [3], "mp": [127, 211]}
+   ],
    "cc_routes": [
     {
      "route": "I-80",
@@ -641,6 +667,10 @@
    "tz": "America/Los_Angeles",
    "route_words": "I-5",
    "between": "Castaic and the Grapevine, and between Redding, Dunsmuir, Mt Shasta, Yreka and the Oregon line",
+   "lcs": [
+    {"route": "I-5", "name": "I-5", "districts": [6, 7], "mp": [171.5, 216]},
+    {"route": "I-5", "name": "I-5", "districts": [2], "mp": [688, 797]}
+   ],
    "cc_routes": [
     {
      "route": "I-5",
@@ -772,6 +802,11 @@
    "tz": "America/Los_Angeles",
    "route_words": "SR 89",
    "between": "US 395 in Mono County, Monitor Pass, Luther Pass, Lake Tahoe, Truckee, Sierraville, Graeagle, Chester and McCloud to I-5 at Mt Shasta",
+   "lcs": [
+    {"route": "SR-89", "name": "SR 89", "districts": [9, 10], "mp": [0, 31.5]},
+    {"route": "SR-89", "name": "SR 89", "districts": [3], "mp": [31, 119]},
+    {"route": "SR-89", "name": "SR 89", "districts": [2], "mp": [119, 243.2]}
+   ],
    "cc_routes": [
     {
      "route": "SR-89",

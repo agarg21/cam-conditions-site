@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Caltrans lane closures (LCS) on the road over each California pass (config/passes.json "lcs").
+"""Caltrans lane closures (LCS) on the road over each California pass (config/passes.json "lcs") and on the California road
+pages (config/corridors.json "lcs": one entry per route and stretch).
 
 Why: "Is it open?" is the first thing drivers ask, and until 2026-12-18 the 10 California passes answered "Not in this feed":
 the chain-control feed has no roadwork or full closures. Caltrans publishes those in its Lane Closure System, every five minutes,
@@ -33,7 +34,7 @@ def _time(x):
 
 
 def parse(text, routes):
-    """One district's CSV -> {"t": time of the list, "n": rows in it, "data": unfinished main-road rows on these routes}."""
+    """One district's CSV -> {"t": time of the list, "n": rows in it, "routes": the routes kept, "data": unfinished main-road rows on these routes}."""
     rows, n, t = [], 0, 0
     for r in csv.DictReader(io.StringIO(text)):
         n += 1
@@ -45,18 +46,21 @@ def parse(text, routes):
             "travelFlowDirection", "beginRoute", "beginLocationName", "beginLatitude", "beginLongitude", "beginMilepost",
             "endLocationName", "endLatitude", "endLongitude", "endMilepost", "closureStartEpoch", "closureEndEpoch",
             "isClosureEndIndefinite", "typeOfClosure", "typeOfWork", "estimatedDelay", "lanesClosed", "totalExistingLanes", "isCode1097")})
-    return {"t": t, "n": n, "data": rows}
+    return {"t": t, "n": n, "routes": sorted(routes), "data": rows}
 
 
 def place(s):
     """Caltrans's location name, or '' when it names no place ('Route 80', 'End Chain Control Area', nothing)."""
     s = re.sub(r"\s+", " ", s or "").strip()
     s = re.sub(r"(?<=\w) ?\([^()]*\)$", "", s)  # 'Dutch Flat (Ridge Rd / Monte Vista)' -> 'Dutch Flat'
-    return "" if re.fullmatch(r"(?:[\w ]+ Freeway, )?Route\s+\d+|.*chain control area.*|not reported|", s, re.I) else s
+    if re.fullmatch(r"(?:[\w ]+ Freeway, )?Route\s+\d+|.*chain control area.*|not reported|", s, re.I):
+        return ""
+    return re.sub(r", (Route \d+)$", r" (\1)", s).replace("MonoAlpine", "Mono/Alpine")  # no comma inside a name that goes into a list
 
 
 def _touches(r, p, km):
-    """Does this closure reach the pass's stretch? By milepost; a row without one counts when an end is within spec km of the summit."""
+    """Does this closure reach the pass's stretch? By milepost; a row without one counts when an end is within spec km of the summit
+    (of one of the page's places, for a road page)."""
     spec = p["lcs"]
     mps = [m for m in (_num(r["beginMilepost"]), _num(r["endMilepost"])) if m is not None]
     lo, hi = spec["mp"]
@@ -66,7 +70,7 @@ def _touches(r, p, km):
         return False
     for a, b, m in (("beginLatitude", "beginLongitude", "beginMilepost"), ("endLatitude", "endLongitude", "endMilepost")):
         la, lo_ = _num(r[a]), _num(r[b])
-        if _num(r[m]) is None and la and lo_ and km(p["lat"], p["lon"], la, lo_) <= spec.get("km", 10):
+        if _num(r[m]) is None and la and lo_ and any(km(*at, la, lo_) <= spec.get("km", 10) for at in p.get("points") or [(p["lat"], p["lon"])]):
             return True
     return False
 
@@ -86,7 +90,8 @@ def on_pass(p, lists, now, km):
 
     lists: {district: parse() result or None}. Returns {"ok": every list is here and fresh, "t": time of the oldest list used,
     "now": [running closures, worst first], "planned": [full closures still to come]}; None when no list can be used."""
-    good = [d for d in (lists.get(str(x)) for x in p["lcs"]["districts"]) if d and now - _time(d["t"]) <= OLD_LIST]
+    good = [d for d in (lists.get(str(x)) for x in p["lcs"]["districts"])
+            if d and now - _time(d["t"]) <= OLD_LIST and p["cc_route"] in d.get("routes", ())]  # a copy saved before we read this route says nothing about it
     if not good:
         return None
     by, planned = {}, {}
@@ -103,11 +108,12 @@ def on_pass(p, lists, now, km):
         flow = [DIRS[w] for w in DIRS if w in r["travelFlowDirection"]]
         a, b = place(r["beginLocationName"]), place(r["endLocationName"])
         # one job is often several entries (a lane from 7 PM, another from 8 PM): the same road, way and kind is one line
-        key = (kind[0], tuple(flow), a, b) + (() if running else (start,))
+        key = (kind[0], tuple(flow), a, b) + (() if running else (start,)) + (() if a or b else (r["beginLatitude"], r["beginLongitude"]))
         delay = int(_num(r["estimatedDelay"]) or 0)
         x = (by if running else planned).setdefault(key, {
             "rank": kind[0], "lanes": set(), "of": 0, "dirs": flow, "from": a, "to": b, "mp": [], "start": start, "end": end,
-            "work": r["typeOfWork"].strip(), "delay": 0, "shifts": False})
+            "work": r["typeOfWork"].strip(), "delay": 0, "shifts": False,
+            "at": [(_num(r["beginLatitude"]), _num(r["beginLongitude"])), (_num(r["endLatitude"]), _num(r["endLongitude"]))]})
         x["lanes"] |= kind[1] if kind[0] == 2 else set()
         x["of"] = max(x["of"], int(_num(r["totalExistingLanes"]) or 0))
         x["mp"] += [m for m in (_num(r["beginMilepost"]), _num(r["endMilepost"])) if m is not None]
@@ -125,6 +131,73 @@ def label(found):
         return None
     dirs = {d for x in full for d in x["dirs"]}
     return f"Closed {min(dirs)}" if len(dirs) == 1 and all(x["dirs"] for x in full) else "Closed"
+
+
+def on_road(c, places, lists, now, km):
+    """on_pass() for a road page: every stretch in config "lcs", with the road's name on each closure and the page's places
+    it is near. places: [(name, lat, lon)] in page order. "ok" only when every list of every stretch is here and fresh."""
+    parts = []
+    for spec in c["lcs"]:
+        got = on_pass({"lcs": spec, "cc_route": spec["route"], "points": [(la, lo) for _, la, lo in places]}, lists, now, km)
+        for x in (got["now"] + got["planned"]) if got else []:
+            x["road"], x["near"] = spec["name"], near(x, places, km)
+            x["gate"] = spec.get("winter", "") if winter(x) else ""  # plain words for a gate whose Caltrans name says little
+        parts.append(got)
+    good = [g for g in parts if g]
+    if not good:
+        return None
+    return {"ok": len(good) == len(parts) and all(g["ok"] for g in good), "t": min(g["t"] for g in good),
+            "now": sorted((x for g in good for x in g["now"]), key=lambda x: (x["rank"], x["shifts"], -len(x["lanes"]))),
+            "planned": sorted((x for g in good for x in g["planned"]), key=lambda x: x["start"])}
+
+
+NEAR_KM, LONG_KM = 15, 12  # how far a place may be to name it; a closure longer than LONG_KM is named by both ends
+
+
+def near(x, places, km):
+    """'near Kingvale', 'Colfax to Truckee' (a long one, in page order), or ''. From Caltrans's coordinates: most of its own
+    location names ('Drum Forebay Rd') mean little to someone driving through, and its end mileposts are sometimes wrong."""
+    ends = [a for a in x["at"] if a[0] and a[1]]
+    if not ends or not places:
+        return ""
+
+    def closest(a):
+        i = min(range(len(places)), key=lambda i: km(*a, *places[i][1:]))
+        return i if km(*a, *places[i][1:]) <= NEAR_KM else None
+    if len(ends) == 2 and km(*ends[0], *ends[1]) > LONG_KM:
+        i, j = map(closest, ends)
+        if i is not None and j is not None and i != j:
+            return " to ".join(_short(places[k][0]) for k in sorted((i, j)))
+    i = closest((sum(a[0] for a in ends) / len(ends), sum(a[1] for a in ends) / len(ends)))
+    return f"near {_short(places[i][0])}" if i is not None else ""
+
+
+def _short(name):
+    return re.sub(r" \([^()]*\)$", "", name)
+
+
+def winter(x):
+    """A seasonal gate (Monitor Pass, the road past Mammoth Mountain): closed every winter, so not what a road page leads with."""
+    return x["rank"] == 0 and bool(re.search(r"winter closure", x["work"], re.I))
+
+
+def road_label(found):
+    """'I-80 closed eastbound near Kingvale', 'US 50 closed in 2 places', 'I-80 and US 50 closed in places', or None."""
+    spots = {}
+    for x in (found or {}).get("now", []):
+        if x["rank"] == 0 and not winter(x):
+            spots.setdefault((x["road"], x["near"]), []).append(x["dirs"])
+    if not spots:
+        return None
+    roads = list(dict.fromkeys(r for r, _ in spots))
+    if len(spots) == 1:
+        (road, at), ways = next(iter(spots.items()))
+        dirs = {d for w in ways for d in w}
+        way = f" {min(dirs)}" if len(dirs) == 1 and all(ways) else ""
+        return f"{road} closed{way}" + (f" {at}" if at.startswith("near") else f", {at}" if at else "")
+    if len(roads) == 1:
+        return f"{roads[0]} closed in {len(spots)} places"
+    return (" and ".join(roads) if len(roads) == 2 else f"{len(roads)} roads") + " closed in places"
 
 
 def where(x, ref_mp, sides, anchor):
