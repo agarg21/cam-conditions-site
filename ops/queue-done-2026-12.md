@@ -333,6 +333,15 @@
    One search found no NWS explanation, so do not scale or guess. Proposal: keep NWS's number off the headline when the worded range for those hours is higher, and quote NWS's words with the period they cover ('NWS: 2 to 4 inches Friday'); check every user of grid snowfall (outlook_numbers, board rows,
    read_cams storm trigger: leave that one alone) and the periods' hours (6 AM to 6 PM) against the 12 h window.
 
+- Q38, 2026-12-18 (68d1880) ODOT incidents on the 14 Oregon passes. Before: 'No closure reported. ODOT TripCheck's report doesn't mention a closure', from a report that only describes the surface and chain rule of one stretch.
+  Now: collect.py reads TripCheck API `Incidents` every run (1 request, same key; or_incidents.slim keeps active rows, no geometry, and drops any sentence with a phone number or email). A place is ODOT's highway number + milepost (mileposts restart
+  on each state highway; US 26 is 026 to MP 57.6, then 053). Config `odot_road` (hwy ranges, `at` = the pass's milepost, from/to): Santiam 016 31-100, Willamette 018 35-87, Government Camp 026 24-57.7 + 053 57-71, Siskiyou 001 0-19,
+  Deadman 006 209-265, Tollgate 330 0-41, Sexton/Stage Road/Canyon Creek 001 58-99, Bennett 026 57.7-102, Ochoco 041 19-98, Battle Mountain 028 14-52, Tombstone 016 31-75, Stinkingwater 007 131-190. Town mileposts are read off ODOT's own cameras
+  and reports, so an end can be a mile or two off.
+  Impact 'Closure' or 'Seasonal Closure' within 10 mi of the summit = 'Closed' (+ direction); further out = 'OR 35 closed 26 mi north of Bennett Pass'. Road work flagged 'Closure', or words such as 'closed to commercial motor vehicles, only local
+  traffic' = 'See ODOT's alert' with the quote, never the headline. Others: own row, nearest first, with ODOT's delay estimate; crashes and hazards within 10 mi also at the top if updated in the last 48 h. Left out: rest areas, drills, devices,
+  Amber alerts, 'Informational Only' rows untouched for 7 days, and crash, weather, congestion and police rows untouched for 3 days (ODOT had 'Winter conditions are occurring' from 11-25). Washington and Oregon share wa_alerts.py's rules and
+  build_site's alerts_open / alerts_html / alerts_top. A pass with no ODOT road report shows incidents only when one is a closure.
 - Q38, 2026-12-18 14:40Z (fdf7415) WSDOT alerts on the 9 Washington passes. Before: 'No closure reported. WSDOT's report doesn't mention a closure', from a pass report WSDOT writes by hand (3 hours old on Snoqualmie during the storm warning).
   Now: scripts/wa_alerts.py reads TravelInfoRoadAlerts (already fetched every run for I-90 and I-82). A row has one point, a sentence and RoadClosedFlag, no milepost field: mileposts come from the sentence (other roads' and detours' left out;
   'exit N' on interstates when the sentence says closed) and from the point (nearest mile in config/wa-mileposts.json, within 3 km). Stretches: config `wsdot_road` (Snoqualmie 31-110, Stevens 28-100, White 131-190, Blewett 149.5-185,
