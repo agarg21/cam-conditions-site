@@ -80,6 +80,68 @@ def ramp_only(msg):
     return bool(_RAMP_SHUT.search(msg)) and not says_shut(msg)
 
 
+_CLOS = re.compile(r"\bclos(?:ed|ures?)\b", re.I)
+_CLAUSE = re.compile(r"[;\n]|, (?=and |but |while |with )|\b(?:and|but|while)\b(?=[^.;]*\b(?:clos(?:ed|ures?)|re-?opened|(?:is|are) open)\b)", re.I)  # "eastbound is closed and westbound has reopened"
+_LESS = re.compile(r"\b(?:ramps?|shoulders?|rest areas?|sno-?parks?|parking|chain-?up|restrooms?|campgrounds?|trails?|viewpoints?|areas?|(?:left|right|center|middle|one|two|single|climbing|"
+                   r"passing|turn|hov) lanes?|lane)\b(?!-block)", re.I)  # the thing that is closed, named before the word: never the road
+_OVER = re.compile(r"\b(?:re-?opened|no longer|not closed|no (?:\w+ ){0,2}closures?|was closed|were closed|had been closed|now open|is open|are open)\b", re.I)
+_LATER = re.compile(r"\b(?:will|may|might|could|to) (?:also |both |fully |temporarily |completely |be )*closed?\b", re.I)
+_MAYBE = re.compile(r"\b(?:planned|scheduled|possible|potential|expected|upcoming|intermittent|"
+                    r"rolling|periodic) (?:\w+ ){0,3}closures?\b|\bclosures? (?:is|are|may be|will be) (?:planned|scheduled|possible|expected)\b|\b(?:expect|prepare for|plan for)\b[^.;]*\bclosures?\b", re.I)
+_START = re.compile(r"\b(?:from|beginning|starting|starts?|at|on|tonight|tomorrow|overnight|nightly|(?:mon|tues|wednes|thurs|fri|satur|sun)day|may|might|could)\b", re.I)
+_SOME = re.compile(r"\bclosed to (?:all )?(?:commercial|trucks?|semis?|oversized?|vehicles? (?:over|towing|pulling)|trailers?)\b", re.I)
+
+
+SENTENCE = re.compile(r"(?<=[a-z)\d])(?<![ap]\.m)(?<!\bMt)(?<!\bSt)\.\s+(?=[A-Z])")  # not after "9 p.m. Friday" or "Mt. Baker"
+_SURFACE = re.compile(r"(?:mostly |partly |patchy )?(?:bare|wet|dry|snow|compact|packed|slush|ic[ey]|frost)\b", re.I)
+_SHORT = {"eastbound": "EB", "westbound": "WB", "northbound": "NB", "southbound": "SB"}
+
+
+def shuts_now(sentence, route):
+    """The part of this sentence of a WSDOT pass report that closes this road now, or ''. A "closed" or "closure" does, unless it plainly
+    says something less: a lane or a ramp, some vehicles, a closure still to come or over, or another road."""
+    for c in _CLAUSE.split(sentence):
+        m = _CLOS.search(c)
+        if not m:
+            continue
+        before = c[:m.start()]
+        if re.search(r"\b(?:road|roadway|highway|pass)\b", last := before.rsplit(",", 1)[-1], re.I) or _ROAD.search(last):
+            before = last  # "Due to a crash in the right lane, US 2 is closed"
+        roads = _ROAD.findall(before) or (_ROAD.findall(sentence[:sentence.find(c)]) if c != sentence else [])
+        if (_LESS.search(re.sub(r"\ball (?:\w+ )?lanes?\b", "", before, flags=re.I)) or _OVER.search(c) or _SOME.search(c)
+                or _MAYBE.search(c) or (_LATER.search(c) and _START.search(c)) or (roads and all(_key(r) != _key(route) for r in roads))):
+            continue
+        return c
+    return ""
+
+
+def _elsewhere(sentence, route):
+    roads = _ROAD.findall(sentence)
+    return bool(roads) and all(_key(x) != _key(route) for x in roads)
+
+
+def pass_report(text, restrictions, route):
+    """WSDOT's pass report is a person's free text: the road surface, then often a closure with its stretch, cause and detour, which may be
+    nowhere else (White Pass, 2026-12-18: not on the alert list). Returns {"road": the text on one line, "surface": without the closure, "shut": the
+    sentences on a closure in force now, "way": "eastbound" when only one direction is closed, "note": a closure that is not one now,
+    "quiet": the note is only that the road has reopened, or about another road, so it needs no place at the top}."""
+    parts = [x for line in re.split(r"[\r\n]+", text or "") for x in SENTENCE.split(" ".join(line.split())) if x.strip(" .")]
+    first = next((i for i, x in enumerate(parts) if _CLOS.search(x) and shuts_now(x, route)), None)
+    if first is not None:  # what follows ("no detour is available") belongs to the closure
+        tail = [x for x in parts[first + 1:] if _SURFACE.match(x) and not _CLOS.search(x)]
+        surface, shut, note = parts[:first] + tail, [x for x in parts[first:] if x not in tail], []
+    else:
+        note = [x for x in parts if _CLOS.search(x)]
+        surface, shut = [x for x in parts if x not in note], []
+    ways = {d.lower() for d, t in restrictions if _CLOS.search(t or "") and shuts_now(t, route)}
+    if shut and not ways:
+        now = "" if re.search(r"\b(?:east|west|north|south)bound (?:and|&) (?:east|west|north|south)bound\b", shut[0], re.I) else shuts_now(shut[0], route)
+        ways = {w for w in WAYS if re.search(rf"\b{w}\b", now, re.I) or re.search(rf"\b{_SHORT[w]}\b", now)}
+    one = min(ways) if len(ways) == 1 and ways <= set(WAYS) else ""
+    say = lambda xs: ". ".join(x.strip().rstrip(".") for x in xs)
+    return {"road": " ".join((text or "").split()), "surface": say(surface), "shut": say(shut), "way": one, "note": say(note), "quiet": all(_OVER.search(x) or _elsewhere(x, route) for x in note), "closed": bool(shut or ways)}
+
+
 def on_pass(p, rows, points, km, ref=None):
     """The alerts on this pass's stretch, closures first, then nearest to the summit. rows: build_site.wsdot_alert_rows()."""
     spec = p["wsdot_road"]
