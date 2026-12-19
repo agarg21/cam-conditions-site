@@ -1133,7 +1133,7 @@ def nd_level(text, category):
         return "closed"  # the hub already counts No Travel Advised with closures, and so does Iowa's Travel Not Advised
     if re.search(r"travel advised|snow|\bice\b|icy|frost|drift|slush", t):
         return "snowice"
-    if re.search(r"\bwet\b", t):
+    if re.search(r"\bwet\b", t) or WATER_WORDS.search(t):
         return "caution"
     if category == "Green" or "seasonal" in t:
         return "clear"
@@ -1547,7 +1547,7 @@ def idaho_next(rows, p):
         rule = next((t for t in parts if re.search(r"chain|traction", t, re.I)), "")
         lv = classify({"road": road, "restrictions": [("Special conditions", special)] if special else []})
         out.append({"short": where, "where": where + (f", mileposts {mp[0]:g} to {mp[1]:g}" if mp else ""), "words": [road] if road else [],
-                    "also": special, "lv": lv, "surface": road, "chains": rule,
+                    "also": special, "special": special, "lv": lv, "surface": road, "chains": rule,
                     "word": road if road and classify({"road": road}) == lv else rule or special or road,
                     "updated": datetime.fromtimestamp(r["LastUpdated"], timezone.utc) if r.get("LastUpdated") else None})
     return out
@@ -1996,11 +1996,11 @@ def iowa_level(cond):
     t = cond.lower()
     if re.search(r"impassable|\bclosed\b|closure|travel not advised|travel is not advised", t):
         return "closed"  # Q40: Iowa DOT's purple "Travel Not Advised" sits next to Impassable, above covered roads
-    if "generally clear" in t:
+    if "generally clear" in t and not WATER_WORDS.search(t):
         return "clear"
     if re.search(r"travel not advised|covered|snow|\bice\b|icy|slush|frozen|slippery", t):
         return "snowice"
-    if re.search(r"\bwet\b", t):
+    if re.search(r"\bwet\b", t) or WATER_WORDS.search(t):
         return "caution"
     return "unknown"
 
@@ -2939,6 +2939,57 @@ INFO_ONLY = {"Notes", "Snow beside the road", "Trucks"}  # shown, but not used t
 # Not a frozen road: frost heaves (broken pavement), snow chains and snow tires (gear).
 SNOW_WORDS = re.compile(r"snow(?! (?:chain|tire))|\b(?:ice|iced|icy|icing)\b|slush|frost(?! ?heav)|compact|packed", re.I)
 NO_SNOW = re.compile(r"\bno (?:snow|ice)(?: (?:or|and) (?:snow|ice))?\b", re.I)
+# Water standing on or running over the road. A flood watch or warning is a forecast, not a report about the road.
+WATER_WORDS = re.compile(r"(?<!no )(?:standing water|high water|\bponding|\bflood(?:s|ed|ing)?\b(?!\s+(?:watch|warning|advisory|stage))|"
+                         r"\bwater (?:is )?(?:flowing |running )?(?:over|across|on) (?:the |both )?(?:road|roadway|highway|lanes?|pavement)\b)", re.I)
+
+
+def water_in(text):
+    """The agency's own words for water on the road, or ''. On 2026-12-19 ODOT had "Standing Water / Flooding" on I-84 over Deadman Pass
+    and neither the top of its page, the boards nor I-84's list said so: the chain advice was the label and hid it."""
+    parts = [t.strip(" .") for t in re.split(r"(?<=[.!?])\s+|[;,]\s*", text or "")]
+    return "; ".join(dict.fromkeys(t for t in parts if WATER_WORDS.search(t)))
+
+
+def water_said(st):
+    """The same for a pass's own report: the surface and Idaho 511's special conditions. '' when closed: the closure's words say why."""
+    if not st or st.get("no_report") or (st.get("said") or {}).get("closed"):
+        return ""
+    return water_in("; ".join([st.get("road") or ""] + [t for k, t in st.get("restrictions", []) if k == "Special conditions"]))
+
+
+def water_next(nxt):
+    """[(the agency's words, [sections])] for the joining sections with water on the road."""
+    by = {}
+    for x in nxt or []:
+        w = water_in("; ".join((x.get("words") or []) + [x.get("special") or ""]))
+        if w and not x.get("hot") and x["lv"] != "closed":
+            by.setdefault(w, []).append(next_place(x))
+    return list(by.items())
+
+
+def water_lines(st, nxt, dot):
+    """What the top of a pass page must say about water on the road, at the pass and on the road up to it."""
+    own, up = water_said(st), next_words(water_next(nxt))
+    return (([f"Water on the road, {dot}\u2019s report: {alert_quote({'msg': own})}"] if own else [])
+            + ([f"Water on the road up to the pass: {up}"] if up else []))
+
+
+def water_tag(st, nxt):
+    """Board row: the same, short. A row without a label of its own already shows the report's words."""
+    own = water_said(st) if (st or {}).get("label") or water_in((st or {}).get("road") or "") != water_said(st) else ""
+    up = "; ".join(w for w, _ in water_next(nxt))
+    return "".join(f'<span class="pass-row__chains">{e(t)}</span>' for t in
+                   ([f"Water on the road: {alert_quote({'msg': own}, 110)}"] if own else []) + ([f"Water on the road up: {up}"] if up else []))
+
+
+def road_water_tag(segs):
+    """Road row: how many of its reports have water on the road, in the agency's words."""
+    has = [w for s in segs if s["lv"] != "closed" and (w := water_in(s["cond"]))]
+    if not has:
+        return ""
+    where = f"in {len(has)} of {len(segs)} reports" if len(segs) > 1 else "in this report"
+    return f'<span class="pass-row__chains">Water on the road {where}: {e(alert_quote({"msg": max(has, key=has.count)}, 110))}</span>'
 
 
 def kind_words(road, restrictions, lv):
@@ -2966,7 +3017,7 @@ def classify(st):
     if (SNOW_WORDS.search(NO_SNOW.sub("", text))
             or re.search(r"chains? (are )?required|\br-[123]\b|chain control|traction (tires|devices) required", text)):
         return "snowice"
-    if re.search(r"wet|standing water|traction (tires|devices)|carry chains|chains? (are )?(advised|recommended)|freezing|fog|caution|"
+    if WATER_WORDS.search(text) or re.search(r"wet|traction (tires|devices)|carry chains|chains? (are )?(advised|recommended)|freezing|fog|caution|"
                  r"severe driving", text):
         return "caution"
     if re.search(r"bare|dry|no chain|open", text) or st.get("road"):
@@ -3528,6 +3579,8 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
     up = f'<p class="statusline__next">{next_head(level)}: {e(next_words(worse))}</p>' if worse else ""
     if top and (rule := next_rule_words(nxt, st, level, next((a for q, a, _ in rows if q == "Chains?"), None))):
         up += f'<p class="statusline__next">{e(rule)}</p>'
+    if top:
+        up += "".join(f'<p class="statusline__next">{e(t)}</p>' for t in water_lines(st, nxt, dot))
     rows = next_answers(nxt, rows)
     if top and (hot := alerts_top(st)):
         up = f'<p class="statusline__next">{e(hot)}</p>' + up
@@ -3547,6 +3600,10 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
                 f'<dl class="answers">{qa}{next_html(nxt, tz)}{alerts_html(st)}</dl>'
                 f'<p class="verdict__meta">Check the camera images on this page and <a href="{link}">{dot}</a>.</p></section>')
     extra = [next_html(nxt, tz), closures_html(st), alerts_html(st)]
+    if water := water_said(st):
+        some = re.search(r"in places|spots|areas of|patch", water, re.I)
+        extra.insert(0, f'<dt>Water on the road?</dt><dd><strong>{"In places" if some else "Yes"}</strong> '
+                        f'<span class="verdict__quote">{dot}: {e(alert_quote({"msg": water}))}</span></dd>')
     if st.get("weather"):
         extra.append(f"<dt>Weather</dt><dd>{e(st['weather'])}</dd>")
     if st.get("temp"):
@@ -3682,11 +3739,11 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
             told.append([key, a, b, []])
     items = []  # (time, html), newest first after sorting: official report spans and our camera reading runs together
     for i, (key, a, b, gaps) in enumerate(reversed(told if official else [])):
-        lv, lb, op, ch, sn = key
+        lv, lb, op, ch, sn, wa = key
         when = f"Since {at(a['_t'])}" if i == 0 and not now else (
             at(a["_t"]) if hm(a["_t"]) == hm(b["_t"]) and r30(a["_t"]).date() == r30(b["_t"]).date()
             else f"{at(a['_t'])} to {hm(b['_t'])}")
-        bits = [f"{q}: {x}" for q, x in (("Chains", ch), ("Snow on the road", sn))
+        bits = [f"{q}: {x}" for q, x in (("Chains", ch), ("Snow on the road", sn), ("Water on the road", wa))
                 if x and x not in ("Not reported", "Not in this feed", "Unknown")]  # the label already says closed
         if i == 0 and now:
             bits.append("Report not loaded since")
@@ -3750,8 +3807,13 @@ def hist_key(r):
     count: WSDOT takes them off its report some time after it closes a pass, and White Pass's row then said "Chains changed ... to Not
     reported" instead of when it closed (2026-12-19)."""
     if r["lv"] == "closed" and r["lb"] == LEVELS["closed"][1]:
-        return (r["lv"], r["lb"], r.get("op"), None, None)
-    return (r["lv"], r["lb"], r.get("op"), r.get("ch"), r.get("sn"))
+        return (r["lv"], r["lb"], r.get("op"), None, None, None)
+    return (r["lv"], r["lb"], r.get("op"), r.get("ch"), r.get("sn"), row_water(r))
+
+
+def row_water(r):
+    """"Yes" when the report of a history row had water on the road; rows from before 2026-12-19 carry only the surface wording."""
+    return "Yes" if (r["wa"] if "wa" in r else water_in(r.get("road"))) else "Not reported"
 
 
 def differs(a, b):
@@ -3800,6 +3862,8 @@ def last_change(rows):
             for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow on the road", "sn")):
                 if a.get(k) != b.get(k) and not (k != "op" and {a.get(k), b.get(k)} <= NO_CHAIN_RULE):
                     return b["_t"], q, a.get(k) or "Not reported", b.get(k) or "Not reported", gap
+            if row_water(a) != row_water(b):
+                return b["_t"], "Water on the road", row_water(a), row_water(b), gap
             return b["_t"], None, a["lb"], None, gap
     return None
 
@@ -4406,7 +4470,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
             + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
             + (f'<span class="statusline__next">{e(rule)}</span>' if (rule := next_rule_words(nxt, st, level, chains)) else "")
             + (f'<span class="statusline__next">Caltrans lane closure list: {e(shut_words(st, True))}</span>' if state == "CA" and shut_words(st) else "")
-            + "".join(f'<span class="statusline__next">{e(top)}</span>' for top in (report_top(st, dot), alerts_top(st)) if top)
+            + "".join(f'<span class="statusline__next">{e(top)}</span>' for top in [*water_lines(st, nxt, dot), report_top(st, dot), alerts_top(st)] if top)
             + "</p>")
 
 CORRIDOR_TZ = ZoneInfo("America/Chicago")
@@ -4565,6 +4629,8 @@ def hot_rank(s):
         return {"3": 2, "2": 3}.get(s["kind"][-1], 4)
     if re.search(r"severe driving|chains? (are )?required|traction tires required", t):
         return 2
+    if WATER_WORDS.search(t):
+        return 3
     if re.search(r"covered|compact|packed|\bic[ey]\b|\bsnow\b", t) and not re.search(r"patch|spots|places|partially|scattered", t):
         return 3
     return 4
@@ -4578,10 +4644,10 @@ def tally_key(lv, kind, segs):
 
 
 def hot_list(segs, li, noun, anchor, what):
-    """The verdict's list of closed, snowy or icy sections: worst first, road order within a level, at most HOT_MAX.
+    """The verdict's list of closed, snowy, icy or flooded sections: worst first, road order within a level, at most HOT_MAX.
     What is left out is counted with a link to the full list (a closed section used to drop out when eight snowy ones
     came before it on the road, and nothing said the list was cut)."""
-    hot = sorted((s for s in segs if s["lv"] in ("closed", "snowice")), key=hot_rank)  # sorted() keeps road order in a level
+    hot = sorted((s for s in segs if s["lv"] in ("closed", "snowice") or water_in(s["cond"])), key=hot_rank)  # sorted() keeps road order in a level
     if not hot:
         return ""
     more = len(hot) - HOT_MAX
@@ -4589,6 +4655,10 @@ def hot_list(segs, li, noun, anchor, what):
     if more > 0:
         plain = noun[:-1] if more == 1 else noun
         left = {s["lv"] for s in hot[HOT_MAX:]}
+        if wet := left - {"closed", "snowice"}:
+            left -= wet
+            what = what.replace(" or ", ", ") + " or water on the road" if "snowice" in left else "water on the road"
+            left.add("snowice")  # the words for what is left out now name the water too
         if "closed" in left:
             shut = "a closure" if any(hot_rank(s) == 0 for s in hot[HOT_MAX:]) else "no travel advised"  # NDDOT, Iowa DOT: not a closure
             what = shut if left == {"closed"} else what.replace(" or ", ", ") + " or " + shut
@@ -5060,7 +5130,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
                 f'<span class="pass-row__road">{e(said or worst_of(segs, ag["agency"], c["source"])) if said or segs or not late else ""}</span>'
-                f'{road_chain_tag(segs)}{"" if said else road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}'
+                f'{road_water_tag(segs)}{road_chain_tag(segs)}{"" if said else road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}'
                 + (f'<span class="pass-row__fc">{zoned(e(note_text(note)), rtz, board, fetched)}</span>' if note_text(note) else "")
                 + f'</span>{thumb}</a></li>'), note))
             continue
@@ -5798,7 +5868,7 @@ def build():
                "lb": (st or {}).get("label") or LEVELS[level][1],
                # the rows keep the words they always had, so the lane closure list (2026-12-18) does not read as a change of the report
                "op": ("Unknown" if alerts_of(st) else ans.get("Open?")) if not st else ans.get("Open?") if p["state"] not in ("CA", "WA", "OR", "ID") else "Closed" if level == "closed" else "Not in this feed" if p["state"] == "CA" else "No closure reported", "ch": chain_key(ans.get("Chains?")), "cx": ans.get("Chains?"),
-               "sn": ans.get("Snow on the road?"), "road": ((st or {}).get("road") or "")[:200],
+               "sn": ans.get("Snow on the road?"), "wa": water_said(st)[:200], "road": ((st or {}).get("road") or "")[:200],
                "up": st["updated"].isoformat() if st and st.get("updated") else None}
         hist_rows = [dict(r) for r in past.get(p["slug"], []) if r["t"] != row["t"]]
         gone = last_report(hist_rows + [dict(row, _t=fetched)]) if not st else None
@@ -6058,7 +6128,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
             f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
-            f'{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}'
+            f'{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
