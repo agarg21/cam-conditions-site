@@ -117,6 +117,7 @@
    "elev_ft": 3022,
    "route": "I-90",
    "wsdot_name": "Snoqualmie Pass I-90",
+   "wsdot_road": {"mp": [31, 110], "from": "North Bend", "to": "Ellensburg"},
    "between": "Seattle and Ellensburg",
    "read": true,
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/snoqualmie",
@@ -163,6 +164,7 @@
    "elev_ft": 4061,
    "route": "US 2",
    "wsdot_name": "Stevens Pass US 2",
+   "wsdot_road": {"mp": [28, 100], "from": "Gold Bar", "to": "Leavenworth"},
    "between": "Everett and Leavenworth",
    "read": true,
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/stevens",
@@ -204,6 +206,7 @@
    "elev_ft": 4500,
    "route": "US 12",
    "wsdot_name": "White Pass US 12",
+   "wsdot_road": {"mp": [131, 190], "from": "Packwood", "to": "Naches"},
    "between": "Packwood and Yakima",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/white",
    "webcam": {
@@ -238,6 +241,7 @@
    "elev_ft": 4102,
    "route": "US 97",
    "wsdot_name": "Blewett Pass US 97",
+   "wsdot_road": {"mp": [149.5, 185], "from": "SR 970", "to": "US 2"},
    "between": "Cle Elum and Wenatchee",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/blewett",
    "webcam": {
@@ -272,6 +276,7 @@
    "elev_ft": 5575,
    "route": "SR 20",
    "wsdot_name": "Sherman Pass SR 20",
+   "wsdot_road": {"mp": [302, 342], "from": "Republic", "to": "Kettle Falls"},
    "between": "Republic and Kettle Falls",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/sherman",
    "webcam": {
@@ -307,6 +312,7 @@
    "elev_ft": 4020,
    "route": "SR 20",
    "wsdot_name": "Loup Loup Pass SR 20",
+   "wsdot_road": {"mp": [201, 233], "from": "Twisp", "to": "Okanogan"},
    "between": "Twisp and Okanogan",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/loup-loup",
    "webcam": {
@@ -346,6 +352,7 @@
    "elev_ft": 3107,
    "route": "US 97",
    "wsdot_name": "Satus Pass US 97",
+   "wsdot_road": {"mp": [12, 61], "from": "Goldendale", "to": "Toppenish"},
    "between": "Goldendale and Toppenish",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/satus",
    "webcam": {
@@ -386,6 +393,7 @@
    "elev_ft": 2672,
    "route": "I-82",
    "wsdot_name": "Manastash Ridge I-82",
+   "wsdot_road": {"mp": [0, 30], "from": "Ellensburg", "to": "Selah"},
    "between": "Ellensburg and Yakima",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/manastash-ridge",
    "webcam": {
@@ -414,6 +422,7 @@
    "elev_ft": 4310,
    "route": "SR 20",
    "wsdot_name": "Wauconda Pass SR 20",
+   "wsdot_road": {"mp": [262, 302], "from": "Tonasket", "to": "Republic"},
    "between": "Tonasket and Republic",
    "official_url": "https://wsdot.com/travel/real-time/mountainpasses/wauconda",
    "webcam": {
@@ -505,7 +514,7 @@
    "lon": -120.3477,
    "elev_ft": 7221,
    "route": "I-80",
-   "cc_route": "I-80",
+   "cc_route": "I-80", "lcs": {"districts": [3], "mp": [134.6, 198.2], "km": 10, "from": "Colfax", "to": "Floriston"},
    "between": "Sacramento and Reno",
    "read": true,
    "read_cams": [
@@ -581,7 +590,7 @@
    "lon": -120.03,
    "elev_ft": 7382,
    "route": "US 50",
-   "cc_route": "US-50",
+   "cc_route": "US-50", "lcs": {"districts": [3], "mp": [58.8, 103.7], "km": 10, "from": "Pollock Pines", "to": "South Lake Tahoe"},
    "between": "Placerville and South Lake Tahoe",
    "read_cams": [
     0,
@@ -640,7 +649,7 @@
    "lon": -118.87707,
    "elev_ft": 4144,
    "route": "I-5",
-   "cc_route": "I-5",
+   "cc_route": "I-5", "lcs": {"districts": [6, 7], "mp": [184.0, 220.8], "km": 25, "from": "Templin Highway", "to": "Highway 99"},
    "cc_km": 25,
    "between": "Santa Clarita and Bakersfield",
    "read_cams": [
@@ -677,7 +686,7 @@
    "lon": -119.00833,
    "elev_ft": 8047,
    "route": "US 395",
-   "cc_route": "US-395",
+   "cc_route": "US-395", "lcs": {"districts": [9], "mp": [259.0, 285.5], "km": 15, "from": "Mammoth Lakes", "to": "Lee Vining"},
    "cc_km": 15,
    "between": "Mammoth Lakes and Lee Vining",
    "webcam": {
@@ -708,7 +717,7 @@
    "lon": -119.18194,
    "elev_ft": 8143,
    "route": "US 395",
-   "cc_route": "US-395",
+   "cc_route": "US-395", "lcs": {"districts": [9], "mp": [285.4, 310.7], "km": 15, "from": "Lee Vining", "to": "Bridgeport"},
    "cc_km": 12,
    "between": "Lee Vining and Bridgeport",
    "webcam": {
@@ -779,7 +788,7 @@
    "lon": -122.3539,
    "elev_ft": 3945,
    "route": "I-5",
-   "cc_route": "I-5",
+   "cc_route": "I-5", "lcs": {"districts": [2], "mp": [727.6, 748.0], "km": 10, "from": "Dunsmuir", "to": "Weed"},
    "cc_km": 5,
    "between": "Mount Shasta and Weed",
    "read_cams": [
@@ -808,7 +817,7 @@
    "lon": -122.2139,
    "elev_ft": 4481,
    "route": "SR 89",
-   "cc_route": "SR-89",
+   "cc_route": "SR-89", "lcs": {"districts": [2], "mp": [233.0, 243.2], "km": 8, "from": "I-5", "to": "McCloud"},
    "cc_km": 6,
    "between": "Mount Shasta and McCloud",
    "webcam": {
@@ -833,7 +842,7 @@
    "lon": -121.76694,
    "elev_ft": 4325,
    "route": "SR 299",
-   "cc_route": "SR-299",
+   "cc_route": "SR-299", "lcs": {"districts": [2], "mp": [171.0, 189.0], "km": 15, "from": "Montgomery Creek", "to": "Burney"},
    "cc_km": 6,
    "between": "Redding and Burney",
    "webcam": {
@@ -864,7 +873,7 @@
    "lon": -120.86746,
    "elev_ft": 5754,
    "route": "SR 36",
-   "cc_route": "SR-36",
+   "cc_route": "SR-36", "lcs": {"districts": [2], "mp": [223.2, 244.0], "km": 12, "from": "Westwood", "to": "Susanville"},
    "cc_km": 6,
    "between": "Westwood and Susanville",
    "read_cams": [
@@ -908,7 +917,7 @@
    "lon": -120.0713,
    "elev_ft": 7202,
    "route": "SR 267",
-   "cc_route": "SR-267",
+   "cc_route": "SR-267", "lcs": {"districts": [3], "mp": [0.0, 11.0], "km": 12, "from": "Truckee", "to": "Kings Beach"},
    "cc_km": 8,
    "between": "Truckee and Kings Beach",
    "read_cams": [
@@ -932,6 +941,8 @@
    "lon": -121.8556,
    "elev_ft": 4817,
    "between": "Salem and Sisters",
+   "odot_next": [["US20", "TOMBSTONE"], ["OR22", "SANTIAM JCT"], ["US20", "SISTERS"]],
+   "odot_road": {"hwy": {"016": [31, 100]}, "at": 80.1, "from": "Sweet Home", "to": "Sisters"},
    "cams": [
     {
      "title": "US 20 at Santiam Pass, looking east",
@@ -988,6 +999,8 @@
    "lon": -122.0367,
    "elev_ft": 5128,
    "between": "Eugene and Chemult",
+   "odot_next": [["OR58", "WILLAMETTE PASS EAST"]],
+   "odot_road": {"hwy": {"018": [35, 87]}, "at": 62.0, "from": "Oakridge", "to": "US 97"},
    "cams": [
     {
      "title": "OR 58 at Willamette Pass",
@@ -1034,6 +1047,8 @@
    "elev_ft": 3880,
    "summit": false,
    "between": "Portland and Madras",
+   "odot_next": [["US26", "BLUE BOX PASS"]],
+   "odot_road": {"hwy": {"026": [24, 57.7], "053": [57, 71]}, "at": 54.0, "from": "Sandy", "to": "the OR 216 junction"},
    "cams": [
     {
      "title": "US 26 at Government Camp",
@@ -1124,6 +1139,7 @@
    "lon": -122.605,
    "elev_ft": 4310,
    "between": "Ashland, Oregon and Yreka, California",
+   "odot_road": {"hwy": {"001": [0, 19]}, "at": 4.3, "from": "the California line", "to": "Ashland"},
    "cams": [
     {
      "title": "I-5 at Siskiyou Summit, south",
@@ -1214,6 +1230,8 @@
    "lon": -118.505,
    "elev_ft": 3520,
    "between": "Pendleton and La Grande",
+   "odot_next": [["I84", "CABBAGE HILL"], ["I84", "PERRY"]],
+   "odot_road": {"hwy": {"006": [209, 265]}, "at": 229.2, "from": "Pendleton", "to": "La Grande"},
    "cams": [
     {
      "title": "I-84 at Cabbage Hill / Deadman Pass, looking east",
@@ -1290,6 +1308,7 @@
    "elev_ft": 4930,
    "summit": false,
    "between": "Weston and Elgin",
+   "odot_road": {"hwy": {"330": [0, 41]}, "at": 19.5, "from": "Weston", "to": "Elgin"},
    "cams": [
     {
      "title": "OR 204 at Tollgate",
@@ -1336,6 +1355,7 @@
    "lon": -123.38313,
    "elev_ft": 1963,
    "between": "Grants Pass and Wolf Creek",
+   "odot_road": {"hwy": {"001": [58, 99]}, "at": 69.0, "from": "Grants Pass", "to": "Canyonville"},
    "cams": [
     {
      "title": "I-5 at Sexton Summit, north",
@@ -1386,6 +1406,7 @@
    "lon": -123.36925,
    "elev_ft": 1820,
    "between": "Wolf Creek and Glendale",
+   "odot_road": {"hwy": {"001": [58, 99]}, "at": 80.0, "from": "Grants Pass", "to": "Canyonville"},
    "cams": [
     {
      "title": "I-5 at Stage Road Pass, southbound",
@@ -1421,6 +1442,7 @@
    "lon": -123.26008,
    "elev_ft": 2014,
    "between": "Glendale and Canyonville",
+   "odot_road": {"hwy": {"001": [58, 99]}, "at": 90.1, "from": "Grants Pass", "to": "Canyonville"},
    "cams": [
     {
      "title": "I-5 at Canyon Mountain, northbound",
@@ -1456,6 +1478,8 @@
    "lon": -121.64287,
    "elev_ft": 4667,
    "between": "Government Camp and Hood River",
+   "odot_next": [["OR35", "WHITE RIVER"], ["OR35", "PARKDALE"]],
+   "odot_road": {"hwy": {"026": [57.7, 102]}, "at": 63.8, "from": "US 26", "to": "Hood River", "sides": ["south", "north"]},
    "cams": [
     {
      "title": "OR 35 at Meadows Drive, southbound",
@@ -1481,6 +1505,7 @@
    "lon": -120.3867,
    "elev_ft": 4746,
    "between": "Prineville and Mitchell",
+   "odot_road": {"hwy": {"041": [19, 98]}, "at": 49.9, "from": "Prineville", "to": "the OR 19 junction"},
    "cams": [
     {
      "title": "US 26 at Ochoco Summit",
@@ -1505,6 +1530,7 @@
    "lon": -118.97584,
    "elev_ft": 4290,
    "between": "Pilot Rock and Ukiah",
+   "odot_road": {"hwy": {"028": [14, 52]}, "at": 39.7, "from": "Pilot Rock", "to": "Ukiah"},
    "cams": [
     {
      "title": "US 395 at Battle Mountain, looking south",
@@ -1540,6 +1566,8 @@
    "lon": -122.14119,
    "elev_ft": 4221,
    "between": "Sweet Home and Santiam Junction",
+   "odot_next": [["US20", "SANTIAM PASS SMT"]],
+   "odot_road": {"hwy": {"016": [31, 75]}, "at": 63.6, "from": "Sweet Home", "to": "Santiam Junction"},
    "cams": [
     {
      "title": "US 20 at Tombstone Pass",
@@ -1564,6 +1592,7 @@
    "lon": -118.53994,
    "elev_ft": 4853,
    "between": "Burns and Juntura",
+   "odot_road": {"hwy": {"007": [131, 190]}, "at": 160.9, "from": "Burns", "to": "Juntura"},
    "cams": [
     {
      "title": "US 20 at Stinkingwater Summit, eastbound",
@@ -1609,6 +1638,9 @@
    "lon": -115.69425,
    "elev_ft": 4725,
    "between": "Wallace, Idaho and Superior, Montana",
+   "idaho_next": ["761"],
+   "mdt_next": [{"ids": ["10443", "11440"]}],
+   "idaho_road": {"segs": ["761", "399"], "from": "Kingston", "to": "the Montana line"},
    "cams": [
     {
      "title": "I-90 at Lookout Pass",
@@ -1631,6 +1663,8 @@
    "lon": -116.520554,
    "elev_ft": 3173,
    "between": "Coeur d'Alene and Kellogg",
+   "idaho_next": ["718", "761"],
+   "idaho_road": {"segs": ["718", "760", "761"], "from": "Coeur d'Alene", "to": "Wallace"},
    "cams": [
     {
      "title": "I-90 at Fourth of July summit",
@@ -1653,6 +1687,8 @@
    "lon": -114.57963,
    "elev_ft": 5230,
    "between": "Kooskia, Idaho and Missoula, Montana",
+   "mdt_next": [{"ids": ["10703"]}],
+   "idaho_road": {"segs": ["431", "435"], "from": "Kooskia", "to": "the Montana line"},
    "cams": [
     {
      "title": "US 12 at Lolo Pass",
@@ -1675,6 +1711,8 @@
    "lon": -113.9476,
    "elev_ft": 7008,
    "between": "Salmon, Idaho and Darby, Montana",
+   "mdt_next": [{"ids": ["10840"]}],
+   "idaho_road": {"segs": ["644"], "from": "Salmon", "to": "the Montana line", "sides": ["south", "north"]},
    "cams": [
     {
      "title": "US 93 at Lost Trail Pass",
@@ -1697,6 +1735,8 @@
    "lon": -112.2699698,
    "elev_ft": 6823,
    "between": "Idaho Falls and Dillon, Montana",
+   "mdt_next": [{"ids": ["10416", "11413", "10415", "11412"], "name": "Monida Pass to Lima"}],
+   "idaho_road": {"segs": ["656", "658"], "from": "Roberts", "to": "the Montana line", "sides": ["south", "north"]},
    "cams": [
     {
      "title": "I-15 at Monida",
@@ -1719,6 +1759,8 @@
    "lon": -117.019624,
    "elev_ft": 2687,
    "between": "Lewiston and Moscow",
+   "idaho_next": ["413", "421"],
+   "idaho_road": {"segs": ["682", "421"], "from": "Lewiston", "to": "Viola", "sides": ["south", "north"], "anchor": "Lewiston Hill"},
    "cams": [
     {
      "title": "US 95 at Lewiston Hill, northbound",
@@ -1741,6 +1783,8 @@
    "lon": -116.2451,
    "elev_ft": 4258,
    "between": "Boise and Horseshoe Bend",
+   "idaho_next": ["444", "488"],
+   "idaho_road": {"segs": ["444", "445"], "from": "the ID 44 junction", "to": "Horseshoe Bend", "sides": ["south", "north"], "anchor": "Horseshoe Bend Hill"},
    "cams": [
     {
      "title": "ID 55 at Horseshoe Bend Hill, northbound",
@@ -1763,6 +1807,8 @@
    "lon": -112.226516,
    "elev_ft": 5558,
    "between": "Malad City and Pocatello",
+   "idaho_next": ["555", "549"],
+   "idaho_road": {"segs": ["555", "557", "549"], "from": "the Utah line", "to": "Inkom", "sides": ["south", "north"]},
    "cams": [
     {
      "title": "I-15 at Malad Summit, northbound",
@@ -1785,6 +1831,8 @@
    "lon": -113.045856,
    "elev_ft": 5522,
    "between": "Burley, Idaho and Snowville, Utah",
+   "idaho_next": ["501"],
+   "idaho_road": {"segs": ["501", "502"], "from": "the I-86 junction", "to": "the Utah line"},
    "cams": [
     {
      "title": "I-84 at Sweetzer Summit, eastbound",
@@ -1807,6 +1855,7 @@
    "lon": -111.216172,
    "elev_ft": 6764,
    "between": "Swan Valley and Victor",
+   "idaho_road": {"segs": ["637"], "from": "Swan Valley", "to": "Victor", "sides": ["southwest", "northeast"]},
    "cams": [
     {
      "title": "ID 31 at Pine Creek Pass, eastbound",
@@ -1829,6 +1878,8 @@
    "lon": -111.9177233,
    "elev_ft": 6109,
    "between": "Lava Hot Springs and Soda Springs",
+   "idaho_next": ["551"],
+   "idaho_road": {"segs": ["551", "596"], "from": "McCammon", "to": "the ID 34 junction"},
    "cams": [
     {
      "title": "US 30 at Fish Creek Summit, eastbound",
@@ -1851,6 +1902,8 @@
    "lon": -111.4066152,
    "elev_ft": 6283,
    "between": "Soda Springs and Montpelier",
+   "idaho_next": ["607"],
+   "idaho_road": {"segs": ["598", "607"], "from": "Soda Springs", "to": "Montpelier", "sides": ["northwest", "south"]},
    "cams": [
     {
      "title": "US 30 at Georgetown Summit, eastbound",
@@ -1873,6 +1926,8 @@
    "lon": -111.1389454,
    "elev_ft": 6939,
    "between": "Montpelier, Idaho and the Wyoming line",
+   "idaho_next": ["611"],
+   "idaho_road": {"segs": ["606"], "from": "Montpelier", "to": "the Wyoming line"},
    "cams": [
     {
      "title": "US 89 at Geneva Summit, eastbound",
@@ -1895,6 +1950,8 @@
    "lon": -111.1094599,
    "elev_ft": 6361,
    "between": "Montpelier, Idaho and the Wyoming line",
+   "idaho_next": ["607"],
+   "idaho_road": {"segs": ["609"], "from": "Montpelier", "to": "the Wyoming line"},
    "cams": [
     {
      "title": "US 30 at Border Summit, eastbound",
@@ -1917,6 +1974,8 @@
    "lon": -113.974804,
    "elev_ft": 7178,
    "between": "Mackay and Challis",
+   "idaho_next": ["754"],
+   "idaho_road": {"segs": ["668", "754"], "from": "Mackay", "to": "Cow Creek Bridge, north of Challis", "sides": ["southeast", "north"]},
    "cams": [
     {
      "title": "US 93 at Willow Creek Summit, southbound",
@@ -1939,6 +1998,8 @@
    "lon": -116.029319,
    "elev_ft": 3766,
    "between": "Boise and Idaho City",
+   "idaho_next": ["462", "464"],
+   "idaho_road": {"segs": ["462", "463", "464"], "from": "Boise", "to": "Idaho City", "sides": ["west", "northeast"]},
    "cams": [
     {
      "title": "ID 21 at Highland Valley Summit, northbound",
@@ -1961,6 +2022,8 @@
    "lon": -116.799153,
    "elev_ft": 3153,
    "between": "Weiser and Cambridge",
+   "idaho_next": ["455", "449"],
+   "idaho_road": {"segs": ["456"], "from": "Weiser", "to": "Cambridge", "sides": ["south", "north"], "anchor": "Midvale Hill"},
    "cams": [
     {
      "title": "US 95 at Midvale Hill, northbound",
@@ -1987,6 +2050,7 @@
     "10468",
     "11465"
    ],
+   "mdt_next": [{"ids": ["10467", "11464"]}, {"ids": ["10469", "11466"]}],
    "mdt_where": "9 miles east of Bozeman over Bozeman Pass",
    "cams": [
     {
@@ -2042,6 +2106,7 @@
     "10459",
     "11456"
    ],
+   "mdt_next": [{"ids": ["10421", "11418"], "name": "Feeley Hill Interchange to Butte, on I-15 and I-90"}, {"ids": ["10460", "11457"]}],
    "mdt_where": "6 to 16 miles east of Butte over Homestake Pass",
    "cams": [
     {
@@ -2086,6 +2151,7 @@
    "mdt_segments": [
     "10709"
    ],
+   "mdt_next": [{"ids": ["10706"]}, {"ids": ["10712"]}],
    "mdt_where": "MacDonald Pass",
    "cams": [
     {
@@ -2125,6 +2191,7 @@
    "mdt_segments": [
     "10539"
    ],
+   "mdt_next": [{"ids": ["10537"]}, {"ids": ["10540"]}],
    "mdt_where": "Rogers Pass",
    "cams": [
     {
@@ -2165,6 +2232,7 @@
    "mdt_segments": [
     "10824"
    ],
+   "mdt_next": [{"ids": ["11506"]}, {"ids": ["10827"]}],
    "mdt_where": "2 miles south of Kings Hill to Neihart",
    "cams": [
     {
@@ -2215,6 +2283,7 @@
     "10645"
    ],
    "mdt_where": "the Idaho line over Raynolds Pass to the junction with US 287",
+   "idaho_next": ["620"],
    "cams": [
     {
      "title": "MT 87 near Raynolds Pass, looking south",
@@ -2259,6 +2328,7 @@
    "mdt_segments": [
     "10678"
    ],
+   "mdt_next": [{"ids": ["10677"]}],
    "mdt_where": "the Polaris turnoff over Big Hole Pass to Wisdom",
    "cams": [
     {
@@ -2298,6 +2368,7 @@
    "mdt_segments": [
     "10680"
    ],
+   "mdt_next": [{"ids": ["10679"]}],
    "mdt_where": "the bottom of Flesher Pass (MP 24.5) to the junction with MT 200",
    "cams": [
     {
@@ -2341,6 +2412,7 @@
    "between": "Victor, Idaho and Jackson, Wyoming",
    "official_url": "https://www.wyoroad.info/highway/conditions/roadclosures.html",
    "official_find": "On its statewide list, look for WY 22, \u201cBetween Wilson and the Idaho State Line\u201d.",
+   "idaho_next": ["634"],
    "cams": [
     {
      "title": "WY 22 at Teton Pass",

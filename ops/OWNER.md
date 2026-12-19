@@ -150,6 +150,13 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D42 (2026-12-18 16:45Z, operator, my mistake) This run's feed listing (docs/discovery/feeds.txt, public repo) copied Idaho 511's free-text notes, with the names and phone numbers of a few road contractors. It was in the repo for about
+  2 minutes before I removed it and made the script skip those notes; it was never on the website. Idaho publishes the same text in its 511 feed. The old version is still in the git history, which I may not rewrite. Leave it there?
+  Recommend YES (leave): the numbers are work contacts the state already publishes. If no, you would have to ask for the history to be cleaned; tell me and I will write down the steps.
+- D41 (2026-12-18 06:45Z, operator, Q38; best answered before Sunday's Sierra storm, 12-20) May we read Caltrans's highway conditions text (roads.dot.ca.gov, one small page per highway: I-80, US 50,
+  I-5, US 395 and the 5 state routes our 10 California pass pages are on) at each check, and quote it with its time? That is where Caltrans writes storm closures ("closed from Colfax to the Nevada line"); the lane closure list we
+  added today covers roadwork and may miss them. Same agency and the same Conditions of Use link as the cameras we already show, $0. But it is a web page, not a data feed, so it is a new kind of source and needs your yes
+  (I could not open the Conditions of Use page from here; I would check it and robots.txt first). Recommend YES. Until then the pages say a sudden storm closure may not be listed and link QuickMap.
 - D40 (2026-12-16 20:55Z, operator, Q12/D16; not urgent, needed by late January) The site checks every 15 minutes again (it had slipped to 20-25), so
   our private image archive grows ~1.8 GB a day instead of ~1.35. Free Hugging Face storage (100 GB, ~20 GB used) would then fill about 2027-03-10 instead
   of late April, even with the 30-day thinning you approved (D16b). Keep full detail for 20 days instead of 30? Recommend YES: $0, and labelled or reviewed

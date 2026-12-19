@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""ODOT TripCheck incidents (crashes, closures, slides, road work) on the road over each Oregon pass.
+
+Why: "Is it open?" on the 14 Oregon passes was answered only from ODOT's road and weather report, which describes the surface and
+the chain rule of one stretch. ODOT posts crashes and closures in its Incidents feed (TripCheck API, same key and terms; read by
+scripts/discover.py on 2026-12-18: 94 rows statewide).
+
+A row has ODOT's highway number and mileposts (they restart on each state highway, so a place is always number + milepost), a
+headline, free-text comments and an impact ("Closure", "Estimated delay under 20 minutes"). Config per pass: "odot_road":
+{"hwy": {"016": [from, to]}, "at": the pass's milepost, "from": place, "to": place}. The rows this module returns have the same
+keys as WSDOT's in wa_alerts.py, so both states share its rules and the same words on the page. Never "open": only that neither
+source lists a closure.
+"""
+import re
+from datetime import datetime, timedelta
+
+import wa_alerts
+
+CLOSED = ("4", "5")  # impact-id: Closure, Seasonal Closure
+INFO = "0"           # Informational Only
+QUIET = ("0", "7")   # no delay worth naming
+PLANNED = ("RW", "SP")  # road work, special events
+INFO_DAYS = 7        # an "Informational Only" row ODOT has not touched for longer is left out (a September fire in December)
+PASSING = ("VH", "WT", "CN", "LE")  # crashes, weather, congestion, police: over in hours or a few days
+PASSING_DAYS = 3     # such a row (no closure) that ODOT has not touched for longer is left out ("Winter conditions are occurring", 3 weeks old)
+TOP_HOURS = 48       # an older crash or hazard is listed, but not at the top of the page
+NOT_ROAD = ("AL", "DR", "DV")  # alarms, drills, devices
+SKIP_SUB = ("7", "195", "252", "535", "540")  # rest area, Amber alert, agency assist off the road, missing person, other
+WAY = {"NB": "northbound", "SB": "southbound", "EB": "eastbound", "WB": "westbound"}
+TYPES = {"CN": "Congestion", "DS": "Disaster", "MS": "Alert", "OB": "Hazard", "LE": "Police or other agency", "RW": "Road work",
+         "SP": "Special event", "VH": "Vehicle incident", "WT": "Weather"}
+SUBTYPES = {  # ODOT Incidents/Metadata, read 2026-12-18 (only the kinds that say more than the type)
+    "60": "Air crash", "65": "Earthquake", "80": "Fire", "85": "Flood", "90": "Hazmat cleanup", "120": "Wildfire", "200": "Police activity",
+    "248": "Wrong-way driver", "254": "Obstruction on the road", "255": "Road surface collapse", "257": "Sunken grade", "260": "Avalanche",
+    "261": "Erosion", "265": "Hazardous debris", "270": "Landslide", "275": "Animal on the road", "285": "Downed power lines",
+    "290": "Hazardous tree or vegetation", "295": "Rock fall", "300": "Utility pole down", "305": "High water", "310": "Pothole",
+    "324": "Utility work", "325": "Road construction", "330": "Road maintenance", "336": "Bridge work", "370": "Crash", "375": "Crash",
+    "380": "Hazmat", "385": "Spilled load", "390": "Vehicle fire", "395": "Tow of a hazard", "400": "Liquid spill", "405": "Disabled vehicle",
+    "416": "Abandoned vehicle", "420": "Crash investigation", "425": "Poor visibility", "430": "Winter conditions",
+    "435": "Debris flow warning", "440": "Flood warning", "445": "High wind warning", "450": "Ice warning", "460": "Bridge lift",
+    "465": "Closure", "480": "Controlled burn", "530": "Chip seal"}
+KEEP = ("incident-id", "event-type-id", "event-subtype-id", "update-time", "create-time", "is-active", "impact-id", "impact-desc",
+        "headline", "comments")
+
+_PRIVATE = re.compile(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+|\b[Cc]ontact(?:s|:| person| [A-Z][a-z]+ [A-Z])|(?i:\b(?:project|site|traffic) (?:manager|inspector|engineer|supervisor)\b|\bsuperintendent\b|\bforeman\b)")
+_RAMP = re.compile(r"\bramps?\b|\bexit \d+\w? (?:is |will be )?closed", re.I)
+_CALM = re.compile(r"traffic impacts: no traffic impacts", re.I)  # long urban projects that ODOT itself says change nothing for drivers
+_LIMIT = re.compile(r"\bclosed to (?:\w+ )?(?:commercial|truck|semi|vehicles|traffic)|\blocal traffic\b[^.]*\bonly\b|\bonly local traffic\b", re.I)
+
+
+def plain(s):
+    """ODOT's free text without its markup, links, and any sentence that carries a phone number, an email address or a contact person."""
+    s = re.sub(r"<!--.*?-->", " ", s or "", flags=re.S)
+    s = re.sub(r"\[[^\]]*\]\([^)]*\)|https?://\S+", " ", s)
+    s = wa_alerts.plain(s)
+    return " ".join(t for t in re.split(r"(?<=[.!?])\s+", s) if t and not _PRIVATE.search(t))
+
+
+def slim(data):
+    """The feed as we keep it (collect.py): active rows, the fields the pages use, no geometry, no phone numbers."""
+    out = []
+    for r in data["incidents"]:
+        if str(r.get("is-active")).lower() != "true":
+            continue
+        loc = r.get("location") or {}
+        a, b = loc.get("start-location") or {}, loc.get("end-location") or {}
+        row = {k: r.get(k) for k in KEEP}
+        row.update(headline=plain(r.get("headline")), comments=plain(r.get("comments")))
+        row["location"] = {"route-id": loc.get("route-id"), "hwy-id": loc.get("hwy-id"), "direction": loc.get("direction"),
+                           "start-milepost": a.get("start-milepost"), "end-milepost": b.get("end-milepost"), "where": a.get("location-desc"),
+                           "to": b.get("location-desc"), "at": [a.get("start-lat"), a.get("start-long")]}
+        row["off-road-only"] = bool((r.get("off-hwy-lanes") or {}).get("affected-lanes")) and not (r.get("travel-lanes") or {}).get("affected-lanes")
+        out.append(row)
+    return {"updated": (data.get("organization-information") or {}).get("last-update-time"), "incidents": out}
+
+
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def _time(s):
+    try:
+        t = datetime.fromisoformat(s)
+        return t if t.tzinfo else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _town(s):
+    """ODOT's 'I-84, 19 miles West of La Grande' -> '19 miles west of La Grande'; a crossing after a town is left out."""
+    t = re.sub(r"^[^,]*,\s*", "", (s or "").strip())
+    t = re.sub(r"\bIntersection with [^,]*?\b(US|ORE?|I-?)\s?(\d+)\b", lambda m: f"the {'I-' if m[1][0] == 'I' else {'ORE': 'OR '}.get(m[1], m[1] + ' ')}{m[2]} junction", t)
+    t = re.sub(r",\s*(?:Intersection with .*|the \S+ ?\d+ junction)$", "", t)
+    t = re.sub(r"\b(North|South|East|West)(?= of\b)", lambda m: m[0].lower(), t)
+    return re.sub(r"^Intersection with ", "the junction with ", t)
+
+
+def place(a, b=None):
+    """'3 miles east of Pendleton', 'Pendleton to La Grande' (a long stretch, by town), 'near Portland', or ''."""
+    a, b = _town(a), _town(b)
+    if not b or a == b:
+        return a
+    a, b = (re.sub(r"^\d+ miles? \w+ of ", "", x) for x in (a, b))
+    return f"near {a}" if a == b else f"{a} to {b}"
+
+
+def rows(data, now):
+    """Every incident that can matter to a driver, with wa_alerts' keys plus "hwy" (ODOT's number), "mps" (low, high milepost or None),
+    "route", "at" (lat, lon) and "spot" (where, in ODOT's words)."""
+    out = []
+    for r in data.get("incidents") or []:
+        kind, sub, impact = str(r.get("event-type-id")), str(r.get("event-subtype-id")), str(r.get("impact-id"))
+        loc, up = r.get("location") or {}, _time(r.get("update-time"))
+        closed = impact in CLOSED
+        if r.get("off-road-only") or (not closed and (kind in NOT_ROAD or sub in SKIP_SUB)) or re.match(r"rest area\b", r.get("headline") or "", re.I):
+            continue
+        most = INFO_DAYS if impact == INFO else PASSING_DAYS if kind in PASSING and not closed else None
+        if most and not (up and now - up <= timedelta(days=most)):
+            continue
+        ms = [m for m in (_num(loc.get("start-milepost")), _num(loc.get("end-milepost"))) if m is not None]
+        hwy = _num(loc.get("hwy-id"))
+        msg = " ".join(re.sub(r"(?<![.!?])$", ".", t.strip()) for t in (r.get("headline"), r.get("comments")) if (t or "").strip())
+        desc = (r.get("impact-desc") or "").strip()
+        if closed and _RAMP.search(msg) and not wa_alerts.says_shut(msg):  # a closed ramp is not a closed highway
+            closed = False
+        out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed, "planned": kind in PLANNED,
+                    "way": WAY.get(str(loc.get("direction")).upper(), ""), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
+                    "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "spot": place(loc.get("where"), loc.get("to")),
+                    "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,
+                    "impact": "" if impact in QUIET or not desc else "ODOT lists it as \u201c" + desc + "\u201d" if closed else desc[:1].lower() + desc[1:],
+                    "limit": bool(_LIMIT.search(msg))})
+    return out
+
+
+def on_pass(p, found_rows, now):
+    """The incidents on this pass's stretch, in the shape of wa_alerts.on_pass(): closures first, then nearest to the summit."""
+    spec, web = p["odot_road"], p.get("webcam") or {}
+    ref, name = spec["at"], p["name"].split(" (")[0]
+    out = []
+    for r in found_rows:
+        part = next((v for k, v in spec["hwy"].items() if int(k) == r["hwy"]), None)
+        if not part or not r["mps"] or r["mps"][0] > part[1] or r["mps"][1] < part[0]:
+            continue
+        mp = (max(r["mps"][0], part[0]), min(r["mps"][1], part[1]))  # only the part of a long work zone that is on this road
+        out.append(dict(r, mp=mp, off=max(mp[0] - ref, ref - mp[1], 0),
+                        old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+    out.sort(key=lambda r: (not r["closed"], r["planned"], r["off"]))
+    return {"rows": out, "ref": ref, "sides": tuple(spec.get("sides") or web.get("sides", ("west", "east"))), "dot": "ODOT",
+            "anchor": web.get("anchor") or ("the summit" if p.get("summit", True) else name), "name": name, "route": p["route"],
+            "report": "road report", "road": f'{p["route"]} between {spec["from"]} and {spec["to"]}'}
+
+
+def on_road(c, found_rows, now, same):
+    """Every incident on a road page's route (corridors.json), matched by ODOT's route name, in the page's order. Projects that ODOT says
+    have no effect on traffic are left out."""
+    i = 0 if c.get("order") == "south-north" else 1
+    out = []
+    for r in found_rows:
+        if same(r["route"], c["route"]) and (r["closed"] or not r["calm"]):
+            mp = "" if not r["mps"] else f"MP {r['mps'][0]:g}" + (f" to {r['mps'][1]:g}" if r["mps"][1] != r["mps"][0] else "")
+            out.append(dict(r, at_words=", ".join(t for t in (r["way"], mp, r["spot"]) if t),
+                            old=not (r["fresh"] and r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+    return sorted(out, key=lambda r: r["at"][i] if isinstance(r["at"][i], (int, float)) else 0.0)

@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Idaho 511 events (crashes, closures, hazards, road work) on the road over each Idaho pass.
+
+Why: "Is it open?" on the 17 Idaho passes was answered only from Idaho 511's road condition of one segment ("Wet", "Snow Covered").
+Crashes and closures are in its events (API v2 get/event, same key and terms; ~102 rows statewide, read by scripts/discover.py on
+2026-12-18).
+
+A row has a road name, one or two points, a sentence, a full-closure flag and a schedule, but no milepost field. Its place comes from
+the points and config/id-roads.json: [miles from the summit, lat, lon] along each pass's stretch, measured on Idaho 511's own segments.
+Config per pass: "idaho_road": {"segs": [segment Ids], "from": place, "to": place, "sides": [...], "anchor": ...}. Rows have the same keys
+as WSDOT's in wa_alerts.py, so the states share its rules and the same words on the page. Never "open": only that no closure is listed.
+
+The feed's `Comment` holds road crews' names and phone numbers: slim() drops it at collection and nothing here may read it.
+"""
+import re
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import or_incidents
+import wa_alerts
+
+KEEP = ("ID", "RoadwayName", "DirectionOfTravel", "LastUpdated", "StartDate", "PlannedEndDate", "LanesAffected", "Latitude", "Longitude",
+        "LatitudeSecondary", "LongitudeSecondary", "EventType", "EventSubType", "IsFullClosure", "Severity", "RecurrenceSchedules")
+WAY = {"North": "northbound", "South": "southbound", "East": "eastbound", "West": "westbound"}
+SOON_DAYS = 7     # work or a closure that starts later than this is not on the page yet
+PASSING_DAYS = 3  # a crash or hazard without an end time that Idaho 511 has not touched for longer is left out
+UNSURE_DAYS = 30  # a full closure without an end time, untouched for longer, is quoted but never the headline
+TOP_HOURS = 48    # an older crash or hazard is listed, but not at the top of the page
+FEED_TZ = ZoneInfo("America/Boise")  # the schedule's dates are Mountain wall time (always marked -07:00, in summer too); its hours are local
+PACIFIC_LAT = 45.42  # Idaho north of the Salmon River near Riggins is on Pacific time
+DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+_WAYS = re.compile(r"\s+(?:(?:north|south|east|west)bound|[NSEW]B)$", re.I)
+
+
+def slim(rows):
+    """The feed as we keep it (collect.py): the fields the pages use. No crew comments, no geometry, no sentence with a phone number."""
+    return [dict({k: r.get(k) for k in KEEP}, Description=or_incidents.plain(r.get("Description"))) for r in rows]
+
+
+def _epoch(x):
+    return datetime.fromtimestamp(x, timezone.utc) if isinstance(x, (int, float)) and x > 0 else None
+
+
+def _wall(s):
+    """'9/17/2026 8:00:00 AM-07:00' -> that Mountain wall time."""
+    return datetime.strptime(re.sub(r"[-+]\d\d:\d\d$", "", s).strip(), "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=FEED_TZ) if s else None
+
+
+def _clock(s):
+    h, m, sec = re.match(r"(\d\d):(\d\d):(\d\d)", s).groups()
+    return int(h) * 3600 + int(m) * 60 + int(sec)
+
+
+def running(r, now, tz):
+    """Is the event on at `now` by its own schedule? True, False, or None when the schedule can't be read.
+    The hours are in the zone its sentence names ("8:00 PM PT"), else the pass's."""
+    start, end = _epoch(r.get("StartDate")), _epoch(r.get("PlannedEndDate"))
+    if (start and now < start) or (end and now >= end):
+        return False
+    plans = [x for x in r.get("RecurrenceSchedules") or [] if isinstance(x, dict)]
+    if not plans:
+        return True
+    zone = re.search(r"\b[AP]M ([PM])T\b", r.get("Description") or "")
+    here = now.astimezone({"P": ZoneInfo("America/Los_Angeles"), "M": FEED_TZ}[zone.group(1)] if zone else tz)
+    sec = here.hour * 3600 + here.minute * 60 + here.second
+    try:
+        for x in plans:
+            a, b = _wall(x.get("StartDate")), _wall(x.get("EndDate"))
+            if (a and now < a) or (b and now >= b) or (x.get("DaysOfWeek") and DAYS[here.weekday()] not in x["DaysOfWeek"]):
+                continue
+            if not x.get("Times") or any(_clock(t["StartTime"]) <= sec <= _clock(t["EndTime"]) for t in x["Times"]):
+                return True
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+    return False
+
+
+def rows(data, now, tz):
+    """Every event that can matter to a driver now or within SOON_DAYS, with wa_alerts' keys plus "road" and "pts"."""
+    out = []
+    for r in data or []:
+        msg = (r.get("Description") or "").strip()
+        sev = r.get("Severity") or ""
+        if sev not in ("", "None") and msg.startswith(sev + " "):  # the feed glues its severity on: "Minor Animal on Roadway on US-95"
+            msg = msg[len(sev) + 1:].strip()
+        road, kind = _WAYS.sub("", (r.get("RoadwayName") or "").strip()), r.get("EventType") or ""
+        up, start, end = (_epoch(r.get(k)) for k in ("LastUpdated", "StartDate", "PlannedEndDate"))
+        pts = [(r.get(a), r.get(b)) for a, b in (("Latitude", "Longitude"), ("LatitudeSecondary", "LongitudeSecondary")) if r.get(a) and r.get(b)]
+        if not msg or not road or not pts or (end and end <= now) or (start and start > now + timedelta(days=SOON_DAYS)):
+            continue
+        if re.search(r"\bramps?\b", msg, re.I):  # "Road Construction on ramp from I-90 Westbound to SH-41. All lanes closed."
+            continue
+        if re.search(r"Mon, Tue, Wed, Thu, Fri, Sat, Sun: Paused all day", msg):  # a project on hold
+            continue
+        work = kind == "roadwork"
+        full = bool(r.get("IsFullClosure"))
+        if not work and not full and not end and not (up and now - up <= timedelta(days=PASSING_DAYS)):
+            continue
+        on = running(r, now, tz)
+        m = re.match(r"(.{3,60}?)\s+on\s+" + re.escape(r["RoadwayName"].strip()), msg)
+        cat = re.sub(r"\s+", " ", m.group(1)) if m else {"roadwork": "Road work", "closures": "Closure", "accidentsAndIncidents": "Incident"}.get(kind, "Alert")
+        cat = cat[:1].upper() + cat[1:].lower()
+        later = on is False
+        out.append({"cat": ("Planned closure" if start and start > now else "Closure at set hours") if full and later else cat,
+                    "type": kind, "msg": msg, "closed": full and not later,
+                    # quoted, never the headline: hours we can't read, or an old closure that Idaho 511 left without an end
+                    "planned": work or (full and (on is None or (not end and not (up and now - up <= timedelta(days=UNSURE_DAYS))))),
+                    "later": later, "full": full, "way": WAY.get(r.get("DirectionOfTravel") or "", ""), "road": road, "pts": pts, "updated": up,
+                    "impact": "" if not later else "not started yet" if start and start > now else "not active right now by its schedule"})
+    return out
+
+
+def span(pts, road, km):
+    """(low, high) miles from the summit, or None when the event is not on this stretch. One end outside: up to that end of the stretch.
+    Both ends outside, on opposite sides: all of it."""
+    on, out = [], []
+    for y, x in pts:
+        d, m = min((km(y, x, a, b), m) for m, a, b in road)
+        if d <= wa_alerts.POINT_KM:
+            on.append(m)
+        else:
+            out.append((y, x))
+    (m0, *a), (m1, *b) = road[0], road[-1]
+    side = [m0 if km(*q, *a) < km(*q, *b) else m1 for q in out]
+    if not on and (len(side) < 2 or side[0] == side[1]):
+        return None
+    if not on:  # past both ends, not two points beside the road: the straight line between them is longer than the stretch's own
+        if km(*out[0], *out[1]) < km(*a, *b):
+            return None
+    return min(on + side), max(on + side)
+
+
+def on_pass(p, found_rows, road, now, km, same):
+    """The events on this pass's stretch, in the shape of wa_alerts.on_pass(): closures first, then nearest to the summit."""
+    spec, name, out = p["idaho_road"], p["name"].split(" (")[0], []
+    for r in found_rows:
+        mp = span(r["pts"], road, km) if same(r["road"], p["route"]) else None
+        if mp:
+            out.append(dict(r, mp=mp, off=max(mp[0], -mp[1], 0), old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+    out.sort(key=lambda r: (not r["closed"], not r["full"], r["planned"], r["off"]))
+    return {"rows": out, "ref": 0, "sides": tuple(spec.get("sides") or ("west", "east")), "dot": "Idaho 511", "report": "road report",
+            "anchor": spec.get("anchor") or "the summit", "name": name, "route": p["route"],
+            "road": f'{p["route"]} between {spec["from"]} and {spec["to"]}'}
+
+
+def on_road(c, data, now, km, near, same):
+    """Every event on a road page's route (corridors.json), matched by road name, in the page's order. near(points): 'near Caldwell',
+    'Caldwell to Tuttle' or ''. US 95 crosses into Pacific time, so each event without a zone in its sentence gets the one of its place."""
+    i, out = 0 if c.get("order") == "south-north" else 1, []
+    for one in data or []:
+        north = isinstance(one.get("Latitude"), (int, float)) and one["Latitude"] > PACIFIC_LAT
+        for r in rows([one], now, ZoneInfo("America/Los_Angeles") if north else FEED_TZ):
+            if same(r["road"], c["route"]):
+                mp = re.search(r"\bM[MP] \(?(\d[\d.]*)\b", r["msg"])
+                spot = near(r["pts"]) or (f"at milepost {mp[1].rstrip('.')}" if mp else "")
+                out.append(dict(r, spot=spot, at_words=spot if not spot.startswith("at milepost") else "",  # its sentence names the direction and mileposts
+                                old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+    return sorted(out, key=lambda r: min(q[i] for q in r["pts"]))
