@@ -65,6 +65,9 @@
    FIX 2026-12-19 (926c388): the California pages read every chain-control code on Caltrans's own chart, not only R-0 to R-3 (traffic held, escorted or metered, R-1 for trucks, 'watch for snow', truck rules); notes in queue-done-2026-12.md (CC_CODES, cc_read()).
    STILL TO READ (made-up cases only so far): the first real HT, ESC, VM, W, R-1 MODIFIED or truck code (grep the live California pages for 'held', 'escorted', 'metered', 'watch for snow', 'trucks only').
    SHIPPED 2026-12-19 (2f39650): the 'Next 12 hours' card quotes NWS's snow for the 36 h from now when it falls after the window (snow_after()), and says 'no new snow in these 12 hours' under a winter alert; notes in queue-done-2026-12.md.
+   FIX 2026-12-19 (21d39ca, 24f9ff6): Stevens Pass said 'Closed' while open: WSDOT's 'should an extended closure become necessary' (a notice of avalanche control at 4 AM Sun) was read as a closure. Such a notice now stands at the top and on the board; notes in queue-done-2026-12.md (_IF, _NOTICE, notice_when()).
+   CHECK FIRST in the 12Z and 14Z runs of Sunday 12-20: avalanche control at Stevens Pass from 4 AM PST (12:00Z). Read WSDOT's real words while traffic is stopped ('closed'? 'traffic is stopped'?), what the page's headline and board row say, and that the notice goes from the top 6 h later.
+   DROP after 2026-12-21: the one-time repair of Stevens's history rows in build_site.main (search '2026-12-19T21:50').
    NEXT: the dated checks above from Sunday 12-20.
    P3: NWS's forecast text can lag about 1 h (their cache), so 'possible tonight' shrinks late. MEASURED 2026-12-19, do not redo: NWS's neighbouring square at the pass's height is no better (queue-done-2026-12.md).
    P3: /roads/i-90-washington/ quotes Snoqualmie's chain rule twice when both directions say the same (pass page says it once, 'both directions').
