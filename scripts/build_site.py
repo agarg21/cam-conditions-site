@@ -821,6 +821,14 @@ def odot_lookup(meta, lst, key, val, out="desc"):
     return ""
 
 
+SNOW_DEPTH_MAX = 150  # inches: more than 12 feet beside the road is far likelier a slip of the keyboard
+
+
+def dot_typo(depth):
+    """ODOT's crews type these numbers: Tollgate went from 32 in to 236 in overnight (2026-12-19), and we showed it as a fact."""
+    return f"Not clear: ODOT\u2019s report says {depth}, which may be a typing mistake"
+
+
 def odot_report(r, meta):
     """One ODOT road & weather report -> status dict (None when it says nothing: no report and no restriction)."""
     road = odot_lookup(meta, "road-condition-list", "road-cond-id", r.get("road-conditions", {}).get("road-cond-id"))
@@ -835,7 +843,8 @@ def odot_report(r, meta):
     if txt(r.get("comments")):
         restr.append(("Notes", txt(r.get("comments"))))
     if isinstance(r.get("adjacent-snow-depth"), (int, float)) and r["adjacent-snow-depth"] > 0:
-        restr.append(("Snow beside the road", f'{r["adjacent-snow-depth"]:g} in'))
+        depth = f'{r["adjacent-snow-depth"]:g} in'
+        restr.append(("Snow beside the road", dot_typo(depth) if r["adjacent-snow-depth"] > SNOW_DEPTH_MAX else depth))
     try:
         updated = datetime.fromisoformat(r["entry-time"])
     except Exception:
@@ -1587,9 +1596,40 @@ def next_worse(nxt, st, level):
              and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level))]
     by = {}
     for x in sorted(worse, key=lambda x: 0.5 if x.get("hot") else LEVEL_ORDER.index(x["lv"])):
-        by.setdefault(x["word"], []).append(", ".join(
-            [x.get("short") or x["where"]] + ([] if x["own"] else [x["dot"]]) + ([f"reported {age_words(x['old_h'])} ago"] if x.get("old_h") else [])))
+        by.setdefault(x["word"], []).append(next_place(x))
     return list(by.items())
+
+
+def next_place(x):
+    """A joining section's name, with the agency when it is not the pass's own, and its age when the report is old."""
+    return ", ".join([x.get("short") or x["where"]] + ([] if x["own"] else [x["dot"]]) + ([f"reported {age_words(x['old_h'])} ago"] if x.get("old_h") else []))
+
+
+def next_rule(nxt, st, level, ans):
+    """(the rule in plain words, [sections]) when a joining section requires chains or traction tires and the pass's own rule (ans) is
+    weaker, else None. next_worse() compares only the colour, so Bennett Pass ("Spots of Ice", carry chains) did not say at the top or
+    on the boards that ODOT required chains on White River, the way up from US 26 (2026-12-19). Advice alone stays in the answers."""
+    if level == "closed":
+        return None
+    own = 0 if not ans or ans.startswith("Check ") else chain_rank(ans)
+    shown = {w for w, _ in next_worse(nxt, st, level)}
+    more = [(chain_rank(a), chain_words(a), next_place(x)) for x in nxt or [] if x.get("chains") and (a := chain_answer([x["chains"]]))
+            and not (x["word"] in shown and not (x["surface"] and x["surface"].startswith(x["word"])))]  # its rule is already the word shown
+    more = [m for m in more if m[0] >= 3 and m[0] > own]
+    if not more:
+        return None
+    top = max(more, key=lambda m: m[0])
+    return top[1], [place for _, words, place in more if words == top[1]]
+
+
+def next_rule_words(nxt, st, level, ans, short=False):
+    """'Stricter on the road up to the pass: chains or traction tires required, White River'; '' without one."""
+    rule = next_rule(nxt, st, level, ans)
+    if not rule:
+        return ""
+    up = "n the road up" if short else "n the road up to the pass"
+    head = ("O" if not ans or ans in NO_CHAIN_RULE or ans.startswith("Check ") else "Stricter o") + up
+    return f"{head}: {rule[0]}" + ("" if short else f", {' and '.join(rule[1])}")
 
 
 def next_head(level, short=False):
@@ -1603,10 +1643,12 @@ def next_words(worse):
     return "; ".join(f"{w}, {' and '.join(places)}" for w, places in worse)
 
 
-def next_tag(nxt, st, level):
-    """Board row: the same warning, short."""
-    worse = next_worse(nxt, st, level)
-    return (f'<span class="pass-row__chains">{next_head(level, True)}: {e("; ".join(w for w, _ in worse))}</span>' if worse else "")
+def next_tag(nxt, st, level, state):
+    """Board row: the same warnings, short."""
+    worse, own = next_worse(nxt, st, level), chain_rule(st, level, state)
+    rule = next_rule_words(nxt, st, level, own and own[0], True)
+    return ((f'<span class="pass-row__chains">{next_head(level, True)}: {e("; ".join(w for w, _ in worse))}</span>' if worse else "")
+            + (f'<span class="pass-row__chains">{e(rule)}</span>' if rule else ""))
 
 
 def next_html(nxt, tz):
@@ -3482,9 +3524,11 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
         if q == "Open?" and name:
             return f"Is {e(name)} open?"
         return SHOWN_Q.get(q, q)
-    rows = next_answers(nxt, rows)
     worse = next_worse(nxt, st, level) if top else []
     up = f'<p class="statusline__next">{next_head(level)}: {e(next_words(worse))}</p>' if worse else ""
+    if top and (rule := next_rule_words(nxt, st, level, next((a for q, a, _ in rows if q == "Chains?"), None))):
+        up += f'<p class="statusline__next">{e(rule)}</p>'
+    rows = next_answers(nxt, rows)
     if top and (hot := alerts_top(st)):
         up = f'<p class="statusline__next">{e(hot)}</p>' + up
     qa = "".join(f'<dt>{shown(q)}</dt><dd><strong>{e(a)}</strong> <span class="verdict__quote">{e(d)}</span></dd>'
@@ -3676,7 +3720,7 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
                      f'<span class="history__answers">Our reading of the camera images, not an official report</span></li>')
     start_note = (f" Our history for this pass starts {day(t0)}{hm(t0)}." if (t1 - t0).total_seconds() < 23 * 3600 else "")
     kept = without_gaps(rows)
-    changes = sum(hist_key(a) != hist_key(b) for (a, _), (b, _) in zip(kept, kept[1:]))
+    changes = sum(differs(a, b) for (a, _), (b, _) in zip(kept, kept[1:]))
     lead = "No change in the official report." if changes == 0 else f"{changes} change{'s' if changes > 1 else ''} in the official report."
     if len(kept) < len(rows):
         lead += f" For part of that time {e(dot)} had no current report."
@@ -3710,6 +3754,14 @@ def hist_key(r):
     return (r["lv"], r["lb"], r.get("op"), r.get("ch"), r.get("sn"))
 
 
+def differs(a, b):
+    """A change in the official report? "None reported" against "Not reported" is none: ODOT often leaves the surface out of its next
+    report, and the boards said 'Snow on the road changed 4:24 AM from "None reported" to "Not reported"' (Ochoco, 2026-12-19)."""
+    def key(r):
+        return tuple("" if i > 2 and x in NO_CHAIN_RULE else x for i, x in enumerate(hist_key(r)))
+    return key(a) != key(b)
+
+
 NO_REPORT_WORDS = re.compile(r"(no report|none|n/?a)?", re.I)
 
 
@@ -3736,17 +3788,17 @@ def last_change(rows):
     """The newest change in the official report among this pass's last 24 hours of rows (oldest first).
 
     Returns (time, what changed, what it was, what it is now or None, after a stretch without a report?) or None when nothing
-    changed. An answer (chains, snow) carries its new value too, because the board row shows no answers of its own. Same key
+    changed. An answer (chains, snow) carries its new value too, because the board row shows no answers of its own. Same test (differs)
     and same rows (without_gaps) as history_html's count, so the board and the pass page always agree.
     """
     rows = without_gaps(rows)
     for i in range(len(rows) - 1, 0, -1):
         (a, _), (b, gap) = rows[i - 1], rows[i]
-        if hist_key(a) != hist_key(b):
+        if differs(a, b):
             if a["lb"] != b["lb"]:
                 return b["_t"], None, a["lb"], None, gap
             for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow on the road", "sn")):
-                if a.get(k) != b.get(k):
+                if a.get(k) != b.get(k) and not (k != "op" and {a.get(k), b.get(k)} <= NO_CHAIN_RULE):
                     return b["_t"], q, a.get(k) or "Not reported", b.get(k) or "Not reported", gap
             return b["_t"], None, a["lb"], None, gap
     return None
@@ -4352,6 +4404,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
             f'<span class="statusline__src">{src} · <a href="#report">details</a></span>'
             + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
+            + (f'<span class="statusline__next">{e(rule)}</span>' if (rule := next_rule_words(nxt, st, level, chains)) else "")
             + (f'<span class="statusline__next">Caltrans lane closure list: {e(shut_words(st, True))}</span>' if state == "CA" and shut_words(st) else "")
             + "".join(f'<span class="statusline__next">{e(top)}</span>' for top in (report_top(st, dot), alerts_top(st)) if top)
             + "</p>")
@@ -6005,7 +6058,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
             f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
-            f'{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv)}{stale_tag(st)}'
+            f'{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
