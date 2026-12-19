@@ -2321,12 +2321,24 @@ def hourly_weather(grid, t0, t1):
     return out
 
 
+def within(fog, freezing):
+    """Is all of this plain fog inside the hours of freezing fog, and not dense? Then one line says it: NWS lists both for the
+    same hours (Tollgate, 2026-12-19: "Patchy freezing fog from around 1 PM" and "Patchy fog from around 1 PM")."""
+    for a, b, _, how in fog:
+        for x in sorted(freezing or [], key=lambda x: x[:2]):
+            if x[0] <= a:
+                a = max(a, x[1])
+        if a < b or how == "heavy":
+            return False
+    return True
+
+
 def hazard_words(kinds, t0, t1, hm):
     """[(weather, "Areas of freezing fog until around 10 AM")] for the HAZARDS NWS forecasts in the window, worst first."""
     out = []
     for key, name in HAZARDS:
         xs = sorted(kinds.get(key) or [], key=lambda x: x[:2])
-        if not xs:
+        if not xs or key == "fog" and within(xs, kinds.get("freezing_fog")):
             continue
         cov = max((x[2] for x in xs), key=lambda c: COVERAGE.index(c) if c in COVERAGE else -1)
         if key == "fog" and any(x[3] == "heavy" for x in xs):  # NWS's own word for heavy fog
@@ -2652,7 +2664,7 @@ def road_points(c, passes):
 
 def road_alerts(slug, now, tz):
     """[(starts later?, words, what NWS says, [places])] for a road page, worst first within now and later (snow and ice
-    before the rest at the same severity); None when NWS's alerts did not load. NWS splits one storm by zone: the same words and text at several places are one entry."""
+    before the rest at the same severity, then the one at more of our passes); None when NWS's alerts did not load. NWS splits one storm by zone: the same words and text at several places are one entry."""
     got = ROAD_NWS.get(slug)
     if not got or got["alerts"] is None:
         return None
@@ -2660,7 +2672,7 @@ def road_alerts(slug, now, tz):
     for f, at in got["alerts"]:
         if x := alert_span(f["properties"], now, tz):
             found.setdefault(x, []).extend(at)
-    rank = lambda x: (*x[0][:2], not WINTER.search(x[0][3]), *x[0][2:])
+    rank = lambda x: (*x[0][:2], not WINTER.search(x[0][3]), *x[0][2:4], -len(got.get("passes", set()) & set(x[1])), x[0][4])
     return [(late, words, what, list(dict.fromkeys(at))) for (late, _, _, words, what), at in sorted(found.items(), key=rank)]
 
 
@@ -5599,7 +5611,8 @@ def build():
         hub_pts = {st: [(p["name"].split(" (")[0], p["lat"], p["lon"]) for p in passes if p["state"] == st or p["slug"] in edge[st]]
                    for st in HUB_STATES}
         weather.refresh_area([x[1:] for pts in [*road_pts.values(), *hub_pts.values()] for x in pts], HUB_STATES)
-        ROAD_NWS.update({slug: weather.along(pts, fetched) for slug, pts in road_pts.items()})
+        named = {c["slug"]: {x["name"].split(" (")[0] for x in c.get("related") or []} for c in roads}
+        ROAD_NWS.update({slug: {**weather.along(pts, fetched), "passes": named[slug]} for slug, pts in road_pts.items()})
         STATE_NWS.update({st: weather.statewide(st, pts, fetched) for st, pts in hub_pts.items()})
     except Exception as ex:  # an NWS answer changing shape must never stop the deploy
         print(f"road alerts failed: {type(ex).__name__}: {ex}")
