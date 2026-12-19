@@ -420,3 +420,11 @@
    (3) Tombstone's card said '1 to 3 in of new snow' over 'rain more likely than snow at the top'. NWS's square is 350 ft above the road, so its snow was ignored as a height effect, but the snow level was above the square too.
    outlook_numbers() now counts the square's snow (or rain) when the snow level is on the far side of the square as well. Willamette changed the same way (NWS: 'Rain And Snow' overnight).
    QA: 8 made-up rules, 6 made-up WSDOT reports, made-up ODOT reports (no key in the sandbox), old/new builds on the same data differ on the 9 expected pages only. Live: 93 pages 200.
+   2026-12-19 14:26Z (31124cc) RULE ON THE ROAD UP, SNOW DEPTH, 'NOT REPORTED'. Found by reading the live pages. (1) Bennett Pass said 'carry chains or traction tires' at the top and on the boards while ODOT required chains on White River,
+   the climb from US 26; only the answers further down said so, because next_worse() compares the colour and both are red. Now next_rule(): when a joining section REQUIRES chains or traction tires (chain_rank() 3 and up) and the pass's own rule is
+   weaker, the top line and the board row say 'Stricter on the road up ...: chains or traction tires required, White River' ('On the road up' when the pass has no rule). Advice alone stays in the answers; nothing on a closed pass; not repeated when the
+   rule is already the word next_worse() shows. Works for ODOT, Idaho 511 and MDT sections, also on Idaho pages and Teton (verdict(top=True)).
+   (2) Tollgate's 'Snow beside the road' was 236 in (32 in the evening before: a slip at ODOT, the field is typed by hand). Over SNOW_DEPTH_MAX (150 in) the page now says 'Not clear: ODOT's report says 236 in, which may be a typing mistake'.
+   A smaller slip (63 for 36) is not caught: would need the last depth kept in the history.
+   (3) 'Snow on the road changed ... from "None reported" to "Not reported"' (Ochoco, Stinkingwater; Willamette the other way) is no longer a change: differs() is the test for the board line and the 24 h count; the 24 h list still shows both stretches.
+   QA: 13 made-up road-up cases, 5 histories, 4 depths; old/new builds on the same data (ODOT made up, no key here) differ on the 7 expected pages only.
