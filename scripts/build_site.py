@@ -81,47 +81,57 @@ def latest_run():
         return os.path.dirname(runs[-1]), json.load(f)
 
 
-STALE_MAX = timedelta(hours=3)        # D37b: show our last copy of a refused camera only while it is this fresh
-STALE_HOSTS = {"511.idaho.gov": "Idaho"}  # D37b is about Idaho's server refusing our runners (Q34) only
+STALE_MAX = timedelta(hours=3)        # D37b: show our last copy of a camera we could not fetch only while it is this fresh
+STALE_HOSTS = {"511.idaho.gov": "Idaho"}  # D37b: the server that refuses our runners (Q34)
 STALE_BUDGET_S = 75
 
 
+def refused_host(m):
+    return any(h in (m.get("url") or "") for h in STALE_HOSTS)
+
+
+def unanswered(m):
+    """The agency's server did not answer, failed (HTTP 5xx) or sent half an image: says nothing about the camera. A 404, a 403
+    outside Idaho or the agency's own 'unavailable' card is an answer: no old copy may stand in for it."""
+    return bool(m.get("no_answer") or m.get("problem") == "truncated" or re.match(r"HTTP Error 5\d\d", m.get("error") or ""))
+
+
 def stale_fill(run_dir, manifest, fetched):
-    """Fill refused Idaho cameras with our last copy (D37b): first from the copy the run before left in keep/
-    (scripts/keep.py), then from our HF archive, then, when the archive has none or can't be reached, from an older keep/."""
-    need = {(m["pass"], m["cam"]): m for m in manifest.get("cams", []) if not m.get("saved")
-            and any(h in (m.get("url") or "") for h in STALE_HOSTS)}
+    """Fill the cameras we could not fetch with our last copy (D37b): first from the copy the run before left in keep/
+    (scripts/keep.py), then from our HF archive, then, when the archive has none or can't be reached, from an older keep/.
+    From 2026-12-19 for every agency: at 06:09Z Caltrans's and NDDOT's servers were silent for one run, and 92 + 12 cameras
+    were missing from their pages for 15 minutes although we had copied them 15 minutes before."""
+    need = {(m["pass"], m["cam"]): m for m in manifest.get("cams", []) if not m.get("saved") and (refused_host(m) or unanswered(m))}
     if not need or not run_dir:
         return 0
     kept, fresh = keep.cam_copies(need, fetched)
 
     def use_kept():
         n = 0
-        for k, (path, t) in kept.items():
+        for k, (path, t, own) in kept.items():
             if not need[k].get("saved"):
-                need[k].update(saved=True, stale_src=path, stale_t=t)
+                need[k].update(saved=True, stale_src=path, stale_t=t, **own)
                 n += 1
         return n
 
     n = use_kept() if fresh else 0
     if n:
-        print(f"D37b: {n} of {len(need)} refused cameras shown from the last run's copy (< 3 h old)")
-    n += stale_fill_hf(run_dir, manifest, fetched)
+        print(f"D37b: {n} of {len(need)} missed cameras shown from the last run's copy (< 3 h old)")
+    # a copy kept by the run before this one already holds our newest image of every camera: a camera it lacks has none under 3 h
+    n += stale_fill_hf(run_dir, {k: m for k, m in need.items() if not m.get("saved") and (refused_host(m) or not fresh)}, fetched)
     if not fresh:
         m = use_kept()
         if m:
-            print(f"D37b: {m} of {len(need)} refused cameras shown from an earlier run's copy (< 3 h old)")
+            print(f"D37b: {m} of {len(need)} missed cameras shown from an earlier run's copy (< 3 h old)")
         n += m
     return n
 
 
-def stale_fill_hf(run_dir, manifest, fetched):
-    """D37b (owner 2026-12-09): an Idaho camera we could not fetch this run shows the last image we did fetch, from our
-    own HF archive (raw/<date>/<HHMM>/<pass>/<cam>.jpg), when it is under 3 h old. No request goes to Idaho. The copy
+def stale_fill_hf(run_dir, need, fetched):
+    """D37b (owner 2026-12-09): a camera we could not fetch this run shows the last image we did fetch, from our
+    own HF archive (raw/<date>/<HHMM>/<pass>/<cam>.jpg), when it is under 3 h old. No request goes to the agency. The copy
     is kept outside out/ (so hf_push never re-archives it as new) and is never read: read_cams ran before the build on
     this run's own files. Marks the manifest entries in memory only (saved, stale_src, stale_t); returns how many."""
-    need = {(m["pass"], m["cam"]): m for m in manifest.get("cams", []) if not m.get("saved")
-            and any(h in (m.get("url") or "") for h in STALE_HOSTS)}
     if not need or not run_dir or not os.environ.get("HF_TOKEN"):
         return 0
     import time as _time
@@ -164,26 +174,26 @@ def stale_fill_hf(run_dir, manifest, fetched):
                     except (KeyError, TypeError, ValueError):
                         first = ot
                     if first > fetched - STALE_MAX:
-                        found[k] = (f'{folder}/{k[0]}/{k[1]}.jpg', first)
+                        found[k] = (f'{folder}/{k[0]}/{k[1]}.jpg', first, {a: m[a] for a in ("lm", "since") if m.get(a)} if m.get("lm") else {})
         tmp = tempfile.mkdtemp(prefix="stale-")
 
         def get(item):
-            k, (path, ot) = item
+            k, (path, ot, own) = item
             dst = os.path.join(tmp, k[0], f"{k[1]}.jpg")
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy(hfraw.local(path), dst)
-            return k, dst, ot
+            return k, dst, ot, own
 
         n = 0
         with cf.ThreadPoolExecutor(6) as ex:
             for fut in cf.as_completed([ex.submit(get, it) for it in found.items()], timeout=max(5, STALE_BUDGET_S - (_time.monotonic() - t0))):
                 try:
-                    k, dst, ot = fut.result()
+                    k, dst, ot, own = fut.result()
                 except Exception:  # noqa: BLE001
                     continue
-                need[k].update(saved=True, stale_src=dst, stale_t=ot)
+                need[k].update(saved=True, stale_src=dst, stale_t=ot, **own)
                 n += 1
-        print(f"D37b: {n} of {len(need)} refused cameras shown from our own copy (< 3 h old)")
+        print(f"D37b: {n} of {len(need)} missed cameras shown from our own copy (< 3 h old)")
         return n
     except Exception as ex:  # anything odd: the cameras stay 'offline', as before D37b
         print("D37b stale_fill failed:", type(ex).__name__, str(ex)[:150])
@@ -494,17 +504,33 @@ def missed_cams(cams, credit, place):
 
 
 def old_cls(m, fetched):
-    """' cam--old' for a camera card whose image is over OLD_IMG_MIN old (a D37b copy says its age itself)."""
-    return " cam--old" if not m.get("stale_t") and old_image(m, fetched) else ""
+    """' cam--old' for a camera card whose image is over OLD_IMG_MIN old (a D37b copy without an image time says its age itself)."""
+    return " cam--old" if (m.get("lm") or not m.get("stale_t")) and old_image(m, fetched) else ""
+
+
+def copy_why(m):
+    """Why the card shows our copy and not this check's image (stale_fill)."""
+    who = next((v for h, v in CAM_HOSTS.items() if h in (m.get("url") or "")), "The agency")
+    if m.get("no_answer"):
+        why = f"{who}’s camera server did not answer this check."
+    elif m.get("problem") == "truncated":
+        why = f"The image {who} sent this check was cut off."
+    elif unanswered(m):
+        why = f"{who}’s camera server had an error this check."
+    else:
+        who = next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), "The agency")
+        why = f"{who}’s camera server is refusing our newer requests."
+    return f'<span class="cam__stale">{"Our last copy. " if m.get("lm") else ""}{why}</span>'  # without an image time the line above says 'Our copy from'
 
 
 def cam_when(m, fetched, checked, tz):
     """Caption time for one camera, on every page: 'Image 6:15 AM PST (2 min old)' when the agency gives the image's own
     time; 'Same image since 5:02 AM MST' when it does not but keeps sending a photo we first got over OLD_IMG_MIN ago
-    (Monida Pass, 2026-12-16); for a D37b copy when we copied it and why; else 'checked <run time>'. Over OLD_IMG_MIN the
+    (Monida Pass, 2026-12-16); a D37b copy says why it is one, with the image's own time or else when we copied it; else 'checked <run time>'. Over OLD_IMG_MIN the
     card is greyed (old_cls, and the page script while it stays open) and says 'Old image'."""
     st = m.get("stale_t")
-    if not st:
+    if not st or m.get("lm"):
+        copied = copy_why(m) if st else ""
         t, exact = image_time(m)
         if not t or not (exact or old_image(m, fetched)):
             return f'<time datetime="{fetched.isoformat()}">checked {checked}</time>'
@@ -515,14 +541,13 @@ def cam_when(m, fetched, checked, tz):
         age = f'<span data-img="{t.isoformat()}">{ago}</span>'
         if not exact:
             return (f'<time datetime="{t.isoformat()}">Same image since {at.strftime("%-I:%M %p %Z")}{day}</time>'
-                    f'<span class="cam__old">At least {age}: it may not show the road now</span>')
+                    f'<span class="cam__old">At least {age}: it may not show the road now</span>{copied}')
         return (f'<time datetime="{t.isoformat()}">Image {at.strftime("%-I:%M %p %Z")}{day} ({age})</time>'
-                f'<span class="cam__old">Old image: it may not show the road now</span>')
+                f'<span class="cam__old">Old image: it may not show the road now</span>{copied}')
     mins = max(0, int((fetched - st).total_seconds() // 60))
     ago = f"{mins}m ago" if mins < 60 else f"{mins // 60}h {mins % 60}m ago" if mins % 60 else f"{mins // 60}h ago"
-    who = next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), "The agency")
     return (f'<time datetime="{st.isoformat()}">Our copy from {st.astimezone(tz).strftime("%-I:%M %p")} ({ago})</time>'
-            f'<span class="cam__stale">{who}’s camera server is refusing our newer requests.</span>')
+            f'{copy_why(m)}')
 
 
 def local(ts, tz=TZ):

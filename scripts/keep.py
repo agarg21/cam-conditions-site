@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A small copy of what the next page build needs, carried from run to run in the GitHub Actions cache (folder keep/).
 
-Why: the pages take their 24 h official history and the last images of refused Idaho cameras (D37b) from our private
+Why: the pages take their 24 h official history and the last images of cameras we could not fetch (D37b: Idaho's refusals;
+from 2026-12-19 any agency whose server is silent) from our private
 Hugging Face dataset. On 2026-12-16 07:42-07:49Z Hugging Face answered every request with 429 (too many requests): that
 deploy had no history, no "changed" notes and no Idaho images, and the run's status rows were lost.
 
@@ -9,8 +10,8 @@ Public data only (this repo's caches can be read by fork pull requests): officia
 Never our readings, labels or anything else from the dataset.
 
   keep/status/<date>.jsonl          today's and yesterday's official status rows, as history/ holds them after the build
-  keep/cams/index.json              {"saved_at": run time, "cams": {"<pass>/<cam>": {"url", "t"}}}
-  keep/cams/<pass>/<cam>.jpg        the newest image fetched from a D37b host, at most MAX_AGE old
+  keep/cams/index.json              {"saved_at": run time, "cams": {"<pass>/<cam>": {"url", "t", "lm"?, "since"?}}}
+  keep/cams/<pass>/<cam>.jpg        the newest image we got from each camera, at most MAX_AGE old (387 cameras, ~17 MB)
 
   keep/nws/<lat>_<lon>.json         the last NWS alerts and forecast for each point (written by nws.py itself)
 
@@ -34,15 +35,10 @@ import nws
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEEP = os.path.join(ROOT, "keep")
 STATUS, CAMS = os.path.join(KEEP, "status"), os.path.join(KEEP, "cams")
-HOSTS = ("511.idaho.gov",)      # same hosts as build_site.STALE_HOSTS
 MAX_AGE = timedelta(hours=3)    # same limit as build_site.STALE_MAX
 SEEN = os.path.join(KEEP, "seen.json")
 SEEN_AGE = timedelta(days=2)    # forget a camera we got no image from for this long
 FRESH = timedelta(minutes=50)   # saved by the run before this one: nothing newer can be in the dataset
-
-
-def refusable(url):
-    return any(h in (url or "") for h in HOSTS)
 
 
 def cams_index():
@@ -55,8 +51,8 @@ def cams_index():
 
 
 def cam_copies(need, fetched):
-    """{(pass, cam): (file, time)} of the kept images for `need` ({(pass, cam): manifest row}) under MAX_AGE old, and
-    whether this copy was written by a recent run."""
+    """{(pass, cam): (file, time, the image's own times as collect/seen wrote them)} of the kept images for `need`
+    ({(pass, cam): manifest row}) under MAX_AGE old, and whether this copy was written by a recent run."""
     saved_at, idx = cams_index()
     out = {}
     for k, m in need.items():
@@ -67,7 +63,7 @@ def cam_copies(need, fetched):
         except (TypeError, KeyError, ValueError):
             continue
         if x.get("url") == m.get("url") and fetched - MAX_AGE < t <= fetched and os.path.isfile(path):
-            out[k] = (path, t)
+            out[k] = (path, t, {a: x[a] for a in ("lm", "since") if x.get(a)} if x.get("lm") else {})
     return out, bool(saved_at and timedelta(0) <= fetched - saved_at <= FRESH)
 
 
@@ -144,11 +140,12 @@ def save_cams():
     _, idx = cams_index()
     for m in man.get("cams", []):
         src = os.path.join(run_dir, str(m.get("pass")), f'{m.get("cam")}.jpg')
-        if m.get("saved") and refusable(m.get("url")) and os.path.isfile(src):
+        if m.get("saved") and os.path.isfile(src):
             dst = os.path.join(CAMS, str(m["pass"]), f'{m["cam"]}.jpg')
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy(src, dst)
-            idx[f'{m["pass"]}/{m["cam"]}'] = {"url": m["url"], "t": m.get("since") or man["fetched_at"]}
+            idx[f'{m["pass"]}/{m["cam"]}'] = {"url": m["url"], "t": m.get("since") or man["fetched_at"],
+                                              **{a: m[a] for a in ("lm", "since") if m.get(a)}}
     live = {}
     for k, x in idx.items():
         path = os.path.join(CAMS, f"{k}.jpg")

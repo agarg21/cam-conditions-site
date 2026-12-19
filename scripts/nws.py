@@ -98,6 +98,7 @@ def what(text):
     weather statements). Whole sentences only: an unusually long one ends at the last full sentence within WHAT_MAX."""
     m = re.search(r"^\*\s*WHAT\s*\.\.\.(.*?)(?=\n\s*\n|\n\s*\*|\Z)", text or "", re.S | re.M)
     w = " ".join(m[1].split()) if m else ""
+    w = re.sub(r"\b(\d{1,2}), (\d{3})(?= (?:feet|ft)\b)", r"\1,\2", w)  # NWS's own line break or space: "above 3, 500 feet" (Seattle, Eureka)
     if len(w) > WHAT_MAX:
         w = w[:w.rfind(". ", 0, WHAT_MAX) + 1]  # no sentence ends in time: nothing
     return w
