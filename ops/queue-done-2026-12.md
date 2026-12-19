@@ -443,3 +443,11 @@
   traffic is the headline with its checkpoint ("All traffic held at Applegate"), answers "Is it open?" in Caltrans's words, and stands before the chain code; "Do I need chains?" quotes only chain sentences; "W" answers "Snow on the
   road?" with "Possible". A code not on the chart that comes with a sentence is shown in Caltrans's words, never swallowed. Level of HT and ESC is "snowice" (red), not "closed": Caltrans does not say closed.
   QA: 9 made-up rows through caltrans_status(), 4 made-up storms built in full (72 views at 320/390/1280: 0 overflow, 0 errors), old/new builds on today's real feed are identical (93 pages).
+
+- Q38, 2026-12-19 20:25Z (2f39650): **snow just past the "Next 12 hours".** Read on all 93 live pages the day before the Sierra storm: Donner's card led with "No new snow forecast" while NWS had 10 to 16 in for Sunday and 16 to 22 in for Sunday
+  night at the pass, a screen further down. Now snow_after() adds one line in NWS's own words, "After these 12 hours: 10 to 16 in of new snow possible Sunday and 16 to 22 in on Sunday night" (periods that start within AFTER_HOURS = 36, an inch
+  or more; a period already begun counts only when its snow in the window is none or under 3 h of it is inside). Prefix AFTER keeps it off the boards (fc_note()). Also on the California road pages' card, with an alert or without.
+  Under a winter alert with no amount in the window (Loup Loup: "Heavy snow expected", chance 10%; Deadman Pass Oregon) the card now says "No / Little or no new snow forecast in these 12 hours". An alert is "around Meadows Drive" (Bennett),
+  not "over" it: "over" stays for a summit, pass or hill (wa_alerts.where()).
+  QA: 10 made-up forecasts, 6 places, 2 board notes; old/new builds on the same data: 48 pass and 7 road pages gain the line, nothing else changed but NWS's own updates; 36 local views at 320/390/1280: 0 overflow, 0 errors. ODOT and Idaho reports missing (no keys here).
+  Live 20:44Z (20 min after the push, it waited for the run before): 93 pages 200, 55 carry the line, 24 live views clean.
