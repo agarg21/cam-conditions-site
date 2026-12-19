@@ -60,6 +60,8 @@
    FIX 2026-12-19 (5f923e7): an NWS text shared by two alerts is split, each alert quotes only its own part (nws.own_part()); freezing fog swallows plain fog of the same hours; notes in queue-done-2026-12.md.
    FIX 2026-12-19 (94184bc): road pages name a chain rule in plain words in counts and headline (rule_kind()), WSDOT's chain rules count on I-90 and I-82, and the snow level line no longer contradicts NWS's own snow; notes in queue-done-2026-12.md.
    FIX 2026-12-19 (31124cc): chains required on the way up stand at the top and on the boards (next_rule(), Bennett); a snow depth over 150 in is marked as a possible typing mistake (Tollgate); 'None reported' against 'Not reported' is no change (differs()); notes in queue-done-2026-12.md.
+   FIX 2026-12-19 (0764c25): water on the road (ODOT 'Standing Water / Flooding', I-84 at Deadman Pass) stands at the top, on the boards, in the answers, the history and the road pages' lists (water_in()); notes in queue-done-2026-12.md.
+   STILL TO READ (made-up cases only so far): WSDOT's, Idaho 511's, MDT's, NDDOT's and Iowa DOT's real words for water on the road in the Sunday to Tuesday storm (WATER_WORDS): grep the live pages for 'water' and 'flood', and check none is missed.
    NEXT: the dated checks above from Sunday 12-20.
    P3: NWS's forecast text can lag about 1 h (their cache), so 'possible tonight' shrinks late. MEASURED 2026-12-19, do not redo: NWS's neighbouring square at the pass's height is no better (queue-done-2026-12.md).
    P3: /roads/i-90-washington/ quotes Snoqualmie's chain rule twice when both directions say the same (pass page says it once, 'both directions').

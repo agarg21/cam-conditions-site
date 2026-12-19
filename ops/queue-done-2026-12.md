@@ -428,3 +428,10 @@
    A smaller slip (63 for 36) is not caught: would need the last depth kept in the history.
    (3) 'Snow on the road changed ... from "None reported" to "Not reported"' (Ochoco, Stinkingwater; Willamette the other way) is no longer a change: differs() is the test for the board line and the 24 h count; the 24 h list still shows both stretches.
    QA: 13 made-up road-up cases, 5 histories, 4 depths; old/new builds on the same data (ODOT made up, no key here) differ on the 7 expected pages only.
+- Q38, 2026-12-19 16:17Z run (0764c25), water on the road. Found by reading the live pages: ODOT's report for Meacham (I-84 over Deadman Pass, both directions, 6:44 AM PST) said "Standing Water / Flooding",
+  but the chain advice is the label and hid it: not at the top of the pass page, not on the boards, and I-84's list named only the icy sections. In the same code a report that says only "Flooding", "Flooded" or "Water over roadway"
+  would have shown as a green "Clear road" (classify() knew only "standing water").
+  Now WATER_WORDS / water_in() (the agency's own clause; flood watch, warning, advisory and "no flooding" don't count), water_said() (the pass's own report + Idaho's special conditions; '' when closed), water_next() (road up),
+  water_lines() (top of the page), water_tag() / road_water_tag() (boards), a "Water on the road?" answer only when reported, "wa" in the history rows (older rows are read from their road words), hot_list() names flooded sections
+  (rank 3, with covered roads, before "spots"), nd_level() and iowa_level() know the words too. The road page's headline stays the worst level (ice before water).
+  QA: 16 made-up wordings, 4 road-up sections, 2 histories, 4 cut lists; old/new builds on the same data (ODOT rebuilt from the 12-18 listing with 4 flooded reports) differ on the 8 expected pages only.
