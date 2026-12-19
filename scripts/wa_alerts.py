@@ -88,6 +88,9 @@ _OVER = re.compile(r"\b(?:re-?opened|no longer|not closed|no (?:\w+ ){0,2}closur
 _LATER = re.compile(r"\b(?:will|may|might|could|to) (?:also |both |fully |temporarily |completely |be )*closed?\b", re.I)
 _MAYBE = re.compile(r"\b(?:planned|scheduled|possible|potential|expected|upcoming|intermittent|"
                     r"rolling|periodic) (?:\w+ ){0,3}closures?\b|\bclosures? (?:is|are|may be|will be) (?:planned|scheduled|possible|expected)\b|\b(?:expect|prepare for|plan for)\b[^.;]*\bclosures?\b", re.I)
+_IF = re.compile(r"\b(?:should (?:an?|any|another|further|longer|extended|additional|conditions|it|the (?:road|roadway|highway|pass))|if|in case(?: of)?|in the event(?: of)?|unless)\b"
+                 r"(?! (?:the|this|current)(?: \w+)? closure)(?![^.;,]*\b(?:remains?|stays?|still) closed)[^.;,]*\bclos(?:ed?|ures?)\b"
+                 r"|\bclosures? becomes? (?:necessary|needed|required)\b", re.I)  # "will provide an update should an extended closure become necessary" (Stevens, 2026-12-19): open
 _START = re.compile(r"\b(?:from|beginning|starting|starts?|at|on|tonight|tomorrow|overnight|nightly|(?:mon|tues|wednes|thurs|fri|satur|sun)day|may|might|could)\b", re.I)
 _SOME = re.compile(r"\bclosed to (?:all )?(?:commercial|trucks?|semis?|oversized?|vehicles? (?:over|towing|pulling)|trailers?)\b", re.I)
 
@@ -99,7 +102,7 @@ _SHORT = {"eastbound": "EB", "westbound": "WB", "northbound": "NB", "southbound"
 
 def shuts_now(sentence, route):
     """The part of this sentence of a WSDOT pass report that closes this road now, or ''. A "closed" or "closure" does, unless it plainly
-    says something less: a lane or a ramp, some vehicles, a closure still to come or over, or another road."""
+    says something less: a lane or a ramp, some vehicles, a closure still to come, over or only possible, or another road."""
     for c in _CLAUSE.split(sentence):
         m = _CLOS.search(c)
         if not m:
@@ -109,7 +112,7 @@ def shuts_now(sentence, route):
             before = last  # "Due to a crash in the right lane, US 2 is closed"
         roads = _ROAD.findall(before) or (_ROAD.findall(sentence[:sentence.find(c)]) if c != sentence else [])
         if (_LESS.search(re.sub(r"\ball (?:\w+ )?lanes?\b", "", before, flags=re.I)) or _OVER.search(c) or _SOME.search(c)
-                or _MAYBE.search(c) or (_LATER.search(c) and _START.search(c)) or (roads and all(_key(r) != _key(route) for r in roads))):
+                or _MAYBE.search(c) or _IF.search(c) or (_LATER.search(c) and _START.search(c)) or (roads and all(_key(r) != _key(route) for r in roads))):
             continue
         return c
     return ""
