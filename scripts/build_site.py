@@ -2355,7 +2355,8 @@ def snow_said(nws, snow, t0, t1):
     if not out or most < total(snow, t0, t1) / 25.4:
         return ""
     amt, maybe, name = out[0]
-    words = f"{amt} of new snow{maybe} {name}" + "".join(f" and {w} {n}" for w, _, n in out[1:])
+    # "and 4 to 6 in Saturday" (Lookout, the first real two-period card, 2026-12-19) reads as "in Saturday": a named day gets "on"
+    words = f"{amt} of new snow{maybe} {name}" + "".join(f" and {w} {'on ' if n[:1].isupper() else ''}{n}" for w, _, n in out[1:])
     return words[0].upper() + words[1:]
 
 
@@ -3605,8 +3606,11 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
                      f'<span class="status-mark {cls}">Cameras: {e(words)}</span>'
                      f'<span class="history__answers">Our reading of the camera images, not an official report</span></li>')
     start_note = (f" Our history for this pass starts {day(t0)}{hm(t0)}." if (t1 - t0).total_seconds() < 23 * 3600 else "")
-    changes = sum(spans[i][0] != spans[i - 1][0] for i in range(1, len(spans)))
+    kept = without_gaps(rows)
+    changes = sum(hist_key(a) != hist_key(b) for (a, _), (b, _) in zip(kept, kept[1:]))
     lead = "No change in the official report." if changes == 0 else f"{changes} change{'s' if changes > 1 else ''} in the official report."
+    if len(kept) < len(rows):
+        lead += f" For part of that time {e(dot)} had no current report."
     strip = f'<div class="history__strip" aria-hidden="true">{"".join(segs)}</div>'
     if not official:
         strip = cam_row
@@ -3632,22 +3636,45 @@ def hist_key(r):
     return (r["lv"], r["lb"], r.get("op"), r.get("ch"), r.get("sn"))
 
 
+NO_REPORT_WORDS = re.compile(r"(no report|none|n/?a)?", re.I)
+
+
+def no_report(r):
+    """This check found no report at all (a report whose wording we can't place is also "unknown", but it has wording)."""
+    return r["lv"] == "unknown" and bool(NO_REPORT_WORDS.fullmatch((r.get("road") or "").strip().rstrip(".")))
+
+
+def without_gaps(rows):
+    """[(row, the agency had no report just before it?)], oldest first, without the checks that found none between two reports.
+
+    ODOT and Idaho 511 drop a report when it expires and post the next one minutes or hours later. The road did not change
+    twice: on 2026-12-19 Lolo's row said "was No current report" when the report before it was "Wet" and the new one "Slush",
+    and Lost Trail counted 5 changes for 1. A missing report at either end of the rows stays: nothing to compare it with.
+    """
+    real = [i for i, r in enumerate(rows) if not no_report(r)]
+    if not real:
+        return [(r, False) for r in rows]
+    return [(r, i > real[0] and not no_report(r) and no_report(rows[i - 1])) for i, r in enumerate(rows)
+            if not (no_report(r) and real[0] < i < real[-1])]
+
+
 def last_change(rows):
     """The newest change in the official report among this pass's last 24 hours of rows (oldest first).
 
-    Returns (time, what changed, what it was[, what it is now]) or None when nothing changed. An answer (chains, snow)
-    carries its new value too, because the board row shows no answers of its own. Same key as history_html,
-    so the board and the pass page always agree.
+    Returns (time, what changed, what it was, what it is now or None, after a stretch without a report?) or None when nothing
+    changed. An answer (chains, snow) carries its new value too, because the board row shows no answers of its own. Same key
+    and same rows (without_gaps) as history_html's count, so the board and the pass page always agree.
     """
+    rows = without_gaps(rows)
     for i in range(len(rows) - 1, 0, -1):
-        a, b = rows[i - 1], rows[i]
+        (a, _), (b, gap) = rows[i - 1], rows[i]
         if hist_key(a) != hist_key(b):
             if a["lb"] != b["lb"]:
-                return b["_t"], None, a["lb"]
+                return b["_t"], None, a["lb"], None, gap
             for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow on the road", "sn")):
                 if a.get(k) != b.get(k):
-                    return b["_t"], q, a.get(k) or "Not reported", b.get(k) or "Not reported"
-            return b["_t"], None, a["lb"]
+                    return b["_t"], q, a.get(k) or "Not reported", b.get(k) or "Not reported", gap
+            return b["_t"], None, a["lb"], None, gap
     return None
 
 
@@ -3701,14 +3728,15 @@ def changed_tag(ch, now, tz):
     """Board-row note for a change in the official report in the last 24 hours; empty when none."""
     if not ch:
         return ""
-    t, what, was, *now_is = ch
+    t, what, was, now_is, gap = ch
     lt = t.astimezone(tz)
     when = (lt.strftime("%a ") if lt.date() != now.astimezone(tz).date() else "") + lt.strftime("%-I:%M %p")
     head = f"{what} changed" if what else "Changed"
+    tail = " (no report in between)" if gap else ""
     if now_is:
         return (f'<span class="pass-row__changed">{head} {when} from \u201c{e(was)}\u201d '
-                f'to \u201c{e(now_is[0])}\u201d</span>')
-    return f'<span class="pass-row__changed">{head} {when}, was \u201c{e(was)}\u201d</span>'
+                f'to \u201c{e(now_is)}\u201d{tail}</span>')
+    return f'<span class="pass-row__changed">{head} {when}, was \u201c{e(was)}\u201d{tail}</span>'
 
 
 def zoned(html, tz, board_tz, now):
