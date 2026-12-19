@@ -2338,6 +2338,7 @@ def alerts_at(nws, now, tz):
 
 
 LATER = "Later: "  # starts an outlook() line about an alert that begins after the next OUTLOOK_HOURS
+AFTER = "After these 12 hours: "  # starts the line with NWS's snow amounts just past the window (snow_after()); never on the boards
 AHEAD = "Looking ahead: "  # the same for an NWS outlook, which can be about today too ("Saturday morning through Monday")
 
 
@@ -2426,6 +2427,7 @@ def hazard_words(kinds, t0, t1, hm):
 
 
 SNOW_SAID = re.compile(r"New snow accumulation of (less than |around )?(?:(\d+) to )?(\d+|one|half an)(?:-| )?inch(?:es)?( possible)?")
+AFTER_HOURS = 36  # how far ahead snow_after() looks: to the end of the next day and night
 PERIOD_MIN = timedelta(hours=3)  # a forecast period counts for the card when this much of it is inside the next OUTLOOK_HOURS
 
 
@@ -2463,6 +2465,35 @@ def snow_said(nws, snow, t0, t1):
     # "and 4 to 6 in Saturday" (Lookout, the first real two-period card, 2026-12-19) reads as "in Saturday": a named day gets "on"
     words = f"{amt} of new snow{maybe} {name}" + "".join(f" and {w} {'on ' if n[:1].isupper() else ''}{n}" for w, _, n in out[1:])
     return words[0].upper() + words[1:]
+
+
+def snow_after(nws, snow, t0, t1):
+    """NWS's own words for an inch or more of new snow in the forecast periods after the window and within AFTER_HOURS: "3 to 7 in
+    of new snow possible Sunday and 16 to 22 in on Sunday night", or "". On 2026-12-19, the day before a Sierra storm, the card
+    at Donner led with "No new snow forecast"; the 16 to 22 in were a screen further down. A period that has begun inside the
+    window counts only when its snow there is none (Stevens: "Snow after 10pm", window to midnight) or too little of it is inside."""
+    out = []
+    for x in nws.get("periods") or []:
+        try:
+            s, f = datetime.fromisoformat(x["startTime"]), datetime.fromisoformat(x["endTime"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        a = max(s, t0)
+        if f <= t1 or s >= t0 + timedelta(hours=AFTER_HOURS) or (t1 - a >= PERIOD_MIN and total(snow, a, t1) > 0):
+            continue
+        m = SNOW_SAID.search(x.get("detailedForecast") or "")
+        if not m:
+            continue
+        how, lo, hi, maybe = m.groups()
+        hi = {"one": 1, "half an": 0.5}.get(hi) or int(hi)
+        if hi < 1 or how == "less than " and hi <= 1:
+            continue
+        out.append((f"{lo} to {hi} in" if lo else f"{(how or '').strip()} {hi} in".strip(), maybe or "", period_words(x.get("name") or "")))
+    if not out:
+        return ""
+    amt, maybe, name = out[0]
+    more = [f"{w} {'on ' if n[:1].isupper() else ''}{n}" for w, _, n in out[1:]]
+    return f"{amt} of new snow{maybe} {name}" + "".join(f"{' and' if i == len(more) - 1 else ','} {w}" for i, w in enumerate(more))
 
 
 def outlook_numbers(nws, elev_ft, now, tz, place, there):
@@ -2504,6 +2535,10 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
             lines.append(f"{amt}{when}.")
         else:
             label = f"{amt}{when}"
+    dry = not (sn_in >= 0.1 or said) and any(WINTER.search(w) for w in words)
+    snow_at = len(lines)  # "no new snow in these hours" under a winter alert goes here
+    if after := snow_after(nws, snow, t0, t1):
+        lines.append(f"{AFTER}{after}.")
     ice_in = total(ice, t0, t1) / 25.4
     if ice_in >= 0.01:
         if label:
@@ -2532,6 +2567,10 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
     p_max = round(max(v for _, _, v in pop))
     lvl_above = bool(lvl) and min(v for _, _, v in lvl) * 3.28084 > elev_ft
     pop_line = f"Chance of rain or snow: up to {p_max}%." if p_max >= 10 else "Dry: chance of rain or snow under 10%."
+    if dry:
+        # A winter alert heads the card and these hours have no amount (Loup Loup, 2026-12-19: "Winter Storm Warning until 4 PM
+        # Sun", "Heavy snow expected" and a 10% chance): say so, as the card does when there is no alert
+        lines.insert(snow_at, f"{'Little or no' if snows else 'No'} new snow forecast in these {OUTLOOK_HOURS} hours.")
     pop_at = len(lines)  # the chance line goes here unless it becomes the label (no snow, ice or freezing headline)
     if lvl and p_max >= 30:
         lo = int(round(min(v for _, _, v in lvl) * 3.28084, -2))
@@ -2658,7 +2697,7 @@ def fc_note(o):
 
     soon = ""
     if label.startswith("NWS "):
-        snow = next((x for x in lines if "of new snow" in x), None)
+        snow = next((x for x in lines if "of new snow" in x and not x.startswith(AFTER)), None)
         soon = label + (f"; {snow_words(snow)}" if snow else "")
     elif "of new snow" in label:
         soon = f"NWS forecast: {snow_words(label)}"

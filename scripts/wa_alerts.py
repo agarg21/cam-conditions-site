@@ -177,10 +177,12 @@ def maybe_shut(found):
 
 
 def where(r, found):
-    """'at the summit', 'over the summit', '22 mi east of the summit'."""
+    """'at the summit', 'over the summit', 'around Lebec', '22 mi east of the summit'."""
     lo, hi = r["mp"][0] - found["ref"], r["mp"][1] - found["ref"]
     if lo <= 1 and hi >= -1:
-        return f"at {found['anchor']}" if hi - lo <= 2 else f"over {found['anchor']}"
+        # a road goes over a summit, a pass or a hill, not over a street or a town ("over Meadows Drive", Bennett, 2026-12-19)
+        top = re.search(r"\b(summit|pass|hill)$", found["anchor"], re.I)
+        return f"{'at' if hi - lo <= 2 else 'over' if top else 'around'} {found['anchor']}"
     a, b = sorted((round(abs(lo)), round(abs(hi))))
     return (f"{b} mi" if a == b else f"{a} to {b} mi") + f" {found['sides'][0] if hi < 0 else found['sides'][1]} of {found['anchor']}"
 
