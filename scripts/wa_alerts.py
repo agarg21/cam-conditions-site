@@ -11,7 +11,8 @@ mileposts in the sentence and from the point (config/wa-mileposts.json). Config 
 """
 import html
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 REPORT_CATS = ("Road Report", "Pass Report")  # road condition reports, not alerts
 SKIP_CATS = ("Rest Area",)
@@ -118,21 +119,47 @@ def shuts_now(sentence, route):
     return ""
 
 
+# Work that will stop traffic, or traffic stopped now: "Advance Notice: Avalanche control planned for US 2 Stevens Pass on 12/20/2026 at 4:00am.
+# Eastbound traffic will be stopped at milepost 59 (scenic) ..." (2026-12-19). It is not the road surface and not a closure now.
+_NOTICE = re.compile(r"^advanced? notice\b|\b(?:avalanche|rock ?fall|rock|blasting) (?:control|work|mitigation|reduction|blasting)\b[^.]*\b(?:planned|scheduled|will|expected|possible|tonight|tomorrow|at \d)"
+                     r"|\btraffic (?:will|may) be (?:stopped|held)\b|\btraffic (?:is|has been) (?:\w+ )?(?:stopped|held)\b", re.I)
+_NOTICE_AT = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4}),? (?:at|from|starting at|beginning at) (\d{1,2})(?::(\d{2}))? ?([ap])\.?m\b", re.I)
+NOTICE_HOURS = 6  # WSDOT: avalanche control "generally takes from 30 minutes to 2 hours"; a notice still in the report this long after its start is old
+
+
+def notice_when(note, now):
+    """"ahead" before the start a notice gives, "over" NOTICE_HOURS after it, '' in between or when it gives no date and time."""
+    if not (m := _NOTICE_AT.search(note)):
+        return ""
+    mo, d, y, h, mi, half = m.groups()
+    try:
+        start = datetime(int(y), int(mo), int(d), int(h) % 12 + (12 if half.lower() == "p" else 0), int(mi or 0), tzinfo=ZoneInfo("America/Los_Angeles"))
+    except ValueError:
+        return ""
+    return "ahead" if now < start else "over" if now > start + timedelta(hours=NOTICE_HOURS) else ""
+
+
 def _elsewhere(sentence, route):
     roads = _ROAD.findall(sentence)
     return bool(roads) and all(_key(x) != _key(route) for x in roads)
 
 
-def pass_report(text, restrictions, route):
+def pass_report(text, restrictions, route, now=None):
     """WSDOT's pass report is a person's free text: the road surface, then often a closure with its stretch, cause and detour, which may be
     nowhere else (White Pass, 2026-12-18: not on the alert list). Returns {"road": the text on one line, "surface": without the closure, "shut": the
     sentences on a closure in force now, "way": "eastbound" when only one direction is closed, "note": a closure that is not one now,
-    "quiet": the note is only that the road has reopened, or about another road, so it needs no place at the top}."""
+    "quiet": the note is only that the road has reopened, about another road or long past, so it needs no place at the top, "notice": the note
+    is about work that stops traffic (_NOTICE), "when": notice_when()}."""
+    notice = False
     parts = [x for line in re.split(r"[\r\n]+", text or "") for x in SENTENCE.split(" ".join(line.split())) if x.strip(" .")]
     first = next((i for i, x in enumerate(parts) if _CLOS.search(x) and shuts_now(x, route)), None)
     if first is not None:  # what follows ("no detour is available") belongs to the closure
         tail = [x for x in parts[first + 1:] if _SURFACE.match(x) and not _CLOS.search(x)]
         surface, shut, note = parts[:first] + tail, [x for x in parts[first:] if x not in tail], []
+    elif (n := next((i for i, x in enumerate(parts) if _NOTICE.search(x) and not _elsewhere(x, route)), None)) is not None:
+        tail = [x for x in parts[n + 1:] if _SURFACE.match(x)]  # what follows (where traffic stops, how long) belongs to the notice
+        note = [x for x in parts if _CLOS.search(x) and x not in parts[n:]] + [x for x in parts[n:] if x not in tail]
+        surface, shut, notice = [x for x in parts if x not in note], [], True
     else:
         note = [x for x in parts if _CLOS.search(x)]
         surface, shut = [x for x in parts if x not in note], []
@@ -142,7 +169,9 @@ def pass_report(text, restrictions, route):
         ways = {w for w in WAYS if re.search(rf"\b{w}\b", now, re.I) or re.search(rf"\b{_SHORT[w]}\b", now)}
     one = min(ways) if len(ways) == 1 and ways <= set(WAYS) else ""
     say = lambda xs: ". ".join(x.strip().rstrip(".") for x in xs)
-    return {"road": " ".join((text or "").split()), "surface": say(surface), "shut": say(shut), "way": one, "note": say(note), "quiet": all(_OVER.search(x) or _elsewhere(x, route) for x in note), "closed": bool(shut or ways)}
+    when = notice_when(say(note), now or datetime.now(ZoneInfo("America/Los_Angeles"))) if notice else ""
+    return {"road": " ".join((text or "").split()), "surface": say(surface), "shut": say(shut), "way": one, "note": re.sub(r"^(?:advanced? )?notice\b:?\s*", "", say(note), flags=re.I), "quiet": when == "over" or all(_OVER.search(x) or _elsewhere(x, route) for x in note), "closed": bool(shut or ways),
+            "notice": notice, "when": when}
 
 
 def on_pass(p, rows, points, km, ref=None):

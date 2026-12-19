@@ -3484,11 +3484,12 @@ def alerts_open(found, level, road, state, why="", said=None):
         if said:  # the closure's own sentences; the road surface is the answer further down
             return (f'Closed {said["way"]}' if said["way"] else "Closed"), f'{dot}\u2019s pass report: {said_quote(said["shut"], 420)}'
         return "Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure."
-    note, quiet = (said or {}).get("note"), (said or {}).get("quiet")
+    note, quiet = (said or {}).get("note"), (said or {}).get("quiet") or (said or {}).get("when") == "ahead"
+    gives = " gives notice" if (said or {}).get("notice") else ""
     said = why or f"{dot}'s {report} doesn't mention a closure"
     if note and not any(r["closed"] for r in wa_alerts.maybe_shut(found)):
         here = "" if not found else f' Its alert list, checked {hm(found["t"], found.get("tz", TZ), True)}, has no closure now on {found["road"]}.' if not wa_alerts.maybe_shut(found) else ""
-        return "No closure reported" if quiet else f"See {dot}\u2019s report", f"{dot}\u2019s {report}: {said_quote(note)}.{here}"
+        return "No closure reported" if quiet else f"See {dot}\u2019s report", f"{dot}\u2019s {report}{gives}: {said_quote(note)}.{here}"
     if not found:
         return "No closure reported", f"{said}. Its list of crashes and closures did not load at this check."
     if some := wa_alerts.maybe_shut(found):
@@ -4504,7 +4505,21 @@ def report_top(st, dot):
     said = (st or {}).get("said")
     if not said or wa_alerts.shut(alerts_of(st)) or not (said["shut"] or (said["note"] and not said["quiet"])):
         return ""
-    return f'{dot} pass report: {said_quote(said["shut"] or said["note"])}'
+    return f'{dot} pass report{", notice" if said["notice"] and not said["shut"] else ""}: {said_quote(said["shut"] or said["note"])}'
+
+
+def report_words(st):
+    """Board row: the agency's road wording. A WSDOT notice of work that will stop traffic stands apart from it (notice_tag)."""
+    said = (st or {}).get("said") or {}
+    return said["surface"] if said.get("notice") else (st or {}).get("road") or ""
+
+
+def notice_tag(st):
+    """Board row: that notice, its first sentence. Nothing once it is long past, or while the pass is closed."""
+    said = (st or {}).get("said") or {}
+    if not said.get("notice") or said["quiet"] or said["closed"]:
+        return ""
+    return f'<span class="pass-row__chains">WSDOT notice: {e(said_quote(said["note"], 110))}</span>'
 
 
 def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=None):
@@ -5824,6 +5839,9 @@ def build():
     past, new_rows, changes, fc_notes, page_caps, fc_gaps = {}, [], {}, {}, {}, set()  # fc_gaps: no NWS alerts or forecast
     old_rows = hist.load(fetched)
     for r in old_rows:
+        if (r["p"] == "stevens-pass" and r["lv"] == "closed" and "2026-12-19T21:50" < r["t"] < "2026-12-20T00:00"
+                and (r.get("road") or "").startswith("Compact snow and ice. Advance Notice: Avalanche control planned")):
+            r.update(lv="snowice", lb=LEVELS["snowice"][1], op="No closure reported")  # our misreading of a planned closure, not WSDOT's words; drop after 2026-12-21
         past.setdefault(r["p"], []).append(dict(r, ch=r.get("cx") or r.get("ch")))  # the exact chain answer; "ch" is stored coarse
     nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h
@@ -6230,8 +6248,8 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<li><a class="pass-row" href="/passes/{p["slug"]}/">{shield(p["route"])}'
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
-            f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") else e((st or {}).get("road") or "")}</span>'
-            f'{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}'
+            f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") else e(report_words(st))}</span>'
+            f'{notice_tag(st)}{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
