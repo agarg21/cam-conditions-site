@@ -1400,8 +1400,8 @@ def mdt_status(run_dir, p):
     return st
 
 
-def road_next(run_dir, p, fetched):
-    """Official sections of the road up to the pass (config mdt_next, idaho_next, odot_next): the ones that join the pass's own at either
+def road_next(run_dir, p, fetched, roads=None):
+    """Official sections of the road up to the pass (config mdt_next, idaho_next, odot_next), and Idaho 511's events there (idaho_up): the ones that join the pass's own at either
     end, checked 2026-12-18 against the end points in each agency's own map. MacDonald Pass read "Wet" and "Snow on the road?
     None reported" while MDT had both sides of it Snow Covered; Monida said "Wet" (Idaho 511) while MDT had Icy Patches on the
     Montana side. Words are the agency's own; never part of the pass's own status or history."""
@@ -1419,6 +1419,46 @@ def road_next(run_dir, p, fetched):
         for x in read(data, p):
             h = (fetched - x["updated"]).total_seconds() / 3600 if x.get("updated") else 0
             out.append(dict(x, dot=dot, own=own, old_h=h if h >= STALE_HOURS else None, late_t=lt["t"] if lt and not own else None))
+    return out + (idaho_up(run_dir, p, roads or {}) if p.get("idaho_up") else [])
+
+
+def idaho_up(run_dir, p, roads):
+    """Crashes, closures and work that Idaho 511 lists on the Idaho side of a pass in another state (config idaho_up: Teton's ID 33 from
+    Driggs, Raynolds' ID 87), as more lines of road_next(). Until 2026-12-19 both pages had only the road surface there, so a closed
+    ID 33 would not have been on the Teton page. Never part of the pass's own status: that road is in Wyoming or Montana."""
+    spec = p["idaho_up"]
+    road = f'{spec["route"]} between {spec["from"]} and {spec["to"]}'
+    base = {"dot": "Idaho 511", "own": False, "lv": "unknown", "word": "", "surface": ""}
+    try:
+        found = idaho_road_events(run_dir, dict(p, route=spec["route"], idaho_road=spec), roads)
+    except Exception as ex:
+        print(f"Idaho 511 alerts failed for {p['slug']} ({spec['route']}): {type(ex).__name__}: {ex}")
+        found = None
+    if found is None:
+        return [dict(base, line=f"Crashes and closures on {road}: Idaho 511\u2019s list did not load at this check")]
+    shut, maybe, out = wa_alerts.shut(found), wa_alerts.maybe_shut(found), []
+    new = [r for r in found["rows"] if not r["old"] and not r["later"]]
+    hot = [] if shut else [r for r in new if r in maybe] + [r for r in new if not r["planned"] and r["off"] <= wa_alerts.SUMMIT_MI
+                                                            and r["type"] in ("accidentsAndIncidents", "closures")]
+    for r in found["rows"][:CLOSURES_MAX]:
+        at = wa_alerts.where(r, found)
+        if at.startswith("over "):  # this road ends at the state line: nothing here is "over" the pass
+            at = f"the last {-r['mp'][0]:.0f} mi to {found['anchor']}"
+        place = spec["route"] + (" " if at.startswith("at ") else ", ") + at
+        x = dict(base, short=place, where=place, words=[r["cat"]], also=f'{alert_quote(r)} ({alert_meta(r, found, False)})')
+        if r in shut:
+            x.update(lv="closed", word=f'Closed {r["way"]}'.strip())
+            x["words"] = [x["word"]]
+            print(f"Idaho 511 alerts: {p['slug']}: {x['word']}, {place}")
+        elif hot and r is hot[0]:  # one at the top of the page; the others are in the list
+            x.update(hot=True, word=r["cat"])
+        out.append(x)
+    if len(found["rows"]) > CLOSURES_MAX:
+        out.append(dict(base, line=f'{len(found["rows"]) - CLOSURES_MAX} more events on {road}: see Idaho 511'))
+    if not shut and not maybe:
+        out.append(dict(base, line=f"No closure listed: Idaho 511\u2019s event list, checked {hm(found['t'], found['tz'], True)}, has none on {road}"
+                        + (" right now; one is listed for other hours or days" if any(r["later"] and r["full"] for r in found["rows"]) else "")
+                        + (f". It doesn\u2019t cover {p['route']} over the pass" if p["state"] in NOT_CARRIED else "")))
     return out
 
 
@@ -1503,13 +1543,13 @@ LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]  # worst firs
 
 def next_worse(nxt, st, level):
     """[(the agency's word, [sections])], worst first, for the joining sections with snow, ice or a closure that the pass
-    itself does not have; else []."""
+    itself does not have, and a new crash near the pass ("hot"); else []."""
     if "Severe Driving Conditions" in (st or {}).get("road", "") and level == "caution":
         level = "snowice"  # MDT's own ranking puts it above snow
-    worse = [x for x in nxt or [] if x["lv"] in ("closed", "snowice")
-             and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level)]
+    worse = [x for x in nxt or [] if x.get("hot") or (x["lv"] in ("closed", "snowice")
+             and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level))]
     by = {}
-    for x in sorted(worse, key=lambda x: LEVEL_ORDER.index(x["lv"])):
+    for x in sorted(worse, key=lambda x: 0.5 if x.get("hot") else LEVEL_ORDER.index(x["lv"])):
         by.setdefault(x["word"], []).append(", ".join(
             [x.get("short") or x["where"]] + ([] if x["own"] else [x["dot"]]) + ([f"reported {age_words(x['old_h'])} ago"] if x.get("old_h") else [])))
     return list(by.items())
@@ -1543,7 +1583,7 @@ def next_html(nxt, tz):
 
     def other(dot):
         return f'<a href="{links[dot]}">{e(dot)}</a>'
-    li = "".join(f"<li>{other(x['dot'])}\u2019s report for the other side did not load at this check</li>" if x.get("lost") else
+    li = "".join(f"<li>{other(x['dot'])}\u2019s report for the other side did not load at this check</li>" if x.get("lost") else f"<li>{e(x['line'])}</li>" if x.get("line") else
                  f"<li>{e(x['where'])}{'' if x['own'] else ', ' + other(x['dot'])}: {words(x)}</li>" for x in nxt or [])
     return f'<dt>Road up to the pass</dt><dd><ul class="answers__list">{li}</ul></dd>' if li else ""
 
@@ -1565,6 +1605,8 @@ def next_answers(nxt, rows):
     for q, a, d in rows:
         if q == "Open?" and shut and a == "No closure reported":
             a, d = "Closed on the road up", f"{said(shut, 'word')} on the road up to the pass, below."
+        elif q == "Open?" and shut and a.startswith("Check "):  # Teton: we carry no report for the pass itself
+            d = f"{d} {said(shut, 'word')} on the road up to the pass, below."
         elif q == "Chains?" and chains and a in ("Not reported", "None reported"):
             a, d = "On the road up", f"{said(chains, 'chains')} on the road up to the pass, below."
         elif q == "Chains?" and a not in NO_CHAIN_RULE and (more := [x for x in chains if chain_rank(chain_answer([x["chains"]])) > chain_rank(a)]):
@@ -3201,11 +3243,11 @@ def alert_quote(r, size=ALERT_QUOTE):
     return f"\u201c{t}\u201d" if len(t) <= size else f"\u201c{t[:size].rsplit(' ', 1)[0].rstrip(',;:.')}\u2026\u201d"
 
 
-def alert_meta(r, found):
+def alert_meta(r, found, place=True):
     """'westbound, 6 mi west of the summit, updated 5:51 AM PST': what the agency's sentence may not say (ODOT: its delay estimate too)."""
     up, tz = r["updated"], found.get("tz", TZ)
     old = up and REPORTS.fetched - up > timedelta(days=6)
-    return ", ".join(t for t in (r["way"], wa_alerts.where(r, found), r.get("impact", ""),
+    return ", ".join(t for t in (r["way"], wa_alerts.where(r, found) if place else "", r.get("impact", ""),
                                  f"updated {up.astimezone(tz):%b %-d, %Y}" if old else f"updated {hm(up, tz, True)}" if up else "") if t)
 
 
@@ -5538,7 +5580,7 @@ def build():
             if age_h >= STALE_HOURS:
                 st["stale_h"] = age_h
         try:
-            nxt = nexts[p["slug"]] = road_next(run_dir, p, fetched) if run_dir else []
+            nxt = nexts[p["slug"]] = road_next(run_dir, p, fetched, id_roads) if run_dir else []
         except Exception as ex:
             print(f"road up to the pass failed for {p['slug']}: {type(ex).__name__}: {ex}")
             nxt = []
@@ -5988,7 +6030,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>Washington:</strong> cameras, mountain pass reports, and alerts on crashes and closures from <a href="https://wsdot.com/travel/real-time/mountainpasses">WSDOT</a>.</li>
 <li><strong>Oregon:</strong> cameras, road and weather reports, and incidents (crashes, closures, road work) from the Oregon Department of Transportation, via the <a href="https://www.tripcheck.com/">TripCheck</a> API.</li>
 <li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>.</li>
-<li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras, road conditions, and events (crashes, closures, road work) on the Idaho passes from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
+<li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras, road conditions, and events (crashes, closures, road work) on the Idaho passes and on the Idaho side of Teton Pass and Raynolds Pass, from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
