@@ -484,7 +484,9 @@ def idaho_road_points():
     from build_site import decode_polyline, idaho_place, norm_route
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, "..", "config", "passes.json")) as f:
-        passes = [p for p in json.load(f)["ready"] if p.get("idaho_road")]
+        # idaho_up: the Idaho side of a pass in another state (Teton: ID 33, Raynolds: ID 87), miles from the state line or the pass
+        passes = [dict(p, route=p["idaho_up"]["route"], idaho_road=p["idaho_up"]) if p.get("idaho_up") else p
+                  for p in json.load(f)["ready"] if p.get("idaho_road") or p.get("idaho_up")]
     st, body = get("https://511.idaho.gov/api/v3/get/winterroads?key=" + key + "&format=json")
     by = {str(r["Id"]): r for r in json.loads(body)} if st == 200 else {}
     st2, body2 = get("https://511.idaho.gov/api/v2/get/event?key=" + key + "&format=json")

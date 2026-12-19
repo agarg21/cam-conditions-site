@@ -2283,7 +2283,7 @@
     "10645"
    ],
    "mdt_where": "the Idaho line over Raynolds Pass to the junction with US 287",
-   "idaho_next": ["620"],
+   "idaho_next": ["620"], "idaho_up": {"segs": ["620"], "route": "ID 87", "from": "Henry\u2019s Lake", "to": "the Montana line", "sides": ["south", "north"], "anchor": "Raynolds Pass"},
    "cams": [
     {
      "title": "MT 87 near Raynolds Pass, looking south",
@@ -2412,7 +2412,7 @@
    "between": "Victor, Idaho and Jackson, Wyoming",
    "official_url": "https://www.wyoroad.info/highway/conditions/roadclosures.html",
    "official_find": "On its statewide list, look for WY 22, \u201cBetween Wilson and the Idaho State Line\u201d.",
-   "idaho_next": ["634"],
+   "idaho_next": ["634"], "idaho_up": {"segs": ["634"], "route": "ID 33", "from": "Driggs", "to": "the Wyoming line", "sides": ["northwest", "southeast"], "anchor": "the Wyoming line"},
    "cams": [
     {
      "title": "WY 22 at Teton Pass",
