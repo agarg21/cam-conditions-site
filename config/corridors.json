@@ -986,6 +986,16 @@
    "state": "OR",
    "route": "US 26",
    "source": "odot-rw",
+   "odot_shared": [
+    {
+     "hwy": "004",
+     "mp": [
+      92.08,
+      97.29
+     ],
+     "spot": "at Madras, on the part shared with US 97"
+    }
+   ],
    "order": "west-east",
    "tz": "America/Los_Angeles",
    "between": "from the Coast Range summit west of Portland over Mount Hood, through Warm Springs, Prineville and John Day to Brogan Hill",

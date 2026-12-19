@@ -153,13 +153,27 @@ def on_pass(p, found_rows, now):
             "report": "road report", "road": f'{p["route"]} between {spec["from"]} and {spec["to"]}'}
 
 
+def shared(c, r):
+    """The incident cut to the part of another route that this road page's route follows (corridors.json "odot_shared"), else None.
+
+    ODOT lists a stretch with two route numbers under one of them: US 26 through Madras is only ever "US97" (highway 004)."""
+    for s in c.get("odot_shared") or []:
+        if r["hwy"] != int(s["hwy"]) or not r["mps"]:
+            continue
+        a, b = max(r["mps"][0], s["mp"][0]), min(r["mps"][1], s["mp"][1])
+        if a < b or a == b and r["mps"][0] == r["mps"][1]:  # a work zone that ends where the shared part starts is not on it
+            return dict(r, mps=(a, b), spot=s["spot"])
+    return None
+
+
 def on_road(c, found_rows, now, same):
-    """Every incident on a road page's route (corridors.json), matched by ODOT's route name, in the page's order. Projects that ODOT says
-    have no effect on traffic are left out."""
+    """Every incident on a road page's route (corridors.json), matched by ODOT's route name or on a part shared with another route, in
+    the page's order. Projects that ODOT says have no effect on traffic are left out."""
     i = 0 if c.get("order") == "south-north" else 1
     out = []
     for r in found_rows:
-        if same(r["route"], c["route"]) and (r["closed"] or not r["calm"]):
+        r = r if same(r["route"], c["route"]) else shared(c, r)
+        if r and (r["closed"] or not r["calm"]):
             mp = "" if not r["mps"] else f"MP {r['mps'][0]:g}" + (f" to {r['mps'][1]:g}" if r["mps"][1] != r["mps"][0] else "")
             out.append(dict(r, at_words=", ".join(t for t in (r["way"], mp, r["spot"]) if t),
                             old=not (r["fresh"] and r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
