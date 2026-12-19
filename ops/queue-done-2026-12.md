@@ -435,3 +435,11 @@
   water_lines() (top of the page), water_tag() / road_water_tag() (boards), a "Water on the road?" answer only when reported, "wa" in the history rows (older rows are read from their road words), hot_list() names flooded sections
   (rank 3, with covered roads, before "spots"), nd_level() and iowa_level() know the words too. The road page's headline stays the worst level (ice before water).
   QA: 16 made-up wordings, 4 road-up sections, 2 histories, 4 cut lists; old/new builds on the same data (ODOT rebuilt from the 12-18 listing with 4 flooded reports) differ on the 8 expected pages only.
+
+- Q38, 2026-12-19 18:26Z (926c388): **every Caltrans chain-control code.** Found while rehearsing Sunday's Sierra storm on made-up feeds: Caltrans's chart (cwwp2.dot.ca.gov/documentation/cc/cc-chart.htm)
+  lists 18 codes, we read R-0 to R-3, TS and closures. The rest fell to "unknown", and one R-0 row elsewhere on the route then made the page green: with "HT" (all traffic held) at Applegate, Donner and I-80 said "No chain
+  controls now". No such code has been in the feed we read so far (12-19: 829 R-0, 5 ROAD CLOSED, 2 garbled rows), so no page was wrong; D3 (I-80, US 50) uses HT, ESC, VM and the truck codes, D2 (Shasta) W and R-1 Modified.
+  Now: CC_CODES (level, short name, strictness), CC_TRUCKS (TS, TH, TTA, TTS, TTSD, MIN, MAX: own line, never the colour), cc_read() for one row, cc_where() / cc_at() for the place in a headline. Held, escorted and metered
+  traffic is the headline with its checkpoint ("All traffic held at Applegate"), answers "Is it open?" in Caltrans's words, and stands before the chain code; "Do I need chains?" quotes only chain sentences; "W" answers "Snow on the
+  road?" with "Possible". A code not on the chart that comes with a sentence is shown in Caltrans's words, never swallowed. Level of HT and ESC is "snowice" (red), not "closed": Caltrans does not say closed.
+  QA: 9 made-up rows through caltrans_status(), 4 made-up storms built in full (72 views at 320/390/1280: 0 overflow, 0 errors), old/new builds on today's real feed are identical (93 pages).

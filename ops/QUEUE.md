@@ -62,6 +62,8 @@
    FIX 2026-12-19 (31124cc): chains required on the way up stand at the top and on the boards (next_rule(), Bennett); a snow depth over 150 in is marked as a possible typing mistake (Tollgate); 'None reported' against 'Not reported' is no change (differs()); notes in queue-done-2026-12.md.
    FIX 2026-12-19 (0764c25): water on the road (ODOT 'Standing Water / Flooding', I-84 at Deadman Pass) stands at the top, on the boards, in the answers, the history and the road pages' lists (water_in()); notes in queue-done-2026-12.md.
    STILL TO READ (made-up cases only so far): WSDOT's, Idaho 511's, MDT's, NDDOT's and Iowa DOT's real words for water on the road in the Sunday to Tuesday storm (WATER_WORDS): grep the live pages for 'water' and 'flood', and check none is missed.
+   FIX 2026-12-19 (926c388): the California pages read every chain-control code on Caltrans's own chart, not only R-0 to R-3 (traffic held, escorted or metered, R-1 for trucks, 'watch for snow', truck rules); notes in queue-done-2026-12.md (CC_CODES, cc_read()).
+   STILL TO READ (made-up cases only so far): the first real HT, ESC, VM, W, R-1 MODIFIED or truck code (grep the live California pages for 'held', 'escorted', 'metered', 'watch for snow', 'trucks only').
    NEXT: the dated checks above from Sunday 12-20.
    P3: NWS's forecast text can lag about 1 h (their cache), so 'possible tonight' shrinks late. MEASURED 2026-12-19, do not redo: NWS's neighbouring square at the pass's height is no better (queue-done-2026-12.md).
    P3: /roads/i-90-washington/ quotes Snoqualmie's chain rule twice when both directions say the same (pass page says it once, 'both directions').
