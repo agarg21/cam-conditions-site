@@ -387,3 +387,6 @@
   (transgis/catalog layer 166, read once 12-19; row in config/SOURCES.md): US 26 follows US 97 from MP 92.08 (end of hwy 053) to 97.29 (start of hwy 360); mileposts 93.12 to 96.04 do not exist on the ground (milepoint equation). or_incidents.shared()
   cuts a longer work zone or closure to that part and names the place 'at Madras, on the part shared with US 97'; a row that only touches the junction from the north or south is left out. The live US 97 road work at Madras (MP 91.58 to 97.3) is
   the first real row. ODOT's US 197 uses hwy 004 too, with lower mileposts. Not added: US 26 with US 20 (hwy 007 MP 246.39 to 266.82, Vale to Ontario), east of what the page covers.
+- Q38 FIXED 2026-12-19: WSDOT's second report for the closed White Pass (8:25 PM PST; now milepost 135 to 183) has 'Pass Closed' for both directions where the chain rule stood. The page said 'Closed ... chains not reported', the board 'Chains changed
+  8:38 PM from "Traction tires required ..." to "Not reported"' instead of when it closed. Now hist_key() ignores chains and surface while the label is exactly 'Closed' (a one-direction closure has its own label and keeps them), so the row says 'Changed
+  5:53 PM, was "Snow or ice on the road"'; status_line leaves the chain words out when there is no rule; 'Do I need chains?' says 'WSDOT lists no chain rule while the pass is closed'.

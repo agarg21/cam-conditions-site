@@ -3321,6 +3321,9 @@ def alerts_top(st):
     return f"{found['dot']} alert, {alert_meta(hot[0], found)}: {alert_quote(hot[0])}" if hot else ""
 
 
+SHUT_ONLY = re.compile(r"(?:(?:pass|road) )?closed\.?", re.I)  # what WSDOT writes where the chain rule stood when it closes a pass
+
+
 def answers(st, level, state):
     """Plain answers to what drivers search for: open? chains? snow on the road?
 
@@ -3373,6 +3376,8 @@ def answers(st, level, state):
         ans = "Not reported"
     if chains:
         detail = same_dirs(chains)
+        if ans == "Not reported" and level == "closed" and all(SHUT_ONLY.fullmatch(t.strip()) for _, t in chains):
+            detail = f"{dot} lists no chain rule while the pass is closed: {detail}"
     elif chain_feed:
         detail = (f"Caltrans: \u201c{road.rstrip('.')}\u201d" if road else "Caltrans\u2019s chain-control list did not load at this check."
                   if st.get("cc_lost") else "Caltrans chain-control points on this highway.")
@@ -3633,6 +3638,11 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
 
 
 def hist_key(r):
+    """What has to differ for a change. On a fully closed road ("Closed eastbound" is another label) the chain rule and the surface don't
+    count: WSDOT takes them off its report some time after it closes a pass, and White Pass's row then said "Chains changed ... to Not
+    reported" instead of when it closed (2026-12-19)."""
+    if r["lv"] == "closed" and r["lb"] == LEVELS["closed"][1]:
+        return (r["lv"], r["lb"], r.get("op"), None, None)
     return (r["lv"], r["lb"], r.get("op"), r.get("ch"), r.get("sn"))
 
 
@@ -4265,7 +4275,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
         if st.get("age_h") is not None and (up + timedelta(hours=st["age_h"])).date() != up.date():
             when += up.strftime(", %b %-d")
     old = " (old report)" if st and st.get("stale_h") else ""
-    ch = (": no chain rules reported" if chains == "None reported" else f": {e(chain_words(chains))}") if st and chains else ""
+    ch = (": no chain rules reported" if chains == "None reported" else f": {e(chain_words(chains))}") if st and chains and not (level == "closed" and chains in NO_CHAIN_RULE) else ""
     asof = f", as of our {hm(late['t'], tz)} check (not loaded since)" if late and late["shown"] else ""
     src = st["no_report"] + " at this check" if st and st.get("no_report") else f"Official {e(dot)} report{when}{old}{asof}{ch}" if st else (
         f"We don\u2019t carry {e(dot)}\u2019s official report here" if state in NOT_CARRIED else

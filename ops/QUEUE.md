@@ -51,6 +51,7 @@
    SHIPPED 2026-12-19 (f12d1fe): Washington pass reports are read sentence by sentence (wa_alerts.pass_report): the closure's words at the top, one direction, planned/partial/reopened/other road; notes in queue-done-2026-12.md.
    READ 2026-12-19: the first real WSDOT closure on a pass (White Pass, US 12 MP 151 to 183, collision) was ONLY in the pass report, never on the alert list: 'alert list has none' is weak evidence. A flagged WSDOT alert on a pass is still to come.
    STILL TO READ (made-up cases only so far): WSDOT's real words for a one-direction closure, for planned avalanche work, for a reopening (White Pass when it opens), and I-90's headline 'Closed eastbound at Snoqualmie Pass'.
+   READ + FIXED 2026-12-19: when WSDOT closes a pass it soon writes 'Pass Closed' in place of the chain rule (White Pass, 8:25 PM PST): no longer a 'change', no 'chains not reported' beside 'Closed' (hist_key()); notes in queue-done-2026-12.md.
    SHIPPED 2026-12-19: the US 26 page lists ODOT's alerts on the part it shares with US 97 at Madras (corridors.json `odot_shared`, hwy 004 MP 92.08 to 97.29 from ODOT GIS); notes in queue-done-2026-12.md.
    NEXT: (a) the dated checks above from Sunday 12-20; (b) when White Pass opens, read WSDOT's reopening words and that the page and board drop 'Closed'.
    P3 left: ND '1 of 749 were last updated', ND verdict could count rain on icy segments; NWS neighbouring square nearer the pass's height (Lookout); Pillow getdata() before 2027-10.
