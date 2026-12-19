@@ -20,7 +20,8 @@
    CHECK at the first real one (so far synthetic data only): California chain controls (NWS: snow at Donner Sunday night 12-20; read Donner, /roads/lake-tahoe/, /roads/i-80-california/); ND 'No Travel Advised' / 'Closed';
    an NWS outage; a Hugging Face 429.
    READ + FIXED 2026-12-19 (cd248d5): the first real feed outage (Caltrans and NDDOT silent for the 06:09Z check). Reports were honest; all their cameras vanished. Now our last copy (< 3 h) stands in, with its own time and the reason; notes in queue-done-2026-12.md.
-   STILL TO READ: the next silent server with the new code (grep the collect log for 'missed cameras shown').
+   READ 2026-12-19: the 08:24Z check was the next outage (Caltrans and NDDOT silent again, both together as at 06:09Z): 111 of 112 missed cameras stood in with their own times and the reason on 18 California and 2 ND pages. Works as built.
+   FIX 2026-12-19 (e07d37f, 4dc329e): an NWS outlook has no end time ('Hydrologic Outlook until 12 PM' was only when the message expires), comes after warnings and says 'rivers and flooding'; statements and outlooks quote NWS's opening sentences (nws.said()); notes in queue-done-2026-12.md.
    FIX 2026-12-17 20:36Z (23bb00e): the 8 California road pages too; notes in queue-done-2026-12.md (alert_places, what the one-point card leaves out, folded NWS texts, board rows name two kinds).
    FIX 2026-12-17 22:36Z (98116eb): the MT, ND and IA hubs show every NWS alert in the state; notes in queue-done-2026-12.md. STILL TO READ: the first real alert on the ND and IA hubs (made-up cases only so far), and spring river floods there (many one-county
    warnings with their own times: group them if they fill the card). A new Caltrans checkpoint outside the zones of alert_places would be missed: re-run the zone check when a California road page gets a new stretch.
