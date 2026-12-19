@@ -2252,6 +2252,11 @@ def alert_span(pr, now, tz):
         span = (f" from {hm(start)}{day(start, True) if end.date() != start.date() else ''} to {hm(end)}{day(end)}" if end
                 else f" from {hm(start)}{day(start)}{span}")
     sev = SEVERITY.index(pr.get("severity")) if pr.get("severity") in SEVERITY else len(SEVERITY)
+    if ev.endswith("Outlook") and not when(pr.get("ends")):
+        # An outlook is about the days ahead, and its only time is when the message expires: on 2026-12-19 "NWS Hydrologic
+        # Outlook until 12 PM" led three Oregon passes' cards while its text said Saturday morning through Monday. No time
+        # from us (NWS's words name the days), after everything else, and in words a driver knows.
+        return True, sev, start or now, f"NWS {ev}" + (" (rivers and flooding)" if ev.startswith("Hydrologic") else ""), pr.get("what") or ""
     return (bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS), sev, start or now, f"NWS {ev}{span}", pr.get("what") or "")
 
 

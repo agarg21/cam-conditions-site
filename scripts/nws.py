@@ -104,6 +104,34 @@ def what(text):
     return w
 
 
+HEADING = re.compile(r"[^.\n]{0,60}\.\.\.")  # "HAZARD...Wind gusts up to 40 mph", "Check road conditions..."
+SENTENCE_END = re.compile(r"(?<=[a-z0-9)%]{2})[.!](?=\s|$)")  # not the dot of "St. Regis" or "U.S. 12"
+
+
+def opening(text):
+    """The first sentences of an NWS statement or outlook word for word, up to WHAT_MAX, or "". They have no "* WHAT"
+    paragraph: until 2026-12-19 our pages named a "Special Weather Statement" without its freezing rain (I-29)."""
+    out = []
+    for x in re.split(r"\n\s*\n", text or ""):
+        x = re.sub(r"^\.\.\.[^\n]*?(\n[^\n]*?)?\.\.\.\s*", "", x.strip())  # a headline between dots
+        prose = (re.match(r"[A-Z]", x) and SENTENCE_END.search(x[-3:]) and not HEADING.match(x)
+                 and not re.search(r"www\.|https?:|&&|\$\$", x))
+        if prose:
+            out.append(" ".join(x.split()))
+        elif out:
+            break  # what follows a heading or a list would read as if it came right after
+    w = " ".join(out)
+    if len(w) > WHAT_MAX:
+        w = w[:max([m.end() for m in SENTENCE_END.finditer(w, 0, WHAT_MAX)], default=0)]
+    return w
+
+
+def said(p):
+    """What an alert says, in NWS's own words: its "WHAT" paragraph; a statement's or outlook's opening sentences."""
+    text = p.get("description")
+    return what(text) or (opening(text) if (p.get("event") or "").endswith(("Statement", "Outlook")) else "")
+
+
 def hourly(p):
     """NWS's 'weather' layer, what falls or hangs in the air hour by hour: [[validTime, [[weather, coverage, intensity], ...]], ...]."""
     out = []
@@ -118,7 +146,7 @@ def _fetch(k, part, d, timeout):
     """One part of one point, trimmed to what our pages use. Raises on anything unusable."""
     if part == "alerts":
         fs = _get(f"{API}/alerts/active?point={k}", timeout)["features"]
-        return [{"properties": {**{x: f["properties"].get(x) for x in ALERT}, "what": what(f["properties"].get("description"))}}
+        return [{"properties": {**{x: f["properties"].get(x) for x in ALERT}, "what": said(f["properties"])}}
                 for f in fs]
     if part == "point":
         p = _get(f"{API}/points/{k}", timeout)["properties"]
@@ -269,7 +297,7 @@ def refresh_area(points, hubs=(), budget=40):
         try:
             asked += 1
             fs = _get(f"{API}/alerts/active?area={','.join(states)}", min(2 * TIMEOUT, left))["features"]
-            v = [{"properties": {**{x: f["properties"].get(x) for x in ALERT}, "what": what(f["properties"].get("description"))},
+            v = [{"properties": {**{x: f["properties"].get(x) for x in ALERT}, "what": said(f["properties"])},
                   "zones": f["properties"].get("affectedZones") or [], "geometry": f.get("geometry")} for f in fs]
             _save(AREA, {"alerts": {"t": datetime.now(timezone.utc).isoformat(), "v": v, "states": states}})
             n = len(v)
