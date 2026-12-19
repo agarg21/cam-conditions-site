@@ -952,7 +952,7 @@ def odot_segments(run_dir, c):
         # the road surface alone, so the tally can count surface and chain rule separately (one report can carry both)
         surface = classify({"road": road, "restrictions": []}) if road else "unknown"
         road_kind = (road[:1].upper() + road[1:].lower()) if road else "No report"
-        kind = (chains[:1].upper() + chains[1:].lower()) if chains and (lv == "caution" or lv != surface) else road_kind
+        kind = rule_kind(chains) if chains and (lv == "caution" or lv != surface) else road_kind
         lons = [x for x in (odot_ends(r)[0][1], odot_ends(r)[1][1]) if isinstance(x, (int, float))]
         rows.append({"mp": min(m1, m2), "mp2": max(m1, m2), "dir": dirn, "where": odot_place(name),
                      "lon": min(lons) if lons else 0.0,
@@ -1051,9 +1051,16 @@ def wsdot_segments(run_dir, c):
         bare = road[:-1] if road.endswith(".") else road  # WSDOT ends some reports with a full stop: no "places.; Eastbound"
         cond = re.sub(r"\.(?=; )", "", "; ".join(x for x in [bare if restr else road] + restr if x)) or "No report"
         lv, said = classify(st), st["said"]
+        texts = [t.strip().rstrip(".") for _, t in st.get("restrictions", []) if t and t.strip()]
+        # counted on its own, as ODOT's is: I-90's row and counts said only "Compact snow and ice" while Snoqualmie required chains
+        chains = "" if said["closed"] or not chain_answer(texts) else texts[0] if len(set(texts)) == 1 else "; ".join(restr)
+        road_said = said["surface"] or bare
+        kind = (f'{st["label"] or "Closed"} at {wp["where"].split(" (")[0]}' if said["closed"] else  # not WSDOT's whole paragraph
+                kind_words(road_said, [rule_kind(chains)] if chains else texts, lv) or (rule_kind(chains) if chains else "No report"))
+        surface = (classify({"road": road_said, "restrictions": [], "said": said}),
+                   road_said[:1].upper() + road_said[1:].lower() or "No report") if chains else (lv, kind)
         rows.append({"mp": None, "mp2": None, "dir": "", "where": wp["where"], "lon": wp["lon"], "lat": wp.get("lat", 0.0), "cond": cond,
-                     "kind": f'{st["label"] or "Closed"} at {wp["where"].split(" (")[0]}' if said["closed"] else  # not WSDOT's whole paragraph
-                     kind_words(said["surface"] or bare, [t for _, t in st.get("restrictions", [])], lv) or "No report", "lv": lv, "note": "" if said["quiet"] else said["note"],
+                     "kind": kind, "lv": lv, "chains": chains, "surface": surface, "note": "" if said["quiet"] else said["note"],
                      "updated": st.get("updated"), "expired": wsdot_old(st.get("updated"))})
     for r in wsdot_alert_rows(run_dir, c):
         if r["cat"] not in WSDOT_REPORT_CATS:
@@ -1070,7 +1077,8 @@ def wsdot_segments(run_dir, c):
         kind = re.sub(r"^the (?:road|roads|roadway) (?:is|are)\s+", "", cond.rstrip(". "), flags=re.I)
         rows.append({"mp": None, "mp2": None, "dir": "" if r["dir"] == "Both Directions" else r["dir"].lower(),
                      "where": where or c["route"], "lon": r["lon"], "cond": cond,
-                     "kind": (kind[:1].upper() + kind[1:]) if kind else "No report", "lv": lv,
+                     "kind": (kind[:1].upper() + kind[1:]) if kind else "No report", "lv": lv, "chains": "",
+                     "surface": (lv, (kind[:1].upper() + kind[1:]) if kind else "No report"),
                      "updated": r["updated"], "expired": wsdot_old(r["updated"]), "lat": r["lat"]})
     return sorted(rows, key=lambda r: route_pos(c, r))
 
@@ -2459,9 +2467,13 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
             label = said
     # What NWS's hourly forecast says falls here. Its square counts for the pass only when it is not much higher (its snow may
     # be rain at the pass) or much lower (its rain may be snow at the pass) than the road.
-    off = (nws.get("elev_ft") or elev_ft) - elev_ft
-    snows = off < HEIGHT_GAP and bool({"snow", "snow_showers"} & set(kinds or ()))
-    rains = off > -HEIGHT_GAP and bool({"rain", "rain_showers", "drizzle"} & set(kinds or ()))
+    # Height is no reason when the snow level is above the square too (Tombstone, 2026-12-19: snow level 5,000 ft and up, square
+    # 4,573 ft, road 4,221 ft: "1 to 3 in of new snow" stood over "rain more likely than snow"), or all below it for rain.
+    cell = nws.get("elev_ft") or elev_ft
+    off = cell - elev_ft
+    lvls = [v * 3.28084 for _, _, v in lvl]
+    snows = (off < HEIGHT_GAP or bool(lvls) and min(lvls) > cell) and bool({"snow", "snow_showers"} & set(kinds or ()))
+    rains = (off > -HEIGHT_GAP or bool(lvls) and max(lvls) < cell) and bool({"rain", "rain_showers", "drizzle"} & set(kinds or ()))
     falls = "rain and snow" if rains and snows else "snow" if snows else "rain"
     p_max = round(max(v for _, _, v in pop))
     lvl_above = bool(lvl) and min(v for _, _, v in lvl) * 3.28084 > elev_ft
@@ -3085,6 +3097,15 @@ def chain_words(a):
     """The chain answer inside a sentence: 'Required, except ...' -> 'chains required, except ...'."""
     low = a[:1].lower() + a[1:]
     return low if re.search(r"^(?:carry|traction|chains)", low) else f"chains {low}"
+
+
+def rule_kind(text):
+    """An agency's chain rule as a short line for a road page's counts and headline. ODOT's strictest rule is three sentences
+    ("Chains Required. Traction tires allowed in place of chains on vehicles under 10,000 GVW ..."): put in lower case it read
+    '1 of 3 reports: chains required. traction tires allowed ... 10,000 gvw' (US 26, 2026-12-19). The section list quotes it."""
+    a = chain_answer([text])
+    w = chain_words(a) if a else text.strip().rstrip(".").lower()
+    return w[:1].upper() + w[1:]
 
 
 def list_time(lcs):
@@ -3855,10 +3876,12 @@ def road_chain_tag(segs):
     has = [s["chains"] for s in segs if s.get("chains")]
     if not has:
         return ""
-    worst = max(has, key=lambda t: (bool(re.search(r"required", t, re.I)), has.count(t)))
+    worst = max(has, key=lambda t: (chain_rank(chain_answer([t])), has.count(t)))
     where = f"in {len(has)} of {len(segs)} reports" if len(segs) > 1 else "in this report"
     strict = "strictest: " if len(set(has)) > 1 else ""
-    return f'<span class="pass-row__chains">Chain or tire rules {where}, {strict}\u201c{e(worst.strip().rstrip("."))}\u201d</span>'
+    said = worst.strip().rstrip(".")
+    said = f"\u201c{said}\u201d" if len(said) <= 110 else chain_words(chain_answer([said]) or said)  # as on a pass row (chain_tag)
+    return f'<span class="pass-row__chains">Chain or tire rules {where}, {strict}{e(said)}</span>'
 
 
 def pass_fact(p, name):
@@ -4790,8 +4813,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
                 by_kind.setdefault(s_["surface"], []).append(s_)
         for s_ in segs:
             if s_["chains"]:
-                rule = s_["chains"][:1].upper() + s_["chains"][1:].lower()
-                by_kind.setdefault((classify({"road": "", "restrictions": [("Chains and tires", rule)]}), rule), []).append(s_)
+                lv_ = classify({"road": "", "restrictions": [("Chains and tires", s_["chains"])]})
+                by_kind.setdefault((lv_, rule_kind(s_["chains"])), []).append(s_)
     else:
         for s_ in segs:
             by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
