@@ -93,11 +93,32 @@ def _get(url, timeout):
     return json.loads(b"".join(buf))
 
 
-def what(text):
+FOR_THE = re.compile(r"(?:^|(?<=[.!] ))For the (?:first |second |third |initial |current )?([A-Z][A-Za-z ]*? (?:Warning|Watch|Advisory|Statement|Risk))\b", re.I)
+
+
+def own_part(w, event):
+    """One NWS text often covers two alerts: "For the Winter Weather Advisory, snow. ... For the Winter Storm Warning, heavy
+    snow expected. ...". Only the sentences for `event`, word for word (plus what stands before the first "For the");
+    the whole text when it is not split this way or does not name the event. Until 2026-12-19 Rogers Pass quoted the
+    warning's 7 to 13 inches under the advisory that ended that morning, and nothing under the warning."""
+    ms = list(FOR_THE.finditer(w))
+    ends = [m.start() for m in ms[1:]] + [len(w)]
+    mine = [i for i, m in enumerate(ms) if m[1].lower() == (event or "").lower()]
+    if not mine or len(mine) == len(ms):
+        return w
+    out, last = w[:ms[0].start()].strip(), -1
+    for i in mine:
+        out += (" " if i == last + 1 else " \u2026 ") * bool(out) + w[ms[i].start():ends[i]].strip()
+        last = i
+    return out
+
+
+def what(text, event=""):
     """The "* WHAT..." paragraph of an NWS alert word for word (amounts, wind speeds), or "" when it has none (special
-    weather statements). Whole sentences only: an unusually long one ends at the last full sentence within WHAT_MAX."""
+    weather statements); of a text shared by two alerts only the part for `event`. Whole sentences only: an unusually long
+    one ends at the last full sentence within WHAT_MAX."""
     m = re.search(r"^\*\s*WHAT\s*\.\.\.(.*?)(?=\n\s*\n|\n\s*\*|\Z)", text or "", re.S | re.M)
-    w = " ".join(m[1].split()) if m else ""
+    w = own_part(" ".join(m[1].split()) if m else "", event)
     w = re.sub(r"\b(\d{1,2}), (\d{3})(?= (?:feet|ft)\b)", r"\1,\2", w)  # NWS's own line break or space: "above 3, 500 feet" (Seattle, Eureka)
     if len(w) > WHAT_MAX:
         w = w[:w.rfind(". ", 0, WHAT_MAX) + 1]  # no sentence ends in time: nothing
@@ -129,7 +150,7 @@ def opening(text):
 def said(p):
     """What an alert says, in NWS's own words: its "WHAT" paragraph; a statement's or outlook's opening sentences."""
     text = p.get("description")
-    return what(text) or (opening(text) if (p.get("event") or "").endswith(("Statement", "Outlook")) else "")
+    return what(text, p.get("event")) or (opening(text) if (p.get("event") or "").endswith(("Statement", "Outlook")) else "")
 
 
 def hourly(p):
