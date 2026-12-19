@@ -2276,6 +2276,7 @@ def alerts_at(nws, now, tz):
 
 
 LATER = "Later: "  # starts an outlook() line about an alert that begins after the next OUTLOOK_HOURS
+AHEAD = "Looking ahead: "  # the same for an NWS outlook, which can be about today too ("Saturday morning through Monday")
 
 
 def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
@@ -2284,7 +2285,7 @@ def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
     nws = nws or {}
     o = outlook_numbers(nws, elev_ft, now, tz, place, there)
     words, later = alert_words(nws, now, tz)
-    later = [f"{LATER}{w}." for w in later]
+    later = [f"{AHEAD if ' Outlook' in w else LATER}{w}." for w in later]
     if o:
         o[1][:0] = later
         if nws.get("alerts") is None:
@@ -2551,7 +2552,7 @@ def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="t
             texts.add(text)
 
     def quote(x, tag):
-        t = said.get(x.removeprefix(LATER).rstrip("."))
+        t = said.get(x.removeprefix(LATER).removeprefix(AHEAD).rstrip("."))
         return f'<{tag} class="outlook__said">NWS, for the whole alert area: “{e(t)}”</{tag}>' if t else ""
     body = "".join(f'<li>{e(x)}{quote(x, "span")}</li>' for x in lines + ([f"These numbers are for {high}."] if high else []))
     return (f'<section data-nosnippet class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast">'
@@ -2570,7 +2571,7 @@ def fc_note(o):
         return "", ""
     label, lines, _ = o
     win = f"in the next {OUTLOOK_HOURS} h"
-    later = "; ".join(x[len(LATER):].rstrip(".") for x in lines if x.startswith(LATER))
+    later = "; ".join(x.removeprefix(LATER).removeprefix(AHEAD).rstrip(".") for x in lines if x.startswith((LATER, AHEAD)))
 
     def snow_words(t):  # "About 3 in of new snow, starting around 4 PM" -> "about 3 in of new snow in the next 12 h, starting ..."
         amt, _, start = t.rstrip(".").partition(", ")
