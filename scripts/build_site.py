@@ -4015,15 +4015,17 @@ def last_change(rows):
     """The newest change in the official report among this pass's last 24 hours of rows (oldest first).
 
     Returns (time, what changed, what it was, what it is now or None, after a stretch without a report?) or None when nothing
-    changed. An answer (chains, snow) carries its new value too, because the board row shows no answers of its own. Same test (differs)
-    and same rows (without_gaps) as history_html's count, so the board and the pass page always agree.
+    changed. An answer (chains, snow) carries its new value too, because the board row shows no answers of its own. So does a new
+    headline: Santiam's row read 'Chains and tires: "Carry Chains or Traction Tires" Changed Sat 9:11 PM, was "Carry chains or
+    traction tires"', as if nothing had changed, when the headline had gone from chain advice to snow on the road (2026-12-20).
+    Same test (differs) and same rows (without_gaps) as history_html's count, so the board and the pass page always agree.
     """
     rows = without_gaps(rows)
     for i in range(len(rows) - 1, 0, -1):
         (a, _), (b, gap) = rows[i - 1], rows[i]
         if differs(a, b):
             if a["lb"] != b["lb"]:
-                return b["_t"], None, a["lb"], None, gap
+                return b["_t"], None, a["lb"], b["lb"], gap
             for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow or ice on the road", "sn")):
                 if a.get(k) != b.get(k) and not (k != "op" and {a.get(k), b.get(k)} <= NO_CHAIN_RULE):
                     return b["_t"], q, a.get(k) or "Not reported", b.get(k) or "Not reported", gap
