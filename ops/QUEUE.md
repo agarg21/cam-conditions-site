@@ -72,6 +72,8 @@
    LIVE DEFECT FIXED 2026-12-20 (f75fb1e): Bozeman Pass said 'No current report' while MDT had 'Severe driving conditions' on it (a code we did not know was dropped); tests/mdt_codes.py; notes in queue-done-2026-12.md.
    FIX 2026-12-20 (3e078a2): road words we don't know are never green (classify(), odd_label(), tests/surface_words.py); notes in queue-done-2026-12.md. Grep the collect log for "we don't know" in the storm and teach the code the real words.
    STILL TO READ (made-up cases only so far): MDT's real code for a closed road ('road_closed' is a guess from its legend), and how its codes change when Bozeman Pass reopens or clears.
+   SHIPPED 2026-12-20 (d24cb47): WSDOT took the Stevens notice (avalanche control 4 AM PST) out of its report at 9:14 PM PST without saying why; our page had just stopped mentioning it. A notice with a time that goes before that time now stays at the top, on the boards and in 'Is it open?' (dropped_notice(), until 2 h after its start), with the check it was last in. tests/wa_dropped_notice.py; notes in queue-done-2026-12.md.
+   SO IN THE 12Z AND 14Z RUNS: the work may not happen. If it does, our line must give way to WSDOT's new words; at 14:00Z it must be gone.
    CHECK FIRST in the 12Z and 14Z runs of Sunday 12-20: avalanche control at Stevens Pass from 4 AM PST (12:00Z). Read WSDOT's real words while traffic is stopped ('closed'? 'traffic is stopped'?), what the page's headline and board row say, and that the notice goes from the top 6 h later.
    DROP after 2026-12-21: the one-time repairs of Stevens's and Bozeman's history rows in build_site.main (search '2026-12-19T21:50' and '2026-12-20T01:12').
    NEXT: the dated checks above from Sunday 12-20.
