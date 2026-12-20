@@ -3622,6 +3622,8 @@ def answers(st, level, state):
         opened = (shut, "Caltrans\u2019s lane closure list, " + list_time(lcs) + ": " + shut_words(st))
     elif "alerts" in st:
         opened = alerts_open(st["alerts"], level, road, state, said=st.get("said"))
+        if gone := st.get("dropped"):
+            opened = (opened[0], f'{opened[1]} {dropped_words(gone)}. Its newest report no longer has it and gives no reason.')
     elif stops := st.get("cc_stops"):  # a chain-control checkpoint where traffic is closed, held, escorted or metered
         kind, words, spots = stops[0]
         at = ", ".join(spots[:3]) + (f" and {len(spots) - 3} more checkpoints" if len(spots) > 4 else f", {spots[3]}" if len(spots) == 4 else "")
@@ -4560,10 +4562,17 @@ def shut_words(st, brief=False):
     return ". Also ".join(closure_line(x, lcs, not (brief and len(full) == 1)) for x in full)
 
 
+def dropped_words(gone):
+    """A notice that left WSDOT's report before its time (wa_alerts.dropped_notice), with the last check that had it."""
+    return f'Until our {hm(gone["t"], TZ)} check WSDOT\u2019s pass report gave notice: {said_quote(gone["note"])}'
+
+
 def report_top(st, dot):
     """What WSDOT's pass report says about a closure, for the top of the page: the status mark alone hid where the road is closed, why and
     that there is no detour (White Pass, 2026-12-18), and a closure still to come. '' without one, or when an alert already says it."""
     said = (st or {}).get("said")
+    if gone := (st or {}).get("dropped"):
+        return f'{dropped_words(gone)}. {dot}\u2019s newest report no longer has it and gives no reason: check {dot} before you go.'
     if not said or wa_alerts.shut(alerts_of(st)) or not (said["shut"] or (said["note"] and not said["quiet"])):
         return ""
     return f'{dot} pass report{", notice" if said["notice"] and not said["shut"] else ""}: {said_quote(said["shut"] or said["note"])}'
@@ -4578,6 +4587,8 @@ def report_words(st):
 def notice_tag(st):
     """Board row: that notice, its first sentence. Nothing once it is long past, or while the pass is closed."""
     said = (st or {}).get("said") or {}
+    if gone := (st or {}).get("dropped"):
+        return f'<span class="pass-row__chains">{e(dropped_words(gone))}. Not in its newest report</span>'
     if not said.get("notice") or said["quiet"] or said["closed"]:
         return ""
     return f'<span class="pass-row__chains">WSDOT notice: {e(said_quote(said["note"], 110))}</span>'
@@ -6019,6 +6030,13 @@ def build():
             elif found:
                 st = st if isinstance(st, NotLoaded) else NoReport()
                 st.alerts = found
+            if st and st.get("said") and not late and not any(re.search("avalanche", r["msg"], re.I) for r in (found or {}).get("rows", [])):
+                try:
+                    st["dropped"] = wa_alerts.dropped_notice(past.get(p["slug"], []), st["said"], p["route"], fetched) if not wa_alerts.shut(found) else None
+                except Exception as ex:
+                    print(f"dropped notice failed for {p['slug']}: {type(ex).__name__}: {ex}")
+                if st.get("dropped"):
+                    print(f"WSDOT notice gone from the report: {p['slug']}: {st['dropped']['note'][:160]}")
         level = classify(st)
         if st and st.get("updated"):
             age_h = (fetched - st["updated"]).total_seconds() / 3600

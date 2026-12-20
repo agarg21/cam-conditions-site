@@ -157,16 +157,46 @@ _NOTICE_AT = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4}),? (?:at|from|starting at
 NOTICE_HOURS = 6  # WSDOT: avalanche control "generally takes from 30 minutes to 2 hours"; a notice still in the report this long after its start is old
 
 
-def notice_when(note, now):
-    """"ahead" before the start a notice gives, "over" NOTICE_HOURS after it, '' in between or when it gives no date and time."""
+def notice_start(note):
+    """The date and time a notice gives, or None."""
     if not (m := _NOTICE_AT.search(note)):
-        return ""
+        return None
     mo, d, y, h, mi, half = m.groups()
     try:
-        start = datetime(int(y), int(mo), int(d), int(h) % 12 + (12 if half.lower() == "p" else 0), int(mi or 0), tzinfo=ZoneInfo("America/Los_Angeles"))
+        return datetime(int(y), int(mo), int(d), int(h) % 12 + (12 if half.lower() == "p" else 0), int(mi or 0), tzinfo=ZoneInfo("America/Los_Angeles"))
     except ValueError:
+        return None
+
+
+def notice_when(note, now):
+    """"ahead" before the start a notice gives, "over" NOTICE_HOURS after it, '' in between or when it gives no date and time."""
+    if not (start := notice_start(note)):
         return ""
     return "ahead" if now < start else "over" if now > start + timedelta(hours=NOTICE_HOURS) else ""
+
+
+DROPPED_HOURS = 2  # WSDOT's own longest usual time for avalanche control
+_ABOUT = re.compile(r"\bavalanche|\bnotice\b|\bcancel|\bpostpone|\breschedul|\btraffic (?:is|was|will|has|may)\b", re.I)
+
+
+def dropped_notice(rows, said, route, now):
+    """A notice with a date and time that left WSDOT's pass report before that time came, or None. rows: our checks of the report, oldest
+    first, {"road": its text (history cuts it at 200 characters), "_t": time}. said: pass_report() of the report now. On 2026-12-19 the
+    notice of avalanche control at Stevens Pass at 4 AM went at 9:14 PM without a word on it, and our page just stopped mentioning it.
+    Any newer word on the subject, or a closure, speaks for itself. Returns {"note": the notice's first sentence, "t": last check that had it}."""
+    if not said or said["closed"] or said["note"] or said["notice"] or _ABOUT.search(said["road"]):
+        return None
+    for r in reversed(rows):
+        text = r.get("road") or ""
+        if not (_ABOUT.search(text) or _CLOS.search(text)):
+            continue
+        old = pass_report(text, [], route, r["_t"])
+        start = notice_start(old["note"]) if old["notice"] and not old["closed"] else None
+        if not start or r["_t"] >= start or now >= start + timedelta(hours=DROPPED_HOURS):
+            return None
+        first = next((x for x in SENTENCE.split(old["note"]) if _NOTICE_AT.search(x)), "")
+        return {"note": first, "t": r["_t"]} if first else None
+    return None
 
 
 def _gives_notice(sentence):
