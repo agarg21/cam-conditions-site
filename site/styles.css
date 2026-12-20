@@ -209,6 +209,7 @@ p, li { max-width: var(--w-read); }
 .board-intro p { font-size: var(--t-lg); color: var(--c-asphalt-muted); margin: var(--s-2) 0 0; }
 .tally { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
 .board h2 { margin-top: var(--s-6); }
+.board__cams { margin: 0 0 var(--s-2); }
 .board ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line); }
 .board li { max-width: none; border-bottom: 1px solid var(--c-line); }
 .pass-row {

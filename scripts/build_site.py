@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 import closures
 import id_events
+import lastmod
 import or_incidents
 import wa_alerts
 import history as hist
@@ -4215,6 +4216,64 @@ def related_html(p, summary):
     return out
 
 
+def page_dates(urls, summary, rows, roads, cam_pages, fetched):
+    """{url path: time of its last real change} for the sitemap (lastmod.py says what counts). {} on any error: the
+    sitemap then carries no dates, which is better than wrong ones."""
+    try:
+        html_of = {}
+        for u in urls:
+            with open(os.path.join(SITE, u.strip("/"), "index.html")) as f:
+                html_of[u] = f.read()
+        status = {f'/passes/{r["p"]}/': [r["lv"], r["lb"], r["op"], r["cx"], r["sn"]] for r in rows if r["lv"] != "unknown"}
+        status.update({f"/roads/{slug}/": [lv, label] for slug, (lv, label, *_) in ROAD_STATUS.items() if lv != "unknown"})
+        by_state = {}
+        for path, st in [(f'/passes/{p["slug"]}/', p["state"]) for p, *_ in summary] + [(f'/roads/{c["slug"]}/', c["state"]) for c in roads]:
+            by_state.setdefault(st, []).append(path)
+        members = {"/": [u for v in by_state.values() for u in v]}
+        for st, v in by_state.items():
+            members[f"/states/{hub_slug(st)}/"] = v
+            if st in cam_pages:
+                members[cam_pages[st][0]] = v
+        out = lastmod.update(html_of, status, members, fetched)
+        print(f"sitemap: {sum(1 for t in out.values() if fetched - datetime.fromisoformat(t) < timedelta(minutes=1))} of {len(out)} pages changed at this check")
+        return out
+    except Exception as ex:  # dates must never stop the deploy
+        print(f"sitemap dates failed: {type(ex).__name__}: {ex}")
+        return {}
+
+
+def road_title(c):
+    """A road page's name in links, as on the boards: "I-90 in Washington", "Lake Tahoe roads"."""
+    return f'{c["short"]} roads' if c.get("source") == "caltrans-cc" else f'{c["short"]} in {STATE_NAMES[c["state"]]}'
+
+
+def road_li(c):
+    """One road page in a related list, with its current official status (ROAD_STATUS, so only after build_corridors)."""
+    lv, label, note, of = ROAD_STATUS.get(c["slug"], ("unknown", LEVELS["unknown"][1], "", ""))
+    return (f'<li><a href="/roads/{c["slug"]}/">{e(road_title(c))}</a> '
+            + (f'<span class="related__route">{e(of)}</span> ' if of else "") +
+            f'<span class="{LEVELS[lv][0]}"><span class="status-mark">{e(label)}</span>{note_tag(note)}</span></li>')
+
+
+def wider_html(p, name, roads, cams_page):
+    """Pass pages: the road pages that list this pass (corridors.json `related`) and the state's camera page. Until 2026-12-20
+    neither was linked from any pass page."""
+    items = [road_li(c) for c in roads if any(x["slug"] == p["slug"] for x in c.get("related") or [])]
+    if cams_page:
+        path, n, agency = cams_page
+        items.append(f'<li><a href="{path}">All our {e(agency)} cameras</a> <span class="related__route">{STATE_NAMES[p["state"]]}</span> '
+                     f'<span class="related__route">{n} cameras on one page, by highway</span></li>')
+    if not items:
+        return ""
+    return f'<h2>More road reports and cameras near {e(name)}</h2><ul class="related">{"".join(items)}</ul>'
+
+
+def other_roads_html(c, roads):
+    """Road pages: our other road pages in the same state."""
+    items = [road_li(x) for x in roads if x["state"] == c["state"] and x["slug"] != c["slug"]]
+    return f'<h2>Other {STATE_NAMES[c["state"]]} roads</h2><ul class="related">{"".join(items)}</ul>' if items else ""
+
+
 def rules_html(state, chain_rules):
     """State chain and traction rules for passenger vehicles, from config/chain-rules.json (official pages only)."""
     r = chain_rules.get(state)
@@ -5014,6 +5073,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
 <h2>{e(fcp.get("name", short))} weather</h2>
 {weather_html(nws, fcp, f'Forecast from the National Weather Service, {e(fcp.get("note", ""))}', now_utc, tz, fcp.get("spot") or "this place") if fcp else ""}
 {rules_html("CA", chain_rules)}
+<!--ROADS-->
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check chain controls and closures on <a href="{link}">{dot}</a> right before you leave.</li>
 <li>Carry chains from November to April. Controls can start within the hour once snow falls.</li></ul>
@@ -5245,6 +5305,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {c.get("order_words") or ("south to north" if c.get("order") == "south-north" else "west to east")}. {e(c.get("cam_note", ""))}</p>
 {related_html}
+<!--ROADS-->
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check closures{" and crashes" if c["source"] in ("nd-rcrs", "mdt-rwis") else ", crashes and chain requirements"} on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
 <li>{ag["wording"]}</li></ul>
@@ -5415,6 +5476,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 <h2>{e(c['short'])} Iowa webcams</h2>
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from {dot} (<a href="{link}">511ia.org</a>), {"west to east" if c.get("order") == "lon" else "south to north"}.</p>
+<!--ROADS-->
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check closures and crashes on <a href="{link}">511ia.org</a> right before you leave.</li>
 <li>Conditions on open interstate can change within the hour in snow and wind.</li></ul>
@@ -5438,6 +5500,14 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                       f'<span class="pass-row__road">{e(worst_of(segs, dot, "iowa-dot")) if segs or not late else ""}</span>{late_tag(late, dot, tz, True)}'
                       + (f'<span class="pass-row__fc">{zoned(e(fc), tz, TZ, fetched)}</span>' if fc else "") + f'</span>{thumb}</a></li>')
         out.append((c, path, worst, label))
+        ROAD_STATUS[c["slug"]] = (worst, label, f"as of {hm(late['t'], tz, True)}" if late and late["shown"] else "",
+                                  worst_of(segs, dot, "iowa-dot") if segs else "")
+    for c in corridors:  # after the loop, so every list shows each road's current status
+        page_file = os.path.join(SITE, "roads", c["slug"], "index.html")
+        with open(page_file) as f:
+            page = f.read()
+        with open(page_file, "w") as f:
+            f.write(page.replace("<!--ROADS-->\n", other_roads_html(c, corridors), 1))
     hub = "/states/iowa/"
     title = "Iowa Road Conditions: I-80 & I-35 Webcams | Conditions Now"
     desc = ("Iowa road conditions on I-80 and I-35: Iowa DOT's winter driving report and live cameras along each "
@@ -5480,7 +5550,7 @@ shown with Iowa DOT's permission. Closures, crashes and construction: check <a h
 
 
 # road page slug -> (worst level, label, old or late note, what the status stands for), set by build_corridors for every
-# road page outside Iowa; read by the camera pages. Until 2026-12-17 only Caltrans pages were in it, so the MDT camera page
+# road page; read by the camera pages and the lists of road pages (road_li). Until 2026-12-17 only Caltrans pages were in it, so the MDT camera page
 # called I-90 a green "Clear road, worst of 3 reports" while MDT had five snowy sections on our own I-90 page.
 ROAD_STATUS = {}
 LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]
@@ -6244,13 +6314,6 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         if late and not (gone and not late["shown"]):  # "Report not loaded" and the last wording already say it
             changes[p["slug"]] += late_tag(late, AGENCY[p["state"]], tz)
 
-    for p, path, page in pages:  # written after the loop so related blocks can show every pass's current status
-        os.makedirs(os.path.join(SITE, "passes", p["slug"]), exist_ok=True)
-        with open(os.path.join(SITE, "passes", p["slug"], "index.html"), "w") as f:
-            rel = related_html(p, summary)
-            odot = p.get("source") == "odot-tripcheck" or any(
-                q.get("source") == "odot-tripcheck" and f'/passes/{q["slug"]}/' in rel for q, *_ in summary)
-            f.write(page.replace("<!--RELATED-->", rel, 1).replace("<!--ODOT-->", odot_disclaimer() if odot else "", 1))
     if run_dir:
         print(f"history: {hist.append(fetched, new_rows)} rows added, {sum(map(len, past.values()))} loaded")
     checked = fetched.astimezone(TZ).strftime("%-I:%M %p %Z")
@@ -6309,6 +6372,18 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
     except Exception as ex:  # a new page must never stop the deploy
         print(f"camera pages failed: {type(ex).__name__}: {ex}")
         cam_pages = {}
+    roads = []
+    if os.path.exists(path_cor):
+        with open(path_cor) as f:
+            roads = json.load(f)["ready"]
+    for p, path, page in pages:  # written after the loop so related blocks can show every pass's and road's current status
+        os.makedirs(os.path.join(SITE, "passes", p["slug"]), exist_ok=True)
+        with open(os.path.join(SITE, "passes", p["slug"], "index.html"), "w") as f:
+            rel = wider_html(p, p["name"].split(" (")[0], roads, cam_pages.get(p["state"])) + related_html(p, summary)
+            odot = p.get("source") == "odot-tripcheck" or any(
+                q.get("source") == "odot-tripcheck" and f'/passes/{q["slug"]}/' in rel for q, *_ in summary) or any(
+                c["source"] == "odot-rw" and f'/roads/{c["slug"]}/' in rel for c in roads)
+            f.write(page.replace("<!--RELATED-->", rel, 1).replace("<!--ODOT-->", odot_disclaimer() if odot else "", 1))
 
     def fc_line(items, roads=()):
         notes = [fc_notes.get(q["slug"]) for q, *_ in items], [note for *_, note in roads]
@@ -6343,10 +6418,17 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
 
+    def cams_line(state):
+        """Home board: the state's camera page under its heading (until 2026-12-20 only the state hub linked to it)."""
+        if state not in cam_pages:
+            return ""
+        path, n, agency = cam_pages[state]
+        return f'<p class="board__cams"><a href="{path}">All {n} of our {e(agency)} cameras, by highway</a></p>'
+
     groups = ""
     for state in sorted(dict.fromkeys(p["state"] for p, *_ in summary), key=STATE_ORDER.index):
         h = (f'<a href="/states/{hub_slug(state)}/">{STATE_NAMES[state]}</a>' if state in hubs else STATE_NAMES[state])
-        groups += f"<h2>{h}</h2><ul>{board_rows(state)}{corridor_rows.get(state, '')}</ul>"
+        groups += f"<h2>{h}</h2>{cams_line(state)}<ul>{board_rows(state)}{corridor_rows.get(state, '')}</ul>"
     if corridor_rows.get("IA"):
         groups += f'<h2><a href="/states/iowa/">Iowa</a></h2><ul>{corridor_rows["IA"]}</ul>'
     pass_states = {p["state"] for p, *_ in summary}
@@ -6520,10 +6602,10 @@ We download camera images about every 15 minutes and serve our own copies, credi
         f.write(head("Data sources and disclaimers | Conditions Now",
                      "Where Conditions Now gets its camera images, road reports and forecasts.", "/sources/") + sources + FOOT)
     urls.append("/sources/")
-    today = fetched.date().isoformat()
+    changed = page_dates(urls, summary, new_rows, roads, cam_pages, fetched)
     with open(os.path.join(SITE, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                + "".join(f"<url><loc>{BASE}{u}</loc><lastmod>{today}</lastmod></url>" for u in urls) + "</urlset>\n")
+                + "".join(f"<url><loc>{BASE}{u}</loc>{f'<lastmod>{changed[u]}</lastmod>' if u in changed else ''}</url>" for u in urls) + "</urlset>\n")
     with open(os.path.join(SITE, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     with open(os.path.join(SITE, "CNAME"), "w") as f:

@@ -240,6 +240,17 @@ export function keepPublishedPageRows(snapshot, allowedUrls) {
   return snapshot;
 }
 
+// Google shows a page as it was at its last crawl: a new title or layout counts in search only after that (found 2026-12-20:
+// 73 of our 75 indexed pages were last crawled between 2026-11-27 and 2026-12-01).
+export function crawlLine(urls = [], collectedAt) {
+  const times = urls.map((item) => item.last_crawl_time).filter(Boolean).sort();
+  const days = (time) => (new Date(collectedAt) - new Date(time)) / 86400000;
+  if (!times.length) return "Google's last crawl: no page has a crawl date";
+  return `Google's last crawl: ${times.filter((time) => days(time) <= 7).length} of ${urls.length} pages in the last 7 days, `
+    + `${times.filter((time) => days(time) <= 14).length} in the last 14; half of the crawled pages before ${times[Math.floor(times.length / 2)].slice(0, 10)}; `
+    + `${urls.length - times.length} never crawled`;
+}
+
 export function renderMarkdown(snapshot) {
   const performance = snapshot.gsc.performance;
   const inspection = snapshot.gsc.priority_inspection;
@@ -252,6 +263,7 @@ export function renderMarkdown(snapshot) {
     `- Sitemap: ${snapshot.gsc.sitemap_status}; ${snapshot.gsc.discovered_pages} discovered pages; last read ${snapshot.gsc.sitemap_last_read ?? "UNKNOWN"}`,
     `- 28-day performance: ${performance.latest_known_impressions} impressions, ${performance.latest_known_clicks} clicks, ${performance.latest_known_ctr_percent ?? "UNKNOWN"}${performance.latest_known_ctr_percent === null ? "" : "%"} CTR, average position ${performance.latest_known_average_position ?? "UNKNOWN"}`,
     `- Priority URL Inspection: ${inspection.indexed} of ${inspection.inspected} indexed; ${inspection.unknown} unknown`,
+    `- ${crawlLine(inspection.urls, snapshot.collected_at)}`,
     `- Indexing requested: no`,
     "",
     "## Page-level performance",
