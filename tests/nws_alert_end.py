@@ -60,7 +60,15 @@ def main():
         if nws.unquoted(text) != want:
             bad += 1
             print(f"WRONG {text!r}: {nws.unquoted(text)!r}")
-    print(f"{len(CASES) + 2 - bad}/{len(CASES) + 2} right")
+    texts = [("* WHAT...In effect from Sunday 6 AM PST to Sunday 6 PM\nPST.Very dangerous avalanche conditions could develop.",  # real, Spokane 2026-12-20
+              "In effect from Sunday 6 AM PST to Sunday 6 PM PST. Very dangerous avalanche conditions could develop."),
+             ("* WHAT...Gusts up to 1.5 times higher on U.S. 12. Snow above 3, 500 feet.", "Gusts up to 1.5 times higher on U.S. 12. Snow above 3,500 feet.")]
+    for text, want in texts:
+        if nws.what(text) != want:
+            bad += 1
+            print(f"WRONG {text!r}: {nws.what(text)!r}")
+    n = len(CASES) + 2 + len(texts)
+    print(f"{n - bad}/{n} right")
     return 1 if bad else 0
 
 

@@ -728,6 +728,23 @@ def wsdot_status(run_dir, name, route):
     return None
 
 
+def cc_places(rows):
+    """Where each chain control on a pass page's highway is, strictest first: "R-2 at 12 places, from Nyack to Floriston; R-1 at Colfax
+    and Alta". Places, not checkpoints: the road pages count each direction. The page read I-80 from Applegate to Reno and quoted R-1's and R-2's sentences one after the other, without a place."""
+    out, seen = [], set()
+    for code in reversed(CC_RULES):
+        on = {(_num(r[4].get("milepost")) or 0, re.split(r" - | \(", cc_where(r[4]))[0], r[4].get("direction")) for r in rows if r[0] == code and r[2] != "closed"} - seen
+        seen |= on  # a sign Caltrans lists twice, with two rules: the stricter one
+        on = sorted({x[:2] for x in on})
+        names = list(dict.fromkeys(n for _, n in on))
+        if not names:
+            continue
+        ends = ["the " + n if n.startswith("Nevada state line") else n for n in (names[0], names[-1])]
+        out.append(("R-1 for trucks and trailers" if code == "R-1 MODIFIED" else code) + (
+            cc_at(names) if len(names) < 3 else f" at {len(names)} places, from {ends[0]} to {ends[1]}" if on[0][0] else f" at {len(names)} places"))
+    return "; ".join(out)
+
+
 def caltrans_status(route, cc_rows, near=None):
     """near = (lat, lon, km): only chain-control points within km of the summit (passes on long routes like I-5)."""
     def close(c):
@@ -745,13 +762,14 @@ def caltrans_status(route, cc_rows, near=None):
     rows = [(*cc_read(p), p["location"]) for p in pts]
     active = [r for r in rows if r[2] in ("closed", "snowice", "caution")]
     none = [r for r in rows if r[0] == "R-0"]
-    pick = [w for _, w in sorted({(CC_LEVELS.index(r[2]), r[1]) for r in active})] or [r[1] for r in none[:1]]  # "Closed to traffic." first; anything else (a garbled row) says nothing we can repeat
+    rules = [r[0] for r in rows if r[0] in CC_RULES and r[2] != "closed"]
+    cc_top = max(rules, key=CC_RULES.index, default="")
+    pick = [w for _, w in sorted({(CC_LEVELS.index(r[2]), r[1]) for r in active if r[0] not in rules or r[0] == cc_top})] or [r[1] for r in none[:1]]  # "Closed to traffic." first; anything else (a garbled row) says nothing we can repeat
     # Caltrans names the control, not the road surface: say "Chain controls R-2", never "Snow or ice on the road"
     top = max((r for r in active if r[2] == min((x[2] for x in active), key=CC_LEVELS.index)), key=lambda r: CC_CODES.get(r[0], (0, 0, 2))[2], default=None)
     label = (top[3] if top and top[2] != "closed" else None if top else "No chain controls now" if none else None)
     if top and (top[3] in CC_STOP or (top[2] == "caution" and top[0] != "W")):
         label += cc_at([cc_where(r[4]) for r in active if r[3] == top[3]])
-    rules = [r[0] for r in rows if r[0] in CC_RULES and r[2] != "closed"]
     # where traffic is closed, held, escorted or metered: a checkpoint 40 miles from the summit counts, so the page must name it
     stops = {}
     for code, words, lv, kind, loc in active:
@@ -763,8 +781,8 @@ def caltrans_status(route, cc_rows, near=None):
     trucks = sorted({r[1] for r in rows if r[0] in CC_TRUCKS and r[1]})
     return {"road": " ".join(pick), "weather": "", "temp": "", "restrictions": [("Trucks", t) for t in trucks],
             "updated": None, "chain_points": sum(r[0] != "W" for r in active), "label": label,
-            "cc_top": max(rules, key=CC_RULES.index, default=""), "cc_watch": next((r[1] for r in active if r[0] == "W"), ""),
-            "cc_rule": " ".join(sorted({r[1] for r in rows if r[0] in CC_RULES and r[2] != "closed"})), "cc_none": none[0][1] if none else "",
+            "cc_top": cc_top, "cc_watch": next((r[1] for r in active if r[0] == "W"), ""),
+            "cc_rule": next((r[1] for r in rows if cc_top and r[0] == cc_top and r[2] != "closed"), ""), "cc_places": cc_places(rows), "cc_none": none[0][1] if none else "",
             "cc_stops": [(k[2], k[3], list(dict.fromkeys(v))) for k, v in sorted(stops.items())],
             "level": top[2] if top else "clear" if none else "unknown"}
 
@@ -1064,6 +1082,12 @@ def wsdot_old(t):
     return bool(t and (datetime.now(timezone.utc) - t).total_seconds() >= STALE_HOURS * 3600)
 
 
+def end_marks(t):
+    """WSDOT's hand-typed road report without a stray mark at its end: "The road is bare and wet/" and "... wet," (I-90, 2026-12-20)
+    stood in the counts as two more kinds of road beside "bare and wet". A full stop stays."""
+    return re.sub(r"[\s,;:/\\-]+$", "", t)
+
+
 def wsdot_segments(run_dir, c):
     """WSDOT's own condition reports on the corridor (Q20a, /roads/i-90-washington/): the mountain pass report for each pass
     on the route (c["wsdot_passes"]: [{name, where, lon}]) plus every "Road Report" alert on the route, west to east.
@@ -1097,6 +1121,7 @@ def wsdot_segments(run_dir, c):
             continue
         m = re.match(r"\s*\S+\s+\S+\s+(FROM\s+.+?|[A-Z][^:]*?)\s*:\s*(.+)$", r["msg"])
         where, cond = (m.group(1), m.group(2)) if m else ("", r["msg"])
+        cond = end_marks(cond)
         where = re.sub(r"\b([A-Z][A-Z ]+)\b", lambda x: x.group(1).title(), where)
         where = re.sub(r"\b(SR|US|I)[ -]?(\d+)\b", lambda x: {"sr": "SR ", "us": "US ", "i": "I-"}[x.group(1).lower()] + x.group(2),
                        where, flags=re.I)
@@ -3668,7 +3693,7 @@ def answers(st, level, state):
         if ans == "Not reported" and level == "closed" and all(SHUT_ONLY.fullmatch(t.strip()) for _, t in chains):
             detail = f"{dot} lists no chain rule while the pass is closed: {detail}"
     elif st.get("cc_rule"):  # not the sentence about held traffic beside it
-        detail = f"Caltrans: \u201c{st['cc_rule'].rstrip('.')}\u201d"
+        detail = f"Caltrans: \u201c{st['cc_rule'].rstrip('.')}\u201d" + (f". On this highway: {st['cc_places']}" if st.get("cc_places") else "")
     elif st.get("cc_stops"):
         detail = "Caltrans gives no chain rule at the checkpoint where it " + ("reports this" if level != "closed" else "reports the closure") + (
             f"; at others: \u201c{st['cc_none'].rstrip('.')}\u201d" if st["cc_none"] else ".")
@@ -4749,7 +4774,29 @@ def cc_where(loc):
     where = re.sub(r"\s+thru to\s+", " to ", re.sub(r"\s+", " ", loc.get("locationName") or "")).strip()
     where = re.sub(r"\s*\(unselect for split control\)", "", where, flags=re.I)  # Caltrans operator note
     where = re.sub(r"\s*_(?:[\s_(]).*$", "", where)  # D9 pads names with "_ _ _ (10)1"
-    return where[:-1].rstrip() if where.endswith(")") and "(" not in where else where  # stray bracket left by that padding
+    where = where[:-1].rstrip() if where.endswith(")") and "(" not in where else where  # stray bracket left by that padding
+    return cc_plain(where)
+
+
+CC_WORDS = {"EO": "east of", "WO": "west of", "OF": "of", "AND": "and", "TO": "to", "MILE": "mile", "MILES": "miles", "OK": "OK", "SR": "SR", "US": "US"}
+CC_SIDES = {"n": "north of", "s": "south of", "e": "east of", "w": "west of"}
+CC_IDLE = re.compile(r"\b(?:holding|watch sign) only\b", re.I)  # a sign that can hold traffic or say "watch for snow", never ask for chains
+
+
+def cc_plain(name):
+    """Caltrans's crew shorthand in words a driver knows (2026-12-20, before the first Sierra storm): "6 MILES EO JACKSON", "1.5mi S/O Upper
+    Waterman Cyn. Rd", "DLI (Donner Lake Interchange)", "CA / NV Stateline - Gold Ranch" (a headline would have said "All traffic held at CA")."""
+    name = re.sub(r",?\s*\([^()]*\b(?:holding|watch sign) only\)", "", name, flags=re.I)
+    name = re.sub(r"^DLI \((.+)\)$", r"\1", name)
+    name = re.sub(r"\bCA ?/ ?NV State ?line\b(?:\s*-\s*)?", lambda m: "Nevada state line" + (" - " if "-" in m[0] else ""), name, flags=re.I)
+    name = re.sub(r"(?<=\d)mi\b", " mi", name)
+    if re.sub(r"\([^()]*\)", "", name).isupper():  # District 10 writes in capitals; str.title() makes "Pickett'S" of them
+        name = re.sub(r"\(ALP\)", "(Alpine County)", name)
+        name = re.sub(r"^ALP/ELD CNTY LINE LUTHER PASS$", "Luther Pass (Alpine/El Dorado county line)", name)
+        name = name if "(Alpine/" in name else re.sub(r"(?<![A-Za-z'(])[A-Z][A-Z']+(?![a-z)])", lambda m: CC_WORDS.get(m[0]) or m[0].capitalize(), name)
+        name = name[:1].upper() + name[1:]
+    name = re.sub(r"\b([nsew])/o\b", lambda m: CC_SIDES[m[1].lower()], name, flags=re.I)
+    return name
 
 
 def cc_at(names):
@@ -4759,6 +4806,7 @@ def cc_at(names):
     names = [n.title() if n.isupper() else n for n in dict.fromkeys(names)]
     if len(names) > 2 or any(len(n) > 45 for n in names):
         return f" at {len(names)} checkpoint{'s' if len(names) > 1 else ''}"
+    names = ["the " + n if n.startswith("Nevada state line") else n for n in names]
     far = re.match(r"[\d./]+ ?mi", names[0], re.I)  # '3 miles south of Dunsmuir', but 'at 8000 Ft Level' and 'at 20/80 Junction'
     return (" " if far else " at ") + " and ".join(names)
 
@@ -4865,15 +4913,17 @@ def caltrans_segments(cc_rows, c):
     for ri, spec, cc, where, pm in cc_points(cc_rows, c):
         loc = cc["location"]
         code, desc, lv, kind = cc_read(cc)
-        rows.append({"ri": ri, "pm": pm, "route": spec["name"], "where": where,
+        if code == "R-0" and CC_IDLE.search(loc.get("locationName") or ""):
+            continue  # "Echo Summit (Holding only)" said "no chain controls" at the summit of a road under R-2
+        rows.append({"strict": CC_CODES.get(code, (0, 0, 2))[2], "ri": ri, "pm": pm, "route": spec["name"], "where": where,
                      "dir": DIRS.get(loc.get("direction", ""), ""), "cond": desc.rstrip(".") or "No report",
                      "kind": kind, "lv": lv, "notice": lv != "clear" and lv != "unknown" and code not in CC_RULES})
-    # Caltrans lists some checkpoints twice (index "...-192" and "...-192a"): one row each, the worse status wins.
+    # Caltrans lists some checkpoints twice (index "...-192" and "...-192a"): one row each, the worse status wins, then the stricter rule.
     order = ["closed", "snowice", "caution", "clear", "unknown"]
     best = {}
     for r in rows:
         k = (r["ri"], r["pm"], r["dir"], r["where"])
-        if k not in best or order.index(r["lv"]) < order.index(best[k]["lv"]):
+        if k not in best or (order.index(r["lv"]), -r["strict"]) < (order.index(best[k]["lv"]), -best[k]["strict"]):
             best[k] = r
     return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
 
@@ -4961,6 +5011,16 @@ def more_closures(n, agency, anchor):
     return f'<li><a href="#{anchor}">{n} more {agency} closure alert{"s" if n > 1 else ""}</a> below</li>' if n > 0 else ""
 
 
+def cc_shared(segs):
+    """{"Chain controls R-2": Caltrans's sentence} for the rules in force at two or more of these checkpoints. The sentence (160 letters) is
+    then said once and the checkpoints name the rule: on Highway 88 in a storm it stood there 33 times."""
+    said = {}
+    for s in segs:
+        if s["kind"] in (CC_KIND[k] for k in CC_RULES):
+            said.setdefault(s["kind"], []).append(s["cond"])
+    return {k: v[0] for k, v in sorted(said.items(), reverse=True) if len(v) > 1 and len(set(v)) == 1}
+
+
 def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest=None, late=None, found=None):
     """A Caltrans chain-control area page (e.g. /roads/big-bear/): every chain-control point on the routes in,
     wording as published, plus the Caltrans cameras on the climbs and the NWS forecast. found: closures.on_road(), or None
@@ -5012,6 +5072,9 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
                     f'{e(kind[:1].lower() + kind[1:])}</span></li>'
                     for (lv, kind), v in sorted(by_kind.items(), key=lambda x: tally_key(*x[0], x[1])))
     active = [s for s in segs if s["lv"] in ("closed", "snowice", "caution")]
+    shared = cc_shared(segs)
+    rule_now = "".join(f'<li><strong>{e(k.replace("Chain controls ", ""))}</strong>: \u201c{e(v)}\u201d</li>' for k, v in shared.items())
+    rule_now = f'<ul class="checklist">{rule_now}</ul>' if rule_now else ""
     if len(active) > HOT_MAX and len({s["route"] for s in active}) > 1:
         # a storm: one line per route, so a long first route (I-80, 36 checkpoints) can't push the others off the list
         lines = []
@@ -5030,7 +5093,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         where_now = f'<ul class="checklist">{"".join(lines)}</ul>'
     else:
         where_now = hot_list(segs, lambda s: (
-            f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"] if len(active) <= HOT_MAX else s["kind"])}</li>'),
+            f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"] if len(active) <= HOT_MAX and s["kind"] not in shared else s["kind"])}</li>'),
             "checkpoints", "sections", "chain controls or a traffic notice" if any(s["notice"] for s in active) else "chain controls")
     truck_now = truck_html = ""
     if trucks:  # Caltrans truck screening (TS): trucks stop and must carry chains; the car rows above still apply
@@ -5054,7 +5117,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
                     f'<p class="verdict__source">Is chain control in effect on {e(on)}? {dot}, checked {asked}</p>'
                     f'<h2 class="verdict__label">{e(ans)}</h2>{late_note}{shut_first}'
-                    f'<ul class="tally">{tally}</ul>{where_now}{truck_now}'
+                    f'<ul class="tally">{tally}</ul>{rule_now}{where_now}{truck_now}'
                     f'{shut_rest}'
                     f'<p class="verdict__meta">Chain-control wording as published by Caltrans. Crashes are not included here: check <a href="{link}">QuickMap</a> right before you drive.</p></section>')
     seg_html = ""
@@ -5063,7 +5126,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         if not rs:
             continue
         def li(s):
-            return (f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
+            return (f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["kind"] if s["kind"] in shared else s["cond"])}</span>'
                     f'<span class="segments__where">{e(s["where"])}{" (" + e(s["dir"]) + ")" if s["dir"] else ""}</span></li>')
         hot = [s for s in rs if s["lv"] != "clear"]
         calm = len(rs) - len(hot)
@@ -5116,7 +5179,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
 {out_html}
 <h2 id="sections">Chain controls on {e(on)}</h2>
 {seg_html}{truck_html}
-<p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each route. Wording from <a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
+<p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each route; signs that only hold traffic or say \u201cwatch for snow\u201d are listed when in use. Wording from <a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 <h2>{e(short)} road webcams</h2>
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from Caltrans. {e(c.get("cam_note", ""))}</p>

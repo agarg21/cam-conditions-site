@@ -120,6 +120,7 @@ def what(text, event=""):
     m = re.search(r"^\*\s*WHAT\s*\.\.\.(.*?)(?=\n\s*\n|\n\s*\*|\Z)", text or "", re.S | re.M)
     w = own_part(" ".join(m[1].split()) if m else "", event)
     w = re.sub(r"\b(\d{1,2}), (\d{3})(?= (?:feet|ft)\b)", r"\1,\2", w)  # NWS's own line break or space: "above 3, 500 feet" (Seattle, Eureka)
+    w = re.sub(r"(?<=[A-Za-z]{2}\.)(?=[A-Z][a-z])", " ", w)  # "to Sunday 6 PM PST.Very dangerous avalanche conditions" (Spokane, 2026-12-20)
     if len(w) > WHAT_MAX:
         w = w[:w.rfind(". ", 0, WHAT_MAX) + 1]  # no sentence ends in time: nothing
     return w

@@ -32,5 +32,12 @@ for road, rule, level, label in CASES:
     if got != (level, label):
         bad += 1
         print(f"WRONG {road!r} {rule!r}: {got}, not {(level, label)}")
-print(f"{len(CASES) - bad} of {len(CASES)} right")
+ENDS = [("The road is bare and wet/", "The road is bare and wet"), ("The road is bare and wet, ", "The road is bare and wet"),  # real, I-90 2026-12-20
+        ("The road is snow covered. ", "The road is snow covered."), ("Wet, snow in places", "Wet, snow in places"), ("", "")]
+for text, want in ENDS:
+    if b.end_marks(text) != want:
+        bad += 1
+        print(f"WRONG {text!r}: {b.end_marks(text)!r}")
+n = len(CASES) + len(ENDS)
+print(f"{n - bad} of {n} right")
 sys.exit(bool(bad))
