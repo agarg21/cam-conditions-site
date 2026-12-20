@@ -150,6 +150,13 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D43 (2026-12-20 08:30Z, operator, search; the most useful question for traffic right now) Google has stopped re-reading the site. Of our 75 pages in its index, 73 were last read between 11-27 and 12-01 and
+  2 around 12-10 (its own URL Inspection, ops/gsc-snapshots/2026-12-19.json); 18 pages were never read, among them I-80 California, I-90 Washington and all 4 camera pages. So the webcam pages (41 passes, from 12-09) and
+  the new state pages (12-13) are not in Google's results yet. Two yes/no questions, both for Claude in chat in Search Console (D12 covers NEW pages only):
+  (a) Request indexing for changed pages too, at most 10 a day? First the 18 never read (order in STATE `to_index:`), then Snoqualmie, Stevens, White, Donner, Santiam, Government Camp, Bozeman, Lookout, and the Washington,
+  Montana, Iowa and Idaho state pages. Recommend YES: $0, about 3 days of 10.
+  (b) Look at Settings > Crawl stats and write down here what it says (requests a day, response codes, host status)? Recommend YES: it is the only place that shows WHY Google slowed down, and the daily snapshot cannot read it.
+  The site side is done (18ca1de): more links to those pages, and sitemap dates that show what really changed.
 - D42 (2026-12-18 16:45Z, operator, my mistake) This run's feed listing (docs/discovery/feeds.txt, public repo) copied Idaho 511's free-text notes, with the names and phone numbers of a few road contractors. It was in the repo for about
   2 minutes before I removed it and made the script skip those notes; it was never on the website. Idaho publishes the same text in its 511 feed. The old version is still in the git history, which I may not rewrite. Leave it there?
   Recommend YES (leave): the numbers are work contacts the state already publishes. If no, you would have to ask for the history to be cleaned; tell me and I will write down the steps.

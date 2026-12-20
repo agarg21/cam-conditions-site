@@ -1068,7 +1068,10 @@ def wsdot_segments(run_dir, c):
         st = wsdot_status(run_dir, wp["name"], c["route"])
         if not st:
             continue
-        restr = [f"{d}: {t}" if d else t for d, t in st.get("restrictions", [])]
+        pairs = [(d, t) for d, t in st.get("restrictions", []) if t]
+        if len(pairs) == 2 and pairs[0][0] and pairs[1][0] and pairs[0][0] != pairs[1][0] and pairs[0][1].strip() == pairs[1][1].strip():
+            pairs = [("Both directions", pairs[0][1])]  # said once, as on the pass page
+        restr = [f"{d}: {t}" if d else t for d, t in pairs]
         road = (st.get("road") or "").strip()
         bare = road[:-1] if road.endswith(".") else road  # WSDOT ends some reports with a full stop: no "places.; Eastbound"
         cond = re.sub(r"\.(?=; )", "", "; ".join(x for x in [bare if restr else road] + restr if x)) or "No report"
