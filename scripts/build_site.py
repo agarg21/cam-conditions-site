@@ -1405,13 +1405,12 @@ def mdt_segments(run_dir, c):
                 if code == "reduced_vis":
                     vis = True
                 elif code and code != "unknown":
-                    w = MDT_WORDS.get(code) or code.replace("_", " ").capitalize()
+                    w = mdt_word(code)
                     if w not in words:
                         words.append(w)
         if words:
-            lvs = [classify({"road": w}) for w in words]
-            lv = min(lvs, key=order.index)
-            kind = words[lvs.index(lv)][:1] + words[lvs.index(lv)][1:].lower()  # "Icy patches" in the tally and label
+            lv, top = min(((mdt_level(w), w) for w in words), key=lambda x: (order.index(x[0]), mdt_rank(x[1])))
+            kind = top[:1] + top[1:].lower()  # "Icy patches" in the tally and label
             cond = "; ".join(words) + ("; reduced visibility" if vis else "")
         else:
             lv, kind, cond = "unknown", "No report", "No report" + ("; reduced visibility" if vis else "")
@@ -1431,8 +1430,35 @@ ALERTS = {"wsdot-alerts": lambda run_dir, c: wsdot_road_rows(run_dir, c), "nd-rc
 # 511MT map legend wording for each road-condition code (511mt.net legend, read 2026-11-28).
 MDT_WORDS = {"dry": "Dry", "dry_normal": "Dry", "wet": "Wet", "slush": "Slush", "icy_patches": "Icy Patches", "icy": "Icy",
              "packed_snow_patches": "Packed Snow Patches", "packed_snow": "Packed Snow", "snow_covered": "Snow Covered",
-             "severe_driving": "Severe Driving Conditions", "severedriving": "Severe Driving Conditions",
+             "severe_driving_conditions": "Severe Driving Conditions",  # what the feed really sends (first seen 2026-12-20, Bozeman Pass)
              "road_closed": "Road Closed", "roadclosed": "Road Closed", "season_closed": "Closed for the season"}
+
+
+def mdt_word(code):
+    """MDT's legend words for one code of its feed; a code we have not met keeps its own words. Until 2026-12-20 the pass pages
+    dropped such a code: Bozeman Pass said "No current report" while MDT had "severe_driving_conditions" on it."""
+    if code in MDT_WORDS:
+        return MDT_WORDS[code]
+    print(f"MDT: a road-condition code we don't know: {code[:60]}")
+    if code.startswith("severe"):
+        return "Severe Driving Conditions"
+    if "clos" in code:
+        return "Closed for the season" if "season" in code else "Road Closed"
+    return code.replace("_", " ").capitalize()
+
+
+def mdt_rank(w):
+    """Place in MDT's legend, worst first; words that are not in it come after the closed and severe ones."""
+    return MDT_RANK.index(w) if w in MDT_RANK else 1.5
+
+
+def mdt_level(w):
+    """Colour of one MDT word. Severe driving conditions stand above snow in MDT's legend, so they are never amber; words that are
+    not in the legend are never an all-clear."""
+    if w == "Severe Driving Conditions":
+        return "snowice"
+    lv = classify({"road": w})
+    return "caution" if w not in MDT_RANK and lv in ("clear", "unknown") else lv
 
 
 def mdt_status(run_dir, p):
@@ -1447,14 +1473,16 @@ def mdt_status(run_dir, p):
             code = code.strip().lower()
             if code == "reduced_vis":
                 vis = True
-            elif code in MDT_WORDS and MDT_WORDS[code] not in road:
-                road.append(MDT_WORDS[code])
+            elif code and code != "unknown" and mdt_word(code) not in road:
+                road.append(mdt_word(code))
     if not road:
         return None
     st = {"road": "; ".join(road), "weather": "Reduced visibility" if vis else "", "temp": "", "restrictions": [],
           "where": p.get("mdt_where", ""), "updated": None}
     if "Severe Driving Conditions" in road and not any(w in road for w in ("Road Closed", "Closed for the season")):
-        st["label"] = "Severe driving conditions"
+        st.update(level="snowice", label="Severe driving conditions")
+    elif (odd := [w for w in road if w not in MDT_RANK]) and classify(st) in ("clear", "caution"):
+        st.update(level="caution", label=odd[0])
     return st
 
 
@@ -1530,11 +1558,10 @@ def mdt_next(data, p):
     out = []
     for x in p["mdt_next"]:
         codes = {c.strip().lower() for i in x["ids"] for c in str((data.get(i) or {}).get("road_condition") or "").split(",")}
-        words = {MDT_WORDS.get(c) or c.replace("_", " ").capitalize() for c in codes - {"", "unknown", "reduced_vis"}}
-        words = sorted(words, key=lambda w: MDT_RANK.index(w) if w in MDT_RANK else -1)
+        words = sorted({mdt_word(c) for c in codes - {"", "unknown", "reduced_vis"}}, key=mdt_rank)
         where = x.get("name") or (mdt_place(names[x["ids"][0]][1]) if x["ids"][0] in names else "")
         if where:
-            lvs = [(classify({"road": "snow" if w == "Severe Driving Conditions" else w}), w) for w in words if w in MDT_RANK]
+            lvs = [(mdt_level(w), w) for w in words if w in MDT_RANK]
             lv, word = min(lvs, key=lambda x: LEVEL_ORDER.index(x[0])) if lvs else ("unknown", "")
             out.append({"where": where, "words": words, "also": "reduced visibility" if "reduced_vis" in codes else "", "lv": lv, "word": word,
                         "surface": word})
@@ -1602,10 +1629,10 @@ LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]  # worst firs
 def next_worse(nxt, st, level):
     """[(the agency's word, [sections])], worst first, for the joining sections with snow, ice or a closure that the pass
     itself does not have, and a new crash near the pass ("hot"); else []."""
-    if "Severe Driving Conditions" in (st or {}).get("road", "") and level == "caution":
-        level = "snowice"  # MDT's own ranking puts it above snow
+    severe = "Severe Driving Conditions"  # red like snow, but above it in MDT's legend
     worse = [x for x in nxt or [] if x.get("hot") or (x["lv"] in ("closed", "snowice")
-             and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level))]
+             and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level))
+             or (x["word"] == severe and level == "snowice" and severe not in ((st or {}).get("road") or ""))]
     by = {}
     for x in sorted(worse, key=lambda x: 0.5 if x.get("hot") else LEVEL_ORDER.index(x["lv"])):
         by.setdefault(x["word"], []).append(next_place(x))
@@ -1767,7 +1794,7 @@ def mt_statewide(run_dir):
             if code == "reduced_vis":
                 g["vis"] = True
             elif code and code != "unknown":
-                w = MDT_WORDS.get(code) or code.replace("_", " ").capitalize()
+                w = mdt_word(code)
                 if w not in g["words"]:
                     g["words"].append(w)
     counts, rows, worsts, inter_w, vis, inter_rows = {}, [], {}, {}, 0, {}
@@ -1789,7 +1816,7 @@ def mt_statewide(run_dir):
             iw[worst] = iw.get(worst, 0) + 1
         bucket = ("season" if worst == "Closed for the season" else "dry" if worst == "Dry"
                   else "unknown" if worst not in MDT_RANK  # a code we can't place is never an all-clear
-                  else classify({"road": "snow" if worst == "Severe Driving Conditions" else worst}))
+                  else mdt_level(worst))
         counts[bucket] = counts.get(bucket, 0) + 1
         if g["route"]:
             inter_rows.setdefault(g["route"], []).append(
@@ -1863,7 +1890,7 @@ def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=
              ("Road Closed", "Severe Driving Conditions") if wc.get(w)]
     if snowy and lv == "closed":  # a snow verdict already says it in the label
         parts.append(f"snow, ice or slush on {snowy}")
-    focus = (f'<p class="verdict__official">MDT reports {", ".join(parts)} of its {n} road sections.</p>'
+    focus = (f'<p class="verdict__official">MDT reports {", and ".join(parts)} of its {n} road sections.</p>'
              if parts else "")
     inter = []
     snow_words = ("Snow Covered", "Packed Snow", "Icy", "Packed Snow Patches", "Icy Patches", "Slush")
@@ -5020,6 +5047,9 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     label = kinds[0] if len(kinds) == 1 and worst != "unknown" else LEVELS[worst][1]
     if worst == "closed" and all(hot_rank(s) == 1 for s in segs if s["lv"] == "closed"):
         label = "No travel advised"  # NDDOT: not a closure, so never call it one
+    severe = [s for s in segs if s["kind"] == "Severe driving conditions"]  # MDT: above snow in its legend, so it is the headline
+    if severe and worst == "snowice":
+        label = severe[0]["kind"] + (" in places" if len(severe) < len(segs) else "")
     late_note, asked = late_html(late, ag["agency"], link, ag["site"], tz), report_time(late, checked, tz)
     no_alerts = bool(late_alerts and late_alerts["none"])  # the alerts feed did not load: never "no alerts"
     if late and late["none"]:
@@ -5558,7 +5588,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             pgs += [page_of[s] for s in page_of if about(s, route) and page_of[s] not in pgs]
             if not pgs:
                 return None, 0, 0
-            top = min(pgs, key=lambda x: (LEVEL_ORDER.index(x[2]), bool(x[4]), x[2] in ("closed", "snowice") and bool(x[5])))
+            top = min(pgs, key=lambda x: (LEVEL_ORDER.index(x[2]), not x[3].startswith("Severe driving"), bool(x[4]), x[2] in ("closed", "snowice") and bool(x[5])))
             if top[2] not in ("closed", "snowice"):  # a report we could not load may be worse: never call the highway clear
                 top = next((x for x in pgs if x[3] in NOT_LOADED), top)
             none = sum(1 for x in pgs if x[2] == "unknown")
@@ -5842,6 +5872,8 @@ def build():
         if (r["p"] == "stevens-pass" and r["lv"] == "closed" and "2026-12-19T21:50" < r["t"] < "2026-12-20T00:00"
                 and (r.get("road") or "").startswith("Compact snow and ice. Advance Notice: Avalanche control planned")):
             r.update(lv="snowice", lb=LEVELS["snowice"][1], op="No closure reported")  # our misreading of a planned closure, not WSDOT's words; drop after 2026-12-21
+        if r["p"] == "bozeman-pass" and r["lv"] == "unknown" and "2026-12-20T01:12" < r["t"] < "2026-12-20T04:00":
+            continue  # MDT had "severe driving conditions", in a code we did not know: our gap, not "No current report"; drop after 2026-12-21
         past.setdefault(r["p"], []).append(dict(r, ch=r.get("cx") or r.get("ch")))  # the exact chain answer; "ch" is stored coarse
     nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h
@@ -6186,6 +6218,8 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         held = [q for q, st, lv in items if q["state"] == "CA" and lv in ("snowice", "caution") and ((st or {}).get("cc_stops") or (st or {}).get("cc_watch"))]
         if any(lv == "snowice" and q in held for q, _, lv in items):
             words["snowice"] += ", or traffic held or escorted"
+        if any((st or {}).get("label") == "Severe driving conditions" for _, st, _ in items):  # MDT's words, which don't say snow
+            words["snowice"] += ", or severe driving conditions"
         if any(lv == "caution" and q in held for q, _, lv in items):  # Caltrans: "watch for snow on pavement", metered traffic
             words["caution"] = ("with a snow or traffic notice" if all(q["state"] == "CA" for q, _, lv in items if lv == "caution") else
                                 "wet or with chain, tire, snow or traffic notices")
