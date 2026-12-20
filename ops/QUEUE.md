@@ -68,8 +68,11 @@
    FIX 2026-12-19 (21d39ca, 24f9ff6): Stevens Pass said 'Closed' while open: WSDOT's 'should an extended closure become necessary' (a notice of avalanche control at 4 AM Sun) was read as a closure. Such a notice now stands at the top and on the board; notes in queue-done-2026-12.md (_IF, _NOTICE, notice_when()).
    FIX 2026-12-20 (5149741): WSDOT's own 'An extended closure may become necessary' would have been the same false 'Closed', 'An extended closure is expected, US 2 is closed ...' a false 'No closure', both directions closed 'Closed eastbound'; 'will close at 9 a.m.' is a notice now.
    57 report texts are kept in tests/wa_pass_report.py (run it after touching wa_alerts.py; add WSDOT's real words from Sunday); notes in queue-done-2026-12.md.
+   LIVE DEFECT FIXED 2026-12-20 (f75fb1e): Bozeman Pass said 'No current report' while MDT had 'Severe driving conditions' on it (a code we did not know was dropped); tests/mdt_codes.py; notes in queue-done-2026-12.md.
+   FIX 2026-12-20 (3e078a2): road words we don't know are never green (classify(), odd_label(), tests/surface_words.py); notes in queue-done-2026-12.md. Grep the collect log for "we don't know" in the storm and teach the code the real words.
+   STILL TO READ (made-up cases only so far): MDT's real code for a closed road ('road_closed' is a guess from its legend), and how its codes change when Bozeman Pass reopens or clears.
    CHECK FIRST in the 12Z and 14Z runs of Sunday 12-20: avalanche control at Stevens Pass from 4 AM PST (12:00Z). Read WSDOT's real words while traffic is stopped ('closed'? 'traffic is stopped'?), what the page's headline and board row say, and that the notice goes from the top 6 h later.
-   DROP after 2026-12-21: the one-time repair of Stevens's history rows in build_site.main (search '2026-12-19T21:50').
+   DROP after 2026-12-21: the one-time repairs of Stevens's and Bozeman's history rows in build_site.main (search '2026-12-19T21:50' and '2026-12-20T01:12').
    NEXT: the dated checks above from Sunday 12-20.
    P3: NWS's forecast text can lag about 1 h (their cache), so 'possible tonight' shrinks late. MEASURED 2026-12-19, do not redo: NWS's neighbouring square at the pass's height is no better (queue-done-2026-12.md).
    P3: /roads/i-90-washington/ quotes Snoqualmie's chain rule twice when both directions say the same (pass page says it once, 'both directions').
