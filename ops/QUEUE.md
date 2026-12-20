@@ -78,7 +78,9 @@
    SHIPPED 2026-12-20 (a88c679): California road rows and links to them say where the chain controls are (cc_spread(), tests/caltrans_spread.py): Highway 89 would have said only 'Closed at Monitor Pass' all through the storm. Nothing to see on a day without chain controls;
    CHECK at the first real ones (from 18Z Sunday): home and California rows ('At 12 of 36 Caltrans checkpoints: required, except ...'). Notes in queue-done-2026-12.md.
    READ 2026-12-20 12:27Z: no closure or stopped traffic at Stevens from WSDOT (report 3:01 AM PST, alert list 4:27 AM); our line on the dropped notice still stands, as built.
-   CHECK FIRST in the 14Z run of Sunday 12-20: avalanche control at Stevens Pass from 4 AM PST (12:00Z). Read WSDOT's real words while traffic is stopped ('closed'? 'traffic is stopped'?), what the page's headline and board row say, and that the notice goes from the top 6 h later.
+   READ 2026-12-20 14:12Z: Stevens right: our line on the dropped notice is gone, WSDOT never wrote of stopped traffic (report 3:01 AM PST, alert list 6:12 AM), so its real words for work under way are still to read.
+   READ + FIXED 2026-12-20 (be15543): the first real NWS Avalanche Warnings (Bozeman, Montana hub) said 'no end time given' over a text that gives one, and not that they are for the backcountry; nws.stated_end(), tests/nws_alert_end.py; notes in queue-done-2026-12.md.
+   STILL TO READ: the first flood alert with an open end on one of our pages ('until further notice').
    DROP after 2026-12-21: the one-time repairs of Stevens's and Bozeman's history rows in build_site.main (search '2026-12-19T21:50' and '2026-12-20T01:12').
    NEXT: the dated checks above from Sunday 12-20.
    P3: NWS's forecast text can lag about 1 h (their cache), so 'possible tonight' shrinks late. MEASURED 2026-12-19, do not redo: NWS's neighbouring square at the pass's height is no better (queue-done-2026-12.md).

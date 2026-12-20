@@ -224,21 +224,37 @@ def hourly(p):
     return out
 
 
+def issued(x, now):
+    """When NWS made the forecast in a saved part ("u"), or None: none saved, or a time still to come."""
+    try:
+        u = datetime.fromisoformat((x or {})["u"])
+        return u if u <= now + timedelta(minutes=10) else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def newer(old, new, now):
+    """Which of two answers for one part to keep: the new one, but never an older forecast than we have. NWS's servers do not
+    all hold the same one: on 2026-12-20 Snoqualmie Pass got, second by second, the forecast of 6:12 AM and that of 10:26 PM the
+    evening before, and our pages went back and forth with it in a snowstorm. The time asked ("t") is the new one's."""
+    a, b = issued(old, now), issued(new, now)
+    return {**old, "t": new["t"]} if a and b and b < a else new
+
+
 def _fetch(k, part, d, timeout):
-    """One part of one point, trimmed to what our pages use. Raises on anything unusable."""
+    """One part of one point, trimmed to what our pages use, as {"v": it, "u": when NWS made it (forecasts)}. Raises on anything unusable."""
     if part == "alerts":
         fs = _get(f"{API}/alerts/active?point={k}", timeout)["features"]
-        return [{"properties": trimmed(f["properties"])}
-                for f in fs]
+        return {"v": [{"properties": trimmed(f["properties"])} for f in fs]}
     if part == "point":
         p = _get(f"{API}/points/{k}", timeout)["properties"]
-        return {"grid": p["forecastGridData"], "periods": p["forecast"]}
+        return {"v": {"grid": p["forecastGridData"], "periods": p["forecast"]}}
     p = _get(d["point"]["v"][part], timeout)["properties"]
     if part == "periods":
         if not p["periods"]:
             raise ValueError("no periods")
-        return [{x: q.get(x) for x in PERIOD} for q in p["periods"][:14]]
-    return {"updateTime": p["updateTime"], "elev_m": (p.get("elevation") or {}).get("value"), "weather": hourly(p), **{x: {"values": (p.get(x) or {}).get("values", [])} for x in LAYERS}}
+        return {"v": [{x: q.get(x) for x in PERIOD} for q in p["periods"][:14]], "u": p.get("updateTime")}
+    return {"u": p["updateTime"], "v": {"updateTime": p["updateTime"], "elev_m": (p.get("elevation") or {}).get("value"), "weather": hourly(p), **{x: {"values": (p.get(x) or {}).get("values", [])} for x in LAYERS}}}
 
 
 def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
@@ -249,7 +265,7 @@ def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
     data = {k: _load(k) for k in keys}
     now = datetime.now(timezone.utc)
     stages = [[p for p in parts if p == "alerts"], ["point"], [p for p in parts if p != "alerts"]]
-    err, asked, streak = {}, 0, [0]
+    err, asked, older, streak = {}, 0, 0, [0]
 
     def due(k, part):
         a = _age(data[k], part, now)
@@ -291,7 +307,9 @@ def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
                             data[k].pop("point", None)
                     else:
                         err.pop((k, part), None)
-                        data[k][part] = {"t": datetime.now(timezone.utc).isoformat(), "v": v}
+                        got = {"t": datetime.now(timezone.utc).isoformat(), **v}
+                        data[k][part] = newer(data[k].get(part), got, now)
+                        older += data[k][part]["v"] is not v["v"]
             if not err or t_end - time.monotonic() < PAUSE + 1:
                 break
             if n + 1 < TRIES:
@@ -306,7 +324,7 @@ def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
         bad[f"{part} {why}"] = bad.get(f"{part} {why}", 0) + 1
     none = sum(1 for k in keys if _age(data[k], parts[0], now) is None)
     print(f"NWS: {len(keys)} points, {asked} requests in {budget - (t_end - time.monotonic()):.0f} s, "
-          f"not received: {bad or 'none'}; points without any copy of {parts[0]}: {none}")
+          f"not received: {bad or 'none'}; older than ours, not used: {older}; points without any copy of {parts[0]}: {none}")
     return err
 
 
