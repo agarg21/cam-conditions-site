@@ -37,6 +37,11 @@ _WAY = r"(?:north|south|east|west)bound"
 _BLOCKS = re.compile(rf"(?<!not )(?<!partially )(?<!partly )(?<!longer )(?<!was )(?<!were )(?<!previously )\bblock(?:s|ed|ing) (?:(?:all|both|the|entire|whole) )*(?:{_WAY} (?:(?:and|&) {_WAY} )?)?"
                      r"(?:(?:travel|through) )?(?:lanes|directions|traffic|road|roadway|highway|freeway|interstate|pass)\b"
                      r"(?!(?:(?!\bnear\b)[^.,;]){0,40}\b(?:ramps?|shoulders?|(?:left|right|center|middle|one|two|single|climbing|passing|turn|hov) lanes?)\b)", re.I)
+# The same without the word lanes: "Collision Blocking on US 97 northbound near Satus Pass" (2026-12-20). When it is less, WSDOT's form says so:
+# "partially blocking on US 97", "blocking the shoulder on US 97".
+_BLOCKS_ON = re.compile(rf"(?<!not )(?<!partially )(?<!partly )(?<!longer )(?<!was )(?<!were )(?<!previously )\bblock(?:s|ed|ing) on (?:the )?(?:{_WAY} )?(?:I|US|SR|OR|ID|Highway|Interstate|State Route)[- ]?\d+\b"
+                        r"(?!(?:(?!\bnear\b)[^.,;]){0,40}\b(?:ramps?|shoulders?|(?:left|right|center|middle|one|two|single|climbing|passing|turn|hov) lanes?)\b)", re.I)
+_LANE = re.compile(r"\b(?:ramps?|shoulders?|lanes?)\b", re.I)
 _BLOCKED = re.compile(rf"\b(?:{_WAY}|both) lanes (?:(?:is|are|remain|have been) )?(?:now |currently |fully |completely )*(?:blocked|closed)\b", re.I)
 _FEW = re.compile(r"\b(?:one|two|three|\d|left|right|center|middle|some|several|hov|turn|climbing|passing|of the) (?:\w+ )?$", re.I)
 _PART = re.compile(r"\b(?:ramp|exit|shoulder|rest area|sno-?park|parking|(?:left|right|center|middle|one|two|single|climbing|passing|turn|hov) lanes?)\b", re.I)
@@ -91,6 +96,8 @@ def lanes_blocked(msg):
     """The sentence says that every lane of at least one direction is blocked, and nothing in it says that this is over."""
     if _OVER.search(msg) or re.search(r"\b(?:has|have|is|are|been|now) cleared\b", msg, re.I):
         return False
+    if any(not _LANE.search(re.split(r"[.;]\s", msg[:m.start()])[-1]) for m in _BLOCKS_ON.finditer(msg)):  # not "right lane blocking on I-90"
+        return True
     return bool(_BLOCKS.search(msg)) or any(not _FEW.search(msg[:m.start()]) for m in _BLOCKED.finditer(msg))
 
 

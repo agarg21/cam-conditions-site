@@ -9,8 +9,22 @@ NOW = datetime(2026, 12, 20, 12, 12, tzinfo=timezone.utc)
 # real, Satus Pass, 2026-12-20, RoadClosedFlag 0: the page answered "No closure reported ... its alert list has none on US 97"
 REAL = ("Disabled vehicle on US 97 blocking northbound lanes at milepost 27 near Ski Lodge Road beginning at 3:26 am on December 20, 2026 until "
         "further notice. Slow down, use extreme caution through the area, and expect delays.")
+# real, the same morning: the page said "No closure reported" again, beside the quote
+ON = "Collision Blocking on US 97 northbound near Satus Pass near milepost 28.5 use caution beginning at 6:42 am on December 20, 2026 until further notice."
 C = [  # (does it say that the road or a whole direction is blocked?, text). Below the first, made up in WSDOT's style
     (True, REAL),
+    (True, ON),
+    (True, "Tree Debris blocking on SR 14 westbound near milepost 22.9 near Marble Road use caution beginning at 7:29 am on December 20, 2026 until further notice."),  # real
+    (False, "Disabled vehicle partially blocking on US 97 southbound near milepost 30.1 near Indian Service Road use caution beginning at 7:38 am on December 20, 2026 until further notice."),  # real
+    (False, "Collision blocking the shoulder on US 97 southbound near milepost 30.1 near Indian Service Road use caution beginning at 8:09 am on December 20, 2026 until further notice."),  # real
+    (False, "Collision reported on SR 3 northbound at milepost 41.1 near Chico Way NW beginning at 7:45 am on December 20, 2026 until further notice."),  # real
+    (True, "Collision blocking on I-90 eastbound near the ramp to 468th Avenue near milepost 34."),
+    (True, "Collision at exit 34 blocking on I-90 eastbound."),
+    (False, "Collision right lane blocking on I-90 eastbound near milepost 47."),
+    (False, "Collision blocking on I-90 eastbound right lane near milepost 47."),
+    (False, "Debris blocking on SR 18 westbound on-ramp."),
+    (False, "Collision no longer blocking on US 97 northbound near milepost 28.5."),
+    (False, "Collision blocking on US 97 northbound near milepost 28.5 has cleared."),
     (True, "Collision on US 2 blocking both directions at milepost 60 beginning at 5:10 am on December 20, 2026 until further notice."),
     (True, "Collision on I-90 blocking all eastbound lanes at milepost 47."),
     (True, "Collision on I-90 blocking all lanes near exit 34."),
@@ -52,6 +66,7 @@ def found(msg, closed=False, hours=0.3, kind="Incident"):
 
 P = [  # (headline, "See WSDOT's alert", on the board)
     ((None, True, True), found(REAL)),
+    ((None, True, True), found(ON)),
     ((None, True, False), found(REAL, hours=60)),  # not touched for two days: answered, not on the board
     (("Closed northbound", False, False), found(REAL, closed=True)),  # the flag makes it the headline, which the board shows already
     ((None, True, False), found(REAL, kind="Maintenance")),

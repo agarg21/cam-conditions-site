@@ -3696,7 +3696,8 @@ def answers(st, level, state):
     return rows, other
 
 
-SHOWN_Q = {"Chains?": "Do I need chains?"}  # display wording; history keys keep the short form
+SHOWN_Q = {"Chains?": "Do I need chains?",
+           "Snow on the road?": "Snow or ice on the road?"}  # display wording; history keys keep the short form
 
 
 def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="", late=None, nxt=None, top=False):
@@ -3877,7 +3878,7 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
         when = f"Since {at(a['_t'])}" if i == 0 and not now else (
             at(a["_t"]) if hm(a["_t"]) == hm(b["_t"]) and r30(a["_t"]).date() == r30(b["_t"]).date()
             else f"{at(a['_t'])} to {hm(b['_t'])}")
-        bits = [f"{q}: {x}" for q, x in (("Chains", ch), ("Snow on the road", sn), ("Water on the road", wa))
+        bits = [f"{q}: {x}" for q, x in (("Chains", ch), ("Snow or ice on the road", sn), ("Water on the road", wa))
                 if x and x not in ("Not reported", "Not in this feed", "Unknown")]  # the label already says closed
         if i == 0 and now:
             bits.append("Report not loaded since")
@@ -3993,7 +3994,7 @@ def last_change(rows):
         if differs(a, b):
             if a["lb"] != b["lb"]:
                 return b["_t"], None, a["lb"], None, gap
-            for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow on the road", "sn")):
+            for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow or ice on the road", "sn")):
                 if a.get(k) != b.get(k) and not (k != "op" and {a.get(k), b.get(k)} <= NO_CHAIN_RULE):
                     return b["_t"], q, a.get(k) or "Not reported", b.get(k) or "Not reported", gap
             if row_water(a) != row_water(b):
