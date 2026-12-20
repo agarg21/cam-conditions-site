@@ -518,3 +518,11 @@
   headline and colour would have stayed those of the road surface. wa_alerts.closed_words(msg, route): type 'Incident' only, touched within 48 h, read with the same sentence reader as the pass reports (shuts_now), 'is/are/remains closed' of both directions, all lanes, one direction, the road or the route by name; not with hours, a reopening, 'cleared', a lane, a shoulder,
   a ramp, an exit, a station or a side road. wsdot_alert_rows() sets closed and, for 'both directions', the direction. Then everything that a flagged closure does follows (headline, boards, road pages, history). Road pages say 'WSDOT reports a road closure' (was 'flags'). tests/wa_blocked_lanes.py 66/66; run over WSDOT's whole list at 16:19Z and 16:45Z: of the incidents only SR 241 and SR 504 (flagged) are closures.
   ODOT and Idaho 511 have their own closure types and are unchanged.
+
+- Q38, 2026-12-20 18:16Z run (7fc5e82): rehearsed tonight's Sierra storm on Caltrans's real checkpoint lists with made-up codes (R-2 on I-80, US 50, SR 88, 267; R-1 lower down; traffic held at the state line). Found and fixed:
+  * Donner covers I-80 from Applegate to Reno: with R-1 at Colfax and R-2 at Kingvale it quoted both sentences, one after the other, without a place. Now the strictest one, then 'On this highway: R-2 at 9 places, from Nyack to Boca; R-1 at 4 places, ...' (cc_places()).
+  * Held at 'CA / NV Stateline - Gold Ranch' would have been the headline 'All traffic held at CA'. Now 'at the Nevada state line'. Crew shorthand in words: '6 MILES EO JACKSON', 'S/O', 'DLI (...)', capitals of District 10 (cc_plain()).
+  * Signs marked 'Holding only' (Echo Summit, Castle Peak, Chiapa) or 'Watch Sign Only' (I-5, SR 89) never ask for chains, but counted as 'no chain controls' on a road under R-2. Left out until in use: I-80 36 -> 35, US 50 18 -> 16, I-5 28 -> 24, SR 89 50 -> 49, Tahoe 78 -> 75.
+  * A sign Caltrans lists twice with two rules showed the first one; now the stricter. The 160-letter sentence stood at every checkpoint (33 times on Highway 88); now once (cc_shared()).
+  * Real, live before the fix: I-90 Washington counted 'bare and wet', 'bare and wet/' and 'bare and wet,' as three kinds (end_marks()); NWS 'PST.Very dangerous' and 'mph.As colder' got their space (nws.what()).
+  tests/caltrans_names.py (35), surface_words, nws_alert_end.
