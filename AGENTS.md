@@ -21,6 +21,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 - `tests/wa_dropped_notice.py`: a WSDOT notice with a time that left the report before that time (no network). Run it too after touching `scripts/wa_alerts.py`.
 - `tests/odot_incidents.py`, `tests/idaho_events.py`: which ODOT incidents and Idaho 511 events close a road (no network). Run them after touching `scripts/or_incidents.py`, `scripts/id_events.py` or `scripts/wa_alerts.py`.
 - `tests/mdt_codes.py`, `tests/surface_words.py`: MDT's codes, and the colour and headline of every agency's road words (no network). Run them after touching `classify()` or the MDT functions.
+- `tests/caltrans_spread.py`: how a California road row says where its chain controls are (no network). Run it after touching `cc_spread()`, `cc_at()` or `CC_CODES`.
 - `scripts/lastmod.py` + `tests/lastmod.py`: `<lastmod>` per page in the sitemap = its last real change (own frame, official status, or a page it lists), memory in `keep/lastmod.json`. Never put the build date back.
 - `tools/gsc-snapshot.mjs` + `.github/workflows/gsc-snapshot.yml`: daily read-only Search Console snapshot (pages, indexing) to
   `ops/gsc-snapshots/`; query rows only in the private HF dataset `gsc/`. Read it instead of opening Search Console.

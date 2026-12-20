@@ -745,7 +745,7 @@ def caltrans_status(route, cc_rows, near=None):
     rows = [(*cc_read(p), p["location"]) for p in pts]
     active = [r for r in rows if r[2] in ("closed", "snowice", "caution")]
     none = [r for r in rows if r[0] == "R-0"]
-    pick = sorted({r[1] for r in active} or {r[1] for r in none[:1]})  # anything else (a garbled row) says nothing we can repeat
+    pick = [w for _, w in sorted({(CC_LEVELS.index(r[2]), r[1]) for r in active})] or [r[1] for r in none[:1]]  # "Closed to traffic." first; anything else (a garbled row) says nothing we can repeat
     # Caltrans names the control, not the road surface: say "Chain controls R-2", never "Snow or ice on the road"
     top = max((r for r in active if r[2] == min((x[2] for x in active), key=CC_LEVELS.index)), key=lambda r: CC_CODES.get(r[0], (0, 0, 2))[2], default=None)
     label = (top[3] if top and top[2] != "closed" else None if top else "No chain controls now" if none else None)
@@ -4734,7 +4734,8 @@ def cc_at(names):
     names = [n.title() if n.isupper() else n for n in dict.fromkeys(names)]
     if len(names) > 2 or any(len(n) > 45 for n in names):
         return f" at {len(names)} checkpoint{'s' if len(names) > 1 else ''}"
-    return (" " if names[0][:1].isdigit() else " at ") + " and ".join(names)
+    far = re.match(r"[\d./]+ ?mi", names[0], re.I)  # '3 miles south of Dunsmuir', but 'at 8000 Ft Level' and 'at 20/80 Junction'
+    return (" " if far else " at ") + " and ".join(names)
 
 
 def _num(x):
@@ -4850,6 +4851,28 @@ def caltrans_segments(cc_rows, c):
         if k not in best or order.index(r["lv"]) < order.index(best[k]["lv"]):
             best[k] = r
     return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
+
+
+def cc_spread(segs, label=""):
+    """Where a road's chain controls are, for its board row and links to it: (short words, the same with what the strictest rule asks),
+    or None without any. Highway 89's row says "Closed at Monitor Pass" all winter, and said nothing more with chain controls at 30
+    other checkpoints (made-up storm, 2026-12-20); I-80's said "Chain controls R-2", not whether at one checkpoint or thirty. label: the row's headline, not said twice."""
+    code_of = {CC_KIND[k]: k for k in CC_RULES}
+    on = [s for s in segs if s["kind"] in code_of]
+    if not on:
+        return None
+    top = max((code_of[s["kind"]] for s in on), key=CC_RULES.index)
+    one = len({s["kind"] for s in on}) == 1
+    spots = cc_at([s["where"] for s in on])
+    count = f"{len(on)} of {len(segs)} Caltrans checkpoint{'s' if len(segs) > 1 else ''}"
+    short = (CC_KIND[top] if one else "Chain controls") + (f" at {count}" if re.fullmatch(r" at \d+ checkpoints?", spots) else f"{spots} ({count})")
+    if not one:
+        short += ", strictest " + CC_KIND[top].replace("Chain controls ", "")
+    if label == (CC_KIND[top] if one else "Chain controls in effect"):
+        short = short.removeprefix(CC_KIND[top] if one else "Chain controls").lstrip()
+        short = short[:1].upper() + short[1:]
+    asks = {"R-1 MODIFIED": "", "R-3": "required on all vehicles"}.get(top, CC_ANSWERS[top][:1].lower() + CC_ANSWERS[top][1:])
+    return short, short + (f": {asks}" if asks else "")
 
 
 HOT_MAX = 8  # sections named in a road page's verdict; the rest are counted and linked
@@ -5404,8 +5427,9 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             if shut := closures.road_label(found):
                 print(f"lane closures: {c['slug']}: {shut}")
             page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {}, trucks, manifest, late, found)
+            spread = cc_spread(segs, label)
             ROAD_STATUS[c["slug"]] = (worst, label, f"as of {hm(late['t'], TZ, True)}" if late and late["shown"] else "",
-                                      f"{len(segs)} Caltrans checkpoints" if segs else "")
+                                      (full := cc_spread(segs)[0])[:1].lower() + full[1:] if spread else f"{len(segs)} Caltrans checkpoints" if segs else "")
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
             with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
@@ -5417,7 +5441,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                 f'<span class="pass-row__name">{e(c["short"])} roads</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
-                f'<span class="pass-row__road">{f"{len(segs)} Caltrans chain-control checkpoints" if segs or not late else ""}</span>'
+                + (f'<span class="pass-row__chains">{e(spread[1])}</span>' if spread else
+                   f'<span class="pass-row__road">{f"{len(segs)} Caltrans chain-control checkpoints" if segs or not late else ""}</span>') +
                 f'{late_tag(late, "Caltrans", TZ)}'
                 + (f'<span class="pass-row__fc">{e(note_text(note))}</span>' if note_text(note) else "")
                 + f'</span>{thumb}</a></li>'), note))

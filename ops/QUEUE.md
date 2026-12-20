@@ -45,7 +45,7 @@
    SHIPPED 2026-12-18 18:40Z (2c9933f): the 17 Idaho passes answer 'Is it open?' from Idaho 511's event list too (scripts/id_events.py, config `idaho_road`, config/id-roads.json), also when there is no road report; notes in queue-done-2026-12.md.
    STILL TO READ (made-up cases only so far): the first real Idaho 511 closure or crash on a pass's stretch (grep the collect log for 'Idaho 511 alerts: <slug>'). Check the place, the direction and whether a closure with set hours is 'Closed' only in them.
    SHIPPED 2026-12-18 (2026ed5): the 4 Oregon and 2 Idaho road pages answer 'Road closed?' from the same two lists (or_incidents.on_road, id_events.on_road, wa_alerts.road_label / road_top); notes in queue-done-2026-12.md.
-   STILL TO READ (made-up cases only so far): the first real closure on one of these 6 pages (grep the collect log for 'ODOT alerts: i-84-oregon' or 'Idaho 511 alerts: us-95-idaho'). Check the headline's place and that a closed ramp never becomes a closed highway.
+   READ 2026-12-20: the first real ODOT closure on a road page ('US 26 closed westbound, 1 mile west of Beaverton', a crash at MP 65.69, 1:41 AM PST): headline, place, direction, board row and links right, also on the Government Camp and Ochoco pages' road links; no pass called closed; by the 10:27Z check ODOT had only 'left lanes closed' and the page was back to its reports. STILL TO READ: one on an Idaho road page.
    SHIPPED 2026-12-18 (66817a8): I-90 and I-82 Washington and the 2 North Dakota road pages answer 'Road closed?' the same way (wa_alerts.on_road, build_site.road_spot, corridors.json `places`); notes in queue-done-2026-12.md.
    STILL TO READ (made-up cases only so far): the first real closure on I-90 or I-82 (grep the collect log for 'WSDOT alerts: i-90-washington'; Winter Storm Warning until 4 PM Sun 12-20) and on I-94 or I-29 ('NDDOT alerts: i-94-north-dakota'). Check the place, the
    joining of pieces, and NDDOT's real words for a closure: its 5 alerts on 12-18 were all 'Warning', so 'Closed'/'Blocked' and the delay field are guesses from its map legend.
@@ -74,6 +74,8 @@
    STILL TO READ (made-up cases only so far): MDT's real code for a closed road ('road_closed' is a guess from its legend), and how its codes change when Bozeman Pass reopens or clears.
    SHIPPED 2026-12-20 (d24cb47): WSDOT took the Stevens notice (avalanche control 4 AM PST) out of its report at 9:14 PM PST without saying why; our page had just stopped mentioning it. A notice with a time that goes before that time now stays at the top, on the boards and in 'Is it open?' (dropped_notice(), until 2 h after its start), with the check it was last in. tests/wa_dropped_notice.py; notes in queue-done-2026-12.md.
    SO IN THE 12Z AND 14Z RUNS: the work may not happen. If it does, our line must give way to WSDOT's new words; at 14:00Z it must be gone.
+   SHIPPED 2026-12-20 (a88c679): California road rows and links to them say where the chain controls are (cc_spread(), tests/caltrans_spread.py): Highway 89 would have said only 'Closed at Monitor Pass' all through the storm. Nothing to see on a day without chain controls;
+   CHECK at the first real ones (from 18Z Sunday): home and California rows ('At 12 of 36 Caltrans checkpoints: required, except ...'). Notes in queue-done-2026-12.md.
    CHECK FIRST in the 12Z and 14Z runs of Sunday 12-20: avalanche control at Stevens Pass from 4 AM PST (12:00Z). Read WSDOT's real words while traffic is stopped ('closed'? 'traffic is stopped'?), what the page's headline and board row say, and that the notice goes from the top 6 h later.
    DROP after 2026-12-21: the one-time repairs of Stevens's and Bozeman's history rows in build_site.main (search '2026-12-19T21:50' and '2026-12-20T01:12').
    NEXT: the dated checks above from Sunday 12-20.
@@ -105,6 +107,7 @@
    triggered). NEXT: glance at this section in each daily drift; act only if fresh agree drops under 60% with 20+ pairs.
    READ 2026-12-16 15:00Z (drift 2db8aec, 12-09..12-15, 680 student snow calls on 30 passes): fresh 127/133 (95%), all 593/644 (92%); gate stays 0.9. Flags none.
    READ 2026-12-19 10:20Z (drift 6df5393, 12-12..12-19, 673 student snow calls on 30 passes): fresh 125/128 (98%), all 608/634 (96%); gate stays 0.9. Flags none.
+   READ 2026-12-20 10:20Z (drift ade79de, 12-13..12-20, 671 student snow calls on 31 passes): fresh 129/132 (98%), all 609/631 (97%); gate stays 0.9.
    READ 2026-12-07 14:40Z (drift e7b6c26, 11-30..12-07): fresh 45/47 (96%), all 184/189 (97%); gate stays 0.9. First D35 daylight run (14:21Z):
    Raynolds Pass (MT, new to the student) shown 'some snow or slush' while MDT says 'Dry' and the image shows dark lanes in low light:
    likely a twilight false snow call; watch MT/new-pass rows in drift before acting (one case, no rule triggered).
