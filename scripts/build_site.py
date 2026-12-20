@@ -2338,7 +2338,9 @@ def alert_span(pr, now, tz):
         end = when(pr.get("expires"))  # a statement ends when it expires; a warning without an end goes on until NWS ends it
     if start and start <= now:
         start = None
-    span = f" until {hm(end)}{day(end)}" if end else ", no end time given"
+    # NWS's own words when it names no end; nothing when its text has one we can't read (until 2026-12-20 we said "no end time
+    # given" of avalanche warnings whose text gives it: nws.stated_end())
+    span = f" until {hm(end)}{day(end)}" if end else " until further notice" if pr.get("open_end") else ""
     if start:
         # "from 10 AM to 7 PM Sun" is all on Sunday, so a start today needs its day too: until 2026-12-18 a three-day storm
         # warning starting in two hours read "from 4 AM to 4 PM Sun", as if it were Sunday only
@@ -2350,6 +2352,8 @@ def alert_span(pr, now, tz):
         # Outlook until 12 PM" led three Oregon passes' cards while its text said Saturday morning through Monday. No time
         # from us (NWS's words name the days), after everything else, and in words a driver knows.
         return True, sev, start or now, f"NWS {ev}" + (" (rivers and flooding)" if ev.startswith("Hydrologic") else ""), pr.get("what") or ""
+    if pr.get("backcountry"):
+        ev += " (backcountry)"  # for skiers and snowmobilers on the slopes, not for the highway: all three of 2026-12-20 say so
     return (bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS), sev, start or now, f"NWS {ev}{span}", pr.get("what") or "")
 
 

@@ -147,6 +147,67 @@ def opening(text):
     return w
 
 
+# "In effect from Sun 05:08 MST to Mon 06:00 MST" (avalanche centers' template); "until 6 AM MST Monday"
+_TO = r"\b(?:to|until)\s+"
+_ZONE = r"(?P<z>[PMC][SD]T)\b"
+STATED_END = (re.compile(_TO + r"(?P<d>Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+(?P<h>\d{1,2}):(?P<m>\d\d)\s+" + _ZONE),
+              re.compile(_TO + r"(?P<h>\d{1,2})(?::(?P<m>\d\d))?\s+(?P<ap>[AP]M)\s+" + _ZONE + r"\s+(?P<d>Mon|Tue|Wed|Thu|Fri|Sat|Sun)"))
+OFFSET = {"PST": -8, "PDT": -7, "MST": -7, "MDT": -6, "CST": -6, "CDT": -5}
+
+
+def stated_end(p):
+    """The end an alert's own "* WHEN..." paragraph gives, as ISO time, when NWS left its `ends` field empty; or None.
+
+    Avalanche warnings are passed on for an avalanche center and never fill the field: on 2026-12-20 the Bozeman Pass page said
+    "Avalanche Warning, no end time given" over "In effect from Sun 05:08 MST to Mon 06:00 MST"."""
+    m = re.search(r"^\*\s*WHEN\s*\.\.\.(.*?)(?=\n\s*\n|\n\s*\*|\Z)", p.get("description") or "", re.S | re.M)
+    w = " ".join(m[1].split()) if m else ""
+    if not w or re.search(r"further notice", w, re.I) or not (p.get("event") or "").endswith(("Warning", "Watch", "Advisory")):
+        return None  # statements and outlooks have their own rules (build_site.alert_span)
+    ms = [x for r in STATED_END for x in r.finditer(w)]
+    if len(ms) != 1:
+        return None  # none we can read, or more than one: no guess
+    g = {"ap": None, **ms[0].groupdict()}
+    h, mi = int(g["h"]), int(g["m"] or 0)
+    if g["ap"]:
+        if not 1 <= h <= 12:
+            return None
+        h = h % 12 + 12 * (g["ap"] == "PM")
+    add, h = (1, 0) if h == 24 else (0, h)  # "Mon 24:00"
+    if h > 23 or mi > 59:
+        return None
+    tz = timezone(timedelta(hours=OFFSET[g["z"]]))
+    try:
+        start = datetime.fromisoformat(p.get("onset") or p.get("sent")).astimezone(tz)
+    except (TypeError, ValueError):
+        return None
+    for i in range(7):
+        t = (start + timedelta(days=i)).replace(hour=h, minute=mi, second=0, microsecond=0)
+        if t.strftime("%a") == g["d"] and (t := t + timedelta(days=add)) > start:
+            return t.isoformat()
+    return None
+
+
+def unquoted(text):
+    """Mail codes some offices leave in a passed-on text: "underneath=E2=80=A6 slopes" (Missoula, 2026-12-20) -> "underneath\u2026 slopes"."""
+    def one(m):
+        try:
+            return bytes.fromhex(m[0].replace("=", "")).decode()
+        except UnicodeDecodeError:
+            return m[0]
+    return re.sub(r"(?:=[89A-F][0-9A-F]){2,4}", one, text)
+
+
+def trimmed(p):
+    """An alert's properties as our pages use them: ALERT, "what" NWS says, "ends" also when only the text gives it,
+    "open_end" when NWS writes "until further notice", "backcountry" for an avalanche warning meant for people off the road."""
+    text = unquoted(p.get("description") or "")
+    p = {**p, "description": text}
+    return {**{x: p.get(x) for x in ALERT}, "ends": p.get("ends") or stated_end(p), "what": said(p),
+            "open_end": not p.get("ends") and bool(re.search(r"until\s+further\s+notice", text, re.I)),
+            "backcountry": (p.get("event") or "").startswith("Avalanche") and bool(re.search(r"\bbackcountry\b", text, re.I))}
+
+
 def said(p):
     """What an alert says, in NWS's own words: its "WHAT" paragraph; a statement's or outlook's opening sentences."""
     text = p.get("description")
@@ -167,7 +228,7 @@ def _fetch(k, part, d, timeout):
     """One part of one point, trimmed to what our pages use. Raises on anything unusable."""
     if part == "alerts":
         fs = _get(f"{API}/alerts/active?point={k}", timeout)["features"]
-        return [{"properties": {**{x: f["properties"].get(x) for x in ALERT}, "what": said(f["properties"])}}
+        return [{"properties": trimmed(f["properties"])}
                 for f in fs]
     if part == "point":
         p = _get(f"{API}/points/{k}", timeout)["properties"]
@@ -318,7 +379,7 @@ def refresh_area(points, hubs=(), budget=40):
         try:
             asked += 1
             fs = _get(f"{API}/alerts/active?area={','.join(states)}", min(2 * TIMEOUT, left))["features"]
-            v = [{"properties": {**{x: f["properties"].get(x) for x in ALERT}, "what": said(f["properties"])},
+            v = [{"properties": trimmed(f["properties"]),
                   "zones": f["properties"].get("affectedZones") or [], "geometry": f.get("geometry")} for f in fs]
             _save(AREA, {"alerts": {"t": datetime.now(timezone.utc).isoformat(), "v": v, "states": states}})
             n = len(v)
