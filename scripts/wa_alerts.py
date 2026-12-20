@@ -101,6 +101,27 @@ def lanes_blocked(msg):
     return bool(_BLOCKS.search(msg)) or any(not _FEW.search(msg[:m.start()]) for m in _BLOCKED.finditer(msg))
 
 
+_WHOLE = re.compile(rf"\b(?:both directions|all (?:{_WAY} |travel |through )?lanes|{_WAY} lanes|{_WAY}|the (?:entire |whole )?(?:road|roadway|highway|freeway|interstate|pass)|(?:I|US|SR)[- ]?\d+)\b[^.;]*$", re.I)
+_HOURS = re.compile(r"\b(?:nightly|overnight|daily|each (?:night|day)|weekdays?|weekends?|(?:from|between) \d{1,2}(?::\d\d)? ?(?:[ap]\.?m|-|\u2013|to|and))\b", re.I)
+
+
+_THING = re.compile(r"\b(?:stations?|scales?|access|areas?|lots?|buildings?|trails?|streets?|avenues?|frontage|connector|bridge to)\b", re.I)  # "The RV dump station for east and westbound is now closed"
+
+
+def closed_words(msg, route):
+    """The sentence of a WSDOT incident that closes the whole road, or one direction of it, right now, or ''. WSDOT does not always set its own closed flag:
+    "Both directions at milepost 22 traffic is currently closed due to a collision. currently there is no estimated time of reopening."
+    (SR 241, 2026-12-20, flag 0). Strict: "is closed" in so many words, read like a pass report (shuts_now), and nothing in the alert about
+    hours, a reopening, a lane, a ramp or an exit. Anything else is quoted, never the headline."""
+    if _OVER.search(msg) or _HOURS.search(msg) or re.search(r"\b(?:has|have|is|are|been|now) cleared\b", msg, re.I):
+        return ""
+    for x in SENTENCE.split(msg):
+        if ((c := shuts_now(x, route)) and (m := _NOW.search(c)) and (a := _WHOLE.search(c[:m.start()])) and not _FEW.search(c[:a.start()])
+                and not _THING.search(x[:_NOW.search(x).start()]) and not _PART.search(x)):
+            return x
+    return ""
+
+
 def ramp_only(msg):
     """The sentence closes a ramp and never the road. The agency's closed flag is then quoted, never the headline."""
     return bool(_RAMP_SHUT.search(msg)) and not says_shut(msg)
@@ -285,7 +306,7 @@ def on_pass(p, rows, points, km, ref=None):
 
 
 def shut(found):
-    """The alerts that close the road now: the agency's own closed flag, and not planned work, whose hours are in its text."""
+    """The alerts that close the road now: the agency's own closed flag (or WSDOT's own "is closed", closed_words()), and not planned work, whose hours are in its text."""
     return [r for r in (found or {}).get("rows", []) if r["closed"] and not r["planned"]]
 
 

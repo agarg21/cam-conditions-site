@@ -77,6 +77,36 @@ for i, (want, f) in enumerate(P):
     if got != want:
         bad += 1
         print("BAD", i, want, got)
-n = len(C) + len(P)
+# (does an incident without the flag close the road in so many words?, text). "US 97" stands for the page's own road
+SR241 = "Both directions at milepost 22 traffic is currently closed due to a collision. currently there is no estimated time of reopening."
+S = [
+    (True, SR241),  # real, SR 241, 2026-12-20
+    (True, "US 97 is closed in both directions at milepost 30 due to a collision."),
+    (True, "The roadway is closed at milepost 30 due to multiple collisions."),
+    (True, "All lanes are currently closed at milepost 30."),
+    (True, "Northbound US 97 is closed at milepost 30 due to a rollover."),
+    (True, "Collision on US 97 at milepost 30. Both directions remain closed."),
+    (False, REAL), (False, ON),
+    (False, "Both directions were closed at milepost 30. The road has reopened."),
+    (False, "Both directions are closed at milepost 30. Expected to be reopened by 3 p.m."),  # quoted at the top, not the headline
+    (False, "The right lane is closed at milepost 30 due to a collision."),
+    (False, "Collision. The northbound off-ramp to SR 14 is closed."),
+    (False, "SR 142 is closed at US 97 due to a tree."),
+    (False, "SR 142 is closed near its junction. Use US 97."),
+    (False, "US 97 will be closed at milepost 30 for recovery of a truck."),
+    (False, "US 97 is closed nightly from 9 p.m. to 5 a.m. at milepost 30."),
+    (False, "US 97 is closed to oversize loads."),
+    (False, "The left lane is blocked. Both directions are moving slowly."),
+    (False, "The shoulder and the viewpoint are closed. Both directions are open."),
+    (False, "Exit 34 is closed on US 97."),
+    (False, "Two northbound lanes are closed at milepost 30."),
+    (False, "The RV dump station for east and westbound is now closed for the winter season until further notice."),  # real
+    (False, "The weigh station on northbound US 97 is closed."),
+]
+for want, text in S:
+    if bool(w.closed_words(text, "US 97")) != want:
+        bad += 1
+        print("BAD closed_words", want, text)
+n = len(C) + len(P) + len(S)
 print(f"{n - bad} of {n} right")
 sys.exit(1 if bad else 0)

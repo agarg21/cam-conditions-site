@@ -1031,9 +1031,14 @@ def wsdot_alert_rows(run_dir, c):
         a, g = f.get("attributes") or {}, f.get("geometry") or {}
         if norm_route(a.get("Road")) != norm_route(c["route"]):
             continue
-        ms = a.get("LastModifiedDate")
-        rows.append({"cat": txt(a.get("EventCategoryDescription")), "type": txt(a.get("EventCategoryTypeDescription")), "dir": txt(a.get("RoadDirection")),
-                     "msg": wa_alerts.plain(txt(a.get("HeadlineMessage"))), "closed": a.get("RoadClosedFlag") == 1,
+        ms, way = a.get("LastModifiedDate"), txt(a.get("RoadDirection"))
+        msg, closed = wa_alerts.plain(txt(a.get("HeadlineMessage"))), a.get("RoadClosedFlag") == 1
+        if (not closed and txt(a.get("EventCategoryTypeDescription")) == "Incident" and txt(a.get("EventCategoryDescription")) not in wa_alerts.REPORT_CATS + wa_alerts.SKIP_CATS
+                and isinstance(ms, (int, float)) and (REPORTS.fetched - datetime.fromtimestamp(ms / 1000, timezone.utc)).total_seconds() <= wa_alerts.TOP_HOURS * 3600
+                and (says := wa_alerts.closed_words(msg, c["route"]))):  # WSDOT's words close the road, its flag does not
+            closed, way = True, "Both Directions" if re.search(r"\bboth directions\b", says, re.I) else way
+        rows.append({"cat": txt(a.get("EventCategoryDescription")), "type": txt(a.get("EventCategoryTypeDescription")), "dir": way,
+                     "msg": msg, "closed": closed,
                      "lon": g.get("x") if isinstance(g.get("x"), (int, float)) else 0.0,
                      "lat": g.get("y") if isinstance(g.get("y"), (int, float)) else 0.0,
                      "updated": datetime.fromtimestamp(ms / 1000, timezone.utc) if isinstance(ms, (int, float)) else None})
@@ -5305,7 +5310,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
         up, words = r["updated"], alert_quote(r, 420)
         shown = r["closed"] and not r["planned"]
         meta = "; ".join(x for x in (r["impact"], f"{agency} updated " + (f"{up.astimezone(tz):%b %-d, %Y}" if fetched - up > timedelta(days=2) else hm(up, tz, True)) if up else "") if x)
-        return (f'<li class="{"is-closed" if shown else "is-unknown"}"><span class="status-mark">{e(r["cat"])}{f" ({agency} flags a road closure)" if shown and r["cat"] != "Closure" else ""}</span>'
+        return (f'<li class="{"is-closed" if shown else "is-unknown"}"><span class="status-mark">{e(r["cat"])}{f" ({agency} reports a road closure)" if shown and r["cat"] != "Closure" else ""}</span>'
                 f'<span class="segments__where">{f"""<strong>{e(r["at_words"][:1].upper() + r["at_words"][1:])}</strong>: """ if r["at_words"] else ""}{e(words)}</span>'
                 f'<span class="segments__fc">{e(meta[:1].upper() + meta[1:])}</span></li>')
 
