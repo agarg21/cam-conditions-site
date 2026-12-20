@@ -46,6 +46,24 @@ def main():
         if got != want:
             bad += 1
             print(f"WRONG {what}: {got} != {want}")
+    # the words are new, the numbers come from an old copy twice, then from a server that has the new ones
+    nws.DIR, asked = tempfile.mkdtemp(), []
+    run(MORNING, "x")
+    inner = nws._get
+
+    def lagging(url, timeout):
+        a = inner(url, timeout)
+        if url.endswith("/grid"):
+            asked.append(1)
+            if len(asked) < 3:
+                a["properties"].update(updateTime=EVENING, temperature={"values": ["old"]})
+        return a
+    nws.DIR, nws._get = tempfile.mkdtemp(), lagging
+    nws.refresh([PT])
+    n += 1
+    if (got := (nws.bundle(*PT)["grid"]["temperature"]["values"][0], len(asked))) != ("x", 3):
+        bad += 1
+        print(f"WRONG numbers behind the words: {got}")
     print(f"{n - bad}/{n} right")
     return 1 if bad else 0
 

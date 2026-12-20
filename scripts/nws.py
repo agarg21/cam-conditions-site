@@ -241,6 +241,13 @@ def newer(old, new, now):
     return {**old, "t": new["t"]} if a and b and b < a else new
 
 
+def behind(d, now):
+    """Are the saved numbers (grid) from an earlier forecast than the saved words (periods)? NWS makes both at one time, so then
+    one of its servers gave us an old copy (Snoqualmie Pass, 2026-12-20: 6 of 8 answers were 8 hours behind the words)."""
+    a, b = issued(d.get("grid"), now), issued(d.get("periods"), now)
+    return bool(a and b and b - a > timedelta(minutes=30))
+
+
 def _fetch(k, part, d, timeout):
     """One part of one point, trimmed to what our pages use, as {"v": it, "u": when NWS made it (forecasts)}. Raises on anything unusable."""
     if part == "alerts":
@@ -314,6 +321,14 @@ def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
                 break
             if n + 1 < TRIES:
                 time.sleep(PAUSE)
+        for _ in range(TRIES if "grid" in parts else 0):  # another server may have the numbers that go with the words
+            jobs = [(k, "grid") for k in keys if behind(data[k], now)]
+            if not jobs or t_end - time.monotonic() < PAUSE:
+                break
+            for (k, part), v, why in ex.map(one, jobs):
+                asked += why not in ("NoTimeLeft", "NoPoint", "NotAsked")
+                if v:
+                    data[k][part] = newer(data[k].get(part), {"t": datetime.now(timezone.utc).isoformat(), **v}, now)
     for k in keys:
         _save(k, data[k])
     for k in keys:
@@ -324,7 +339,7 @@ def refresh(points, parts=("alerts", "grid", "periods"), budget=75):
         bad[f"{part} {why}"] = bad.get(f"{part} {why}", 0) + 1
     none = sum(1 for k in keys if _age(data[k], parts[0], now) is None)
     print(f"NWS: {len(keys)} points, {asked} requests in {budget - (t_end - time.monotonic()):.0f} s, "
-          f"not received: {bad or 'none'}; older than ours, not used: {older}; points without any copy of {parts[0]}: {none}")
+          f"not received: {bad or 'none'}; older than ours, not used: {older}; numbers behind the words: {sum(behind(data[k], now) for k in keys)}; points without any copy of {parts[0]}: {none}")
     return err
 
 
