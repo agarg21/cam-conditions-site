@@ -85,13 +85,16 @@ _CLOS = re.compile(r"\bclos(?:ed|ures?)\b", re.I)
 _CLAUSE = re.compile(r"[;\n]|, (?=and |but |while |with )|\b(?:and|but|while)\b(?=[^.;]*\b(?:clos(?:ed|ures?)|re-?opened|(?:is|are) open)\b)", re.I)  # "eastbound is closed and westbound has reopened"
 _LESS = re.compile(r"\b(?:ramps?|shoulders?|rest areas?|sno-?parks?|parking|chain-?up|restrooms?|campgrounds?|trails?|viewpoints?|areas?|(?:left|right|center|middle|one|two|single|climbing|"
                    r"passing|turn|hov) lanes?|lane)\b(?!-block)", re.I)  # the thing that is closed, named before the word: never the road
-_OVER = re.compile(r"\b(?:re-?opened|no longer|not closed|no (?:\w+ ){0,2}closures?|was closed|were closed|had been closed|now open|is open|are open)\b", re.I)
+_OVER = re.compile(r"\b(?:re-?opened|no longer|not closed|no (?:\w+ ){0,2}closures?|was closed|were closed|had been closed|now open|is open|are open|closures? (?:has|have|is|was) (?:now |been |now been )*(?:lifted|ended|over|cleared|cancell?ed))\b", re.I)
 _LATER = re.compile(r"\b(?:will|may|might|could|to) (?:also |both |fully |temporarily |completely |be )*closed?\b", re.I)
 _MAYBE = re.compile(r"\b(?:planned|scheduled|possible|potential|expected|upcoming|intermittent|"
-                    r"rolling|periodic) (?:\w+ ){0,3}closures?\b|\bclosures? (?:is|are|may be|will be) (?:planned|scheduled|possible|expected)\b|\b(?:expect|prepare for|plan for)\b[^.;]*\bclosures?\b", re.I)
+                    r"rolling|periodic) (?:\w+ ){0,3}closures?\b|\bclosures? (?:is|are|may be|will be) (?:planned|scheduled|possible|expected)\b(?! to (?:last|continue|remain|stay|be in))|\b(?:expected|likely|planned|scheduled) to (?:be )?closed?\b|\b(?:expect|prepare for|plan for)\b[^.;]*\bclosures?\b", re.I)
 _IF = re.compile(r"\b(?:should (?:an?|any|another|further|longer|extended|additional|conditions|it|the (?:road|roadway|highway|pass))|if|in case(?: of)?|in the event(?: of)?|unless)\b"
                  r"(?! (?:the|this|current)(?: \w+)? closure)(?![^.;,]*\b(?:remains?|stays?|still) closed)[^.;,]*\bclos(?:ed?|ures?)\b"
-                 r"|\bclosures? becomes? (?:necessary|needed|required)\b", re.I)  # "will provide an update should an extended closure become necessary" (Stevens, 2026-12-19): open
+                 r"|\bclosures? (?:becomes?|(?:may|might|could|will|would) (?:also )?(?:be|become)) (?:necessary|needed|required|possible|likely)\b", re.I)  # "An extended closure may become necessary", "will provide an update should an extended closure become necessary" (Stevens, 2026-12-19): open
+_NOW = re.compile(r"\b(?:is|are|remains?|stays?|has been|have been) (?:now |currently |still |also |both |fully |completely |temporarily )*closed\b", re.I)  # says it of now, whatever else the sentence expects
+_THE = re.compile(r"\b(?:the|this) (?:\w+ )?closures?\b", re.I)  # a closure the report has already spoken of
+_AHEAD = re.compile(r"\bwill (?:also |both |fully |temporarily |completely |be )*clos(?:e|ed|ing)\b", re.I)
 _START = re.compile(r"\b(?:from|beginning|starting|starts?|at|on|tonight|tomorrow|overnight|nightly|(?:mon|tues|wednes|thurs|fri|satur|sun)day|may|might|could)\b", re.I)
 _SOME = re.compile(r"\bclosed to (?:all )?(?:commercial|trucks?|semis?|oversized?|vehicles? (?:over|towing|pulling)|trailers?)\b", re.I)
 
@@ -101,22 +104,46 @@ _SURFACE = re.compile(r"(?:mostly |partly |patchy )?(?:bare|wet|dry|snow|compact
 _SHORT = {"eastbound": "EB", "westbound": "WB", "northbound": "NB", "southbound": "SB"}
 
 
-def shuts_now(sentence, route):
-    """The part of this sentence of a WSDOT pass report that closes this road now, or ''. A "closed" or "closure" does, unless it plainly
-    says something less: a lane or a ramp, some vehicles, a closure still to come, over or only possible, or another road."""
+def _shutting(sentence, route):
+    """The parts of this sentence that close this road now."""
+    out = []
     for c in _CLAUSE.split(sentence):
-        m = _CLOS.search(c)
+        now = _NOW.search(c)
+        m = now or _CLOS.search(c)
         if not m:
             continue
         before = c[:m.start()]
         if re.search(r"\b(?:road|roadway|highway|pass)\b", last := before.rsplit(",", 1)[-1], re.I) or _ROAD.search(last):
             before = last  # "Due to a crash in the right lane, US 2 is closed"
+        # "is closed" stands, whatever else the sentence expects: "An extended closure is expected, US 2 is closed between ..."
+        maybe = c[c.rfind(",", 0, m.start()) + 1:].split(",")[0] if now else c
         roads = _ROAD.findall(before) or (_ROAD.findall(sentence[:sentence.find(c)]) if c != sentence else [])
         if (_LESS.search(re.sub(r"\ball (?:\w+ )?lanes?\b", "", before, flags=re.I)) or _OVER.search(c) or _SOME.search(c)
-                or _MAYBE.search(c) or _IF.search(c) or (_LATER.search(c) and _START.search(c)) or (roads and all(_key(r) != _key(route) for r in roads))):
+                or _MAYBE.search(maybe) or _IF.search(maybe) or (_LATER.search(maybe) and _START.search(maybe)) or (roads and all(_key(r) != _key(route) for r in roads))):
             continue
-        return c
-    return ""
+        out.append(c)
+    return out
+
+
+def shuts_now(sentence, route):
+    """The part of this sentence of a WSDOT pass report that closes this road now, or ''. A "closed" or "closure" does, unless it plainly
+    says something less: a lane or a ramp, some vehicles, a closure still to come, over or only possible, or another road."""
+    return next(iter(_shutting(sentence, route)), "")
+
+
+def _first_shut(parts, route):
+    """Where the report starts to speak of a closure in force, or None. After "US 2 will close at 9 a.m." a sentence on "the closure" ("may be
+    extended") or "will be closed" is still about the one to come; "is closed" is not."""
+    ahead = False
+    for i, x in enumerate(parts):
+        if (c := shuts_now(x, route)) and not (ahead and not _NOW.search(c) and (_THE.search(c) or _AHEAD.search(c))):
+            return i
+        ahead = ahead or bool(_AHEAD.search(x) or _NOTICE.search(x))
+    return None
+
+
+def _ways(text):
+    return {w for w in WAYS if re.search(rf"\b{w}\b", text, re.I) or re.search(rf"\b{_SHORT[w]}\b", text)}
 
 
 # Work that will stop traffic, or traffic stopped now: "Advance Notice: Avalanche control planned for US 2 Stevens Pass on 12/20/2026 at 4:00am.
@@ -139,6 +166,12 @@ def notice_when(note, now):
     return "ahead" if now < start else "over" if now > start + timedelta(hours=NOTICE_HOURS) else ""
 
 
+def _gives_notice(sentence):
+    """_NOTICE, or the road "will close at 9 a.m." (not a ramp or a chain-up area)."""
+    m = _AHEAD.search(sentence)
+    return bool(_NOTICE.search(sentence) or (m and not _LESS.search(sentence[:m.start()])))
+
+
 def _elsewhere(sentence, route):
     roads = _ROAD.findall(sentence)
     return bool(roads) and all(_key(x) != _key(route) for x in roads)
@@ -152,11 +185,11 @@ def pass_report(text, restrictions, route, now=None):
     is about work that stops traffic (_NOTICE), "when": notice_when()}."""
     notice = False
     parts = [x for line in re.split(r"[\r\n]+", text or "") for x in SENTENCE.split(" ".join(line.split())) if x.strip(" .")]
-    first = next((i for i, x in enumerate(parts) if _CLOS.search(x) and shuts_now(x, route)), None)
+    first = _first_shut(parts, route)
     if first is not None:  # what follows ("no detour is available") belongs to the closure
         tail = [x for x in parts[first + 1:] if _SURFACE.match(x) and not _CLOS.search(x)]
         surface, shut, note = parts[:first] + tail, [x for x in parts[first:] if x not in tail], []
-    elif (n := next((i for i, x in enumerate(parts) if _NOTICE.search(x) and not _elsewhere(x, route)), None)) is not None:
+    elif (n := next((i for i, x in enumerate(parts) if _gives_notice(x) and not _elsewhere(x, route)), None)) is not None:
         tail = [x for x in parts[n + 1:] if _SURFACE.match(x)]  # what follows (where traffic stops, how long) belongs to the notice
         note = [x for x in parts if _CLOS.search(x) and x not in parts[n:]] + [x for x in parts[n:] if x not in tail]
         surface, shut, notice = [x for x in parts if x not in note], [], True
@@ -164,9 +197,10 @@ def pass_report(text, restrictions, route, now=None):
         note = [x for x in parts if _CLOS.search(x)]
         surface, shut = [x for x in parts if x not in note], []
     ways = {d.lower() for d, t in restrictions if _CLOS.search(t or "") and shuts_now(t, route)}
-    if shut and not ways:
-        now = "" if re.search(r"\b(?:east|west|north|south)bound (?:and|&) (?:east|west|north|south)bound\b", shut[0], re.I) else shuts_now(shut[0], route)
-        ways = {w for w in WAYS if re.search(rf"\b{w}\b", now, re.I) or re.search(rf"\b{_SHORT[w]}\b", now)}
+    if shut and not ways and not re.search(r"\b(?:east|west|north|south)bound (?:and|&) (?:east|west|north|south)bound\b|\bboth (?:directions|ways)\b", shut[0], re.I):
+        said = [_ways(c) for x in shut for c in _shutting(x, route)]
+        if said and said[0]:  # "Eastbound is closed at milepost 59 and westbound is closed at milepost 64.5": both, so neither alone
+            ways = set().union(*said)
     one = min(ways) if len(ways) == 1 and ways <= set(WAYS) else ""
     say = lambda xs: ". ".join(x.strip().rstrip(".") for x in xs)
     when = notice_when(say(note), now or datetime.now(ZoneInfo("America/Los_Angeles"))) if notice else ""
