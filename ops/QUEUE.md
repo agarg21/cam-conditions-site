@@ -90,6 +90,7 @@
    P3 SEEN 2026-12-20: WSDOT's alert list can carry a 'Pass Report' with a tire rule for a stretch below the pass (US 97 MP 1 to 20, 'Traction Tires Advised ... both directions', OBJECTID 731474, while Satus at MP 27 has 'Required'). wa_alerts.REPORT_CATS drops it. Nothing on the page is wrong;
    the Satus page could list it under 'Road up to the pass', as Oregon, Idaho and Montana do. Build it when a stretch has a stricter rule than its pass.
    STILL TO READ: the first flood alert with an open end on one of our pages ('until further notice').
+   FIX 2026-12-20 (2b01144): a board row's new headline now names old and new: Santiam and Ochoco read 'Chains and tires: "Carry Chains or Traction Tires" Changed ..., was "Carry chains or traction tires"', as if nothing had changed (the headline had gone from chain advice to snow). tests/board_change.py.
    DROP after 2026-12-21: the one-time repairs of Stevens's and Bozeman's history rows in build_site.main (search '2026-12-19T21:50' and '2026-12-20T01:12').
    NEXT: the dated checks above from Sunday 12-20.
    P3: NWS's forecast text can lag about 1 h (their cache), so 'possible tonight' shrinks late. MEASURED 2026-12-19, do not redo: NWS's neighbouring square at the pass's height is no better (queue-done-2026-12.md).
