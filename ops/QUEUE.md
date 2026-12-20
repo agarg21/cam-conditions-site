@@ -80,6 +80,9 @@
    READ 2026-12-20 12:27Z: no closure or stopped traffic at Stevens from WSDOT (report 3:01 AM PST, alert list 4:27 AM); our line on the dropped notice still stands, as built.
    READ 2026-12-20 14:12Z: Stevens right: our line on the dropped notice is gone, WSDOT never wrote of stopped traffic (report 3:01 AM PST, alert list 6:12 AM), so its real words for work under way are still to read.
    READ + FIXED 2026-12-20 (be15543): the first real NWS Avalanche Warnings (Bozeman, Montana hub) said 'no end time given' over a text that gives one, and not that they are for the backcountry; nws.stated_end(), tests/nws_alert_end.py; notes in queue-done-2026-12.md.
+   FIX 2026-12-20 (2cff54f, 5a5ff30): NWS's servers gave Snoqualmie's snow and temperature numbers of the evening before 6 times out of 8, so pages could go back 8 h; the newest one is kept and asked for again (newer(), behind(), tests/nws_newest.py); notes in queue-done-2026-12.md. If a log says 'numbers behind the words' over 5, look again.
+   P3 SEEN 2026-12-20: WSDOT's alert list can carry a 'Pass Report' with a tire rule for a stretch below the pass (US 97 MP 1 to 20, 'Traction Tires Advised ... both directions', OBJECTID 731474, while Satus at MP 27 has 'Required'). wa_alerts.REPORT_CATS drops it. Nothing on the page is wrong;
+   the Satus page could list it under 'Road up to the pass', as Oregon, Idaho and Montana do. Build it when a stretch has a stricter rule than its pass.
    STILL TO READ: the first flood alert with an open end on one of our pages ('until further notice').
    DROP after 2026-12-21: the one-time repairs of Stevens's and Bozeman's history rows in build_site.main (search '2026-12-19T21:50' and '2026-12-20T01:12').
    NEXT: the dated checks above from Sunday 12-20.
