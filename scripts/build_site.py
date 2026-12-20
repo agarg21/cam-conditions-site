@@ -3080,6 +3080,36 @@ def kind_words(road, restrictions, lv):
     return "; ".join([road] + extra)
 
 
+# Surface words that mean a good road. Until 2026-12-20 ANY words we did not know made the road green: "Impassable", "Travel not advised"
+# or WSDOT's "Reports have ended for this season" would have read "Clear road".
+GOOD_WORDS = re.compile(r"\b(?:bare|dry|clear|good|normal|seasonal|open|no (?:restrictions?|chains?|advisories|problems?))\b", re.I)
+NOT_SAID = re.compile(r"^\W*(?:(?:road )?conditions? )?(?:are |is )?(?:unknown|unavailable|not (?:available|reported|known)|n/?a|none)\b|"
+                      r"\breports? (?:have|has) ended\b|\bno (?:current |road )*(?:report|information)\b", re.I)
+HARSH_WORDS = re.compile(r"impass[ai]ble|\btravel (?:is )?not (?:advised|recommended)|\bno (?:unnecessary )?travel\b|\b(?:hazardous|dangerous|treacherous)\b"
+                         r"(?! (?:materials?|goods|cargo))|\bsevere driving|\bblizzard|\bwhite ?-?out", re.I)
+
+
+def surface_of(st):
+    """The report's words about the road itself (WSDOT: without its notices and closure sentences)."""
+    road = (st["said"]["surface"] or st.get("road", "")) if st.get("said") else st.get("road") or ""
+    return re.sub(r"\s+", " ", road).strip().rstrip(".;, ")
+
+
+def odd_label(st, level):
+    """The headline for a surface we have no words of our own for: the agency's own, so never "Wet road" or "Snow or ice"; else None."""
+    road = surface_of(st or {})
+    if (not road or level not in ("caution", "snowice") or SNOW_WORDS.search(NO_SNOW.sub("", road)) or WATER_WORDS.search(road)
+            or not HARSH_WORDS.search(road) and (GOOD_WORDS.search(road) or NOT_SAID.search(road) or re.search(CAUTION_WORDS, road, re.I))):
+        return None
+    if level == "snowice" and not HARSH_WORDS.search(road):  # the chain rule sets the colour, and says so
+        return None
+    return road[:1].upper() + road[1:] if len(road) <= 45 else "Take care: read the report"
+
+
+CAUTION_WORDS = (r"wet|traction (tires|devices)|carry chains|chains? (are )?(advised|recommended)|freezing|fog|caution|"
+                 r"severe driving")
+
+
 def classify(st):
     """Map official DOT wording to one of the five road-status levels."""
     if not st:
@@ -3095,12 +3125,16 @@ def classify(st):
     if (SNOW_WORDS.search(NO_SNOW.sub("", text))
             or re.search(r"chains? (are )?required|\br-[123]\b|chain control|traction (tires|devices) required", text)):
         return "snowice"
-    if WATER_WORDS.search(text) or re.search(r"wet|traction (tires|devices)|carry chains|chains? (are )?(advised|recommended)|freezing|fog|caution|"
-                 r"severe driving", text):
+    road = surface_of(st)
+    if HARSH_WORDS.search(road):
+        return "snowice"
+    if WATER_WORDS.search(text) or re.search(CAUTION_WORDS, text):
         return "caution"
-    if re.search(r"bare|dry|no chain|open", text) or st.get("road"):
+    if road and NOT_SAID.search(road):
+        return "unknown"
+    if GOOD_WORDS.search(road or text):
         return "clear"
-    return "unknown"
+    return "caution" if road else "unknown"  # words we don't know are never an all-clear
 
 
 # ---------------------------------------------------------------- pieces
@@ -6006,6 +6040,9 @@ def build():
         elif st and level == "caution" and not st.get("label") and any(
                 re.search(r"chains? (are )?(advised|recommended)", t, re.I) for k, t in st.get("restrictions", []) if k not in INFO_ONLY):
             st["label"] = "Chains advised"  # Idaho 511 "Snow Chains Recommended" on a road it calls dry or wet
+        if st and p["state"] != "CA" and not st.get("label") and (odd := odd_label(st, level)):
+            print(f"{p['slug']}: road words we don't know: {odd}")
+            st["label"] = odd
         if not st and p["state"] in NOT_CARRIED:
             ans = dict.fromkeys(ans, "Unknown")  # the history rows keep what they always said, so nothing reads as a change
         if (level == "snowice" and not st.get("label") and st.get("road") and ans.get("Snow on the road?") == "None reported"
@@ -6218,7 +6255,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
         held = [q for q, st, lv in items if q["state"] == "CA" and lv in ("snowice", "caution") and ((st or {}).get("cc_stops") or (st or {}).get("cc_watch"))]
         if any(lv == "snowice" and q in held for q, _, lv in items):
             words["snowice"] += ", or traffic held or escorted"
-        if any((st or {}).get("label") == "Severe driving conditions" for _, st, _ in items):  # MDT's words, which don't say snow
+        if any(lv == "snowice" and HARSH_WORDS.search((st or {}).get("label") or "") for _, st, lv in items):  # MDT's words, which don't say snow
             words["snowice"] += ", or severe driving conditions"
         if any(lv == "caution" and q in held for q, _, lv in items):  # Caltrans: "watch for snow on pavement", metered traffic
             words["caution"] = ("with a snow or traffic notice" if all(q["state"] == "CA" for q, _, lv in items if lv == "caution") else
