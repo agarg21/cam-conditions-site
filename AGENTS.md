@@ -19,6 +19,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
   `ops/bakeoff-request.json`).
 - `tests/wa_pass_report.py`: WSDOT report texts and whether they close the road (no network). Run it after touching `scripts/wa_alerts.py`; add WSDOT's own words when a page misread them.
 - `tests/wa_dropped_notice.py`: a WSDOT notice with a time that left the report before that time (no network). Run it too after touching `scripts/wa_alerts.py`.
+- `tests/wa_blocked_lanes.py`: alerts that block a direction without the closed flag ("blocking northbound lanes"; no network). Run it after touching `says_shut()` or `blocked_now()` in `scripts/wa_alerts.py`.
 - `tests/odot_incidents.py`, `tests/idaho_events.py`: which ODOT incidents and Idaho 511 events close a road (no network). Run them after touching `scripts/or_incidents.py`, `scripts/id_events.py` or `scripts/wa_alerts.py`.
 - `tests/mdt_codes.py`, `tests/surface_words.py`: MDT's codes, and the colour and headline of every agency's road words (no network). Run them after touching `classify()` or the MDT functions.
 - `tests/caltrans_spread.py`: how a California road row says where its chain controls are (no network). Run it after touching `cc_spread()`, `cc_at()` or `CC_CODES`.

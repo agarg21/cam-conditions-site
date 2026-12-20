@@ -4656,6 +4656,21 @@ def notice_tag(st):
     return f'<span class="pass-row__chains">WSDOT notice: {e(said_quote(said["note"], 110))}</span>'
 
 
+def blocked_tag(st):
+    """Board row: an alert that blocks a direction without the agency's closed flag. On 2026-12-20 a stuck vehicle blocked the northbound
+    lanes at Satus Pass and the board did not say a word of it."""
+    found = alerts_of(st)
+    if not (r := wa_alerts.blocked_now(found, REPORTS.fetched)):
+        return ""
+    return f'<span class="pass-row__chains">{found["dot"]} alert, {e(alert_meta(r, found))}: {e(alert_quote(r, 110))}</span>'
+
+
+def road_blocked_tag(alerts, agency):
+    """The same for a road page's board row."""
+    r = wa_alerts.blocked_now({"rows": alerts}, REPORTS.fetched)
+    return f'<span class="pass-row__chains">{e(agency)} alert{", " + e(r["at_words"]) if r["at_words"] else ""}: {e(alert_quote(r, 110))}</span>' if r else ""
+
+
 def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=None):
     """Q38: the official report in one line at the top of a webcam page; the full answers follow further down."""
     cls, label = LEVELS[level][0], status_label(st, level, state)
@@ -5259,7 +5274,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
             f'<strong>Yes, see the closed {noun if len(closed_segs) > 1 else noun[:-1]} above</strong> <span class="verdict__quote">{e(agency)}\u2019s road report says closed there: {look}</span>' if any(hot_rank(s_) == 0 for s_ in closed_segs) else
             f'<strong>No travel advised</strong> <span class="verdict__quote">{e(agency)} advises against travel on the {noun} above{"; its alert list did not load at this check" if no_alerts else ""}: {look}</span>' if closed_segs else
             f'<strong>Not reported</strong> <span class="verdict__quote">{e(agency)}\u2019s alert list did not load at this check: {look}</span>' if no_alerts else
-            f'<strong>See {e(agency)}\u2019s alert above</strong> <span class="verdict__quote">It speaks of a closure or a limit for some traffic: read it, and {look}{hours}</span>' if maybe and top_shows(alerts, maybe[0]) else
+            f'<strong>See {e(agency)}\u2019s alert above</strong> <span class="verdict__quote">It speaks of a closure, blocked lanes or a limit for some traffic: read it, and {look}{hours}</span>' if maybe and top_shows(alerts, maybe[0]) else
             f'<strong>See {e(agency)}\u2019s report</strong> <span class="verdict__quote">{e(noted["where"].split(" (")[0])}: {e(said_quote(noted["note"]))}. {look[:1].upper() + look[1:]}</span>' if noted else
             f'<strong>No closure listed</strong> <span class="verdict__quote">{e(when_list)} marks none on {e(c["route"])} in {stname} now.{hours} '
             f'A new crash or storm closure may not be on it yet: {look}</span>') + "</dd></dl>"
@@ -5404,7 +5419,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f'<span class="pass-row__name">{e(c["short"])} in {STATE_NAMES[ag["state"]]}</span>'
                 f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
                 f'<span class="pass-row__road">{e(said or worst_of(segs, ag["agency"], c["source"])) if said or segs or not late else ""}</span>'
-                f'{road_water_tag(segs)}{road_chain_tag(segs)}{"" if said else road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}'
+                f'{road_blocked_tag(alerts, ag["agency"])}{road_water_tag(segs)}{road_chain_tag(segs)}{"" if said else road_old_tag(segs, ag["expired"])}{late_tag(late, ag["agency"], rtz, rtz != TZ)}'
                 + (f'<span class="pass-row__fc">{zoned(e(note_text(note)), rtz, board, fetched)}</span>' if note_text(note) else "")
                 + f'</span>{thumb}</a></li>'), note))
             continue
@@ -6441,7 +6456,7 @@ Each image shows {e(short_credit)}’s own time; images more than {OLD_IMG_MIN} 
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
             f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") else e(report_words(st))}</span>'
-            f'{notice_tag(st)}{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}'
+            f'{blocked_tag(st)}{notice_tag(st)}{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)

@@ -31,6 +31,14 @@ _SHUT = re.compile(r"\b(?:is|are|remains?|has been|have been) (?:now |currently 
                    # ODOT: "A crash has closed the road. Follow detour."
                    r"|\b(?:has|have) (?:now |fully |completely |temporarily )*(?:closed|blocked|shut down) (?:(?:the|this|entire|whole|(?:north|south|east|west)bound) )*"
                    r"(?:road|roadway|highway|freeway|interstate|pass|(?:I|US|SR|OR|ID)[- ]?\d+|(?:all|both)(?: \w+){0,2} (?:lanes|directions))\b", re.I)
+# WSDOT's own form for a crash or a stuck vehicle: "Disabled vehicle on US 97 blocking northbound lanes at milepost 27" (Satus Pass,
+# 2026-12-20, not flagged as a closure). "The right lane", "two lanes", a ramp or a shoulder is less than that.
+_WAY = r"(?:north|south|east|west)bound"
+_BLOCKS = re.compile(rf"(?<!not )(?<!partially )(?<!partly )(?<!longer )(?<!was )(?<!were )(?<!previously )\bblock(?:s|ed|ing) (?:(?:all|both|the|entire|whole) )*(?:{_WAY} (?:(?:and|&) {_WAY} )?)?"
+                     r"(?:(?:travel|through) )?(?:lanes|directions|traffic|road|roadway|highway|freeway|interstate|pass)\b"
+                     r"(?!(?:(?!\bnear\b)[^.,;]){0,40}\b(?:ramps?|shoulders?|(?:left|right|center|middle|one|two|single|climbing|passing|turn|hov) lanes?)\b)", re.I)
+_BLOCKED = re.compile(rf"\b(?:{_WAY}|both) lanes (?:(?:is|are|remain|have been) )?(?:now |currently |fully |completely )*(?:blocked|closed)\b", re.I)
+_FEW = re.compile(r"\b(?:one|two|three|\d|left|right|center|middle|some|several|hov|turn|climbing|passing|of the) (?:\w+ )?$", re.I)
 _PART = re.compile(r"\b(?:ramp|exit|shoulder|rest area|sno-?park|parking|(?:left|right|center|middle|one|two|single|climbing|passing|turn|hov) lanes?)\b", re.I)
 
 _RAMP_SHUT = re.compile(r"\bramps?\b(?:(?!\b(?:because|since|as|while|where|and|but|after)\b)[^.,;])*\bclos(?:ed|es?|ing)\b|\bramps?\b[^.,;]{0,40}\bblocked\b", re.I)
@@ -76,7 +84,14 @@ def span(msg, at, route=""):
 
 def says_shut(msg):
     """The sentence itself says the road is closed or fully blocked, not only a ramp, a lane or a shoulder."""
-    return any(_SHUT.search(s) and not _PART.search(s) for s in re.split(r"(?<=[a-z)])\.\s+", msg))
+    return any(_SHUT.search(s) and not _PART.search(s) for s in re.split(r"(?<=[a-z)])\.\s+", msg)) or lanes_blocked(msg)
+
+
+def lanes_blocked(msg):
+    """The sentence says that every lane of at least one direction is blocked, and nothing in it says that this is over."""
+    if _OVER.search(msg) or re.search(r"\b(?:has|have|is|are|been|now) cleared\b", msg, re.I):
+        return False
+    return bool(_BLOCKS.search(msg)) or any(not _FEW.search(msg[:m.start()]) for m in _BLOCKED.finditer(msg))
 
 
 def ramp_only(msg):
@@ -273,6 +288,15 @@ def maybe_shut(found):
     anything that Idaho 511's own schedule says is not in force now ("later")."""
     return [r for r in (found or {}).get("rows", []) if (r["closed"] and r["planned"])
             or (not r["closed"] and not r.get("later") and not ("hwy" in r and r["planned"]) and (r.get("limit") or says_shut(r["msg"])))]
+
+
+def blocked_now(found, now):
+    """The alert for a board row: it says the road is closed or a direction blocked, the agency has not flagged a closure, and it touched
+    the alert in the last two days. None when a flagged closure already is the headline."""
+    if shut(found):
+        return None
+    return next((r for r in maybe_shut(found) if not r["planned"] and not r["closed"] and says_shut(r["msg"])
+                 and r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS)), None)
 
 
 def where(r, found):
