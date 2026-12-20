@@ -27,7 +27,10 @@ _N = r"(\d{1,3}(?:\.\d+)?)"
 _MP = re.compile(rf"\b(?:mile ?posts?|MP)\s*{_N}(?:\s*(?:-|\u2013|to|and|through)\s*(?:(?:mile ?post|MP)\s*)?{_N}"
                  r"(?!\s*(?::|a\.?m\b|p\.?m\b|lanes?\b|miles?\b|minutes?\b|hours?\b|feet\b|percent\b|inch)))?", re.I)
 _SHUT = re.compile(r"\b(?:is|are|remains?|has been|have been) (?:now |currently |fully |completely )*(?:closed|blocked)\b|\ball (?:\w+ )?lanes\b[^.]*\b(?:closed|blocked)\b"
-                   r"|\b(?:closed|blocked) (?:in|to|for) (?:both|all|through)\b|\b(?:road|highway|pass|roadway) closed\b", re.I)
+                   r"|\b(?:closed|blocked) (?:in|to|for) (?:both|all|through)\b|\b(?:road|highway|pass|roadway) closed\b"
+                   # ODOT: "A crash has closed the road. Follow detour."
+                   r"|\b(?:has|have) (?:now |fully |completely |temporarily )*(?:closed|blocked|shut down) (?:(?:the|this|entire|whole|(?:north|south|east|west)bound) )*"
+                   r"(?:road|roadway|highway|freeway|interstate|pass|(?:I|US|SR|OR|ID)[- ]?\d+|(?:all|both)(?: \w+){0,2} (?:lanes|directions))\b", re.I)
 _PART = re.compile(r"\b(?:ramp|exit|shoulder|rest area|sno-?park|parking|(?:left|right|center|middle|one|two|single|climbing|passing|turn|hov) lanes?)\b", re.I)
 
 _RAMP_SHUT = re.compile(r"\bramps?\b(?:(?!\b(?:because|since|as|while|where|and|but|after)\b)[^.,;])*\bclos(?:ed|es?|ing)\b|\bramps?\b[^.,;]{0,40}\bblocked\b", re.I)

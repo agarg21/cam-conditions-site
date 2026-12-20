@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 
 import wa_alerts
 
-CLOSED = ("4", "5")  # impact-id: Closure, Seasonal Closure
+CLOSED = ("4", "5", "8")  # impact-id: Closure, Seasonal Closure, Closure with Detour (8: not read until 2026-12-20)
 INFO = "0"           # Informational Only
 QUIET = ("0", "7")   # no delay worth naming
 PLANNED = ("RW", "SP")  # road work, special events
@@ -70,8 +70,15 @@ def slim(data):
                            "start-milepost": a.get("start-milepost"), "end-milepost": b.get("end-milepost"), "where": a.get("location-desc"),
                            "to": b.get("location-desc"), "at": [a.get("start-lat"), a.get("start-long")]}
         row["off-road-only"] = bool((r.get("off-hwy-lanes") or {}).get("affected-lanes")) and not (r.get("travel-lanes") or {}).get("affected-lanes")
+        lanes = {x.get("lane-type") for x in (r.get("travel-lanes") or {}).get("affected-lanes") or []}
+        row["cross-street-only"] = bool(lanes) and lanes <= {"cross-street"}
         out.append(row)
     return {"updated": (data.get("organization-information") or {}).get("last-update-time"), "incidents": out}
+
+
+def closes(impact, desc):
+    """ODOT's impact says the road is closed: by its number, or by its name when the number is new to us (its API has no list of impacts)."""
+    return impact in CLOSED or bool(re.search(r"\bclosure\b", desc, re.I) and not re.search(r"\b(?:lanes?|ramps?|shoulders?|partial)\b|\bno\b[^,]*\bclosure", desc, re.I))
 
 
 def _num(x):
@@ -114,7 +121,8 @@ def rows(data, now):
     for r in data.get("incidents") or []:
         kind, sub, impact = str(r.get("event-type-id")), str(r.get("event-subtype-id")), str(r.get("impact-id"))
         loc, up = r.get("location") or {}, _time(r.get("update-time"))
-        closed = impact in CLOSED
+        desc = (r.get("impact-desc") or "").strip()
+        closed = closes(impact, desc)
         if r.get("off-road-only") or (not closed and (kind in NOT_ROAD or sub in SKIP_SUB)) or re.match(r"rest area\b", r.get("headline") or "", re.I):
             continue
         most = INFO_DAYS if impact == INFO else PASSING_DAYS if kind in PASSING and not closed else None
@@ -123,10 +131,11 @@ def rows(data, now):
         ms = [m for m in (_num(loc.get("start-milepost")), _num(loc.get("end-milepost"))) if m is not None]
         hwy = _num(loc.get("hwy-id"))
         msg = " ".join(re.sub(r"(?<![.!?])$", ".", t.strip()) for t in (r.get("headline"), r.get("comments")) if (t or "").strip())
-        desc = (r.get("impact-desc") or "").strip()
         if closed and _RAMP.search(msg) and not wa_alerts.says_shut(msg):  # a closed ramp is not a closed highway
             closed = False
-        out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed, "planned": kind in PLANNED,
+        out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed,
+                    # planned: quoted, never the headline. Also a closure that ODOT marks on the crossing street alone (US 20 at OR 99W, 2026-12-18)
+                    "planned": kind in PLANNED or bool(closed and r.get("cross-street-only")),
                     "way": WAY.get(str(loc.get("direction")).upper(), ""), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
                     "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "spot": place(loc.get("where"), loc.get("to")),
                     "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,

@@ -88,12 +88,13 @@ def rows(data, now, tz):
         pts = [(r.get(a), r.get(b)) for a, b in (("Latitude", "Longitude"), ("LatitudeSecondary", "LongitudeSecondary")) if r.get(a) and r.get(b)]
         if not msg or not road or not pts or (end and end <= now) or (start and start > now + timedelta(days=SOON_DAYS)):
             continue
-        if re.search(r"\bramps?\b", msg, re.I):  # "Road Construction on ramp from I-90 Westbound to SH-41. All lanes closed."
+        full = bool(r.get("IsFullClosure"))
+        # "Road Construction on ramp from I-90 Westbound to SH-41. All lanes closed." But a full closure of the highway that names a ramp as its end stays
+        if re.search(r"\bramps?\b", msg, re.I) and (not full or re.search(r"\bon (?:the )?(?:\w+[- ])?ramps?\b", msg, re.I) or wa_alerts.ramp_only(msg)):
             continue
         if re.search(r"Mon, Tue, Wed, Thu, Fri, Sat, Sun: Paused all day", msg):  # a project on hold
             continue
         work = kind == "roadwork"
-        full = bool(r.get("IsFullClosure"))
         if not work and not full and not end and not (up and now - up <= timedelta(days=PASSING_DAYS)):
             continue
         on = running(r, now, tz)

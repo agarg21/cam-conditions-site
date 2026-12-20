@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Which ODOT incidents close an Oregon pass, and what the page answers (no network). Run after touching or_incidents.py or wa_alerts.py's shared rules.
+
+Until 2026-12-20 impact 8, "Closure with Detour", was not read as a closure: with "A crash has closed the road. Follow detour." on a pass the
+page would have said that ODOT's list "has no closure" there. ODOT used it twice on 2026-12-18 (US 20 at Corvallis, OR 194), never on a pass."""
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import or_incidents as o  # noqa: E402
+import wa_alerts as w  # noqa: E402
+
+NOW = datetime(2026, 12, 21, 3, 0, tzinfo=timezone.utc)
+PASS = {"name": "Government Camp (Mt. Hood)", "route": "US 26", "webcam": {"anchor": "Government Camp"},
+        "odot_road": {"hwy": {"026": [24, 57.7]}, "at": 53.5, "from": "Sandy", "to": "Madras"}}
+
+
+def row(kind, sub, impact, desc, headline, comments="", mp=(52.0, None), way="", lanes=("lane",), hours=1):
+    """A feed row as ODOT sends it, through slim() as collect.py keeps it."""
+    return o.slim({"incidents": [{
+        "event-type-id": kind, "event-subtype-id": sub, "impact-id": impact, "impact-desc": desc, "headline": headline, "comments": comments, "is-active": "true",
+        "update-time": (NOW - timedelta(hours=hours)).isoformat(), "location": {
+            "route-id": "US26", "hwy-id": "026", "direction": way, "start-location": {"start-milepost": mp[0], "start-lat": 45.3, "start-long": -121.8,
+                                                                                    "location-desc": "US26, 1 mile West of Government Camp"},
+            "end-location": {"end-milepost": mp[1]} if mp[1] else {}},
+        "travel-lanes": {"affected-lanes": [{"lane-type": t} for t in lanes]}, "off-hwy-lanes": {"affected-lanes": []}}]})
+
+
+CLOSED, SEE, NONE = "closed", "see", "none"  # the headline; "See ODOT's alert" with the quote; "No closure reported"
+CASES = [  # (row, what the page must do, its headline). ODOT's own words first: read in its feed 2026-12-18 to 12-20
+    (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour."), CLOSED, "Closed"),
+    (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour.", mp=(30, None)), CLOSED, "US 26 closed 24 mi west of Government Camp"),
+    (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour.", lanes=("cross-street",)), SEE, None),
+    (row("OB", "270", "4", "Closure", "A landslide has occurred. Use an alternate route."), CLOSED, "Closed"),
+    (row("MS", "466", "5", "Seasonal Closure", "The highway is closed for the season. Use an alternate route."), CLOSED, "Closed"),
+    (row("VH", "370", "7", "No to Minimum Delay", "A crash has occurred causing minimal delay to traffic. Use caution and watch for emergency personnel."), NONE, None),
+    (row("WT", "430", "7", "No to Minimum Delay", "Winter conditions are occurring causing minimal delay to traffic."), NONE, None),
+    (row("RW", "325", "1", "Estimated delay under 20 minutes", "Road construction is occurring. Prepare to slow. Watch for workers."), NONE, None),
+    (row("RW", "325", "7", "No to Minimum Delay", "Traffic Impacts: I-205 southbound lane and ramp closures in Oregon City and West Linn."), NONE, None),
+    # made up, in ODOT's style
+    (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour.", way="EB"), CLOSED, "Closed eastbound"),
+    (row("WT", "430", "4", "Closure", "Winter conditions have closed the highway. Use an alternate route.", mp=(45, 57)), CLOSED, "Closed"),
+    (row("OB", "290", "9", "Closure, No Detour", "A fallen tree has closed the road."), CLOSED, "Closed"),  # a number and a name we have not seen
+    (row("OB", "290", "9", "No Closure", "A fallen tree is on the road."), NONE, None),
+    (row("OB", "290", "9", "Full Closure", "A fallen tree is on the road."), CLOSED, "Closed"),
+    (row("OB", "290", "9", "Lane Closure", "A fallen tree is on the road."), NONE, None),
+    (row("VH", "370", "3", "Estimated delay over 2 hours", "A crash has closed the road."), SEE, None),  # words without the mark
+    (row("VH", "370", "3", "Estimated delay over 2 hours", "A crash has blocked all eastbound lanes."), SEE, None),
+    (row("VH", "370", "2", "Estimated delay of 20 minutes to 2 hours", "A crash has closed the right lane. Expect delays."), NONE, None),
+    (row("VH", "370", "2", "Estimated delay of 20 minutes to 2 hours", "A crash has closed one lane."), NONE, None),
+    (row("VH", "370", "8", "Closure with Detour", "The off-ramp is closed. Follow detour."), NONE, None),
+    (row("RW", "336", "8", "Closure with Detour", "Bridge work is occurring. The road is closed from 9 p.m. to 5 a.m. Follow detour."), SEE, None),
+    (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour.", mp=(80, None)), NONE, None),  # past the stretch
+]
+bad = 0
+for data, want, label in CASES:
+    found = o.on_pass(PASS, o.rows(data, NOW), NOW)
+    got = CLOSED if w.shut(found) else SEE if w.maybe_shut(found) else NONE
+    if (got, w.label(found)) != (want, label):
+        bad += 1
+        print(f"WRONG {data['incidents'][0]['impact-desc']!r} {data['incidents'][0]['headline']!r}: {got}, {w.label(found)!r}; not {want}, {label!r}")
+print(f"{len(CASES) - bad} of {len(CASES)} right")
+sys.exit(bool(bad))
