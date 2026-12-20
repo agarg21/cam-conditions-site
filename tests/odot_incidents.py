@@ -38,7 +38,12 @@ CASES = [  # (row, what the page must do, its headline). ODOT's own words first:
     (row("WT", "430", "7", "No to Minimum Delay", "Winter conditions are occurring causing minimal delay to traffic."), NONE, None),
     (row("RW", "325", "1", "Estimated delay under 20 minutes", "Road construction is occurring. Prepare to slow. Watch for workers."), NONE, None),
     (row("RW", "325", "7", "No to Minimum Delay", "Traffic Impacts: I-205 southbound lane and ramp closures in Oregon City and West Linn."), NONE, None),
+    # 2026-12-20 21:57Z, US 26 at North Plains: a westbound row whose words close both directions; our headline said 'closed westbound'
+    (row("VH", "370", "4", "Closure", "A crash has all lanes closed in both directions at Jackson School Rd.. Use an alternate route", way="WB"), CLOSED, "Closed"),
     # made up, in ODOT's style
+    (row("VH", "370", "4", "Closure", "A crash has closed westbound lanes. Eastbound traffic is slowed.", way="WB"), CLOSED, "Closed westbound"),
+    (row("VH", "370", "4", "Closure", "A crash has closed the road. Expect delays in both directions.", way="WB"), CLOSED, "Closed westbound"),
+    (row("VH", "370", "4", "Closure", "Eastbound and westbound lanes are closed for a crash.", way="EB"), CLOSED, "Closed"),
     (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour.", way="EB"), CLOSED, "Closed eastbound"),
     (row("WT", "430", "4", "Closure", "Winter conditions have closed the highway. Use an alternate route.", mp=(45, 57)), CLOSED, "Closed"),
     (row("OB", "290", "9", "Closure, No Detour", "A fallen tree has closed the road."), CLOSED, "Closed"),  # a number and a name we have not seen
@@ -60,5 +65,10 @@ for data, want, label in CASES:
     if (got, w.label(found)) != (want, label):
         bad += 1
         print(f"WRONG {data['incidents'][0]['impact-desc']!r} {data['incidents'][0]['headline']!r}: {got}, {w.label(found)!r}; not {want}, {label!r}")
+# the road page's headline and where-words for the same real row (the board row and 'ODOT closure, westbound, ...' line)
+road = o.on_road({"route": "US 26"}, o.rows(CASES[9][0], NOW), NOW, lambda a, b: True)
+if (w.road_label(road, "US 26"), road[0]["at_words"]) != ("US 26 closed, 1 mile west of Government Camp", "MP 52, 1 mile west of Government Camp"):
+    bad += 1
+    print(f"WRONG road page: {w.road_label(road, 'US 26')!r}, {road[0]['at_words']!r}")
 print(f"{len(CASES) - bad} of {len(CASES)} right")
 sys.exit(bool(bad))

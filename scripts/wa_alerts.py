@@ -188,6 +188,18 @@ def _first_shut(parts, route):
     return None
 
 
+_BOTH = re.compile(r"\bboth directions\b|\b(?:eastbound and westbound|westbound and eastbound|northbound and southbound|southbound and northbound)\b", re.I)
+_SHUT_WORD = re.compile(r"\bclos(?:ed|ures?)\b|\bblock(?:s|ed|ing)?\b", re.I)
+
+
+def way_said(way, msg):
+    """The feed's direction field, or '' when the agency's own words close or block both directions. ODOT's westbound row 'A crash has
+    all lanes closed in both directions at Jackson School Rd.' made the headline 'US 26 closed westbound' (2026-12-20 21:57Z)."""
+    if way and any(_BOTH.search(s) and _SHUT_WORD.search(s) for s in SENTENCE.split(msg or "")):
+        return ""
+    return way
+
+
 def _ways(text):
     return {w for w in WAYS if re.search(rf"\b{w}\b", text, re.I) or re.search(rf"\b{_SHORT[w]}\b", text)}
 

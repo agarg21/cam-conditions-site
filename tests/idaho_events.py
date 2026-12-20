@@ -28,6 +28,7 @@ CASES = [  # Idaho 511's own words (2026-12-18), then made up in its style
     (event("Crash on I-90 Eastbound at the Mullan off-ramp (MP 68). All Ramps Closed.", True, "accidentsAndIncidents"), OUT),
     (event("Crash on I-90 Eastbound Near Lookout Pass (MP 73). All lanes closed.", False, "accidentsAndIncidents"), SEE),
     (event("Crash on I-90 Eastbound Near Lookout Pass (MP 73). 1 Right lane closed.", False, "accidentsAndIncidents"), LISTED),
+    (event("Crash on I-90 Eastbound Near Lookout Pass (MP 73). All lanes closed in both directions.", True, "accidentsAndIncidents"), CLOSED),
     (event("Avalanche on US-12 Both Directions from MM (150) to MM (174). Road closed.", True, road="US-12"), CLOSED),
 ]
 bad = 0
@@ -37,5 +38,9 @@ for data, want in CASES:
     if got != want:
         bad += 1
         print(f"WRONG {data[0]['Description']!r}: {got}, not {want}")
+both = i.rows(CASES[-2][0], NOW, ZoneInfo("America/Los_Angeles"))[0]["way"]
+if both:  # its words close both directions; Idaho 511's field says East
+    bad += 1
+    print(f"WRONG direction of a closure in both directions: {both!r}")
 print(f"{len(CASES) - bad} of {len(CASES)} right")
 sys.exit(bool(bad))

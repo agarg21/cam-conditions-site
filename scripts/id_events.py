@@ -106,7 +106,7 @@ def rows(data, now, tz):
                     "type": kind, "msg": msg, "closed": full and not later,
                     # quoted, never the headline: hours we can't read, or an old closure that Idaho 511 left without an end
                     "planned": work or (full and (on is None or (not end and not (up and now - up <= timedelta(days=UNSURE_DAYS))))),
-                    "later": later, "full": full, "way": WAY.get(r.get("DirectionOfTravel") or "", ""), "road": road, "pts": pts, "updated": up,
+                    "later": later, "full": full, "way": wa_alerts.way_said(WAY.get(r.get("DirectionOfTravel") or "", ""), msg), "road": road, "pts": pts, "updated": up,
                     "impact": "" if not later else "not started yet" if start and start > now else "not active right now by its schedule"})
     return out
 

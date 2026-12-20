@@ -136,7 +136,7 @@ def rows(data, now):
         out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed,
                     # planned: quoted, never the headline. Also a closure that ODOT marks on the crossing street alone (US 20 at OR 99W, 2026-12-18)
                     "planned": kind in PLANNED or bool(closed and r.get("cross-street-only")),
-                    "way": WAY.get(str(loc.get("direction")).upper(), ""), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
+                    "way": wa_alerts.way_said(WAY.get(str(loc.get("direction")).upper(), ""), msg), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
                     "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "spot": place(loc.get("where"), loc.get("to")),
                     "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,
                     "impact": "" if impact in QUIET or not desc else "ODOT lists it as \u201c" + desc + "\u201d" if closed else desc[:1].lower() + desc[1:],
