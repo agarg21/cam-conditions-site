@@ -190,13 +190,14 @@ def road_label(found):
     if not spots:
         return None
     roads = list(dict.fromkeys(r for r, _ in spots))
+    ways = [w for x in spots.values() for w in x]
+    dirs = {d for w in ways for d in w}
+    way = f" {min(dirs)}" if len(dirs) == 1 and all(ways) else ""
     if len(spots) == 1:
-        (road, at), ways = next(iter(spots.items()))
-        dirs = {d for w in ways for d in w}
-        way = f" {min(dirs)}" if len(dirs) == 1 and all(ways) else ""
+        (road, at), = spots
         return f"{road} closed{way}" + (f" {at}" if at.startswith("near") else f", {at}" if at else "")
     if len(roads) == 1:
-        return f"{roads[0]} closed in {len(spots)} places"
+        return f"{roads[0]} closed{way} in {len(spots)} places"
     return (" and ".join(roads) if len(roads) == 2 else f"{len(roads)} roads") + " closed in places"
 
 

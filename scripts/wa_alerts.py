@@ -433,16 +433,18 @@ def on_road(rows, now, spot):
 
 def road_label(rows, route):
     """The same for a road page (on_road, or_incidents.on_road, id_events.on_road): 'I-84 closed eastbound, 3 miles east of Pendleton', 'I-84
-    closed near Caldwell', 'I-84 closed in 2 places', or None."""
+    closed near Caldwell', 'I-84 closed in 2 places', 'I-84 closed westbound in 2 places' (2026-12-21: the eastbound side was open and
+    the headline did not say so once ODOT listed a second stretch), or None."""
     spots = {}
     for r in shut({"rows": rows}):
         spots.setdefault(r["spot"], set()).add(r["way"])
     if not spots:
         return None
-    if len(spots) > 1:
-        return f"{route} closed in {len(spots)} places"
-    (spot, ways), = spots.items()
+    ways = set().union(*spots.values())
     way = f" {min(ways)}" if len(ways) == 1 and "" not in ways else ""
+    if len(spots) > 1:
+        return f"{route} closed{way} in {len(spots)} places"
+    spot, = spots
     return f"{route} closed{way}" + (f" {spot}" if spot.startswith(("near ", "at ", "between ", "west of ", "east of ")) else f", {spot}" if spot else "")
 
 

@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import closures  # noqa: E402
 import or_incidents as o  # noqa: E402
 import wa_alerts as w  # noqa: E402
 import build_site as b  # noqa: E402
@@ -196,5 +197,24 @@ for text, desc, want in (("OR 204 is closed. Local freight and passenger vehicle
     if bool(w.blocked_now(found, NOW)) != want:
         bad += 1
         print(f"WRONG board row: {desc!r} {text!r}")
+# several closures on one road page: the direction stays in the headline when all of them close the same one. ODOT's two real rows for I-84,
+# 2026-12-21 6:32 AM PST: the page went from "I-84 closed westbound, Pendleton to La Grande" to "I-84 closed in 2 places", eastbound open
+SNOW = "The highway is closed due to severe winter weather conditions. Use an alternate route"
+US30 = "US 30 closed. Local traffic only. I-84 is closed westbound due to weather conditiuons. No freeway access to I-84"
+for way, want in (("WB", "I-84 closed westbound in 2 places"), ("EB", "I-84 closed in 2 places"), ("BTH", "I-84 closed in 2 places")):
+    one, two = row("OB", "290", "4", "Closure", SNOW, way="WB", mp=(224, 265)), row("OB", "290", "4", "Closure", US30, way=way, mp=(265, 302))
+    one["incidents"][0]["location"].update({"where": "I84, Pendleton", "to": "I84, La Grande"})
+    two["incidents"][0]["location"].update({"where": "I84, La Grande", "to": "I84, Baker City"})
+    got = w.road_label(o.on_road({"route": "I-84"}, o.rows(one, NOW) + o.rows(two, NOW), NOW, lambda a, b: True), "I-84")
+    CASES.append(way)
+    if got != want:
+        bad += 1
+        print(f"WRONG two closures, second {way}: {got!r}, not {want!r}")
+for dirs, want in ((("eastbound",), "US 50 closed eastbound in 2 places"), (("westbound",), "US 50 closed in 2 places")):  # Caltrans's list, made up
+    found = {"now": [{"rank": 0, "work": "Slide", "road": "US 50", "near": n, "dirs": d} for n, d in (("near Meyers", ("eastbound",)), ("near Kyburz", dirs))]}
+    CASES.append(dirs)
+    if closures.road_label(found) != want:
+        bad += 1
+        print(f"WRONG Caltrans closures: {closures.road_label(found)!r}, not {want!r}")
 print(f"{len(CASES) - bad} of {len(CASES)} right")
 sys.exit(bool(bad))
