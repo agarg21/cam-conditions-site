@@ -81,6 +81,7 @@ for i, (want, f) in enumerate(P):
 SR241 = "Both directions at milepost 22 traffic is currently closed due to a collision. currently there is no estimated time of reopening."
 S = [
     (True, SR241),  # real, SR 241, 2026-12-20
+    (True, "Eastbound at milepost 93 Elk Heights is closed due to multiple spinouts and collisions. Currently there is no estimated time of reopening."),  # real, I-90, 2026-12-20
     (True, "US 97 is closed in both directions at milepost 30 due to a collision."),
     (True, "The roadway is closed at milepost 30 due to multiple collisions."),
     (True, "All lanes are currently closed at milepost 30."),

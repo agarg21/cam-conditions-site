@@ -40,6 +40,7 @@ CASES = [  # (row, what the page must do, its headline). ODOT's own words first:
     (row("RW", "325", "7", "No to Minimum Delay", "Traffic Impacts: I-205 southbound lane and ramp closures in Oregon City and West Linn."), NONE, None),
     # 2026-12-20 21:57Z, US 26 at North Plains: a westbound row whose words close both directions; our headline said 'closed westbound'
     (row("VH", "370", "4", "Closure", "A crash has all lanes closed in both directions at Jackson School Rd.. Use an alternate route", way="WB"), CLOSED, "Closed"),
+    (row("MS", "466", "4", "Closure", "The highway is closed. Use an alternate route."), CLOSED, "Closed"),  # real words, OR 58 at Pleasant Hill, 2026-12-20 18:45 PST
     # made up, in ODOT's style
     (row("VH", "370", "4", "Closure", "A crash has closed westbound lanes. Eastbound traffic is slowed.", way="WB"), CLOSED, "Closed westbound"),
     (row("VH", "370", "4", "Closure", "A crash has closed the road. Expect delays in both directions.", way="WB"), CLOSED, "Closed westbound"),
