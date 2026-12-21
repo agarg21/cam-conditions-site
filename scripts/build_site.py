@@ -4991,6 +4991,7 @@ def caltrans_segments(cc_rows, c):
         if code == "R-0" and CC_IDLE.search(loc.get("locationName") or ""):
             continue  # "Echo Summit (Holding only)" said "no chain controls" at the summit of a road under R-2
         rows.append({"strict": CC_CODES.get(code, (0, 0, 2))[2], "ri": ri, "pm": pm, "route": spec["name"], "where": where,
+                     "at": (_num(loc.get("latitude")), _num(loc.get("longitude"))),
                      "dir": DIRS.get(loc.get("direction", ""), ""), "cond": desc.rstrip(".") or "No report",
                      "kind": kind, "lv": lv, "notice": lv != "clear" and lv != "unknown" and code not in CC_RULES})
     # Caltrans lists some checkpoints twice (index "...-192" and "...-192a"): one row each, the worse status wins, then the stricter rule.
@@ -5001,6 +5002,20 @@ def caltrans_segments(cc_rows, c):
         if k not in best or (order.index(r["lv"]), -r["strict"]) < (order.index(best[k]["lv"]), -best[k]["strict"]):
             best[k] = r
     return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
+
+
+CC_GATED = "Closed for the winter"
+GATE_KM = 1  # Monitor Pass: the closed checkpoint and Caltrans's gate are 3 m apart
+
+
+def cc_winter(segs, found):
+    """The checkpoints, with those closed at a winter gate named so ("kind"). Caltrans's checkpoint only says "Closed to traffic"; its lane
+    closure list has the gate, on the same highway and at the same place, as "Winter Closure". Highway 89's page and board row were headed
+    "Closed at Monitor Pass" (shut since November) in the first storm of the winter (2026-12-20), over chain controls at 34 checkpoints.
+    Without that entry a closed checkpoint stays what it was: a closure, and the headline."""
+    gates = [(x["road"], a) for x in (found or {}).get("now", []) if closures.winter(x) for a in x["at"] if a[0] and a[1]]
+    return [dict(s, kind=CC_GATED) if s["lv"] == "closed" and all(s.get("at") or (None,)) and any(
+        road == cc_highway(s) and km(*a, *s["at"]) <= GATE_KM for road, a in gates) else s for s in segs]
 
 
 def cc_highway(s):
@@ -5043,7 +5058,7 @@ def cc_spread(segs, label=""):
         tops = [s for s in on if code_of[s["kind"]] == top]
         way, road = cc_way(s.get("dir") for s in tops), cc_one_highway(tops, on)
         short += ", strictest " + CC_KIND[top].replace("Chain controls ", "") + (f" {way}" if way else "") + (f" on {road}" if road else "")
-    if label == (CC_KIND[top] if one else "Chain controls in effect"):
+    if label.partition(";")[0] == (CC_KIND[top] if one else "Chain controls in effect"):  # "...; Monitor Pass closed for the winter"
         short = short.removeprefix(CC_KIND[top] if one else "Chain controls").lstrip()
         short = short[:1].upper() + short[1:]
     asks = {"R-1 MODIFIED": "", "R-3": "required on all vehicles"}.get(top, CC_ANSWERS[top][:1].lower() + CC_ANSWERS[top][1:])
@@ -5129,8 +5144,12 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
     dot, link = DOT_NAMES["CA"]
     order = ["closed", "snowice", "caution", "clear", "unknown"]
-    worst = min((s["lv"] for s in segs), key=order.index) if segs else "unknown"
-    kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
+    segs = cc_winter(segs, found)
+    live = [s for s in segs if s["kind"] != CC_GATED] or segs  # what the headline is about; a gate shut all winter is named after it
+    gated = "" if len(live) == len(segs) else ("; " + " and ".join(dict.fromkeys(
+        s["where"].title() if s["where"].isupper() else s["where"] for s in segs if s["kind"] == CC_GATED)) + " closed for the winter")
+    worst = min((s["lv"] for s in live), key=order.index) if segs else "unknown"
+    kinds = list(dict.fromkeys(s["kind"] for s in live if s["lv"] == worst))
     label = ("No chain controls now" if worst == "clear" else
              (kinds[0] if len(kinds) == 1 else "Chain controls in effect") if worst in ("snowice", "caution") else LEVELS[worst][1])
     # held, escorted or metered traffic is at one checkpoint of many: the headline names it, before any chain code
@@ -5138,12 +5157,12 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     if first:
         held = [s for s in segs if s["kind"] == first]
         label = cc_held(first, cc_way(s["dir"] for s in held), cc_one_highway(held, segs)) + cc_at([s["where"] for s in held])
-    shut = list(dict.fromkeys(s["where"] for s in segs if s["lv"] == "closed"))
+    shut = list(dict.fromkeys(s["where"] for s in live if s["lv"] == "closed"))
     if worst == "closed" and len(shut) <= 2 and any(s["lv"] != "closed" for s in segs):
         # Q20 Highway 89: one seasonal closure (Monitor Pass) on a 240-mile route; say where, not "Closed" for all of it
         label = "Closed at " + " and ".join(w.title() if w.isupper() else w for w in shut)
     elif worst == "closed" and any(s["lv"] != "closed" for s in segs):
-        label = f'Closed at {sum(1 for s in segs if s["lv"] == "closed")} checkpoints'  # not "Closed" for every road in the area
+        label = f'Closed at {sum(1 for s in live if s["lv"] == "closed")} checkpoints'  # not "Closed" for every road in the area
     late_note, asked = late_html(late, "Caltrans", link, dot, tz, "chain-control list"), report_time(late, checked, tz)
     if late and label.endswith(" now"):
         label = label[:-4]
@@ -5171,7 +5190,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
     tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} checkpoints: '
                     f'{e(kind[:1].lower() + kind[1:])}</span></li>'
-                    for (lv, kind), v in sorted(by_kind.items(), key=lambda x: tally_key(*x[0], x[1])))
+                    for (lv, kind), v in sorted(by_kind.items(), key=lambda x: (x[0][1] == CC_GATED, tally_key(*x[0], x[1]))))
     active = [s for s in segs if s["lv"] in ("closed", "snowice", "caution")]
     shared = cc_shared(segs)
     rule_now = "".join(f'<li><strong>{e(k.replace("Chain controls ", ""))}</strong>: \u201c{e(v)}\u201d</li>' for k, v in shared.items())
@@ -5217,6 +5236,8 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         ans = "No chain controls" if late else "No chain controls now"
     else:  # closed, held, escorted, metered, a notice or unknown: say that; chain points elsewhere still show in the tally and list below
         ans = label + (f" (chain controls at {n_cc} checkpoint{'s' if n_cc > 1 else ''})" if n_cc else "")
+    if worst != "unknown" and not road_shut:
+        ans, label = ans + gated, label + gated
     shut_first, shut_rest = road_closures_html(c, found, bool(shut))
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
                     f'<p class="verdict__source">Is chain control in effect on {e(on)}? {dot}, checked {asked}</p>'
