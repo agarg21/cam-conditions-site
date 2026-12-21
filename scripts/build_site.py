@@ -730,17 +730,20 @@ def wsdot_status(run_dir, name, route):
 
 def cc_places(rows):
     """Where each chain control on a pass page's highway is, strictest first: "R-2 at 12 places, from Nyack to Floriston; R-1 at Colfax
-    and Alta". Places, not checkpoints: the road pages count each direction. The page read I-80 from Applegate to Reno and quoted R-1's and R-2's sentences one after the other, without a place."""
+    and Alta". Places, not checkpoints: the road pages count each direction. A rule for one direction only says so: at the first controls on Donner
+    (2026-12-20 18:13 PST) R-3 was eastbound from Kingvale to Truckee and R-2 westbound over the same stretch. The page read I-80 from Applegate to Reno and quoted R-1's and R-2's sentences one after the other, without a place."""
     out, seen = [], set()
     for code in reversed(CC_RULES):
         on = {(_num(r[4].get("milepost")) or 0, re.split(r" - | \(", cc_where(r[4]))[0], r[4].get("direction")) for r in rows if r[0] == code and r[2] != "closed"} - seen
         seen |= on  # a sign Caltrans lists twice, with two rules: the stricter one
+        ways = {x[2] for x in on}
         on = sorted({x[:2] for x in on})
         names = list(dict.fromkeys(n for _, n in on))
         if not names:
             continue
         ends = ["the " + n if n.startswith("Nevada state line") else n for n in (names[0], names[-1])]
-        out.append(("R-1 for trucks and trailers" if code == "R-1 MODIFIED" else code) + (
+        way = cc_way(DIRS.get(d) for d in ways)
+        out.append(("R-1 for trucks and trailers" if code == "R-1 MODIFIED" else code) + (f" {way}" if way else "") + (
             cc_at(names) if len(names) < 3 else f" at {len(names)} places, from {ends[0]} to {ends[1]}" if on[0][0] else f" at {len(names)} places"))
     return "; ".join(out)
 
@@ -769,7 +772,8 @@ def caltrans_status(route, cc_rows, near=None):
     top = max((r for r in active if r[2] == min((x[2] for x in active), key=CC_LEVELS.index)), key=lambda r: CC_CODES.get(r[0], (0, 0, 2))[2], default=None)
     label = (top[3] if top and top[2] != "closed" else None if top else "No chain controls now" if none else None)
     if top and (top[3] in CC_STOP or (top[2] == "caution" and top[0] != "W")):
-        label += cc_at([cc_where(r[4]) for r in active if r[3] == top[3]])
+        held = [r[4] for r in active if r[3] == top[3]]
+        label = cc_held(label, cc_way(DIRS.get(x.get("direction")) for x in held)) + cc_at([cc_where(x) for x in held])
     # where traffic is closed, held, escorted or metered: a checkpoint 40 miles from the summit counts, so the page must name it
     stops = {}
     for code, words, lv, kind, loc in active:
@@ -783,7 +787,8 @@ def caltrans_status(route, cc_rows, near=None):
             "updated": None, "chain_points": sum(r[0] != "W" for r in active), "label": label,
             "cc_top": cc_top, "cc_watch": next((r[1] for r in active if r[0] == "W"), ""),
             "cc_rule": next((r[1] for r in rows if cc_top and r[0] == cc_top and r[2] != "closed"), ""), "cc_places": cc_places(rows), "cc_none": none[0][1] if none else "",
-            "cc_stops": [(k[2], k[3], list(dict.fromkeys(v))) for k, v in sorted(stops.items())],
+            "cc_stops": [(cc_held(k[2], cc_way(next((d for d in DIRS.values() if x.endswith(f"({d})")), "") for x in v)), k[3], list(dict.fromkeys(v)))
+                         for k, v in sorted(stops.items())],
             "level": top[2] if top else "clear" if none else "unknown"}
 
 
@@ -4813,6 +4818,23 @@ def cc_at(names):
     return (" " if far else " at ") + " and ".join(names)
 
 
+def cc_way(dirs):
+    """"westbound" when every one of these checkpoints is for that direction, else ""."""
+    dirs = set(dirs)
+    return (dirs.pop() or "") if len(dirs) == 1 else ""
+
+
+def cc_held(kind, way="", road=""):
+    """"All traffic held" for one direction (and, on a page over several highways, one road): "All westbound I-80 traffic held". At the first
+    real one (Truckee, 2026-12-20 17:55 PST) only westbound cars were held, and the headline read as if I-80 was shut both ways."""
+    words = " ".join(x for x in (way, road) if x)
+    if not words or not re.match(r"(All t|T)raffic ", kind):
+        return kind
+    if kind.startswith("All "):
+        return f"All {words} " + kind[4:]
+    return words[:1].upper() + words[1:] + " t" + kind[1:]
+
+
 def _num(x):
     try:
         return float(x)
@@ -4930,15 +4952,23 @@ def caltrans_segments(cc_rows, c):
     return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
 
 
+def cc_highway(s):
+    m = re.match(r"(?:I-|US |SR )\d+", s.get("route") or "")  # "SR 89 over Monitor Pass" and the rest of SR 89 are one highway
+    return m[0] if m else ""
+
+
+def cc_one_highway(some, segs):
+    """The highway all of `some` checkpoints are on, when `segs` has others too; else ""."""
+    roads = {cc_highway(s) for s in some}
+    return roads.pop() if len(roads) == 1 and len({cc_highway(s) for s in segs}) > 1 else ""
+
+
 def cc_roads(segs):
     """' on SR 89', ' on I-80 and US 50' when a page covers several highways and only one to three of them have chain controls; else ''.
     The first real ones of the winter (2026-12-20 16:06 PST, SR 89 at Emerald Bay) made "Is chain control in effect on the roads to Lake
     Tahoe?" answer "Yes: chain controls R-2" while I-80 over Donner and US 50 over Echo had none."""
-    def road(s):
-        m = re.match(r"(?:I-|US |SR )\d+", s.get("route") or "")  # "SR 89 over Monitor Pass" and the rest of SR 89 are one highway
-        return m[0] if m else ""
-    every = list(dict.fromkeys(road(s) for s in segs))
-    on = list(dict.fromkeys(road(s) for s in segs if s["kind"] in (CC_KIND[k] for k in CC_RULES)))
+    every = list(dict.fromkeys(cc_highway(s) for s in segs))
+    on = list(dict.fromkeys(cc_highway(s) for s in segs if s["kind"] in (CC_KIND[k] for k in CC_RULES)))
     if "" in every or not 0 < len(on) < min(len(every), 4):
         return ""
     return " on " + (", ".join(on[:-1]) + " and " + on[-1] if len(on) > 1 else on[0])
@@ -4959,7 +4989,9 @@ def cc_spread(segs, label=""):
     roads = cc_roads(segs)
     short = (CC_KIND[top] if one else "Chain controls") + (f"{roads} at {count}" if re.fullmatch(r" at \d+ checkpoints?", spots) else f"{spots}{roads} ({count})")
     if not one:
-        short += ", strictest " + CC_KIND[top].replace("Chain controls ", "")
+        tops = [s for s in on if code_of[s["kind"]] == top]
+        way, road = cc_way(s.get("dir") for s in tops), cc_one_highway(tops, on)
+        short += ", strictest " + CC_KIND[top].replace("Chain controls ", "") + (f" {way}" if way else "") + (f" on {road}" if road else "")
     if label == (CC_KIND[top] if one else "Chain controls in effect"):
         short = short.removeprefix(CC_KIND[top] if one else "Chain controls").lstrip()
         short = short[:1].upper() + short[1:]
@@ -5053,7 +5085,8 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     # held, escorted or metered traffic is at one checkpoint of many: the headline names it, before any chain code
     first = next((k for k in CC_STOP if k in kinds), next((k for k in kinds if worst == "caution" and k != CC_KIND["W"]), None))
     if first:
-        label = first + cc_at([s["where"] for s in segs if s["kind"] == first])
+        held = [s for s in segs if s["kind"] == first]
+        label = cc_held(first, cc_way(s["dir"] for s in held), cc_one_highway(held, segs)) + cc_at([s["where"] for s in held])
     shut = list(dict.fromkeys(s["where"] for s in segs if s["lv"] == "closed"))
     if worst == "closed" and len(shut) <= 2 and any(s["lv"] != "closed" for s in segs):
         # Q20 Highway 89: one seasonal closure (Monitor Pass) on a 240-mile route; say where, not "Closed" for all of it
@@ -5105,6 +5138,8 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
                 pts = [s["where"] for s in on_rt if s["kind"] == k]
                 spots = list(dict.fromkeys(pts))
                 named = not k.startswith("Chain controls") and len(spots) <= 2
+                way = cc_way(s["dir"] for s in on_rt if s["kind"] == k)
+                k = f"{k} {way}" if way and k.startswith("Chain controls") else cc_held(k, way)
                 at.append(k[:1].lower() + k[1:] + (cc_at(spots) if named else f" at {len(pts)}"))
             lines.append(f'<li><strong>{e(rt)}</strong>: {e("; ".join(at))} ({len(rs)} checkpoint{"s" if len(rs) > 1 else ""} in all)</li>')
         where_now = f'<ul class="checklist">{"".join(lines)}</ul>'

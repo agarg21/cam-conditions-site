@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Caltrans's checkpoint names in plain words, which checkpoints count, and what a pass page says with two chain rules at once (no network).
-Run after touching cc_plain(), cc_where(), cc_places(), caltrans_segments() or caltrans_status()."""
+Run after touching cc_plain(), cc_where(), cc_places(), cc_way(), cc_held(), caltrans_segments() or caltrans_status()."""
 import os
 import sys
 
@@ -53,12 +53,37 @@ check("holding-only sign in use", [(s["where"], s["kind"]) for s in segs], [("Ca
 
 st = b.caltrans_status("I-80", storm)
 check("two rules: the strictest sentence", (st["cc_top"], st["cc_rule"], st["road"]), ("R-2", WORDS["R-2"], WORDS["R-2"]))
-check("two rules: where", st["cc_places"], "R-2 at 3 places, from Nyack to Truckee; R-1 at Colfax and Alta")
+check("two rules: where", st["cc_places"], "R-2 at 3 places, from Nyack to Truckee; R-1 eastbound at Colfax and Alta")
 st = b.caltrans_status("I-80", [row("Colfax", 134, "R-0"), row("CA / NV Stateline - Gold Ranch", 205, "R-1", "West")])
-check("one place", st["cc_places"], "R-1 at the Nevada state line")
+check("one place", st["cc_places"], "R-1 westbound at the Nevada state line")
 st = b.caltrans_status("I-80", [row("Colfax", 134, "R-0")])
 check("no controls", (st["label"], st["road"], st["cc_places"], st["cc_rule"]), ("No chain controls now", WORDS["R-0"], "", ""))
 st = b.caltrans_status("I-80", [row("Applegate", 127, "HT"), row("Nyack", 156, "R-2")])
-check("held", (st["label"], st["cc_places"], WORDS["HT"] in st["road"] and WORDS["R-2"] in st["road"]), ("All traffic held at Applegate", "R-2 at Nyack", True))
+check("held", (st["label"], st["cc_places"], WORDS["HT"] in st["road"] and WORDS["R-2"] in st["road"]), ("All eastbound traffic held at Applegate", "R-2 eastbound at Nyack", True))
+
+# Donner at 18:17 PST on 2026-12-20: the first controls on the pass. R-3 eastbound, R-2 westbound, westbound cars held at Truckee; each
+# of these signs is listed twice, the second row with Caltrans's code for trucks (MAX)
+WORDS.update({"R-3": "R-3's sentence.", "MAX": "Truck chain requirements are maximum for all trucks using Donner Summit.", "VM": "Traffic is being metered."})
+donner = [row("Rainbow", 168, "R-2", "West"), row("Kingvale", 170.37, "R-2", "West"), row("Kingvale", 170.57, "R-3"), row("DLI (Donner Lake Interchange)", 180.12, "R-3"),
+          row("DLI (Donner Lake Interchange)", 180.95, "R-2", "West"), row("Truckee", 184, "R-3"), row("Truckee", 184, "HT", "West"), row("Boca", 193, "R-0")]
+donner += [row(r["cc"]["location"]["locationName"], r["cc"]["location"]["milepost"], "MAX", r["cc"]["location"]["direction"]) for r in donner[:-1]]
+st = b.caltrans_status("I-80", donner)
+check("held in one direction", (st["label"], [(k, v) for k, _, v in st["cc_stops"]]), ("All westbound traffic held at Truckee", [("All westbound traffic held", ["Truckee (westbound)"])]))
+check("a rule for each direction", st["cc_places"], "R-3 eastbound at 3 places, from Kingvale to Truckee; R-2 westbound at 3 places, from Rainbow to Donner Lake Interchange")
+check("trucks apart", st["restrictions"], [("Trucks", WORDS["MAX"])])
+segs = b.caltrans_segments(donner, area)
+check("the car rule wins over the truck row of the same sign", [s["kind"] for s in segs if s["where"] == "Truckee"], ["Chain controls R-3", "All traffic held"])
+check("board row", b.cc_spread(segs)[1], "Chain controls at 6 of 8 Caltrans checkpoints, strictest R-3 eastbound: required on all vehicles")
+tahoe = segs + [dict(segs[0], route="SR 89"), dict(segs[0], route="SR 267", kind="No chain controls")]
+check("board row over several highways", b.cc_spread(tahoe)[1],
+      "Chain controls on I-80 and SR 89 at 7 of 10 Caltrans checkpoints, strictest R-3 eastbound on I-80: required on all vehicles")
+st = b.caltrans_status("I-80", [row("Truckee", 184, "HT", "West"), row("Colfax", 134, "HT"), row("Boca", 193, "R-0")])
+check("held in both directions", (st["label"], st["cc_stops"][0][0]), ("All traffic held at Truckee and Colfax", "All traffic held"))
+st = b.caltrans_status("I-80", [row("Truckee", 184, "VM", "West"), row("Boca", 193, "R-0")])
+check("metered in one direction", st["label"], "Westbound traffic metered at Truckee")
+for args, want in [(("All traffic held",), "All traffic held"), (("All traffic held", "westbound", "I-80"), "All westbound I-80 traffic held"),
+                   (("All traffic held", "", "I-80"), "All I-80 traffic held"), (("Traffic escorted by the CHP", "eastbound"), "Eastbound traffic escorted by the CHP"),
+                   (("Closed", "westbound", "I-80"), "Closed"), (("No restrictions, watch for snow", "westbound"), "No restrictions, watch for snow")]:
+    check(f"held {args}", b.cc_held(*args), want)
 print(f"{n - bad} of {n} right")
 sys.exit(bool(bad))
