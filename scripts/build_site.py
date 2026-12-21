@@ -734,17 +734,16 @@ def cc_places(rows):
     (2026-12-20 18:13 PST) R-3 was eastbound from Kingvale to Truckee and R-2 westbound over the same stretch. The page read I-80 from Applegate to Reno and quoted R-1's and R-2's sentences one after the other, without a place."""
     out, seen = [], set()
     for code in reversed(CC_RULES):
-        on = {(_num(r[4].get("milepost")) or 0, re.split(r" - | \(", cc_where(r[4]))[0], r[4].get("direction")) for r in rows if r[0] == code and r[2] != "closed"} - seen
+        on = {(_num(r[4].get("milepost")) or 0, cc_short(cc_where(r[4])), r[4].get("direction")) for r in rows if r[0] == code and r[2] != "closed"} - seen
         seen |= on  # a sign Caltrans lists twice, with two rules: the stricter one
         ways = {x[2] for x in on}
         on = sorted({x[:2] for x in on})
         names = list(dict.fromkeys(n for _, n in on))
         if not names:
             continue
-        ends = ["the " + n if n.startswith("Nevada state line") else n for n in (names[0], names[-1])]
         way = cc_way(DIRS.get(d) for d in ways)
         out.append(("R-1 for trucks and trailers" if code == "R-1 MODIFIED" else code) + (f" {way}" if way else "") + (
-            cc_at(names) if len(names) < 3 else f" at {len(names)} places, from {ends[0]} to {ends[1]}" if on[0][0] else f" at {len(names)} places"))
+            cc_at(names) if len(names) < 3 else f" at {len(names)} places, from {names[0]} to {names[-1]}" if on[0][0] else f" at {len(names)} places"))
     return "; ".join(out)
 
 
@@ -783,7 +782,7 @@ def caltrans_status(route, cc_rows, near=None):
             stops.setdefault((CC_LEVELS.index(lv), -CC_CODES.get(code, (0, 0, 2))[2], kind, words), []).append(spot)
     # rules for trucks only (screening, held, turned around): their own line, as on the road pages, and they never colour the pass
     trucks = sorted({r[1] for r in rows if r[0] in CC_TRUCKS and r[1]})
-    return {"road": " ".join(pick), "weather": "", "temp": "", "restrictions": [("Trucks", t) for t in trucks],
+    return {"road": " ".join(pick), "weather": "", "temp": "", "restrictions": [("Trucks", cc_truck_words(t, route)) for t in trucks],
             "updated": None, "chain_points": sum(r[0] != "W" for r in active), "label": label,
             "cc_top": cc_top, "cc_watch": next((r[1] for r in active if r[0] == "W"), ""),
             "cc_rule": next((r[1] for r in rows if cc_top and r[0] == cc_top and r[2] != "closed"), ""), "cc_places": cc_places(rows), "cc_none": none[0][1] if none else "",
@@ -4803,17 +4802,60 @@ def cc_plain(name):
         name = name if "(Alpine/" in name else re.sub(r"(?<![A-Za-z'(])[A-Z][A-Z']+(?![a-z)])", lambda m: CC_WORDS.get(m[0]) or m[0].capitalize(), name)
         name = name[:1].upper() + name[1:]
     name = re.sub(r"\b([nsew])/o\b", lambda m: CC_SIDES[m[1].lower()], name, flags=re.I)
-    return name
+    return cc_plain9(name)
+
+
+CC_NSEW = {"N": "north", "S": "south", "E": "east", "W": "west", "NORTH": "north", "SOUTH": "south"}
+
+
+def cc_us(number):
+    return ("US " if number in ("6", "395") else "SR ") + number
+
+
+def cc_plain9(name):
+    """District 9's shorthand (US 395, SR 203, Monitor Pass). At its first controls of the winter (2026-12-20) Deadman Summit's page said
+    "R-1 at 9 places, from S End of Trees / 1 Mi. N of 203 to 7 Mi. S of Lee Vining"."""
+    was = name
+    name = re.sub(r"(?<=\d) Mi\b\.? ([NSEW]) of\b", lambda m: f" mi {CC_NSEW[m[1]]} of", name)
+    name = re.sub(r"(?<= of )(203|395)\b(?!/)", lambda m: cc_us(m[1]), name)
+    name = re.sub(r"(\bof )?\b(?:(N|S|North|South) )?Jct\.? (\d+)\b(?!/\d)", lambda m: (m[1] + "the " if m[1] else "") + (
+        CC_NSEW[m[2].upper()] + " " if m[2] else "") + cc_us(m[3]) + " junction", name)
+    name = re.sub(r"\b([NS]) End of (Trees\b)?", lambda m: f"{CC_NSEW[m[1]]} end of " + ("the trees" if m[2] else ""), name)
+    name = re.sub(r"\bMTCE Stn\b\.?", "maintenance station", name)
+    name = re.sub(r"\bCrk\b\.?", "Creek", name)
+    name = re.sub(r"\bRc\.", "Rd.", name)  # "Scenic Loop Rc.", beside "Scenic Loop Rd." for the other direction
+    name = re.sub(r"\bMNO/ALP Co\. Line\b", "Mono/Alpine county line", name)
+    name = re.sub(r"\bWINTER CLOSURE GATE\b", "Winter closure gate", name)
+    name = re.sub(r"\bCA/NV State Line\b", "Nevada state line", name)
+    return name if name == was else name[:1].upper() + name[1:]
+
+
+def cc_short(name):
+    """A checkpoint's name inside a sentence: "Crestview maintenance station / 8 mi north of the SR 203 junction" is Crestview's station, but
+    "South end of the trees / 1 mi north of SR 203" says nothing without its second half. "the" where the name needs it."""
+    parts = re.split(r" / ", re.split(r" - | ?\(", name)[0].strip() or name)
+    name = parts[1] if len(parts) > 1 and re.search(r"\bend of the trees$", parts[0]) else parts[0]
+    if re.match(r"(?:(?:North|South) )?(?:US|SR) \d+ junction$|(?:North|South) end of ", name):
+        return "the " + (name if name[:2] in ("US", "SR") else name[:1].lower() + name[1:])
+    return "the " + name if name.startswith("Nevada state line") else name
+
+
+def cc_truck_words(words, highway):
+    """Caltrans has one sentence for each truck code and it names Donner Summit, also at the signs on US 50 (first seen 2026-12-20 on Echo
+    Summit's page). Quoted then, with where it is shown."""
+    words, highway = words.strip(), re.sub(r"^(US|SR)-", r"\1 ", highway)  # the feed writes "US-50"
+    if "Donner Summit" not in words or highway == "I-80":
+        return words
+    return f"\u201c{words.rstrip('.')}\u201d (Caltrans\u2019s standard sentence; its {highway} checkpoints show it too)"
 
 
 def cc_at(names):
     """' at Applegate', ' 3 miles south of Dunsmuir', ' at Colfax and Nyack', ' at 5 checkpoints'. Short names: "Applegate - End of
     Control" is the same place as "Applegate" for a headline, and Caltrans adds a second description after a slash."""
-    names = [re.split(r" - | ?\(| / ", n)[0].strip() or n for n in names]
+    names = [cc_short(n) for n in names]
     names = [n.title() if n.isupper() else n for n in dict.fromkeys(names)]
     if len(names) > 2 or any(len(n) > 45 for n in names):
         return f" at {len(names)} checkpoint{'s' if len(names) > 1 else ''}"
-    names = ["the " + n if n.startswith("Nevada state line") else n for n in names]
     far = re.match(r"[\d./]+ ?mi", names[0], re.I)  # '3 miles south of Dunsmuir', but 'at 8000 Ft Level' and 'at 20/80 Junction'
     return (" " if far else " at ") + " and ".join(names)
 
@@ -4928,6 +4970,15 @@ def caltrans_truck_screens(cc_rows, c):
         d = DIRS.get(cc["location"].get("direction", ""), "")
         out[(ri, pm, d, where)] = {"route": spec["name"], "where": where, "dir": d, "cond": desc}
     return [out[k] for k in sorted(out)]
+
+
+def cc_truck_spots(route, rows):
+    """Where a truck rule is shown, for the top of a road page: each sign while there are few, else how many and from where to where. In the
+    first storm (2026-12-20) the maximum chain rule stood at 21 signs on I-80, all named before "Road closed?"; the note below still names them."""
+    if len(rows) <= 3:
+        return "; ".join(f'{route} {t["where"]}' + (f' ({t["dir"]})' if t["dir"] else "") for t in rows)
+    way, names = cc_way(t["dir"] for t in rows), list(dict.fromkeys(cc_short(t["where"]) for t in rows))
+    return f"{route}{' ' + way if way else ''} at {len(rows)} checkpoints" + (f", from {names[0]} to {names[-1]}" if len(names) > 1 else f", all at {names[0]}")
 
 
 def caltrans_segments(cc_rows, c):
@@ -5149,10 +5200,11 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
             "checkpoints", "sections", "chain controls or a traffic notice" if any(s["notice"] for s in active) else "chain controls")
     truck_now = truck_html = ""
     if trucks:  # Caltrans truck screening (TS): trucks stop and must carry chains; the car rows above still apply
-        by_text = {}  # Caltrans posts the same wording at each screening point: one line and one note per wording
+        by_text, by_road = {}, {}  # Caltrans posts the same wording at each screening point: one line and one note per wording
         for t in trucks:
+            by_road.setdefault(t["cond"], {}).setdefault(t["route"], []).append(t)
             by_text.setdefault(t["cond"], []).append(f'{t["route"]} {t["where"]}{" (" + t["dir"] + ")" if t["dir"] else ""}')
-        truck_now = "".join(f'<li><strong>Trucks</strong> {e("; ".join(w))}: {e(cond.split(".")[0].strip())}.</li>' for cond, w in by_text.items())
+        truck_now = "".join(f'<li><strong>Trucks</strong> {e("; ".join(cc_truck_spots(r, t) for r, t in roads.items()))}: {e(cond.split(".")[0].strip())}.</li>' for cond, roads in by_road.items())
         truck_now = f'<ul class="checklist">{truck_now}</ul>'
         truck_html = "".join(f'<p class="note"><strong>Trucks at {e(" and ".join(w))}:</strong> {e(cond)}</p>'
                              for cond, w in by_text.items())
@@ -6152,11 +6204,6 @@ def build():
     past, new_rows, changes, fc_notes, page_caps, fc_gaps = {}, [], {}, {}, {}, set()  # fc_gaps: no NWS alerts or forecast
     old_rows = hist.load(fetched)
     for r in old_rows:
-        if (r["p"] == "stevens-pass" and r["lv"] == "closed" and "2026-12-19T21:50" < r["t"] < "2026-12-20T00:00"
-                and (r.get("road") or "").startswith("Compact snow and ice. Advance Notice: Avalanche control planned")):
-            r.update(lv="snowice", lb=LEVELS["snowice"][1], op="No closure reported")  # our misreading of a planned closure, not WSDOT's words; drop after 2026-12-21
-        if r["p"] == "bozeman-pass" and r["lv"] == "unknown" and "2026-12-20T01:12" < r["t"] < "2026-12-20T04:00":
-            continue  # MDT had "severe driving conditions", in a code we did not know: our gap, not "No current report"; drop after 2026-12-21
         past.setdefault(r["p"], []).append(dict(r, ch=r.get("cx") or r.get("ch")))  # the exact chain answer; "ch" is stored coarse
     nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h

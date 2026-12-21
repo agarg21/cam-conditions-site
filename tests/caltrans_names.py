@@ -18,6 +18,13 @@ NAMES = {  # Caltrans's own names, read 2026-12-20
     "CA / NV Stateline- Gold Ranch (End of Control)": "Nevada state line - Gold Ranch (End of Control)", "CA/NV State Line": "Nevada state line",
     "1.5mi S/O Upper Waterman Cyn. Rd thru to  Upper Waterman Cyn. Rd": "1.5 mi south of Upper Waterman Cyn. Rd to Upper Waterman Cyn. Rd",
     "Onion Valley - 17 Miles n/o Truckee": "Onion Valley - 17 Miles north of Truckee", "Riverton (unselect for split control)": "Riverton",
+    # District 9, at its first controls (2026-12-20)
+    "S End of Trees / 1 Mi. N of 203 _ _ _ _(15)1 _ (14)13 _ (10)41": "South end of the trees / 1 mi north of SR 203", "S Jct. 158 _ _ _ _ (20)34": "South SR 158 junction",
+    "Scenic Loop Rc. / 4.5 Mi. N of Jct. 203": "Scenic Loop Rd. / 4.5 mi north of the SR 203 junction",
+    "Crestview MTCE Stn. / 6 Mi. S of S Jct. 158": "Crestview maintenance station / 6 mi south of the south SR 158 junction",
+    "1 Mi W of Jct. 395 / 0.3 Mi. E of Meridian Blvd.": "1 mi west of the US 395 junction / 0.3 mi east of Meridian Blvd.", "Jct. 395": "US 395 junction",
+    "Sherwin Crk. Rd. / 1 Mi. S of Jct. 203": "Sherwin Creek Rd. / 1 mi south of the SR 203 junction", "MNO/ALP Co. Line": "Mono/Alpine county line",
+    "Sattley (Jct. 89/49)": "Sattley (Jct. 89/49)", "WINTER CLOSURE GATE - Red's Meadow": "Winter closure gate - Red's Meadow", "at Idlewild": "at Idlewild",
     "Wright's Lake": "Wright's Lake", "20/80 Junction": "20/80 Junction", "LA-Kern countyline": "LA-Kern countyline"}
 WORDS = {"R-0": "No chain controls are in effect at this time.", "R-1": "R-1's sentence.", "R-2": "R-2's sentence.", "HT": "All traffic is being held."}
 bad = n = 0
@@ -85,5 +92,17 @@ for args, want in [(("All traffic held",), "All traffic held"), (("All traffic h
                    (("All traffic held", "", "I-80"), "All I-80 traffic held"), (("Traffic escorted by the CHP", "eastbound"), "Eastbound traffic escorted by the CHP"),
                    (("Closed", "westbound", "I-80"), "Closed"), (("No restrictions, watch for snow", "westbound"), "No restrictions, watch for snow")]:
     check(f"held {args}", b.cc_held(*args), want)
+
+# Deadman Summit and Echo Summit at 20:01 PST on 2026-12-20
+st = b.caltrans_status("I-80", [row("S End of Trees / 1 Mi. N of 203 _ _ _(15)1", 27, "R-1"), row("Crestview MTCE Stn. / 8 Mi. N of Jct. 203", 34, "R-1"), row("S Jct. 158 _ _ (20)34", 40, "R-1", "West")])
+check("District 9: from where to where", st["cc_places"], "R-1 at 3 places, from 1 mi north of SR 203 to the south SR 158 junction")
+check("held at a junction", b.cc_at(["South SR 158 junction"]), " at the south SR 158 junction")
+check("held at the end of town", b.cc_at(["South end of Bishop / D09 District Office"]), " at the south end of Bishop")
+check("a truck sentence naming another road's summit", b.cc_truck_words("Truck chain requirements are minimum for all trucks using Donner Summit.", "US-50"),
+      "\u201cTruck chain requirements are minimum for all trucks using Donner Summit\u201d (Caltrans\u2019s standard sentence; its US 50 checkpoints show it too)")
+check("the same on I-80", b.cc_truck_words(WORDS["MAX"], "I-80"), WORDS["MAX"])
+spot = [{"where": w, "dir": d} for w, d in [("Alta", "westbound"), ("Nyack", "eastbound"), ("Truckee", "westbound"), ("Nevada state line - Gold Ranch", "westbound")]]
+check("many truck signs", b.cc_truck_spots("I-80", spot), "I-80 at 4 checkpoints, from Alta to the Nevada state line")
+check("few truck signs", b.cc_truck_spots("I-80", spot[:2]), "I-80 Alta (westbound); I-80 Nyack (eastbound)")
 print(f"{n - bad} of {n} right")
 sys.exit(bool(bad))
