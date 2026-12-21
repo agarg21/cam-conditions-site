@@ -43,7 +43,19 @@ CASES = [  # (row, what the page must do, its headline). ODOT's own words first:
     # 2026-12-20 21:57Z, US 26 at North Plains: a westbound row whose words close both directions; our headline said 'closed westbound'
     (row("VH", "370", "4", "Closure", "A crash has all lanes closed in both directions at Jackson School Rd.. Use an alternate route", way="WB"), CLOSED, "Closed"),
     (row("MS", "466", "4", "Closure", "The highway is closed. Use an alternate route."), CLOSED, "Closed"),  # real words, OR 58 at Pleasant Hill, 2026-12-20 18:45 PST
+    # 2026-12-21, OR 204 and OR 35: a closure for some traffic only, one ODOT had not confirmed, one of a single direction with an empty direction field
+    (row("MS", "465", "6", "Conditional Closure", "OR 204 is closed. Local freight and passenger vehicles only. No I84 access for commercial motor vehicles"), SEE, None),
+    (row("OB", "290", "4", "Closure", "An unconfirmed report of hazardous tree or vegetation has been received. Use caution"), SEE, None),
+    (row("OB", "290", "4", "Closure", "Hazardous tree blocking both NB and SB at MP 73.5. Use an alternate route"), CLOSED, "Closed"),
+    (row("OB", "290", "4", "Closure", "Hazardous tree blocking SB at MP 70. Use an alternate route"), CLOSED, "Closed southbound"),
+    (row("OB", "290", "4", "Closure", "Hazardous tree blocking SB at MP 70. Use an alternate route", mp=(30, None)), CLOSED, "US 26 closed southbound 24 mi west of Government Camp"),
+    (row("OB", "290", "4", "Closure", "The highway is closed due to severe winter weather conditions. Use an alternate route", way="WB"), CLOSED, "Closed westbound"),  # I-84, MP 224 to 265
+    (row("MS", "255", "4", "Closure", "The ramp gate has been closed. Use alternate routes", way="WB"), NONE, None),  # I-84, MP 264.92
     # made up, in ODOT's style
+    (row("OB", "290", "4", "Closure", "Hazardous tree blocking SB at MP 70. Use an alternate route", way="BTH"), CLOSED, "Closed"),  # ODOT says both
+    (row("OB", "290", "4", "Closure", "Hazardous tree blocking SB at MP 70. The highway is closed."), CLOSED, "Closed"),
+    (row("OB", "290", "8", "Closure with Detour", "The highway is closed at MP 56 on US26 divert to NB Hwy 35. Follow detour"), CLOSED, "Closed"),  # NB is the detour
+    (row("RW", "336", "6", "Conditional Closure", "Bridge work is occurring. The road is closed from 9 p.m. to 5 a.m."), SEE, None),
     (row("VH", "370", "4", "Closure", "A crash has closed westbound lanes. Eastbound traffic is slowed.", way="WB"), CLOSED, "Closed westbound"),
     (row("VH", "370", "4", "Closure", "A crash has closed the road. Expect delays in both directions.", way="WB"), CLOSED, "Closed westbound"),
     (row("VH", "370", "4", "Closure", "Eastbound and westbound lanes are closed for a crash.", way="EB"), CLOSED, "Closed"),
@@ -176,5 +188,13 @@ CASES.append(back)
 if not (said.startswith("MP 58 to 85, ") and said.endswith(" to Warm Springs Indian Reservation")):
     bad += 1
     print(f"WRONG order of places: {said!r}")
+# the board rows show a closure that is quoted only: OR 204 to some traffic, OR 35 unconfirmed (its words alone say nothing of a closure)
+for text, desc, want in (("OR 204 is closed. Local freight and passenger vehicles only.", "Conditional Closure", True), ("An unconfirmed report of a tree has been received.", "Closure", True),
+                         ("An unconfirmed report of a tree has been received.", "No to Minimum Delay", False)):
+    found = o.on_pass(PASS, o.rows(row("OB", "290", "4" if desc == "Closure" else "7", desc, text), NOW), NOW)
+    CASES.append(text)
+    if bool(w.blocked_now(found, NOW)) != want:
+        bad += 1
+        print(f"WRONG board row: {desc!r} {text!r}")
 print(f"{len(CASES) - bad} of {len(CASES)} right")
 sys.exit(bool(bad))

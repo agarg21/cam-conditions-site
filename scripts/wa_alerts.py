@@ -200,6 +200,18 @@ def way_said(way, msg):
     return way
 
 
+_ONE_WAY = re.compile(r"\bblock(?:s|ed|ing) (?:(?:all|the) )*(?:[NSEW]B|(?:north|south|east|west)bound)\b", re.I)
+
+
+def one_way(msg):
+    """The one direction that the agency's words say is blocked, for a row that names none in its direction field; '' when they name
+    another direction too, or a closure of the road. ODOT's 'Hazardous tree blocking SB at MP 70' made Bennett Pass 'Closed' (2026-12-21)."""
+    if not _ONE_WAY.search(msg or "") or _SHUT.search(msg) or _BOTH.search(msg):
+        return ""
+    ways = _ways(msg)
+    return ways.pop() if len(ways) == 1 else ""
+
+
 def _ways(text):
     return {w for w in WAYS if re.search(rf"\b{w}\b", text, re.I) or re.search(rf"\b{_SHORT[w]}\b", text)}
 
@@ -335,7 +347,7 @@ def blocked_now(found, now):
     the alert in the last two days. None when a flagged closure already is the headline."""
     if shut(found):
         return None
-    return next((r for r in maybe_shut(found) if not r["planned"] and not r["closed"] and says_shut(r["msg"])
+    return next((r for r in maybe_shut(found) if not r["planned"] and not r["closed"] and (r.get("marked") or says_shut(r["msg"]))
                  and r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS)), None)
 
 

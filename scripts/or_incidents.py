@@ -45,6 +45,8 @@ KEEP = ("incident-id", "event-type-id", "event-subtype-id", "update-time", "crea
 _PRIVATE = re.compile(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+|\b[Cc]ontact(?:s|:| person| [A-Z][a-z]+ [A-Z])|(?i:\b(?:project|site|traffic) (?:manager|inspector|engineer|supervisor)\b|\bsuperintendent\b|\bforeman\b)")
 _RAMP = re.compile(r"\bramps?\b|\bexit \d+\w? (?:is |will be )?closed", re.I)
 _CALM = re.compile(r"traffic impacts: no traffic impacts", re.I)  # long urban projects that ODOT itself says change nothing for drivers
+_COND = re.compile(r"\bconditional\b", re.I)  # "Conditional Closure" (OR 204, 2026-12-21): "Local freight and passenger vehicles only"
+_UNSURE = re.compile(r"\bunconfirmed\b", re.I)  # "An unconfirmed report of hazardous tree or vegetation has been received. Use caution"
 _LIMIT = re.compile(r"\bclosed to (?:\w+ )?(?:commercial|truck|semi|vehicles|traffic)|\blocal traffic\b[^.]*\bonly\b|\bonly local traffic\b", re.I)
 
 
@@ -137,14 +139,20 @@ def rows(data, now):
         msg = " ".join(re.sub(r"(?<![.!?])$", ".", t.strip()) for t in (r.get("headline"), r.get("comments")) if (t or "").strip())
         if closed and _RAMP.search(msg) and not wa_alerts.says_shut(msg):  # a closed ramp is not a closed highway
             closed = False
-        out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed,
+        planned = kind in PLANNED or bool(closed and r.get("cross-street-only"))
+        # ODOT marks a closure, but for some traffic only, or on a report it has not confirmed itself: quoted on the pages and boards, never
+        # the "Closed" headline. On 2026-12-21 Tollgate said 'Closed' while ODOT let passenger vehicles through.
+        marked = closed and not planned and bool(_COND.search(desc) or _UNSURE.search(msg))
+        way = str(loc.get("direction") or "").upper()  # "" = not stated (most rows), "BTH" = both
+        way = WAY.get(way, "") if way else wa_alerts.one_way(msg)
+        out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed and not marked, "marked": marked,
                     # planned: quoted, never the headline. Also a closure that ODOT marks on the crossing street alone (US 20 at OR 99W, 2026-12-18)
-                    "planned": kind in PLANNED or bool(closed and r.get("cross-street-only")),
-                    "way": wa_alerts.way_said(WAY.get(str(loc.get("direction")).upper(), ""), msg), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
+                    "planned": planned,
+                    "way": wa_alerts.way_said(way, msg), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
                     "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "at2": loc.get("at2") or [None, None], "spot": place(*ends),
                     "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,
                     "impact": "" if impact in QUIET or not desc else "ODOT lists it as \u201c" + desc + "\u201d" if closed else desc[:1].lower() + desc[1:],
-                    "limit": bool(_LIMIT.search(msg))})
+                    "limit": marked or bool(_LIMIT.search(msg))})
     return out
 
 
@@ -167,7 +175,7 @@ def on_pass(p, found_rows, now):
         if (own := spec.get("own")) and re.sub(r"\W", "", r["route"]) not in own + [""]:
             # ODOT numbers US 26 and OR 35 as one highway (026). On 2026-12-21 its US 26 closure "MP 44 to 62, divert to NB Hwy 35" made
             # Bennett Pass 'Closed', the detour itself. The other road's closure is quoted with its own mileposts, never this road's headline.
-            if not r["closed"] and not wa_alerts.says_shut(r["msg"]):
+            if not r["closed"] and not r["marked"] and not wa_alerts.says_shut(r["msg"]):
                 continue
             a, b = r["mps"]
             r = dict(r, closed=False, limit=True, place=f'on {re.sub(r"(?<=[A-Z])(?=[0-9])", " ", r["route"], count=1)} at ODOT\u2019s milepost{f" {a:g}" if a == b else f"s {a:g} to {b:g}"}')
