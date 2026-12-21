@@ -14,12 +14,14 @@ permissions:
   id-token: write
   actions: write
 
-concurrency:
-  group: collect
-  cancel-in-progress: false
-
+# The locks are on the jobs, not on the whole workflow (2026-12-21). `next` starts the following run two seconds before its own run
+# ends; with one lock for everything that run began by waiting for it, and GitHub sometimes noticed the release only 11 to 37 min
+# later (12-20: checks 48 and 52 min apart; 12-21 02:04Z, as chain controls reached Donner: not at all, until a push).
 jobs:
   collect:
+    concurrency:
+      group: collect-job   # one check and deploy at a time; a push no longer waits behind the 11 min of `next`
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 18
     outputs:
@@ -211,10 +213,14 @@ jobs:
   # GitHub's cron is unreliable on this repo (1 run in 8 h), so each run
   # schedules the next one 15 min after its own START (runner start-up adds ~15 s, hence 885). Until 2026-12-16 it
   # waited 13 min after the END of the run, so as runs grew the checks drifted to 20-25 min apart while every page said 15.
-  # The cron above restarts the chain if it ever breaks; the concurrency group keeps it to one run at a time.
+  # The cron above restarts the chain if it ever breaks. A push or the cron starts a run of its own: its `next` takes the place of
+  # the one still waiting (that run then ends as "cancelled", its check and deploy long done), so there is always one chain.
   next:
     needs: collect
     if: always()
+    concurrency:
+      group: collect-next
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -229,4 +235,8 @@ jobs:
           if [ "$wait" -gt 885 ]; then wait=885; fi
           echo "next run in $wait s"
           sleep "$wait"
-          gh workflow run collect.yml --repo "$GITHUB_REPOSITORY" --ref main
+          for i in 1 2 3; do
+            gh workflow run collect.yml --repo "$GITHUB_REPOSITORY" --ref main && exit 0
+            sleep 20
+          done
+          exit 1
