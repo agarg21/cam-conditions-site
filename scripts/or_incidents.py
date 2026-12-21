@@ -156,6 +156,13 @@ def on_pass(p, found_rows, now):
         part = next((v for k, v in spec["hwy"].items() if int(k) == r["hwy"]), None)
         if not part or not r["mps"] or r["mps"][0] > part[1] or r["mps"][1] < part[0]:
             continue
+        if (own := spec.get("own")) and re.sub(r"\W", "", r["route"]) not in own + [""]:
+            # ODOT numbers US 26 and OR 35 as one highway (026). On 2026-12-21 its US 26 closure "MP 44 to 62, divert to NB Hwy 35" made
+            # Bennett Pass 'Closed', the detour itself. The other road's closure is quoted with its own mileposts, never this road's headline.
+            if not r["closed"] and not wa_alerts.says_shut(r["msg"]):
+                continue
+            a, b = r["mps"]
+            r = dict(r, closed=False, limit=True, place=f'on {re.sub(r"(?<=[A-Z])(?=[0-9])", " ", r["route"], count=1)} at ODOT\u2019s milepost{f" {a:g}" if a == b else f"s {a:g} to {b:g}"}')
         mp = (max(r["mps"][0], part[0]), min(r["mps"][1], part[1]))  # only the part of a long work zone that is on this road
         out.append(dict(r, mp=mp, off=max(mp[0] - ref, ref - mp[1], 0),
                         old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))

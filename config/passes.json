@@ -1479,7 +1479,7 @@
    "elev_ft": 4667,
    "between": "Government Camp and Hood River",
    "odot_next": [["OR35", "WHITE RIVER"], ["OR35", "PARKDALE"]],
-   "odot_road": {"hwy": {"026": [57.7, 102]}, "at": 63.8, "from": "US 26", "to": "Hood River", "sides": ["south", "north"], "ends": [{"pass": "government-camp", "end": "south"}]},
+   "odot_road": {"hwy": {"026": [57.7, 102]}, "at": 63.8, "from": "US 26", "to": "Hood River", "sides": ["south", "north"], "own": ["OR35", "ORE35"], "ends": [{"pass": "government-camp", "end": "south"}]},
    "cams": [
     {
      "title": "OR 35 at Meadows Drive, southbound",

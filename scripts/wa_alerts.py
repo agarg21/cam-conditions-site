@@ -341,6 +341,8 @@ def blocked_now(found, now):
 
 def where(r, found):
     """'at the summit', 'over the summit', 'around Lebec', '22 mi east of the summit'."""
+    if r.get("place"):  # filed under the road this one joins (or_incidents.on_pass)
+        return r["place"]
     lo, hi = r["mp"][0] - found["ref"], r["mp"][1] - found["ref"]
     if lo <= 1 and hi >= -1:
         # a road goes over a summit, a pass or a hill, not over a street or a town ("over Meadows Drive", Bennett, 2026-12-19)
@@ -355,6 +357,8 @@ def shut_places(found):
     out = list(dict.fromkeys((f"{r['way']} " if r["way"] else "") + where(r, found) for r in shut(found)))
     tail = f" of {found['anchor']}" if out else ""
     cut = [t[:-len(tail)] if t.endswith(tail) and any(u.endswith(tail) for u in out[i + 1:]) else t for i, t in enumerate(out)]
+    if cut and any(t.endswith(f" {found['anchor']}") and not t.endswith(tail) for t in cut[:-1]) and cut[-1].endswith(tail):
+        cut[-1] = cut[-1][:-len(tail)] + " of it"  # "around Government Camp and 4 to 17 mi east of it"
     return ", ".join(cut[:-1]) + (" and " if cut[:-1] else "") + cut[-1] if cut else ""
 
 

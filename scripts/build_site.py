@@ -6256,6 +6256,8 @@ def build():
     past, new_rows, changes, fc_notes, page_caps, fc_gaps = {}, [], {}, {}, {}, set()  # fc_gaps: no NWS alerts or forecast
     old_rows = hist.load(fetched)
     for r in old_rows:
+        if r["p"] == "bennett-pass" and r["lv"] == "closed" and "2026-12-21T08:00" < r["t"] < "2026-12-21T09:30":
+            r.update(lv="snowice", lb=LEVELS["snowice"][1], op="See ODOT\u2019s alert")  # our misreading: US 26 was closed, not OR 35; drop after 2026-12-22
         past.setdefault(r["p"], []).append(dict(r, ch=r.get("cx") or r.get("ch")))  # the exact chain answer; "ch" is stored coarse
     nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h

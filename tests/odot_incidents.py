@@ -106,6 +106,28 @@ for got, want in MORE:
         bad += 1
         print(f"WRONG two closures: {got}\n  not {want}")
 CASES += MORE
+# OR 35 carries on ODOT's highway 026 after US 26 leaves it. Real row, 2026-12-21 00:24 PST: a US 26 closure, MP 44 to 62, with OR 35 as its
+# detour, made Bennett Pass 'Closed'
+BENNETT = {"name": "Bennett Pass", "route": "OR 35", "webcam": {"anchor": "Meadows Drive"}, "odot_road": {
+    "hwy": {"026": [57.7, 102]}, "at": 63.8, "from": "US 26", "to": "Hood River", "sides": ["south", "north"], "own": ["OR35", "ORE35"]}}
+LONG = row("OB", "290", "8", "Closure with Detour", "The highway is closed at MP 44 on US26 divert to NB Hwy 35. Follow detour", mp=(44, 62))
+OWN = row("OB", "290", "4", "Closure", "The highway is closed. Use an alternate route.", mp=(66, None))
+OWN["incidents"][0]["location"]["route-id"] = "OR35"
+FOG = row("WT", "430", "7", "No to Minimum Delay", "White out conditions US 26. Use caution", mp=(48, 62))
+
+
+def bennett(*data):
+    found = o.on_pass(BENNETT, [r for d in data for r in o.rows(d, NOW)], NOW)
+    return w.label(found), len(w.maybe_shut(found)), [w.where(r, found) for r in found["rows"]]
+
+
+ON26 = "on US 26 at ODOT\u2019s mileposts 44 to 62"
+for got, want in [(bennett(LONG), (None, 1, [ON26])), (bennett(FOG), (None, 0, [])), (bennett(OWN, LONG), ("Closed", 1, ["2 mi north of Meadows Drive", ON26])),
+                  (tops(LONG, EAST)[:3], ("Closed", "around Government Camp and 4 to 17 mi east of it", ["around Government Camp", E_]))]:
+    CASES.append(got)
+    if got != want:
+        bad += 1
+        print(f"WRONG OR 35 / US 26: {got}\n  not {want}")
 # a stretch that ODOT entered from its far end: mileposts and places in one order
 back = row("OB", "290", "4", "Closure", "The highway is closed due to downed trees. Use an alternate route", mp=(85, 58))
 back["incidents"][0]["location"].update({"where": "US26, Warm Springs Indian Reservation", "to": "US26, Intersection with ORE35"})
