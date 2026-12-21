@@ -341,6 +341,25 @@ def odot_placeholder(body):
     return white >= 0.88 and 0.01 <= black <= 0.1 and white + black >= 0.95
 
 
+def wsdot_placeholder(body):
+    """True when WSDOT sends its 'This image is currently unavailable. We apologize ...' card instead of a photo: white, with a
+    steel-blue panel and a navy crossed-out camera. WSDOT prints the camera's name on it and a new time every 15 minutes, so
+    20 of our 57 WSDOT cameras (17 of 21 at Snoqualmie) stood on the pages as pictures minutes old (2026-12-21). It comes as
+    320x239, 320x284 and 335x249, so the colours are counted at one width. Checked 2026-12-21: 20 cards 38-47% white, 16-22%
+    panel blue, 6-9% navy; no other of 382 live pictures of all agencies and 198 review frames has two of the three. Needs Pillow."""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(body)).convert("RGB")
+        px = list(im.resize((160, max(115, round(160 * im.size[1] / im.size[0]))), Image.BILINEAR).crop((0, 0, 160, 115)).getdata())
+    except Exception:  # noqa: BLE001 (no Pillow, odd file): keep the image, as before
+        return False
+    white = sum(min(p) >= 240 for p in px) / len(px)
+    panel = sum(abs(r - 62) <= 20 and abs(g - 102) <= 20 and abs(b - 146) <= 22 for r, g, b in px) / len(px)
+    navy = sum(r <= 35 and 25 <= g <= 80 and 75 <= b <= 135 for r, g, b in px) / len(px)
+    return white >= 0.3 and panel >= 0.12 and navy >= 0.04
+
+
 def card_file(path, url):
     """True when a saved image file is an agency's 'unavailable' card (runs archived before we detected it)."""
     try:
@@ -362,6 +381,8 @@ def image_problem(body, url=""):
     if "cwwp2.dot.ca.gov" in url and caltrans_placeholder(body):
         return "placeholder"
     if "tripcheck.com" in url and odot_placeholder(body):
+        return "placeholder"
+    if "wsdot.wa.gov" in url and wsdot_placeholder(body):
         return "placeholder"
     return None
 

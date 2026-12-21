@@ -491,9 +491,22 @@ def no_cams_html(manifest, slug):
             f'<ul class="checklist">{items}</ul></div>')
 
 
-def missed_cams(cams, credit, place):
+def missed_cams(cams, credit, place, cards=()):
     """Webcam pages: name the cameras whose image we did not get this check and link the agency's newest image. One miss
-    is usually a single bad fetch (Blewett 2026-12-15: WSDOT's next image was fine), so never call the camera 'offline'."""
+    is usually a single bad fetch (Blewett 2026-12-15: WSDOT's next image was fine), so never call the camera 'offline'.
+    cards = the image URLs that gave the agency's own 'unavailable' card this check: that is the agency's word, so say whose
+    (WSDOT at 17 of Snoqualmie's 21 cameras, 2026-12-21)."""
+    dark = [c for c in cams if c["image"] in cards]
+    if dark:
+        rest = missed_cams([c for c in cams if c["image"] not in cards], credit, place)
+        if len(dark) > 4:
+            said = f"{html.escape(credit)} says the images of {len(dark)} more cameras here are currently unavailable."
+        else:
+            links = [f'<a href="{html.escape(c["image"])}" rel="noopener">{html.escape(place(c))}</a>' for c in dark]
+            sep = "; " if any("," in place(c) for c in dark) else ", "
+            names = links[0] if len(links) == 1 else sep.join(links[:-1]) + (sep if sep == "; " else " ") + "and " + links[-1]
+            said = f"{html.escape(credit)} says {'this camera’s image is' if len(dark) == 1 else 'these cameras’ images are'} currently unavailable: {names}."
+        return said + (" " + rest if rest else "")
     if not cams:
         return ""
     if len(cams) > 4:
@@ -6046,6 +6059,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         path = f"/states/{hub_slug(state)}/cameras/"
         n = len(seen)
         off = len(configured - set(seen))
+        dark = len((configured - set(seen)) & {m.get("url") for m in manifest.get("cams", []) if m.get("problem") == "placeholder"})
         index_rows, sections = "", ""
         for route in order:
             way = sc.get("routes", {}).get(route)
@@ -6112,7 +6126,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
 <p>{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked about every 15 minutes; last check {checked}.</p></div>
-<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{f" We got no usable image from {off} of the cameras on our pages this check." if off > 0 else ""}</p>
+<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{(f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 1 and off == dark else f" We got no usable image from {off} of the cameras on our pages this check.") if off > 0 else ""}</p>
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {sections}
 <h2>Where this comes from</h2>
@@ -6592,7 +6606,8 @@ def build():
                                     "", place(c), flags=re.I)
             span = (f"from {site(rest[0])} to {site(rest[-1])}" if len(rest) >= 2 and site(rest[0]) != site(rest[-1]) else
                     f"at {site(rest[0])}" if rest else "")
-            miss = missed_cams(missed, short_credit, place)
+            cards = {m.get("url") for m in manifest.get("cams", []) if m["pass"] == p["slug"] and m.get("problem") == "placeholder"}
+            miss = missed_cams(missed, short_credit, place, cards)
             if one:
                 grid_sec = ""
             elif not rest:
