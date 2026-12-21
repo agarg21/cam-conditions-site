@@ -6,10 +6,12 @@ page would have said that ODOT's list "has no closure" there. ODOT used it twice
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 import or_incidents as o  # noqa: E402
 import wa_alerts as w  # noqa: E402
+import build_site as b  # noqa: E402
 
 NOW = datetime(2026, 12, 21, 3, 0, tzinfo=timezone.utc)
 PASS = {"name": "Government Camp (Mt. Hood)", "route": "US 26", "webcam": {"anchor": "Government Camp"},
@@ -71,5 +73,46 @@ road = o.on_road({"route": "US 26"}, o.rows(CASES[9][0], NOW), NOW, lambda a, b:
 if (w.road_label(road, "US 26"), road[0]["at_words"]) != ("US 26 closed, 1 mile west of Government Camp", "MP 52, 1 mile west of Government Camp"):
     bad += 1
     print(f"WRONG road page: {w.road_label(road, 'US 26')!r}, {road[0]['at_words']!r}")
+# two closures on one road: ODOT's own words for US 26, 2026-12-20 23:59 PST. Until then the top of the page named only the nearest one.
+EAST = row("OB", "290", "4", "Closure", "The highway is closed due to downed trees. Use an alternate route", mp=(58, 85))
+WEST = row("OB", "290", "8", "Closure with Detour", "The highway is closed at MP 44 on US26 divert to NB Hwy 35. Follow detour", mp=(44, None))
+CRASH = row("VH", "370", "2", "Estimated delay of 20 minutes to 2 hours", "A crash is on the road.", mp=(53, None))
+WIDE = dict(PASS, odot_road=dict(PASS["odot_road"], hwy={"026": [24, 71]}, at=54.0))
+b.REPORTS = SimpleNamespace(fetched=NOW)
+
+
+def tops(*data):
+    found = o.on_pass(WIDE, [r for d in data for r in o.rows(d, NOW)], NOW)
+    st = {"alerts": dict(found, t=NOW)}
+    return w.label(found), w.shut_places(found), [t.split(", ")[1] for t in b.alerts_top(st)], b.shut_words(st)
+
+
+E_, W_ = "4 to 17 mi east of Government Camp", "10 mi west of Government Camp"
+FAR = row("OB", "290", "4", "Closure", "The highway is closed. Use an alternate route.", mp=(30, None))
+MORE = [
+    (tops(EAST, WEST), ("Closed", f"{E_[:-19]} and {W_}", [E_, W_],
+                        f"{E_}: \u201cThe highway is closed due to downed trees. Use an alternate route\u201d. Also {W_}: "
+                        "\u201cThe highway is closed at MP 44 on US26 divert to NB Hwy 35. Follow detour\u201d")),
+    (tops(EAST), ("Closed", E_, [E_], f"{E_}: \u201cThe highway is closed due to downed trees. Use an alternate route\u201d")),
+    (tops(EAST, CRASH), ("Closed", E_, [E_], f"{E_}: \u201cThe highway is closed due to downed trees. Use an alternate route\u201d")),
+    # the label names the one place far from the pass, so the row does not repeat it and the crash at the pass is on top, as before
+    (tops(FAR, CRASH), ("US 26 closed 24 mi west of Government Camp", "24 mi west of Government Camp", ["at Government Camp"],
+                        "\u201cThe highway is closed. Use an alternate route\u201d")),
+    (tops(CRASH), (None, "", ["at Government Camp"], "")),
+    (tops(), (None, "", [], "")),
+]
+for got, want in MORE:
+    if got != want:
+        bad += 1
+        print(f"WRONG two closures: {got}\n  not {want}")
+CASES += MORE
+# a stretch that ODOT entered from its far end: mileposts and places in one order
+back = row("OB", "290", "4", "Closure", "The highway is closed due to downed trees. Use an alternate route", mp=(85, 58))
+back["incidents"][0]["location"].update({"where": "US26, Warm Springs Indian Reservation", "to": "US26, Intersection with ORE35"})
+said = o.on_road({"route": "US 26"}, o.rows(back, NOW), NOW, lambda a, b: True)[0]["at_words"]
+CASES.append(back)
+if not (said.startswith("MP 58 to 85, ") and said.endswith(" to Warm Springs Indian Reservation")):
+    bad += 1
+    print(f"WRONG order of places: {said!r}")
 print(f"{len(CASES) - bad} of {len(CASES)} right")
 sys.exit(bool(bad))

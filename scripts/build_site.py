@@ -619,6 +619,11 @@ def alerts_of(st):
     return getattr(st, "alerts", None) or (st or {}).get("alerts")
 
 
+def ends_of(st):
+    """Closures on the road that this pass's road ends at, a sentence each (ends_shut), with or without a report."""
+    return getattr(st, "ends", None) or (st or {}).get("ends") or []
+
+
 def pass_feeds(p):
     """The official feed files a pass's status is read from ([] when we carry none)."""
     src = p.get("source", "")
@@ -3550,6 +3555,7 @@ def idaho_road_rows(run_dir, c):
                              lambda a, b: norm_route(a) == norm_route(b))
 
 
+SHUT_MAX = 3  # closures of one road that a pass page quotes at the top and in its "open?" answer
 ALERT_QUOTE = 260  # characters of one agency alert on a page; the rest is a link away
 
 
@@ -3577,12 +3583,28 @@ def said_quote(text, size=ALERT_QUOTE):
     return alert_quote({"msg": out}, size)
 
 
+def with_ends(opened, st):
+    """The "open?" answer, and a closure where this road ends."""
+    return (opened[0], ". ".join(t.rstrip(".") for t in (opened[1], *ends_of(st))) + ".") if ends_of(st) else opened
+
+
+def ends_shut(run_dir, p, passes):
+    """Closures on the road that this pass's road ends at (config odot_road "ends"): with US 26 closed on both sides of OR 35 on
+    2026-12-21, and OR 35 its detour, Bennett Pass said only 'no closure on OR 35'."""
+    out = []
+    for x in p.get("odot_road", {}).get("ends") or []:
+        found = odot_road_incidents(run_dir, next(q for q in passes if q["slug"] == x["pass"]))
+        if at := wa_alerts.shut_places(found):
+            out.append(f'{found["route"]}, where {p["route"]} ends in the {x["end"]}, is closed {at} (ODOT\u2019s alert list)')
+    return out
+
+
 def alerts_open(found, level, road, state, why="", said=None):
     """The "open?" answer of a Washington, Oregon or Idaho pass: the agency's alerts first (minutes old), then its report (often hours old).
     why: in words, that there is no report; then the list alone answers."""
     dot, report = AGENCY[state], "pass report" if state == "WA" else "road report"
     if full := wa_alerts.shut(found):
-        return wa_alerts.label(found), f"{dot} alert: " + ". Also: ".join(f"{alert_quote(r)} ({alert_meta(r, found)})" for r in full[:3])
+        return wa_alerts.label(found), f"{dot} alert: " + ". Also: ".join(f"{alert_quote(r)} ({alert_meta(r, found)})" for r in full[:SHUT_MAX])
     if level == "closed":
         if said:  # the closure's own sentences; the road surface is the answer further down
             return (f'Closed {said["way"]}' if said["way"] else "Closed"), f'{dot}\u2019s pass report: {said_quote(said["shut"], 420)}'
@@ -3609,7 +3631,7 @@ def alerts_open(found, level, road, state, why="", said=None):
 def alerts_html(st):
     """Answers row: the agency's other alerts on this road (crashes, incidents, work), nearest first. Nothing when it has none."""
     found = alerts_of(st)
-    told = [] if not found else wa_alerts.shut(found)[:3] or wa_alerts.maybe_shut(found)[:1]
+    told = [] if not found else wa_alerts.shut(found)[:SHUT_MAX] or wa_alerts.maybe_shut(found)[:1]
     rest = [r for r in (found or {}).get("rows", []) if not any(r is t for t in told)]
     if not rest:
         return ""
@@ -3621,16 +3643,20 @@ def alerts_html(st):
 
 
 def alerts_top(st):
-    """The alert a driver must see at the top of the page: a closure, or a crash or incident near the summit. '' without one."""
+    """The alerts a driver must see at the top of the page, a line each: every closure (up to 3), or a crash or incident near the summit.
+    Until 2026-12-21 only the nearest closure: Government Camp said 'Closed, 4 to 17 mi east' while US 26 was closed on the Portland side too."""
     found = alerts_of(st)
     if not found:
-        return ""
+        return []
     maybe = [r for r in wa_alerts.maybe_shut(found) if not r.get("old")]
     near = [r for r in found["rows"] if not r["planned"] and not r.get("old") and not r.get("later") and r["off"] <= wa_alerts.SUMMIT_MI]
     hot = wa_alerts.shut(found) or maybe or near
     if near and hot[0]["off"] > wa_alerts.SUMMIT_MI:  # the status already names a closure far down the road: say the crash at the pass here
         hot = [r for r in maybe if r in near] or near
-    return f"{found['dot']} alert, {alert_meta(hot[0], found)}: {alert_quote(hot[0])}" if hot else ""
+    tell = hot[:1]
+    if len(full := wa_alerts.shut(found)) > 1:  # the status names one place at most
+        tell = full[:SHUT_MAX] + (tell if tell[0] not in full else [])
+    return [f"{found['dot']} alert, {alert_meta(r, found)}: {alert_quote(r)}" for r in tell]
 
 
 SHUT_ONLY = re.compile(r"(?:(?:pass|road) )?closed\.?", re.I)  # what WSDOT writes where the chain rule stood when it closes a pass
@@ -3651,6 +3677,7 @@ def answers(st, level, state):
         why = f"{AGENCY[state]}\u2019s report did not load." if isinstance(st, NotLoaded) else "No current official report."
         opened = (alerts_open(found, level, "", state, why.rstrip(".") if isinstance(st, NotLoaded) else f"{AGENCY[state]} has no current road report for this pass")
                   if (found := alerts_of(st)) else ("Unknown", why))
+        opened = with_ends(opened, st)
         return [("Open?",) + opened,
                 ("Chains?", "Unknown", why),
                 ("Snow on the road?", "Unknown", "Check the camera images on this page.")], []
@@ -3664,6 +3691,7 @@ def answers(st, level, state):
         opened = (shut, "Caltrans\u2019s lane closure list, " + list_time(lcs) + ": " + shut_words(st))
     elif "alerts" in st:
         opened = alerts_open(st["alerts"], level, road, state, said=st.get("said"))
+        opened = with_ends(opened, st)
         if gone := st.get("dropped"):
             opened = (opened[0], f'{opened[1]} {dropped_words(gone)}. Its newest report no longer has it and gives no reason.')
     elif stops := st.get("cc_stops"):  # a chain-control checkpoint where traffic is closed, held, escorted or metered
@@ -3751,8 +3779,8 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
     if top:
         up += "".join(f'<p class="statusline__next">{e(t)}</p>' for t in water_lines(st, nxt, dot))
     rows = next_answers(nxt, rows)
-    if top and (hot := alerts_top(st)):
-        up = f'<p class="statusline__next">{e(hot)}</p>' + up
+    if top:
+        up = "".join(f'<p class="statusline__next">{e(t)}</p>' for t in alerts_top(st)) + up
     qa = "".join(f'<dt>{shown(q)}</dt><dd><strong>{e(a)}</strong> <span class="verdict__quote">{e(d)}</span></dd>'
                  for q, a, d in rows)
     if not st and state in NOT_CARRIED:
@@ -4656,8 +4684,11 @@ def live_words(c, credit):
 
 def shut_words(st, brief=False):
     """Where the full closure behind a "Closed" status is, or ''. brief: beside that label, so one closure needs no second "closed"."""
-    if full := wa_alerts.shut(alerts_of(st)):
-        return alert_quote(full[0], 160)
+    if full := wa_alerts.shut(found := alerts_of(st)):
+        one = len(full) == 1
+        said = [("" if not i and full[0]["off"] > wa_alerts.SUMMIT_MI else wa_alerts.where(r, found) + ": ") + alert_quote(r, 160 if one else 110)
+                for i, r in enumerate(full[:2])]  # the label names the place of a closure far from the summit
+        return ". Also ".join(said)[:1].upper() + ". Also ".join(said)[1:]
     if (said := (st or {}).get("said")) and said["closed"]:
         return said_quote(said["shut"], 160)
     lcs = (st or {}).get("lcs")
@@ -4737,7 +4768,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
             + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
             + (f'<span class="statusline__next">{e(rule)}</span>' if (rule := next_rule_words(nxt, st, level, chains)) else "")
             + (f'<span class="statusline__next">Caltrans lane closure list: {e(shut_words(st, True))}</span>' if state == "CA" and shut_words(st) else "")
-            + "".join(f'<span class="statusline__next">{e(top)}</span>' for top in [*water_lines(st, nxt, dot), report_top(st, dot), alerts_top(st)] if top)
+            + "".join(f'<span class="statusline__next">{e(top)}</span>' for top in [*water_lines(st, nxt, dot), report_top(st, dot), *alerts_top(st), *ends_of(st)] if top)
             + "</p>")
 
 CORRIDOR_TZ = ZoneInfo("America/Chicago")
@@ -6336,6 +6367,15 @@ def build():
             elif found:
                 st = st if isinstance(st, NotLoaded) else NoReport()
                 st.alerts = found
+            try:
+                ends = ends_shut(run_dir, p, passes)
+            except Exception as ex:
+                print(f"the road at the end of {p['slug']} failed: {type(ex).__name__}: {ex}")
+                ends = []
+            if ends and st:
+                st["ends"] = ends
+            elif ends and found:
+                st.ends = ends
             if st and st.get("said") and not late and not any(re.search("avalanche", r["msg"], re.I) for r in (found or {}).get("rows", [])):
                 try:
                     st["dropped"] = wa_alerts.dropped_notice(past.get(p["slug"], []), st["said"], p["route"], fetched) if not wa_alerts.shut(found) else None

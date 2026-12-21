@@ -130,6 +130,9 @@ def rows(data, now):
             continue
         ms = [m for m in (_num(loc.get("start-milepost")), _num(loc.get("end-milepost"))) if m is not None]
         hwy = _num(loc.get("hwy-id"))
+        ends = [loc.get("where"), loc.get("to")]
+        if len(ms) == 2 and ms[0] > ms[1] and ends[1]:  # entered from the far end: "MP 58 to 85" needs its places in that order too (US 26, 2026-12-21)
+            ends.reverse()
         msg = " ".join(re.sub(r"(?<![.!?])$", ".", t.strip()) for t in (r.get("headline"), r.get("comments")) if (t or "").strip())
         if closed and _RAMP.search(msg) and not wa_alerts.says_shut(msg):  # a closed ramp is not a closed highway
             closed = False
@@ -137,7 +140,7 @@ def rows(data, now):
                     # planned: quoted, never the headline. Also a closure that ODOT marks on the crossing street alone (US 20 at OR 99W, 2026-12-18)
                     "planned": kind in PLANNED or bool(closed and r.get("cross-street-only")),
                     "way": wa_alerts.way_said(WAY.get(str(loc.get("direction")).upper(), ""), msg), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
-                    "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "spot": place(loc.get("where"), loc.get("to")),
+                    "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "spot": place(*ends),
                     "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,
                     "impact": "" if impact in QUIET or not desc else "ODOT lists it as \u201c" + desc + "\u201d" if closed else desc[:1].lower() + desc[1:],
                     "limit": bool(_LIMIT.search(msg))})

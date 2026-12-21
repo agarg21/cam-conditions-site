@@ -350,6 +350,14 @@ def where(r, found):
     return (f"{b} mi" if a == b else f"{a} to {b} mi") + f" {found['sides'][0] if hi < 0 else found['sides'][1]} of {found['anchor']}"
 
 
+def shut_places(found):
+    """Where the road is closed now, in one phrase: '4 to 17 mi east and 10 mi west of Government Camp'. '' without a closure."""
+    out = list(dict.fromkeys((f"{r['way']} " if r["way"] else "") + where(r, found) for r in shut(found)))
+    tail = f" of {found['anchor']}" if out else ""
+    cut = [t[:-len(tail)] if t.endswith(tail) and any(u.endswith(tail) for u in out[i + 1:]) else t for i, t in enumerate(out)]
+    return ", ".join(cut[:-1]) + (" and " if cut[:-1] else "") + cut[-1] if cut else ""
+
+
 def label(found):
     """'Closed', 'Closed eastbound', 'US 2 closed 20 mi east of Stevens Pass', or None. It names the pass: boards and other pages show it too."""
     full = shut(found)
