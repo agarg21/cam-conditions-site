@@ -41,5 +41,22 @@ for segs, label, want in [  # the headline above already names the rule: not sai
     if (got := b.cc_spread(segs, label)[0]) != want:
         bad += 1
         print(f"WRONG {got}\n  not {want!r}")
+TAHOE = [("I-80", "Nyack"), ("US 50", "Echo Summit"), ("SR 89", "Emerald Bay"), ("SR 28", "Kings Beach"), ("SR 267", "Brockway")]
+for on, road, want in [  # a page over several highways names the ones that have controls (Lake Tahoe, 2026-12-20: only SR 89)
+        ({"SR 89"}, " on SR 89", "Chain controls R-2 at Emerald Bay on SR 89 (1 of 5 Caltrans checkpoints)"),
+        ({"I-80", "SR 89"}, " on I-80 and SR 89", "Chain controls R-2 at Nyack and Emerald Bay on I-80 and SR 89 (2 of 5 Caltrans checkpoints)"),
+        ({"I-80", "US 50", "SR 89"}, " on I-80, US 50 and SR 89", "Chain controls R-2 on I-80, US 50 and SR 89 at 3 of 5 Caltrans checkpoints"),
+        ({"I-80", "US 50", "SR 89", "SR 28"}, "", "Chain controls R-2 at 4 of 5 Caltrans checkpoints"),  # four or more: a list, not a headline
+        ({r for r, _ in TAHOE}, "", "Chain controls R-2 at 5 of 5 Caltrans checkpoints"), (set(), "", None)]:
+    CASES.append(None)
+    segs = [{"kind": b.CC_KIND["R-2" if r in on else "R-0"], "where": w, "route": r} for r, w in TAHOE]
+    if (got := (b.cc_roads(segs), (b.cc_spread(segs) or [None])[0])) != (road, want):
+        bad += 1
+        print(f"WRONG {got}\n  not {(road, want)!r}")
+one = [{"kind": b.CC_KIND[k], "where": w, "route": r} for k, w, r in [("R-0", "Monitor Pass", "SR 89 over Monitor Pass"), ("R-2", "Emerald Bay", "SR 89 Luther Pass to Lake Tahoe")]]
+CASES.append(None)
+if b.cc_roads(one):  # two stretches of one highway
+    bad += 1
+    print("WRONG", b.cc_roads(one))
 print(f"{len(CASES) - bad} of {len(CASES)} right")
 sys.exit(bool(bad))

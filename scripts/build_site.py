@@ -4930,6 +4930,20 @@ def caltrans_segments(cc_rows, c):
     return sorted(best.values(), key=lambda r: (r["ri"], r["pm"], r["dir"]))
 
 
+def cc_roads(segs):
+    """' on SR 89', ' on I-80 and US 50' when a page covers several highways and only one to three of them have chain controls; else ''.
+    The first real ones of the winter (2026-12-20 16:06 PST, SR 89 at Emerald Bay) made "Is chain control in effect on the roads to Lake
+    Tahoe?" answer "Yes: chain controls R-2" while I-80 over Donner and US 50 over Echo had none."""
+    def road(s):
+        m = re.match(r"(?:I-|US |SR )\d+", s.get("route") or "")  # "SR 89 over Monitor Pass" and the rest of SR 89 are one highway
+        return m[0] if m else ""
+    every = list(dict.fromkeys(road(s) for s in segs))
+    on = list(dict.fromkeys(road(s) for s in segs if s["kind"] in (CC_KIND[k] for k in CC_RULES)))
+    if "" in every or not 0 < len(on) < min(len(every), 4):
+        return ""
+    return " on " + (", ".join(on[:-1]) + " and " + on[-1] if len(on) > 1 else on[0])
+
+
 def cc_spread(segs, label=""):
     """Where a road's chain controls are, for its board row and links to it: (short words, the same with what the strictest rule asks),
     or None without any. Highway 89's row says "Closed at Monitor Pass" all winter, and said nothing more with chain controls at 30
@@ -4942,7 +4956,8 @@ def cc_spread(segs, label=""):
     one = len({s["kind"] for s in on}) == 1
     spots = cc_at([s["where"] for s in on])
     count = f"{len(on)} of {len(segs)} Caltrans checkpoint{'s' if len(segs) > 1 else ''}"
-    short = (CC_KIND[top] if one else "Chain controls") + (f" at {count}" if re.fullmatch(r" at \d+ checkpoints?", spots) else f"{spots} ({count})")
+    roads = cc_roads(segs)
+    short = (CC_KIND[top] if one else "Chain controls") + (f"{roads} at {count}" if re.fullmatch(r" at \d+ checkpoints?", spots) else f"{spots}{roads} ({count})")
     if not one:
         short += ", strictest " + CC_KIND[top].replace("Chain controls ", "")
     if label == (CC_KIND[top] if one else "Chain controls in effect"):
@@ -5110,7 +5125,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     # yes or no, with the Caltrans check time. The board/hub label (returned) keeps its short form.
     n_cc = sum(1 for s in segs if s["kind"].startswith("Chain controls"))
     if worst == "snowice" and not first:
-        ans = "Yes: " + (kinds[0][:1].lower() + kinds[0][1:] if len(kinds) == 1 else "chain controls in effect")
+        ans = "Yes: " + (kinds[0][:1].lower() + kinds[0][1:] if len(kinds) == 1 else "chain controls in effect") + cc_roads(segs)
     elif worst == "clear":
         ans = "No chain controls" if late else "No chain controls now"
     else:  # closed, held, escorted, metered, a notice or unknown: say that; chain points elsewhere still show in the tally and list below
