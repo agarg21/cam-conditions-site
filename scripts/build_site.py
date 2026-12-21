@@ -2347,6 +2347,8 @@ def hour_words(tz):
 
 
 SEVERITY = ("Extreme", "Severe", "Moderate", "Minor")  # NWS's own scale, worst first
+# A storm on the road this minute, for an hour or less: named before a day-long warning of the same severity ("High Wind Warning")
+SUDDEN = ("Snow Squall Warning", "Dust Storm Warning", "Flash Flood Warning", "Tornado Warning", "Severe Thunderstorm Warning")
 
 
 def alert_words(nws, now, tz):
@@ -2386,6 +2388,8 @@ def alert_span(pr, now, tz):
         span = (f" from {hm(start)}{day(start, True) if end.date() != start.date() else ''} to {hm(end)}{day(end)}" if end
                 else f" from {hm(start)}{day(start)}{span}")
     sev = SEVERITY.index(pr.get("severity")) if pr.get("severity") in SEVERITY else len(SEVERITY)
+    if ev in SUDDEN and not start:
+        sev = -1
     if ev.endswith("Outlook") and not when(pr.get("ends")):
         # An outlook is about the days ahead, and its only time is when the message expires: on 2026-12-19 "NWS Hydrologic
         # Outlook until 12 PM" led three Oregon passes' cards while its text said Saturday morning through Monday. No time

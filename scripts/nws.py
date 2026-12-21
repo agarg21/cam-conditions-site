@@ -136,6 +136,8 @@ def opening(text):
     out = []
     for x in re.split(r"\n\s*\n", text or ""):
         x = re.sub(r"^\.\.\.[^\n]*?(\n[^\n]*?)?\.\.\.\s*", "", x.strip())  # a headline between dots
+        if x.startswith("This includes"):
+            continue  # the highways a storm crosses: storm_says() puts them last
         prose = (re.match(r"[A-Z]", x) and SENTENCE_END.search(x[-3:]) and not HEADING.match(x)
                  and not re.search(r"www\.|https?:|&&|\$\$", x))
         if prose:
@@ -146,6 +148,27 @@ def opening(text):
     if len(w) > WHAT_MAX:
         w = w[:max([m.end() for m in SENTENCE_END.finditer(w, 0, WHAT_MAX)], default=0)]
     return w
+
+
+STORM_MAX = 520  # characters: a snow squall warning's hazard, impact and highways together had up to 420 in 11 of December 2026
+LABELLED = r"^%sS?\s*\.\.\.\s*(.*?)(?=\n\s*\n|\n[A-Z ]{4,}\.\.\.|\Z)"  # "HAZARD...Flash freeze on roads", "IMPACT...Travel will become"
+
+
+def storm_says(text, first=""):
+    """What a warning or statement for one passing storm says, word for word, "\u2026" where something is left out: `first`, its
+    HAZARD and IMPACT, a later line on how far one can see, and the highways it crosses with their mile markers. A part that
+    does not fit in STORM_MAX is left out whole. These texts have no "* WHAT": on 2026-12-21 our first Snow Squall Warning
+    (I-90 in Montana) stood on two pages without a word on the flash freeze or that it held for mile markers 141 to 201."""
+    text = text or ""
+    parts = [first] + [" ".join(m[1].split()) for x in ("HAZARD", "IMPACT") if (m := re.search(LABELLED % x, text, re.S | re.M))]
+    paras = [" ".join(x.split()) for x in re.split(r"\n\s*\n", text)]
+    parts += [x for x in paras if re.match(r"Visibilit", x) and x.endswith(".")]
+    parts += [x for x in paras if x.startswith("This includes") and x.endswith(".")]
+    out = ""
+    for x in parts:
+        if x and x not in out and len(out) + 3 + len(x) <= STORM_MAX:
+            out += " \u2026 " * bool(out) + x
+    return out
 
 
 # "In effect from Sun 05:08 MST to Mon 06:00 MST" (avalanche centers' template); "until 6 AM MST Monday"
@@ -210,9 +233,14 @@ def trimmed(p):
 
 
 def said(p):
-    """What an alert says, in NWS's own words: its "WHAT" paragraph; a statement's or outlook's opening sentences."""
-    text = p.get("description")
-    return what(text, p.get("event")) or (opening(text) if (p.get("event") or "").endswith(("Statement", "Outlook")) else "")
+    """What an alert says, in NWS's own words: its "WHAT" paragraph; without one, a statement's or outlook's opening
+    sentences and what a storm warning or statement says of its hazard and highways (storm_says())."""
+    text, event = p.get("description"), p.get("event") or ""
+    if w := what(text, event):
+        return w
+    if event.endswith("Outlook"):
+        return opening(text)
+    return storm_says(text, opening(text)) if event.endswith("Statement") else storm_says(text) if event.endswith("Warning") else ""
 
 
 def hourly(p):
