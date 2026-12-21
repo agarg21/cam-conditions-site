@@ -1788,6 +1788,8 @@ def next_answers(nxt, rows):
             a, d = f"{a} at the pass; stricter on the road up", f"{d} at the pass. {said(more, 'chains')} on the road up to it, below."
         elif q == "Snow on the road?" and snow and a == "None reported":
             a, d = "On the road up", f"{d} at the pass. {said(snow, 'surface')} on the road up to it, below."
+        elif q == "Snow on the road?" and snow and a not in ("Yes", "In places", "Not reported", "Unknown", "Possible") and not a.startswith("Check "):
+            d = f"{d} at the pass. {said(snow, 'surface')} on the road up to it, below."  # special_snow()
         out.append((q, a, d))
     return out
 
@@ -3109,6 +3111,14 @@ def water_in(text):
     return "; ".join(dict.fromkeys(t for t in parts if WATER_WORDS.search(t)))
 
 
+def special_snow(st):
+    """Idaho 511's special conditions that name snow or ice, as published: ["Drifting Snow"]. They set the colour with the surface
+    (classify()), so the answer and the board row must name them: Malad Summit said "Snow or ice on the road" over "None reported"
+    and "Wet" (2026-12-21, "Wet" with "Drifting Snow")."""
+    parts = [t.strip() for k, v in (st or {}).get("restrictions", []) if k == "Special conditions" for t in v.split(",")]
+    return list(dict.fromkeys(t for t in parts if SNOW_WORDS.search(NO_SNOW.sub("", t)) and not re.search(r"chain|traction", t, re.I)))
+
+
 def water_said(st):
     """The same for a pass's own report: the surface and Idaho 511's special conditions. '' when closed: the closure's words say why."""
     if not st or st.get("no_report") or (st.get("said") or {}).get("closed"):
@@ -3809,8 +3819,13 @@ def answers(st, level, state):
         snow = ("Not reported", "This feed doesn't describe the road surface. Check the camera images on this page.")
     else:
         q = f"{dot}: \u201c{road.rstrip('.')}\u201d"
+        if more := special_snow(st):
+            q += f" and, under special conditions, \u201c{', '.join(more)}\u201d"
+            other = [(d, t) for d, t in other if [x.strip() for x in t.split(",")] != more]
         if spread := snow_spread(road):
             snow = (spread, q)
+        elif more:
+            snow = (", ".join(more).capitalize(), q)
         elif re.search(r"bare|dry|wet", road, re.I):
             snow = ("None reported", q)
         else:
@@ -4778,7 +4793,8 @@ def report_top(st, dot):
 def report_words(st):
     """Board row: the agency's road wording. A WSDOT notice of work that will stop traffic stands apart from it (notice_tag)."""
     said = (st or {}).get("said") or {}
-    return said["surface"] if said.get("notice") else (st or {}).get("road") or ""
+    road = said["surface"] if said.get("notice") else (st or {}).get("road") or ""
+    return "; ".join([road] + special_snow(st)) if road else ""
 
 
 def notice_tag(st):
@@ -6347,6 +6363,8 @@ def build():
             r["lb"] = r["lb"].replace("losed", "losed southbound", 1)
         if r.get("sn") == "In places" and (p_ := PASS_BY_SLUG.get(r["p"])):  # our misreading until 2026-12-21 (snow_spread()); drop after 2026-12-22
             r["sn"] = snow_spread(wa_alerts.pass_report(r.get("road"), [], p_["route"])["surface"] if p_.get("wsdot_road") else r.get("road")) or r["sn"]
+        if r["p"] == "malad-summit" and r["lv"] == "snowice" and r.get("sn") == "None reported" and r["t"] > "2026-12-21T20:00":
+            r["sn"] = "Drifting snow"  # what Idaho 511 said beside "Wet", which these rows left out (special_snow()); drop after 2026-12-22
         past.setdefault(r["p"], []).append(dict(r, ch=r.get("cx") or r.get("ch")))  # the exact chain answer; "ch" is stored coarse
     nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h
