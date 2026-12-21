@@ -25,7 +25,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 - `tests/nws_newest.py`: an older NWS forecast never replaces a newer one (made-up answers, no network). Run it after touching `refresh()` in `scripts/nws.py`.
 - `tests/mdt_codes.py`, `tests/surface_words.py`: MDT's codes, and the colour and headline of every agency's road words (no network). Run them after touching `classify()` or the MDT functions.
 - `tests/caltrans_spread.py`: how a California road row says where its chain controls are (no network). Run it after touching `cc_spread()`, `cc_roads()`, `cc_at()` or `CC_CODES`.
-- `tests/caltrans_names.py`: Caltrans's checkpoint names in plain words, signs that never ask for chains, two chain rules on one road (no network). Run it after touching `cc_plain()`, `cc_places()`, `cc_shared()`, `caltrans_segments()` or `caltrans_status()`.
+- `tests/caltrans_names.py`: Caltrans's checkpoint names in plain words, signs that never ask for chains, two chain rules on one road, one direction held (no network). Run it after touching `cc_way()`, `cc_held()`, `cc_plain()`, `cc_places()`, `cc_shared()`, `caltrans_segments()` or `caltrans_status()`.
 - `tests/board_change.py`: the board row's "Changed" note names the old and the new headline (no network). Run it after touching `last_change()` or `changed_tag()`.
 - `scripts/lastmod.py` + `tests/lastmod.py`: `<lastmod>` per page in the sitemap = its last real change (own frame, official status, or a page it lists), memory in `keep/lastmod.json`. Never put the build date back.
 - `tools/gsc-snapshot.mjs` + `.github/workflows/gsc-snapshot.yml`: daily read-only Search Console snapshot (pages, indexing) to
