@@ -113,12 +113,56 @@ def own_part(w, event):
     return out
 
 
+def paragraph(text, name):
+    """An alert's "* WHAT..." or "* WHERE..." paragraph on one line, or ""."""
+    m = re.search(rf"^\*\s*{name}\s*\.\.\.(.*?)(?=\n\s*\n|\n\s*\*|\Z)", text or "", re.S | re.M)
+    return " ".join(m[1].split()) if m else ""
+
+
+FEET = (r"(?:(?P<side>above|below) (?P<n>\d[\d,]*)|between (?:the )?valleys? floors? and (?P<top>\d[\d,]*)|between (?P<a>\d[\d,]*) and (?P<b>\d[\d,]*)) "
+        r"(?:feet|ft)(?: in [A-Za-z ]*\bcount(?:y|ies))?")
+WHERE_MAX = 300
+
+
+def height(p):
+    """The heights an alert is for, [lowest or None, highest or None] in feet, or None when NWS names none. From NWS's own
+    headline ("WINTER STORM WARNING REMAINS IN EFFECT UNTIL 4 AM PST TUESDAY ABOVE 2000 FEET IN JOSEPHINE COUNTY"), else from
+    "For the Winter Weather Advisory below 4000 feet, ...". A height for one part of the area only ("ABOVE 2200 FEET IN THE
+    CASCADE FOOTHILLS", an alert that also covers Siskiyou Summit) is not the alert's height."""
+    event = re.escape(p.get("event") or "")
+    if not event:
+        return None
+    parts = re.split(r"\s*\.{3}\s*", " ".join(((p.get("parameters") or {}).get("NWSheadline") or [""])[0].split()))
+    ms = [m for x in parts if re.match(event + r"\b", x, re.I) and (m := re.search(r"\b" + FEET + r"$", x, re.I))]
+    if not ms:
+        w = own_part(paragraph(p.get("description"), "WHAT"), p.get("event"))
+        ms = [m] if (m := re.match(r"For the (?:[a-z]+ )?" + event + " " + FEET + r", ", w, re.I)) else []
+    num = lambda x: int(x.replace(",", ""))
+    found = {(num(m["n"]), None) if (m["side"] or "").lower() == "above" else (None, num(m["n"] or m["top"])) if m["n"] or m["top"]
+             else (num(m["a"]), num(m["b"])) for m in ms}
+    return list(found.pop()) if len(found) == 1 else None  # two heights for one alert: no guess
+
+
+def where(text, event):
+    """The part of an alert's "* WHERE..." paragraph that is about `event`, word for word, or "" when it is over WHERE_MAX or
+    names no height itself ("Interior Del Norte.")."""
+    w = own_part(paragraph(text, "WHERE"), event)
+    is_on = re.compile(r"(?:^|(?<=[.] ))An? ([A-Z][A-Za-z ]*?) is in effect\b")
+    ms = list(is_on.finditer(w))
+    if len(ms) > 1:  # "A Winter Storm Warning is in effect above 4000 feet ... A Winter Weather Advisory is in effect for ..."
+        mine = [i for i, m in enumerate(ms) if m[1].lower() == event.lower()]
+        if len(mine) != 1:
+            return ""
+        i = mine[0]
+        w = w[ms[i].start():ms[i + 1].start() if i + 1 < len(ms) else len(w)].strip()
+    return w if len(w) <= WHERE_MAX and w.endswith(".") and re.search(r"\d (?:feet|ft)\b", w) else ""
+
+
 def what(text, event=""):
     """The "* WHAT..." paragraph of an NWS alert word for word (amounts, wind speeds), or "" when it has none (special
     weather statements); of a text shared by two alerts only the part for `event`. Whole sentences only: an unusually long
     one ends at the last full sentence within WHAT_MAX."""
-    m = re.search(r"^\*\s*WHAT\s*\.\.\.(.*?)(?=\n\s*\n|\n\s*\*|\Z)", text or "", re.S | re.M)
-    w = own_part(" ".join(m[1].split()) if m else "", event)
+    w = own_part(paragraph(text, "WHAT"), event)
     w = re.sub(r"\b(\d{1,2}), (\d{3})(?= (?:feet|ft)\b)", r"\1,\2", w)  # NWS's own line break or space: "above 3, 500 feet" (Seattle, Eureka)
     w = re.sub(r"(?<=[A-Za-z]{2}\.)(?=[A-Z][a-z])", " ", w)  # "to Sunday 6 PM PST.Very dangerous avalanche conditions" (Spokane, 2026-12-20)
     if len(w) > WHAT_MAX:
@@ -224,20 +268,24 @@ def unquoted(text):
 
 def trimmed(p):
     """An alert's properties as our pages use them: ALERT, "what" NWS says, "ends" also when only the text gives it,
-    "open_end" when NWS writes "until further notice", "backcountry" for an avalanche warning meant for people off the road."""
+    "height" when it holds above or below a height only, "open_end" when NWS writes "until further notice", "backcountry" for an avalanche warning meant for people off the road."""
     text = unquoted(p.get("description") or "")
     p = {**p, "description": text}
     return {**{x: p.get(x) for x in ALERT}, "ends": p.get("ends") or stated_end(p), "what": said(p),
+            "height": height(p),
             "open_end": not p.get("ends") and bool(re.search(r"until\s+further\s+notice", text, re.I)),
             "backcountry": (p.get("event") or "").startswith("Avalanche") and bool(re.search(r"\bbackcountry\b", text, re.I))}
 
 
 def said(p):
     """What an alert says, in NWS's own words: its "WHAT" paragraph; without one, a statement's or outlook's opening
-    sentences and what a storm warning or statement says of its hazard and highways (storm_says())."""
+    sentences and what a storm warning or statement says of its hazard and highways (storm_says()). With a height in it also
+    where it holds: "areas above 2000 feet in Josephine County, including ... the Interstate 5 passes north of Grants Pass"
+    puts Sexton Summit (1,960 ft) in the warning, and Grants Pass itself not (2026-12-21)."""
     text, event = p.get("description"), p.get("event") or ""
     if w := what(text, event):
-        return w
+        at = where(text, event) if height(p) else ""
+        return f"{w} \u2026 {at}" if at else w
     if event.endswith("Outlook"):
         return opening(text)
     return storm_says(text, opening(text)) if event.endswith("Statement") else storm_says(text) if event.endswith("Warning") else ""

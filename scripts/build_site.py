@@ -2351,14 +2351,28 @@ SEVERITY = ("Extreme", "Severe", "Moderate", "Minor")  # NWS's own scale, worst 
 SUDDEN = ("Snow Squall Warning", "Dust Storm Warning", "Flash Flood Warning", "Tornado Warning", "Severe Thunderstorm Warning")
 
 
-def alert_words(nws, now, tz):
+def alert_words(nws, now, tz, elev=None):
     """The alerts at the point, as NWS names them: (in effect now or starting within OUTLOOK_HOURS, starting later), 3 of
     each at most, worst first, then by start: (["NWS Winter Weather Advisory until 10 PM"], ["NWS High Wind Watch from 4 AM
     Sun to 4 AM Mon"])."""
-    return tuple([w for w, _ in x] for x in alerts_at(nws, now, tz))
+    return tuple([w for w, _ in x] for x in alerts_at(nws, now, tz, elev))
 
 
-def alert_span(pr, now, tz):
+HEIGHT_EDGE = 300  # ft: NWS's height is round and its warnings name passes just under it (Sexton Summit, 1,960 ft, "above 2000")
+ALERT_SOON = timedelta(minutes=15)  # our check interval: an alert that starts within it is on while the page is read
+
+
+def alert_height(pr, elev=None):
+    """" above 2,000 ft" for an alert NWS limits to a height (nws.height()), "" for one it does not or when `elev`, the height
+    of the one place the words are for, is in it. One zone can hold a warning for its mountains and an advisory for its
+    valleys: until 2026-12-21 the I-5 page named the Winter Storm Warning "at Grants Pass (exit 58)", a valley town below it."""
+    lo, hi = pr.get("height") or (None, None)
+    if lo is None and hi is None or elev is not None and (lo is None or elev >= lo - HEIGHT_EDGE) and (hi is None or elev <= hi + HEIGHT_EDGE):
+        return ""
+    return f" between {lo:,} and {hi:,} ft" if lo is not None and hi is not None else f" above {lo:,} ft" if hi is None else f" below {hi:,} ft"
+
+
+def alert_span(pr, now, tz, elev=None):
     """One alert as (starts after the next OUTLOOK_HOURS?, rank in SEVERITY, start, "NWS Winter Storm Warning from 4 PM Fri to
     4 PM Sun", NWS's "WHAT" paragraph or ""); None for tests and cancelled ones."""
     hm, today = hour_words(tz), now.astimezone(tz).date()
@@ -2377,8 +2391,8 @@ def alert_span(pr, now, tz):
     start, end = when(pr.get("onset")), when(pr.get("ends"))
     if not end and not ev.endswith(("Warning", "Watch", "Advisory")):
         end = when(pr.get("expires"))  # a statement ends when it expires; a warning without an end goes on until NWS ends it
-    if start and start <= now:
-        start = None
+    if start and start <= now + ALERT_SOON:
+        start = None  # "from 6:54 AM to 7 AM" for one NWS made again during our check (2026-12-21)
     # NWS's own words when it names no end; nothing when its text has one we can't read (until 2026-12-20 we said "no end time
     # given" of avalanche warnings whose text gives it: nws.stated_end())
     span = f" until {hm(end)}{day(end)}" if end else " until further notice" if pr.get("open_end") else ""
@@ -2397,15 +2411,15 @@ def alert_span(pr, now, tz):
         return True, sev, start or now, f"NWS {ev}" + (" (rivers and flooding)" if ev.startswith("Hydrologic") else ""), pr.get("what") or ""
     if pr.get("backcountry"):
         ev += " (backcountry)"  # for skiers and snowmobilers on the slopes, not for the highway: all three of 2026-12-20 say so
-    return (bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS), sev, start or now, f"NWS {ev}{span}", pr.get("what") or "")
+    return (bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS), sev, start or now, f"NWS {ev}{alert_height(pr, elev)}{span}", pr.get("what") or "")
 
 
-def alerts_at(nws, now, tz):
+def alerts_at(nws, now, tz, elev=None):
     """alert_words() with what NWS says about each: ([(words, NWS's "WHAT" paragraph or ""), ...], [...]). A watch is often issued days ahead: "High Wind Watch until 4 AM Mon" under "Next 12 hours" read as
     if it were on now (2026-12-17: all 16 alerts at our points were watches still 24 to 90 hours away)."""
     found, out = ([], []), []
     for f in nws.get("alerts") or []:
-        if x := alert_span(f.get("properties", {}), now, tz):
+        if x := alert_span(f.get("properties", {}), now, tz, elev):
             found[x[0]].append(x[1:])
     for x in found:
         one = {}
@@ -2425,7 +2439,7 @@ def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
     (updated is then None), and a missing alert answer is said: no line would read as "no alert"."""
     nws = nws or {}
     o = outlook_numbers(nws, elev_ft, now, tz, place, there)
-    words, later = alert_words(nws, now, tz)
+    words, later = alert_words(nws, now, tz, elev_ft)
     later = [f"{AHEAD if ' Outlook' in w else LATER}{w}." for w in later]
     if o:
         o[1][:0] = later
@@ -2590,7 +2604,7 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
         return None
     t0, t1 = now, now + timedelta(hours=OUTLOOK_HOURS)
     hm = hour_words(tz)
-    words, _ = alert_words(nws, now, tz)  # alerts that start later are added by outlook()
+    words, _ = alert_words(nws, now, tz, elev_ft)  # alerts that start later are added by outlook()
     label, lines = (words[0] if words else None), [w + "." for w in words[1:]]
     try:
         snow = grid_series(grid, "snowfallAmount")
@@ -2741,7 +2755,7 @@ def outlook_html(nws, p, now, tz, place="the pass", there="at the top", above="t
     # How much snow, how strong the wind: NWS's own sentence under the alert it belongs to ("Winter Storm Watch from 4 PM"
     # beside "under 1 in of new snow" hid the 1 to 3 feet NWS expects by Sunday). One text can cover two alerts: said once.
     said, texts = {}, set()
-    for words, text in [x for part in alerts_at(nws, now, tz) for x in part]:
+    for words, text in [x for part in alerts_at(nws, now, tz, p["elev_ft"]) for x in part]:
         if text and text not in texts:
             said[words] = text
             texts.add(text)
@@ -2855,7 +2869,8 @@ def road_alerts(slug, now, tz):
     for f, at in got["alerts"]:
         if x := alert_span(f["properties"], now, tz):
             found.setdefault(x, []).extend(at)
-    rank = lambda x: (*x[0][:2], not WINTER.search(x[0][3]), *x[0][2:4], -len(got.get("passes", set()) & set(x[1])), x[0][4])
+    plain = lambda w: re.sub(r" (?:above|below|between) \d[\d,]*(?: and \d[\d,]*)? ft\b", "", w)  # its height doesn't move an alert up or down
+    rank = lambda x: (*x[0][:2], not WINTER.search(x[0][3]), x[0][2], plain(x[0][3]), -len(got.get("passes", set()) & set(x[1])), x[0][4])
     return [(late, words, what, list(dict.fromkeys(at))) for (late, _, _, words, what), at in sorted(found.items(), key=rank)]
 
 
@@ -3005,7 +3020,7 @@ def road_note(slug, now, tz):
     for part in (False, True):
         xs, kinds = [x for x in found if x[0] == part], {}
         for _, words, _, at in xs:  # "NWS Winter Storm Watch from 10 AM Sun to 4 PM Mon" -> "NWS Winter Storm Watch"
-            kinds.setdefault(re.split(r" (?:from|until) |,", words)[0], f"{words} at {some_places(at, 2)}")
+            kinds.setdefault(re.split(r" (?:from|until|above|below|between) |,", words)[0], f"{words} at {some_places(at, 2)}")
         named = list(kinds.values())[:1 if out and out[0] else 2]
         more = len(xs) - len(named)
         out.append("; ".join(named) + (f", and {more} more alert{'s' if more > 1 else ''}" if more else ""))
@@ -3581,12 +3596,16 @@ def alert_quote(r, size=ALERT_QUOTE):
     return f"\u201c{t}\u201d" if len(t) <= size else f"\u201c{t[:size].rsplit(' ', 1)[0].rstrip(',;:.')}\u2026\u201d"
 
 
+def alert_time(up, tz):
+    """'updated 5:51 AM PST', 'updated Sat 11:26 AM PST', 'updated Nov 20, 2026': when the agency last touched an alert. Also in a
+    road page's verdict: until 2026-12-21 I-84's "Right now" quoted ODOT's high water of Saturday morning on Monday, undated."""
+    return f"updated {up.astimezone(tz):%b %-d, %Y}" if REPORTS.fetched - up > timedelta(days=6) else f"updated {hm(up, tz, True)}"
+
+
 def alert_meta(r, found, place=True):
     """'westbound, 6 mi west of the summit, updated 5:51 AM PST': what the agency's sentence may not say (ODOT: its delay estimate too)."""
     up, tz = r["updated"], found.get("tz", TZ)
-    old = up and REPORTS.fetched - up > timedelta(days=6)
-    return ", ".join(t for t in (r["way"], wa_alerts.where(r, found) if place else "", r.get("impact", ""),
-                                 f"updated {up.astimezone(tz):%b %-d, %Y}" if old else f"updated {hm(up, tz, True)}" if up else "") if t)
+    return ", ".join(t for t in (r["way"], wa_alerts.where(r, found) if place else "", r.get("impact", ""), alert_time(up, tz) if up else "") if t)
 
 
 def said_quote(text, size=ALERT_QUOTE):
@@ -5503,7 +5522,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
         if top:
             alerts_now = ('<ul class="checklist">' + "".join(
                 f'<li><strong>{agency} {"closure" if r["closed"] and not r["planned"] else "alert"}</strong>'
-                f'{", " + e(r["at_words"]) if r["at_words"] else ""}: {e(alert_quote(r))}</li>' for r in top[:ROAD_TOP_MAX])
+                f'{", " + e(r["at_words"]) if r["at_words"] else ""}{", " + e(alert_time(r["updated"], tz)) if r["updated"] else ""}: {e(alert_quote(r))}</li>' for r in top[:ROAD_TOP_MAX])
                 + (f'<li><a href="#alerts">{len(top) - ROAD_TOP_MAX} more {agency} alert{"s" if len(top) > ROAD_TOP_MAX + 1 else ""}</a> below</li>' if len(top) > ROAD_TOP_MAX else "")
                 + "</ul>")
     closed_html = ""
