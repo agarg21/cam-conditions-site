@@ -5599,6 +5599,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     with open(path_cfg) as f:
         corridors = json.load(f)["ready"]
     tz, out, rows_html, other = CORRIDOR_TZ, [], "", {}
+    ia_notes = []  # the home page counts NWS alerts on roads: Iowa's Winter Storm Watches were on the rows but not in the count (2026-12-21)
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
     dot, link = DOT_NAMES["IA"]
     order = ["closed", "snowice", "caution", "clear", "unknown"]
@@ -5765,7 +5766,9 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         urls.append(path)
         thumb = (f'<img class="pass-row__thumb" src="{first["site_url"]}" alt="" width="112" height="84" loading="lazy" '
                  f'decoding="async">') if first else ""
-        fc = note_text(road_note(c["slug"], fetched, tz))
+        note = road_note(c["slug"], fetched, tz)
+        fc = note_text(note)
+        ia_notes.append((path, c["short"], "", note))
         rows_html += (f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
                       f'<span class="pass-row__name">{e(c["short"])} in Iowa</span>'
                       f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
@@ -5818,7 +5821,7 @@ shown with Iowa DOT's permission. Closures, crashes and construction: check <a h
     with open(os.path.join(SITE, "states", "iowa", "index.html"), "w") as f:
         f.write(head(title, desc, hub, social(title, desc, hub) + json_ld(ld)) + body + FOOT)
     urls.append(hub)
-    return {"IA": rows_html, **{st: "".join(r for *_, r, _n in v) for st, v in other.items()}}, other
+    return {"IA": rows_html, **{st: "".join(r for *_, r, _n in v) for st, v in other.items()}}, {**other, **({"IA": ia_notes} if ia_notes else {})}
 
 
 # road page slug -> (worst level, label, old or late note, what the status stands for), set by build_corridors for every

@@ -87,7 +87,7 @@ def tops(*data):
     return w.label(found), w.shut_places(found), [t.split(", ")[1] for t in b.alerts_top(st)], b.shut_words(st)
 
 
-E_, W_ = "4 to 17 mi east of Government Camp", "10 mi west of Government Camp"
+E_, W_ = "4 to 31 mi east of Government Camp", "10 mi west of Government Camp"
 FAR = row("OB", "290", "4", "Closure", "The highway is closed. Use an alternate route.", mp=(30, None))
 MORE = [
     (tops(EAST, WEST), ("Closed", f"{E_[:-19]} and {W_}", [E_, W_],
@@ -123,12 +123,52 @@ def bennett(*data):
 
 ON26 = "on US 26 at ODOT\u2019s mileposts 44 to 62"
 for got, want in [(bennett(LONG), (None, 1, [ON26])), (bennett(FOG), (None, 0, [])), (bennett(OWN, LONG), ("Closed", 1, ["2 mi north of Meadows Drive", ON26])),
-                  (tops(LONG, EAST)[:3], ("Closed", "around Government Camp and 4 to 17 mi east of it", ["around Government Camp", E_]))]:
+                  (tops(LONG, EAST)[:3], ("Closed", "around Government Camp and 4 to 31 mi east of it", ["around Government Camp", E_]))]:
     CASES.append(got)
     if got != want:
         bad += 1
         print(f"WRONG OR 35 / US 26: {got}\n  not {want}")
 # a stretch that ODOT entered from its far end: mileposts and places in one order
+# ODOT's real rows of 2026-12-21, 1 AM PST, on our own config: the long closure ran to Warm Springs, 48 mi, not the 17 where our stretch
+# ends; the short one stops at the OR 35 junction, where highway 026 goes on as OR 35 (not "2 to 8 mi")
+import json  # noqa: E402
+with open(os.path.join(b.ROOT, "config", "passes.json")) as f:
+    REAL = {p["slug"]: p for p in json.load(f)["ready"]}
+SHORT = row("OB", "290", "8", "Closure with Detour", "The highway is closed at MP 56 on US26 divert to NB Hwy 35. Follow detour", mp=(56, 62))
+TREES = row("OB", "290", "4", "Closure", "The highway is closed due to downed trees and high winds. Use an alternate route", mp=(102.5, 58))
+TREES["incidents"][0]["location"]["hwy-id"] = "053"
+
+
+def at(slug, *data):
+    found = o.on_pass(REAL[slug], [r for d in data for r in o.rows(d, NOW)], NOW)
+    return w.label(found), [w.where(r, found) for r in found["rows"]]
+
+
+def moved(d, hwy, route):
+    d["incidents"][0]["location"].update({"hwy-id": hwy, "route-id": route})
+    return d
+
+
+for got, want in [
+    (at("government-camp", SHORT, TREES), ("Closed", ["2 to 4 mi east of Government Camp", "4 to 48 mi east of Government Camp"])),
+    (at("bennett-pass", SHORT, TREES), (None, ["on US 26 at ODOT\u2019s mileposts 56 to 62"])),
+    # made up: a closure that starts before our stretch of I-84 (MP 209) and one that ends in it
+    (at("deadman-pass", moved(row("OB", "270", "4", "Closure", "The highway is closed.", mp=(188, 212)), "006", "I84")), ("I-84 closed 17 to 41 mi west of Deadman Pass", ["17 to 41 mi west of the summit"])),
+    (at("deadman-pass", moved(row("OB", "270", "4", "Closure", "The highway is closed.", mp=(216, 265)), "006", "I84")), ("Closed", ["over the summit"])),
+]:
+    CASES.append(got)
+    if got != want:
+        bad += 1
+        print(f"WRONG reach of a closure: {got}\n  not {want}")
+# the road page lists rows from the end that comes first on the page, whichever end ODOT entered first
+WARM = row("WT", "430", "7", "No to Minimum Delay", "Winter conditions are occurring.", mp=(95.8, None))
+for d, one, two in ((TREES, -121.26, -121.68), (WARM, -121.35, None)):
+    d["incidents"][0]["location"]["at"], d["incidents"][0]["location"]["at2"] = [45.0, one], [45.2 if two else None, two]
+got = [r["mps"][0] for r in o.on_road({"route": "US 26"}, o.rows(WARM, NOW) + o.rows(TREES, NOW), NOW, lambda a, b: True)]
+CASES.append(got)
+if got != [58, 95.8]:
+    bad += 1
+    print(f"WRONG order on the road page: {got}")
 back = row("OB", "290", "4", "Closure", "The highway is closed due to downed trees. Use an alternate route", mp=(85, 58))
 back["incidents"][0]["location"].update({"where": "US26, Warm Springs Indian Reservation", "to": "US26, Intersection with ORE35"})
 said = o.on_road({"route": "US 26"}, o.rows(back, NOW), NOW, lambda a, b: True)[0]["at_words"]

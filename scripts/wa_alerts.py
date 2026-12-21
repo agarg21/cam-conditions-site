@@ -343,7 +343,8 @@ def where(r, found):
     """'at the summit', 'over the summit', 'around Lebec', '22 mi east of the summit'."""
     if r.get("place"):  # filed under the road this one joins (or_incidents.on_pass)
         return r["place"]
-    lo, hi = r["mp"][0] - found["ref"], r["mp"][1] - found["ref"]
+    a, b = r.get("reach") or r["mp"]  # "mp" can be cut to our stretch of the road (or_incidents.on_pass)
+    lo, hi = a - found["ref"], b - found["ref"]
     if lo <= 1 and hi >= -1:
         # a road goes over a summit, a pass or a hill, not over a street or a town ("over Meadows Drive", Bennett, 2026-12-19)
         top = re.search(r"\b(summit|pass|hill)$", found["anchor"], re.I)

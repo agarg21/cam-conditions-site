@@ -68,7 +68,8 @@ def slim(data):
         row.update(headline=plain(r.get("headline")), comments=plain(r.get("comments")))
         row["location"] = {"route-id": loc.get("route-id"), "hwy-id": loc.get("hwy-id"), "direction": loc.get("direction"),
                            "start-milepost": a.get("start-milepost"), "end-milepost": b.get("end-milepost"), "where": a.get("location-desc"),
-                           "to": b.get("location-desc"), "at": [a.get("start-lat"), a.get("start-long")]}
+                           "to": b.get("location-desc"), "at": [a.get("start-lat"), a.get("start-long")],
+                           "at2": [b.get("end-lat"), b.get("end-long")]}
         row["off-road-only"] = bool((r.get("off-hwy-lanes") or {}).get("affected-lanes")) and not (r.get("travel-lanes") or {}).get("affected-lanes")
         lanes = {x.get("lane-type") for x in (r.get("travel-lanes") or {}).get("affected-lanes") or []}
         row["cross-street-only"] = bool(lanes) and lanes <= {"cross-street"}
@@ -140,7 +141,7 @@ def rows(data, now):
                     # planned: quoted, never the headline. Also a closure that ODOT marks on the crossing street alone (US 20 at OR 99W, 2026-12-18)
                     "planned": kind in PLANNED or bool(closed and r.get("cross-street-only")),
                     "way": wa_alerts.way_said(WAY.get(str(loc.get("direction")).upper(), ""), msg), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
-                    "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "spot": place(*ends),
+                    "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "at2": loc.get("at2") or [None, None], "spot": place(*ends),
                     "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,
                     "impact": "" if impact in QUIET or not desc else "ODOT lists it as \u201c" + desc + "\u201d" if closed else desc[:1].lower() + desc[1:],
                     "limit": bool(_LIMIT.search(msg))})
@@ -151,6 +152,13 @@ def on_pass(p, found_rows, now):
     """The incidents on this pass's stretch, in the shape of wa_alerts.on_pass(): closures first, then nearest to the summit."""
     spec, web = p["odot_road"], p.get("webcam") or {}
     ref, name = spec["at"], p["name"].split(" (")[0]
+    sides = tuple(spec.get("sides") or web.get("sides", ("west", "east")))
+
+    def carries_on(hwy, part, i):
+        """The road goes on past this end of the stretch (we only stop looking there): not where ODOT's next highway number takes over
+        (US 26 at the OR 35 junction), nor where the road itself ends ("ends")."""
+        return not (any(int(k) != hwy and v[0] <= part[i] <= v[1] for k, v in spec["hwy"].items())
+                    or any(x["end"] == sides[i] for x in spec.get("ends") or []))
     out = []
     for r in found_rows:
         part = next((v for k, v in spec["hwy"].items() if int(k) == r["hwy"]), None)
@@ -164,10 +172,12 @@ def on_pass(p, found_rows, now):
             a, b = r["mps"]
             r = dict(r, closed=False, limit=True, place=f'on {re.sub(r"(?<=[A-Z])(?=[0-9])", " ", r["route"], count=1)} at ODOT\u2019s milepost{f" {a:g}" if a == b else f"s {a:g} to {b:g}"}')
         mp = (max(r["mps"][0], part[0]), min(r["mps"][1], part[1]))  # only the part of a long work zone that is on this road
-        out.append(dict(r, mp=mp, off=max(mp[0] - ref, ref - mp[1], 0),
+        # how far it reaches in truth: US 26's closure to Warm Springs, MP 58 to 102.5, was "4 to 17 mi east" because our stretch ends there (2026-12-21)
+        reach = tuple(r["mps"][i] if carries_on(r["hwy"], part, i) else mp[i] for i in (0, 1))
+        out.append(dict(r, mp=mp, reach=reach, off=max(mp[0] - ref, ref - mp[1], 0),
                         old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
     out.sort(key=lambda r: (not r["closed"], r["planned"], r["off"]))
-    return {"rows": out, "ref": ref, "sides": tuple(spec.get("sides") or web.get("sides", ("west", "east"))), "dot": "ODOT",
+    return {"rows": out, "ref": ref, "sides": sides, "dot": "ODOT",
             "anchor": web.get("anchor") or ("the summit" if p.get("summit", True) else name), "name": name, "route": p["route"],
             "report": "road report", "road": f'{p["route"]} between {spec["from"]} and {spec["to"]}'}
 
@@ -196,4 +206,5 @@ def on_road(c, found_rows, now, same):
             mp = "" if not r["mps"] else f"MP {r['mps'][0]:g}" + (f" to {r['mps'][1]:g}" if r["mps"][1] != r["mps"][0] else "")
             out.append(dict(r, at_words=", ".join(t for t in (r["way"], mp, r["spot"]) if t),
                             old=not (r["fresh"] and r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
-    return sorted(out, key=lambda r: r["at"][i] if isinstance(r["at"][i], (int, float)) else 0.0)
+    # by the end that comes first on the page: ODOT enters some stretches from the far end (US 26, MP 58 to 102.5, stood behind MP 95.8)
+    return sorted(out, key=lambda r: min((x[i] for x in (r["at"], r["at2"]) if isinstance(x[i], (int, float)) and x[i]), default=0.0))
