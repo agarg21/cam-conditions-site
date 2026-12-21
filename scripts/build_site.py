@@ -5191,6 +5191,24 @@ def cc_spread(segs, label=""):
 HOT_MAX = 8  # sections named in a road page's verdict; the rest are counted and linked
 
 
+def closed_label(segs, route):
+    """The headline when an agency's road report marks sections closed: where and which way, in the form of wa_alerts.road_label
+    ('I-94 closed westbound, Richardton to Antelope'). On 2026-12-21 NDDOT closed 7 westbound miles of I-94's 342 and the page
+    and the home board said only 'Closed'. None without such a section."""
+    spots = {}
+    for s in segs:
+        if s["lv"] == "closed" and hot_rank(s) == 0:
+            spots.setdefault(s["where"], set()).add(s.get("dir") or "")
+    if not spots:
+        return None
+    ways = set().union(*spots.values())
+    way = f" {min(ways)}" if len(ways) == 1 and "" not in ways else ""
+    if len(spots) > 1:
+        return f"{route} closed{way} in {len(spots)} places"
+    spot, = spots
+    return f"{route} closed{way}" + (f", {spot}" if spot else "")
+
+
 def hot_rank(s):
     """How early a section belongs in a road page's verdict, from the agency's own wording: 0 closed, 1 no travel advised,
     2 severe driving or chains required (Caltrans R-3), 3 covered or icy (R-2), 4 in places, patches, frost, slush (R-1)."""
@@ -5521,6 +5539,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     label = kinds[0] if len(kinds) == 1 and worst != "unknown" else LEVELS[worst][1]
     if worst == "closed" and all(hot_rank(s) == 1 for s in segs if s["lv"] == "closed"):
         label = "No travel advised"  # NDDOT: not a closure, so never call it one
+    elif worst == "closed" and label == "Closed":
+        label = closed_label(segs, c["route"]) or label  # where, not "Closed" for the whole road
     severe = [s for s in segs if s["kind"] == "Severe driving conditions"]  # MDT: above snow in its legend, so it is the headline
     if severe and worst == "snowice":
         label = severe[0]["kind"] + (" in places" if len(severe) < len(segs) else "")
@@ -5800,6 +5820,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
         late = feed_late(road_feeds(c)[0])
         label = kinds[0] if len(kinds) == 1 else "Report not loaded" if late and not segs else LEVELS[worst][1]
+        if worst == "closed" and label == "Closed":
+            label = closed_label(segs, c["route"]) or label
         cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
         for m in cams:
             m["site_url"] = mirror(m)
