@@ -29,6 +29,7 @@ import keep
 import nws as weather
 import read_cams
 import reports
+import signs
 from collect import OLD_IMG_MIN, card_file, image_time, old_image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -3677,10 +3678,23 @@ def alerts_html(st):
     return f'<dt>{"Other " if told else ""}{found["dot"]} alerts on this road</dt><dd><ul class="answers__list">{"".join(li)}</ul></dd>'
 
 
+SIGNS = []  # signs.parse() of the Caltrans districts that hold traffic, set by build()
+
+
+def sign_words(stretches, ways, tz=TZ):
+    """(where and when, the words, one sign or more) of the Caltrans roadside signs that say why traffic is held (signs.why()), or None."""
+    if not (got := signs.why(SIGNS, stretches or [], ways)):
+        return None
+    words, spots, put = got
+    return f"{some_places(spots, 3)}, message of {hm(put, tz, True)}", words, "signs" if len(spots) > 1 else "sign"
+
+
 def alerts_top(st):
     """The alerts a driver must see at the top of the page, a line each: every closure (up to 3), or a crash or incident near the summit.
     Until 2026-12-21 only the nearest closure: Government Camp said 'Closed, 4 to 17 mi east' while US 26 was closed on the Portland side too."""
     found = alerts_of(st)
+    if st and st.get("sign"):  # California: why Caltrans holds traffic
+        return [f"Caltrans {st['sign'][2]} at {st['sign'][0]}: \u201c{st['sign'][1]}\u201d"]
     if not found:
         return []
     maybe = [r for r in wa_alerts.maybe_shut(found) if not r.get("old")]
@@ -3732,7 +3746,8 @@ def answers(st, level, state):
     elif stops := st.get("cc_stops"):  # a chain-control checkpoint where traffic is closed, held, escorted or metered
         kind, words, spots = stops[0]
         at = ", ".join(spots[:3]) + (f" and {len(spots) - 3} more checkpoints" if len(spots) > 4 else f", {spots[3]}" if len(spots) == 4 else "")
-        opened = (kind, f"Caltrans, {at}: \u201c{words.rstrip('.')}\u201d")
+        opened = (kind, f"Caltrans, {at}: \u201c{words.rstrip('.')}\u201d"
+                  + (f". Its {st['sign'][2]} at {st['sign'][0]}: \u201c{st['sign'][1]}\u201d" if st.get("sign") else ""))
     elif level == "closed":
         opened = ("Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure.")
     elif chain_feed and lcs and lcs["ok"]:  # never "open": a sudden storm or crash closure may not be on the list
@@ -5283,6 +5298,13 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         where_now = hot_list(segs, lambda s: (
             f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"] if len(active) <= HOT_MAX and s["kind"] not in shared else s["kind"])}</li>'),
             "checkpoints", "sections", "chain controls or a traffic notice" if any(s["notice"] for s in active) else "chain controls")
+    held_by = {}  # highway -> directions in which Caltrans holds traffic: its signs there can say why
+    for s_ in segs:
+        if s_["kind"] == CC_KIND["HT"]:
+            held_by.setdefault(cc_highway(s_), set()).add(s_["dir"])
+    sign_now = "".join(f'<li><strong>Caltrans {got[2]}</strong>, {e(road)} at {e(got[0])}: \u201c{e(got[1])}\u201d</li>' for road, ways in held_by.items()
+                       if (got := sign_words([x for x in c.get("lcs") or [] if x["name"] == road], ways - {""}, tz)))
+    sign_now = f'<ul class="checklist">{sign_now}</ul>' if sign_now else ""
     truck_now = truck_html = ""
     if trucks:  # Caltrans truck screening (TS): trucks stop and must carry chains; the car rows above still apply
         by_text, by_road = {}, {}  # Caltrans posts the same wording at each screening point: one line and one note per wording
@@ -5307,7 +5329,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     shut_first, shut_rest = road_closures_html(c, found, bool(shut))
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
                     f'<p class="verdict__source">Is chain control in effect on {e(on)}? {dot}, checked {asked}</p>'
-                    f'<h2 class="verdict__label">{e(ans)}</h2>{late_note}{shut_first}'
+                    f'<h2 class="verdict__label">{e(ans)}</h2>{late_note}{shut_first}{sign_now}'
                     f'<ul class="tally">{tally}</ul>{rule_now}{where_now}{truck_now}'
                     f'{shut_rest}'
                     f'<p class="verdict__meta">Chain-control wording as published by Caltrans. Crashes are not included here: check <a href="{link}">QuickMap</a> right before you drive.</p></section>')
@@ -6276,7 +6298,14 @@ def build():
                 road_lcs += c.get("lcs") or []
                 if c.get("source") == "caltrans-cc":
                     cc_districts |= {int(d) for x in c["cc_routes"] for d in cc_dists(x, c)}
-    cc_rows = [r for rows in REPORTS.caltrans(cc_districts).values() for r in rows]
+    cc_by = REPORTS.caltrans(cc_districts)
+    cc_rows = [r for rows in cc_by.values() for r in rows]
+    try:
+        SIGNS[:] = REPORTS.signs({d for d, rows in cc_by.items() if any(cc_read(r["cc"])[0] == "HT" and r["cc"].get("inService") == "true" for r in rows)})
+        if SIGNS:
+            print("signs: " + "; ".join(f'{x["route"]} {x["way"]} {x["at"]}: {x["said"]}' for x in SIGNS))
+    except Exception as ex:  # the pages then name no reason
+        print(f"signs failed: {type(ex).__name__}: {ex}")
     shut_lists = {}
     try:
         with_lcs = [p for p in passes if p.get("lcs")]
@@ -6367,6 +6396,9 @@ def build():
                 st = wsdot_status(run_dir, p["wsdot_name"], p["route"])
             elif p["state"] == "CA":
                 st = caltrans_status(p["cc_route"], cc_rows, (p["lat"], p["lon"], p["cc_km"]) if p.get("cc_km") else None)
+                held_at = [x for kind, _, spots in (st or {}).get("cc_stops", []) if re.match(r"All .*\bheld$", kind) for x in spots]
+                if held_at and p.get("lcs") and (sign := sign_words([dict(p["lcs"], route=p["cc_route"])], {d for d in DIRS.values() if any(f"({d})" in x for x in held_at)})):
+                    st["sign"] = sign
             elif src == "odot-tripcheck":
                 st = odot_status(run_dir, p)
             elif src == "idaho-511" and p["state"] == "ID":

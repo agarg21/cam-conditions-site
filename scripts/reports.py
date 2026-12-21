@@ -21,6 +21,7 @@ import urllib.request
 from datetime import datetime, timedelta
 
 import closures
+import signs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "keep", "reports")
@@ -129,6 +130,11 @@ class Reports:
             self._settle(name, got.get(d))
             out[d] = (self.mem[name] or {}).get("data") or []
         return out
+
+    def signs(self, districts, fetch=None):
+        """Caltrans's roadside signs that name a cause for stopped traffic (signs.py), asked for only while it holds traffic there."""
+        got = self._districts(signs.URL, districts, fetch or (lambda url: _get(url, lambda b: signs.parse(json.loads(b), self.fetched))))
+        return [s for d in sorted(got) for s in got[d] or []]
 
     def late(self, names):
         """None when every named feed arrived this run, else {"t": time of the oldest copy shown, or of the last answer we had
