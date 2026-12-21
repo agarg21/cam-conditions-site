@@ -38,6 +38,16 @@ for text, want in ENDS:
     if b.end_marks(text) != want:
         bad += 1
         print(f"WRONG {text!r}: {b.end_marks(text)!r}")
-n = len(CASES) + len(ENDS)
+SPREAD = [  # real words first: "in places" belongs to its own sentence
+    ("Compact snow and ice. Snow drifts in places", "Yes"), ("Compact snow and ice.", "Yes"), ("The roads are snow covered, compact snow and ice in places.", "Yes"),
+    ("Some snow in places", "In places"), ("Bare and wet with ice in places.", "In places"), ("Frost and ice in places. ", "In places"), ("Spots of Ice", "In places"),
+    ("Spots of Ice (northbound); Bare Pavement (southbound)", "In places"), ("Packed Snow Patches", "In places"), ("Icy Patches", "In places"), ("Bare and wet", ""),
+    ("Packed Snow (northbound); Spots of Ice (southbound)", "Yes"), ("Compact snow, ice and slush in places", "In places"), ("Wet. Snow drifts in places. No ice", "In places"),
+    ("No snow or ice", ""), ("Wet, snow in places", "In places"), ("", ""), (None, "")]
+for text, want in SPREAD:
+    if b.snow_spread(text) != want:
+        bad += 1
+        print(f"WRONG spread of {text!r}: {b.snow_spread(text)!r}, not {want!r}")
+n = len(CASES) + len(ENDS) + len(SPREAD)
 print(f"{n - bad} of {n} right")
 sys.exit(bool(bad))

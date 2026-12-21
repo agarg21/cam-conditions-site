@@ -3161,6 +3161,18 @@ CAUTION_WORDS = (r"wet|traction (tires|devices)|carry chains|chains? (are )?(adv
                  r"severe driving")
 
 
+PART_OF_ROAD = re.compile(r"in places|spots|areas of|patch", re.I)
+
+
+def snow_spread(road):
+    """"Yes" when the report puts snow or ice on the road as a whole, "In places", or "" for none. "in places" counts for its own sentence:
+    WSDOT's "Compact snow and ice. Snow drifts in places" (Sherman, 2026-12-21) read "In places", and the boards said the road had got
+    better. "Snow covered, compact snow and ice in places" is the whole road too; "snow, ice and slush in places" is one list."""
+    found = [x for x in re.split(r"[.;]", NO_SNOW.sub("", road or "")) if SNOW_WORDS.search(x)]
+    whole = [x for x in found if not PART_OF_ROAD.search(x) or any(re.search(r"\bsnow[- ]covered\b", c, re.I) and not PART_OF_ROAD.search(c) for c in x.split(","))]
+    return "Yes" if whole else "In places" if found else ""
+
+
 def classify(st):
     """Map official DOT wording to one of the five road-status levels."""
     if not st:
@@ -3750,8 +3762,8 @@ def answers(st, level, state):
         snow = ("Not reported", "This feed doesn't describe the road surface. Check the camera images on this page.")
     else:
         q = f"{dot}: \u201c{road.rstrip('.')}\u201d"
-        if SNOW_WORDS.search(NO_SNOW.sub("", road)):
-            snow = ("In places" if re.search(r"in places|spots|areas of|patch", road, re.I) else "Yes", q)
+        if spread := snow_spread(road):
+            snow = (spread, q)
         elif re.search(r"bare|dry|wet", road, re.I):
             snow = ("None reported", q)
         else:
@@ -6271,6 +6283,8 @@ def build():
             r.update(lv="snowice", lb=LEVELS["snowice"][1], op="No closure reported")
         elif r["p"] == "bennett-pass" and r["lv"] == "closed" and "2026-12-21T11:05" < r["t"] < "2026-12-21T11:35":
             r["lb"] = r["lb"].replace("losed", "losed southbound", 1)
+        if r.get("sn") == "In places" and (p_ := PASS_BY_SLUG.get(r["p"])):  # our misreading until 2026-12-21 (snow_spread()); drop after 2026-12-22
+            r["sn"] = snow_spread(wa_alerts.pass_report(r.get("road"), [], p_["route"])["surface"] if p_.get("wsdot_road") else r.get("road")) or r["sn"]
         past.setdefault(r["p"], []).append(dict(r, ch=r.get("cx") or r.get("ch")))  # the exact chain answer; "ch" is stored coarse
     nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h
