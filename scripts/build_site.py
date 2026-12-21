@@ -482,6 +482,9 @@ def no_cams_html(manifest, slug):
         return (f'<div><p class="note">No images this check: {name}’s camera server did not answer us. '
                 f'The cameras may still be working. Try the newest image{"" if len(miss) == 1 else "s"} from {name}:</p>'
                 f'<ul class="checklist">{items}</ul></div>')
+    if len(agency) == 1 and None not in agency and (said := card_words(miss, *agency)):  # the agency's word, not 'offline'
+        links = " ".join(f'<a href="{html.escape(m["url"])}" rel="noopener">{html.escape(m["title"])}</a>.' for m in miss[:4])
+        return f'<div><p class="note">{html.escape(said)} See {html.escape(*agency)}’s newest: {links}</p></div>'
     who = {next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), None) for m in miss}
     if not miss or None in who or not all("HTTP Error 403" in (m.get("error") or "") for m in miss):
         return '<p class="note">These cameras are offline right now.</p>'
@@ -489,6 +492,16 @@ def no_cams_html(manifest, slug):
     return (f'<div><p class="note">We can’t show these cameras right now: {name}’s camera server is refusing our requests. '
             f'The cameras may still be working. See the newest image{"" if len(miss) == 1 else "s"} on {name}:</p>'
             f'<ul class="checklist">{items}</ul></div>')
+
+
+def road_cards(manifest, slug, credit):
+    """Road pages: the cameras left out because the agency sent its 'unavailable' card (I-90 lost 3 of 10 without a word,
+    2026-12-21). '' when no camera is left: no_cams_html() says it then."""
+    cams = [m for m in (manifest or {}).get("cams", []) if m.get("pass") == slug]
+    dark = [dict(m, image=m["url"]) for m in cams if not m.get("saved") and m.get("problem") == "placeholder"]
+    if not dark or not any(m.get("saved") for m in cams):
+        return ""
+    return " " + missed_cams(dark, credit, lambda m: m["title"], {m["image"] for m in dark})
 
 
 def missed_cams(cams, credit, place, cards=()):
@@ -5424,7 +5437,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
 <p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each route; signs that only hold traffic or say \u201cwatch for snow\u201d are listed when in use. Wording from <a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 <h2>{e(short)} road webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from Caltrans. {e(c.get("cam_note", ""))}</p>
+<p class="note">Camera images from Caltrans. {e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], "Caltrans")}</p>
 {related_html}
 <h2>{e(fcp.get("name", short))} weather</h2>
 {weather_html(nws, fcp, f'Forecast from the National Weather Service, {e(fcp.get("note", ""))}', now_utc, tz, fcp.get("spot") or "this place") if fcp else ""}
@@ -5659,7 +5672,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
 <p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 {alerts_html}<h2>{e(short)} {stname} webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {c.get("order_words") or ("south to north" if c.get("order") == "south-north" else "west to east")}. {e(c.get("cam_note", ""))}</p>
+<p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {c.get("order_words") or ("south to north" if c.get("order") == "south-north" else "west to east")}. {e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], agency)}</p>
 {related_html}
 <!--ROADS-->
 <h2>Before you go</h2>
@@ -5834,7 +5847,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 <p class="note">{"West to east" if c.get("order") == "lon" else "South to north"}. Segments and wording from <a href="{link}">{dot}</a>, checked {report_time(late, checked, tz)}.</p>
 <h2>{e(c['short'])} Iowa webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from {dot} (<a href="{link}">511ia.org</a>), {"west to east" if c.get("order") == "lon" else "south to north"}.</p>
+<p class="note">Camera images from {dot} (<a href="{link}">511ia.org</a>), {"west to east" if c.get("order") == "lon" else "south to north"}.{road_cards(manifest, c["slug"], "Iowa DOT")}</p>
 <!--ROADS-->
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check closures and crashes on <a href="{link}">511ia.org</a> right before you leave.</li>
