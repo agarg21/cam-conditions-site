@@ -515,6 +515,7 @@
    "elev_ft": 7221,
    "route": "I-80",
    "cc_route": "I-80", "lcs": {"districts": [3], "mp": [134.6, 198.2], "km": 10, "from": "Colfax", "to": "Floriston"},
+   "ca_roads": {"hwy": "I 80", "words": ["Colfax", "Gold Run", "Alta", "Dutch Flat", "Emigrant Gap", "Yuba Gap", "Cisco", "Kingvale", "Soda Springs", "Donner", "Truckee", "Floriston", "Nevada State Line", "Applegate", "Nyack", "Baxter", "Drum Forebay", "Jct of SR 20"]},
    "between": "Sacramento and Reno",
    "read": true,
    "read_cams": [
@@ -591,6 +592,7 @@
    "elev_ft": 7382,
    "route": "US 50",
    "cc_route": "US-50", "lcs": {"districts": [3], "mp": [58.8, 103.7], "km": 10, "from": "Pollock Pines", "to": "South Lake Tahoe"},
+   "ca_roads": {"hwy": "US 50", "words": ["Pollock Pines", "Kyburz", "Strawberry", "Twin Bridges", "Echo Summit", "Meyers", "South Lake Tahoe", "Riverton", "Sly Park"]},
    "between": "Placerville and South Lake Tahoe",
    "read_cams": [
     0,
@@ -650,6 +652,7 @@
    "elev_ft": 4144,
    "route": "I-5",
    "cc_route": "I-5", "lcs": {"districts": [6, 7], "mp": [184.0, 220.8], "km": 25, "from": "Templin Highway", "to": "Highway 99"},
+   "ca_roads": {"hwy": "I 5", "words": ["Grapevine", "Gorman", "Lebec", "Frazier Park", "Tejon", "Castaic", "Templin", "Pyramid Lake", "Wheeler Ridge", "Jct of SR 99", "Jct of SR 138", "Parker Rd"]},
    "cc_km": 25,
    "between": "Santa Clarita and Bakersfield",
    "read_cams": [
@@ -687,6 +690,7 @@
    "elev_ft": 8047,
    "route": "US 395",
    "cc_route": "US-395", "lcs": {"districts": [9], "mp": [259.0, 285.5], "km": 15, "from": "Mammoth Lakes", "to": "Lee Vining"},
+   "ca_roads": {"hwy": "US 395", "words": ["Mammoth", "Jct of SR 203", "Crestview", "Deadman", "June Lake", "SR 158", "Lee Vining", "Mono Lake"]},
    "cc_km": 15,
    "between": "Mammoth Lakes and Lee Vining",
    "webcam": {
@@ -718,6 +722,7 @@
    "elev_ft": 8143,
    "route": "US 395",
    "cc_route": "US-395", "lcs": {"districts": [9], "mp": [285.4, 310.7], "km": 15, "from": "Lee Vining", "to": "Bridgeport"},
+   "ca_roads": {"hwy": "US 395", "words": ["Lee Vining", "Mono Lake", "Conway", "Bridgeport", "SR 167", "SR 270", "Virginia Lakes"]},
    "cc_km": 12,
    "between": "Lee Vining and Bridgeport",
    "webcam": {
@@ -789,6 +794,7 @@
    "elev_ft": 3945,
    "route": "I-5",
    "cc_route": "I-5", "lcs": {"districts": [2], "mp": [727.6, 748.0], "km": 10, "from": "Dunsmuir", "to": "Weed"},
+   "ca_roads": {"hwy": "I 5", "words": ["Dunsmuir", "Mt Shasta", "Mount Shasta", "Weed", "Black Butte", "Jct of SR 89", "Castella"]},
    "cc_km": 5,
    "between": "Mount Shasta and Weed",
    "read_cams": [
@@ -818,6 +824,7 @@
    "elev_ft": 4481,
    "route": "SR 89",
    "cc_route": "SR-89", "lcs": {"districts": [2], "mp": [233.0, 243.2], "km": 8, "from": "I-5", "to": "McCloud"},
+   "ca_roads": {"hwy": "SR 89", "words": ["McCloud", "Mt Shasta", "Mount Shasta", "Jct of I 5", "Snowmans", "Bartle"]},
    "cc_km": 6,
    "between": "Mount Shasta and McCloud",
    "webcam": {
@@ -843,6 +850,7 @@
    "elev_ft": 4325,
    "route": "SR 299",
    "cc_route": "SR-299", "lcs": {"districts": [2], "mp": [171.0, 189.0], "km": 15, "from": "Montgomery Creek", "to": "Burney"},
+   "ca_roads": {"hwy": "SR 299", "words": ["Montgomery Creek", "Burney", "Hatchet", "Round Mountain", "Big Bend"]},
    "cc_km": 6,
    "between": "Redding and Burney",
    "webcam": {
@@ -874,6 +882,7 @@
    "elev_ft": 5754,
    "route": "SR 36",
    "cc_route": "SR-36", "lcs": {"districts": [2], "mp": [223.2, 244.0], "km": 12, "from": "Westwood", "to": "Susanville"},
+   "ca_roads": {"hwy": "SR 36", "words": ["Westwood", "Susanville", "Fredonyer", "Jct of SR 44", "Jct of SR 147"]},
    "cc_km": 6,
    "between": "Westwood and Susanville",
    "read_cams": [
@@ -918,6 +927,7 @@
    "elev_ft": 7202,
    "route": "SR 267",
    "cc_route": "SR-267", "lcs": {"districts": [3], "mp": [0.0, 11.0], "km": 12, "from": "Truckee", "to": "Kings Beach"},
+   "ca_roads": {"hwy": "SR 267", "words": ["*"]},
    "cc_km": 8,
    "between": "Truckee and Kings Beach",
    "read_cams": [

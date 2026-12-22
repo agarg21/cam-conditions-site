@@ -9,7 +9,7 @@ page on two Caltrans districts (I-5) could even have said "No chain controls now
 Now: a feed that did not arrive is read from our copy for up to COPY_MAX, and the pages say from which check it is; after that they
 say the report did not load, never that there is none. Such a check adds no row to the status history (history.py).
 
-  files in keep/reports/: the feeds as collect.py saves them, cc_d<NN>.json (chain controls) and lcs_d<NN>.json (lane closures) per Caltrans district, index.json {name: run time}
+  files in keep/reports/: the feeds as collect.py saves them, cc_d<NN>.json (chain controls) and lcs_d<NN>.json (lane closures) per Caltrans district, ca_highways.json (Caltrans's highway text), index.json {name: run time}
 """
 import csv
 import json
@@ -20,6 +20,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
 
+import ca_roads
 import closures
 import signs
 
@@ -27,6 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "keep", "reports")
 UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
 CC_URL = "https://cwwp2.dot.ca.gov/data/d{d}/cc/ccStatusD{d:02d}.json"  # Caltrans chain controls, one file per district
+HW_NAME = "ca_highways.json"  # Caltrans's highway conditions text (ca_roads.py), one request for every highway we need
 LCS_URL = "https://cwwp2.dot.ca.gov/data/d{d}/lcs/lcsStatusD{d:02d}.csv"  # Caltrans lane closures (closures.py); the JSON is 6 times larger
 COPY_MAX = timedelta(minutes=60)  # chain rules change within the hour: an older copy is never shown as the report
 LOOKUP_MAX = timedelta(days=7)    # ODOT's code list (words for its codes) hardly ever changes and is not a report
@@ -52,6 +54,8 @@ SHAPE = {
 
 def usable(name, d):
     try:
+        if name == HW_NAME:  # a page without Caltrans's own time or without any highway is not its report
+            return d["n"] > 0 and d["t"] > 0
         if name.startswith("lcs_"):  # no closure on our roads is an answer; a list with no rows at all is not
             return d["n"] > 0 and d["t"] > 0
         return bool(SHAPE.get(name, lambda x: len(x["data"]) > 0)(d))
@@ -121,6 +125,12 @@ class Reports:
         for d in sorted(districts):
             self._settle(lcs_name(d), got.get(d))
         return {str(d): self.mem[lcs_name(d)] for d in districts}
+
+    def highways(self, hwys, tz, fetch=None):
+        """Caltrans's highway conditions text for these highways ('I 80', 'US 50'): ca_roads.parse() result, our copy, or None."""
+        got, _ = (fetch or (lambda url: _get(url, lambda b: ca_roads.parse(b, tz))))(ca_roads.URL.format(nums=ca_roads.nums(hwys)))
+        self._settle(HW_NAME, got)
+        return self.mem[HW_NAME]
 
     def caltrans(self, districts, fetch=None):
         """Chain-control rows of these districts: {district: rows} ([] when there is neither an answer nor a copy)."""
