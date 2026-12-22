@@ -15,4 +15,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-22T22:18-22:30Z Q9/D44: daily GA summary built (tools/ga-snapshot.mjs, ga-snapshot.yml 10:41Z); first run 403 'Data API not enabled' in GCP project 1000389056457 -> OWNER D47 (Claude in chat enables, then push ops/ga-request.json). Q38 strip read: 'for 48 of 51' at 21:50Z. Next: D43a day-2 list (Claude in chat); from 12-23 drop the 'drop after 12-22' history patches in build_site.py; Q39/Q40 GSC ~01-05. Credit empty.
+last_run: 2026-12-22T22:18-22:30Z Q9/D44: daily GA summary built (tools/ga-snapshot.mjs, ga-snapshot.yml 10:41Z); first run 403 'Data API not enabled' in GCP project 1000389056457 -> OWNER D47. Next: D43a day-2 list (Claude in chat); from 12-23 drop the 'drop after 12-22' history patches in build_site.py; Q39/Q40 GSC ~01-05. Credit empty.
