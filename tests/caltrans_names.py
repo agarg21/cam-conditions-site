@@ -77,7 +77,7 @@ donner += [row(r["cc"]["location"]["locationName"], r["cc"]["location"]["milepos
 st = b.caltrans_status("I-80", donner)
 check("held in one direction", (st["label"], [(k, v) for k, _, v in st["cc_stops"]]), ("All westbound traffic held at Truckee", [("All westbound traffic held", ["Truckee (westbound)"])]))
 check("a rule for each direction", st["cc_places"], "R-3 eastbound at 3 places, from Kingvale to Truckee; R-2 westbound at 3 places, from Rainbow to Donner Lake Interchange")
-check("trucks apart", st["restrictions"], [("Trucks", WORDS["MAX"])])
+check("trucks apart, with where", st["restrictions"], [("Trucks", "At 4 places, from Rainbow to Truckee (both directions): " + WORDS["MAX"])])
 segs = b.caltrans_segments(donner, area)
 check("the car rule wins over the truck row of the same sign", [s["kind"] for s in segs if s["where"] == "Truckee"], ["Chain controls R-3", "All traffic held"])
 check("board row", b.cc_spread(segs)[1], "Chain controls at 6 of 8 Caltrans checkpoints, strictest R-3 eastbound: required on all vehicles")
@@ -104,5 +104,15 @@ check("the same on I-80", b.cc_truck_words(WORDS["MAX"], "I-80"), WORDS["MAX"])
 spot = [{"where": w, "dir": d} for w, d in [("Alta", "westbound"), ("Nyack", "eastbound"), ("Truckee", "westbound"), ("Nevada state line - Gold Ranch", "westbound")]]
 check("many truck signs", b.cc_truck_spots("I-80", spot), "I-80 at 4 checkpoints, from Alta to the Nevada state line")
 check("few truck signs", b.cc_truck_spots("I-80", spot[:2]), "I-80 Alta (westbound); I-80 Nyack (eastbound)")
+# Donner at 00:16 PST on 2026-12-22: MAX at the summit signs, MIN only westbound at Eagle Lakes, screening at Applegate and Mogul. The page
+# listed "maximum" and "minimum" one under the other with no place.
+WORDS.update({"MIN": "Truck chain requirements are minimum for all trucks using Donner Summit.", "TS": "All trucks must stop at the chain check point."})
+st = b.caltrans_status("I-80", [row("Kingvale", 170.57, "MAX"), row("Kingvale", 170.37, "MAX", "West"), row("Eagle Lakes", 160, "MIN", "West"),
+                                row("Applegate", 125, "TS"), row("Mogul", 200, "TS", "West")])
+check("two truck rules, each with its place", st["restrictions"], [
+    ("Trucks", "At Applegate (eastbound) and Mogul (westbound): " + WORDS["TS"]), ("Trucks", "At Kingvale (both directions): " + WORDS["MAX"]),
+    ("Trucks", "Westbound at Eagle Lakes: " + WORDS["MIN"])])
+check("one direction, many signs", b.cc_truck_at([{"locationName": n, "milepost": str(m), "direction": "East"} for n, m in [("Drum", 150), ("Nyack", 160), ("Truckee", 184)]]),
+      "Eastbound at 3 places, from Drum to Truckee")
 print(f"{n - bad} of {n} right")
 sys.exit(bool(bad))

@@ -783,6 +783,29 @@ def cc_places(rows):
     return "; ".join(out)
 
 
+def cc_truck_at(locs):
+    """Where a truck rule stands, for a pass page: "Eastbound at Applegate", "At Eagle Lakes (westbound) and Mogul (eastbound)",
+    "At 10 places, from Drum to Truckee (both directions)". On 2026-12-22 Donner's page listed "Truck chain requirements are maximum ..."
+    and "... minimum ..." one under the other with no place: MAX stood at the summit signs, MIN only westbound at Eagle Lakes."""
+    on = sorted({(_num(l.get("milepost")) or 0, cc_short(cc_where(l)), DIRS.get(l.get("direction", ""), "")) for l in locs})
+    names = list(dict.fromkeys(n for _, n, _ in on))
+    names = [n.title() if n.isupper() else n for n in names]
+    dirs = {d for _, _, d in on}
+    way = cc_way(dirs)
+    if way:
+        at = cc_at([cc_where(l) for l in sorted(locs, key=lambda l: _num(l.get("milepost")) or 0)]) if len(names) < 3 else (
+            f" at {len(names)} places, from {names[0]} to {names[-1]}" if on[0][0] else f" at {len(names)} places")
+        return way[:1].upper() + way[1:] + at
+    if len(names) < 3:
+        each = {}
+        for _, n, d in on:
+            each.setdefault(n.title() if n.isupper() else n, []).append(d)
+        spots = [n + (f" ({cc_way(ds)})" if cc_way(ds) else " (both directions)" if len({d for d in ds if d}) > 1 else "") for n, ds in each.items()]
+        return "At " + " and ".join(spots)
+    span = f", from {names[0]} to {names[-1]}" if on[0][0] else ""
+    return f"At {len(names)} places{span}" + (" (both directions)" if len({d for d in dirs if d}) > 1 else "")
+
+
 def caltrans_status(route, cc_rows, near=None):
     """near = (lat, lon, km): only chain-control points within km of the summit (passes on long routes like I-5)."""
     def close(c):
@@ -817,8 +840,12 @@ def caltrans_status(route, cc_rows, near=None):
             spot = (spot.title() if spot.isupper() else spot) + (f" ({d})" if (d := DIRS.get(loc.get("direction", ""))) else "")
             stops.setdefault((CC_LEVELS.index(lv), -CC_CODES.get(code, (0, 0, 2))[2], kind, words), []).append(spot)
     # rules for trucks only (screening, held, turned around): their own line, as on the road pages, and they never colour the pass
-    trucks = sorted({r[1] for r in rows if r[0] in CC_TRUCKS and r[1]})
-    return {"road": " ".join(pick), "weather": "", "temp": "", "restrictions": [("Trucks", cc_truck_words(t, route)) for t in trucks],
+    trucks = {}
+    for r in rows:
+        if r[0] in CC_TRUCKS and r[1]:
+            trucks.setdefault(r[1], []).append(r[4])
+    return {"road": " ".join(pick), "weather": "", "temp": "", "restrictions": [("Trucks", f"{cc_truck_at(locs)}: {cc_truck_words(t, route)}")
+                                                                               for t, locs in sorted(trucks.items())],
             "updated": None, "chain_points": sum(r[0] != "W" for r in active), "label": label,
             "cc_top": cc_top, "cc_watch": next((r[1] for r in active if r[0] == "W"), ""),
             "cc_rule": next((r[1] for r in rows if cc_top and r[0] == cc_top and r[2] != "closed"), ""), "cc_places": cc_places(rows), "cc_none": none[0][1] if none else "",
