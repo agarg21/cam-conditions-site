@@ -81,5 +81,47 @@ check([r["where"] for r in rows], ["Iowa State Line (9 miles south of Albert Lea
 check(len(one), 2, "without mn_routes only I-35's own segments")
 check(b.closed_label(rows, "I-35"), "I-35 closed, Iowa State Line (9 miles south of Albert Lea) to I-35E; I-35W (Burnsville)", "I-35 closed headline")
 check(b.road_place("I-35W in Minneapolis at 50th Street"), "Minneapolis at 50th Street", "branch camera as a place")
+# Q42 run 3: the Minnesota hub tallies every segment statewide by class and leads with the worst
+for words, k in [("Normal driving conditions", "normal"), ("Very light snow on roadway", "light"),
+                 ("Wet pavement with icy patches", "light"), ("Light slush on roadway", "light"), ("Snow on roadway", "heavy"),
+                 ("Ice on roadway", "heavy"), ("Damp pavement with slick spots", "slick"), ("Some risk of frost on the roadway", "slick"), ("Travel not advised", "notravel"),
+                 ("Road closed", "closed"), ("Something new", "unknown")]:
+    check(b.mn_class(words), k, f"hub class of {words!r}")
+
+
+def feat3(lon, title, where, extra=""):
+    f = feat(lon, title, where)
+    f["description"] = f["description"].replace("</p>", f"<span data-test-desc-phrase='2'> {extra}</span>. </p>") if extra else f["description"]
+    return f
+
+
+FEED3 = {"data": {"mapFeaturesQuery": {"mapFeatures": [
+    feat3(-95.0, "US 12: Normal driving conditions.", "Between A and B", "There is fog and visibility is half a mile or less"),
+    feat3(-94.0, "MN 7: Light snow on roadway.", "Between C and D", "Snow is currently reported in the area"),
+    feat3(-93.0, "I-94: Snow on roadway.", "Between the start of I-94 (near Moorhead) and MN 34 (Barnesville)"),
+    feat3(-92.0, "US 2: Damp pavement.", "Between E and F")]}}}
+with tempfile.TemporaryDirectory() as d:
+    with open(os.path.join(d, "mn_winter_driving.json"), "w") as f:
+        json.dump(FEED3, f)
+    sw = b.mn_statewide(d)
+    with open(os.path.join(d, "mn_winter_driving.json"), "w") as f:
+        json.dump(FEED, f)
+    sw_closed = b.mn_statewide(d)
+check((sw["total"], sw["routes"], sw["cls"]), (4, 4, {"normal": 1, "light": 1, "heavy": 1, "slick": 1}), "hub tally")
+check([r["route"] for r in sw["rows"]], ["I-94", "MN 7", "US 2"], "hub rows worst first, normal left out")
+check(sw["rows"][0]["where"], "Moorhead to MN 34 (Barnesville)", "hub row place")
+check(sw["also"], {"There is fog and visibility is half a mile or less": 1, "Snow is currently reported in the area": 1},
+      "MnDOT's other sentences counted")
+b.REPORTS = None
+from datetime import datetime, timezone  # noqa: E402
+now = datetime(2026, 12, 22, 16, 19, tzinfo=timezone.utc)
+top, _ = b.mn_statewide_html(sw, "https://511mn.org/", (), now, [("I-94", "/roads/i-94-minnesota/", ("I-94",))])
+check("Snow, slush or ice on the road in places" in top, True, "hub verdict for snow on roadway")
+check("<dd>Snow on roadway on 1 of 1 segment</dd>" in top, True, "I-94 line in MnDOT's words")
+top3, _ = b.mn_statewide_html(sw, "https://511mn.org/", (), now, [("I-90", "/roads/i-90-minnesota/", ("I-90",))])
+check("<dd>Not in MnDOT’s winter driving report</dd>" in top3, True, "an interstate missing from the feed is never 'normal'")
+check("0 closed for snow or ice" in top and "0 travel not advised" in top, True, "closed and travel-not-advised chips always shown")
+top2, _ = b.mn_statewide_html(sw_closed, "https://511mn.org/", (), now, [("I-94", "/roads/i-94-minnesota/", ("I-94",))])
+check("Closed roads reported" in top2 and "<dd>Road closed on 1 of 3 segments</dd>" in top2, True, "hub closed verdict")
 print(f"{'all' if not bad else bad} {'right' if not bad else 'wrong'}")
 sys.exit(bool(bad))
