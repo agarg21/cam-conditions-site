@@ -1,0 +1,1602 @@
+[
+ {
+  "id": "001",
+  "path": "raw/2026-12-13/2211/homestake-pass/1.jpg",
+  "pass": "homestake-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-13T22:11:01.273784+00:00"
+ },
+ {
+  "id": "002",
+  "path": "raw/2026-12-03/2207/malad-summit/0.jpg",
+  "pass": "malad-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-03T22:07:25.158165+00:00"
+ },
+ {
+  "id": "003",
+  "path": "raw/2026-12-02/1659/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "state": "WY",
+  "cam": 0,
+  "when": "2026-12-02T16:59:58.039643+00:00"
+ },
+ {
+  "id": "004",
+  "path": "raw/2026-12-14/1540/sweetzer-summit/1.jpg",
+  "pass": "sweetzer-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T15:40:31.110427+00:00"
+ },
+ {
+  "id": "005",
+  "path": "raw/2026-12-04/2336/tejon-pass/1.jpg",
+  "pass": "tejon-pass",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-04T23:36:43.179161+00:00"
+ },
+ {
+  "id": "006",
+  "path": "raw/2026-12-02/2034/tollgate/0.jpg",
+  "pass": "tollgate",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-02T20:34:55.659191+00:00"
+ },
+ {
+  "id": "007",
+  "path": "raw/2026-12-12/1649/monida-pass/1.jpg",
+  "pass": "monida-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-12T16:49:02.140290+00:00"
+ },
+ {
+  "id": "008",
+  "path": "raw/2026-12-18/2137/wauconda-pass/0.jpg",
+  "pass": "wauconda-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-18T21:37:14.457940+00:00"
+ },
+ {
+  "id": "009",
+  "path": "raw/2026-12-08/1822/sexton-summit/1.jpg",
+  "pass": "sexton-summit",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-08T18:22:11.535842+00:00"
+ },
+ {
+  "id": "010",
+  "path": "raw/2026-12-04/1828/lewiston-hill/1.jpg",
+  "pass": "lewiston-hill",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-04T18:28:57.259247+00:00"
+ },
+ {
+  "id": "011",
+  "path": "raw/2026-12-05/1539/sweetzer-summit/1.jpg",
+  "pass": "sweetzer-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-05T15:39:54.441546+00:00"
+ },
+ {
+  "id": "012",
+  "path": "raw/2026-12-09/1818/satus-pass/1.jpg",
+  "pass": "satus-pass",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-09T18:18:29.256405+00:00"
+ },
+ {
+  "id": "013",
+  "path": "raw/2026-12-01/1815/stage-road-pass/0.jpg",
+  "pass": "stage-road-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-01T18:15:18.408457+00:00"
+ },
+ {
+  "id": "014",
+  "path": "raw/2026-12-06/2100/satus-pass/0.jpg",
+  "pass": "satus-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-06T21:00:45.200673+00:00"
+ },
+ {
+  "id": "015",
+  "path": "raw/2026-12-01/1815/loup-loup-pass/0.jpg",
+  "pass": "loup-loup-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-01T18:15:18.408457+00:00"
+ },
+ {
+  "id": "016",
+  "path": "raw/2026-12-21/1646/battle-mountain-summit/0.jpg",
+  "pass": "battle-mountain-summit",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-21T16:46:07.247802+00:00"
+ },
+ {
+  "id": "017",
+  "path": "raw/2026-12-01/2110/siskiyou-summit/0.jpg",
+  "pass": "siskiyou-summit",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-01T21:10:54.877312+00:00"
+ },
+ {
+  "id": "018",
+  "path": "raw/2026-12-02/1800/loup-loup-pass/0.jpg",
+  "pass": "loup-loup-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-02T18:00:05.276683+00:00"
+ },
+ {
+  "id": "019",
+  "path": "raw/2026-12-19/2140/lookout-pass/1.jpg",
+  "pass": "lookout-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-19T21:40:54.987484+00:00"
+ },
+ {
+  "id": "020",
+  "path": "raw/2026-12-03/2011/tollgate/1.jpg",
+  "pass": "tollgate",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-03T20:11:28.209811+00:00"
+ },
+ {
+  "id": "021",
+  "path": "raw/2026-12-15/1831/midvale-hill/0.jpg",
+  "pass": "midvale-hill",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-15T18:31:43.174345+00:00"
+ },
+ {
+  "id": "022",
+  "path": "raw/2026-12-13/2211/bozeman-pass/1.jpg",
+  "pass": "bozeman-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-13T22:11:01.273784+00:00"
+ },
+ {
+  "id": "023",
+  "path": "raw/2026-12-15/1831/black-butte-summit/1.jpg",
+  "pass": "black-butte-summit",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-15T18:31:43.174345+00:00"
+ },
+ {
+  "id": "024",
+  "path": "raw/2026-12-06/1802/lewiston-hill/1.jpg",
+  "pass": "lewiston-hill",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-06T18:02:14.322830+00:00"
+ },
+ {
+  "id": "025",
+  "path": "raw/2026-12-18/2107/lost-trail-pass/0.jpg",
+  "pass": "lost-trail-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-18T21:07:13.935587+00:00"
+ },
+ {
+  "id": "026",
+  "path": "raw/2026-12-15/2128/pine-creek-pass/1.jpg",
+  "pass": "pine-creek-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-15T21:28:13.598752+00:00"
+ },
+ {
+  "id": "027",
+  "path": "raw/2026-12-17/1848/highland-valley-summit/1.jpg",
+  "pass": "highland-valley-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-17T18:48:04.928723+00:00"
+ },
+ {
+  "id": "028",
+  "path": "raw/2026-12-05/2033/geneva-summit/0.jpg",
+  "pass": "geneva-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-05T20:33:48.760650+00:00"
+ },
+ {
+  "id": "029",
+  "path": "raw/2026-12-03/1642/donner-pass/2.jpg",
+  "pass": "donner-pass",
+  "state": "CA",
+  "cam": 2,
+  "when": "2026-12-03T16:42:17.064017+00:00"
+ },
+ {
+  "id": "030",
+  "path": "raw/2026-12-02/1800/white-pass/0.jpg",
+  "pass": "white-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-02T18:00:05.276683+00:00"
+ },
+ {
+  "id": "031",
+  "path": "raw/2026-12-17/2247/big-hole-pass/1.jpg",
+  "pass": "big-hole-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-17T22:47:51.433036+00:00"
+ },
+ {
+  "id": "032",
+  "path": "raw/2026-12-18/2107/horseshoe-bend-hill/0.jpg",
+  "pass": "horseshoe-bend-hill",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-18T21:07:13.935587+00:00"
+ },
+ {
+  "id": "033",
+  "path": "raw/2026-12-16/1736/homestake-pass/0.jpg",
+  "pass": "homestake-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-16T17:36:30.591154+00:00"
+ },
+ {
+  "id": "034",
+  "path": "raw/2026-12-21/1746/bozeman-pass/1.jpg",
+  "pass": "bozeman-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-21T17:46:19.744215+00:00"
+ },
+ {
+  "id": "035",
+  "path": "raw/2026-12-03/1820/bennett-pass/0.jpg",
+  "pass": "bennett-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-03T18:20:16.604761+00:00"
+ },
+ {
+  "id": "036",
+  "path": "raw/2026-12-13/1751/deadman-summit/0.jpg",
+  "pass": "deadman-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-13T17:51:56.947991+00:00"
+ },
+ {
+  "id": "037",
+  "path": "raw/2026-12-02/2251/donner-pass/0.jpg",
+  "pass": "donner-pass",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-02T22:51:12.985364+00:00"
+ },
+ {
+  "id": "038",
+  "path": "raw/2026-12-13/1940/stinkingwater-pass/0.jpg",
+  "pass": "stinkingwater-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-13T19:40:02.690159+00:00"
+ },
+ {
+  "id": "039",
+  "path": "raw/2026-12-05/1729/macdonald-pass/0.jpg",
+  "pass": "macdonald-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-05T17:29:53.193377+00:00"
+ },
+ {
+  "id": "040",
+  "path": "raw/2026-12-01/2009/georgetown-summit/0.jpg",
+  "pass": "georgetown-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-01T20:09:59.885597+00:00"
+ },
+ {
+  "id": "041",
+  "path": "raw/2026-12-02/1719/raynolds-pass/1.jpg",
+  "pass": "raynolds-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-02T17:19:08.706013+00:00"
+ },
+ {
+  "id": "042",
+  "path": "raw/2026-12-15/1955/bozeman-pass/0.jpg",
+  "pass": "bozeman-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-15T19:55:09.723574+00:00"
+ },
+ {
+  "id": "043",
+  "path": "raw/2026-12-01/2110/government-camp/0.jpg",
+  "pass": "government-camp",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-01T21:10:54.877312+00:00"
+ },
+ {
+  "id": "044",
+  "path": "raw/2026-12-19/2140/lost-trail-pass/0.jpg",
+  "pass": "lost-trail-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-19T21:40:54.987484+00:00"
+ },
+ {
+  "id": "045",
+  "path": "raw/2026-12-15/2302/lost-trail-pass/1.jpg",
+  "pass": "lost-trail-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-15T23:02:44.800541+00:00"
+ },
+ {
+  "id": "046",
+  "path": "raw/2026-12-01/1754/tollgate/0.jpg",
+  "pass": "tollgate",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-01T17:54:13.619272+00:00"
+ },
+ {
+  "id": "047",
+  "path": "raw/2026-12-12/1649/stinkingwater-pass/1.jpg",
+  "pass": "stinkingwater-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-12T16:49:02.140290+00:00"
+ },
+ {
+  "id": "048",
+  "path": "raw/2026-12-18/2322/battle-mountain-summit/1.jpg",
+  "pass": "battle-mountain-summit",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-18T23:22:23.147768+00:00"
+ },
+ {
+  "id": "049",
+  "path": "raw/2026-12-14/1913/lolo-pass/0.jpg",
+  "pass": "lolo-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T19:13:40.014852+00:00"
+ },
+ {
+  "id": "050",
+  "path": "raw/2026-12-02/1659/georgetown-summit/0.jpg",
+  "pass": "georgetown-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-02T16:59:58.039643+00:00"
+ },
+ {
+  "id": "051",
+  "path": "raw/2026-12-02/1719/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "state": "WY",
+  "cam": 1,
+  "when": "2026-12-02T17:19:08.706013+00:00"
+ },
+ {
+  "id": "052",
+  "path": "raw/2026-12-01/1636/donner-pass/2.jpg",
+  "pass": "donner-pass",
+  "state": "CA",
+  "cam": 2,
+  "when": "2026-12-01T16:36:38.637797+00:00"
+ },
+ {
+  "id": "053",
+  "path": "raw/2026-12-12/1811/bozeman-pass/0.jpg",
+  "pass": "bozeman-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-12T18:11:44.409037+00:00"
+ },
+ {
+  "id": "054",
+  "path": "raw/2026-12-02/2309/sweetzer-summit/0.jpg",
+  "pass": "sweetzer-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-02T23:09:06.422985+00:00"
+ },
+ {
+  "id": "055",
+  "path": "raw/2026-12-02/1800/stage-road-pass/0.jpg",
+  "pass": "stage-road-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-02T18:00:05.276683+00:00"
+ },
+ {
+  "id": "056",
+  "path": "raw/2026-12-09/2052/manastash-ridge/0.jpg",
+  "pass": "manastash-ridge",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-09T20:52:56.912081+00:00"
+ },
+ {
+  "id": "057",
+  "path": "raw/2026-12-03/1840/snoqualmie-pass/1.jpg",
+  "pass": "snoqualmie-pass",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-03T18:40:44.025897+00:00"
+ },
+ {
+  "id": "058",
+  "path": "raw/2026-12-04/1752/fourth-of-july-pass/0.jpg",
+  "pass": "fourth-of-july-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-04T17:52:20.386875+00:00"
+ },
+ {
+  "id": "059",
+  "path": "raw/2026-12-14/1913/border-summit/1.jpg",
+  "pass": "border-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T19:13:40.014852+00:00"
+ },
+ {
+  "id": "060",
+  "path": "raw/2026-12-05/1522/georgetown-summit/1.jpg",
+  "pass": "georgetown-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-05T15:22:34.590283+00:00"
+ },
+ {
+  "id": "061",
+  "path": "raw/2026-12-01/2110/stevens-pass/0.jpg",
+  "pass": "stevens-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-01T21:10:54.877312+00:00"
+ },
+ {
+  "id": "062",
+  "path": "raw/2026-12-09/2112/canyon-creek-pass/1.jpg",
+  "pass": "canyon-creek-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-09T21:12:14.522086+00:00"
+ },
+ {
+  "id": "063",
+  "path": "raw/2026-12-06/1725/fish-creek-summit/0.jpg",
+  "pass": "fish-creek-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-06T17:25:35.716490+00:00"
+ },
+ {
+  "id": "064",
+  "path": "raw/2026-12-04/2055/deadman-pass/1.jpg",
+  "pass": "deadman-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-04T20:55:25.357566+00:00"
+ },
+ {
+  "id": "065",
+  "path": "raw/2026-12-05/1842/big-hole-pass/1.jpg",
+  "pass": "big-hole-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-05T18:42:12.959559+00:00"
+ },
+ {
+  "id": "066",
+  "path": "raw/2026-12-09/2033/tejon-pass/0.jpg",
+  "pass": "tejon-pass",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-09T20:33:36.216194+00:00"
+ },
+ {
+  "id": "067",
+  "path": "raw/2026-12-03/2032/echo-summit/0.jpg",
+  "pass": "echo-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-03T20:32:18.390823+00:00"
+ },
+ {
+  "id": "068",
+  "path": "raw/2026-12-12/1709/flesher-pass/1.jpg",
+  "pass": "flesher-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-12T17:09:17.917563+00:00"
+ },
+ {
+  "id": "069",
+  "path": "raw/2026-12-01/2110/canyon-creek-pass/0.jpg",
+  "pass": "canyon-creek-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-01T21:10:54.877312+00:00"
+ },
+ {
+  "id": "070",
+  "path": "raw/2026-12-09/2052/black-butte-summit/0.jpg",
+  "pass": "black-butte-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-09T20:52:56.912081+00:00"
+ },
+ {
+  "id": "071",
+  "path": "raw/2026-12-13/1649/pine-creek-pass/1.jpg",
+  "pass": "pine-creek-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-13T16:49:46.330194+00:00"
+ },
+ {
+  "id": "072",
+  "path": "raw/2026-12-05/1900/lolo-pass/0.jpg",
+  "pass": "lolo-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-05T19:00:59.581920+00:00"
+ },
+ {
+  "id": "073",
+  "path": "raw/2026-12-15/2128/lolo-pass/1.jpg",
+  "pass": "lolo-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-15T21:28:13.598752+00:00"
+ },
+ {
+  "id": "074",
+  "path": "raw/2026-12-03/1738/kings-hill-pass/0.jpg",
+  "pass": "kings-hill-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-03T17:38:57.506520+00:00"
+ },
+ {
+  "id": "075",
+  "path": "raw/2026-12-07/2328/sexton-summit/0.jpg",
+  "pass": "sexton-summit",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-07T23:28:27.580277+00:00"
+ },
+ {
+  "id": "076",
+  "path": "raw/2026-12-17/2102/siskiyou-summit/1.jpg",
+  "pass": "siskiyou-summit",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-17T21:02:38.414358+00:00"
+ },
+ {
+  "id": "077",
+  "path": "raw/2026-12-21/1731/lookout-pass/1.jpg",
+  "pass": "lookout-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-21T17:31:24.796815+00:00"
+ },
+ {
+  "id": "078",
+  "path": "raw/2026-12-02/1739/conway-summit/0.jpg",
+  "pass": "conway-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-02T17:39:32.313110+00:00"
+ },
+ {
+  "id": "079",
+  "path": "raw/2026-12-01/1951/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "state": "WY",
+  "cam": 1,
+  "when": "2026-12-01T19:51:24.412083+00:00"
+ },
+ {
+  "id": "080",
+  "path": "raw/2026-12-02/1821/stage-road-pass/1.jpg",
+  "pass": "stage-road-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-02T18:21:59.316933+00:00"
+ },
+ {
+  "id": "081",
+  "path": "raw/2026-12-03/2130/echo-summit/1.jpg",
+  "pass": "echo-summit",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-03T21:30:42.792122+00:00"
+ },
+ {
+  "id": "082",
+  "path": "raw/2026-12-03/1759/tombstone-pass/0.jpg",
+  "pass": "tombstone-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-03T17:59:16.072668+00:00"
+ },
+ {
+  "id": "083",
+  "path": "raw/2026-12-01/2110/sherman-pass/0.jpg",
+  "pass": "sherman-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-01T21:10:54.877312+00:00"
+ },
+ {
+  "id": "084",
+  "path": "raw/2026-12-02/1800/conway-summit/1.jpg",
+  "pass": "conway-summit",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-02T18:00:05.276683+00:00"
+ },
+ {
+  "id": "085",
+  "path": "raw/2026-12-02/1659/geneva-summit/0.jpg",
+  "pass": "geneva-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-02T16:59:58.039643+00:00"
+ },
+ {
+  "id": "086",
+  "path": "raw/2026-12-14/2206/sexton-summit/1.jpg",
+  "pass": "sexton-summit",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-14T22:06:34.980154+00:00"
+ },
+ {
+  "id": "087",
+  "path": "raw/2026-12-01/2339/tejon-pass/0.jpg",
+  "pass": "tejon-pass",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-01T23:39:18.162678+00:00"
+ },
+ {
+  "id": "088",
+  "path": "raw/2026-12-02/2034/rogers-pass/1.jpg",
+  "pass": "rogers-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-02T20:34:55.659191+00:00"
+ },
+ {
+  "id": "089",
+  "path": "raw/2026-12-08/2109/hatchet-mountain-pass/0.jpg",
+  "pass": "hatchet-mountain-pass",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-08T21:09:13.876397+00:00"
+ },
+ {
+  "id": "090",
+  "path": "raw/2026-12-15/1934/raynolds-pass/1.jpg",
+  "pass": "raynolds-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-15T19:34:25.105864+00:00"
+ },
+ {
+  "id": "091",
+  "path": "raw/2026-12-15/2302/geneva-summit/1.jpg",
+  "pass": "geneva-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-15T23:02:44.800541+00:00"
+ },
+ {
+  "id": "092",
+  "path": "raw/2026-12-14/2228/raynolds-pass/0.jpg",
+  "pass": "raynolds-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-14T22:28:27.488686+00:00"
+ },
+ {
+  "id": "093",
+  "path": "raw/2026-12-15/2128/border-summit/1.jpg",
+  "pass": "border-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-15T21:28:13.598752+00:00"
+ },
+ {
+  "id": "094",
+  "path": "raw/2026-12-01/1835/stage-road-pass/1.jpg",
+  "pass": "stage-road-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-01T18:35:43.586488+00:00"
+ },
+ {
+  "id": "095",
+  "path": "raw/2026-12-03/2011/stevens-pass/1.jpg",
+  "pass": "stevens-pass",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-03T20:11:28.209811+00:00"
+ },
+ {
+  "id": "096",
+  "path": "raw/2026-12-11/1545/willow-creek-summit/1.jpg",
+  "pass": "willow-creek-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-11T15:45:06.569429+00:00"
+ },
+ {
+  "id": "097",
+  "path": "raw/2026-12-03/2358/snowmans-hill-summit/0.jpg",
+  "pass": "snowmans-hill-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-03T23:58:40.556114+00:00"
+ },
+ {
+  "id": "098",
+  "path": "raw/2026-12-15/1809/bennett-pass/0.jpg",
+  "pass": "bennett-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-15T18:09:43.160465+00:00"
+ },
+ {
+  "id": "099",
+  "path": "raw/2026-12-11/2239/pine-creek-pass/0.jpg",
+  "pass": "pine-creek-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-11T22:39:28.130923+00:00"
+ },
+ {
+  "id": "100",
+  "path": "raw/2026-12-03/1700/willamette-pass/0.jpg",
+  "pass": "willamette-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-03T17:00:30.351152+00:00"
+ },
+ {
+  "id": "101",
+  "path": "raw/2026-12-03/2032/donner-pass/0.jpg",
+  "pass": "donner-pass",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-03T20:32:18.390823+00:00"
+ },
+ {
+  "id": "102",
+  "path": "raw/2026-12-03/2111/manastash-ridge/0.jpg",
+  "pass": "manastash-ridge",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-03T21:11:14.397711+00:00"
+ },
+ {
+  "id": "103",
+  "path": "raw/2026-12-05/1824/lewiston-hill/0.jpg",
+  "pass": "lewiston-hill",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-05T18:24:04.650390+00:00"
+ },
+ {
+  "id": "104",
+  "path": "raw/2026-12-03/2011/snoqualmie-pass/0.jpg",
+  "pass": "snoqualmie-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-03T20:11:28.209811+00:00"
+ },
+ {
+  "id": "105",
+  "path": "raw/2026-12-14/2310/sherman-pass/1.jpg",
+  "pass": "sherman-pass",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-14T23:10:11.810229+00:00"
+ },
+ {
+  "id": "106",
+  "path": "raw/2026-12-03/2244/stevens-pass/0.jpg",
+  "pass": "stevens-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-03T22:44:26.273561+00:00"
+ },
+ {
+  "id": "107",
+  "path": "raw/2026-12-09/1558/fredonyer-pass/0.jpg",
+  "pass": "fredonyer-pass",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-09T15:58:35.074073+00:00"
+ },
+ {
+  "id": "108",
+  "path": "raw/2026-12-02/2013/rogers-pass/0.jpg",
+  "pass": "rogers-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-02T20:13:28.511491+00:00"
+ },
+ {
+  "id": "109",
+  "path": "raw/2026-12-06/2100/border-summit/0.jpg",
+  "pass": "border-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-06T21:00:45.200673+00:00"
+ },
+ {
+  "id": "110",
+  "path": "raw/2026-12-04/1810/fredonyer-pass/1.jpg",
+  "pass": "fredonyer-pass",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-04T18:10:20.073300+00:00"
+ },
+ {
+  "id": "111",
+  "path": "raw/2026-12-02/2034/fourth-of-july-pass/0.jpg",
+  "pass": "fourth-of-july-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-02T20:34:55.659191+00:00"
+ },
+ {
+  "id": "112",
+  "path": "raw/2026-12-08/1840/satus-pass/0.jpg",
+  "pass": "satus-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-08T18:40:17.475058+00:00"
+ },
+ {
+  "id": "113",
+  "path": "raw/2026-12-02/1739/midvale-hill/0.jpg",
+  "pass": "midvale-hill",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-02T17:39:32.313110+00:00"
+ },
+ {
+  "id": "114",
+  "path": "raw/2026-12-02/1739/monida-pass/1.jpg",
+  "pass": "monida-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-02T17:39:32.313110+00:00"
+ },
+ {
+  "id": "115",
+  "path": "raw/2026-12-03/1917/sweetzer-summit/0.jpg",
+  "pass": "sweetzer-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-03T19:17:10.985524+00:00"
+ },
+ {
+  "id": "116",
+  "path": "raw/2026-12-03/1840/rogers-pass/0.jpg",
+  "pass": "rogers-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-03T18:40:44.025897+00:00"
+ },
+ {
+  "id": "117",
+  "path": "raw/2026-12-04/2336/siskiyou-summit/1.jpg",
+  "pass": "siskiyou-summit",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-04T23:36:43.179161+00:00"
+ },
+ {
+  "id": "118",
+  "path": "raw/2026-12-17/2102/hatchet-mountain-pass/0.jpg",
+  "pass": "hatchet-mountain-pass",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-17T21:02:38.414358+00:00"
+ },
+ {
+  "id": "119",
+  "path": "raw/2026-12-07/2328/highland-valley-summit/0.jpg",
+  "pass": "highland-valley-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-07T23:28:27.580277+00:00"
+ },
+ {
+  "id": "120",
+  "path": "raw/2026-12-19/1555/lost-trail-pass/1.jpg",
+  "pass": "lost-trail-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-19T15:55:33.739885+00:00"
+ },
+ {
+  "id": "121",
+  "path": "raw/2026-12-01/2208/sherman-pass/1.jpg",
+  "pass": "sherman-pass",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-01T22:08:29.873586+00:00"
+ },
+ {
+  "id": "122",
+  "path": "raw/2026-12-09/2033/lolo-pass/1.jpg",
+  "pass": "lolo-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-09T20:33:36.216194+00:00"
+ },
+ {
+  "id": "123",
+  "path": "raw/2026-12-03/1953/santiam-pass/1.jpg",
+  "pass": "santiam-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-03T19:53:33.271107+00:00"
+ },
+ {
+  "id": "124",
+  "path": "raw/2026-12-05/1652/pine-creek-pass/0.jpg",
+  "pass": "pine-creek-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-05T16:52:51.099645+00:00"
+ },
+ {
+  "id": "125",
+  "path": "raw/2026-12-01/1815/kings-hill-pass/0.jpg",
+  "pass": "kings-hill-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-01T18:15:18.408457+00:00"
+ },
+ {
+  "id": "126",
+  "path": "raw/2026-12-03/1718/willow-creek-summit/0.jpg",
+  "pass": "willow-creek-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-03T17:18:28.314642+00:00"
+ },
+ {
+  "id": "127",
+  "path": "raw/2026-12-06/1743/highland-valley-summit/0.jpg",
+  "pass": "highland-valley-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-06T17:43:58.638033+00:00"
+ },
+ {
+  "id": "128",
+  "path": "raw/2026-12-02/2013/flesher-pass/0.jpg",
+  "pass": "flesher-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-02T20:13:28.511491+00:00"
+ },
+ {
+  "id": "129",
+  "path": "raw/2026-12-10/2050/echo-summit/0.jpg",
+  "pass": "echo-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-10T20:50:11.089047+00:00"
+ },
+ {
+  "id": "130",
+  "path": "raw/2026-12-14/1809/stinkingwater-pass/0.jpg",
+  "pass": "stinkingwater-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-14T18:09:14.681125+00:00"
+ },
+ {
+  "id": "131",
+  "path": "raw/2026-12-14/1726/homestake-pass/1.jpg",
+  "pass": "homestake-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-14T17:26:56.341430+00:00"
+ },
+ {
+  "id": "132",
+  "path": "raw/2026-12-21/1731/lookout-pass/0.jpg",
+  "pass": "lookout-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-21T17:31:24.796815+00:00"
+ },
+ {
+  "id": "133",
+  "path": "raw/2026-12-13/1813/government-camp/1.jpg",
+  "pass": "government-camp",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-13T18:13:19.560086+00:00"
+ },
+ {
+  "id": "134",
+  "path": "raw/2026-12-12/1856/macdonald-pass/0.jpg",
+  "pass": "macdonald-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-12T18:56:13.241540+00:00"
+ },
+ {
+  "id": "135",
+  "path": "raw/2026-12-02/1800/canyon-creek-pass/0.jpg",
+  "pass": "canyon-creek-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-02T18:00:05.276683+00:00"
+ },
+ {
+  "id": "136",
+  "path": "raw/2026-12-11/1545/fish-creek-summit/1.jpg",
+  "pass": "fish-creek-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-11T15:45:06.569429+00:00"
+ },
+ {
+  "id": "137",
+  "path": "raw/2026-12-02/1900/blewett-pass/0.jpg",
+  "pass": "blewett-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-02T19:00:08.790771+00:00"
+ },
+ {
+  "id": "138",
+  "path": "raw/2026-12-04/1810/horseshoe-bend-hill/0.jpg",
+  "pass": "horseshoe-bend-hill",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-04T18:10:20.073300+00:00"
+ },
+ {
+  "id": "139",
+  "path": "raw/2026-12-05/2339/tejon-pass/1.jpg",
+  "pass": "tejon-pass",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-05T23:39:30.736474+00:00"
+ },
+ {
+  "id": "140",
+  "path": "raw/2026-12-03/1759/deadman-pass/0.jpg",
+  "pass": "deadman-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-03T17:59:16.072668+00:00"
+ },
+ {
+  "id": "141",
+  "path": "raw/2026-12-17/1718/border-summit/0.jpg",
+  "pass": "border-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-17T17:18:01.225430+00:00"
+ },
+ {
+  "id": "142",
+  "path": "raw/2026-12-08/1552/georgetown-summit/1.jpg",
+  "pass": "georgetown-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-08T15:52:43.876051+00:00"
+ },
+ {
+  "id": "143",
+  "path": "raw/2026-12-08/1917/sexton-summit/0.jpg",
+  "pass": "sexton-summit",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-08T19:17:19.720251+00:00"
+ },
+ {
+  "id": "144",
+  "path": "raw/2026-12-01/2009/malad-summit/0.jpg",
+  "pass": "malad-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-01T20:09:59.885597+00:00"
+ },
+ {
+  "id": "145",
+  "path": "raw/2026-12-21/1731/fish-creek-summit/1.jpg",
+  "pass": "fish-creek-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-21T17:31:24.796815+00:00"
+ },
+ {
+  "id": "146",
+  "path": "raw/2026-12-01/1654/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "state": "WY",
+  "cam": 0,
+  "when": "2026-12-01T16:54:28.102478+00:00"
+ },
+ {
+  "id": "147",
+  "path": "raw/2026-12-19/1910/santiam-pass/1.jpg",
+  "pass": "santiam-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-19T19:10:25.140838+00:00"
+ },
+ {
+  "id": "148",
+  "path": "raw/2026-12-01/1815/snoqualmie-pass/0.jpg",
+  "pass": "snoqualmie-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-01T18:15:18.408457+00:00"
+ },
+ {
+  "id": "149",
+  "path": "raw/2026-12-01/1617/kings-hill-pass/1.jpg",
+  "pass": "kings-hill-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-01T16:17:58.387113+00:00"
+ },
+ {
+  "id": "150",
+  "path": "raw/2026-12-21/1627/santiam-pass/0.jpg",
+  "pass": "santiam-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-21T16:27:15.524966+00:00"
+ },
+ {
+  "id": "151",
+  "path": "raw/2026-12-07/1820/snowmans-hill-summit/0.jpg",
+  "pass": "snowmans-hill-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-07T18:20:20.611012+00:00"
+ },
+ {
+  "id": "152",
+  "path": "raw/2026-12-12/2213/big-hole-pass/0.jpg",
+  "pass": "big-hole-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-12T22:13:23.416657+00:00"
+ },
+ {
+  "id": "153",
+  "path": "raw/2026-12-04/1752/lewiston-hill/0.jpg",
+  "pass": "lewiston-hill",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-04T17:52:20.386875+00:00"
+ },
+ {
+  "id": "154",
+  "path": "raw/2026-12-20/1824/satus-pass/1.jpg",
+  "pass": "satus-pass",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-20T18:24:44.326118+00:00"
+ },
+ {
+  "id": "155",
+  "path": "raw/2026-12-01/1754/lookout-pass/0.jpg",
+  "pass": "lookout-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-01T17:54:13.619272+00:00"
+ },
+ {
+  "id": "156",
+  "path": "raw/2026-12-05/2052/raynolds-pass/0.jpg",
+  "pass": "raynolds-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-05T20:52:31.252138+00:00"
+ },
+ {
+  "id": "157",
+  "path": "raw/2026-12-20/1909/stevens-pass/1.jpg",
+  "pass": "stevens-pass",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-20T19:09:55.846805+00:00"
+ },
+ {
+  "id": "158",
+  "path": "raw/2026-12-15/1645/willow-creek-summit/0.jpg",
+  "pass": "willow-creek-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-15T16:45:34.280561+00:00"
+ },
+ {
+  "id": "159",
+  "path": "raw/2026-12-13/2021/ochoco-pass/0.jpg",
+  "pass": "ochoco-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-13T20:21:37.125349+00:00"
+ },
+ {
+  "id": "160",
+  "path": "raw/2026-12-02/1719/deadman-summit/0.jpg",
+  "pass": "deadman-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-02T17:19:08.706013+00:00"
+ },
+ {
+  "id": "161",
+  "path": "raw/2026-12-21/2245/macdonald-pass/1.jpg",
+  "pass": "macdonald-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-21T22:45:31.785204+00:00"
+ },
+ {
+  "id": "162",
+  "path": "raw/2026-12-03/2032/ochoco-pass/0.jpg",
+  "pass": "ochoco-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-03T20:32:18.390823+00:00"
+ },
+ {
+  "id": "163",
+  "path": "raw/2026-12-11/1627/willamette-pass/0.jpg",
+  "pass": "willamette-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-11T16:27:00.704864+00:00"
+ },
+ {
+  "id": "164",
+  "path": "raw/2026-12-20/1739/battle-mountain-summit/0.jpg",
+  "pass": "battle-mountain-summit",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-20T17:39:43.584355+00:00"
+ },
+ {
+  "id": "165",
+  "path": "raw/2026-12-11/1545/monida-pass/0.jpg",
+  "pass": "monida-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-11T15:45:06.569429+00:00"
+ },
+ {
+  "id": "166",
+  "path": "raw/2026-12-11/1836/tombstone-pass/0.jpg",
+  "pass": "tombstone-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-11T18:36:24.621577+00:00"
+ },
+ {
+  "id": "167",
+  "path": "raw/2026-12-04/1752/fourth-of-july-pass/1.jpg",
+  "pass": "fourth-of-july-pass",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-04T17:52:20.386875+00:00"
+ },
+ {
+  "id": "168",
+  "path": "raw/2026-12-03/2051/stinkingwater-pass/1.jpg",
+  "pass": "stinkingwater-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-03T20:51:07.314038+00:00"
+ },
+ {
+  "id": "169",
+  "path": "raw/2026-12-03/2111/blewett-pass/0.jpg",
+  "pass": "blewett-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-03T21:11:14.397711+00:00"
+ },
+ {
+  "id": "170",
+  "path": "raw/2026-12-21/1934/willow-creek-summit/1.jpg",
+  "pass": "willow-creek-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-21T19:34:25.658742+00:00"
+ },
+ {
+  "id": "171",
+  "path": "raw/2026-12-08/1858/sherman-pass/0.jpg",
+  "pass": "sherman-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-08T18:58:31.844897+00:00"
+ },
+ {
+  "id": "172",
+  "path": "raw/2026-12-02/1739/deadman-summit/1.jpg",
+  "pass": "deadman-summit",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-02T17:39:32.313110+00:00"
+ },
+ {
+  "id": "173",
+  "path": "raw/2026-12-15/2102/fredonyer-pass/1.jpg",
+  "pass": "fredonyer-pass",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-15T21:02:37.665201+00:00"
+ },
+ {
+  "id": "174",
+  "path": "raw/2026-12-10/2351/fredonyer-pass/0.jpg",
+  "pass": "fredonyer-pass",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-10T23:51:13.550386+00:00"
+ },
+ {
+  "id": "175",
+  "path": "raw/2026-12-01/2030/flesher-pass/1.jpg",
+  "pass": "flesher-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-01T20:30:47.475655+00:00"
+ },
+ {
+  "id": "176",
+  "path": "raw/2026-12-03/1917/rogers-pass/1.jpg",
+  "pass": "rogers-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-03T19:17:10.985524+00:00"
+ },
+ {
+  "id": "177",
+  "path": "raw/2026-12-12/1649/highland-valley-summit/1.jpg",
+  "pass": "highland-valley-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-12T16:49:02.140290+00:00"
+ },
+ {
+  "id": "178",
+  "path": "raw/2026-12-03/2321/brockway-summit/0.jpg",
+  "pass": "brockway-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-03T23:21:26.472240+00:00"
+ },
+ {
+  "id": "179",
+  "path": "raw/2026-12-01/2030/flesher-pass/0.jpg",
+  "pass": "flesher-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-01T20:30:47.475655+00:00"
+ },
+ {
+  "id": "180",
+  "path": "raw/2026-12-08/1552/fish-creek-summit/0.jpg",
+  "pass": "fish-creek-summit",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-08T15:52:43.876051+00:00"
+ },
+ {
+  "id": "181",
+  "path": "raw/2026-12-03/1759/santiam-pass/0.jpg",
+  "pass": "santiam-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-03T17:59:16.072668+00:00"
+ },
+ {
+  "id": "182",
+  "path": "raw/2026-12-02/1739/kings-hill-pass/1.jpg",
+  "pass": "kings-hill-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-02T17:39:32.313110+00:00"
+ },
+ {
+  "id": "183",
+  "path": "raw/2026-12-03/2225/siskiyou-summit/0.jpg",
+  "pass": "siskiyou-summit",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-03T22:25:55.382808+00:00"
+ },
+ {
+  "id": "184",
+  "path": "raw/2026-12-02/1719/geneva-summit/1.jpg",
+  "pass": "geneva-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-02T17:19:08.706013+00:00"
+ },
+ {
+  "id": "185",
+  "path": "raw/2026-12-05/2033/macdonald-pass/1.jpg",
+  "pass": "macdonald-pass",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-05T20:33:48.760650+00:00"
+ },
+ {
+  "id": "186",
+  "path": "raw/2026-12-03/1820/battle-mountain-summit/1.jpg",
+  "pass": "battle-mountain-summit",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-03T18:20:16.604761+00:00"
+ },
+ {
+  "id": "187",
+  "path": "raw/2026-12-05/1729/malad-summit/1.jpg",
+  "pass": "malad-summit",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-05T17:29:53.193377+00:00"
+ },
+ {
+  "id": "188",
+  "path": "raw/2026-12-04/2055/deadman-pass/0.jpg",
+  "pass": "deadman-pass",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-04T20:55:25.357566+00:00"
+ },
+ {
+  "id": "189",
+  "path": "raw/2026-12-20/1609/homestake-pass/0.jpg",
+  "pass": "homestake-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-20T16:09:19.259138+00:00"
+ },
+ {
+  "id": "190",
+  "path": "raw/2026-12-12/2131/black-butte-summit/0.jpg",
+  "pass": "black-butte-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-12T21:31:00.733215+00:00"
+ },
+ {
+  "id": "191",
+  "path": "raw/2026-12-20/2212/wauconda-pass/0.jpg",
+  "pass": "wauconda-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-20T22:12:53.232757+00:00"
+ },
+ {
+  "id": "192",
+  "path": "raw/2026-12-01/2339/conway-summit/0.jpg",
+  "pass": "conway-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-01T23:39:18.162678+00:00"
+ },
+ {
+  "id": "193",
+  "path": "raw/2026-12-03/2011/white-pass/0.jpg",
+  "pass": "white-pass",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-03T20:11:28.209811+00:00"
+ },
+ {
+  "id": "194",
+  "path": "raw/2026-12-01/2244/brockway-summit/0.jpg",
+  "pass": "brockway-summit",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-01T22:44:19.091640+00:00"
+ },
+ {
+  "id": "195",
+  "path": "raw/2026-12-03/1700/willamette-pass/1.jpg",
+  "pass": "willamette-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-03T17:00:30.351152+00:00"
+ },
+ {
+  "id": "196",
+  "path": "raw/2026-12-21/1816/willamette-pass/1.jpg",
+  "pass": "willamette-pass",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-21T18:16:19.196587+00:00"
+ },
+ {
+  "id": "197",
+  "path": "raw/2026-12-21/1552/big-hole-pass/0.jpg",
+  "pass": "big-hole-pass",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-21T15:52:51.826285+00:00"
+ },
+ {
+  "id": "198",
+  "path": "raw/2026-12-02/1739/tollgate/1.jpg",
+  "pass": "tollgate",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-02T17:39:32.313110+00:00"
+ },
+ {
+  "id": "199",
+  "path": "raw/2026-12-03/2302/monida-pass/0.jpg",
+  "pass": "monida-pass",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-03T23:02:09.841850+00:00"
+ },
+ {
+  "id": "200",
+  "path": "raw/2026-12-16/2219/government-camp/1.jpg",
+  "pass": "government-camp",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-16T22:19:20.847117+00:00"
+ }
+]
