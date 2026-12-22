@@ -1,0 +1,33 @@
+name: Swipe labelling batch (export)
+
+# Owner 2026-12-22: diverse images for the owner's swipe labeller; labels never touch this public repo.
+
+on:
+  push:
+    branches: [main]
+    paths: ['ops/swipe-request.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: swipe
+  cancel-in-progress: false
+
+jobs:
+  swipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet huggingface_hub pillow
+      - name: Run
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/swipe_batch.py
+      - name: Commit
+        run: |
+          git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
+          git add -A review/
+          git commit -m "Swipe batch: $(python3 -c "import json;r=json.load(open('ops/swipe-request.json'));print(r['mode'],r['set'])")" || exit 0
+          git pull --no-rebase -q && git push
