@@ -1650,7 +1650,8 @@
      "title": "I-90 at Lookout Pass, second view",
      "image": "https://511.idaho.gov/map/Cctv/519"
     }
-   ]
+   ],
+   "webcam": {"sides": ["west", "east"]}
   },
   {
    "slug": "fourth-of-july-pass",
@@ -1674,7 +1675,8 @@
      "title": "I-90 at Fourth of July summit, second view",
      "image": "https://511.idaho.gov/map/Cctv/533"
     }
-   ]
+   ],
+   "webcam": {"sides": ["west", "east"]}
   },
   {
    "slug": "lolo-pass",
@@ -1698,7 +1700,8 @@
      "title": "US 12 at Lolo Pass, second view",
      "image": "https://511.idaho.gov/map/Cctv/478"
     }
-   ]
+   ],
+   "webcam": {"sides": ["west", "east"]}
   },
   {
    "slug": "lost-trail-pass",
@@ -1722,7 +1725,8 @@
      "title": "US 93 at Lost Trail Pass, second view",
      "image": "https://511.idaho.gov/map/Cctv/430"
     }
-   ]
+   ],
+   "webcam": {"sides": ["south", "north"]}
   },
   {
    "slug": "monida-pass",
@@ -1746,7 +1750,8 @@
      "title": "I-15 at Monida, second view",
      "image": "https://511.idaho.gov/map/Cctv/398"
     }
-   ]
+   ],
+   "webcam": {"sides": ["south", "north"]}
   },
   {
    "slug": "lewiston-hill",
@@ -1770,7 +1775,8 @@
      "title": "US 95 at Lewiston Hill, pavement view",
      "image": "https://511.idaho.gov/map/Cctv/461"
     }
-   ]
+   ],
+   "webcam": {"sides": ["south", "north"]}
   },
   {
    "slug": "horseshoe-bend-hill",
@@ -1794,7 +1800,8 @@
      "title": "ID 55 at Horseshoe Bend Hill, southbound",
      "image": "https://511.idaho.gov/map/Cctv/328"
     }
-   ]
+   ],
+   "webcam": {"sides": ["south", "north"]}
   },
   {
    "slug": "malad-summit",
@@ -1818,7 +1825,8 @@
      "title": "I-15 at Malad Summit, pavement view",
      "image": "https://511.idaho.gov/map/Cctv/555"
     }
-   ]
+   ],
+   "webcam": {"sides": ["south", "north"]}
   },
   {
    "slug": "sweetzer-summit",
@@ -1842,7 +1850,8 @@
      "title": "I-84 at Sweetzer Summit, pavement view",
      "image": "https://511.idaho.gov/map/Cctv/365"
     }
-   ]
+   ],
+   "webcam": {"sides": ["west", "east"]}
   },
   {
    "slug": "pine-creek-pass",
@@ -1865,7 +1874,8 @@
      "title": "ID 31 at Pine Creek Pass, westbound",
      "image": "https://511.idaho.gov/map/Cctv/988"
     }
-   ]
+   ],
+   "webcam": {"sides": ["southwest", "northeast"]}
   },
   {
    "slug": "fish-creek-summit",
@@ -1889,7 +1899,8 @@
      "title": "US 30 at Fish Creek Summit, pavement view",
      "image": "https://511.idaho.gov/map/Cctv/851"
     }
-   ]
+   ],
+   "webcam": {"sides": ["west", "east"]}
   },
   {
    "slug": "georgetown-summit",
@@ -1913,7 +1924,8 @@
      "title": "US 30 at Georgetown Summit, pavement view",
      "image": "https://511.idaho.gov/map/Cctv/607"
     }
-   ]
+   ],
+   "webcam": {"sides": ["northwest", "south"]}
   },
   {
    "slug": "geneva-summit",
@@ -1937,7 +1949,8 @@
      "title": "US 89 at Geneva Summit, pavement view",
      "image": "https://511.idaho.gov/map/Cctv/512"
     }
-   ]
+   ],
+   "webcam": {"sides": ["west", "east"]}
   },
   {
    "slug": "border-summit",
@@ -1961,7 +1974,8 @@
      "title": "US 30 at Border Summit, pavement view",
      "image": "https://511.idaho.gov/map/Cctv/392"
     }
-   ]
+   ],
+   "webcam": {"sides": ["west", "east"]}
   },
   {
    "slug": "willow-creek-summit",
@@ -1985,7 +1999,8 @@
      "title": "US 93 at Willow Creek Summit, pavement view",
      "image": "https://511.idaho.gov/map/Cctv/369"
     }
-   ]
+   ],
+   "webcam": {"sides": ["southeast", "north"]}
   },
   {
    "slug": "highland-valley-summit",
@@ -2009,7 +2024,8 @@
      "title": "ID 21 at Highland Valley Summit, southbound",
      "image": "https://511.idaho.gov/map/Cctv/983"
     }
-   ]
+   ],
+   "webcam": {"sides": ["west", "northeast"]}
   },
   {
    "slug": "midvale-hill",
@@ -2033,7 +2049,8 @@
      "title": "US 95 at Midvale Hill, southbound",
      "image": "https://511.idaho.gov/map/Cctv/390"
     }
-   ]
+   ],
+   "webcam": {"sides": ["south", "north"]}
   },
   {
    "slug": "bozeman-pass",
@@ -2423,7 +2440,8 @@
      "image": "https://511.idaho.gov/map/Cctv/942"
     }
    ],
-   "read": true
+   "read": true,
+   "webcam": {"sides": ["west", "east"]}
   }
  ],
  "pending": [
