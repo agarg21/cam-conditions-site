@@ -1,4 +1,4 @@
-name: Archive index and pack (Q12b, D16a)
+name: Archive index, pack and thin (Q12b/c, D16, D40)
 
 on:
   push:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   index:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - run: pip install --quiet huggingface_hub pyarrow
@@ -30,10 +30,15 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: python3 scripts/archive_pack.py
+      - name: Thin packed days older than 20 days (D16b + D40; push with a 'thin' request, or nightly once thin_auto is on)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 scripts/archive_thin.py
       - name: Commit
         if: always()
         run: |
           git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
-          git add docs/plan/archive-measure.md docs/plan/archive-pack.md 2>/dev/null || git add docs/plan/archive-measure.md
+          for f in docs/plan/archive-measure.md docs/plan/archive-pack.md docs/plan/archive-thin.md; do [ -f "$f" ] && git add "$f"; done
           git commit -m "Archive measurement" || exit 0
           git pull --no-rebase -q && git push

@@ -6,9 +6,9 @@ For every complete UTC day under raw/ in the private HF dataset that the month's
   - read status/<date>.jsonl (+ the days either side) for the official level at each check
   - write one row per saved camera frame to index/<YYYY-MM>.parquet (one HF commit for all months touched)
 Each row: t, date, run, pass, cam, path, bytes, hash, dup (same picture as this camera's previous run),
-sun (solar elevation at the pass), light, lv (official level at that check), keep (what the 30-day policy
+sun (solar elevation at the pass), light, lv (official level at that check), keep (what the thinning policy (FULL_DAYS)
 would keep: "hourly" = the frame nearest :00 per camera-hour, "change" = within 1 h of an official-status
-change for the pass, "" = dropped after 30 days; labeled and reviewed sets are kept separately, not here).
+change for the pass, "" = dropped after FULL_DAYS days; labeled and reviewed sets are kept separately, not here).
 
 Also writes docs/plan/archive-measure.md: aggregates per day (counts and sizes only, public-safe).
 Nothing is packed, moved or deleted here (scripts/archive_pack.py packs; packed days are read from their shard index).
@@ -35,6 +35,7 @@ REPO = os.environ.get("HF_DATASET", "agarg20/conditionsnow-cams")
 REPORT = os.path.join(ROOT, "docs", "plan", "archive-measure.md")
 FRAME = re.compile(r"raw/(\d{4}-\d{2}-\d{2})/(\d{4})/([^/]+)/(\d+)\.jpg$")
 FREE_GB = 100
+FULL_DAYS = 20  # OWNER D40 (was 30, D16b); scripts/archive_thin.py thins older days
 PACKED_DAYS = set()  # filled in main()
 
 
@@ -166,10 +167,11 @@ def report(aggs, now):
         "# Archive measurement (Q12b)", "",
         f"Made {now:%Y-%m-%d %H:%MZ} by scripts/archive_index.py from the private dataset's file tree "
         "(sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.",
-        "Dup = the same picture as that camera's previous run (the DOT had not refreshed it). Kept after 30 days "
+        f"Dup = the same picture as that camera's previous run (the DOT had not refreshed it). Kept after {FULL_DAYS} days "
         "= what docs/plan/archive.md's policy would keep (frame nearest :00 per camera-hour, plus frames within "
-        "1 h of an official-status change); labeled and reviewed images are kept separately and not counted.", "",
-        "| day | runs | cameras | frames | images | mean | JSON files | JSON | dup frames | kept after 30 d | kept size |",
+        "1 h of an official-status change); labelled, reviewed, read and snow-hinted frames are also kept (archive_thin.py) "
+        "and not counted here.", "",
+        f"| day | runs | cameras | frames | images | mean | JSON files | JSON | dup frames | kept after {FULL_DAYS} d | kept size |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for a in days:
@@ -192,9 +194,9 @@ def report(aggs, now):
             f"- JSON by feed: " + ", ".join(f"{k} {mb(v)}" for k, v in sorted(last["feeds"].items(), key=lambda x: -x[1])[:6]) + ".",
             f"- Duplicates: {last['dup']:,} frames ({last['dup'] / n:.0%}, {mb(last['dup_bytes'])}) repeat the previous run's picture.",
             f"- Unthinned, {FREE_GB} GB lasts ~{FREE_GB * 1e9 / day_bytes:,.0f} days at this rate (ignores growth and what is already stored).",
-            f"- With the policy, a day older than 30 days shrinks to ~{mb(kept_day)} "
-            f"({(last['keep_hourly'] + last['keep_change']) / n:.0%} of frames): 30 days full ≈ {mb(30 * day_bytes)}, "
-            f"then +{mb(kept_day)}/day ≈ ~{max(0, (FREE_GB * 1e9 - 30 * day_bytes)) / kept_day / 30.4:,.0f} months more to {FREE_GB} GB.",
+            f"- With the policy, a day older than {FULL_DAYS} days shrinks to ~{mb(kept_day)} "
+            f"({(last['keep_hourly'] + last['keep_change']) / n:.0%} of frames): {FULL_DAYS} days full ≈ {mb(FULL_DAYS * day_bytes)}, "
+            f"then +{mb(kept_day)}/day ≈ ~{max(0, (FREE_GB * 1e9 - FULL_DAYS * day_bytes)) / kept_day / 30.4:,.0f} months more to {FREE_GB} GB.",
         ]
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     open(REPORT, "w").write("\n".join(lines) + "\n")
