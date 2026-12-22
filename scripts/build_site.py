@@ -3361,6 +3361,29 @@ def social(title, desc, path, image=None, image_alt=""):
     return out + f'<meta name="twitter:card" content="{"summary_large_image" if image else "summary"}">'
 
 
+GA_ID = "G-GX6CFY3E89"  # Google Analytics 4 (owner D44, 2026-12-22); measurement IDs are public by design
+
+
+def page_type(path):
+    """Coarse page kind sent with every analytics hit, so reports can compare passes, roads, states and camera pages."""
+    if path == "/":
+        return "home"
+    for prefix, kind in (("/passes/", "pass"), ("/roads/", "road"), ("/sources/", "sources"), ("/privacy/", "privacy")):
+        if path.startswith(prefix):
+            return kind
+    if path.startswith("/states/"):
+        return "state_cameras" if path.rstrip("/").endswith("/cameras") else "state"
+    return "other"
+
+
+def analytics_tag(path):
+    """GA4 only on the real site and never for automated browsers (our own Playwright checks set navigator.webdriver)."""
+    return (f'<script>(function(){{if(location.hostname!=="conditionsnow.com"||navigator.webdriver)return;'
+            f'var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id={GA_ID}";'
+            f'document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){{dataLayer.push(arguments);}};'
+            f'window.CN_PT="{page_type(path)}";gtag("js",new Date());gtag("config","{GA_ID}");}})();</script>')
+
+
 def head(title, desc, path, extra=None):
     extra = social(title, desc, path) if extra is None else extra
     return f"""<!DOCTYPE html>
@@ -3371,7 +3394,7 @@ def head(title, desc, path, extra=None):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;800&family=Public+Sans:wght@400;600&display=swap">
 <link rel="stylesheet" href="/styles.css">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#0f5c45"></head>
+<meta name="theme-color" content="#0f5c45">{analytics_tag(path)}</head>
 <body><header class="site-header"><div class="wrap"><a class="wordmark" href="/" aria-label="Conditions Now, home">{WORDMARK}<span class="wordmark__a">Conditions</span><span class="wordmark__b">Now</span></a>
 <nav><a href="/#passes">All passes</a></nav></div></header>
 <main class="wrap">"""
@@ -3380,7 +3403,7 @@ def head(title, desc, path, extra=None):
 FOOT = """</main><footer class="site-footer"><div class="wrap">
 <p>Camera images and official reports belong to the state transportation departments that publish them.
 Conditions change fast: always check official closures and chain rules before you drive.</p>
-<p><a href="/sources/">Data sources and disclaimers</a> · Questions or corrections: <a href="mailto:hello@conditionsnow.com">hello@conditionsnow.com</a></p>
+<p><a href="/sources/">Data sources and disclaimers</a> · <a href="/privacy/">Privacy</a> · Questions or corrections: <a href="mailto:hello@conditionsnow.com">hello@conditionsnow.com</a></p>
 </div></footer>
 <script>/* keep "x hours ago" true while the page stays open (the page itself is rebuilt every ~15 min) */
 (function(){function u(){var n=Date.now();document.querySelectorAll("[data-ago]").forEach(function(el){
@@ -3392,7 +3415,31 @@ var f=el.closest("figure");if(f&&m>30)f.classList.add("cam--old");});}
 u();setInterval(u,6e4);
 function o(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS")d.open=true;}
 addEventListener("hashchange",o);o();
-document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a)setTimeout(o,0);});})();</script></body></html>
+document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a)setTimeout(o,0);});})();</script>
+<script>/* D44 section tracker: seconds each part of the page is at least half on screen, sent when the page is hidden; camera and outbound taps. Totals only. */
+(function(){if(!window.gtag)return;
+var S=[["status",".verdict,.statusline"],["our_reading",".camread"],["summit_camera","figure.cam--lead,.daylight"],["cameras",".cams"],["last_hours",".strip"],
+["forecast_alerts",".outlook"],["history",".history"],["board",".board"]];
+var acc={},on={},els=[];
+function key(el){for(var i=0;i<S.length;i++)if(el.matches(S[i][1]))return S[i][0];return null;}
+S.forEach(function(s){document.querySelectorAll(s[1]).forEach(function(el){if(!el.parentElement.closest(s[1]))els.push(el);});});
+if(!els.length||!("IntersectionObserver" in window))return;
+function stop(k,now){if(on[k]){acc[k]=(acc[k]||0)+(now-on[k].t);delete on[k];}}
+var vis=new Map();
+function sync(){var now=Date.now(),want={};if(document.visibilityState==="visible")vis.forEach(function(v,el){if(v){var k=key(el);if(k)want[k]=1;}});
+Object.keys(on).forEach(function(k){if(!want[k])stop(k,now);});Object.keys(want).forEach(function(k){if(!on[k])on[k]={t:now};});}
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var h=innerHeight||1;
+vis.set(en.target,en.isIntersecting&&(en.intersectionRatio>=.5||en.intersectionRect.height>=h*.5));});sync();},{threshold:[0,.25,.5,.75,1]});
+els.forEach(function(el){io.observe(el);});
+function flush(){var now=Date.now();Object.keys(on).forEach(function(k){stop(k,now);});
+Object.keys(acc).forEach(function(k){var s=Math.round(acc[k]/1e3);if(s>=2)gtag("event","section_time",{section:k,seconds:s,page_type:window.CN_PT,transport_type:"beacon"});});acc={};}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush();sync();});
+addEventListener("pagehide",flush);
+document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)return;var host=null;
+for(var el=t;el&&el!==document.body;el=el.parentElement){var k=key(el);if(k){host=k;break;}}
+var f=t.closest("figure.cam");if(f)gtag("event","camera_open",{section:host||"other",page_type:window.CN_PT});
+var a=t.closest("a[href]");if(a&&a.hostname&&a.hostname!==location.hostname)gtag("event","outbound_link",{section:host||"other",link_domain:a.hostname,page_type:window.CN_PT,transport_type:"beacon"});});
+})();</script></body></html>
 """
 
 
@@ -7230,6 +7277,20 @@ We download camera images about every 15 minutes and serve our own copies, credi
         f.write(head("Data sources and disclaimers | Conditions Now",
                      "Where Conditions Now gets its camera images, road reports and forecasts.", "/sources/") + sources + FOOT)
     urls.append("/sources/")
+    privacy = """
+<h1>Privacy</h1>
+<p>Conditions Now uses Google Analytics to count visits: which pages people open, how they got here (for example from a search),
+the kind of device, the rough region, and how long each part of a page (cameras, road status, forecast) stays on screen.
+We use it only to decide which pages and sections to improve.</p>
+<p>Google Analytics sets cookies and does not give us names, email addresses or exact locations. We have turned off sharing
+this data with Google for other purposes, and we do not run ads or sell data.</p>
+<p>To opt out on any site that uses Google Analytics, use Google's <a href="https://tools.google.com/dlpage/gaoptout">opt-out browser add-on</a>
+or block cookies in your browser. The site works the same without them.</p>
+<p>Questions: <a href="mailto:hello@conditionsnow.com">hello@conditionsnow.com</a></p>
+"""
+    os.makedirs(os.path.join(SITE, "privacy"), exist_ok=True)
+    with open(os.path.join(SITE, "privacy", "index.html"), "w") as f:
+        f.write(head("Privacy | Conditions Now", "How Conditions Now counts visits with Google Analytics.", "/privacy/") + privacy + FOOT)
     changed = page_dates(urls, summary, new_rows, roads, cam_pages, fetched)
     with open(os.path.join(SITE, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

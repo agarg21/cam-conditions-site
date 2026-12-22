@@ -526,7 +526,7 @@
    MT also Bozeman, Homestake, MacDonald pass pages. Feeds: IA/NE CARS `/api/graphql`; SD/MT Iteris
    `*.cdn.iteris-atis.com/geojson/icons/metadata/icons.<layer>.geojson`. Targets: IA 40.5K, MT 27.1K, SD 6.6K, NE ~6K/mo.
 7. **Q8 Colorado.** blocked (waiting for CDOT reply to the 2026-11-27 request; owner reads hello@ mail).
-8. **Q9 Search Console.** open (unblocked by D34: daily read-only snapshot in ops/gsc-snapshots/, 10:17Z). READ 2026-12-07 08:20Z
+8. **Q9 Search Console.** open (unblocked by D34: daily read-only snapshot in ops/gsc-snapshots/, 10:17Z). READ 2026-12-07 08:20Z ALSO (D44, 2026-12-22): Google Analytics is live (G-GX6CFY3E89, property 571290093; section_time/camera_open/outbound_link events, custom dims section, page_type, link_domain, metric 'Section seconds'; family-tripwise-gsc-reader is Viewer). TODO: daily GA summary like the GSC snapshot (GA Data API runReport with GSC_SERVICE_ACCOUNT_JSON: by page path and section: visits, median engagement, section seconds, camera_open, outbound_link by link_domain; totals only to ops/ga-snapshots/). If the API answers 403 'not enabled', ask Claude in chat to enable the Google Analytics Data API in GCP project family-tripwise-seo.
    (first snapshot, data to 12-05): 28 days 105 clicks / 9,019 impressions, CTR 1.16%, avg position 15.2; sitemap OK, 83 URLs; inspection
    73/83 indexed. Unknown to Google: /passes/{teton-pass,wauconda-pass,siskiyou-summit,sexton-summit,stage-road-pass}/; discovered, not
    indexed: /passes/deadman-pass/, /roads/i-80-california/, /roads/i-90-washington/, /states/north-dakota/; /passes/sherman-pass/ inspection
