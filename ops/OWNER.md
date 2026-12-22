@@ -1,6 +1,7 @@
 # Owner decisions and questions (Conditions Now)
 
 ## Approved
+- 2026-12-22 (owner in chat, answered 2026-12-21 ~15:30 ET via Claude in chat) YES: D43a request indexing for changed pages too, at most 10 a day (Claude in chat, Search Console, owner's Chrome; never-read pages first, order in STATE to_index:); D43b read Settings > Crawl stats and write it down; D39 webcam template on the 18 Idaho 511 passes (existing cameras only, no extra Idaho requests); D41 read Caltrans highway conditions text (roads.dot.ca.gov, one page per highway, check Conditions of Use and robots.txt first, quote with its time); D40 keep full image detail 20 days instead of 30 (labelled/reviewed images and the hour around status changes stay). D42 (leave git history): owner did not tick it; treat as unanswered, change nothing. D25 Wyoming signatory/address: owner will answer 'tomorrow'. D37 ITD form: not sent yet.
 - D1 (2026-11-27) Operator runs every 2 hours in a cloud session; one item per run.
 - D35 (2026-12-07 07:06Z, owner: "lets keep using our model whereever we can if possible") DONE: config/student.json allow "all" (the
   student may answer on every pass, labelled or not; same guardrails, gates, spot checks and D21 rollback). Same message: owner OK to set
