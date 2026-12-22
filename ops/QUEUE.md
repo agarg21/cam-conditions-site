@@ -20,6 +20,9 @@
    CHECK at the first real one (so far synthetic data only): California chain controls (NWS: snow at Donner Sunday night 12-20; read Donner, /roads/lake-tahoe/, /roads/i-80-california/); ND 'No Travel Advised' / 'Closed';
    an NWS outage; a Hugging Face 429.
    READ + FIXED 2026-12-21 22:25Z (ac810bf): the first real ND 'Closed' (NDDOT, I-94 westbound Richardton to Antelope, MP 84-91, 3:53 PM CST): the page and the home board said only 'Closed' for all of I-94; now 'I-94 closed westbound, Richardton to Antelope' (closed_label(); Iowa too). 'Road closed? Yes' and the ND hub were right. STILL TO READ: ND 'No Travel Advised'.
+   READ + FIXED 2026-12-22 00:24Z (420227e): ODOT marked 'The rest area is closed at this time' (I-5 SB, MP 62.82, Manzanita rest area) as "Closure": from 2:45 PM PST
+   I-5 Oregon, Sexton, Stage Road, Canyon Creek and the home and OR boards said 'I-5 closed southbound'. Now a closed rest area, welcome center, sno-park or
+   weigh station is left out (wa_alerts.amenity_only(), ODOT and Idaho 511; strict: any other closure word keeps the row). History rows of the 3 passes repaired (drop after 12-23).
    READ + FIXED 2026-12-19 (cd248d5): the first real feed outage (Caltrans and NDDOT silent for the 06:09Z check). Reports were honest; all their cameras vanished. Now our last copy (< 3 h) stands in, with its own time and the reason; notes in queue-done-2026-12.md.
    READ 2026-12-19: the 08:24Z check was the next outage (Caltrans and NDDOT silent again, both together as at 06:09Z): 111 of 112 missed cameras stood in with their own times and the reason on 18 California and 2 ND pages. Works as built.
    FIX 2026-12-19 (e07d37f, 4dc329e): an NWS outlook has no end time ('Hydrologic Outlook until 12 PM' was only when the message expires), comes after warnings and says 'rivers and flooding'; statements and outlooks quote NWS's opening sentences (nws.said()); notes in queue-done-2026-12.md.
