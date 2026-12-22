@@ -183,7 +183,18 @@ async function main() {
   if (!raw) throw new Error("GSC_SERVICE_ACCOUNT_JSON is required.");
   const credentials = JSON.parse(raw);
   const tok = await token(credentials);
-  const { found, missing } = customNames(await api(`${PROPERTY}/metadata`, tok));
+  let meta;
+  try {
+    meta = await api(`${PROPERTY}/metadata`, tok);
+  } catch (err) {
+    // 2026-12-22: the Data API was not enabled in the service account's GCP project. Say so without a red run every day.
+    if (/ 403: .*(has not been used|is disabled|SERVICE_DISABLED)/s.test(String(err.message))) {
+      console.log("::warning::Google Analytics Data API is not enabled in the service account's GCP project; no snapshot (OWNER asks).");
+      return;
+    }
+    throw err;
+  }
+  const { found, missing } = customNames(meta);
   const snapshot = { schema_version: 1, site: "conditions-now", visibility: "public-summary", property: PROPERTY,
     collected_at: new Date().toISOString(), custom: found, custom_missing: missing, windows: {} };
   for (const w of windows()) snapshot.windows[w.name] = await windowReport(tok, w, found, allowedPaths);

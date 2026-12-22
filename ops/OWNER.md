@@ -154,6 +154,9 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D47 (2026-12-22 22:25Z, operator, Q9/D44; Claude in chat, 2 minutes) The daily GA summary (tools/ga-snapshot.mjs, workflow ga-snapshot.yml, 10:41Z daily) is built and the read-only account signs in, but Google answers
+  403 'Google Analytics Data API has not been used in project 1000389056457 before or it is disabled'. May Claude in chat enable the Google Analytics Data API (analyticsdata.googleapis.com) in that GCP project
+  (family-tripwise-seo, the reader's project) from the owner's Chrome, then push ops/ga-request.json? Recommend YES: $0, read-only, already covered by D44's 'a daily job can write totals'. Until then the job logs a warning and writes nothing.
 - D43 (2026-12-20 08:30Z, operator, search; the most useful question for traffic right now) Google has stopped re-reading the site. Of our 75 pages in its index, 73 were last read between 11-27 and 12-01 and
   2 around 12-10 (its own URL Inspection, ops/gsc-snapshots/2026-12-19.json); 18 pages were never read, among them I-80 California, I-90 Washington and all 4 camera pages. So the webcam pages (41 passes, from 12-09) and
   the new state pages (12-13) are not in Google's results yet. Two yes/no questions, both for Claude in chat in Search Console (D12 covers NEW pages only):
