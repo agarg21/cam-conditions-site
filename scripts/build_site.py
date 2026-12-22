@@ -257,14 +257,17 @@ def summit_strips(passes, fetched):
                 if re.fullmatch(r"\d{4}", n):
                     folders.append((datetime(d.year, d.month, d.day, int(n[:2]), int(n[2:]), tzinfo=timezone.utc),
                                     f"raw/{d.isoformat()}/{n}"))
-        picked = pick_strip_folders(folders, fetched)
+        # Every run in the window, then the picks per pass (2026-12-22): Idaho 511 refuses most runs, and a global pick
+        # took the run nearest each target even when only a run 6 min further off had that pass's image, so the 18 Idaho
+        # pages showed no strip although our archive held 2 Idaho frames in the 3 h (15:55Z and 18:21Z).
+        window = [f for f in folders if fetched - back <= f[0] < fetched - timedelta(minutes=1)]
 
         def manifest(f):
             with open(hfraw.local(f"{f[1]}/manifest.json")) as fh:
                 return f, json.load(fh)
-        jobs = []
+        seen_in = {}  # slug -> {folder: (folder time, job)}
         with cf.ThreadPoolExecutor(6) as ex:
-            for fut in cf.as_completed([ex.submit(manifest, f) for f in picked], timeout=STRIP_BUDGET_S / 2):
+            for fut in cf.as_completed([ex.submit(manifest, f) for f in window], timeout=STRIP_BUDGET_S / 2):
                 try:
                     (ft, folder), m = fut.result()
                     run_t = datetime.fromisoformat(m["fetched_at"])
@@ -277,7 +280,14 @@ def summit_strips(passes, fetched):
                             t = datetime.fromisoformat(c["lm"]) if c.get("lm") else run_t
                         except ValueError:
                             t = run_t
-                        jobs.append((c["pass"], f'{folder}/{c["pass"]}/{c["cam"]}.jpg', t, bool(c.get("lm")), run_t, w[1]))
+                        seen_in.setdefault(c["pass"], {})[folder] = (
+                            ft, (c["pass"], f'{folder}/{c["pass"]}/{c["cam"]}.jpg', t, bool(c.get("lm")), run_t, w[1]))
+        jobs, used = [], set()
+        for slug, have in seen_in.items():
+            for ft, folder in pick_strip_folders([(v[0], k) for k, v in have.items()], fetched):
+                jobs.append(have[folder][1])
+                used.add(folder)
+        picked = used
 
         def get(job):
             slug, path, t, has_lm, run_t, url = job
