@@ -127,6 +127,22 @@ def ramp_only(msg):
     return bool(_RAMP_SHUT.search(msg)) and not says_shut(msg)
 
 
+_AMENITY = r"(?:safety )?rest areas?|welcome cent(?:er|re)s?|sno-?parks?|weigh stations?|ports? of entry|viewpoints?|visitor cent(?:er|re)s?"
+_AMENITY_SHUT = re.compile(rf"\b(?:{_AMENITY})\b(?:\s+(?:and|&)\s+(?:the\s+)?(?:{_AMENITY}))?(?:\s+(?:at|on|near|for|in)\s+[^.;]{{0,40}}?)?\s+"
+                           r"(?:(?:is|are|has been|have been|remains?|will remain)\s+)?(?:now\s+|currently\s+|temporarily\s+)?closed\b", re.I)
+
+
+def amenity_only(msg):
+    """What is closed is a rest area, a welcome center, a sno-park or a weigh station, never the road. ODOT marks such a row "Closure":
+    on 2026-12-21 'The rest area is closed at this time' (I-5 southbound, MP 62.82, the Manzanita rest area) made I-5 Oregon, Sexton,
+    Stage Road and Canyon Creek say 'I-5 closed southbound'. Strict: once the closed amenity is taken out, nothing else in the words may
+    speak of a closure or a block, else the row stays as it was."""
+    if not _AMENITY_SHUT.search(msg or ""):
+        return False
+    rest = _AMENITY_SHUT.sub(" ", msg)
+    return not re.search(r"\bclos(?:ed|ing|ures?)\b|\bblock|\bimpassable\b|\balternate route\b|\bdetour\b", rest, re.I)
+
+
 _CLOS = re.compile(r"\bclos(?:ed|ures?)\b", re.I)
 _CLAUSE = re.compile(r"[;\n]|, (?=and |but |while |with )|\b(?:and|but|while)\b(?=[^.;]*\b(?:clos(?:ed|ures?)|re-?opened|(?:is|are) open)\b)", re.I)  # "eastbound is closed and westbound has reopened"
 _LESS = re.compile(r"\b(?:ramps?|shoulders?|rest areas?|sno-?parks?|parking|chain-?up|restrooms?|campgrounds?|trails?|viewpoints?|areas?|(?:left|right|center|middle|one|two|single|climbing|"

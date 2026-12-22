@@ -22,6 +22,7 @@ CLOSED, SEE, LISTED, OUT = "closed", "see", "listed", "left out"  # the headline
 CASES = [  # Idaho 511's own words (2026-12-18), then made up in its style
     (event("Road Construction on ramp from I-90 Westbound to SH-41. All lanes closed. 11/9/2026 8:00 PM PT to 12/31/2026 5:00 AM PT", True), OUT),
     (event("Utility work on I-84 Westbound Near Indian Creek (MP 67). All Ramps Closed.", False, "roadwork"), OUT),
+    (event("Rest area closed on I-84 Eastbound at Bliss (MP 133).", True, road="I-84 Eastbound"), OUT),  # made up: ODOT marked one "Closure" on 2026-12-21
     (event("Minor Animal on Roadway on US-95 Northbound from W Palouse River Dr (MP 340.0) to W Palouse River Dr (MP 334).", False, "generalInfo"), LISTED),
     (event("Crash on I-90 Eastbound from Exit 5 to Exit 0. All lanes closed.", True, "accidentsAndIncidents"), CLOSED),
     (event("Closure on I-90 Eastbound from Mullan on-ramp (MP 69) to Montana State Line (MP 74). All lanes closed.", True), CLOSED),

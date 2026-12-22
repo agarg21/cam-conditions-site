@@ -73,6 +73,12 @@ CASES = [  # (row, what the page must do, its headline). ODOT's own words first:
     (row("VH", "370", "8", "Closure with Detour", "The off-ramp is closed. Follow detour."), NONE, None),
     (row("RW", "336", "8", "Closure with Detour", "Bridge work is occurring. The road is closed from 9 p.m. to 5 a.m. Follow detour."), SEE, None),
     (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour.", mp=(80, None)), NONE, None),  # past the stretch
+    # 2026-12-21 22:36 PST, I-5 southbound MP 62.82 (the Manzanita rest area), marked "Closure": I-5 Oregon, Sexton, Stage Road and
+    # Canyon Creek said 'I-5 closed southbound' for 1 h 40 min. A closed rest area is not the road.
+    (row("MS", "465", "4", "Closure", "The rest area is closed at this time", way="SB"), NONE, None),
+    (row("MS", "7", "4", "Closure", "Rest area closed due to snow.", way="SB"), NONE, None),
+    (row("VH", "370", "4", "Closure", "A crash near the Manzanita rest area has closed the highway. Use an alternate route", way="SB"), CLOSED, "Closed southbound"),
+    (row("MS", "465", "4", "Closure", "The rest area is closed. Use an alternate route", way="SB"), CLOSED, "Closed southbound"),  # words beyond the rest area: as before
 ]
 bad = 0
 for data, want, label in CASES:

@@ -137,6 +137,8 @@ def rows(data, now):
         if len(ms) == 2 and ms[0] > ms[1] and ends[1]:  # entered from the far end: "MP 58 to 85" needs its places in that order too (US 26, 2026-12-21)
             ends.reverse()
         msg = " ".join(re.sub(r"(?<![.!?])$", ".", t.strip()) for t in (r.get("headline"), r.get("comments")) if (t or "").strip())
+        if wa_alerts.amenity_only(msg):  # 'The rest area is closed at this time', marked "Closure" (I-5 at MP 62.82, 2026-12-21): not the road
+            continue
         if closed and _RAMP.search(msg) and not wa_alerts.says_shut(msg):  # a closed ramp is not a closed highway
             closed = False
         planned = kind in PLANNED or bool(closed and r.get("cross-street-only"))

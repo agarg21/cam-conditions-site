@@ -6387,6 +6387,12 @@ def build():
     hubs = hub_states(passes)
     past, new_rows, changes, fc_notes, page_caps, fc_gaps = {}, [], {}, {}, {}, set()  # fc_gaps: no NWS alerts or forecast
     old_rows = hist.load(fetched)
+    before = {}  # drop after 2026-12-23: ODOT's closed rest area (I-5 SB, MP 62.82) read as 'I-5 closed southbound' (amenity_only()); the rows say what they said before it
+    for r in sorted(old_rows, key=lambda x: x["t"]):
+        if r["lv"] != "closed":
+            before[r["p"]] = dict(r)
+        elif r["p"] in ("sexton-summit", "stage-road-pass", "canyon-creek-pass") and "2026-12-21T22:30" < r["t"] < "2026-12-22T01:45" and (b4 := before.get(r["p"])):
+            r.update(lv=b4["lv"], lb=b4["lb"], op=b4["op"])
     for r in old_rows:
         if r["p"] == "bennett-pass" and r["lv"] == "closed" and "2026-12-21T08:00" < r["t"] < "2026-12-21T09:30":
             r.update(lv="snowice", lb=LEVELS["snowice"][1], op="No closure reported")  # our misreading: US 26 was closed, not OR 35; drop after 2026-12-22

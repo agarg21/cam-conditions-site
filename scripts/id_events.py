@@ -92,6 +92,8 @@ def rows(data, now, tz):
         # "Road Construction on ramp from I-90 Westbound to SH-41. All lanes closed." But a full closure of the highway that names a ramp as its end stays
         if re.search(r"\bramps?\b", msg, re.I) and (not full or re.search(r"\bon (?:the )?(?:\w+[- ])?ramps?\b", msg, re.I) or wa_alerts.ramp_only(msg)):
             continue
+        if wa_alerts.amenity_only(msg):  # a closed rest area or weigh station, even under the full-closure flag, is not the road
+            continue
         if re.search(r"Mon, Tue, Wed, Thu, Fri, Sat, Sun: Paused all day", msg):  # a project on hold
             continue
         work = kind == "roadwork"
