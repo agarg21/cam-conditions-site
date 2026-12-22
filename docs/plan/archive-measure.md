@@ -1,9 +1,9 @@
 # Archive measurement (Q12b)
 
-Made 2026-12-22 12:06Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
-Dup = the same picture as that camera's previous run (the DOT had not refreshed it). Kept after 30 days = what docs/plan/archive.md's policy would keep (frame nearest :00 per camera-hour, plus frames within 1 h of an official-status change); labeled and reviewed images are kept separately and not counted.
+Made 2026-12-22 18:21Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
+Dup = the same picture as that camera's previous run (the DOT had not refreshed it). Kept after 20 days = what docs/plan/archive.md's policy would keep (frame nearest :00 per camera-hour, plus frames within 1 h of an official-status change); labelled, reviewed, read and snow-hinted frames are also kept (archive_thin.py) and not counted here.
 
-| day | runs | cameras | frames | images | mean | JSON files | JSON | dup frames | kept after 30 d | kept size |
+| day | runs | cameras | frames | images | mean | JSON files | JSON | dup frames | kept after 20 d | kept size |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 2026-11-26 | 3 | 15 | 45 | 1 MB | 27 KB | 6 | 0 MB | 0 (0%) | 45 (100%) | 1 MB |
 | 2026-11-27 | 91 | 44 | 3,435 | 136 MB | 40 KB | 437 | 56 MB | 0 (0%) | 934 (27%) | 38 MB |
@@ -39,4 +39,4 @@ Dup = the same picture as that camera's previous run (the DOT had not refreshed 
 - JSON by feed: manifest.json 17 MB, idaho_winterroads.json 14 MB, iowa_winter_driving.json 10 MB, wsdot_road_alerts.json 4 MB, odot_incidents.json 2 MB, nd_roads.json 2 MB.
 - Duplicates: 3,688 frames (11%, 417 MB) repeat the previous run's picture.
 - Unthinned, 100 GB lasts ~51 days at this rate (ignores growth and what is already stored).
-- With the policy, a day older than 30 days shrinks to ~524 MB (30% of frames): 30 days full ≈ 58.56 GB, then +524 MB/day ≈ ~3 months more to 100 GB.
+- With the policy, a day older than 20 days shrinks to ~524 MB (30% of frames): 20 days full ≈ 39.04 GB, then +524 MB/day ≈ ~4 months more to 100 GB.
