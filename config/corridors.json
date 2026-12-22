@@ -2229,6 +2229,203 @@
      "lon": -92.74365
     }
    ]
+  },
+  {
+   "slug": "i-35-minnesota",
+   "name": "I-35 in Minnesota",
+   "short": "I-35",
+   "state": "MN",
+   "route": "I-35",
+   "mn_routes": [
+    "I-35",
+    "I-35E",
+    "I-35W"
+   ],
+   "source": "mn-511",
+   "between": "from the Iowa line south of Albert Lea through the Twin Cities (I-35W through Minneapolis, I-35E through Saint Paul) to Duluth",
+   "order": "south-north",
+   "tz": "America/Chicago",
+   "scope_note": "MnDOT draws I-35 in as few segments as the conditions allow, and titles its two branches through the Twin Cities apart: those rows start with I-35E or I-35W.",
+   "cam_note": "One view of each multi-view MnDOT camera, the one along the road.",
+   "cams": [
+    {
+     "title": "I-35 at Twin Lakes, milepost 1",
+     "image": "https://public.carsprogram.org/cameras/MN/C30298-v4",
+     "lat": 43.50833,
+     "lon": -93.35447
+    },
+    {
+     "title": "I-35 in Albert Lea north of I-90",
+     "image": "https://public.carsprogram.org/cameras/MN/C30584",
+     "lat": 43.69527,
+     "lon": -93.3194
+    },
+    {
+     "title": "I-35 at Medford, milepost 52",
+     "image": "https://public.carsprogram.org/cameras/MN/C30333-v2",
+     "lat": 44.2258,
+     "lon": -93.27706
+    },
+    {
+     "title": "I-35 at Little Chicago, milepost 70",
+     "image": "https://public.carsprogram.org/cameras/MN/C30198-v5",
+     "lat": 44.47874,
+     "lon": -93.29184
+    },
+    {
+     "title": "I-35 in Lakeville at Kenwood Trail",
+     "image": "https://public.carsprogram.org/cameras/MN/C603",
+     "lat": 44.69782,
+     "lon": -93.28808
+    },
+    {
+     "title": "I-35W in Minneapolis at 50th Street",
+     "image": "https://public.carsprogram.org/cameras/MN/C618",
+     "lat": 44.91254,
+     "lon": -93.27467
+    },
+    {
+     "title": "I-35E in Saint Paul at Kellogg Boulevard",
+     "image": "https://public.carsprogram.org/cameras/MN/C034",
+     "lat": 44.94667,
+     "lon": -93.10432
+    },
+    {
+     "title": "I-35 at Columbus north of the I-35W junction",
+     "image": "https://public.carsprogram.org/cameras/MN/C056",
+     "lat": 45.23001,
+     "lon": -93.02797
+    },
+    {
+     "title": "I-35 at Rush City, milepost 157",
+     "image": "https://public.carsprogram.org/cameras/MN/C30301-v2",
+     "lat": 45.64289,
+     "lon": -92.99218
+    },
+    {
+     "title": "I-35 at Hinckley, milepost 181",
+     "image": "https://public.carsprogram.org/cameras/MN/C30449-v2",
+     "lat": 45.98516,
+     "lon": -92.94842
+    },
+    {
+     "title": "I-35 at Askov, milepost 198",
+     "image": "https://public.carsprogram.org/cameras/MN/C30302-v4",
+     "lat": 46.21231,
+     "lon": -92.83761
+    },
+    {
+     "title": "I-35 at Moose Lake, milepost 216",
+     "image": "https://public.carsprogram.org/cameras/MN/C30431-v3",
+     "lat": 46.45274,
+     "lon": -92.73
+    },
+    {
+     "title": "I-35 at the Atkinson bridge, milepost 231",
+     "image": "https://public.carsprogram.org/cameras/MN/C30469-v2",
+     "lat": 46.62783,
+     "lon": -92.5317
+    },
+    {
+     "title": "I-35 on Thompson Hill, milepost 247",
+     "image": "https://public.carsprogram.org/cameras/MN/C30452-v3",
+     "lat": 46.71671,
+     "lon": -92.24916
+    },
+    {
+     "title": "I-35 in Duluth at 5th Avenue",
+     "image": "https://public.carsprogram.org/cameras/MN/C30219",
+     "lat": 46.78162,
+     "lon": -92.1021
+    }
+   ]
+  },
+  {
+   "slug": "i-90-minnesota",
+   "name": "I-90 in Minnesota",
+   "short": "I-90",
+   "state": "MN",
+   "route": "I-90",
+   "source": "mn-511",
+   "between": "from the South Dakota line near Beaver Creek through Worthington, Fairmont, Albert Lea and Austin to La Crescent on the Wisconsin line",
+   "order": "west-east",
+   "tz": "America/Chicago",
+   "scope_note": "MnDOT draws I-90 in as few segments as the conditions allow: when it is the same for 100 miles, that is one segment.",
+   "cam_note": "One view of each multi-view MnDOT camera, the one along the road.",
+   "cams": [
+    {
+     "title": "I-90 at Beaver Creek, milepost 4",
+     "image": "https://public.carsprogram.org/cameras/MN/C30303-v2",
+     "lat": 43.60844,
+     "lon": -96.37798
+    },
+    {
+     "title": "I-90 at Magnolia, milepost 21.6",
+     "image": "https://public.carsprogram.org/cameras/MN/C30339-v3",
+     "lat": 43.63762,
+     "lon": -96.09327
+    },
+    {
+     "title": "I-90 at Rushmore, milepost 35",
+     "image": "https://public.carsprogram.org/cameras/MN/C30304-v5",
+     "lat": 43.63766,
+     "lon": -95.76993
+    },
+    {
+     "title": "I-90 at Lakefield, milepost 67",
+     "image": "https://public.carsprogram.org/cameras/MN/C30305-v2",
+     "lat": 43.63816,
+     "lon": -95.11873
+    },
+    {
+     "title": "I-90 at Welcome, milepost 93.7",
+     "image": "https://public.carsprogram.org/cameras/MN/C30340-v2",
+     "lat": 43.68095,
+     "lon": -94.61519
+    },
+    {
+     "title": "I-90 at Blue Earth, milepost 119",
+     "image": "https://public.carsprogram.org/cameras/MN/C30306-v1",
+     "lat": 43.66189,
+     "lon": -94.12325
+    },
+    {
+     "title": "I-90 near Wells",
+     "image": "https://public.carsprogram.org/cameras/MN/C30341-v2",
+     "lat": 43.65816,
+     "lon": -93.72762
+    },
+    {
+     "title": "I-90 at the I-35 junction in Albert Lea",
+     "image": "https://public.carsprogram.org/cameras/MN/C30585",
+     "lat": 43.68344,
+     "lon": -93.31995
+    },
+    {
+     "title": "I-90 at Dexter, milepost 195",
+     "image": "https://public.carsprogram.org/cameras/MN/C30307-v1",
+     "lat": 43.727,
+     "lon": -92.68078
+    },
+    {
+     "title": "I-90 at Eyota, milepost 226",
+     "image": "https://public.carsprogram.org/cameras/MN/C30308-v2",
+     "lat": 43.95514,
+     "lon": -92.20514
+    },
+    {
+     "title": "I-90 at Ridgeway, milepost 261",
+     "image": "https://public.carsprogram.org/cameras/MN/C30309-v2",
+     "lat": 43.91144,
+     "lon": -91.54354
+    },
+    {
+     "title": "I-90 at La Crescent, milepost 276",
+     "image": "https://public.carsprogram.org/cameras/MN/C30338-v2",
+     "lat": 43.85785,
+     "lon": -91.30343
+    }
+   ]
   }
  ]
 }

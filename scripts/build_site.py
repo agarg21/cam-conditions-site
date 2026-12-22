@@ -1597,23 +1597,31 @@ def mn_where(t):
 
 def mn_segments(run_dir, c):
     """Every MnDOT winter-driving segment on the corridor's route (mn_winter_driving.json: classic.511mn.org's map answer,
-    the same CARS platform as Iowa's), west to east by the middle of its box. MnDOT's title wording ("Light snow on roadway")
-    is the condition; its "Between ..." sentence is the place. No update time and no mileposts in the feed."""
+    the same CARS platform as Iowa's), in road order by the middle of its box: west to east, or south to north for
+    "order": "south-north" (I-35). MnDOT's title wording ("Light snow on roadway") is the condition; its "Between ..."
+    sentence is the place. No update time and no mileposts in the feed. "mn_routes" adds branches MnDOT titles apart
+    (I-35E through Saint Paul and I-35W through Minneapolis on the I-35 page); their rows name the branch first."""
     data = load_run_json(run_dir, "mn_winter_driving.json")
     feats = (((data or {}).get("data") or {}).get("mapFeaturesQuery") or {}).get("mapFeatures") or []
+    routes = c.get("mn_routes") or [c["route"]]
     rows = []
     for f in feats:
         title = f.get("title") or f.get("tooltip") or ""
-        if not title.startswith(c["route"] + ":"):
+        route = next((r for r in routes if title.startswith(r + ":")), None)
+        if not route:
             continue
         kind = title.split(":", 1)[1].strip().rstrip(".") or "No report"
         d = f.get("description") or ""
         first = re.search(r"<p>(.*?)<span", d, re.S)
-        where = mn_where(strip_tags(first.group(1)).rstrip(". ")) if first else c["route"]
+        where = mn_where(strip_tags(first.group(1)).rstrip(". ")) if first else route
+        if route != c["route"]:
+            where = f"{route}: {where}"
         bb = f.get("bbox") or [0, 0, 0, 0]
         lv = mn_level(kind)
-        rows.append({"mp": None, "mp2": None, "dir": "", "where": where, "lon": (bb[0] + bb[2]) / 2, "cond": kind, "kind": kind,
-                     "lv": lv, "updated": None, "expired": False, "hot": mn_rank(kind)})
+        rows.append({"mp": None, "mp2": None, "dir": "", "where": where, "lon": (bb[0] + bb[2]) / 2, "lat": (bb[1] + bb[3]) / 2,
+                     "cond": kind, "kind": kind, "lv": lv, "updated": None, "expired": False, "hot": mn_rank(kind)})
+    if c.get("order") == "south-north":
+        return sorted(rows, key=lambda r: (r["lat"], r["where"]))
     return sorted(rows, key=lambda r: r["lon"])
 
 
@@ -2986,7 +2994,7 @@ def road_place(title):
     t = re.sub(r"\s*\((between|View|near) .*\)|\s*\(\d\)$", "", t)
     if m := re.fullmatch(r"I-\d+ at MP ([\d.]+)(?: \(Looking \w+\))?", t):  # WSDOT, no name given
         return f"milepost {m[1]}"
-    t = re.sub(r"^(I-|US |OR |SR )\d+( at MP [\d.]+:?)?\s*(at (the )?|in |on )?", "", t).replace(" @ ", " at ").strip(" ,")
+    t = re.sub(r"^(I-|US |OR |SR )\d+[EW]?( at MP [\d.]+:?)?\s*(at (the )?|in |on )?", "", t).replace(" @ ", " at ").strip(" ,")
     t = re.sub(r" (\(I-\d+[^)]*\)|\((US|OR|SR) \d+[^)]*\))$", "", t)
     t = re.sub(r"^near (?:[^()]* \((.*)\)|(.*))$", lambda m: m[1] or m[2], t)  # "near I-5 (Goshen)" -> "Goshen"
     head_, _, tail = (t, "", "") if "(" in t else t.partition(", ")  # "Hood River, exit 64" -> "Hood River"; "Adams St, West Des Moines" -> the town
@@ -5935,7 +5943,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     related_html = (f'<h2>Pass pages on {e(short)}</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
     trail = [("All passes", "/"), (stname, f"/states/{hub_slug(st_code)}/"), (short, None)]
-    direction = c.get("order_words") or ("South to north by milepost" if c.get("order") == "south-north" else
+    direction = c.get("order_words") or (("South to north" + ("" if c["source"] == "mn-511" else " by milepost")) if c.get("order") == "south-north" else
                                          "West to east" + ("" if c.get("order") == "west-east" else " by milepost"))
     body = f"""
 {crumbs_html(trail)}
@@ -7307,7 +7315,7 @@ if state in cam_pages else ""}{nws_line}</div>{nws_card}
         body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} road conditions</h1>
-<p>{e(dot_name)}'s road report{" for every highway segment statewide" if sw else ""} and live cameras for {e(" and ".join(shorts))}, checked about every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late([{"ND": "nd_roads.json", "MN": "mn_winter_driving.json"}[st]]), dot_name, dot_link, dot_link.split("//")[1].rstrip("/"), CORRIDOR_TZ, cls="board-intro__fc") if st in ("ND", "MN") else ""}{nws_line}</div>
+<p>{e(dot_name)}'s road report{" for every highway segment statewide" if sw else ""} and live cameras for {e(", ".join(shorts[:-1]) + " and " + shorts[-1] if len(shorts) > 2 else " and ".join(shorts))}, checked about every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late([{"ND": "nd_roads.json", "MN": "mn_winter_driving.json"}[st]]), dot_name, dot_link, dot_link.split("//")[1].rstrip("/"), CORRIDOR_TZ, cls="board-intro__fc") if st in ("ND", "MN") else ""}{nws_line}</div>
 {top_html or nws_card}
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{corridor_rows.get(st, "")}</ul></section>
 {rest_html}
