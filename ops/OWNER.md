@@ -172,6 +172,7 @@
   our private image archive grows ~1.8 GB a day instead of ~1.35. Free Hugging Face storage (100 GB, ~20 GB used) would then fill about 2027-03-10 instead
   of late April, even with the 30-day thinning you approved (D16b). Keep full detail for 20 days instead of 30? Recommend YES: $0, and labelled or reviewed
   images and the hour around every status change stay. The other way is a paid plan (price not checked). Nothing is deleted until you answer.
+  DONE 2026-12-22 18:22Z (operator, ea0352e/848701c): 11-26..12-01 thinned (3,433 -> 1,833 MB in the tree); nightly from now on. Space comes back at the first monthly squash (D16b).
 - D39 (2026-12-15 02:30Z, operator, Q38/Q34) Roll the webcam-first template to the 18 Idaho 511 passes (17 Idaho + Teton) now, instead of waiting for
   Idaho's image block to clear? They are the only passes still on the old layout and bring 74 of our 168 search clicks (28 days to 12-12, GSC
   12-14). The block is still on and off: 13 of 59 completed collects from 12-14 06:05Z to 12-15 01:57Z got every Idaho image (22%); the longest gap was

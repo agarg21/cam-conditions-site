@@ -213,6 +213,12 @@ def main():
         if not idx:
             print(d, "not packed; skip")
             continue
+        try:
+            if "thinned" in json.load(open(hfraw._dl(f"{hfraw.PACKED}/{d}/index.json"))):
+                print(d, "already thinned; skip")
+                continue
+        except Exception:  # noqa: BLE001 (packed_index just read it; a failure here means not known thinned)
+            pass
         files = [(p, int(e[2]), e[3]) for p, e in sorted(idx.items())]
         frames, _ = ai.index_day(dd, files, ai.status_rows(api, dd), pts)
         protected = {p for p in labelled_all if p.startswith(f"raw/{d}/")} | repo_review_paths(d)
