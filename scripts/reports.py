@@ -47,6 +47,9 @@ SHAPE = {
     "mdt_road_conditions.json": lambda d: isinstance(d, dict) and len(d) > 20,
     "iowa_winter_driving.json": lambda d: (isinstance(d["data"]["mapFeaturesQuery"]["mapFeatures"], list)
                                             and not d["data"]["mapFeaturesQuery"].get("error")),
+    # MnDOT lists its "Normal" segments too (~430 statewide on 2026-12-22): a short list is a broken answer, not clear roads
+    "mn_winter_driving.json": lambda d: (len(d["data"]["mapFeaturesQuery"]["mapFeatures"]) > 50
+                                          and not d["data"]["mapFeaturesQuery"].get("error")),
     "nd_roads.json": lambda d: len(d["features"]) > 0,
     "nd_alerts.json": lambda d: isinstance(d["features"], list),
 }

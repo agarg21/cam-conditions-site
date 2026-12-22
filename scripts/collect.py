@@ -12,6 +12,7 @@ Writes to out/<UTC date>/<UTC time>/:
   odot_incidents.json           ODOT TripCheck incidents: crashes, closures, road work (needs ODOT_KEY; slimmed by or_incidents.slim)
   mdt_road_conditions.json      MDT (511MT) road-condition code per highway segment (public, no key)
   iowa_winter_driving.json      Iowa DOT (511ia.org) winter driving segments for the corridors' routes (public, no key; D13)
+  mn_winter_driving.json        MnDOT (511mn.org) winter driving segments statewide (public, no key; OWNER D46)
   wsdot_road_alerts.json        WSDOT road reports, incidents, construction and closures (public ArcGIS layer, no key)
   nd_roads.json, nd_alerts.json NDDOT road-condition segments and alerts (published GeoJSON, no key; D23; geometry and other routes dropped)
 
@@ -88,6 +89,16 @@ def iowa_body():
         "layerSlugs": ["winterDriving"], "nonClusterableUris": ["dashboard"]}}}).encode()
 
 
+MN_GRAPHQL = "https://classic.511mn.org/api/graphql"  # what classic.511mn.org's map reads (same CARS platform as Iowa; OWNER D46)
+
+
+def mn_body():
+    """One POST for every MnDOT winter-driving segment in Minnesota (about 430, ~200 KB; filtered by route at build time)."""
+    return json.dumps({"query": IOWA_QUERY, "variables": {"input": {
+        "north": 49.4, "south": 43.4, "east": -89.4, "west": -97.3, "zoom": 8,
+        "layerSlugs": ["winterDriving"], "nonClusterableUris": ["dashboard"]}}}).encode()
+
+
 def public_feeds(passes):
     """Keyless official condition feeds, fetched only when a ready pass or corridor uses them."""
     feeds = {}
@@ -97,6 +108,8 @@ def public_feeds(passes):
         feeds["wsdot_road_alerts.json"] = (WSDOT_ALERTS, {})
     if any(p.get("source") == "iowa-511" for p in passes):
         feeds["iowa_winter_driving.json"] = (IOWA_GRAPHQL, {"Content-Type": "application/json"}, iowa_body())
+    if any(p.get("source") == "mn-511" for p in passes):
+        feeds["mn_winter_driving.json"] = (MN_GRAPHQL, {"Content-Type": "application/json"}, mn_body())
     if any(p.get("source") == "nd-rcrs" for p in passes):
         feeds.update({k: (u, {}) for k, u in ND_FEEDS.items()})
     return feeds
@@ -261,7 +274,9 @@ def last_modified(url):
 # Servers whose Last-Modified is the photo's own time: it matches the time printed on the image to within a few minutes (read
 # on all 387 images 2026-12-16). Idaho 511 stamps every answer with the moment we ask, Iowa DOT re-stamps its files: Monida
 # Pass sent its 4:42 AM photo all morning as brand new. Those two get no "lm"; same_since (keep.py seen) covers them.
-TIMED_HOSTS = ("cwwp2.dot.ca.gov", "tripcheck.com", "images.wsdot.wa.gov", "mt.cdn.iteris-atis.com", "www.dot.nd.gov")
+# MnDOT's images on public.carsprogram.org (2026-12-22, 37 images): Last-Modified within 0-6 minutes after the time printed on them.
+TIMED_HOSTS = ("cwwp2.dot.ca.gov", "tripcheck.com", "images.wsdot.wa.gov", "mt.cdn.iteris-atis.com", "www.dot.nd.gov",
+               "public.carsprogram.org")
 RESTAMP = timedelta(minutes=10)  # an image time this much later than our first copy of the same photo is a new stamp, not a new photo
 OLD_IMG_MIN = 30  # an image older than this is greyed, marked "Old image" and never read (pages, read_cams)
 IDAHO_BAR = 0.09  # Idaho 511 adds a black bar with its own clock (9% of the height, under the photo): not part of the photo
