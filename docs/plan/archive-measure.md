@@ -1,6 +1,6 @@
 # Archive measurement (Q12b)
 
-Made 2026-12-21 12:21Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
+Made 2026-12-22 12:06Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
 Dup = the same picture as that camera's previous run (the DOT had not refreshed it). Kept after 30 days = what docs/plan/archive.md's policy would keep (frame nearest :00 per camera-hour, plus frames within 1 h of an official-status change); labeled and reviewed images are kept separately and not counted.
 
 | day | runs | cameras | frames | images | mean | JSON files | JSON | dup frames | kept after 30 d | kept size |
@@ -30,12 +30,13 @@ Dup = the same picture as that camera's previous run (the DOT had not refreshed 
 | 2026-12-18 | 94 | 383 | 31,590 | 1.72 GB | 54 KB | 534 | 48 MB | 1,446 (5%) | 9,813 (31%) | 503 MB |
 | 2026-12-19 | 96 | 383 | 32,242 | 1.73 GB | 54 KB | 576 | 53 MB | 1,574 (5%) | 10,082 (31%) | 524 MB |
 | 2026-12-20 | 91 | 385 | 30,248 | 1.63 GB | 54 KB | 556 | 51 MB | 1,490 (5%) | 9,770 (32%) | 519 MB |
+| 2026-12-21 | 109 | 382 | 34,566 | 1.90 GB | 55 KB | 628 | 56 MB | 3,688 (11%) | 10,313 (30%) | 512 MB |
 
-## Latest complete day: 2026-12-20
+## Latest complete day: 2026-12-21
 
-- Light: day 8,524, twilight 3,162, night 18,562 frames; official-status changes that day: 131.
-- Per camera per day: 4.2 MB of images; whole day 1.68 GB in 30,804 files.
-- JSON by feed: manifest.json 14 MB, idaho_winterroads.json 14 MB, iowa_winter_driving.json 10 MB, wsdot_road_alerts.json 3 MB, nd_roads.json 2 MB, idaho_events.json 2 MB.
-- Duplicates: 1,490 frames (5%, 195 MB) repeat the previous run's picture.
-- Unthinned, 100 GB lasts ~60 days at this rate (ignores growth and what is already stored).
-- With the policy, a day older than 30 days shrinks to ~532 MB (32% of frames): 30 days full ≈ 50.39 GB, then +532 MB/day ≈ ~3 months more to 100 GB.
+- Light: day 10,023, twilight 3,343, night 21,200 frames; official-status changes that day: 156.
+- Per camera per day: 5.0 MB of images; whole day 1.95 GB in 35,194 files.
+- JSON by feed: manifest.json 17 MB, idaho_winterroads.json 14 MB, iowa_winter_driving.json 10 MB, wsdot_road_alerts.json 4 MB, odot_incidents.json 2 MB, nd_roads.json 2 MB.
+- Duplicates: 3,688 frames (11%, 417 MB) repeat the previous run's picture.
+- Unthinned, 100 GB lasts ~51 days at this rate (ignores growth and what is already stored).
+- With the policy, a day older than 30 days shrinks to ~524 MB (30% of frames): 30 days full ≈ 58.56 GB, then +524 MB/day ≈ ~3 months more to 100 GB.
