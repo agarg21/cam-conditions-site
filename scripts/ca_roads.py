@@ -14,6 +14,8 @@ One request per check for every highway we need (roadscell.php?roadnumber=80,50,
   statement: {"area": "IN THE NORTHERN CALIFORNIA AREA & SIERRA NEVADA", "way": "eastbound" | "", "said": "Chains are required ..."}
   on_pass(d, spec, now) -> {"t", "said": [statements on this pass's stretch], "shut": [those that close the road],
                             "elsewhere": [closing statements on the same highway that name none of the pass's places]} or None
+  on_road(d, specs, now) -> the same over the highways of a California road page (config corridors.json "ca_roads"), with
+                            "winter": its closures "for the winter" (the lane closure list names those gates already)
 """
 import html as htmllib
 import re
@@ -28,6 +30,7 @@ WAY = re.compile(r"^\*\*\s*for (north|south|east|west)bound traffic:?\s*", re.I)
 # The road itself is closed: Caltrans starts such a statement with "Is closed" (the highway is the subject), or names a direction
 # of traffic. A lane, ramp, connector, rest area or a closure at set hours each night is not "the road is closed now".
 SHUT = re.compile(r"^(?:(?:I|US|SR) \d+ )?(?:(?:north|south|east|west)bound (?:traffic |lanes )?|all lanes |both directions )?(?:is|are) closed\b", re.I)
+WINTER = re.compile(r"\bfor the winter\b|\bwinter closure\b", re.I)  # Monitor Pass, SR 203 past Mammoth: closed all season
 NOT_NOW = re.compile(r"\b(?!24 hrs)\d{4} hrs\b|\beach (?:night|morning|day|evening)\b|\bnightly\b|\bconnector\b|\bramps?\b|\brest area\b|\bvista point\b",
                      re.I)
 
@@ -76,6 +79,11 @@ def shut(x):
     return bool(SHUT.match(x["said"])) and not NOT_NOW.search(x["said"])
 
 
+def winter(x):
+    """A closure for the whole winter (a gate shut until spring), not one a storm or a crash brought."""
+    return bool(WINTER.search(x["said"]))
+
+
 def names(x, words):
     """Does the statement name one of the pass's places? '*' = every statement on this highway is on the pass's stretch."""
     return "*" in words or any(re.search(r"\b" + re.escape(w) + r"\b", x["said"], re.I) for w in words)
@@ -91,9 +99,54 @@ def on_pass(d, spec, now):
         return None
     rows = d["roads"][spec["hwy"]]
     said = [x for x in rows if names(x, spec["words"])]
-    # a closure elsewhere on the highway: the page then never says the report "names none", since our place names could miss one
+    # a closure elsewhere on the highway: the page then never says the report "names none", since our place names could miss one.
+    # A gate shut for the winter elsewhere (Monitor Pass on SR 89, read on Snowmans Hill's page all December) is not news there.
     return {"t": t, "said": said, "shut": [x for x in said if shut(x)], "hwy": spec["hwy"],
-            "elsewhere": [x for x in rows if shut(x) and x not in said]}
+            "elsewhere": [x for x in rows if shut(x) and not winter(x) and x not in said]}
+
+
+def on_road(d, specs, now):
+    """on_pass() over every highway of a road page; each statement carries its "hwy". None unless every highway loaded and is fresh."""
+    got = [on_pass(d, s, now) for s in specs or ()]
+    if not got or not all(got):
+        return None
+    def every(k):
+        return [dict(x, hwy=g["hwy"]) for g in got for x in g[k]]
+    closing = every("shut")
+    return {"t": min(g["t"] for g in got), "said": every("said"), "hwys": [g["hwy"] for g in got],
+            "shut": [x for x in closing if not winter(x)], "winter": [x for x in closing if winter(x)], "elsewhere": every("elsewhere")}
+
+
+def route(hwy):
+    """'I 80' -> 'I-80'; 'US 50' and 'SR 89' as they are (the names our pages use)."""
+    return re.sub(r"^I (\d)", r"I-\1", hwy)
+
+
+def stretch(x):
+    """'Colfax to the Nevada State Line' from 'Is closed from Colfax (Placer Co) to the Nevada State Line - Due to spin outs', or ''."""
+    m = re.search(r"\bfrom (.+?) to (.+?)(?:\s+-\s|$)", x["said"])
+    if not m or re.search(r"\bhrs\b", m.group(1)):
+        return ""
+    tidy = [re.sub(r"\s+", " ", re.sub(r"/([^/]+)/", r"(\1)", re.sub(r"\s*\([^()]*\bCo\)", "", g))).strip() for g in m.groups()]
+    return f"{tidy[0]} to {tidy[1]}" if all(tidy) and len(tidy[0]) + len(tidy[1]) <= 90 else ""
+
+
+def road_label(found):
+    """A road page's headline from Caltrans's highway text: 'I-80 closed eastbound, Colfax to the Nevada State Line',
+    'US 50 closed in 2 places', 'I-80 and US 50 closed in places', or ''. Closures for the winter never give it."""
+    rows = (found or {}).get("shut") or []
+    if not rows:
+        return ""
+    roads = list(dict.fromkeys(route(x["hwy"]) for x in rows))
+    if len(rows) == 1:
+        x = rows[0]
+        m = re.match(r"^(north|south|east|west)bound", x["said"], re.I)
+        way = x["way"] or (m.group(1).lower() + "bound" if m else "")
+        at = stretch(x)
+        return f"{roads[0]} closed" + (f" {way}" if way else "") + (f", {at}" if at else "")
+    if len(roads) == 1:
+        return f"{roads[0]} closed in {len(rows)} places"
+    return (" and ".join(roads) if len(roads) == 2 else f"{len(roads)} roads") + " closed in places"
 
 
 def label(found, route):

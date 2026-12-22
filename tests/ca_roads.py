@@ -110,5 +110,61 @@ for said, want in [("Eastbound traffic is closed from Colfax to Truckee", True),
                    ("Eastbound traffic is being held at Applegate", False), ("The rest area is closed", False)]:
     check(said, c.shut({"said": said}), want)
 
+# Road pages (D41 on the 8 California road pages, 2026-12-22): every highway of the page, winter gates apart
+SR89 = """<h3>SR 89</h3>
+<p>
+<strong>[IN THE CENTRAL CALIFORNIA AREA &amp; SIERRA NEVADA]</strong><br />
+Is closed from the Jct of US 395 (Mono Co) to the Jct of SR 4 /Monitor Pass/ (Alpine Co) - For the Winter - Motorists are advised
+to use an alternate route
+</p>
+<p>
+<strong>[IN THE NORTHERN CALIFORNIA AREA]</strong><br />
+Chains are required on all vehicles except 4-wheel-drive vehicles with snow tires on all 4 wheels from Bliss State Park (El Dorado
+Co) to Truckee (Nevada Co)
+</p>
+"""
+d2 = c.parse(page(I80 + US50 + SR267 + SR89), TZ)
+f = c.on_pass(d2, {"hwy": "SR 89", "words": ["McCloud", "Mt Shasta"]}, NOW)
+check("a gate shut for the winter elsewhere is not 'elsewhere' (Snowmans Hill, 12-22)", f["elsewhere"], [])
+check("winter", (c.winter({"said": "Is closed from A to B - For the Winter"}), c.winter({"said": "Is closed from A to B - Due to a crash"})),
+      (True, False))
+TAHOE = [{"hwy": "I 80", "words": ["Colfax", "Truckee"]}, {"hwy": "US 50", "words": ["Meyers"]}, {"hwy": "SR 89", "words": ["*"]}]
+r = c.on_road(d2, TAHOE, NOW)
+check("road: closures now", [(x["hwy"], x["way"]) for x in r["shut"]], [("I 80", "eastbound")])
+check("road: winter apart", [x["hwy"] for x in r["winter"]], ["SR 89"])
+check("road: elsewhere keeps its highway", [x["hwy"] for x in r["elsewhere"]], ["US 50"])
+check("road label", c.road_label(r), "I-80 closed eastbound, Colfax to the Nevada State Line")
+check("road label: winter only gives none", c.road_label(c.on_road(d2, [{"hwy": "SR 89", "words": ["*"]}], NOW)), "")
+check("road: one highway missing -> None", c.on_road(d2, TAHOE + [{"hwy": "SR 28", "words": ["*"]}], NOW), None)
+check("road: old -> None", c.on_road(d2, TAHOE, datetime(2026, 12, 22, 8, 30, tzinfo=timezone.utc)), None)
+r = c.on_road(d2, [{"hwy": "I 80", "words": ["Colfax"]}, {"hwy": "US 50", "words": ["Pollock Pines"]}], NOW)
+check("road label, two highways", c.road_label(r), "I-80 and US 50 closed in places")
+check("stretch, Caltrans's county and slashes tidied", c.stretch({"said": "Is closed from the Jct of US 395 (Mono Co) to the Jct of SR 4 /Monitor Pass/ (Alpine Co) - For the Winter"}),
+      "the Jct of US 395 to the Jct of SR 4 (Monitor Pass)")
+check("stretch, set hours give none", c.stretch({"said": "Is closed from 2200 hrs to 0600 hrs from Kyburz to Strawberry"}), "")
+check("route names", [c.route(h) for h in ("I 80", "I 5", "US 50", "SR 89")], ["I-80", "I-5", "US 50", "SR 89"])
+
+# what the road page says (build_site.road_closures_html)
+from types import SimpleNamespace  # noqa: E402
+import build_site as b  # noqa: E402
+b.REPORTS = SimpleNamespace(fetched=NOW)
+LCS = {"now": [], "planned": [], "ok": True, "t": NOW}
+r = c.on_road(d2, TAHOE, NOW)
+top, rest = b.road_closures_html({"lcs": []}, LCS, False, r)
+check("road page: a closure in the highway text is the first answer", ("<strong>Yes</strong>" in top, "I-80 eastbound: \u201cIs closed from Colfax" in top), (True, True))
+calm = c.on_road(d2, [{"hwy": "SR 267", "words": ["*"]}, {"hwy": "SR 89", "words": ["*"]}], NOW)
+top, rest = b.road_closures_html({"lcs": []}, LCS, False, calm)
+check("road page: none now -> 'names none either', winter named", (top, "names none either besides the winter closure." in rest, "may not be on it" in rest),
+      ("", True, False))
+top, rest = b.road_closures_html({"lcs": []}, LCS, False, None)
+check("road page: text not loaded keeps the QuickMap advice", "may not be on it" in rest, True)
+top, rest = b.road_closures_html({"lcs": []}, None, False, calm)
+check("road page: lane list missing, text loaded", ("No closure listed" in rest, "names no closure on the roads this page covers" in rest), (True, True))
+top, rest = b.road_closures_html({"lcs": []}, None, False, r)
+check("road page: lane list missing, text closes", ("<strong>Yes</strong>" in top, rest), (True, ""))
+away = c.on_road(d2, [{"hwy": "US 50", "words": ["Meyers"]}], NOW)
+top, rest = b.road_closures_html({"lcs": []}, LCS, False, away)
+check("road page: a closure elsewhere is named, never 'none'", ("lists a closure elsewhere: US 50: \u201cIs closed from Placerville" in rest, "none either" in rest), (True, False))
+
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)

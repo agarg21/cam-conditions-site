@@ -3580,26 +3580,61 @@ def road_closure_li(c, x, lead, start=""):
     return f"<li>{f'<strong>{e(lead)}</strong>{start}, ' if lead else ''}{e(rest)}</li>"
 
 
-def road_closures_html(c, found, cc_shut):
+def hw_road_said(x, n=200):
+    """'I-80 eastbound: “Is closed from Colfax ...”': one statement of Caltrans's highway text on a road page, with its highway."""
+    t = x["said"] if len(x["said"]) <= n else x["said"][:n].rsplit(" ", 1)[0] + "\u2026"
+    way = x["way"] if x["way"] and not re.search(r"\b" + x["way"], t, re.I) else ""
+    return f'{ca_roads.route(x["hwy"])}{" " + way if way else ""}: \u201c{t}\u201d'
+
+
+def hw_road_none(hw, more, either=True):
+    """After a California road page's lane-closure answer: what Caltrans's highway text adds (OWNER D41), or the QuickMap advice
+    when it did not load. HTML (the QuickMap link); starts with a space."""
+    if not hw:
+        return f" A sudden storm or crash closure may not be on it: check {more}."
+    when = f"Caltrans\u2019s highway report, {hw_time(hw)}"
+    if hw["elsewhere"]:  # our place names could miss a closure: never say "none" while one stands on these highways
+        x = hw["elsewhere"][0]
+        return f" {e(when)}, lists a closure elsewhere: {e(hw_road_said(x, 160))}. Check {more} right before you drive."
+    besides = f" besides the winter closure{'s' if len(hw['winter']) > 1 else ''}" if hw["winter"] else ""
+    none = "names none either" if either else "names no closure on the roads this page covers"
+    return f" {e(when)}, {none}{besides}. Check {more} right before you drive."
+
+
+def road_closures_html(c, found, cc_shut, hw=None):
     """A California road page's answers from Caltrans's lane closure list: full closures, winter gates, lanes closed now, full
-    closures planned. cc_shut: a chain-control checkpoint on the page says ROAD CLOSED. Returns (for right under the headline,
-    for below the chain controls): a running full closure is the first thing to read, roadwork is not."""
+    closures planned; and a closure Caltrans's highway text names (hw: ca_roads.on_road(), storm closures are written there first).
+    cc_shut: a chain-control checkpoint on the page says ROAD CLOSED. Returns (for right under the headline, for below the chain
+    controls): a running full closure is the first thing to read, roadwork is not."""
     more = f'<a href="{DOT_NAMES["CA"][1]}">QuickMap</a>'
-    if not found:
-        return "", (f'<dl class="answers"><dt>Road closed?</dt><dd><strong>{"Yes, see the closed checkpoints above" if cc_shut else "Not reported"}</strong> '
-                f'<span class="verdict__quote">Caltrans\u2019s lane closure list did not load at this check. Check {more}.</span></dd></dl>')
-    when = f"Caltrans\u2019s lane closure list, {list_time(found)}"
-    full = [x for x in found["now"] if x["rank"] == 0 and not closures.winter(x)]
-    gates = [x for x in found["now"] if closures.winter(x)]
-    work = [x for x in found["now"] if x["rank"]]
 
     def ul(rows, most):
         left = f"<li>{len(rows) - most} more on {more}</li>" if len(rows) > most else ""
         return f'<ul class="answers__list">{"".join(rows[:most])}{left}</ul>'
+    hw_shut = [f"<li>{e(hw_road_said(x))}</li>" for x in (hw or {}).get("shut") or []]
+    hw_when = f"Caltrans\u2019s highway report, {hw_time(hw)}; Caltrans\u2019s own words." if hw else ""
+    if not found:
+        if hw_shut:
+            return (f'<dl class="answers"><dt>Road closed?</dt><dd><strong>Yes</strong>{ul(hw_shut, HOT_MAX)}<span class="verdict__quote">'
+                    f'{e(hw_when)} Caltrans\u2019s lane closure list did not load at this check.</span></dd></dl>'), ""
+        answer = "Yes, see the closed checkpoints above" if cc_shut else "No closure listed" if hw else "Not reported"
+        tail = hw_road_none(hw, more, either=False) if hw else f" Check {more}."
+        return "", (f'<dl class="answers"><dt>Road closed?</dt><dd><strong>{answer}</strong> '
+                    f'<span class="verdict__quote">Caltrans\u2019s lane closure list did not load at this check.{tail}</span></dd></dl>')
+    when = f"Caltrans\u2019s lane closure list, {list_time(found)}"
+    full = [x for x in found["now"] if x["rank"] == 0 and not closures.winter(x)]
+    gates = [x for x in found["now"] if closures.winter(x)]
+    work = [x for x in found["now"] if x["rank"]]
     part = "" if found["ok"] else " Part of the list did not load at this check."
-    sudden = f" A sudden storm or crash closure may not be on it: check {more}."
+    sudden = hw_road_none(hw, more)
+    extra = ""
     if full:
         body = f'<strong>Yes</strong>{ul([road_closure_li(c, x, closures.words(x)[0]) for x in full], HOT_MAX)}<span class="verdict__quote">{e(when)}.{part}</span>'
+        if hw_shut:  # both lists name a closure: Caltrans's own words from each
+            extra = f'<dt>Caltrans highway report</dt><dd>{ul(hw_shut, HOT_MAX)}<span class="verdict__quote">{e(hw_when)}</span></dd>'
+    elif hw_shut:
+        body = (f'<strong>Yes</strong>{ul(hw_shut, HOT_MAX)}<span class="verdict__quote">{e(hw_when)} {e(when)}, '
+                f'has no {"other " if gates else ""}full closure on the roads this page covers.{part}</span>')
     elif cc_shut and not gates:
         body = f'<strong>Yes, see the closed checkpoints above</strong> <span class="verdict__quote">{e(when)}, has no full closure on the roads this page covers.{part}{sudden}</span>'
     elif gates:
@@ -3609,10 +3644,10 @@ def road_closures_html(c, found, cc_shut):
         body = f'<strong>No full closure listed</strong> <span class="verdict__quote">{e(when)}, has none on the roads this page covers.{sudden}</span>'
     else:
         body = f'<strong>Not reported</strong> <span class="verdict__quote">Part of Caltrans\u2019s lane closure list did not load at this check. Check {more}.</span>'
-    first, out = "", f"<dt>Road closed?</dt><dd>{body}</dd>"
-    if full:
+    first, out = "", f"<dt>Road closed?</dt><dd>{body}</dd>{extra}"
+    if full or hw_shut:
         first, out = f'<dl class="answers">{out}</dl>', ""
-    if full and gates:
+    if (full or hw_shut) and gates:
         out += f"<dt>Closed for the winter</dt><dd>{ul([road_closure_li(c, x, '') for x in gates], HOT_MAX)}</dd>"
     if work:
         out += f"<dt>Roadwork now</dt><dd>{ul([road_closure_li(c, x, closures.words(x)[0]) for x in work], ROAD_CLOSURES_MAX)}</dd>"
@@ -5382,10 +5417,11 @@ def cc_shared(segs):
     return {k: v[0] for k, v in sorted(said.items(), reverse=True) if len(v) > 1 and len(set(v)) == 1}
 
 
-def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest=None, late=None, found=None):
+def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest=None, late=None, found=None, hw=None):
     """A Caltrans chain-control area page (e.g. /roads/big-bear/): every chain-control point on the routes in,
     wording as published, plus the Caltrans cameras on the climbs and the NWS forecast. found: closures.on_road(), or None
-    when Caltrans's lane closure list did not load. Returns (html, worst, label, board note)."""
+    when Caltrans's lane closure list did not load; hw: ca_roads.on_road(), or None when its highway text did not load.
+    Returns (html, worst, label, board note)."""
     tz = ZoneInfo(c.get("tz", "America/Los_Angeles"))
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
     dot, link = DOT_NAMES["CA"]
@@ -5419,7 +5455,8 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
                          f'{hm(fetched, tz)} check, so those checkpoints are missing or incomplete here. Check <a href="{link}">{dot}</a>.</p>')
         if worst not in ("closed", "snowice"):
             worst, label = "unknown", "Report only partly loaded" if segs else "Report not loaded"
-    if road_shut := closures.road_label(found):  # a full closure on Caltrans's lane closure list comes before any chain code
+    if road_shut := closures.road_label(found) or ca_roads.road_label(hw):
+        # a full closure on Caltrans's lane closure list, or one its highway text names (OWNER D41), comes before any chain code
         worst, label = "closed", road_shut
     name, short, path = c["name"], c["short"], f"/roads/{c['slug']}/"
     names = [x["name"] for x in c["cc_routes"]]
@@ -5491,7 +5528,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         ans = label + (f" (chain controls at {n_cc} checkpoint{'s' if n_cc > 1 else ''})" if n_cc else "")
     if worst != "unknown" and not road_shut:
         ans, label = ans + gated, label + gated
-    shut_first, shut_rest = road_closures_html(c, found, bool(shut))
+    shut_first, shut_rest = road_closures_html(c, found, bool(shut), hw)
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
                     f'<p class="verdict__source">Is chain control in effect on {e(on)}? {dot}, checked {asked}</p>'
                     f'<h2 class="verdict__label">{e(ans)}</h2>{late_note}{shut_first}{sign_now}'
@@ -5814,7 +5851,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     return page, worst, label
 
 
-def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_rules=None, shut_lists=None):
+def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_rules=None, shut_lists=None, highways=None):
     """Road pages (/roads/<slug>/): Iowa corridors and the /states/iowa/ hub from Iowa DOT segments and cameras (D13),
     and Caltrans chain-control area pages (Big Bear). Returns {state: home-board rows} ({} when there are none)."""
     path_cfg = os.path.join(ROOT, "config", "corridors.json")
@@ -5895,7 +5932,18 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 found = None
             if shut := closures.road_label(found):
                 print(f"lane closures: {c['slug']}: {shut}")
-            page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {}, trucks, manifest, late, found)
+            hw = None
+            try:  # Caltrans's highway text (OWNER D41): where it writes storm closures first
+                hw = ca_roads.on_road(highways, c.get("ca_roads"), fetched)
+            except Exception as ex:
+                print(f"caltrans highways failed for {c['slug']}: {type(ex).__name__}: {ex}")
+            if hw:
+                for x in hw["said"]:
+                    if re.search(r"\bclosed\b", x["said"], re.I) and x not in hw["shut"] + hw["winter"]:
+                        print(f"caltrans highways: {c['slug']}: not read as a closure now: {x['said'][:160]}")
+                if shut := ca_roads.road_label(hw):
+                    print(f"caltrans highways: {c['slug']}: {shut}")
+            page, worst, label, note = build_caltrans_area(c, segs, cams, fetched, chain_rules or {}, trucks, manifest, late, found, hw)
             spread = cc_spread(segs, label)
             ROAD_STATUS[c["slug"]] = (worst, label, f"as of {hm(late['t'], TZ, True)}" if late and late["shown"] else "",
                                       (full := cc_spread(segs)[0])[:1].lower() + full[1:] if spread else f"{len(segs)} Caltrans checkpoints" if segs else "")
@@ -6461,11 +6509,12 @@ def build():
     PASS_BY_SLUG.update({p["slug"]: p for p in passes})
     cc_districts = {int(p["source"].rsplit("-d", 1)[1]) for p in passes if p.get("source", "").startswith("caltrans-cwwp2-d")}
     path_cor = os.path.join(ROOT, "config", "corridors.json")
-    road_lcs = []
+    road_lcs, road_hw = [], set()
     if os.path.exists(path_cor):
         with open(path_cor) as f:
             for c in json.load(f)["ready"]:
                 road_lcs += c.get("lcs") or []
+                road_hw |= {x["hwy"] for x in c.get("ca_roads") or []}
                 if c.get("source") == "caltrans-cc":
                     cc_districts |= {int(d) for x in c["cc_routes"] for d in cc_dists(x, c)}
     cc_by = REPORTS.caltrans(cc_districts)
@@ -6485,7 +6534,7 @@ def build():
         print(f"lane closures failed: {type(ex).__name__}: {ex}")
     highways = None
     try:
-        if hwys := {p["ca_roads"]["hwy"] for p in passes if p.get("ca_roads")}:
+        if hwys := {p["ca_roads"]["hwy"] for p in passes if p.get("ca_roads")} | road_hw:
             highways = REPORTS.highways(hwys, TZ)
             print(f"caltrans highways: " + (f"{highways['n']} highways, as of {datetime.fromtimestamp(highways['t'], timezone.utc):%H:%MZ}" if highways else "none"))
     except Exception as ex:  # the pages then keep the QuickMap advice
@@ -6945,7 +6994,7 @@ def build():
         return f'<p class="board-intro__fc">{e(" ".join(out))}</p>' if out else ""
 
     step("pass pages")
-    corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules, shut_lists)
+    corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules, shut_lists, highways)
     try:
         cam_pages = build_camera_pages(manifest, fetched, summary, page_caps, urls)
     except Exception as ex:  # a new page must never stop the deploy
