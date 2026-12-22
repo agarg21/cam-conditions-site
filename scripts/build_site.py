@@ -1335,14 +1335,16 @@ def nd_statewide(run_dir, corridor_routes):
         a = f.get("properties") or {}
         until = nd_time(a.get("EffectiveUntil"))
         msg = " ".join(txt(a.get("Comment")).split())
-        if (until and until < now) or re.search(r"rest area", msg, re.I):
+        held = until and until < now and nd_still_closed(a, d.get("features"))
+        if (until and until < now and not held) or re.search(r"rest area", msg, re.I):
             continue
         cat = txt(a.get("ConditionDesc")) or "Alert"
         route = re.sub(r"^(I|US|ND) (\w+)$", r"\1-\2", txt(a.get("HwyDesc")))
         where = txt(a.get("PublicFrom"))
         alerts.append({"route": route, "cat": cat, "dir": names.get(txt(a.get("Direction")), ""),
                        "closed": bool(re.search(r"closed|blocked", cat + " " + txt(a.get("MapIconID")), re.I)),
-                       "msg": (f"{route}, {where}: " if where else f"{route}: " if route else "") + msg,
+                       "msg": (f"{route}, {where}: " if where else f"{route}: " if route else "") + msg
+                              + (f" ({nd_lapsed_words(until, ZoneInfo('America/Chicago'))}.)" if held else ""),
                        "updated": nd_time(a.get("ModifyTime"))})
     alerts.sort(key=lambda x: (not x["closed"], x["route"]))
     return {"total": total, "routes": int(sw.get("routes") or 0), "old": int(sw.get("old") or 0),
@@ -1386,28 +1388,55 @@ def nd_segments(run_dir, c):
     return sorted(rows, key=lambda r: (r["mp"], r["mp2"], r["dir"]))
 
 
+def nd_still_closed(a, roads):
+    """An NDDOT closure alert past its own EffectiveUntil while NDDOT's road report still marks the same road and direction closed over
+    its mileposts -> that segment's properties, else None. Such an alert is kept, so the page says why the road is closed
+    (2026-12-21: 'I94 WB is closed due to a traffic incident', MP 87 to 88, ran to 6:15 PM CST by its own time; at 8:10 PM the
+    Richardton to Antelope segment, MP 84 to 91 westbound, still said 'Closed', and the page's alert list said NDDOT listed none)."""
+    if not re.search(r"closed|blocked", " ".join(txt(a.get(k)) for k in ("ConditionDesc", "MapIconID", "TravelSpeedsDesc")), re.I):
+        return None
+    lo, hi = sorted((nd_mp(a.get("MPFrom")), nd_mp(a.get("MPTo"))))
+    for f in roads or []:
+        r = f.get("properties") or {}
+        if (txt(r.get("HwyName")) and txt(r.get("HwyName")) == txt(a.get("HwyName"))
+                and re.match(r"closed\b", txt(r.get("CondDesc") or r.get("ConditionDesc")), re.I)
+                and nd_mp(r.get("MPFrom")) - 0.5 <= hi and lo <= nd_mp(r.get("MPTo")) + 0.5):
+            return r
+    return None
+
+
+def nd_lapsed_words(until, tz):
+    """What a kept NDDOT closure alert past its own end time says of that (nd_still_closed)."""
+    return f"NDDOT gave this alert an end time of {hm(until, tz, True)}; its road report still says closed here"
+
+
 def nd_alert_rows(run_dir, c):
     """NDDOT alerts (incidents, warnings, closures) on the route, in the page's order (I-29 runs south to north), dropping any past NDDOT's own
     EffectiveUntil (the feed keeps some for months) and rest-area notices."""
     now = datetime.now(timezone.utc)
     at = "CenterLat" if c.get("order") == "south-north" else "CenterLong"
     rows = []
+    roads = (load_run_json(run_dir, "nd_roads.json") or {}).get("features") or []
+    tz = ZoneInfo(c.get("tz", "America/Chicago"))
     for f in (load_run_json(run_dir, "nd_alerts.json") or {}).get("features") or []:
         a = f.get("properties") or {}
         if norm_route(a.get("HwyDesc")) != norm_route(c["route"]):
             continue
         until = nd_time(a.get("EffectiveUntil"))
         msg = " ".join(txt(a.get("Comment")).split())
-        if (until and until < now) or re.search(r"rest area", msg, re.I):
+        held = until and until < now and nd_still_closed(a, roads)
+        if (until and until < now and not held) or re.search(r"rest area", msg, re.I):
             continue
         cat = txt(a.get("ConditionDesc")) or "Alert"
         where, start, delay = txt(a.get("PublicFrom")), nd_time(a.get("EventStartDateTime")), txt(a.get("DelayTimeDesc"))
         full = bool(re.search(r"closed|blocked", cat + " " + txt(a.get("MapIconID")), re.I))
         later = bool(start and start > now)
         names = {"E": "eastbound", "W": "westbound", "N": "northbound", "S": "southbound"}
-        rows.append({"cat": cat, "way": names.get(txt(a.get("Direction")), ""), "closed": full and not later, "full": full, "later": later,
+        rows.append({"cat": cat, "way": names.get(txt(a.get("Direction")), ""), "closed": full and not later and not held, "full": full, "later": later,
+                     "lapsed": bool(held),
                      "planned": bool(re.search(r"construction|road ?work|maintenance", cat + " " + txt(a.get("MapIconID")), re.I)) or (full and wa_alerts.ramp_only(msg)),
                      "impact": "; ".join(t for t in ("not started yet" if later else "",
+                                                     nd_lapsed_words(until, tz) if held else
                                                      f"NDDOT lists delays as \u201c{delay}\u201d" if delay and not re.match(r"no\b", delay, re.I) else "") if t),
                      "msg": (f"{where}: " if where else "") + msg,
                      "ends": [(nd_mp(a.get(m)) if a.get(m) is not None else None, a.get(y), a.get(x))
@@ -5656,7 +5685,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     left = {"odot-rw": "Rest areas, ramps, projects that ODOT says have no effect on traffic, and crash or weather notices it has not touched for 3 days are left out.",
             "idaho-511": "Ramps, projects on hold and crashes it has not touched for 3 days are left out; work that starts within a week is listed.",
             "wsdot-alerts": "Rest-area notices are left out.",
-            "nd-rcrs": "Rest-area notices and alerts past NDDOT\u2019s own end time are left out."}.get(c["source"], "")
+            "nd-rcrs": "Rest-area notices are left out, and so are alerts past NDDOT\u2019s own end time unless its road report still says closed there."}.get(c["source"], "")
     if c["source"] in ALERTS and not (alerts or no_alerts):
         alerts_html = (f'<h2 id="alerts">{agency} alerts on {e(short)}</h2><p class="note">No crash, closure, hazard or road work that affects traffic on {agency}\u2019s list now, '
                        f'checked {report_time(late_alerts, checked, tz)}. {left}</p>')
@@ -6325,8 +6354,8 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=(), nws_c
             f'<li class="is-unknown"><span class="status-mark">{"NDDOT\u2019s alerts did not load at this check" if (feed_late(["nd_alerts.json"]) or {}).get("none") else "No NDDOT alerts right now"}</span></li>')
     top = verdict + nws_card + seg_html + cam_html
     rest_html = (f'<h2 id="alerts">NDDOT alerts statewide</h2><ul class="segments">{al_html}</ul>'
-                 f'<p class="note">Wording as published by NDDOT; rest-area notices and alerts past NDDOT\u2019s own end time are '
-                 f'left out. Check <a href="{link}">{e(link.split("//")[1].rstrip("/"))}</a> right before you drive.</p>')
+                 f'<p class="note">Wording as published by NDDOT; rest-area notices are left out, and so are alerts past NDDOT\u2019s own end time '
+                 f'unless its road report still says closed there. Check <a href="{link}">{e(link.split("//")[1].rstrip("/"))}</a> right before you drive.</p>')
     return top, rest_html
 
 
