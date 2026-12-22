@@ -40,7 +40,7 @@ UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
 TZ = ZoneInfo("America/Los_Angeles")
 HUB_PHRASE = {"WA": "pass report"}  # state hub wording by search demand (Q37 (4)); default "pass conditions"
 STATE_NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming",
-               "IA": "Iowa", "ND": "North Dakota"}
+               "IA": "Iowa", "ND": "North Dakota", "MN": "Minnesota"}
 STATE_ORDER = list(STATE_NAMES)
 DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"),
              "CA": ("Caltrans QuickMap", "https://quickmap.dot.ca.gov/"),
@@ -49,7 +49,8 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
              "MT": ("MDT", "https://www.511mt.net/"),
              "WY": ("WYDOT", "https://www.wyoroad.info/"),
              "IA": ("Iowa DOT", "https://511ia.org"),
-             "ND": ("NDDOT", "https://travel.dot.nd.gov/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
+             "ND": ("NDDOT", "https://travel.dot.nd.gov/"),
+             "MN": ("MnDOT", "https://511mn.org/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
 # Who publishes the camera images, for the credit line under each camera grid.
 CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
               "odot-tripcheck": "Oregon Department of Transportation (TripCheck)",
@@ -464,7 +465,8 @@ def strip_html(items, name, credit, tz, current=None, where="summit"):
 
 
 CAM_HOSTS = {"511.idaho.gov": "Idaho 511", "dot.ca.gov": "Caltrans", "tripcheck.com": "ODOT", "wsdot.wa.gov": "WSDOT",
-             "iteris-atis.com": "MDT", "dot.nd.gov": "NDDOT", "iowadot.gov": "Iowa DOT"}
+             "iteris-atis.com": "MDT", "dot.nd.gov": "NDDOT", "iowadot.gov": "Iowa DOT",
+             "carsprogram.org/cameras/MN": "MnDOT"}
 
 
 def card_words(cams, credit):
@@ -629,7 +631,7 @@ def norm_route(r):
 
 
 REPORTS = None  # this build's official feeds (reports.Reports), set by build()
-AGENCY = {"WA": "WSDOT", "OR": "ODOT", "CA": "Caltrans", "ID": "Idaho 511", "MT": "MDT", "IA": "Iowa DOT", "ND": "NDDOT"}
+AGENCY = {"WA": "WSDOT", "OR": "ODOT", "CA": "Caltrans", "ID": "Idaho 511", "MT": "MDT", "IA": "Iowa DOT", "ND": "NDDOT", "MN": "MnDOT"}
 
 
 NOT_LOADED = ("Report not loaded", "Report only partly loaded", "Reports only partly loaded")  # status words for such a feed
@@ -678,7 +680,7 @@ def road_feeds(c):
             "wsdot-alerts": ((["wsdot_pass_reports.json"] if c.get("wsdot_passes") else []) + ["wsdot_road_alerts.json"],
                              ["wsdot_road_alerts.json"]),
             "nd-rcrs": (["nd_roads.json"], ["nd_alerts.json"]), "mdt-rwis": (["mdt_road_conditions.json"], []),
-            "iowa-511": (["iowa_winter_driving.json"], [])}[c["source"]]
+            "iowa-511": (["iowa_winter_driving.json"], []), "mn-511": (["mn_winter_driving.json"], [])}[c["source"]]
 
 
 def feed_late(names):
@@ -1209,6 +1211,12 @@ ND_STALE_H = 18  # NDDOT updates segments 5 a.m. to 10 p.m. Central; older than 
 ND_TZ = ZoneInfo("America/Chicago")  # NDDOT EditTime/ModifyTime carry no zone; they track Central time (11-30 check)
 # NDDOT requires this in the description of any map or app built on its feeds (Web Map Services page).
 ND_ASIS = "NDDOT data is provided as-is and without liability from the NDDOT."
+# OWNER D46: MnDOT's disclaimer on every Minnesota page and /sources/ (dot.state.mn.us/information/disclaimer.html, read
+# 2026-12-22: "The user accepts the data “as is” and assumes all risks associated with its use", "MnDOT does not warrant the
+# information against errors, omissions or deficiencies of any kind"). Its linking terms: never imply MnDOT endorses us.
+MN_ASIS = ("MnDOT makes its road-condition and camera information available “as is” and does not warrant it against errors, "
+           "omissions or deficiencies of any kind; you use it at your own risk. Conditions Now is not affiliated with or "
+           "endorsed by MnDOT, and takes down Minnesota pages at once if MnDOT asks.")
 # Served-copy width per source: NDDOT stills are 1920x1080 (~300 KB each, 9 on /roads/i-94-north-dakota/ = ~2.7 MB) and
 # its terms allow ETL use; pages show them at 640 px. Not for sources whose terms say "unmodified" (MDT) or not read yet.
 MIRROR_MAX_W = {"nd-rcrs": 960}
@@ -1513,7 +1521,14 @@ CORRIDOR_AGENCY["mdt-rwis"] = {
     "cams": "the Montana Department of Transportation (MDT)",
     "wording": "Road wording here is MDT’s own 511MT map legend and can change within the hour once snow falls.",
     "desc": "every MDT road-condition section on {route}"}
-SEGMENT_SOURCES = ("idaho-511", "nd-rcrs", "mdt-rwis", "iowa-dot")  # corridor sources whose rows are road sections, not reports
+CORRIDOR_AGENCY["mn-511"] = {
+    "state": "MN", "agency": "MnDOT", "reports": "MnDOT winter-driving segment", "site": "511mn.org",
+    "meta": "MnDOT’s 511 map carries no update time for a segment and draws long stretches as one segment, so check the cameras too",
+    "expired": "", "expired_one": "",
+    "cams": "the Minnesota Department of Transportation (MnDOT)",
+    "wording": "Road wording here is MnDOT’s own 511 winter-driving wording and can change within the hour in snow and wind.",
+    "desc": "every MnDOT winter-driving segment on {route}"}
+SEGMENT_SOURCES = ("idaho-511", "nd-rcrs", "mdt-rwis", "iowa-dot", "mn-511")  # corridor sources whose rows are road sections, not reports
 
 
 def mdt_segments(run_dir, c):
@@ -1550,8 +1565,60 @@ def mdt_segments(run_dir, c):
     return rows
 
 
+def mn_level(t):
+    """MnDOT 511 winter-driving wording -> status level (wording seen 2026-12-22: "Normal driving conditions", "Very light
+    snow on roadway", "Light slush on roadway", "Light ice on roadway", "Ice on roadway", "Light compacted snow on roadway",
+    "Some risk of frost on the roadway", "Damp pavement", "Damp pavement with slick spots"). Anything else: unknown."""
+    t = t.lower()
+    if re.search(r"\bclosed\b|closure|impassable|travel (is )?not advised|no travel", t):
+        return "closed"
+    if re.search(r"snow|slush|\bice\b|\bicy\b|covered|blizzard", t):
+        return "snowice"
+    if re.search(r"normal driving|driving conditions are normal", t):
+        return "clear"
+    if re.search(r"damp|\bwet\b|frost|slick|water", t):
+        return "caution"
+    return "unknown"
+
+
+def mn_rank(kind):
+    """Verdict order among MnDOT's snow and ice wordings (hot_rank): 3 ice, covered or snow (not light), 4 light or partial."""
+    k = kind.lower()
+    return 4 if re.search(r"\blight\b|partly|partial|patch|spots|very", k) else 3
+
+
+def mn_where(t):
+    """MnDOT's "Between the start of I-94 (near Moorhead) and MN 34 (Barnesville)" -> "Moorhead to MN 34 (Barnesville)", the
+    form closed_label() and the other road pages use ('Richardton to Antelope'). Anything else is kept as MnDOT wrote it."""
+    t = re.sub(r"\bthe (?:start|end) of [^()]*?\(near ([^)]+)\)", r"\1", t)
+    m = re.fullmatch(r"Between (.+) and (.+)", t)
+    return f"{m[1][:1].upper()}{m[1][1:]} to {m[2]}" if m else t
+
+
+def mn_segments(run_dir, c):
+    """Every MnDOT winter-driving segment on the corridor's route (mn_winter_driving.json: classic.511mn.org's map answer,
+    the same CARS platform as Iowa's), west to east by the middle of its box. MnDOT's title wording ("Light snow on roadway")
+    is the condition; its "Between ..." sentence is the place. No update time and no mileposts in the feed."""
+    data = load_run_json(run_dir, "mn_winter_driving.json")
+    feats = (((data or {}).get("data") or {}).get("mapFeaturesQuery") or {}).get("mapFeatures") or []
+    rows = []
+    for f in feats:
+        title = f.get("title") or f.get("tooltip") or ""
+        if not title.startswith(c["route"] + ":"):
+            continue
+        kind = title.split(":", 1)[1].strip().rstrip(".") or "No report"
+        d = f.get("description") or ""
+        first = re.search(r"<p>(.*?)<span", d, re.S)
+        where = mn_where(strip_tags(first.group(1)).rstrip(". ")) if first else c["route"]
+        bb = f.get("bbox") or [0, 0, 0, 0]
+        lv = mn_level(kind)
+        rows.append({"mp": None, "mp2": None, "dir": "", "where": where, "lon": (bb[0] + bb[2]) / 2, "cond": kind, "kind": kind,
+                     "lv": lv, "updated": None, "expired": False, "hot": mn_rank(kind)})
+    return sorted(rows, key=lambda r: r["lon"])
+
+
 CORRIDOR_SEGMENTS = {"odot-rw": odot_segments, "idaho-511": idaho_segments, "wsdot-alerts": wsdot_segments,
-                     "nd-rcrs": nd_segments, "mdt-rwis": mdt_segments}
+                     "nd-rcrs": nd_segments, "mdt-rwis": mdt_segments, "mn-511": mn_segments}
 # Road pages with the agency's alert list: each row has a place and a closure flag we read (wa_alerts.road_label, road_top)
 ALERTS = {"wsdot-alerts": lambda run_dir, c: wsdot_road_rows(run_dir, c), "nd-rcrs": lambda run_dir, c: nd_road_rows(run_dir, c),
           "odot-rw": lambda run_dir, c: odot_road_rows(run_dir, c), "idaho-511": lambda run_dir, c: idaho_road_rows(run_dir, c)}
@@ -5861,7 +5928,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
                        f'checked {report_time(late_alerts, checked, tz)}. {left}</p>')
     cam_html = "".join(
         f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(short)} {stname} webcam: {e(m["title"])}" '
-        f'width="640" height="{389 if c["source"] == "idaho-511" else 360 if c["source"] in ("nd-rcrs", "mdt-rwis") else 480}" {LAZY if i else ""}decoding="async">'
+        f'width="640" height="{389 if c["source"] == "idaho-511" else 360 if c["source"] in ("nd-rcrs", "mdt-rwis", "mn-511") else 480}" {LAZY if i else ""}decoding="async">'
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
         f'</figcaption></figure>' for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
     rel = c.get("related") or []
@@ -5885,9 +5952,9 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
 {related_html}
 <!--ROADS-->
 <h2>Before you go</h2>
-<ul class="checklist"><li>Check closures{" and crashes" if c["source"] in ("nd-rcrs", "mdt-rwis") else ", crashes and chain requirements"} on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
+<ul class="checklist"><li>Check closures{" and crashes" if c["source"] in ("nd-rcrs", "mdt-rwis", "mn-511") else ", crashes and chain requirements"} on <a href="{link}">{ag["site"]}</a> right before you leave.</li>
 <li>{ag["wording"]}</li></ul>
-{odot_disclaimer() if c["source"] == "odot-rw" else ""}{f'<p class="note">{ND_ASIS}</p>' if c["source"] == "nd-rcrs" else ""}
+{odot_disclaimer() if c["source"] == "odot-rw" else ""}{f'<p class="note">{ND_ASIS}</p>' if c["source"] == "nd-rcrs" else ""}{f'<p class="note">{MN_ASIS}</p>' if c["source"] == "mn-511" else ""}
 """
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
@@ -7218,7 +7285,7 @@ if state in cam_pages else ""}{nws_line}</div>{nws_card}
               "mainEntity": {"@type": "ItemList", "itemListElement": [
                   {"@type": "ListItem", "position": i, "name": f"{sh} in {sname}", "url": f"{BASE}{rp}"}
                   for i, (rp, sh, *_) in enumerate(items, 1)]}}
-        asis = f'<p class="note">{ND_ASIS}</p>' if st == "ND" else ""
+        asis = f'<p class="note">{ND_ASIS}</p>' if st == "ND" else f'<p class="note">{MN_ASIS}</p>' if st == "MN" else ""
         sw = nd_statewide(run_dir, shorts) if st == "ND" else None
         nws_card, nws_line = state_alerts_html(st, fetched, CORRIDOR_TZ)
         top_html = rest_html = ""
@@ -7240,12 +7307,12 @@ if state in cam_pages else ""}{nws_line}</div>{nws_card}
         body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} road conditions</h1>
-<p>{e(dot_name)}'s road report{" for every highway segment statewide" if sw else ""} and live cameras for {e(" and ".join(shorts))}, checked about every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late(["nd_roads.json"]), dot_name, dot_link, dot_link.split("//")[1].rstrip("/"), CORRIDOR_TZ, cls="board-intro__fc") if st == "ND" else ""}{nws_line}</div>
+<p>{e(dot_name)}'s road report{" for every highway segment statewide" if sw else ""} and live cameras for {e(" and ".join(shorts))}, checked about every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late([{"ND": "nd_roads.json", "MN": "mn_winter_driving.json"}[st]]), dot_name, dot_link, dot_link.split("//")[1].rstrip("/"), CORRIDOR_TZ, cls="board-intro__fc") if st in ("ND", "MN") else ""}{nws_line}</div>
 {top_html or nws_card}
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{corridor_rows.get(st, "")}</ul></section>
 {rest_html}
 <h2>Where this comes from</h2>
-<p>Road-condition wording, alerts and camera images from the {e(sname)} Department of Transportation via <a href="{dot_link}">{e(dot_link.split("//")[1].rstrip("/"))}</a>,
+<p>Road-condition wording{", alerts" if st == "ND" else ""} and camera images from the {e(sname)} Department of Transportation via <a href="{dot_link}">{e(dot_link.split("//")[1].rstrip("/"))}</a>,
 as published. Conditions change fast: check the official map right before you drive.</p>
 {asis}
 """
@@ -7266,6 +7333,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
+<li><strong>Minnesota:</strong> camera images (unmodified) and winter road-condition wording, as published, from the Minnesota Department of Transportation, via <a href="https://511mn.org/">511mn.org</a>. {MN_ASIS}</li>
 <li><strong>Forecasts:</strong> the <a href="https://www.weather.gov/">National Weather Service</a>.</li>
 </ul>
 <p>Conditions change fast. Always check official closures and chain rules before you drive.</p>

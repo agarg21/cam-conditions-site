@@ -2136,6 +2136,99 @@
      "lon": -107.31729
     }
    ]
+  },
+  {
+   "slug": "i-94-minnesota",
+   "name": "I-94 in Minnesota",
+   "short": "I-94",
+   "state": "MN",
+   "route": "I-94",
+   "source": "mn-511",
+   "between": "from Moorhead on the North Dakota line to the St. Croix River on the Wisconsin line",
+   "order": "west-east",
+   "tz": "America/Chicago",
+   "scope_note": "MnDOT draws I-94 in as few segments as the conditions allow: when it is the same from Moorhead to Saint Paul, that is one segment.",
+   "cam_note": "One view of each multi-view MnDOT camera, the one along the road. The Clearwater MP 181.4 camera was skipped: MnDOT's image server refused it on 2026-12-22.",
+   "cams": [
+    {
+     "title": "I-94 at Moorhead, Red River bridge",
+     "image": "https://public.carsprogram.org/cameras/MN/C30470-v2",
+     "lat": 46.8471,
+     "lon": -96.777433
+    },
+    {
+     "title": "I-94 at Dilworth, milepost 5",
+     "image": "https://public.carsprogram.org/cameras/MN/C30310-v3",
+     "lat": 46.84685,
+     "lon": -96.66805
+    },
+    {
+     "title": "I-94 near Barnesville, milepost 21",
+     "image": "https://public.carsprogram.org/cameras/MN/C9410",
+     "lat": 46.69,
+     "lon": -96.448
+    },
+    {
+     "title": "I-94 at Rothsay, milepost 38",
+     "image": "https://public.carsprogram.org/cameras/MN/C30311-v2",
+     "lat": 46.490668,
+     "lon": -96.291268
+    },
+    {
+     "title": "I-94 at Fergus Falls, milepost 61.5",
+     "image": "https://public.carsprogram.org/cameras/MN/C30369-v4",
+     "lat": 46.20747,
+     "lon": -96.01893
+    },
+    {
+     "title": "I-94 at Evansville, milepost 82.8",
+     "image": "https://public.carsprogram.org/cameras/MN/C30372-v3",
+     "lat": 45.99849,
+     "lon": -95.72995
+    },
+    {
+     "title": "I-94 at Alexandria, milepost 104",
+     "image": "https://public.carsprogram.org/cameras/MN/C30312-v1",
+     "lat": 45.837635,
+     "lon": -95.366221
+    },
+    {
+     "title": "I-94 at Sauk Centre, milepost 128",
+     "image": "https://public.carsprogram.org/cameras/MN/C30313-v4",
+     "lat": 45.713133,
+     "lon": -94.931483
+    },
+    {
+     "title": "I-94 near St. Joseph",
+     "image": "https://public.carsprogram.org/cameras/MN/C30666",
+     "lat": 45.58966,
+     "lon": -94.37222
+    },
+    {
+     "title": "I-94 at Clearwater, milepost 180",
+     "image": "https://public.carsprogram.org/cameras/MN/C774",
+     "lat": 45.395,
+     "lon": -94.026
+    },
+    {
+     "title": "I-94 in Maple Grove",
+     "image": "https://public.carsprogram.org/cameras/MN/C30742",
+     "lat": 45.13019,
+     "lon": -93.48935
+    },
+    {
+     "title": "I-94 in Saint Paul",
+     "image": "https://public.carsprogram.org/cameras/MN/C30746",
+     "lat": 44.951,
+     "lon": -93.13725
+    },
+    {
+     "title": "I-94 in Lakeland",
+     "image": "https://public.carsprogram.org/cameras/MN/C870",
+     "lat": 44.96267,
+     "lon": -92.74365
+    }
+   ]
   }
  ]
 }
