@@ -1,0 +1,53 @@
+name: Google Analytics snapshot (read-only)
+
+# Owner D44 (2026-12-22): daily GA4 totals without a browser. Same read-only service account as the Search Console
+# snapshot (family-tripwise-gsc-reader, Viewer on property 571290093). Public repo: totals only, page paths limited to
+# the live sitemap (tools/ga-snapshot.mjs validates before writing). Trigger by pushing ops/ga-request.json.
+
+on:
+  schedule:
+    - cron: "41 10 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [ops/ga-request.json]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ga-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests (no network)
+        run: node --test tests/ga_snapshot.test.mjs
+      - name: Collect the snapshot
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$GSC_SERVICE_ACCOUNT_JSON" ]; then echo "::notice::GSC_SERVICE_ACCOUNT_JSON is not configured."; exit 0; fi
+          node tools/ga-snapshot.mjs
+          node tools/ga-snapshot.mjs --validate-existing
+      - name: Commit the public summary
+        run: |
+          [ -d ops/ga-snapshots ] || exit 0
+          git add -- ops/ga-snapshots
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "conditionsnow-bot"
+          git config user.email "conditionsnow-bot@users.noreply.github.com"
+          git commit -m "data: Google Analytics snapshot"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+            git pull --no-rebase --no-edit origin main
+          done
+          exit 1

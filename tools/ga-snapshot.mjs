@@ -1,0 +1,201 @@
+// Daily read-only Google Analytics summary (owner D44, 2026-12-22): totals only, nothing per visitor.
+// Same read-only service account as the Search Console snapshot (Viewer on GA4 property 571290093).
+// Public repo: page paths outside the live sitemap are summed into one "other" row; no user, client or session ids.
+import { createSign } from "node:crypto";
+import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
+import { base64url } from "./gsc-snapshot.mjs";
+
+const rootDir = fileURLToPath(new URL("../", import.meta.url));
+const outputDir = join(rootDir, "ops", "ga-snapshots");
+const SITE = "https://conditionsnow.com";
+export const PROPERTY = "properties/571290093";
+export const GA_START = "2026-12-22"; // tag live on every page from this day (D44)
+const API = "https://analyticsdata.googleapis.com/v1beta";
+// Event parameters sent by the D44 tracker in scripts/build_site.py (FOOT): section, page_type, link_domain, seconds.
+export const WANT_DIMS = ["section", "page_type", "link_domain"];
+
+export function assertion(credentials, nowSeconds = Math.floor(Date.now() / 1000)) {
+  const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claims = base64url(JSON.stringify({ iss: credentials.client_email,
+    scope: "https://www.googleapis.com/auth/analytics.readonly", aud: "https://oauth2.googleapis.com/token",
+    iat: nowSeconds, exp: nowSeconds + 3600 }));
+  const signer = createSign("RSA-SHA256");
+  signer.update(`${header}.${claims}`);
+  signer.end();
+  return `${header}.${claims}.${base64url(signer.sign(credentials.private_key))}`;
+}
+
+const iso = (d) => d.toISOString().slice(0, 10);
+
+// Two windows: yesterday (a full day; GA may still add late hits) and everything since the tag went live, at most 28 days.
+export function windows(now = new Date()) {
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const y = new Date(today); y.setUTCDate(y.getUTCDate() - 1);
+  const s = new Date(today); s.setUTCDate(s.getUTCDate() - 27);
+  const start = iso(s) < GA_START ? GA_START : iso(s);
+  const out = [{ name: "to_date", startDate: start, endDate: iso(today) }];
+  if (iso(y) >= GA_START) out.unshift({ name: "yesterday", startDate: iso(y), endDate: iso(y) });
+  return out;
+}
+
+// Custom definitions as the Data API names them (customEvent:<parameter>); the 'seconds' metric is found by its parameter.
+export function customNames(metadata) {
+  const dims = new Set((metadata.dimensions ?? []).map((d) => d.apiName));
+  const mets = (metadata.metrics ?? []).map((m) => m.apiName);
+  const found = {}, missing = [];
+  for (const p of WANT_DIMS) (dims.has(`customEvent:${p}`) ? (found[p] = `customEvent:${p}`) : missing.push(`dimension ${p}`));
+  const sec = mets.find((m) => m === "customEvent:seconds") ?? mets.find((m) => /^customEvent:.*seconds/i.test(m));
+  if (sec) found.seconds = sec; else missing.push("metric seconds");
+  return { found, missing };
+}
+
+export function rows(report) {
+  const dn = (report.dimensionHeaders ?? []).map((h) => h.name);
+  const mn = (report.metricHeaders ?? []).map((h) => h.name);
+  return (report.rows ?? []).map((r) => {
+    const o = {};
+    dn.forEach((n, i) => { o[n] = r.dimensionValues?.[i]?.value ?? ""; });
+    mn.forEach((n, i) => { o[n] = Number(r.metricValues?.[i]?.value ?? 0); });
+    return o;
+  });
+}
+
+// Page rows: only paths of published pages (the sitemap); anything else is summed into one row, so the public file never holds a
+// stray path or query string.
+export function pageRows(list, allowedPaths) {
+  const keep = [], other = { pagePath: "(other paths, summed)", sessions: 0, screenPageViews: 0, engagedSessions: 0, userEngagementDuration: 0 };
+  let n = 0;
+  for (const r of list) {
+    if (allowedPaths.has(r.pagePath)) keep.push(r);
+    else { n += 1; for (const k of Object.keys(other)) if (k !== "pagePath") other[k] += r[k] ?? 0; }
+  }
+  keep.sort((a, b) => b.screenPageViews - a.screenPageViews || a.pagePath.localeCompare(b.pagePath));
+  if (n) keep.push({ ...other, paths: n });
+  return keep.map((r) => ({ ...r, avg_engagement_s_per_view: r.screenPageViews ? Math.round(r.userEngagementDuration / r.screenPageViews) : null }));
+}
+
+const DOMAIN = /^[a-z0-9.-]+\.[a-z]{2,}$/i;
+export function validate(snapshot, allowedPaths) {
+  const s = JSON.stringify(snapshot);
+  for (const k of ["access_token", "private_key", "client_email", "clientId", "userId", "sessionId", "user_pseudo_id"]) {
+    if (new RegExp(`"${k}"\\s*:`).test(s)) throw new Error(`forbidden field ${k}`);
+  }
+  if (snapshot.visibility !== "public-summary" || snapshot.property !== PROPERTY) throw new Error("bad identity");
+  for (const w of Object.values(snapshot.windows ?? {})) {
+    for (const r of w.pages ?? []) if (!allowedPaths.has(r.pagePath) && r.pagePath !== "(other paths, summed)") throw new Error(`path ${r.pagePath}`);
+    for (const r of w.outbound ?? []) if (r.link_domain && !DOMAIN.test(r.link_domain) && r.link_domain !== "(not set)") throw new Error(`domain ${r.link_domain}`);
+  }
+  return true;
+}
+
+async function token(credentials) {
+  const res = await fetch("https://oauth2.googleapis.com/token", { method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: assertion(credentials) }),
+    signal: AbortSignal.timeout(30_000) });
+  const p = await res.json();
+  if (!res.ok || !p.access_token) throw new Error(`OAuth token exchange failed (${res.status}): ${p.error ?? ""} ${p.error_description ?? ""}`);
+  return p.access_token;
+}
+
+async function api(path, tok, body) {
+  const res = await fetch(`${API}/${path}`, { method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined,
+    headers: { Authorization: `Bearer ${tok}`, "Content-Type": "application/json" }, signal: AbortSignal.timeout(30_000) });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${path} returned ${res.status}: ${text.slice(0, 400)}`);
+  return JSON.parse(text);
+}
+
+const ev = (name) => ({ filter: { fieldName: "eventName", stringFilter: { value: name, matchType: "EXACT" } } });
+
+async function windowReport(tok, w, names, allowedPaths) {
+  const run = (body) => api(`${PROPERTY}:runReport`, tok, { dateRanges: [{ startDate: w.startDate, endDate: w.endDate }], limit: 500, ...body }).then(rows);
+  const out = { start: w.startDate, end: w.endDate };
+  const [tot] = await run({ metrics: ["sessions", "screenPageViews", "engagedSessions", "userEngagementDuration", "activeUsers"].map((name) => ({ name })) });
+  out.totals = tot ?? { sessions: 0, screenPageViews: 0, engagedSessions: 0, userEngagementDuration: 0, activeUsers: 0 };
+  out.channels = await run({ dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "sessions" }], orderBys: [{ metric: { metricName: "sessions" }, desc: true }] });
+  out.page_types = names.page_type ? await run({ dimensions: [{ name: names.page_type }], metrics: [{ name: "screenPageViews" }, { name: "userEngagementDuration" }] }) : null;
+  out.pages = pageRows(await run({ dimensions: [{ name: "pagePath" }],
+    metrics: ["sessions", "screenPageViews", "engagedSessions", "userEngagementDuration"].map((name) => ({ name })) }), allowedPaths);
+  if (names.section && names.page_type) {
+    out.section_time = await run({ dimensions: [{ name: names.page_type }, { name: names.section }],
+      metrics: [{ name: "eventCount" }, ...(names.seconds ? [{ name: names.seconds }] : [])], dimensionFilter: ev("section_time") });
+    out.camera_open = await run({ dimensions: [{ name: names.page_type }, { name: names.section }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("camera_open") });
+  }
+  out.outbound = names.link_domain ? await run({ dimensions: [{ name: names.link_domain }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("outbound_link"),
+    orderBys: [{ metric: { metricName: "eventCount" }, desc: true }] }) : null;
+  return out;
+}
+
+const n0 = (x) => (x == null ? "-" : Math.round(x).toLocaleString("en-US"));
+export function markdown(s) {
+  const L = [`# Google Analytics snapshot ${s.collected_at.slice(0, 10)}`, "",
+    `Read-only, totals only (D44). Collected ${s.collected_at}. Property ${s.property}. Tag live since ${GA_START}; our own Playwright checks are not counted (navigator.webdriver).`,
+    s.custom_missing.length ? `Custom definitions not found in GA (their reports skipped): ${s.custom_missing.join(", ")}.` : "Custom definitions found: section, page_type, link_domain, seconds.",
+    "GA has no median: engagement below is an average (userEngagementDuration / views)."];
+  for (const [name, w] of Object.entries(s.windows)) {
+    const t = w.totals;
+    L.push("", `## ${name === "yesterday" ? "Yesterday" : "Since the tag went live"} (${w.start} to ${w.end}${name === "to_date" ? ", today partial" : ""})`, "",
+      `${n0(t.sessions)} sessions, ${n0(t.screenPageViews)} page views, ${n0(t.engagedSessions)} engaged sessions, ${n0(t.activeUsers)} users, ` +
+      `average ${t.screenPageViews ? Math.round(t.userEngagementDuration / t.screenPageViews) : "-"} s engaged per view.`);
+    if (w.channels?.length) L.push(`Channels: ${w.channels.map((c) => `${c.sessionDefaultChannelGroup} ${c.sessions}`).join(", ")}.`);
+    if (w.page_types?.length) L.push(`Page kinds (views): ${w.page_types.map((r) => `${r[Object.keys(r)[0]]} ${r.screenPageViews}`).join(", ")}.`);
+    if (w.pages?.length) {
+      L.push("", "| Page | Views | Sessions | Engaged | Avg s/view |", "|---|---:|---:|---:|---:|");
+      for (const r of w.pages.slice(0, 25)) L.push(`| ${r.pagePath} | ${r.screenPageViews} | ${r.sessions} | ${r.engagedSessions} | ${r.avg_engagement_s_per_view ?? "-"} |`);
+      if (w.pages.length > 25) L.push(`| (${w.pages.length - 25} more in the JSON) | | | | |`);
+    }
+    if (w.section_time?.length) {
+      const [pt, sec] = [s.custom.page_type, s.custom.section];
+      L.push("", "Seconds on screen by section (section_time events; page kind / section: events, seconds):",
+        w.section_time.sort((a, b) => (b[s.custom.seconds] ?? 0) - (a[s.custom.seconds] ?? 0))
+          .map((r) => `${r[pt]}/${r[sec]} ${r.eventCount}${s.custom.seconds ? `, ${n0(r[s.custom.seconds])} s` : ""}`).join("; ") + ".");
+    }
+    if (w.camera_open?.length) L.push(`Camera taps: ${w.camera_open.map((r) => `${r[s.custom.page_type]}/${r[s.custom.section]} ${r.eventCount}`).join(", ")}.`);
+    if (w.outbound?.length) L.push(`Official-link taps by domain: ${w.outbound.map((r) => `${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
+  }
+  return `${L.join("\n")}\n`;
+}
+
+async function allowlist() {
+  const res = await fetch(`${SITE}/sitemap.xml`, { signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`sitemap HTTP ${res.status}`);
+  const xml = await res.text();
+  return new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1].trim()).pathname));
+}
+
+async function main() {
+  const allowedPaths = await allowlist();
+  if (process.argv.includes("--validate-existing")) {
+    const files = (await readdir(outputDir).catch(() => [])).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f));
+    // Older snapshots may list a page since removed from the sitemap: validate those against the paths they already held.
+    for (const f of files) {
+      const snap = JSON.parse(await readFile(join(outputDir, f), "utf8"));
+      const own = new Set([...allowedPaths, ...Object.values(snap.windows ?? {}).flatMap((w) => (w.pages ?? []).map((r) => r.pagePath))]);
+      validate(snap, f === files.at(-1) ? allowedPaths : own);
+    }
+    console.log(`Validated ${files.length} GA snapshot files.`);
+    return;
+  }
+  const raw = process.env.GSC_SERVICE_ACCOUNT_JSON;
+  if (!raw) throw new Error("GSC_SERVICE_ACCOUNT_JSON is required.");
+  const credentials = JSON.parse(raw);
+  const tok = await token(credentials);
+  const { found, missing } = customNames(await api(`${PROPERTY}/metadata`, tok));
+  const snapshot = { schema_version: 1, site: "conditions-now", visibility: "public-summary", property: PROPERTY,
+    collected_at: new Date().toISOString(), custom: found, custom_missing: missing, windows: {} };
+  for (const w of windows()) snapshot.windows[w.name] = await windowReport(tok, w, found, allowedPaths);
+  validate(snapshot, allowedPaths);
+  await mkdir(outputDir, { recursive: true });
+  const date = snapshot.collected_at.slice(0, 10);
+  await writeFile(join(outputDir, `${date}.json`), `${JSON.stringify(snapshot, null, 2)}\n`);
+  await writeFile(join(outputDir, `${date}.md`), markdown(snapshot));
+  const t = snapshot.windows.to_date.totals;
+  console.log(`GA snapshot ${date}: ${t.sessions} sessions, ${t.screenPageViews} views since ${snapshot.windows.to_date.start}; missing: ${missing.join(", ") || "none"}`);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  await main();
+}
