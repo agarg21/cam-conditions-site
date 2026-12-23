@@ -127,5 +127,13 @@ check("held still comes first", b.caltrans_status("I-80", donner)["label"], "All
 segs = b.caltrans_segments([row("Rainbow", 168, "R-2", "West"), row("Kingvale", 170.37, "R-2", "West"), row("Kingvale", 170.57, "R-0"), row("Boca", 193, "R-0")], area)
 check("road board row, one rule one way", b.cc_spread(segs)[1], "Chain controls R-2 westbound at Rainbow and Kingvale (2 of 4 Caltrans checkpoints): required, except all-wheel drive with snow tires")
 check("road board row under its headline", b.cc_spread(segs, "Chain controls R-2")[0], "Westbound at Rainbow and Kingvale (2 of 4 Caltrans checkpoints)")
+# Q39 P3 (2026-12-23): the California camera index put US 395 under R-1 before SR 88 under R-2 (it went by camera count).
+for label, want in [("All westbound traffic held at Truckee", 9), ("Westbound traffic escorted by the CHP", 8), ("Chain controls R-3 eastbound, R-2 westbound", 7),
+                    ("Chain controls R-2", 6), ("Chain controls R-2 westbound", 6), ("Chain controls R-1", 5), ("Chain controls R-1 for trucks and trailers", 4),
+                    ("Eastbound traffic metered", 3), ("No restrictions, watch for snow", 1), ("No chain controls now", 0),
+                    ("No chain controls now; Monitor Pass closed for the winter", 0), ("Snow or ice on the road", 0)]:
+    check(f"strictness of {label!r}", b.cc_strict(label), want)
+check("R-2 before R-1 in a sort", sorted(["Chain controls R-1", "Chain controls R-2", "All traffic held"], key=lambda x: -b.cc_strict(x)),
+      ["All traffic held", "Chain controls R-2", "Chain controls R-1"])
 print(f"{n - bad} of {n} right")
 sys.exit(bool(bad))

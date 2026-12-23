@@ -5522,6 +5522,22 @@ def cc_held(kind, way="", road=""):
     return words[:1].upper() + words[1:] + " t" + kind[1:]
 
 
+def cc_strict(label):
+    """How strict the Caltrans rule a headline names is, by CC_CODES (9 all traffic held .. 1 watch for snow; 0 none), so that the
+    California camera index puts SR 88 under R-2 before US 395 under R-1 (both 'snow or ice'; it went by camera count,
+    2026-12-23). cc_held() words a hold or escort with its direction ('All westbound traffic held at Truckee'); a headline with
+    two rules names the stricter first ('Chain controls R-3 eastbound, R-2 westbound')."""
+    if re.search(r"\btraffic held\b", label):
+        return CC_CODES["HT"][2]
+    if re.search(r"\btraffic escorted\b", label, re.I):
+        return CC_CODES["ESC"][2]
+    if m := re.search(r"\bChain controls R-([0-3])( for trucks)?", label):
+        return CC_CODES["R-1 MODIFIED" if m[2] else f"R-{m[1]}"][2]
+    if re.search(r"\btraffic metered\b", label, re.I):
+        return CC_CODES["VM"][2]
+    return CC_CODES["W"][2] if re.search(r"watch for snow", label, re.I) else 0
+
+
 def _num(x):
     try:
         return float(x)
@@ -6640,19 +6656,21 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         def worst(route, items):
             """(page with the worst official report among the pages about this highway, pages with a report, pages without);
             (None, 0, 0) when no page is about it alone. On a tie a fresh report goes before an
-            old one, then for snow or a closure the pass, because it says where."""
+            old one, then the stricter Caltrans rule (cc_strict), then for snow or a closure the pass, because it says where."""
             pgs = [page_of[s] for s in dict.fromkeys(s for _mp, _m, slugs, *_r in items for s in slugs) if about(s, route)]
             pgs += [page_of[s] for s in page_of if about(s, route) and page_of[s] not in pgs]
             if not pgs:
                 return None, 0, 0
-            top = min(pgs, key=lambda x: (LEVEL_ORDER.index(x[2]), not x[3].startswith("Severe driving"), bool(x[4]), x[2] in ("closed", "snowice") and bool(x[5])))
+            top = min(pgs, key=lambda x: (LEVEL_ORDER.index(x[2]), not x[3].startswith("Severe driving"), bool(x[4]), -cc_strict(x[3]), x[2] in ("closed", "snowice") and bool(x[5])))
             if top[2] not in ("closed", "snowice"):  # a report we could not load may be worse: never call the highway clear
                 top = next((x for x in pgs if x[3] in NOT_LOADED), top)
             none = sum(1 for x in pgs if x[2] == "unknown")
             return top, len(pgs) - none, none
 
         lv_of = lambda r: worst(r, groups[r])[0][2] if worst(r, groups[r])[0] else "unknown"
-        order = sorted(groups, key=lambda r: (LEVEL_ORDER.index(lv_of(r)), -len(groups[r]), r))
+        top_of = {r: worst(r, groups[r])[0] for r in groups}
+        order = sorted(groups, key=lambda r: (LEVEL_ORDER.index(lv_of(r)), -cc_strict(top_of[r][3]) if top_of[r] else 0,
+                                              not (top_of[r] and top_of[r][3].startswith("Severe driving")), -len(groups[r]), r))
         path = f"/states/{hub_slug(state)}/cameras/"
         n = len(seen)
         off = len(configured - set(seen))
