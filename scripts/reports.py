@@ -50,6 +50,7 @@ SHAPE = {
     # MnDOT lists its "Normal" segments too (~430 statewide on 2026-12-22): a short list is a broken answer, not clear roads
     "mn_winter_driving.json": lambda d: (len(d["data"]["mapFeaturesQuery"]["mapFeatures"]) > 50
                                           and not d["data"]["mapFeaturesQuery"].get("error")),
+    "mn_events.json": lambda d: isinstance(d["events"], list) and not d.get("error"),  # no closure or crash is an answer
     "nd_roads.json": lambda d: len(d["features"]) > 0,
     "nd_alerts.json": lambda d: isinstance(d["features"], list),
 }

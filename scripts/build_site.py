@@ -23,6 +23,7 @@ import ca_roads
 import closures
 import id_events
 import lastmod
+import mn_events
 import or_incidents
 import wa_alerts
 import history as hist
@@ -690,7 +691,7 @@ def road_feeds(c):
             "wsdot-alerts": ((["wsdot_pass_reports.json"] if c.get("wsdot_passes") else []) + ["wsdot_road_alerts.json"],
                              ["wsdot_road_alerts.json"]),
             "nd-rcrs": (["nd_roads.json"], ["nd_alerts.json"]), "mdt-rwis": (["mdt_road_conditions.json"], []),
-            "iowa-511": (["iowa_winter_driving.json"], []), "mn-511": (["mn_winter_driving.json"], [])}[c["source"]]
+            "iowa-511": (["iowa_winter_driving.json"], []), "mn-511": (["mn_winter_driving.json"], ["mn_events.json"])}[c["source"]]
 
 
 def feed_late(names):
@@ -1697,11 +1698,13 @@ def mn_statewide(run_dir):
     return {"total": sum(cls.values()), "routes": len(per_route), "per_route": per_route, "cls": cls, "rows": rows, "also": also}
 
 
-def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card=""):
+def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card="", shut=None):
     """Minnesota hub first screen (Q42, 'minnesota road conditions' 49.5K/mo, 301K peak): can I drive across Minnesota
     right now? Verdict from MnDOT's winter driving report, one line per interstate page, MnDOT's other sentences, then the
     worst segments with our copies of the I-94 / I-35 / I-90 cameras on them. Returns (top, rest).
-    cams: [(routes, lat, lon, manifest cam)]; interstates: [(name, path, routes)]."""
+    cams: [(routes, lat, lon, manifest cam)]; interstates: [(name, path, routes)]; shut: {path: headline} of the interstate pages
+    whose MnDOT closure list closes the road now (mn_events; 2026-12-23 the hub said I-35 'Normal' with I-35 closed in a blizzard)."""
+    shut = shut or {}
     tz = CORRIDOR_TZ
     n, cls, rows = sw["total"], sw["cls"], sw["rows"]
     words = {k: w for k, w, _ in MN_CLASSES}
@@ -1725,6 +1728,8 @@ def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card=
         lv, label, ks = "unknown", "Normal where reported", ("unknown",)
     else:
         lv, label, ks = "unknown", "MnDOT wording we can’t place", ("unknown",)
+    if shut and lv != "closed":  # a closure on an interstate comes before any surface wording
+        lv, label = "closed", next(iter(shut.values())) if len(shut) == 1 else f"Closures on {len(shut)} interstates"
     parts = []
     for k in ks:
         if not cls.get(k):
@@ -1742,13 +1747,14 @@ def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card=
         c_k = sum(r["cls"] == k for r in on)
         tot = sum(sw.get("per_route", {}).get(r, 0) for r in rts)  # review: a route missing from the feed is never 'normal'
         inter.append(f'<dt><a href="{path}">{e(name)}</a></dt><dd>'
+                     + (f'<strong>{e(shut[path])}</strong> (MnDOT closure list); road surface: ' if path in shut else "")
                      + (f'{e(" or ".join(said[:2]).capitalize())} on {c_k} of {tot} segment{"s" if tot != 1 else ""}' if k
-                        else f'Normal driving conditions on all {tot} segment{"s" if tot != 1 else ""}' if tot
+                        else f'{"normal" if path in shut else "Normal"} driving conditions on all {tot} segment{"s" if tot != 1 else ""}' if tot
                         else "Not in MnDOT’s winter driving report") + '</dd>')
     focus += f'<dl>{"".join(inter)}</dl>' if inter else ""
     chips = [(k, cls.get(k, 0)) for k in ("closed", "notravel")] + [
         (k, cls.get(k, 0)) for k in ("heavy", "light", "slick", "unknown", "normal") if cls.get(k)]
-    chip_w = {**words, "closed": "closed for snow or ice"}  # review: crash and construction closures are not in this feed
+    chip_w = {**words, "closed": "closed in the winter driving report" if shut else "closed for snow or ice"}  # review: crash and construction closures are not in this feed
     tally = "".join(f'<li class="{LEVELS[lvl.get(k, "unknown") if c else "unknown"][0]}"><span class="status-mark">{c} '
                     f'{chip_w.get(k, "without wording we can place")}</span></li>' for k, c in (chips if n else []))
     also = sorted(sw["also"].items(), key=lambda x: -x[1])
@@ -1758,13 +1764,15 @@ def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card=
     late = feed_late(["mn_winter_driving.json"])
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z") if fetched else ""
     verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="Minnesota road status now">'
-               f'<p class="verdict__source">{right_now(late, tz)} across Minnesota, from MnDOT’s winter driving report</p>'
+               f'<p class="verdict__source">{right_now(late, tz)} across Minnesota, from MnDOT’s '
+               f'{"511 map: closures and winter driving report" if shut else "winter driving report"}</p>'
                f'<h2 class="verdict__label">{e(label)}</h2>{focus}'
                f'<ul class="tally">{tally}</ul>{also_html}'
                f'<p class="verdict__meta">Wording as published by MnDOT for its {n} winter-driving segments on '
                f'{sw["routes"]} interstate, US and Minnesota highway routes, checked {report_time(late, checked, tz)}; MnDOT gives '
-               f'no update time per segment. This report covers the road surface only: crashes, construction and other '
-               f'closures are on <a href="{link}">{host}</a>. Check it right before you drive.</p></section>')
+               f'no update time per segment. This report covers the road surface only. MnDOT’s road closures and crash reports '
+               f'on {"the interstates" if interstates else "our road pages"} are on their pages; on other roads, and for construction, '
+               f'see <a href="{link}">{host}</a>. Check it right before you drive.</p></section>')
 
     def li(r):
         return (f'<li class="{LEVELS[r["lv"]][0]}"><span class="status-mark">{e(r["kind"])}</span>'
@@ -1802,7 +1810,8 @@ CORRIDOR_SEGMENTS = {"odot-rw": odot_segments, "idaho-511": idaho_segments, "wsd
                      "nd-rcrs": nd_segments, "mdt-rwis": mdt_segments, "mn-511": mn_segments}
 # Road pages with the agency's alert list: each row has a place and a closure flag we read (wa_alerts.road_label, road_top)
 ALERTS = {"wsdot-alerts": lambda run_dir, c: wsdot_road_rows(run_dir, c), "nd-rcrs": lambda run_dir, c: nd_road_rows(run_dir, c),
-          "odot-rw": lambda run_dir, c: odot_road_rows(run_dir, c), "idaho-511": lambda run_dir, c: idaho_road_rows(run_dir, c)}
+          "odot-rw": lambda run_dir, c: odot_road_rows(run_dir, c), "idaho-511": lambda run_dir, c: idaho_road_rows(run_dir, c),
+          "mn-511": lambda run_dir, c: mn_road_rows(run_dir, c)}
 
 
 # 511MT map legend wording for each road-condition code (511mt.net legend, read 2026-11-28).
@@ -4036,6 +4045,17 @@ def nd_road_rows(run_dir, c):
     return wa_alerts.on_road(nd_alert_rows(run_dir, c), REPORTS.fetched, lambda ends: road_spot(c, ends, spots))
 
 
+def mn_road_rows(run_dir, c):
+    """wa_alerts.on_road() for a Minnesota road page (mn_events.rows: MnDOT's closures and crashes); [] when the list did not load
+    (road_feeds says so on the page). MnDOT names each event's place itself ("Exit 11 to Iowa State Line (Albert Lea)")."""
+    data = load_run_json(run_dir, "mn_events.json")
+    if not data:
+        return []
+    rows = mn_events.rows(data, c, REPORTS.fetched)
+    places = {tuple(r["ends"]): r["where"] for r in rows}
+    return wa_alerts.on_road(rows, REPORTS.fetched, lambda ends: places.get(tuple(ends), ""))
+
+
 def odot_road_rows(run_dir, c):
     """or_incidents.on_road() for an Oregon road page; [] when ODOT's list did not load (road_feeds says so on the page)."""
     data = load_run_json(run_dir, "odot_incidents.json")
@@ -6093,7 +6113,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     left = {"odot-rw": "Rest areas, ramps, projects that ODOT says have no effect on traffic, and crash or weather notices it has not touched for 3 days are left out.",
             "idaho-511": "Ramps, projects on hold and crashes it has not touched for 3 days are left out; work that starts within a week is listed.",
             "wsdot-alerts": "Rest-area notices are left out.",
-            "nd-rcrs": "Rest-area notices are left out, and so are alerts past NDDOT\u2019s own end time unless its road report still says closed there."}.get(c["source"], "")
+            "nd-rcrs": "Rest-area notices are left out, and so are alerts past NDDOT\u2019s own end time unless its road report still says closed there.",
+            "mn-511": "Road closures (weather and construction) and crash reports as MnDOT\u2019s 511 map lists them; lane closures and road work that leave the road open are on 511mn.org."}.get(c["source"], "")
     if c["source"] in ALERTS and not (alerts or no_alerts):
         alerts_html = (f'<h2 id="alerts">{agency} alerts on {e(short)}</h2><p class="note">No crash, closure, hazard or road work that affects traffic on {agency}\u2019s list now, '
                        f'checked {report_time(late_alerts, checked, tz)}. {left}</p>')
@@ -7485,8 +7506,10 @@ if state in cam_pages else ""}{nws_line}</div>{nws_card}
                         if (cfg.get("lat") is not None and cfg.get("lon") is not None and cfg.get("title") == m.get("title") and m.get("saved")
                                 and m.get("site_url")):
                             mn_cams.append((rts, cfg["lat"], cfg["lon"], m))
+                shut = {rp: ROAD_STATUS[sl][1] for _, rp, _ in inter if (sl := rp.strip("/").split("/")[-1]) in ROAD_STATUS
+                        and ROAD_STATUS[sl][0] == "closed" and ROAD_STATUS[sl][3].startswith("on MnDOT")}
                 if sw:
-                    top_html, rest_html = mn_statewide_html(sw, dot_link, mn_cams, fetched, inter, nws_card)
+                    top_html, rest_html = mn_statewide_html(sw, dot_link, mn_cams, fetched, inter, nws_card, shut)
             except Exception as ex:  # a feed changing shape must never stop the deploy
                 print(f"Minnesota statewide failed: {type(ex).__name__}: {ex}")
                 sw, top_html, rest_html = None, "", ""
