@@ -114,5 +114,18 @@ check("two truck rules, each with its place", st["restrictions"], [
     ("Trucks", "Westbound at Eagle Lakes: " + WORDS["MIN"])])
 check("one direction, many signs", b.cc_truck_at([{"locationName": n, "milepost": str(m), "direction": "East"} for n, m in [("Drum", 150), ("Nyack", 160), ("Truckee", 184)]]),
       "Eastbound at 3 places, from Drum to Truckee")
+# Q38 P3 (2026-12-23): the headline names the direction when only one side has the strictest rule. Donner's first controls without the hold.
+st = b.caltrans_status("I-80", [r for r in donner if r["cc"]["statusData"]["status"] in ("R-0", "R-2", "R-3")])
+check("two rules, one each way", st["label"], "Chain controls R-3 eastbound, R-2 westbound")
+st = b.caltrans_status("I-80", [row("Rainbow", 168, "R-2", "West"), row("Kingvale", 170.37, "R-2", "West"), row("Kingvale", 170.57, "R-0"), row("Boca", 193, "R-0")])
+check("one rule, one way", (st["label"], st["cc_places"]), ("Chain controls R-2 westbound", "R-2 westbound at Rainbow and Kingvale"))
+st = b.caltrans_status("I-80", [row("Kingvale", 170.37, "R-2", "West"), row("Kingvale", 170.57, "R-2"), row("Truckee", 184, "R-1", "West")])
+check("same strictest rule both ways", st["label"], "Chain controls R-2")
+check("checkpoints listed one way only say nothing of the other", b.caltrans_status("I-80", [row("Rainbow", 168, "R-2", "West"), row("Boca", 193, "R-0", "West")])["label"], "Chain controls R-2")
+check("a rule row for both ways ('*')", b.caltrans_status("I-80", [row("Rainbow", 168, "R-2", "*"), row("Boca", 193, "R-0", "West"), row("Boca", 193, "R-0")])["label"], "Chain controls R-2")
+check("held still comes first", b.caltrans_status("I-80", donner)["label"], "All westbound traffic held at Truckee")
+segs = b.caltrans_segments([row("Rainbow", 168, "R-2", "West"), row("Kingvale", 170.37, "R-2", "West"), row("Kingvale", 170.57, "R-0"), row("Boca", 193, "R-0")], area)
+check("road board row, one rule one way", b.cc_spread(segs)[1], "Chain controls R-2 westbound at Rainbow and Kingvale (2 of 4 Caltrans checkpoints): required, except all-wheel drive with snow tires")
+check("road board row under its headline", b.cc_spread(segs, "Chain controls R-2")[0], "Westbound at Rainbow and Kingvale (2 of 4 Caltrans checkpoints)")
 print(f"{n - bad} of {n} right")
 sys.exit(bool(bad))

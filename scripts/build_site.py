@@ -819,6 +819,27 @@ def cc_truck_at(locs):
     return f"At {len(names)} places{span}" + (" (both directions)" if len({d for d in dirs if d}) > 1 else "")
 
 
+def cc_rule_ways(rows):
+    """A pass page's headline when its two directions have different strictest chain controls: "Chain controls R-3 eastbound, R-2
+    westbound", or "Chain controls R-2 westbound" when the other direction's checkpoints have none. At Donner's first controls
+    (2026-12-20 18:13 PST: R-3 eastbound, R-2 westbound over the same stretch) a headline "Chain controls R-3" read as both ways.
+    None when both directions have the same rule, or a rule row names no single direction ('*' or empty), or the list does not
+    have checkpoints in exactly two directions (a checkpoint Caltrans lists one way only says nothing of the other)."""
+    present, strict = set(), {}
+    for code, _, lv, _, loc in rows:
+        way = DIRS.get(loc.get("direction"))
+        if code in CC_RULES and lv != "closed":
+            if not way:
+                return None
+            strict[way] = max(strict.get(way, code), code, key=CC_RULES.index)
+        if way:
+            present.add(way)
+    if len(present) != 2 or not strict or (len(strict) == 2 and len(set(strict.values())) == 1):
+        return None
+    parts = sorted(strict.items(), key=lambda x: (-CC_RULES.index(x[1]), x[0]))
+    return "Chain controls " + ", ".join(f'{CC_KIND[k].removeprefix("Chain controls ")} {way}' for way, k in parts)
+
+
 def caltrans_status(route, cc_rows, near=None):
     """near = (lat, lon, km): only chain-control points within km of the summit (passes on long routes like I-5)."""
     def close(c):
@@ -842,6 +863,8 @@ def caltrans_status(route, cc_rows, near=None):
     # Caltrans names the control, not the road surface: say "Chain controls R-2", never "Snow or ice on the road"
     top = max((r for r in active if r[2] == min((x[2] for x in active), key=CC_LEVELS.index)), key=lambda r: CC_CODES.get(r[0], (0, 0, 2))[2], default=None)
     label = (top[3] if top and top[2] != "closed" else None if top else "No chain controls now" if none else None)
+    if top and top[0] in CC_RULES and top[2] != "closed":
+        label = cc_rule_ways(rows) or label
     if top and (top[3] in CC_STOP or (top[2] == "caution" and top[0] != "W")):
         held = [r[4] for r in active if r[3] == top[3]]
         label = cc_held(label, cc_way(DIRS.get(x.get("direction")) for x in held)) + cc_at([cc_where(x) for x in held])
@@ -5635,7 +5658,9 @@ def cc_spread(segs, label=""):
     spots = cc_at([s["where"] for s in on])
     count = f"{len(on)} of {len(segs)} Caltrans checkpoint{'s' if len(segs) > 1 else ''}"
     roads = cc_roads(segs)
-    short = (CC_KIND[top] if one else "Chain controls") + (f"{roads} at {count}" if re.fullmatch(r" at \d+ checkpoints?", spots) else f"{spots}{roads} ({count})")
+    way1 = cc_way(s.get("dir") for s in on) if one else ""  # one rule, all of it one way: say so, as ", strictest R-3 eastbound" does
+    short = (CC_KIND[top] if one else "Chain controls") + (f" {way1}" if way1 else "") + (
+        f"{roads} at {count}" if re.fullmatch(r" at \d+ checkpoints?", spots) else f"{spots}{roads} ({count})")
     if not one:
         tops = [s for s in on if code_of[s["kind"]] == top]
         way, road = cc_way(s.get("dir") for s in tops), cc_one_highway(tops, on)
