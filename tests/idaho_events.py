@@ -43,5 +43,24 @@ both = i.rows(CASES[-2][0], NOW, ZoneInfo("America/Los_Angeles"))[0]["way"]
 if both:  # its words close both directions; Idaho 511's field says East
     bad += 1
     print(f"WRONG direction of a closure in both directions: {both!r}")
-print(f"{len(CASES) - bad} of {len(CASES)} right")
+# Where a closure that runs on past our stretch is (P3 2026-12-21): named by the place at that end, never cut there ("59 to 101 mi west").
+import json  # noqa: E402
+import build_site as b  # noqa: E402
+ROADS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "id-roads.json")))
+LOLO = {"name": "Lolo Pass", "route": "US 12", "idaho_road": {"from": "Kooskia", "to": "the Montana line"}}
+PLACES = [  # Lolo's stretch runs from Kooskia (mile -100.8) to the Montana line at the summit
+    ([(46.2794, -115.391), (46.227, -116.029)], "59 mi west of the summit to past Kooskia"),    # mile -59.3 to Kamiah, past Kooskia
+    ([(46.2794, -115.391), (46.2902, -115.381)], "58 to 59 mi west of the summit"),             # all on our stretch
+    ([(46.6353, -114.5801), (46.72, -114.30)], "at the summit"),                                 # on into Montana: nothing past a state line
+    ([(46.2794, -115.391), (46.05, -115.60)], "59 to 101 mi west of the summit"),               # one end beside the road, not past an end: cut as before
+]
+for pts, want in PLACES:
+    data = event("Closure on US-12 Both Directions. Road closed.", True, road="US-12")
+    data[0].update(Latitude=pts[0][0], Longitude=pts[0][1], LatitudeSecondary=pts[1][0], LongitudeSecondary=pts[1][1])
+    found = i.on_pass(LOLO, i.rows(data, NOW, ZoneInfo("America/Los_Angeles")), ROADS["lolo-pass"], NOW, b.km, lambda x, y: x.replace("-", " ") == y)
+    got = w.where(found["rows"][0], found) if found["rows"] else "not on the stretch"
+    if got != want:
+        bad += 1
+        print(f"WRONG place of {pts}: {got!r}, not {want!r}")
+print(f"{len(CASES) + len(PLACES) - bad} of {len(CASES) + len(PLACES)} right")
 sys.exit(bool(bad))

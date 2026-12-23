@@ -116,6 +116,13 @@ def rows(data, now, tz):
 def span(pts, road, km):
     """(low, high) miles from the summit, or None when the event is not on this stretch. One end outside: up to that end of the stretch.
     Both ends outside, on opposite sides: all of it."""
+    got = reach(pts, road, km)
+    return got[:2] if got else None
+
+
+def reach(pts, road, km):
+    """span() plus the ends of the stretch the event runs on past: (low, high, past), past = (first end, second end) as booleans.
+    A point counts as past an end only when that end is the nearest point of the stretch to it, not when it lies beside the road."""
     on, out = [], []
     for y, x in pts:
         d, m = min((km(y, x, a, b), m) for m, a, b in road)
@@ -130,16 +137,24 @@ def span(pts, road, km):
     if not on:  # past both ends, not two points beside the road: the straight line between them is longer than the stretch's own
         if km(*out[0], *out[1]) < km(*a, *b):
             return None
-    return min(on + side), max(on + side)
+    near = [min(range(len(road)), key=lambda i: km(*q, *road[i][1:])) for q in out]
+    past = (0 in near, len(road) - 1 in near)
+    return min(on + side), max(on + side), past
 
 
 def on_pass(p, found_rows, road, now, km, same):
     """The events on this pass's stretch, in the shape of wa_alerts.on_pass(): closures first, then nearest to the summit."""
     spec, name, out = p["idaho_road"], p["name"].split(" (")[0], []
     for r in found_rows:
-        mp = span(r["pts"], road, km) if same(r["road"], p["route"]) else None
-        if mp:
-            out.append(dict(r, mp=mp, off=max(mp[0], -mp[1], 0), old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+        got = reach(r["pts"], road, km) if same(r["road"], p["route"]) else None
+        if got:
+            mp = got[:2]
+            # where it runs on past our stretch, named by the place there ("4 mi west of the summit to past Kooskia"), not cut at our end
+            # (the P3 of 2026-12-21: ODOT's US 26 closure read '4 to 17 mi east' where our stretch stopped). Idaho 511 lists Idaho only,
+            # so a stretch that ends at a state line has nothing past it.
+            past = tuple(end if hit and not re.search(r"\bline$", end) else "" for hit, end in zip(got[2], (spec["from"], spec["to"])))
+            out.append(dict(r, mp=mp, past=past, off=max(mp[0], -mp[1], 0),
+                            old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
     out.sort(key=lambda r: (not r["closed"], not r["full"], r["planned"], r["off"]))
     return {"rows": out, "ref": 0, "sides": tuple(spec.get("sides") or ("west", "east")), "dot": "Idaho 511", "report": "road report",
             "anchor": spec.get("anchor") or "the summit", "name": name, "route": p["route"],

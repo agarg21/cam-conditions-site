@@ -373,12 +373,17 @@ def where(r, found):
         return r["place"]
     a, b = r.get("reach") or r["mp"]  # "mp" can be cut to our stretch of the road (or_incidents.on_pass)
     lo, hi = a - found["ref"], b - found["ref"]
+    past = r.get("past") or ("", "")  # Idaho 511 (id_events.on_pass): the place at the end of our stretch it runs on past
     if lo <= 1 and hi >= -1:
         # a road goes over a summit, a pass or a hill, not over a street or a town ("over Meadows Drive", Bennett, 2026-12-19)
         top = re.search(r"\b(summit|pass|hill)$", found["anchor"], re.I)
-        return f"{'at' if hi - lo <= 2 else 'over' if top else 'around'} {found['anchor']}"
+        on = " and ".join(t for t in past if t)
+        return f"{'at' if hi - lo <= 2 and not on else 'over' if top else 'around'} {found['anchor']}" + (f" and on past {on}" if on else "")
     a, b = sorted((round(abs(lo)), round(abs(hi))))
-    return (f"{b} mi" if a == b else f"{a} to {b} mi") + f" {found['sides'][0] if hi < 0 else found['sides'][1]} of {found['anchor']}"
+    side = found["sides"][0] if hi < 0 else found["sides"][1]
+    if far := past[0] if hi < 0 else past[1]:
+        return f"{a} mi {side} of {found['anchor']} to past {far}"
+    return (f"{b} mi" if a == b else f"{a} to {b} mi") + f" {side} of {found['anchor']}"
 
 
 def shut_places(found):
