@@ -6664,7 +6664,10 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         path = f"/states/{hub_slug(state)}/cameras/"
         n = len(seen)
         off = len(configured - set(seen))
-        dark = len((configured - set(seen)) & {m.get("url") for m in manifest.get("cams", []) if m.get("problem") == "placeholder"})
+        card_urls = {m.get("url") for m in manifest.get("cams", []) if m.get("problem") == "placeholder"}
+        dark = len((configured - set(seen)) & card_urls)
+        missing = list({cam["image"]: cam for slug in page_of for cam in (passes[slug][0] if slug in passes else roads[slug])["cams"]
+                        if cam["image"] not in seen}.values())  # named with links when 4 or fewer (Q39 P3: WA said only '1 of')
         index_rows, sections = "", ""
         for route in order:
             way = sc.get("routes", {}).get(route)
@@ -6731,7 +6734,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
 <p>{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked about every 15 minutes; last check {checked}.</p></div>
-<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{(f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 1 and off == dark else f" We got no usable image from {off} of the cameras on our pages this check.") if off > 0 else ""}</p>
+<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{(f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""}</p>
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {sections}
 <h2>Where this comes from</h2>
