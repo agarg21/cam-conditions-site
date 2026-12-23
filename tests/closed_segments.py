@@ -21,6 +21,10 @@ CASES = [
     ([seg("Richardton to Antelope", "westbound"), seg("Antelope to Hebron", "eastbound")], "I-94 closed in 2 places"),
     ([OK], None),
     ([seg("Richardton to Antelope", "westbound", cond="No Travel Advised", kind="No travel advised")], None),  # not a closure
+    # Iowa DOT 2026-12-23 (I-35): impassable is not 'closed' in its words, and 5 overlapping segments are not '5 places'
+    ([seg("Between Exit 159 and Exit 176", cond="Route impassable", kind="Route impassable"),
+      seg("Between Exit 170 and Exit 188", cond="Route impassable", kind="Route impassable"),
+      seg("Between Exit 96 and Exit 111", cond="Travel is not advised", kind="Travel not advised")], "Route impassable"),
 ]
 bad = 0
 for segs, want in CASES:

@@ -5653,13 +5653,18 @@ HOT_MAX = 8  # sections named in a road page's verdict; the rest are counted and
 def closed_label(segs, route):
     """The headline when an agency's road report marks sections closed: where and which way, in the form of wa_alerts.road_label
     ('I-94 closed westbound, Richardton to Antelope'). On 2026-12-21 NDDOT closed 7 westbound miles of I-94's 342 and the page
-    and the home board said only 'Closed'. None without such a section."""
-    spots = {}
+    and the home board said only 'Closed'. None without such a section. An agency whose worst wording is not 'closed' keeps its
+    own words: on 2026-12-23 Iowa DOT marked 5 I-35 segments 'Route impassable' (one stretch, Exit 159 to Minnesota) and 5 'Travel
+    not advised', and the page and board said 'I-35 closed in 5 places'."""
+    spots, kinds = {}, {}
     for s in segs:
         if s["lv"] == "closed" and hot_rank(s) == 0:
             spots.setdefault(s["where"], set()).add(s.get("dir") or "")
+            kinds[s["kind"]] = 1
     if not spots:
         return None
+    if not any(re.search(r"\bclos", k, re.I) for k in kinds):
+        return "; ".join(kinds)
     ways = set().union(*spots.values())
     way = f" {min(ways)}" if len(ways) == 1 and "" not in ways else ""
     if len(spots) > 1:
