@@ -6850,18 +6850,6 @@ def build():
         elif r["p"] in ("sexton-summit", "stage-road-pass", "canyon-creek-pass") and "2026-12-21T22:30" < r["t"] < "2026-12-22T01:45" and (b4 := before.get(r["p"])):
             r.update(lv=b4["lv"], lb=b4["lb"], op=b4["op"])
     for r in old_rows:
-        if r["p"] == "bennett-pass" and r["lv"] == "closed" and "2026-12-21T08:00" < r["t"] < "2026-12-21T09:30":
-            r.update(lv="snowice", lb=LEVELS["snowice"][1], op="No closure reported")  # our misreading: US 26 was closed, not OR 35; drop after 2026-12-22
-        # drop after 2026-12-22: OR 204 was open to passenger vehicles (Tollgate); a tree on OR 35 was unconfirmed (2:39 AM), blocked both ways (2:54), then southbound only (Bennett)
-        if r["lv"] == "closed" and (r["p"] == "tollgate" and "2026-12-21T11:45" < r["t"] < "2026-12-21T12:45" or
-                                    r["p"] == "bennett-pass" and "2026-12-21T10:30" < r["t"] < "2026-12-21T10:50"):
-            r.update(lv="snowice", lb=LEVELS["snowice"][1], op="No closure reported")
-        elif r["p"] == "bennett-pass" and r["lv"] == "closed" and "2026-12-21T11:05" < r["t"] < "2026-12-21T11:35":
-            r["lb"] = r["lb"].replace("losed", "losed southbound", 1)
-        if r.get("sn") == "In places" and (p_ := PASS_BY_SLUG.get(r["p"])):  # our misreading until 2026-12-21 (snow_spread()); drop after 2026-12-22
-            r["sn"] = snow_spread(wa_alerts.pass_report(r.get("road"), [], p_["route"])["surface"] if p_.get("wsdot_road") else r.get("road")) or r["sn"]
-        if r["p"] == "malad-summit" and r["lv"] == "snowice" and r.get("sn") == "None reported" and r["t"] > "2026-12-21T20:00":
-            r["sn"] = "Drifting snow"  # what Idaho 511 said beside "Wet", which these rows left out (special_snow()); drop after 2026-12-22
         past.setdefault(r["p"], []).append(dict(r, ch=r.get("cx") or r.get("ch")))  # the exact chain answer; "ch" is stored coarse
     nexts = {}  # road_next() of each pass
     lates, moved = {}, set()  # passes whose official feed did not load this run (feed_late); passes whose report changed in 24 h
