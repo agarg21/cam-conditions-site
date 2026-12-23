@@ -222,5 +222,20 @@ for dirs, want in ((("eastbound",), "US 50 closed eastbound in 2 places"), (("we
     if closures.road_label(found) != want:
         bad += 1
         print(f"WRONG Caltrans closures: {closures.road_label(found)!r}, not {want!r}")
+# the top of a road page: the longest delay ODOT estimates first, then the newest. On 2026-12-21 I-84's 'minimal delay' at MP 64 (newer)
+# stood above '20 minutes - 2 hours' at MP 66. A closure stays above any delay.
+MILD = row("WT", "430", "7", "No to Minimum Delay", "Winter conditions are occurring causing minimal delay to traffic. Use caution", mp=(64, None), hours=1)
+SLOW = row("VH", "370", "2", "Estimated delay of 20 minutes to 2 hours", "A crash is on the road. Expect delays.", mp=(66, None), hours=3)
+LONGEST = row("OB", "295", "3", "Estimated delay over 2 hours", "Rock fall is blocking a lane. Expect delays.", mp=(70, None), hours=5)
+SHORT = row("VH", "405", "1", "Estimated delay under 20 minutes", "A disabled vehicle is on the shoulder.", mp=(60, None), hours=2)
+SHUT = row("VH", "370", "4", "Closure", "A crash has closed the road westbound. Use an alternate route", mp=(85, None), way="WB", hours=6)
+for data, want in (((MILD, SLOW), [66, 64]), ((MILD, SHORT, LONGEST, SLOW), [70, 66, 60, 64]), ((MILD, SLOW, SHUT), [85, 66, 64]),
+                   ((MILD, row("WT", "430", "7", "No to Minimum Delay", "Ice. Use caution", mp=(61, None), hours=4)), [64, 61])):
+    top = w.road_top(o.on_road({"route": "US 26"}, [r for d in data for r in o.rows(d, NOW)], NOW, lambda a, b: True))
+    got = [r["mps"][0] for r in top]
+    CASES.append(want)
+    if got != want:
+        bad += 1
+        print(f"WRONG road page top order: {got}, not {want}")
 print(f"{len(CASES) - bad} of {len(CASES)} right")
 sys.exit(bool(bad))

@@ -79,6 +79,13 @@ def slim(data):
     return {"updated": (data.get("organization-information") or {}).get("last-update-time"), "incidents": out}
 
 
+def delay_rank(desc):
+    """ODOT's estimated delay as a rank: 3 over 2 hours, 2 of 20 minutes to 2 hours, 1 under 20 minutes, 0 none named. A road page's top
+    lists the longest delay first: on 2026-12-21 'minimal delay' at MP 64 stood above '20 minutes - 2 hours' at MP 66 because it was newer."""
+    d = desc.lower()
+    return 3 if re.search(r"over 2 hours", d) else 2 if re.search(r"20 minutes (?:to|-) ?2 hours", d) else 1 if re.search(r"under 20 minutes", d) else 0
+
+
 def closes(impact, desc):
     """ODOT's impact says the road is closed: by its number, or by its name when the number is new to us (its API has no list of impacts)."""
     return impact in CLOSED or bool(re.search(r"\bclosure\b", desc, re.I) and not re.search(r"\b(?:lanes?|ramps?|shoulders?|partial)\b|\bno\b[^,]*\bclosure", desc, re.I))
@@ -154,7 +161,7 @@ def rows(data, now):
                     "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "at2": loc.get("at2") or [None, None], "spot": place(*ends),
                     "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,
                     "impact": "" if impact in QUIET or not desc else "ODOT lists it as \u201c" + desc + "\u201d" if closed else desc[:1].lower() + desc[1:],
-                    "limit": marked or bool(_LIMIT.search(msg))})
+                    "limit": marked or bool(_LIMIT.search(msg)), "delay": delay_rank(desc)})
     return out
 
 

@@ -466,9 +466,9 @@ def road_label(rows, route):
 
 def road_top(rows):
     """What a driver must see at the top of a road page: closures, then alerts that speak of one, then crashes and hazards of the last
-    two days, the newest first."""
+    two days, the longest delay the agency estimates first (ODOT's "delay"; others name none), then the newest."""
     found = {"rows": rows}
     first = shut(found)
     first += [r for r in maybe_shut(found) if r not in first]
     rest = [r for r in rows if r not in first and not (r["planned"] or r.get("later") or r.get("old"))]
-    return first + sorted(rest, key=lambda r: r["updated"], reverse=True)
+    return first + sorted(rest, key=lambda r: (r.get("delay", 0), r["updated"]), reverse=True)
