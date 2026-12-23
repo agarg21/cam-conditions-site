@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Iowa DOT's 6-hour forecast against NWS's snow and ice alerts (no network). On 2026-12-23 Iowa DOT's forecast said 'Mostly
 cloudy. Wind gusts of up to 14 mph' on I-35 segments it reported impassable with white-outs, under an NWS Blizzard Warning
-(gusts to 50 mph), and the Iowa hub said 'mentions no snow, sleet or ice on any segment'. Run after touching snow_alerts(),
-ia_fc_shown(), ia_fc_left_out() or the forecast lines of ia_statewide_html() / the Iowa road pages."""
+(gusts to 50 mph), and the Iowa hub said 'mentions no snow, sleet or ice on any segment'. At 20:2xZ all 699 segments named no
+precipitation (gusts 11 mph at Dows against NWS's 35-39 mph): a forecast is shown only when it names snow, sleet or ice. Run after
+touching snow_alerts(), ia_fc_shown() or the forecast lines of ia_statewide_html() / the Iowa road pages."""
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -52,29 +53,26 @@ snow = ["Blizzard Warning", "Winter Storm Warning"]
 for name, got, want in [
     ("calm forecast under a blizzard", b.ia_fc_shown(CALM, snow), ""),
     ("snowy forecast under a blizzard", b.ia_fc_shown(SNOWY, snow), SNOWY),
-    ("calm forecast, no alerts", b.ia_fc_shown(CALM, []), CALM),
+    ("calm forecast, no alerts: not shown either", b.ia_fc_shown(CALM, []), ""),
+    ("snowy forecast, no alerts", b.ia_fc_shown(SNOWY, []), SNOWY),
     ("no forecast", b.ia_fc_shown("", snow), ""),
     ("'no snow' is not snow", b.ia_fc_shown("Cloudy, no snow expected.", snow), ""),
-    ("sentence, two alerts", b.ia_fc_left_out(snow),
-     "Iowa DOT’s 6-hour forecast is left out: it mentions no snow, sleet or ice, but NWS has a Blizzard Warning and 1 more "
-     "snow or ice alert out for these hours (see NWS’s alerts)."),
-    ("sentence, one alert, road page", b.ia_fc_left_out(snow[:1], " for these segments"),
-     "Iowa DOT’s 6-hour forecast for these segments is left out: it mentions no snow, sleet or ice, but NWS has a Blizzard "
-     "Warning out for these hours (see NWS’s alerts)."),
 ]:
     n += 1
     check(name, got, want)
 
-# The hub: every segment calm under a blizzard -> no 'mentions no snow ... on any segment' and no Iowa DOT gusts
+# The hub: never 'mentions no snow ... on any segment' or Iowa DOT's gusts; a line only when segments name snow or ice
 row = {"route": "I-35", "kind": "Route impassable", "cond": "The route is impassable", "seg": "", "where": "Between Exit 159 and Exit 176",
        "fc": CALM, "lv": "closed", "cls": "closed", "bbox": [-93.6, 42.7, -93.5, 42.9]}
 sw = {"total": 2, "routes": 1, "cls": {"closed": 1, "normal": 1}, "rows": [row], "fc_bad": {}, "gust": 25, "calm": ""}
-for name, sn, has, lacks in [
-    ("hub under a blizzard", snow, ["is left out", "Blizzard Warning"], ["mentions no snow, sleet or ice on any segment", "25 mph", "14 mph"]),
-    ("hub without alerts", [], ["mentions no snow, sleet or ice on any segment; wind gusts up to 25 mph", "14 mph"], ["is left out"]),
+for name, sn, fcb, has, lacks in [
+    ("hub under a blizzard", snow, {}, [], ["6-hour forecast", "25 mph", "14 mph"]),
+    ("hub without alerts", [], {}, [], ["6-hour forecast", "25 mph", "14 mph"]),
+    ("hub, snowy forecast on 3", [], {"I-35": 2, "US 20": 1}, ["mentions snow, sleet or ice on 3 segments (I-35, US 20)."],
+     ["25 mph", "mentions no snow"]),
 ]:
     n += 1
-    top, rest = b.ia_statewide_html(sw, "https://511ia.org/", fetched=NOW, snow=sn)
+    top, rest = b.ia_statewide_html({**sw, "fc_bad": fcb}, "https://511ia.org/", fetched=NOW, snow=sn)
     page = top + rest
     miss = [x for x in has if x not in page] + [x for x in lacks if x in page]
     if miss:

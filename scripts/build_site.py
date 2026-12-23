@@ -2504,7 +2504,7 @@ def snow_alerts(got, now, hours=6):
     `hours` in a ROAD_NWS / STATE_NWS entry, worst first, each name once; [] when none or NWS's alerts did not load.
     Iowa DOT's 6-hour forecast said 'Mostly cloudy. Wind gusts of up to 14 mph' on I-35 segments it reported impassable with
     white-outs, under an NWS Blizzard Warning with gusts to 50 mph (2026-12-23); our hub summed it up as 'mentions no snow,
-    sleet or ice on any segment'. Against one of these alerts a forecast without snow or ice words is left out."""
+    sleet or ice on any segment'. (Since 20:2xZ that day ia_fc_shown() drops such forecasts with or without alerts.)"""
     out = []
     for f, *_ in (got or {}).get("alerts") or ():
         pr = f["properties"]
@@ -2522,17 +2522,13 @@ def snow_alerts(got, now, hours=6):
     return list(dict.fromkeys(ev for _, ev in sorted(out)))
 
 
-def ia_fc_shown(fc, snow):
-    """Iowa DOT's 6-hour forecast for a segment, or "" when it names no snow or ice while NWS has snow_alerts() out."""
-    return fc if fc and (not snow or re.search(IA_FC_BAD, fc, re.I)) else ""
-
-
-def ia_fc_left_out(snow, where=""):
-    """The one sentence that says why Iowa DOT's forecasts are not shown."""
-    more = len(snow) - 1
-    return (f"Iowa DOT’s 6-hour forecast{where} is left out: it mentions no snow, sleet or ice, but NWS has a {snow[0]}"
-            + (f" and {more} more snow or ice alert{'s' if more != 1 else ''}" if more else "")
-            + " out for these hours (see NWS’s alerts).")
+def ia_fc_shown(fc, snow=()):
+    """Iowa DOT's 6-hour forecast for a segment only when it names snow, sleet or ice; otherwise "".
+    Read 2026-12-23 20:2xZ in the blizzard: all 699 of Iowa DOT's winter-driving segments said only 'Mostly cloudy' or
+    'Partly cloudy' plus 'Wind gusts of up to N mph' (11 mph on I-35 at Dows, 25 mph at most statewide) while NWS's grid at
+    Dows had snow and blowing snow, gusts 35-39 mph, under a Blizzard Warning. A forecast that names no precipitation and
+    understates the wind is not shown at all, with or without NWS alerts (snow kept for the callers; unused)."""
+    return fc if fc and re.search(IA_FC_BAD, fc, re.I) else ""
 
 
 def lower1(s):
@@ -2594,7 +2590,7 @@ def ia_statewide(run_dir):
 
 def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-35"), nws_card="", snow=()):
     """Iowa hub first screen (Q40, 'iowa road conditions' 40.5K/mo): can I drive across Iowa right now? Verdict from Iowa
-    DOT's winter driving report in its legend words, the 6-hour forecast it publishes per segment, then the worst segments
+    DOT's winter driving report in its legend words, its 6-hour forecast only where it names snow or ice, then the worst segments
     with our copies of the I-80 / I-35 cameras on them. Returns (top, rest). cams: [(route, lat, lon, manifest cam)]."""
     tz = CORRIDOR_TZ
     n, cls, rows = sw["total"], sw["cls"], sw["rows"]
@@ -2639,16 +2635,11 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
     tally = "".join(f'<li class="{LEVELS[lvl.get(k, "unknown") if c else "clear"][0]}"><span class="status-mark">{c} '
                     f'{words.get(k, "without wording we can place")}</span></li>' for k, c in (chips if n else []))
     fcb = sw["fc_bad"]
-    if n and snow and not fcb:
-        fc_html = f'<p class="verdict__stale">{e(ia_fc_left_out(snow))}</p>'
-    elif n:
-        fc_txt = ("Iowa DOT’s 6-hour forecast mentions snow, sleet or ice on "
-                  f'{sum(fcb.values())} segment{"s" if sum(fcb.values()) != 1 else ""} ('
-                  + ", ".join(e(r) for r in sorted(fcb, key=lambda r: -fcb[r])[:4])
-                  + (f" and {len(fcb) - 4} more routes" if len(fcb) > 4 else "") + ")"
-                  if fcb else "Iowa DOT’s 6-hour forecast mentions no snow, sleet or ice on any segment")
-        fc_txt += f'; wind gusts up to {sw["gust"]} mph.' if sw["gust"] else "."
-        fc_html = f'<p class="verdict__stale">{fc_txt}</p>'
+    if n and fcb:  # 12-23: Iowa DOT's forecast never named precipitation and its gusts ran far under NWS's: no 'no snow' line, no gusts
+        fc_html = ('<p class="verdict__stale">Iowa DOT’s 6-hour forecast mentions snow, sleet or ice on '
+                   f'{sum(fcb.values())} segment{"s" if sum(fcb.values()) != 1 else ""} ('
+                   + ", ".join(e(r) for r in sorted(fcb, key=lambda r: -fcb[r])[:4])
+                   + (f" and {len(fcb) - 4} more routes" if len(fcb) > 4 else "") + ").</p>")
     else:
         fc_html = ""
     inter = []  # Q40 review: one line per interstate we have a page for, its worst wording and how many segments say it
@@ -6392,7 +6383,6 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         desc = (f"{c['short']} road conditions across Iowa between {c['between']}: Iowa DOT's winter driving report "
                 f"for every segment and {len(c['cams'])} live cameras. Updated about every 15 minutes; open for the latest.")
         snow = snow_alerts(ROAD_NWS.get(c["slug"]), fetched or datetime.now(timezone.utc))
-        fc_gone = ia_fc_left_out(snow, " for these segments") if any(s["fc"] and not ia_fc_shown(s["fc"], snow) for s in segs) else ""
         seg_html = "".join(
             f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
             f'<span class="segments__where">{e(s["where"])}</span>'
@@ -6427,7 +6417,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 {road_alerts_html(c, f'{c["short"]} in Iowa', fetched, tz)}
 <h2 id="sections">{e(c['short'])} road conditions by segment</h2>
 <ul class="segments">{seg_html}</ul>
-<p class="note">{"West to east" if c.get("order") == "lon" else "South to north"}. Segments and wording from <a href="{link}">{dot}</a>, checked {report_time(late, checked, tz)}.{" " + e(fc_gone) if fc_gone else ""}</p>
+<p class="note">{"West to east" if c.get("order") == "lon" else "South to north"}. Segments and wording from <a href="{link}">{dot}</a>, checked {report_time(late, checked, tz)}.</p>
 <h2>{e(c['short'])} Iowa webcams</h2>
 <div class="cams">{cam_html}</div>
 <p class="note">Camera images from {dot} (<a href="{link}">511ia.org</a>), {"west to east" if c.get("order") == "lon" else "south to north"}.{road_cards(manifest, c["slug"], "Iowa DOT")}</p>
