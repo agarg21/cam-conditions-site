@@ -1335,7 +1335,15 @@ def nd_statewide(run_dir, corridor_routes):
     now = datetime.now(timezone.utc)
     names = {"E": "eastbound", "W": "westbound", "N": "northbound", "S": "southbound"}
     rows, seen, counts = [], {}, {}
-    cls, vis, slow, newest, stale = {}, {}, 0, nd_time(sw.get("newest")), {}
+    cls, vis, slow, newest = {}, {}, 0, nd_time(sw.get("newest"))
+    # Old segments per interstate, counted as its road page and board row count them (nd_segments: one row where both
+    # directions say the same), so the hub's line and the board row under it give the same "N of M" (was per direction:
+    # "I-94 (40 segments not updated since Dec 22)" over the board's "20 of 33").
+    stale = {}
+    for sh in corridor_routes or []:
+        segs = nd_segments(run_dir, {"route": sh})
+        if segs:
+            stale[sh] = (sum(1 for x in segs if x["expired"]), len(segs))
     for f in d.get("features") or []:  # Q40 tally by NDDOT's own main condition (each direction counts, as NDDOT's total)
         r = f.get("properties") or {}
         k = nd_class(txt(r.get("CondDesc") or r.get("ConditionDesc")))
@@ -1345,10 +1353,6 @@ def nd_statewide(run_dir, corridor_routes):
             vis[v] = vis.get(v, 0) + 1
         slow += txt(r.get("TravelSpeeds")) not in ("", "Normal", "None")
         t = nd_time(r.get("EditTime"))
-        route = re.sub(r"^(I|US|ND) (\w+)$", r"\1-\2", txt(r.get("HwyDesc")))
-        if t and (now - t).total_seconds() > ND_STALE_H * 3600:  # Q40 review: per-route stale segments for the verdict
-            n_old, oldest = stale.get(route, (0, t))
-            stale[route] = (n_old + 1, min(oldest, t))
         if t and not sw.get("newest") and t <= now + timedelta(hours=1):
             newest = max(newest, t) if newest else t
     total = int(sw.get("segments") or 0)
@@ -6739,11 +6743,11 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=(), nws_c
     for sh in interstates:
         on = {r["cls"] for r in rows if r["route"] == sh}
         k = next((k for k in ("closed", "notravel", "ice", "snow", "wet", "unknown") if k in on), None)
-        n_old, oldest = sw.get("stale", {}).get(sh, (0, None))
+        n_old, n_segs = sw.get("stale", {}).get(sh, (0, 0))
         inter.append(f'<dt>{e(sh)}</dt><dd>' + (f'{words[k]} in places' if k in words else
                                                  "no report on some segments" if k else "seasonal / good")
-                     + (f' ({n_old} segment{"s" if n_old != 1 else ""} not updated since '
-                        f'{oldest.astimezone(tz).strftime("%b %-d")})' if n_old else "") + '</dd>')
+                     + (f' ({n_old} of {n_segs} segment{"s" if n_segs != 1 else ""} last updated more than '
+                        f'{ND_STALE_H} hours ago)' if n_old else "") + '</dd>')
     inter_html = f'<dl>{"".join(inter)}</dl>' if inter else ""
     newest = sw.get("newest")
     old = (f' {sw["old"]} of {n} were last updated more than {sw["old_h"]} hours ago, so check the cameras and NDDOT\u2019s map '
