@@ -13,6 +13,14 @@ Iowa DOT as the data source.
                                (they carry crew offices and phone numbers), and any sentence with a phone, email or contact dropped
   rows(points, extents, c, segs, now)  the closures and crashes on one road page's route, place-named from Iowa DOT's own
                                winter-segment places, in road order
+  highways(points, now)        the interstate, US and Iowa routes with a full closure or crash now, for the Iowa hub's
+                               statewide list (rows() per route), and how many other events there are on highways and on
+                               city and county streets (counted only)
+
+Extents: interstate, US and Iowa highways (one GET; 'Route LIKE I-%' only until 2026-12-24 12:xxZ, when the hub's list began:
+US 18 was blocked east of Clear Lake in the blizzard, ~256 KB answer, kept as two ends per event).
+A closure with Iowa DOT's own working hours ('Closed due to road construction. Working hours are 07:00 AM to 12:00 PM.') is
+listed with those hours and never makes a headline ('closed' False): it is closed only within them.
 
 First real one (2026-12-24 10:2xZ): 'I-35: Blocked due to winter storm.' both ways, extent 42.013 N (Ames) to 43.499 N (the
 Minnesota line), while the winter report marked the same stretch 'Route impassable'.
@@ -29,7 +37,7 @@ _POINT_FIELDS = "ID,Route,STYLE,Priority,phrase,cause,msg0,IssueDate,IssueTime,U
 POINTS_URL = f"{_BASE}/CARS511_Iowa_View/FeatureServer/0/query?" + urlencode(
     {"where": "1=1", "outFields": _POINT_FIELDS, "returnGeometry": "true", "outSR": "4326", "geometryPrecision": "5", "f": "json"})
 EXTENTS_URL = f"{_BASE}/511_IA_Event_Lines_View/FeatureServer/0/query?" + urlencode(
-    {"where": "Route LIKE 'I-%'", "outFields": "ID,Route,direction,STYLE", "returnGeometry": "true", "outSR": "4326",
+    {"where": "Route LIKE 'I-%' OR Route LIKE 'US %' OR Route LIKE 'IA %'", "outFields": "ID,Route,direction,STYLE", "returnGeometry": "true", "outSR": "4326",
      "geometryPrecision": "4", "f": "json"})
 CREDIT_HTML = ('Iowa DOT / Iowa 511 open data (<a href="https://data.iowadot.gov/">data.iowadot.gov</a>, '
                '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)')
@@ -37,6 +45,7 @@ CT = ZoneInfo("America/Chicago")  # Iowa DOT's UpdateDate/ExpireDate are Central
 WAYS = {"NB": "northbound", "SB": "southbound", "EB": "eastbound", "WB": "westbound"}
 _ROUTE = re.compile(r"^(?P<route>(?:I|US|IA)[- ]\d+[A-Z]?)(?:\s+(?P<way>NB|SB|EB|WB))?$")
 _FULL = re.compile(r"^(?:road )?(?:closed|blocked)$", re.I)  # not 'Lane Closed', 'Both Shoulders Closed', 'Exit Ramp ... Closed'
+_HOURS = re.compile(r"\bWorking hours are ([^.]+?)\s*(?:\.|$)", re.I)
 _CRASH = re.compile(r"\b(?:crash|accident|collision|jackknif\w*|rollover|disabled vehicle|stalled vehicle|vehicle fire|"
                     r"debris|spun out|in the ditch|incident)\b", re.I)
 
@@ -111,9 +120,44 @@ def within(key, segs):
     return ""
 
 
+def _live(ev, now):
+    exp = _when(ev.get("expires"))
+    return ev.get("style") != "future_event" and not (exp and exp < now)
+
+
+def _counts(ev):
+    """(full closure, crash or incident) by Iowa DOT's phrase, cause and message."""
+    words = f'{ev.get("phrase")} {ev.get("cause")} {ev.get("msg")}'
+    return bool(_FULL.match(ev.get("phrase") or "")), bool(_CRASH.search(words))
+
+
+def highways(points, now):
+    """For the Iowa hub: ([route labels as Iowa DOT's winter report spells them: 'I-35', 'US 18', 'IA 92'] that have a full
+    closure or a crash now, in I / US / IA and number order), other events on those highways (lane, shoulder and ramp closures,
+    road work, limits), events on city and county streets ('SW 2nd St', 'Union Rd'). None when the list did not load."""
+    if not points or points.get("error") or "events" not in points:
+        return None
+    hot, other, streets = set(), 0, 0
+    for ev in points["events"]:
+        if not _live(ev, now):
+            continue
+        m = _ROUTE.match(ev.get("route") or "")
+        if not m:
+            streets += 1
+            continue
+        full, crash = _counts(ev)
+        if full or crash:
+            hot.add(m["route"].replace("I ", "I-"))
+        else:
+            other += 1
+    kinds = {"I": 0, "US": 1, "IA": 2}
+    order = sorted(hot, key=lambda r: (kinds.get(re.split(r"[- ]", r)[0], 3), int(re.sub(r"\D", "", r) or 0), r))
+    return order, other, streets
+
+
 def rows(points, extents, c, segs, now):
     """Iowa DOT's full closures and crashes on the page's route, one row per event (both directions together), in road order:
-    {what, cause, way, where, updated, link, key, closed}; and how many other events (road work, lane closures). segs: build_site.iowa_segments() rows with lo/hi/ends. Events Iowa DOT
+    {what, cause, way, where, updated, link, key, closed, hours}; and how many other events (road work, lane closures). segs: build_site.iowa_segments() rows with lo/hi/ends. Events Iowa DOT
     marks 'future_event' or whose expiry has passed are left out; lane, shoulder and ramp closures and road work are counted only."""
     at = "lon" if c.get("order") == "lon" else "lat"
     ext = {}
@@ -126,11 +170,9 @@ def rows(points, extents, c, segs, now):
         m = _ROUTE.match(ev.get("route") or "")
         if not m or m["route"].replace(" ", "-") != c["route"]:
             continue
-        exp = _when(ev.get("expires"))
-        if ev.get("style") == "future_event" or (exp and exp < now):
+        if not _live(ev, now):
             continue
-        words = f'{ev.get("phrase")} {ev.get("cause")} {ev.get("msg")}'
-        closed, crash = bool(_FULL.match(ev.get("phrase") or "")), bool(_CRASH.search(words))
+        closed, crash = _counts(ev)
         if not (closed or crash):
             other += 1
             continue
@@ -147,7 +189,8 @@ def rows(points, extents, c, segs, now):
         key = (ev.get("phrase"), ev.get("cause"), round(lo, 2), round(hi, 2))
         if key in out:
             continue
+        hours = _HOURS.search(ev.get("msg") or "")
         out[key] = {"what": ev.get("phrase") or "", "cause": ev.get("cause") or "", "way": way,
                     "where": place(lo, hi, segs) if mine else within(lo, segs), "updated": _when(ev.get("updated")), "link": ev.get("link"),
-                    "key": lo, "closed": closed}
+                    "key": lo, "closed": closed and not hours, "hours": hours.group(1) if hours else ""}
     return sorted(out.values(), key=lambda r: r["key"]), other

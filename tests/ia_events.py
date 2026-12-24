@@ -66,5 +66,26 @@ check(rows[1]["where"], "between Exit 111 (near Ames) and Exit 128: County Road 
 check(other, 2, "shoulder and ramp closures counted, not listed")
 check(ia_events.place(42.5, 43.499, SEGS), "", "an end not at a segment boundary: no place")
 check(ia_events.rows(None, None, C, SEGS, NOW), ([], 0), "no list: nothing")
+# Iowa hub (2026-12-24 12:xxZ): every highway with a full closure or a crash; streets and other events only counted; working hours
+hub = ia_events.slim_points({"features": raw["features"] + [
+    pt("IADOT-25183837BOTH", "US 18", "Blocked", "due to winter storm. ", x=-93.346, y=43.099),
+    pt("IADOT-8EB", "IA 92 EB", "Closed", "due to road construction. ", style="closure", x=-91.5, y=41.29,
+       msg0="Closeddue to road construction. Working hours are 07:00 AM to 12:00 PM."),
+    pt("IADOT-9NB", "US 63 NB", "Closed", "due to road construction. ", style="future_event")]})
+hw = ia_events.highways(hub, NOW)
+check(hw, (["I-35", "I-80", "US 18", "IA 92"], 2, 1), "highways with a closure or crash, I/US/IA order; others and streets counted")
+check(ia_events.highways(None, NOW), None, "no list: None, never 'no closures'")
+check(ia_events.highways({"error": {"code": 500}, "events": []}, NOW), None, "an error answer: None")
+ext2 = ia_events.slim_extents({"features": [{"attributes": {"ID": "IADOT-25183837", "Route": "US 18 WB", "direction": "Westbound"},
+                                             "geometry": {"paths": [[[-93.3441, 43.1015], [-93.1983, 43.1049]]]}},
+                                            {"attributes": {"ID": "IADOT-25183837", "Route": "US 18 EB", "direction": "Eastbound"},
+                                             "geometry": {"paths": [[[-93.346, 43.0989], [-93.1982, 43.1047]]]}}]})
+us18 = [{"lo": -93.34845, "hi": -93.2016, "ends": ("Exit A (near Clear Lake)", "B Ave")}]
+r18, _ = ia_events.rows(hub, ext2, {"route": "US-18", "order": "lon"}, us18, NOW)
+check([(r["what"], r["way"], r["where"], r["closed"]) for r in r18], [("Blocked", "both ways", "Exit A (near Clear Lake) to B Ave", True)],
+      "US 18 by longitude, both ways, place from its winter segment")
+r92, _ = ia_events.rows(hub, None, {"route": "IA-92", "order": "lon"}, [], NOW)
+check([(r["closed"], r["hours"], r["way"]) for r in r92], [(False, "07:00 AM to 12:00 PM", "eastbound")],
+      "a closure with working hours is listed with them, never a headline")
 print("ia_events:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)

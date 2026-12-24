@@ -2591,11 +2591,14 @@ def ia_statewide(run_dir):
             "calm": max(calm, key=calm.get) if calm else ""}  # Iowa DOT's own sentence for 'Seasonal'
 
 
-def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-35"), nws_card="", snow=()):
+def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-35"), nws_card="", snow=(), events=None):
     """Iowa hub first screen (Q40, 'iowa road conditions' 40.5K/mo): can I drive across Iowa right now? Verdict from Iowa
     DOT's winter driving report in its legend words, its 6-hour forecast only where it names snow or ice, then the worst segments
-    with our copies of the I-80 / I-35 cameras on them. Returns (top, rest). cams: [(route, lat, lon, manifest cam)]."""
+    with our copies of the I-80 / I-35 cameras on them. Returns (top, rest). cams: [(route, lat, lon, manifest cam)].
+    events: ia_hub_events_html()'s (html, shut): Iowa DOT's closures and crashes on every highway (D48 follow-up, 2026-12-24);
+    a closure makes the headline red when the winter report has none, and an interstate's line names its own."""
     tz = CORRIDOR_TZ
+    ev_html, shut = events or ("", [])
     n, cls, rows = sw["total"], sw["cls"], sw["rows"]
     words = {k: w for k, w, _, _ in IA_CLASSES}
     lvl = {k: lv for k, _, _, lv in IA_CLASSES}
@@ -2618,6 +2621,11 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
         lv, label, ks = "unknown", "Seasonal where reported", ("unknown",)
     else:
         lv, label, ks = "unknown", "Iowa DOT wording we can’t place", ("unknown",)
+    if shut and lv != "closed":  # a closure on Iowa DOT's list comes before any surface wording
+        lv = "closed"
+        on = list(dict.fromkeys(route for route, _ in shut))
+        label = (ia_shut_label(*shut[0]) if len(shut) == 1 else
+                 "Closures on " + (" and ".join(on) if len(on) <= 3 else f"{len(on)} highways"))
     focus = ""
     rts = list(dict.fromkeys(r["route"] for r in rows if r["cls"] in ks))
     if rts:
@@ -2651,8 +2659,11 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
         k = next((k for k in ("closed", "notravel", "iceall", "covered", "icepart", "partial", "unknown")
                   if any(r["cls"] == k for r in on)), None)
         c_k = sum(r["cls"] == k for r in on)
-        inter.append(f'<dt>{e(sh)}</dt><dd>' + (f'{e(words.get(k, "wording we can’t place"))} on {c_k} segment'
-                                                 f'{"s" if c_k != 1 else ""}' if k else "seasonal on every segment")
+        mine = [ia_shut_label(route, r) for route, r in shut if route == sh]
+        inter.append(f'<dt>{e(sh)}</dt><dd>' + (f'<strong>{e("; ".join(mine))}</strong> (Iowa DOT closure list); road surface: '
+                                                 if mine else "")
+                     + (f'{e(words.get(k, "wording we can’t place"))} on {c_k} segment'
+                        f'{"s" if c_k != 1 else ""}' if k else "seasonal on every segment")
                      + '</dd>')
     focus += f'<dl>{"".join(inter)}</dl>' if inter else ""
     checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z") if fetched else ""
@@ -2660,13 +2671,16 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
              if sw.get("calm") and cls.get("normal") and lv == "clear" else "")
     late = feed_late(["iowa_winter_driving.json"])
     verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="Iowa road status now">'
-               f'<p class="verdict__source">{right_now(late, tz)} across Iowa, from Iowa DOT’s winter driving report</p>'
+               f'<p class="verdict__source">{right_now(late, tz)} across Iowa, from Iowa DOT’s winter driving report'
+               f'{" and closure list" if ev_html else ""}</p>'
                f'<h2 class="verdict__label">{e(label)}</h2>{focus}'
-               f'<ul class="tally">{tally}</ul>{gloss}{fc_html}'
+               f'<ul class="tally">{tally}</ul>{ev_html}{gloss}{fc_html}'
                f'<p class="verdict__meta">Counts and wording as published by Iowa DOT for its {n} winter-driving segments on '
                f'{sw["routes"]} interstate, US and Iowa highway routes, checked {report_time(late, checked, tz)}. This report covers the road '
-               f'surface only: crashes, construction and other closures are on <a href="{link}">{host}</a>. '
-               f'Check it right before you drive.</p></section>')
+               + ('surface only; full closures and crashes are in Iowa DOT’s list above, lane closures and road work on '
+                  f'<a href="{link}">{host}</a>. ' if ev_html else
+                  f'surface only: crashes, construction and other closures are on <a href="{link}">{host}</a>. ')
+               + 'Check it right before you drive.</p></section>')
 
     def li(r):
         say = r["cond"] or r["kind"]  # Iowa DOT's own sentence ("The roadway is completely covered with snow")
@@ -5797,6 +5811,75 @@ def ia_stretch_label(segs, label):
     return f"{label}, {first[0]} to {last[1]}"
 
 
+def ia_event_li(route, r, tz):
+    """One Iowa DOT closure or incident row: 'US 18 blocked both ways, Exit A to B (winter storm), updated 4:23 AM Iowa 511'.
+    A closure with Iowa DOT's working hours says them ('Iowa DOT's working hours: 07:00 AM to 12:00 PM')."""
+    return (f'<li><strong>{e(route)} {e(r["what"].lower())}{" " + e(r["way"]) if r["way"] else ""}</strong>'
+            f'{", " + e(r["where"]) if r["where"] else ""}{" (" + e(r["cause"]) + ")" if r["cause"] else ""}'
+            + (f'; Iowa DOT’s working hours: {e(r["hours"])}' if r.get("hours") else "")
+            + f'{", updated " + e(hm(r["updated"], tz)) if r["updated"] else ""}'
+            + (f' <a href="{e(r["link"])}">Iowa 511</a>' if r["link"] else "") + '</li>')
+
+
+def ia_route_order(run_dir, route):
+    """'lon' when the route runs west-east (its winter segments spread wider in longitude than latitude), else 'lat'; with no
+    segments, by the number (US and interstate numbering: even numbers run east-west)."""
+    data = load_run_json(run_dir, "iowa_winter_driving.json")
+    feats = (((data or {}).get("data") or {}).get("mapFeaturesQuery") or {}).get("mapFeatures") or []
+    bbs = [f["bbox"] for f in feats if (f.get("title") or "").startswith(route + ":") and len(f.get("bbox") or []) == 4]
+    if not bbs:
+        return "lon" if int(re.sub(r"\D", "", route) or 1) % 2 == 0 else "lat"
+    lon = max(b[2] for b in bbs) - min(b[0] for b in bbs)
+    lat = max(b[3] for b in bbs) - min(b[1] for b in bbs)
+    return "lon" if lon > lat else "lat"
+
+
+def ia_shut_label(route, r):
+    """'US 18 blocked both ways, Exit A to B': a closure on Iowa DOT's list as a headline."""
+    return f'{route} {r["what"].lower()}{" " + r["way"] if r["way"] else ""}{", " + r["where"] if r["where"] else ""}'
+
+
+def ia_hub_events_html(run_dir, tz):
+    """Iowa hub (D48 follow-up, 2026-12-24): Iowa DOT's full closures and crashes on every interstate, US and Iowa highway,
+    from its open data, in its own words, place-named from its winter segments like the road pages. Returns (html, shut):
+    shut = [(route, row)] of closures without working hours, for the verdict headline. When the list did not load, one sentence
+    says so (never 'no closures')."""
+    dot, link = DOT_NAMES["IA"]
+    late = feed_late(["ia_events.json", "ia_event_extents.json"])
+    pts = load_run_json(run_dir, "ia_events.json") if run_dir else None
+    now = REPORTS.fetched or datetime.now(timezone.utc)
+    try:
+        hw = ia_events.highways(pts, now)
+        found = []
+        for route in (hw or ([],))[0]:
+            seg_route = {"route": route, "order": ia_route_order(run_dir, route)}
+            segs = iowa_segments(run_dir, seg_route)
+            evs, _ = ia_events.rows(pts, load_run_json(run_dir, "ia_event_extents.json"),
+                                    {"route": route.replace(" ", "-"), "order": seg_route["order"]}, segs, now)
+            found += [(route, r) for r in evs]
+    except Exception as ex:  # a feed changing shape must never stop the deploy
+        print(f"Iowa hub events failed: {type(ex).__name__}: {ex}")
+        hw = None
+    if hw is None:
+        return (f'<p class="verdict__meta">Iowa DOT’s closure and crash list did not load at our {hm(REPORTS.fetched, tz)} check: '
+                f'see <a href="{link}">511ia.org</a> right before you drive.</p>'), []
+    _, other, streets = hw
+    found.sort(key=lambda x: (not x[1]["closed"], hw[0].index(x[0]), x[1]["key"]))
+    when = f" (list as of our {hm(late['t'], tz)} check)" if late and late.get("shown") and late.get("t") else ""
+    first, more = found[:6], found[6:]
+    lis = "".join(ia_event_li(route, r, tz) for route, r in first)
+    more_html = (f'<details class="segments-more"><summary>{len(more)} more closures and incidents</summary>'
+                 f'<ul class="checklist">{"".join(ia_event_li(route, r, tz) for route, r in more)}</ul></details>' if more else "")
+    counted = ([f'{other} other highway event{"s" if other != 1 else ""} (lane, shoulder and ramp closures, road work, limits)']
+               if other else []) + ([f'{streets} on city and county streets'] if streets else [])
+    rest = f' Also listed: {" and ".join(counted)}, on <a href="{link}">511ia.org</a>.' if counted else ""
+    head_ = (f'<p class="verdict__official">Closures and incidents on Iowa highways, as Iowa DOT lists them{when}:</p>'
+             f'<ul class="checklist">{lis}</ul>{more_html}') if found else \
+        f'<p class="verdict__official">Iowa DOT lists no full closure or crash on an interstate, US or Iowa highway{when}.</p>'
+    credit = f'<p class="verdict__meta">Closure and incident list: {ia_events.CREDIT_HTML}.{rest}</p>'
+    return head_ + credit, [(route, r) for route, r in found if r["closed"]]
+
+
 def ia_event_html(run_dir, c, segs, tz):
     """OWNER D48: Iowa DOT's full closures and crashes on an Iowa road page, from Iowa DOT's open data (ia_events), in its own
     words with its update time. Returns (verdict html, closures for the headline: [rows]). Lane, shoulder and ramp closures and
@@ -5813,11 +5896,7 @@ def ia_event_html(run_dir, c, segs, tz):
         return (f'<p class="verdict__meta">Iowa DOT\u2019s closure and crash list did not load at our {hm(REPORTS.fetched, tz)} check: '
                 f'see <a href="{link}">511ia.org</a> right before you drive.</p>'), []
     when = f" (list as of our {hm(late['t'], tz)} check)" if late and late.get("shown") and late.get("t") else ""
-    lis = "".join(
-        f'<li><strong>{e(c["route"])} {e(r["what"].lower())}{" " + e(r["way"]) if r["way"] else ""}</strong>'
-        f'{", " + e(r["where"]) if r["where"] else ""}{" (" + e(r["cause"]) + ")" if r["cause"] else ""}'
-        f'{", updated " + e(hm(r["updated"], tz)) if r["updated"] else ""}'
-        + (f' <a href="{e(r["link"])}">Iowa 511</a>' if r["link"] else "") + '</li>' for r in evs)
+    lis = "".join(ia_event_li(c["route"], r, tz) for r in evs)
     rest = (f' {other} lane, shoulder or ramp closure{"s" if other != 1 else ""} and road work on {e(c["route"])}: '
             f'<a href="{link}">511ia.org</a>.') if other else ""
     head_ = (f'<p class="verdict__meta">Closures and incidents on {e(c["route"])}, as Iowa DOT lists them{when}:</p>'
@@ -6559,7 +6638,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
     try:
         sw = ia_statewide(run_dir) if run_dir else None
         top_html = ia_statewide_html(sw, link, ia_cams, fetched, nws_card=nws_card,
-                                     snow=snow_alerts(STATE_NWS.get("IA"), fetched or datetime.now(timezone.utc)))[0] if sw else ""
+                                     snow=snow_alerts(STATE_NWS.get("IA"), fetched or datetime.now(timezone.utc)),
+                                     events=ia_hub_events_html(run_dir, tz))[0] if sw else ""
     except Exception as ex:  # a feed changing shape must never stop the deploy
         print(f"Iowa statewide failed: {type(ex).__name__}: {ex}")
         sw, top_html = None, ""
@@ -6578,7 +6658,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{rows_html}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road-condition wording and camera images from the Iowa Department of Transportation via <a href="{link}">511ia.org</a>,
-shown with Iowa DOT's permission. Closures and incidents on the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (CC BY 4.0). Every closure, crash and road work statewide: check <a href="{link}">511ia.org</a> before you drive.</p>
+shown with Iowa DOT's permission. Closures and incidents on this page and the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (CC BY 4.0). Lane closures, road work and city and county streets: check <a href="{link}">511ia.org</a> before you drive.</p>
 """
     os.makedirs(os.path.join(SITE, "states", "iowa"), exist_ok=True)
     with open(os.path.join(SITE, "states", "iowa", "index.html"), "w") as f:
