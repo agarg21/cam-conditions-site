@@ -2489,7 +2489,7 @@ def iowa_segments(run_dir, c):
 # Impassable or Closed, Travel Not Advised, Completely covered with ice, Completely Covered, Partially covered with ice,
 # Partially Covered, Seasonal. Key, words on the hub, pattern on the segment's title wording, level.
 IA_CLASSES = [("closed", "impassable or closed", r"impassable|\bclosed\b", "closed"),
-              ("notravel", "travel not advised", r"travel not advised", "closed"),
+              ("notravel", "travel not advised", r"travel (?:is )?not advised", "closed"),  # feed: 'Travel is not advised.'
               ("iceall", "completely covered with ice", r"completely covered with ice", "snowice"),
               ("covered", "completely covered", r"completely covered", "snowice"),
               ("icepart", "partially covered with ice", r"partially covered with ice", "snowice"),
