@@ -3342,7 +3342,10 @@ def state_alerts(state, now, tz):
             areas_, at_ = one[1].setdefault(x[4], ([], []))
             areas_ += [a for a in areas if a not in areas_]
             at_ += [p for p in at if p not in at_]
-    return [(rank[0], words, texts) for words, (rank, texts) in sorted(found.items(), key=lambda x: (x[1][0], x[0]))]
+    # NWS lists its alerts in a different order from one question to the next (two builds of one run put 'Southern High
+    # Plains' before and after 'Eastern Glacier' on /states/montana/, 2026-12-24): texts by their areas, places by name.
+    steady = lambda texts: {t: (a, sorted(p)) for t, (a, p) in sorted(texts.items(), key=lambda x: (sorted(n for _, n in x[1][0]), x[0]))}
+    return [(rank[0], words, steady(texts)) for words, (rank, texts) in sorted(found.items(), key=lambda x: (x[1][0], x[0]))]
 
 
 def area_words(areas, at, state, got):
@@ -3395,7 +3398,7 @@ def state_alerts_html(state, now, tz):
         for a, b in texts.values():
             areas += [y for y in a if y not in areas]
             passes += [y for y in b if y not in passes]
-        where, names = area_words(areas, passes, state, got)
+        where, names = area_words(areas, sorted(passes), state, got)
         many = len([t for t in texts if t]) > 1
         quotes = said([(t, area_words(a, [], state, got)[0] if many else "") for t, (a, _) in texts.items()])
         full = f'<details class="segments-more"><summary>All {names.count("; ") + 1} areas</summary>{e(names)}</details>' if names else ""
