@@ -227,6 +227,12 @@ HOST_SECONDS = 180   # most time spent waiting on one server per run (normal: un
 CAMS_SECONDS = 480   # most time for all cameras
 FEEDS_AGAIN_S = 60   # a report feed that gave no answer is asked for once more if the feeds have taken less than this
 HOST_GAP = 0.5       # seconds between two requests to the same server (be polite to DOT servers)
+# Q34/D37 (2026-12-24): Idaho 511's CloudFront refuses (HTTP 403) every image request from GitHub's runners in most runs, and
+# ITD's 511 team asked us to poll less. Their keyed cameras API gives only these same /map/Cctv/{Id} image URLs (discovery
+# 9d6878c: 940 views, all one shape). After this many 403s in a row from one of these servers, its other cameras are not asked
+# this run; they keep the 403 (pages: 'refusing our requests', D37b copies as before). A run where Idaho serves is unchanged.
+REFUSED_STOP = 3
+REFUSED_HOSTS = ("511.idaho.gov",)
 
 
 class Hosts:
@@ -235,7 +241,8 @@ class Hosts:
         self.clock, self.t0, self.s = clock, clock(), {}
 
     def of(self, url):
-        return self.s.setdefault(urlparse(url).netloc, {"n": 0, "sec": 0.0, "row": 0, "max_row": HOST_MISSES, "miss": 0, "skip": 0})
+        return self.s.setdefault(urlparse(url).netloc, {"n": 0, "sec": 0.0, "row": 0, "max_row": HOST_MISSES, "miss": 0, "skip": 0,
+                                                            "r403": 0})
 
     def blocked(self, url):
         """Why not to ask this server now, or None."""
@@ -248,8 +255,13 @@ class Hosts:
             return "server too slow"
         return None
 
-    def note(self, url, seconds, answered):
+    def refusing(self, url):
+        """True when this server refused (403) the last REFUSED_STOP images in a row this run (REFUSED_HOSTS only)."""
+        return urlparse(url).netloc in REFUSED_HOSTS and self.of(url)["r403"] >= REFUSED_STOP
+
+    def note(self, url, seconds, answered, code=None):
         h = self.of(url)
+        h["r403"] = h["r403"] + 1 if code == 403 else 0
         h["n"] += 1
         h["sec"] += seconds
         h["row"] = 0 if answered else h["row"] + 1
@@ -408,7 +420,8 @@ def image_problem(body, url=""):
 
 
 def camera(rec, out, hosts):
-    """Fetch one camera into out/ and fill its manifest record. False when its server was left alone (see Hosts)."""
+    """Fetch one camera into out/ and fill its manifest record. False when its server was left alone (see Hosts); None when
+    its server refused the ones before it (REFUSED_STOP: not asked, keeps the 403)."""
     url = rec["url"]
     why = hosts.blocked(url)
     if why:
@@ -416,7 +429,11 @@ def camera(rec, out, hosts):
         return False
     for k in ("no_answer", "error"):
         rec.pop(k, None)
-    t0, answered = time.monotonic(), True
+    if hosts.refusing(url):
+        rec.update(saved=False, error=f"HTTP Error 403: Forbidden (not asked this run: {REFUSED_STOP} refused in a row)")
+        hosts.of(url)["skip"] += 1
+        return None  # settled for this run: not asked, and not asked again in the second round
+    t0, answered, code = time.monotonic(), True, None
     try:
         status, body, ctype = fetch(url)
         rec.update(status=status, bytes=len(body), sha1=hashlib.sha1(body).hexdigest())
@@ -431,10 +448,11 @@ def camera(rec, out, hosts):
             rec.update(saved=False, problem=problem)
     except Exception as e:  # camera offline, timeout, DNS
         answered = isinstance(e, urllib.error.HTTPError)  # an HTTP error (403, 404, 503) is an answer
+        code = e.code if answered else None
         rec.update(saved=False, error=str(e)[:200])
         if not answered:
             rec["no_answer"] = True
-    hosts.note(url, time.monotonic() - t0, answered)
+    hosts.note(url, time.monotonic() - t0, answered, code)
     return True
 
 
@@ -442,7 +460,8 @@ def in_turn(recs, ask, gap=HOST_GAP, clock=time.monotonic, sleep=time.sleep):
     """Ask for every camera, one request at a time, taking turns between servers: each server still gets its cameras in
     order with at least `gap` seconds between our requests, but we no longer stand still for one agency's pause while the
     six others are free (that was 3.2 of this step's 4.5 minutes). The server with the most cameras left goes first.
-    ask(rec) returns False when it did not contact the server (no pause needed). Returns those records."""
+    ask(rec) returns False when it did not contact the server (no pause needed; returned to ask again later), None when it did
+    not contact it and the record is settled (no pause, not returned). Returns the False records."""
     todo, ready, not_asked = {}, {}, []
     for rec in recs:
         todo.setdefault(urlparse(rec["url"]).netloc, []).append(rec)
@@ -458,9 +477,10 @@ def in_turn(recs, ask, gap=HOST_GAP, clock=time.monotonic, sleep=time.sleep):
         rec = todo[host].pop()
         if not todo[host]:
             del todo[host]
-        if ask(rec):
+        asked = ask(rec)
+        if asked:
             ready[host] = clock() + gap
-        else:
+        elif asked is False:
             not_asked.append(rec)
     return not_asked
 
