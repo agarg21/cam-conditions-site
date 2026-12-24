@@ -76,6 +76,57 @@ export function pageRows(list, allowedPaths) {
   return keep.map((r) => ({ ...r, avg_engagement_s_per_view: r.screenPageViews ? Math.round(r.userEngagementDuration / r.screenPageViews) : null }));
 }
 
+// Page kind from the path (owner 2026-12-24): page_type rides only our custom events, never page_view, so GA's own page
+// kind column was always blank.
+export function pageKind(path) {
+  const p = String(path ?? "").split(/[?#]/)[0];
+  if (p === "/" || p === "/index.html") return "home";
+  if (/^\/passes\/[^/]+\/?$/.test(p)) return "pass";
+  if (/^\/roads\/[^/]+\/?$/.test(p)) return "road";
+  if (/^\/states\/[^/]+\/cameras\/?$/.test(p)) return "state_cameras";
+  if (/^\/states\/[^/]+\/?$/.test(p)) return "state";
+  if (/^\/sources\/?$/.test(p)) return "sources";
+  return "other";
+}
+
+export function kindRows(list) {
+  const by = new Map();
+  for (const r of list) {
+    const k = pageKind(r.pagePath);
+    const o = by.get(k) ?? { kind: k, screenPageViews: 0, sessions: 0, engagedSessions: 0, userEngagementDuration: 0 };
+    for (const m of ["screenPageViews", "sessions", "engagedSessions", "userEngagementDuration"]) o[m] += r[m] ?? 0;
+    by.set(k, o);
+  }
+  return [...by.values()].sort((a, b) => b.screenPageViews - a.screenPageViews || a.kind.localeCompare(b.kind))
+    .map((o) => ({ ...o, avg_engagement_s_per_view: o.screenPageViews ? Math.round(o.userEngagementDuration / o.screenPageViews) : null }));
+}
+
+// Sessions with under 2 s engaged ('likely automated', owner 2026-12-24). The Data API has no per-session row, so the runner asks
+// for rows split by session-level dimensions (landing page, source, device, browser, OS, screen, city, new/returning) and counts a
+// row's sessions as short when its engaged seconds per session are under 2. Only the per-channel totals leave the runner.
+export const SHORT_S = 2;
+export const SHORT_DIMS = ["sessionDefaultChannelGroup", "landingPage", "sessionSource", "deviceCategory", "browser",
+  "operatingSystem", "screenResolution", "city", "newVsReturning"];
+export function shortSessions(list) {
+  const by = new Map();
+  let single = 0, all = 0;
+  for (const r of list) {
+    const ch = r.sessionDefaultChannelGroup || "(not set)";
+    const o = by.get(ch) ?? { channel: ch, sessions: 0, engagedSessions: 0, short: 0, short_by_landing_kind: {} };
+    const n = r.sessions ?? 0;
+    o.sessions += n; o.engagedSessions += r.engagedSessions ?? 0; all += n;
+    if (n === 1) single += 1;
+    if (n > 0 && (r.userEngagementDuration ?? 0) / n < SHORT_S) {
+      o.short += n;
+      const k = pageKind(r.landingPage);
+      o.short_by_landing_kind[k] = (o.short_by_landing_kind[k] ?? 0) + n;
+    }
+    by.set(ch, o);
+  }
+  const channels = [...by.values()].sort((a, b) => b.sessions - a.sessions || a.channel.localeCompare(b.channel));
+  return { under_s: SHORT_S, sessions: all, short: channels.reduce((t, c) => t + c.short, 0), sessions_in_single_rows: single, channels };
+}
+
 const DOMAIN = /^[a-z0-9.-]+\.[a-z]{2,}$/i;
 export function validate(snapshot, allowedPaths) {
   const s = JSON.stringify(snapshot);
@@ -85,6 +136,7 @@ export function validate(snapshot, allowedPaths) {
   if (snapshot.visibility !== "public-summary" || snapshot.property !== PROPERTY) throw new Error("bad identity");
   for (const w of Object.values(snapshot.windows ?? {})) {
     for (const r of w.pages ?? []) if (!allowedPaths.has(r.pagePath) && r.pagePath !== "(other paths, summed)") throw new Error(`path ${r.pagePath}`);
+    for (const c of w.short_sessions?.channels ?? []) if (!/^[A-Za-z ()-]{1,40}$/.test(c.channel)) throw new Error(`channel ${c.channel}`);
     for (const r of w.outbound ?? []) if (r.link_domain && !DOMAIN.test(r.link_domain) && r.link_domain !== "(not set)") throw new Error(`domain ${r.link_domain}`);
   }
   return true;
@@ -112,13 +164,32 @@ const ev = (name) => ({ filter: { fieldName: "eventName", stringFilter: { value:
 
 async function windowReport(tok, w, names, allowedPaths) {
   const run = (body) => api(`${PROPERTY}:runReport`, tok, { dateRanges: [{ startDate: w.startDate, endDate: w.endDate }], limit: 500, ...body }).then(rows);
+  const runAll = async (body) => {
+    const out = [];
+    for (let offset = 0; offset < 100_000; offset += 10_000) {
+      const rep = await api(`${PROPERTY}:runReport`, tok, { dateRanges: [{ startDate: w.startDate, endDate: w.endDate }], limit: 10_000, offset, ...body });
+      out.push(...rows(rep));
+      if (out.length >= (rep.rowCount ?? 0) || !(rep.rows ?? []).length) break;
+    }
+    return out;
+  };
   const out = { start: w.startDate, end: w.endDate };
   const [tot] = await run({ metrics: ["sessions", "screenPageViews", "engagedSessions", "userEngagementDuration", "activeUsers"].map((name) => ({ name })) });
   out.totals = tot ?? { sessions: 0, screenPageViews: 0, engagedSessions: 0, userEngagementDuration: 0, activeUsers: 0 };
-  out.channels = await run({ dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "sessions" }], orderBys: [{ metric: { metricName: "sessions" }, desc: true }] });
-  out.page_types = names.page_type ? await run({ dimensions: [{ name: names.page_type }], metrics: [{ name: "screenPageViews" }, { name: "userEngagementDuration" }] }) : null;
-  out.pages = pageRows(await run({ dimensions: [{ name: "pagePath" }],
-    metrics: ["sessions", "screenPageViews", "engagedSessions", "userEngagementDuration"].map((name) => ({ name })) }), allowedPaths);
+  out.channels = await run({ dimensions: [{ name: "sessionDefaultChannelGroup" }], metrics: [{ name: "sessions" }, { name: "engagedSessions" }], orderBys: [{ metric: { metricName: "sessions" }, desc: true }] });
+  const pageList = await runAll({ dimensions: [{ name: "pagePath" }],
+    metrics: ["sessions", "screenPageViews", "engagedSessions", "userEngagementDuration"].map((name) => ({ name })) });
+  out.page_kinds = kindRows(pageList);
+  out.pages = pageRows(pageList, allowedPaths);
+  try {
+    out.short_sessions = shortSessions(await runAll({ dimensions: SHORT_DIMS.map((name) => ({ name })),
+      metrics: ["sessions", "engagedSessions", "userEngagementDuration"].map((name) => ({ name })) }));
+  } catch (err) {
+    // Keep the rest of the snapshot if GA refuses this one query; only the HTTP status is kept.
+    const code = String(err.message).match(/returned (\d{3})/)?.[1] ?? "error";
+    console.log(`::warning::short-session query refused (${code}): ${String(err.message).slice(0, 300)}`);
+    out.short_sessions = { skipped: `GA refused the query (${code})` };
+  }
   if (names.section && names.page_type) {
     out.section_time = await run({ dimensions: [{ name: names.page_type }, { name: names.section }],
       metrics: [{ name: "eventCount" }, ...(names.seconds ? [{ name: names.seconds }] : [])], dimensionFilter: ev("section_time") });
@@ -140,8 +211,19 @@ export function markdown(s) {
     L.push("", `## ${name === "yesterday" ? "Yesterday" : "Since the tag went live"} (${w.start} to ${w.end}${name === "to_date" ? ", today partial" : ""})`, "",
       `${n0(t.sessions)} sessions, ${n0(t.screenPageViews)} page views, ${n0(t.engagedSessions)} engaged sessions, ${n0(t.activeUsers)} users, ` +
       `average ${t.screenPageViews ? Math.round(t.userEngagementDuration / t.screenPageViews) : "-"} s engaged per view.`);
-    if (w.channels?.length) L.push(`Channels: ${w.channels.map((c) => `${c.sessionDefaultChannelGroup} ${c.sessions}`).join(", ")}.`);
-    if (w.page_types?.length) L.push(`Page kinds (views): ${w.page_types.map((r) => `${r[Object.keys(r)[0]]} ${r.screenPageViews}`).join(", ")}.`);
+    if (w.channels?.length) L.push(`Channels (sessions, engaged): ${w.channels.map((c) => `${c.sessionDefaultChannelGroup} ${c.sessions}${c.engagedSessions != null ? ` (${c.engagedSessions} engaged)` : ""}`).join(", ")}.`);
+    const ss = w.short_sessions;
+    if (ss?.skipped) L.push(`Under ${SHORT_S} s engaged: not measured (${ss.skipped}).`);
+    if (ss?.channels?.length) {
+      const d = ss.channels.find((c) => c.channel === "Direct");
+      const kinds = (c) => Object.entries(c.short_by_landing_kind).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ");
+      L.push(`Under ${ss.under_s} s engaged ('likely automated', estimate): ${ss.short} of ${ss.sessions} sessions` +
+        (d ? `; Direct ${d.short} of ${d.sessions}${d.short ? ` (landing on ${kinds(d)})` : ""}` : "") + `; by channel: ` +
+        ss.channels.map((c) => `${c.channel} ${c.short}/${c.sessions}`).join(", ") + ".",
+        `Real people, roughly: ${ss.sessions - ss.short} sessions over ${ss.under_s} s, ${n0(t.engagedSessions)} engaged. ` +
+        `(Estimate: GA gives no per-session rows; ${ss.sessions_in_single_rows} of ${ss.sessions} sessions were alone in their row; the rest are judged by their row's average.)`);
+    }
+    if (w.page_kinds?.length) L.push(`Page kinds from the path (views, sessions, engaged, avg s/view): ${w.page_kinds.map((r) => `${r.kind} ${r.screenPageViews}/${r.sessions}/${r.engagedSessions}/${r.avg_engagement_s_per_view ?? "-"}`).join(", ")}.`);
     if (w.pages?.length) {
       L.push("", "| Page | Views | Sessions | Engaged | Avg s/view |", "|---|---:|---:|---:|---:|");
       for (const r of w.pages.slice(0, 25)) L.push(`| ${r.pagePath} | ${r.screenPageViews} | ${r.sessions} | ${r.engagedSessions} | ${r.avg_engagement_s_per_view ?? "-"} |`);
