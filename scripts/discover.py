@@ -368,6 +368,59 @@ def idaho_cctv_probe():
             print(f"  CCTV probe {v}: {type(e).__name__}: {e}")
 
 
+def idaho_keyed_views():
+    """2026-12-24 (Q34, OWNER D37 reply): ITD's 511 team says an approved image endpoint exists for API key holders. Its docs
+    (help/endpoint/cameras, help/subendpoint/cameras) list only View Id, Url, Status, Description, sample Url /map/Cctv/{Id}.
+    One keyed call to api/v2/get/cameras: for the 54 views on our pages, print what the API itself hands back (every field
+    name, Url shapes with digits as N and the key masked, statuses). Only if the API gives a Url other than /map/Cctv/{Id}
+    (the refused one) fetch one such image once, as given. Guess no other endpoint."""
+    key = os.environ.get("IDAHO511_KEY")
+    if not key:
+        print("IDAHO511_KEY not set; skipping keyed views")
+        return
+    here = os.path.dirname(os.path.abspath(__file__))
+    ours = set()
+    for name in ("passes.json", "corridors.json"):
+        with open(os.path.join(here, "..", "config", name)) as f:
+            ours |= {int(m) for m in re.findall(r"511\.idaho\.gov/map/Cctv/(\d+)", f.read())}
+    st, body = get("https://511.idaho.gov/api/v2/get/cameras?key=" + key + "&format=json")
+    print(f"\n=== Idaho keyed cameras API: HTTP {st}, {len(body)} bytes; our views {len(ours)}")
+    if st != 200:
+        print(f"  {body[:200]!r}")
+        return
+    cams = json.loads(body)
+    mask = lambda u: re.sub(r"(?<=[/=])\d+", "N", (u or "").replace(key, "KEY"))
+    cam_keys, view_keys, shapes, status, other = {}, {}, {}, {}, []
+    for c in cams:
+        for k in c:
+            cam_keys[k] = cam_keys.get(k, 0) + 1
+        for v in c.get("Views") or []:
+            for k in v:
+                view_keys[k] = view_keys.get(k, 0) + 1
+            s = mask(v.get("Url"))
+            shapes[s] = shapes.get(s, 0) + 1
+            if v.get("Id") in ours:
+                status[v.get("Status")] = status.get(v.get("Status"), 0) + 1
+                if (v.get("Url") or "") != f"https://511.idaho.gov/map/Cctv/{v.get('Id')}":
+                    other.append(v)
+    print(f"  {len(cams)} cameras; camera fields {cam_keys}")
+    print(f"  view fields {view_keys}")
+    print(f"  view Url shapes (all cameras) {shapes}")
+    print(f"  our views: statuses {status}; {len(other)} with a Url other than /map/Cctv/{{Id}}")
+    for v in other[:5]:
+        print(f"    view {v.get('Id')}: {mask(v.get('Url'))} | {v.get('Status')}")
+    if other:
+        req = urllib.request.Request(other[0]["Url"], headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                b = r.read()
+                print(f"  fetched view {other[0]['Id']} as given: HTTP {r.status} | {r.headers.get('Content-Type')} | {len(b)} bytes | starts {b[:4]!r}")
+        except urllib.error.HTTPError as e:
+            print(f"  fetched view {other[0]['Id']} as given: HTTP {e.code} | {e.headers.get('Content-Type')} | server {e.headers.get('Server')}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  fetched view {other[0]['Id']} as given: {type(e).__name__}")
+
+
 def open_feeds():
     """2026-12-18 (Q38): ODOT incidents and Idaho 511 events, for "Is it open?" on the Oregon and Idaho passes (as scripts/wa_alerts.py does
     for Washington). Prints each feed's fields, the values its coded fields take, and every row on a pass's own highway within 80 km."""
@@ -584,7 +637,7 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 if __name__ == "__main__":
     print("\n=== Idaho CCTV probe from this runner")
     idaho_cctv_probe()
-    for fn in (road_page_alerts, idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
+    for fn in (idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
         try:
             fn()
         except Exception as e:
