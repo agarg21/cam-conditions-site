@@ -5748,6 +5748,52 @@ def closed_label(segs, route):
     return f"{route} closed{way}" + (f", {spot}" if spot else "")
 
 
+def ia_ends(where):
+    """Iowa DOT's 'Between A and B' -> (A, B); None when the split is not certain. Places can hold 'and' themselves
+    ('Exit 65: County Roads G4R and G14 (near Cumming)'), so with two or more cuts only one before an exit, a route or
+    'the ...' counts."""
+    m = re.match(r"Between (.+)$", where or "")
+    if not m:
+        return None
+    t, depth, cuts = m.group(1), 0, []
+    for i, ch in enumerate(t):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and t.startswith(" and ", i):
+            cuts.append(i)
+    if len(cuts) > 1:
+        cuts = [i for i in cuts if re.match(r"(?:Exit \d|I-\d|US \d|IA \d|the )", t[i + 5:])]
+    if len(cuts) != 1:
+        return None
+    a, b = t[:cuts[0]].strip(), t[cuts[0] + 5:].strip()
+    # 'the Minnesota Border (8 to 23 miles north of the Clear Lake area)' -> 'the Minnesota Border'; an exit keeps its place
+    a, b = (re.sub(r"\s*\([^()]*\bmiles?\b[^()]*\)$", "", x) if x.startswith("the ") else x for x in (a, b))
+    return (a, b) if a and b else None
+
+
+def ia_stretch_label(segs, label):
+    """The headline of an Iowa road page whose worst wording is 'Route impassable' or 'Travel is not advised', with where it holds:
+    'Route impassable, Exit 111 (near Ames) to the Minnesota Border'. In the 2026-12-23/24 blizzard the page and the home board
+    said only 'Route impassable' for I-35 (9 of 21 segments, Ames to Minnesota; Des Moines and the south were covered but open)
+    and 'Travel is not advised' for I-80 (2 of 27, Ankeny to Colfax). Segments come in road order; the stretch is the run of
+    worst segments with nothing milder between them. More than one run: 'in N stretches'. The label as it was when the worst
+    is not one wording or Iowa DOT's places cannot be split for certain."""
+    hot = [(i, s) for i, s in enumerate(segs) if s["lv"] == "closed"]
+    if not hot:
+        return label
+    rank = min(hot_rank(s) for _, s in hot)
+    top = [(i, s) for i, s in hot if hot_rank(s) == rank]
+    kinds = {s["kind"] for _, s in top}
+    if len(kinds) != 1 or label not in kinds:
+        return label
+    runs = 1 + sum(1 for (i, _), (j, _) in zip(top, top[1:]) if j != i + 1)
+    if runs > 1:
+        return f"{label} in {runs} stretches"
+    first, last = ia_ends(top[0][1]["where"]), ia_ends(top[-1][1]["where"])
+    if not first or not last:
+        return label
+    return f"{label}, {first[0]} to {last[1]}"
+
+
 def hot_rank(s):
     """How early a section belongs in a road page's verdict, from the agency's own wording: 0 closed, 1 no travel advised,
     2 severe driving or chains required (Caltrans R-3), 3 covered or icy (R-2), 4 in places, patches, frost, slush (R-1)."""
@@ -6375,6 +6421,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         label = kinds[0] if len(kinds) == 1 else "Report not loaded" if late and not segs else LEVELS[worst][1]
         if worst == "closed" and label == "Closed":
             label = closed_label(segs, c["route"]) or label
+        if worst == "closed":
+            label = ia_stretch_label(segs, label)  # where, not 'Route impassable' for all of I-35
         cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
         for m in cams:
             m["site_url"] = mirror(m)
