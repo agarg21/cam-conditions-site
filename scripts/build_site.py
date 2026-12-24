@@ -23,6 +23,7 @@ import ca_roads
 import closures
 import id_events
 import lastmod
+import ia_events
 import mn_events
 import or_incidents
 import wa_alerts
@@ -2479,7 +2480,9 @@ def iowa_segments(run_dir, c):
         fc = re.sub(r"^Forecast Weather \(next 6 hours\):\s*", "", fc)
         bb = f.get("bbox") or [0, 0, 0, 0]
         key = (bb[0] + bb[2]) / 2 if c.get("order") == "lon" else (bb[1] + bb[3]) / 2
+        i = 0 if c.get("order") == "lon" else 1  # ia_events.place(): Iowa DOT's 'Between A and B' runs in road order (A at lo)
         rows.append({"key": key, "kind": title.split(":", 1)[1].strip().rstrip("."), "cond": cond.rstrip("."),
+                     "lo": min(bb[i], bb[i + 2]), "hi": max(bb[i], bb[i + 2]), "ends": ia_ends(where),
                      "where": where, "fc": fc, "lv": iowa_level(cond + " " + title),
                      "hot": 2 + next((i for i, x in enumerate(IA_CLASSES) if x[0] == ia_class(title)), len(IA_CLASSES))})
     return sorted(rows, key=lambda r: r["key"])
@@ -5794,6 +5797,36 @@ def ia_stretch_label(segs, label):
     return f"{label}, {first[0]} to {last[1]}"
 
 
+def ia_event_html(run_dir, c, segs, tz):
+    """OWNER D48: Iowa DOT's full closures and crashes on an Iowa road page, from Iowa DOT's open data (ia_events), in its own
+    words with its update time. Returns (verdict html, closures for the headline: [rows]). Lane, shoulder and ramp closures and
+    road work are counted with a link to 511ia.org. When the list did not load, one sentence says so (never 'no closures')."""
+    dot, link = DOT_NAMES["IA"]
+    late = feed_late(["ia_events.json", "ia_event_extents.json"])
+    pts = load_run_json(run_dir, "ia_events.json") if run_dir else None
+    try:
+        evs, other = ia_events.rows(pts, load_run_json(run_dir, "ia_event_extents.json"), c, segs, REPORTS.fetched) if pts else (None, 0)
+    except Exception as ex:  # a feed changing shape must never stop the deploy
+        print(f"Iowa events failed for {c['slug']}: {type(ex).__name__}: {ex}")
+        evs, other = None, 0
+    if evs is None:
+        return (f'<p class="verdict__meta">Iowa DOT\u2019s closure and crash list did not load at our {hm(REPORTS.fetched, tz)} check: '
+                f'see <a href="{link}">511ia.org</a> right before you drive.</p>'), []
+    when = f" (list as of our {hm(late['t'], tz)} check)" if late and late.get("shown") and late.get("t") else ""
+    lis = "".join(
+        f'<li><strong>{e(c["route"])} {e(r["what"].lower())}{" " + e(r["way"]) if r["way"] else ""}</strong>'
+        f'{", " + e(r["where"]) if r["where"] else ""}{" (" + e(r["cause"]) + ")" if r["cause"] else ""}'
+        f'{", updated " + e(hm(r["updated"], tz)) if r["updated"] else ""}'
+        + (f' <a href="{e(r["link"])}">Iowa 511</a>' if r["link"] else "") + '</li>' for r in evs)
+    rest = (f' {other} lane, shoulder or ramp closure{"s" if other != 1 else ""} and road work on {e(c["route"])}: '
+            f'<a href="{link}">511ia.org</a>.') if other else ""
+    head_ = (f'<p class="verdict__meta">Closures and incidents on {e(c["route"])}, as Iowa DOT lists them{when}:</p>'
+             f'<ul class="checklist">{lis}</ul>') if evs else \
+        f'<p class="verdict__meta">Iowa DOT lists no closure or incident on {e(c["route"])} in Iowa{when}.</p>'
+    credit = f'<p class="verdict__meta">Closure and incident list: {ia_events.CREDIT_HTML}.{rest}</p>'
+    return head_ + credit, [r for r in evs if r["closed"]]
+
+
 def hot_rank(s):
     """How early a section belongs in a road page's verdict, from the agency's own wording: 0 closed, 1 no travel advised,
     2 severe driving or chains required (Caltrans R-3), 3 covered or icy (R-2), 4 in places, patches, frost, slush (R-1)."""
@@ -6423,6 +6456,12 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             label = closed_label(segs, c["route"]) or label
         if worst == "closed":
             label = ia_stretch_label(segs, label)  # where, not 'Route impassable' for all of I-35
+        ev_html, shut = ia_event_html(run_dir, c, segs, tz)
+        if shut and worst != "closed":  # Iowa DOT's own closure list closes the road while its winter report does not (D48)
+            r = shut[0]
+            worst = "closed"
+            label = (f'{c["route"]} {r["what"].lower()}{" " + r["way"] if r["way"] else ""}' + (f', {r["where"]}' if r["where"] else "")
+                     if len(shut) == 1 else f'{c["route"]} closed in {len(shut)} places')
         cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
         for m in cams:
             m["site_url"] = mirror(m)
@@ -6458,8 +6497,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                         f'<ul class="tally">{tally}</ul>'
                         + hot_list(segs, lambda s: f'<li><strong>{e(s["where"])}</strong>: {e(s["kind"])}</li>', "segments",
                                    "sections", "snow or ice")
-                        + f'<p class="verdict__meta">Wording as published by {dot}. Closures, crashes and construction are not '
-                        f'included here: see <a href="{link}">511ia.org</a> right before you drive.</p></section>')
+                        + ev_html + f'<p class="verdict__meta">Wording as published by {dot}. Check '
+                        f'<a href="{link}">511ia.org</a> right before you drive.</p></section>')
         body = f"""
 {crumbs_html(trail)}
 <h1 class="page-title">{e(c['short'])} Iowa road conditions</h1>
@@ -6474,7 +6513,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 <p class="note">Camera images from {dot} (<a href="{link}">511ia.org</a>), {"west to east" if c.get("order") == "lon" else "south to north"}.{road_cards(manifest, c["slug"], "Iowa DOT")}</p>
 <!--ROADS-->
 <h2>Before you go</h2>
-<ul class="checklist"><li>Check closures and crashes on <a href="{link}">511ia.org</a> right before you leave.</li>
+<ul class="checklist"><li>Check closures, crashes and road work on <a href="{link}">511ia.org</a> right before you leave: Iowa DOT updates the list we copy every 10 minutes and we check every 15, so it can be 25 minutes behind.</li>
 <li>Conditions on open interstate can change within the hour in snow and wind.</li></ul>
 """
         first = cams[0] if cams else None
@@ -6539,7 +6578,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 {"<h2>Interstates</h2>" if sw else ""}<section class="board" id="passes"><ul>{rows_html}</ul></section>
 <h2>Where this comes from</h2>
 <p>Road-condition wording and camera images from the Iowa Department of Transportation via <a href="{link}">511ia.org</a>,
-shown with Iowa DOT's permission. Closures, crashes and construction: check <a href="{link}">511ia.org</a> before you drive.</p>
+shown with Iowa DOT's permission. Closures and incidents on the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (CC BY 4.0). Every closure, crash and road work statewide: check <a href="{link}">511ia.org</a> before you drive.</p>
 """
     os.makedirs(os.path.join(SITE, "states", "iowa"), exist_ok=True)
     with open(os.path.join(SITE, "states", "iowa", "index.html"), "w") as f:
@@ -7701,7 +7740,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>, and Caltrans\u2019s <a href="https://roads.dot.ca.gov/">highway conditions</a> text, quoted with its time.</li>
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras, road conditions, and events (crashes, closures, road work) on the Idaho passes and on the Idaho side of Teton Pass and Raynolds Pass, from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
-<li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission.</li>
+<li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission. Closures and incidents on the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (<a href="https://data.iowadot.gov/">data.iowadot.gov</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
 <li><strong>Minnesota:</strong> camera images (unmodified) and winter road-condition wording, as published, from the Minnesota Department of Transportation, via <a href="https://511mn.org/">511mn.org</a>. {MN_ASIS}</li>
 <li><strong>Forecasts:</strong> the <a href="https://www.weather.gov/">National Weather Service</a>.</li>

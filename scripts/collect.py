@@ -13,6 +13,8 @@ Writes to out/<UTC date>/<UTC time>/:
   mdt_road_conditions.json      MDT (511MT) road-condition code per highway segment (public, no key)
   iowa_winter_driving.json      Iowa DOT (511ia.org) winter driving segments for the corridors' routes (public, no key; D13)
   mn_winter_driving.json        MnDOT (511mn.org) winter driving segments statewide (public, no key; OWNER D46)
+  ia_events.json                Iowa DOT 511 events statewide, Iowa DOT open data (data.iowadot.gov, CC BY 4.0; OWNER D48; ia_events.slim_points)
+  ia_event_extents.json         their interstate extents, two ends each (ia_events.slim_extents)
   mn_events.json                MnDOT (511mn.org) closures and crashes statewide (same endpoint; slimmed by mn_events.slim)
   wsdot_road_alerts.json        WSDOT road reports, incidents, construction and closures (public ArcGIS layer, no key)
   nd_roads.json, nd_alerts.json NDDOT road-condition segments and alerts (published GeoJSON, no key; D23; geometry and other routes dropped)
@@ -33,6 +35,7 @@ from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 import id_events
+import ia_events
 import mn_events
 import or_incidents
 
@@ -78,7 +81,7 @@ MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 51
 # call them), no faster than every 5 minutes (we run every ~15). Geometry is dropped: pages need only the attributes.
 ND_FEEDS = {"nd_roads.json": "https://travelfiles.dot.nd.gov/geojson_nc/roads.json",
             "nd_alerts.json": "https://travelfiles.dot.nd.gov/geojson_nc/alerts.json"}
-SLIM = {*ND_FEEDS, "odot_incidents.json", "idaho_events.json", "mn_events.json"}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
+SLIM = {*ND_FEEDS, "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json"}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
 IOWA_GRAPHQL = "https://511ia.org/api/graphql"  # what 511ia.org's map reads (CARS); D13 consent covers road-condition wording
 IOWA_QUERY = ("query MapFeatures($input: MapFeaturesArgs!) { mapFeaturesQuery(input: $input) { mapFeatures "
               "{ bbox tooltip uri ... on Event { title description priority color } } error { message type } } }")
@@ -110,6 +113,8 @@ def public_feeds(passes):
         feeds["wsdot_road_alerts.json"] = (WSDOT_ALERTS, {})
     if any(p.get("source") == "iowa-511" for p in passes):
         feeds["iowa_winter_driving.json"] = (IOWA_GRAPHQL, {"Content-Type": "application/json"}, iowa_body())
+        feeds["ia_events.json"] = (ia_events.POINTS_URL, {})  # OWNER D48: Iowa DOT open data (CC BY 4.0), not 511ia.org's map
+        feeds["ia_event_extents.json"] = (ia_events.EXTENTS_URL, {})
     if any(p.get("source") == "mn-511" for p in passes):
         feeds["mn_winter_driving.json"] = (MN_GRAPHQL, {"Content-Type": "application/json"}, mn_body())
         feeds["mn_events.json"] = (mn_events.URL, {"Content-Type": "application/json"}, mn_events.body())
@@ -143,6 +148,10 @@ def slim(fname, body, routes):
         return json.dumps(id_events.slim(d), separators=(",", ":")).encode()
     if fname == "mn_events.json":
         return json.dumps(mn_events.slim(d), separators=(",", ":")).encode()
+    if fname == "ia_events.json":
+        return json.dumps(ia_events.slim_points(d), separators=(",", ":")).encode()
+    if fname == "ia_event_extents.json":
+        return json.dumps(ia_events.slim_extents(d), separators=(",", ":")).encode()
     feats = d.get("features") or []
     for f in feats:
         f.pop("geometry", None)
