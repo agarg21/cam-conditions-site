@@ -3751,11 +3751,11 @@ u();setInterval(u,6e4);
 function o(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS")d.open=true;}
 addEventListener("hashchange",o);o();
 document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a)setTimeout(o,0);});})();</script>
-<script>/* D44 section tracker: seconds each part of the page is at least half on screen, sent when the page is hidden; camera and outbound taps. Totals only. */
+<script>/* D44 section tracker: seconds each part of the page is at least half on screen (at most 600 s per section per page view), sent when the page is hidden; taps on a camera picture (camera_open), on its "Newest image from" link (camera_source) and on any outbound link. Totals only. */
 (function(){if(!window.gtag)return;
 var S=[["status",".verdict,.statusline"],["our_reading",".camread"],["summit_camera","figure.cam--lead,.daylight"],["cameras",".cams"],["last_hours",".strip"],
 ["forecast_alerts",".outlook"],["history",".history"],["board",".board"]];
-var acc={},on={},els=[];
+var acc={},on={},sent={},els=[],CAP=600;
 function key(el){for(var i=0;i<S.length;i++)if(el.matches(S[i][1]))return S[i][0];return null;}
 S.forEach(function(s){document.querySelectorAll(s[1]).forEach(function(el){if(!el.parentElement.closest(s[1]))els.push(el);});});
 if(!els.length||!("IntersectionObserver" in window))return;
@@ -3767,13 +3767,14 @@ var io=new IntersectionObserver(function(es){es.forEach(function(en){var h=inner
 vis.set(en.target,en.isIntersecting&&(en.intersectionRatio>=.5||en.intersectionRect.height>=h*.5));});sync();},{threshold:[0,.25,.5,.75,1]});
 els.forEach(function(el){io.observe(el);});
 function flush(){var now=Date.now();Object.keys(on).forEach(function(k){stop(k,now);});
-Object.keys(acc).forEach(function(k){var s=Math.round(acc[k]/1e3);if(s>=2)gtag("event","section_time",{section:k,seconds:s,page_type:window.CN_PT,transport_type:"beacon"});});acc={};}
+Object.keys(acc).forEach(function(k){var s=Math.min(Math.round(acc[k]/1e3),CAP-(sent[k]||0));if(s>=2){sent[k]=(sent[k]||0)+s;gtag("event","section_time",{section:k,seconds:s,page_type:window.CN_PT,transport_type:"beacon"});}});acc={};}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush();sync();});
 addEventListener("pagehide",flush);
 document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)return;var host=null;
 for(var el=t;el&&el!==document.body;el=el.parentElement){var k=key(el);if(k){host=k;break;}}
-var f=t.closest("figure.cam");if(f)gtag("event","camera_open",{section:host||"other",page_type:window.CN_PT});
-var a=t.closest("a[href]");if(a&&a.hostname&&a.hostname!==location.hostname)gtag("event","outbound_link",{section:host||"other",link_domain:a.hostname,page_type:window.CN_PT,transport_type:"beacon"});});
+var a=t.closest("a[href]"),f=t.closest("figure.cam");
+if(f&&a&&a.classList.contains("cam__live"))gtag("event","camera_source",{section:host||"other",link_domain:a.hostname,page_type:window.CN_PT,transport_type:"beacon"});
+else if(f&&t.closest("img"))gtag("event","camera_open",{section:host||"other",page_type:window.CN_PT});if(a&&a.hostname&&a.hostname!==location.hostname)gtag("event","outbound_link",{section:host||"other",link_domain:a.hostname,page_type:window.CN_PT,transport_type:"beacon"});});
 })();</script></body></html>
 """
 

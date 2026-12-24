@@ -127,6 +127,41 @@ export function shortSessions(list) {
   return { under_s: SHORT_S, sessions: all, short: channels.reduce((t, c) => t + c.short, 0), sessions_in_single_rows: single, channels };
 }
 
+// Short-session split scaled to GA's own session totals (owner 2026-12-24: 'real' + 'likely automated' must add up to GA's total).
+// The split rows over-count (a session can fall in two rows), so each channel's short share is applied to GA's sessions for it.
+export function scaledShort(ss, total, channels = []) {
+  const ga = new Map(channels.map((c) => [c.sessionDefaultChannelGroup, c.sessions]));
+  const share = (short, rows) => (rows ? short / rows : 0);
+  const auto = Math.min(total, Math.round(share(ss.short, ss.sessions) * total));
+  const by = ss.channels.map((c) => {
+    const t = ga.get(c.channel) ?? c.sessions;
+    const a = Math.min(t, Math.round(share(c.short, c.sessions) * t));
+    return { channel: c.channel, sessions: t, automated: a, real: t - a };
+  });
+  return { total, automated: auto, real: total - auto, channels: by };
+}
+const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
+
+// section_time capped at 600 s per section per page view (owner 2026-12-24: one /states/ board event was 7,858 s, a tab left
+// open). The tracker caps from the release that added CAP; older events are capped here: rows split finely (page, minute,
+// screen, city, browser, OS) so most hold one event, and a row's seconds count at most 600 x its events. Totals only leave.
+export const SECTION_CAP_S = 600;
+export const SECTION_SPLIT = ["pagePath", "dateHourMinute", "screenResolution", "city", "browser", "operatingSystem"];
+export function sectionTotals(list, names, kindViews = {}) {
+  const by = new Map();
+  for (const r of list) {
+    const k = `${r[names.page_type] || "(not set)"}/${r[names.section] || "(not set)"}`;
+    const o = by.get(k) ?? { page_type: r[names.page_type] || "(not set)", section: r[names.section] || "(not set)", events: 0, seconds_raw: 0, seconds: 0, rows_over_cap: 0 };
+    const n = r.eventCount ?? 0, sec = r[names.seconds] ?? 0;
+    o.events += n; o.seconds_raw += sec; o.seconds += Math.min(sec, SECTION_CAP_S * n);
+    if (sec > SECTION_CAP_S * n) o.rows_over_cap += 1;
+    by.set(k, o);
+  }
+  return [...by.values()].map((o) => ({ ...o, avg_s: o.events ? Math.round(o.seconds / o.events) : null,
+    reach_pct: kindViews[o.page_type] ? pct(o.events, kindViews[o.page_type]) : null }))
+    .sort((a, b) => b.seconds - a.seconds || a.page_type.localeCompare(b.page_type) || a.section.localeCompare(b.section));
+}
+
 const DOMAIN = /^[a-z0-9.-]+\.[a-z]{2,}$/i;
 export function validate(snapshot, allowedPaths) {
   const s = JSON.stringify(snapshot);
@@ -137,7 +172,8 @@ export function validate(snapshot, allowedPaths) {
   for (const w of Object.values(snapshot.windows ?? {})) {
     for (const r of w.pages ?? []) if (!allowedPaths.has(r.pagePath) && r.pagePath !== "(other paths, summed)") throw new Error(`path ${r.pagePath}`);
     for (const c of w.short_sessions?.channels ?? []) if (!/^[A-Za-z ()-]{1,40}$/.test(c.channel)) throw new Error(`channel ${c.channel}`);
-    for (const r of w.outbound ?? []) if (r.link_domain && !DOMAIN.test(r.link_domain) && r.link_domain !== "(not set)") throw new Error(`domain ${r.link_domain}`);
+    for (const r of [...(w.outbound ?? []), ...(w.camera_source ?? [])]) if (r.link_domain && !DOMAIN.test(r.link_domain) && r.link_domain !== "(not set)") throw new Error(`domain ${r.link_domain}`);
+    for (const r of w.sections ?? []) for (const k of ["page_type", "section"]) if (!/^[a-z_()]{1,30}$/.test(r[k].replace(/ /g, ""))) throw new Error(`${k} ${r[k]}`);
   }
   return true;
 }
@@ -191,9 +227,24 @@ async function windowReport(tok, w, names, allowedPaths) {
     out.short_sessions = { skipped: `GA refused the query (${code})` };
   }
   if (names.section && names.page_type) {
-    out.section_time = await run({ dimensions: [{ name: names.page_type }, { name: names.section }],
-      metrics: [{ name: "eventCount" }, ...(names.seconds ? [{ name: names.seconds }] : [])], dimensionFilter: ev("section_time") });
+    const kindViews = Object.fromEntries(out.page_kinds.map((k) => [k.kind, k.screenPageViews]));
+    if (names.seconds) {
+      try {
+        out.sections = sectionTotals(await runAll({ dimensions: [names.page_type, names.section, ...SECTION_SPLIT].map((name) => ({ name })),
+          metrics: [{ name: "eventCount" }, { name: names.seconds }], dimensionFilter: ev("section_time") }), names, kindViews);
+      } catch (err) {
+        const code = String(err.message).match(/returned (\d{3})/)?.[1] ?? "error";
+        console.log(`::warning::split section_time query refused (${code}); uncapped totals instead`);
+        out.sections = sectionTotals(await run({ dimensions: [{ name: names.page_type }, { name: names.section }],
+          metrics: [{ name: "eventCount" }, { name: names.seconds }], dimensionFilter: ev("section_time") }), names, kindViews);
+        out.sections_uncapped = true;
+      }
+    }
     out.camera_open = await run({ dimensions: [{ name: names.page_type }, { name: names.section }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("camera_open") });
+    if (names.link_domain) {
+      out.camera_source = await run({ dimensions: [{ name: names.page_type }, { name: names.link_domain }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("camera_source"),
+        orderBys: [{ metric: { metricName: "eventCount" }, desc: true }] });
+    }
   }
   out.outbound = names.link_domain ? await run({ dimensions: [{ name: names.link_domain }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("outbound_link"),
     orderBys: [{ metric: { metricName: "eventCount" }, desc: true }] }) : null;
@@ -217,12 +268,14 @@ export function markdown(s) {
     if (ss?.channels?.length) {
       const d = ss.channels.find((c) => c.channel === "Direct");
       const kinds = (c) => Object.entries(c.short_by_landing_kind).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ");
-      L.push(`Under ${ss.under_s} s engaged ('likely automated', estimate): ${ss.short} of ${ss.sessions} sessions` +
-        (d ? `; Direct ${d.short} of ${d.sessions}${d.short ? ` (landing on ${kinds(d)})` : ""}` : "") + `; by channel: ` +
-        ss.channels.map((c) => `${c.channel} ${c.short}/${c.sessions}`).join(", ") + ".",
-        `Real people, roughly: ${ss.sessions - ss.short} sessions over ${ss.under_s} s, ${n0(t.engagedSessions)} engaged. ` +
-        `(Estimate: GA gives no per-session rows; ${ss.sessions_in_single_rows} of ${ss.sessions} sessions were alone in their row; the rest are judged by their row's average` +
-          (ss.sessions !== t.sessions ? `; the split rows count ${ss.sessions} sessions against GA's ${n0(t.sessions)} (GA's session counts are approximate, and a session can fall in two rows)` : "") + ".)");
+      const sc = scaledShort(ss, t.sessions ?? 0, w.channels ?? []);
+      const dc = sc.channels.find((c) => c.channel === "Direct");
+      L.push(`Of ${n0(sc.total)} sessions: about ${n0(sc.real)} real people (${pct(sc.real, sc.total)}%), about ${n0(sc.automated)} likely automated ` +
+        `(${pct(sc.automated, sc.total)}%, under ${ss.under_s} s engaged); ${n0(t.engagedSessions)} engaged.` +
+        ` By channel (real / likely automated): ${sc.channels.map((c) => `${c.channel} ${c.real}/${c.automated}`).join(", ")}.` +
+        (d && dc?.automated ? ` Direct's likely automated sessions land on ${kinds(d)} (row counts).` : ""),
+        `<sub>Estimate: GA gives no per-session rows, so sessions are judged by rows split by 9 session dimensions (${ss.sessions_in_single_rows} of ${ss.sessions} alone in their row); ` +
+          `each channel's share under ${ss.under_s} s (${ss.short} of ${ss.sessions} row sessions in all) is applied to GA's own session count, so the two parts add up to GA's total.</sub>`);
     }
     if (w.page_kinds?.length) L.push(`Page kinds from the path (views, sessions, engaged, avg s/view): ${w.page_kinds.map((r) => `${r.kind} ${r.screenPageViews}/${r.sessions}/${r.engagedSessions}/${r.avg_engagement_s_per_view ?? "-"}`).join(", ")}.`);
     if (w.pages?.length) {
@@ -230,13 +283,15 @@ export function markdown(s) {
       for (const r of w.pages.slice(0, 25)) L.push(`| ${r.pagePath} | ${r.screenPageViews} | ${r.sessions} | ${r.engagedSessions} | ${r.avg_engagement_s_per_view ?? "-"} |`);
       if (w.pages.length > 25) L.push(`| (${w.pages.length - 25} more in the JSON) | | | | |`);
     }
-    if (w.section_time?.length) {
-      const [pt, sec] = [s.custom.page_type, s.custom.section];
-      L.push("", "Seconds on screen by section (section_time events; page kind / section: events, seconds):",
-        w.section_time.sort((a, b) => (b[s.custom.seconds] ?? 0) - (a[s.custom.seconds] ?? 0))
-          .map((r) => `${r[pt]}/${r[sec]} ${r.eventCount}${s.custom.seconds ? `, ${n0(r[s.custom.seconds])} s` : ""}`).join("; ") + ".");
+    if (w.sections?.length) {
+      const over = w.sections.reduce((a, r) => a + r.rows_over_cap, 0);
+      L.push("", `Sections on screen (page kind/section: reach = section_time events per 100 views of that kind, average s per event, total s; ` +
+        (w.sections_uncapped ? "NOT capped: GA refused the split query" : `each view's section capped at ${SECTION_CAP_S} s${over ? `, ${over} capped` : ""}`) + "):",
+        w.sections.map((r) => `${r.page_type}/${r.section} ${r.reach_pct ?? "-"}%, ${r.avg_s ?? "-"} s, ${n0(r.seconds)} s`).join("; ") + ".",
+        "<sub>Reach is an estimate: a view hidden and shown again can send a section twice; under 2 s on screen sends nothing.</sub>");
     }
-    if (w.camera_open?.length) L.push(`Camera taps: ${w.camera_open.map((r) => `${r[s.custom.page_type]}/${r[s.custom.section]} ${r.eventCount}`).join(", ")}.`);
+    if (w.camera_open?.length) L.push(`Camera picture taps (camera_open; before the 2026-12-24 21Z release any tap on a camera card, link included): ${w.camera_open.map((r) => `${r[s.custom.page_type]}/${r[s.custom.section]} ${r.eventCount}`).join(", ")}.`);
+    if (w.camera_source?.length) L.push(`Camera 'Newest image from' link taps (camera_source, from 2026-12-24 21Z): ${w.camera_source.map((r) => `${r[s.custom.page_type]} to ${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
     if (w.outbound?.length) L.push(`Official-link taps by domain: ${w.outbound.map((r) => `${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
   }
   return `${L.join("\n")}\n`;

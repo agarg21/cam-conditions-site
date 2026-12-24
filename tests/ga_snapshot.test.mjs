@@ -1,7 +1,7 @@
 // node --test tests/ga_snapshot.test.mjs  (no network): GA snapshot windows, custom names, public-safety filters.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { windows, customNames, rows, pageRows, validate, markdown, PROPERTY, pageKind, kindRows, shortSessions } from "../tools/ga-snapshot.mjs";
+import { windows, customNames, rows, pageRows, validate, markdown, PROPERTY, pageKind, kindRows, shortSessions, scaledShort, sectionTotals, SECTION_CAP_S } from "../tools/ga-snapshot.mjs";
 
 test("first day has no 'yesterday'; later days do; window starts at the tag date, at most 28 days", () => {
   assert.deepEqual(windows(new Date("2026-12-22T22:00:00Z")).map((w) => w.name), ["to_date"]);
@@ -83,7 +83,42 @@ test("short sessions: under 2 s engaged per session, per channel, landing kind; 
       channels: [{ sessionDefaultChannelGroup: "Direct", sessions: 5, engagedSessions: 1 }], page_kinds: kindRows([{ pagePath: "/", screenPageViews: 1, sessions: 1, engagedSessions: 0, userEngagementDuration: 0 }]),
       short_sessions: s, pages: [] } } });
   assert.match(md, /Direct 5 \(1 engaged\)/);
-  assert.match(md, /Under 2 s engaged .*4 of 9 sessions; Direct 4 of 5 \(landing on (road 2, home 2|home 2, road 2)\)/);
-  assert.match(md, /Real people, roughly: 5 sessions/);
+  // GA counts 9 sessions, Direct 5: 4 of 9 row sessions short -> about 4 automated, 5 real; Direct 4/5 rows -> 1 real, 4 automated.
+  assert.match(md, /Of 9 sessions: about 5 real people \(56%\), about 4 likely automated \(44%, under 2 s engaged\)/);
+  assert.match(md, /Direct 1\/4/);
+  assert.match(md, /land on (road 2, home 2|home 2, road 2)/);
   assert.match(md, /Page kinds from the path .*home 1\/1\/0\/0/);
+});
+
+test("real + likely automated add up to GA's own total, per channel too (owner 2026-12-24)", () => {
+  const ss = { sessions: 172, short: 74, channels: [{ channel: "Direct", sessions: 92, short: 48 }, { channel: "AI Assistant", sessions: 45, short: 17 },
+    { channel: "Organic Search", sessions: 25, short: 7 }, { channel: "Unassigned", sessions: 10, short: 2 }] };
+  const sc = scaledShort(ss, 155, [{ sessionDefaultChannelGroup: "Direct", sessions: 88 }, { sessionDefaultChannelGroup: "AI Assistant", sessions: 41 },
+    { sessionDefaultChannelGroup: "Organic Search", sessions: 25 }, { sessionDefaultChannelGroup: "Unassigned", sessions: 10 }]);
+  assert.equal(sc.real + sc.automated, 155);
+  assert.equal(sc.automated, 67);
+  for (const c of sc.channels) assert.equal(c.real + c.automated, c.sessions);
+  assert.deepEqual(sc.channels.find((c) => c.channel === "Direct"), { channel: "Direct", sessions: 88, automated: 46, real: 42 });
+  assert.deepEqual(scaledShort({ sessions: 0, short: 0, channels: [] }, 0), { total: 0, automated: 0, real: 0, channels: [] });
+});
+
+test("section seconds capped at 600 per event; reach per 100 views of the page kind", () => {
+  const names = { page_type: "customEvent:page_type", section: "customEvent:section", seconds: "customEvent:seconds" };
+  const r = (pt, sec, n, s) => ({ "customEvent:page_type": pt, "customEvent:section": sec, eventCount: n, "customEvent:seconds": s });
+  const t = sectionTotals([r("state", "board", 1, 7858), r("state", "board", 2, 40), r("pass", "status", 3, 30), r("pass", "status", 1, 9)],
+    names, { state: 20, pass: 8 });
+  const b = t.find((x) => x.section === "board");
+  assert.deepEqual([b.events, b.seconds_raw, b.seconds, b.rows_over_cap, b.avg_s, b.reach_pct], [3, 7898, SECTION_CAP_S + 40, 1, 213, 15]);
+  const st = t.find((x) => x.section === "status");
+  assert.deepEqual([st.events, st.seconds, st.avg_s, st.reach_pct], [4, 39, 10, 50]);
+  assert.equal(t[0].section, "board");
+  const md = markdown({ collected_at: "2026-12-25T10:41:00Z", property: PROPERTY, custom: { page_type: "customEvent:page_type", link_domain: "customEvent:link_domain" }, custom_missing: [],
+    windows: { yesterday: { start: "2026-12-24", end: "2026-12-24", totals: { sessions: 1, screenPageViews: 1, engagedSessions: 1, userEngagementDuration: 1, activeUsers: 1 },
+      channels: [], pages: [], sections: t, camera_source: [{ "customEvent:page_type": "pass", "customEvent:link_domain": "cwwp2.dot.ca.gov", eventCount: 4 }] } } });
+  assert.match(md, /state\/board 15%, 213 s, 640 s; pass\/status 50%, 10 s, 39 s\./);
+  assert.match(md, /capped at 600 s, 1 capped/);
+  assert.match(md, /pass to cwwp2\.dot\.ca\.gov 4/);
+  const snap = { visibility: "public-summary", property: PROPERTY, windows: { y: { sections: t, camera_source: [{ link_domain: "cwwp2.dot.ca.gov" }] } } };
+  assert.ok(validate(snap, new Set()));
+  assert.throws(() => validate({ ...snap, windows: { y: { camera_source: [{ link_domain: "a b" }] } } }, new Set()));
 });
