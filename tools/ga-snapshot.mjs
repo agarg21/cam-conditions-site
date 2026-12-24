@@ -221,7 +221,8 @@ export function markdown(s) {
         (d ? `; Direct ${d.short} of ${d.sessions}${d.short ? ` (landing on ${kinds(d)})` : ""}` : "") + `; by channel: ` +
         ss.channels.map((c) => `${c.channel} ${c.short}/${c.sessions}`).join(", ") + ".",
         `Real people, roughly: ${ss.sessions - ss.short} sessions over ${ss.under_s} s, ${n0(t.engagedSessions)} engaged. ` +
-        `(Estimate: GA gives no per-session rows; ${ss.sessions_in_single_rows} of ${ss.sessions} sessions were alone in their row; the rest are judged by their row's average.)`);
+        `(Estimate: GA gives no per-session rows; ${ss.sessions_in_single_rows} of ${ss.sessions} sessions were alone in their row; the rest are judged by their row's average` +
+          (ss.sessions !== t.sessions ? `; the split rows count ${ss.sessions} sessions against GA's ${n0(t.sessions)} (GA's session counts are approximate, and a session can fall in two rows)` : "") + ".)");
     }
     if (w.page_kinds?.length) L.push(`Page kinds from the path (views, sessions, engaged, avg s/view): ${w.page_kinds.map((r) => `${r.kind} ${r.screenPageViews}/${r.sessions}/${r.engagedSessions}/${r.avg_engagement_s_per_view ?? "-"}`).join(", ")}.`);
     if (w.pages?.length) {
