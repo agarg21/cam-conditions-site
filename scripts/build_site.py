@@ -13,7 +13,7 @@ from urllib.parse import quote
 import math
 import os
 import re
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, ROUND_DOWN
 import shutil
 import time
 from datetime import datetime, timedelta, timezone
@@ -6605,6 +6605,12 @@ Conditions change fast: check the official report right before you drive.</p>
     return head(title, desc, path, social(title, desc, path, None, None) + json_ld(ld)) + body + FOOT
 
 
+def mp_tenth(mp):
+    """A milepost to the tenth, cut down, never rounded up (Q39 P3): milepost signs and exit numbers count whole miles
+    passed, so WSDOT's 'Stampede Pass Exit 62' at MP 62.97 reads 62.9, not 63.0; 221.45 -> 221.4."""
+    return None if mp is None else Decimal(str(mp)).quantize(Decimal("0.1"), rounding=ROUND_DOWN)
+
+
 def statecam_fig(m, route, mp, links, cap, fetched, tz, credit, owner=None):
     """One camera card on a state camera page (Q39): image (lazy), place, milepost, agency image time and age, our
     reading when the pass page has one, the pages it belongs to and the agency's newest image. A camera the agency
@@ -6612,7 +6618,7 @@ def statecam_fig(m, route, mp, links, cap, fetched, tz, credit, owner=None):
     when, old = cam_when(m, fetched, fetched.astimezone(tz).strftime("%-I:%M %p %Z"), tz), old_cls(m, fetched)
     place = statecam_place(m["title"])
     who = owner or credit
-    mp = None if mp is None else Decimal(str(mp)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)  # 221.45 -> 221.5
+    mp = mp_tenth(mp)
     alt = (f"{who} camera: {route} at milepost {mp}, {place}" if mp is not None else f"{who} camera: {route}, {place}")
     pages = ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in links)
     return (f'<figure class="cam{old}"><img src="{m["site_url"]}" alt="{e(alt)}" width="640" '
@@ -6724,6 +6730,9 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             way = sc.get("routes", {}).get(route)
             items = sorted(groups[route], key=lambda x: (x[0] is None, x[0] or 0, x[1]["title"]))
             by_pos = route in sc.get("position_routes", []) and way and all("lat" in x[4] for x in items)
+            if route in sc.get("position_routes", []) and not by_pos:  # Q39 P3: say so instead of a silent milepost order
+                print(f"WARNING {path}: {route} falls back to milepost order (no position for "
+                      f"{', '.join(x[1]['title'] for x in items if 'lat' not in x[4]) or 'the route direction'})")
             if way and all("lat" in x[4] for x in items):
                 first = way.split()[0]  # 'west to east' -> lon rising; 'north to south' -> lat falling
                 ax, sign = ("lon" if first in ("west", "east") else "lat"), (1 if first in ("west", "south") else -1)
