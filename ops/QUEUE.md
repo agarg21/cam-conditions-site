@@ -547,6 +547,13 @@
    Disautel have reports too). Left: Oregon (Sexton Summit, OR 35 near Bennett Pass), Idaho (Malad, Sweetzer, Galena if a camera appears),
    California (US 395 Conway Summit, Big Bear via CWWP2 D8, Mount Rose via NDOT if keyless). Use `discover.yml` and
    CWWP2 JSON; 2 cameras per pass; verify images fetch.
+   D50 (owner yes 2026-12-24 20:34Z, WI/NV/UT/AZ/AK on Idaho's 511 platform). RUNNER PROBE 2026-12-24 22:19Z + 22:21Z (0356128 -> 47c1db6, docs/discovery/feeds.txt
+   '=== D50'): /map/Cctv/{Id} with each state's API-help sample Ids, 2 rounds from a GitHub runner: all 22 HTTP 200 (CloudFront on all; nvroads.com -> www.).
+   NV 2362/2363, AZ 960/961, AK 459/467 real JPEGs (Last-Modified within ~1 min); WI 1450/1451 and UT 15160/15161 gave only the 15,136-byte no-image PNG
+   (path not refused; a live camera unproven until a key gives real Ids). Idaho control 460 was 200 too (its refusals come and go: one pass is no all-clear).
+   robots.txt on all 5 allows /map/Cctv (disallows /map/map*/ and /list/getdata/, so no Id lists without the API). NEXT: keys (Claude in chat, owner's
+   Chrome) -> secrets; then discover per state (cameras near passes), re-probe real Ids, build NV first (Mt Rose; NV terms unclear, no credit rules read),
+   then UT; WI needs WisDOT's explicit written consent per its Developers Access Agreement (config/SOURCES.md WI) before public pages.
 4b. **Q10 New states (D5): Iowa, Montana, South Dakota, Nebraska.** MONTANA UNBLOCKED (D7a) and IOWA UNBLOCKED (D13: stills only,
    credit "Iowa DOT", direct link https://511ia.org); do them before Q5. NE/SD stay blocked until a written yes (D7b). Terms read 2026-11-27
    (docs/research/state-terms-2026-11-27.md, config/SOURCES.md): IA needs written consent; NE cameras need NDOT approval; SD has no

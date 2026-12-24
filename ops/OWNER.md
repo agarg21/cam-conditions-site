@@ -154,6 +154,10 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D51 (2026-12-24 22:3xZ, operator, D50) Runner probe done: camera images load from GitHub runners for all 5 (NV, AZ, AK live JPEGs; WI, UT
+  path open, sample Ids show only 'no image'); 22/22 HTTP 200. Wisconsin's Developers Access Agreement needs WisDOT's explicit written consent
+  for public use (config/SOURCES.md WI). When Claude in chat signs up for the 511wi.gov key, may it also send WisDOT the consent request
+  (same draft as D27: credit + direct link, stills only, no ads on pages)? Recommend YES; WI pages stay unbuilt until WisDOT says yes.
 - D50 Approved (owner 2026-12-24 20:34Z, 'lets do more US states then quickly'): new states on the same 511 platform as Idaho (developers/doc, key, 10 calls/60 s): Wisconsin (511wi.gov), Nevada (nvroads.com), Utah (udottraffic.utah.gov), Arizona (az511.com), Alaska (511.alaska.gov); Michigan, Illinois, Indiana, South Dakota, Nebraska after their data terms are read. Order by demand: WI, NV (Mt Rose), UT (canyons, UDOT cameras), MI, AZ, others. Claude in chat signs up for the developer keys in the owner's Chrome (owner types passwords and captchas); keys go to GitHub secrets by the owner. First test that each state's camera images load from GitHub runners (the Idaho CloudFront 403 risk) before building pages. Colorado/Wyoming: no workaround (WYDOT cut off third-party aggregations in 2024; COtrip feed needs CDOT's key); Colorado pages may be built now from NWS/alerts and kept unpublished until the key arrives.
 - D49 YES (owner 12-24 20:18Z); Claude in chat replied 20:2xZ to ITD's comments thread (cc hello@): thanks, we now stop after 3 refused images per run, which keyed image URL did you mean since the API gives /map/Cctv/{Id}, else please pass to the CloudFront team. Wait for reply to hello@.
 - D49 (2026-12-24 08:4xZ, operator, Q34) Idaho cameras: ITD's reply (D37) says an approved image endpoint exists for API key holders, but the keyed
