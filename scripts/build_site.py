@@ -3751,24 +3751,27 @@ u();setInterval(u,6e4);
 function o(){var d=location.hash&&document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS")d.open=true;}
 addEventListener("hashchange",o);o();
 document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a)setTimeout(o,0);});})();</script>
-<script>/* D44 section tracker: seconds each part of the page is at least half on screen (at most 600 s per section per page view), sent when the page is hidden; taps on a camera picture (camera_open), on its "Newest image from" link (camera_source) and on any outbound link. Totals only. */
-(function(){if(!window.gtag)return;
+<script>/* D44 section tracker: seconds each part of the page is at least half on screen (at most 600 s per section per page view; time stops 60 s after the last scroll, touch, key or pointer move), sent when the page is hidden, with a time bucket; one page_time per page view (visible, active seconds); taps on a camera picture (camera_open), on its "Newest image from" link (camera_source) and on any outbound link. Totals only. */
+(function(){if(!window.gtag||!("IntersectionObserver" in window))return;
 var S=[["status",".verdict,.statusline"],["our_reading",".camread"],["summit_camera","figure.cam--lead,.daylight"],["cameras",".cams"],["last_hours",".strip"],
 ["forecast_alerts",".outlook"],["history",".history"],["board",".board"]];
-var acc={},on={},sent={},els=[],CAP=600;
+var acc={},on={},sent={},els=[],CAP=600,IDLE=6e4,last=Date.now(),pt=0,ptSent=0,vis=new Map();
+function B(s){return s<2?"0-2":s<5?"2-5":s<10?"5-10":s<20?"10-20":s<40?"20-40":s<90?"40-90":s<180?"90-180":s<600?"180-600":"600+";}
 function key(el){for(var i=0;i<S.length;i++)if(el.matches(S[i][1]))return S[i][0];return null;}
 S.forEach(function(s){document.querySelectorAll(s[1]).forEach(function(el){if(!el.parentElement.closest(s[1]))els.push(el);});});
-if(!els.length||!("IntersectionObserver" in window))return;
-function stop(k,now){if(on[k]){acc[k]=(acc[k]||0)+(now-on[k].t);delete on[k];}}
-var vis=new Map();
-function sync(){var now=Date.now(),want={};if(document.visibilityState==="visible")vis.forEach(function(v,el){if(v){var k=key(el);if(k)want[k]=1;}});
+function idle(now){return now-last>IDLE;}
+function stop(k,now){if(on[k]){var end=Math.min(now,last+IDLE);if(end>on[k].t)acc[k]=(acc[k]||0)+(end-on[k].t);delete on[k];}}
+function sync(){var now=Date.now(),want={};if(document.visibilityState==="visible"&&!idle(now)){want._page=1;vis.forEach(function(v,el){if(v){var k=key(el);if(k)want[k]=1;}});}
 Object.keys(on).forEach(function(k){if(!want[k])stop(k,now);});Object.keys(want).forEach(function(k){if(!on[k])on[k]={t:now};});}
 var io=new IntersectionObserver(function(es){es.forEach(function(en){var h=innerHeight||1;
 vis.set(en.target,en.isIntersecting&&(en.intersectionRatio>=.5||en.intersectionRect.height>=h*.5));});sync();},{threshold:[0,.25,.5,.75,1]});
-els.forEach(function(el){io.observe(el);});
+els.forEach(function(el){io.observe(el);});sync();
+["scroll","wheel","touchstart","keydown","pointerdown","pointermove"].forEach(function(t){addEventListener(t,function(){var w=idle(Date.now());last=Date.now();if(w)sync();},{passive:true,capture:true});});
+setInterval(function(){if(idle(Date.now()))sync();},1e4);
 function flush(){var now=Date.now();Object.keys(on).forEach(function(k){stop(k,now);});
-Object.keys(acc).forEach(function(k){var s=Math.min(Math.round(acc[k]/1e3),CAP-(sent[k]||0));if(s>=2){sent[k]=(sent[k]||0)+s;gtag("event","section_time",{section:k,seconds:s,page_type:window.CN_PT,transport_type:"beacon"});}});acc={};}
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush();sync();});
+Object.keys(acc).forEach(function(k){if(k==="_page")return;var s=Math.min(Math.round(acc[k]/1e3),CAP-(sent[k]||0));if(s>=2){sent[k]=(sent[k]||0)+s;gtag("event","section_time",{section:k,seconds:s,time_bucket:B(s),page_type:window.CN_PT,transport_type:"beacon"});}});
+pt+=acc._page||0;acc={};if(!ptSent){ptSent=1;var s=Math.round(pt/1e3);gtag("event","page_time",{seconds:s,time_bucket:B(s),page_type:window.CN_PT,transport_type:"beacon"});}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush();else last=Date.now();sync();});
 addEventListener("pagehide",flush);
 document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)return;var host=null;
 for(var el=t;el&&el!==document.body;el=el.parentElement){var k=key(el);if(k){host=k;break;}}

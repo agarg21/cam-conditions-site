@@ -14,7 +14,7 @@ export const PROPERTY = "properties/571290093";
 export const GA_START = "2026-12-22"; // tag live on every page from this day (D44)
 const API = "https://analyticsdata.googleapis.com/v1beta";
 // Event parameters sent by the D44 tracker in scripts/build_site.py (FOOT): section, page_type, link_domain, seconds.
-export const WANT_DIMS = ["section", "page_type", "link_domain"];
+export const WANT_DIMS = ["section", "page_type", "link_domain", "time_bucket"];
 
 export function assertion(credentials, nowSeconds = Math.floor(Date.now() / 1000)) {
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
@@ -162,6 +162,21 @@ export function sectionTotals(list, names, kindViews = {}) {
     .sort((a, b) => b.seconds - a.seconds || a.page_type.localeCompare(b.page_type) || a.section.localeCompare(b.section));
 }
 
+// Time buckets sent by the tracker from the 2026-12-24 evening release (owner: histogram of time per page view and per section).
+export const BUCKETS = ["0-2", "2-5", "5-10", "10-20", "20-40", "40-90", "90-180", "180-600", "600+"];
+export function histograms(list, keyOf, bucketOf) {
+  const by = new Map();
+  for (const r of list) {
+    const k = keyOf(r), b = bucketOf(r);
+    if (!BUCKETS.includes(b)) continue; // '(not set)': events sent before buckets existed
+    const o = by.get(k) ?? { key: k, n: 0, buckets: {} };
+    o.n += r.eventCount ?? 0; o.buckets[b] = (o.buckets[b] ?? 0) + (r.eventCount ?? 0);
+    by.set(k, o);
+  }
+  return [...by.values()].sort((a, b) => b.n - a.n || a.key.localeCompare(b.key));
+}
+const histLine = (h) => `${h.key} (${h.n}): ` + BUCKETS.filter((b) => h.buckets[b]).map((b) => `${b} s ${pct(h.buckets[b], h.n)}%`).join(", ");
+
 const DOMAIN = /^[a-z0-9.-]+\.[a-z]{2,}$/i;
 export function validate(snapshot, allowedPaths) {
   const s = JSON.stringify(snapshot);
@@ -173,6 +188,10 @@ export function validate(snapshot, allowedPaths) {
     for (const r of w.pages ?? []) if (!allowedPaths.has(r.pagePath) && r.pagePath !== "(other paths, summed)") throw new Error(`path ${r.pagePath}`);
     for (const c of w.short_sessions?.channels ?? []) if (!/^[A-Za-z ()-]{1,40}$/.test(c.channel)) throw new Error(`channel ${c.channel}`);
     for (const r of [...(w.outbound ?? []), ...(w.camera_source ?? [])]) if (r.link_domain && !DOMAIN.test(r.link_domain) && r.link_domain !== "(not set)") throw new Error(`domain ${r.link_domain}`);
+    for (const h of [...(w.page_time ?? []), ...(w.section_buckets ?? [])]) {
+      if (!/^[a-z_()/ ]{1,60}$/.test(h.key)) throw new Error(`histogram ${h.key}`);
+      for (const b of Object.keys(h.buckets)) if (!BUCKETS.includes(b)) throw new Error(`bucket ${b}`);
+    }
     for (const r of w.sections ?? []) for (const k of ["page_type", "section"]) if (!/^[a-z_()]{1,30}$/.test(r[k].replace(/ /g, ""))) throw new Error(`${k} ${r[k]}`);
   }
   return true;
@@ -241,6 +260,13 @@ async function windowReport(tok, w, names, allowedPaths) {
       }
     }
     out.camera_open = await run({ dimensions: [{ name: names.page_type }, { name: names.section }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("camera_open") });
+    if (names.time_bucket) {
+      const [pt, sec, tb] = [names.page_type, names.section, names.time_bucket];
+      out.page_time = histograms(await run({ dimensions: [{ name: pt }, { name: tb }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("page_time") }),
+        (r) => r[pt] || "(not set)", (r) => r[tb]);
+      out.section_buckets = histograms(await run({ dimensions: [{ name: pt }, { name: sec }, { name: tb }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("section_time") }),
+        (r) => `${r[pt] || "(not set)"}/${r[sec] || "(not set)"}`, (r) => r[tb]);
+    }
     if (names.link_domain) {
       out.camera_source = await run({ dimensions: [{ name: names.page_type }, { name: names.link_domain }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("camera_source"),
         orderBys: [{ metric: { metricName: "eventCount" }, desc: true }] });
@@ -255,7 +281,7 @@ const n0 = (x) => (x == null ? "-" : Math.round(x).toLocaleString("en-US"));
 export function markdown(s) {
   const L = [`# Google Analytics snapshot ${s.collected_at.slice(0, 10)}`, "",
     `Read-only, totals only (D44). Collected ${s.collected_at}. Property ${s.property}. Tag live since ${GA_START}; our own Playwright checks are not counted (navigator.webdriver).`,
-    s.custom_missing.length ? `Custom definitions not found in GA (their reports skipped): ${s.custom_missing.join(", ")}.` : "Custom definitions found: section, page_type, link_domain, seconds.",
+    s.custom_missing.length ? `Custom definitions not found in GA (their reports skipped): ${s.custom_missing.join(", ")}.` : "Custom definitions found: section, page_type, link_domain, time_bucket, seconds.",
     "GA has no median: engagement below is an average (userEngagementDuration / views)."];
   for (const [name, w] of Object.entries(s.windows)) {
     const t = w.totals;
@@ -290,8 +316,12 @@ export function markdown(s) {
         w.sections.map((r) => `${r.page_type}/${r.section} ${r.reach_pct ?? "-"}%, ${r.avg_s ?? "-"} s, ${n0(r.seconds)} s`).join("; ") + ".",
         "<sub>Reach is an estimate: a view hidden and shown again can send a section twice; under 2 s on screen sends nothing.</sub>");
     }
-    if (w.camera_open?.length) L.push(`Camera picture taps (camera_open; before the 2026-12-24 21Z release any tap on a camera card, link included): ${w.camera_open.map((r) => `${r[s.custom.page_type]}/${r[s.custom.section]} ${r.eventCount}`).join(", ")}.`);
-    if (w.camera_source?.length) L.push(`Camera 'Newest image from' link taps (camera_source, from 2026-12-24 21Z): ${w.camera_source.map((r) => `${r[s.custom.page_type]} to ${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
+    if (w.page_time?.length) L.push("", "Time per page view (page_time, active visible seconds; stops 60 s after the last scroll, touch, key or pointer move; from the 2026-12-24 evening release; page kind (views): bucket share):",
+      ...w.page_time.map((h) => `- ${histLine(h)}`));
+    if (w.section_buckets?.length) L.push("", "Time per section event (section_time with a bucket, same release; page kind/section (events): bucket share):",
+      ...w.section_buckets.map((h) => `- ${histLine(h)}`));
+    if (w.camera_open?.length) L.push(`Camera picture taps (camera_open; before the 2026-12-24 evening release any tap on a camera card, link included): ${w.camera_open.map((r) => `${r[s.custom.page_type]}/${r[s.custom.section]} ${r.eventCount}`).join(", ")}.`);
+    if (w.camera_source?.length) L.push(`Camera 'Newest image from' link taps (camera_source, from the 2026-12-24 evening release): ${w.camera_source.map((r) => `${r[s.custom.page_type]} to ${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
     if (w.outbound?.length) L.push(`Official-link taps by domain: ${w.outbound.map((r) => `${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
   }
   return `${L.join("\n")}\n`;

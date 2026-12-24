@@ -1,7 +1,7 @@
 // node --test tests/ga_snapshot.test.mjs  (no network): GA snapshot windows, custom names, public-safety filters.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { windows, customNames, rows, pageRows, validate, markdown, PROPERTY, pageKind, kindRows, shortSessions, scaledShort, sectionTotals, SECTION_CAP_S } from "../tools/ga-snapshot.mjs";
+import { windows, customNames, rows, pageRows, validate, markdown, PROPERTY, pageKind, kindRows, shortSessions, scaledShort, sectionTotals, SECTION_CAP_S, histograms, BUCKETS } from "../tools/ga-snapshot.mjs";
 
 test("first day has no 'yesterday'; later days do; window starts at the tag date, at most 28 days", () => {
   assert.deepEqual(windows(new Date("2026-12-22T22:00:00Z")).map((w) => w.name), ["to_date"]);
@@ -16,7 +16,7 @@ test("custom definitions: found by parameter, missing ones named", () => {
   const { found, missing } = customNames(meta);
   assert.equal(found.section, "customEvent:section");
   assert.equal(found.seconds, "customEvent:seconds");
-  assert.deepEqual(missing, ["dimension link_domain"]);
+  assert.deepEqual(missing, ["dimension link_domain", "dimension time_bucket"]);
 });
 
 test("rows() maps headers; pages outside the sitemap are summed, never listed", () => {
@@ -121,4 +121,19 @@ test("section seconds capped at 600 per event; reach per 100 views of the page k
   const snap = { visibility: "public-summary", property: PROPERTY, windows: { y: { sections: t, camera_source: [{ link_domain: "cwwp2.dot.ca.gov" }] } } };
   assert.ok(validate(snap, new Set()));
   assert.throws(() => validate({ ...snap, windows: { y: { camera_source: [{ link_domain: "a b" }] } } }, new Set()));
+});
+
+test("time-bucket histograms per page kind and section; events without a bucket are left out", () => {
+  const r = (pt, tb, n) => ({ pt, tb, eventCount: n });
+  const h = histograms([r("pass", "2-5", 3), r("pass", "40-90", 1), r("road", "0-2", 2), r("pass", "(not set)", 9)], (x) => x.pt, (x) => x.tb);
+  assert.deepEqual(h, [{ key: "pass", n: 4, buckets: { "2-5": 3, "40-90": 1 } }, { key: "road", n: 2, buckets: { "0-2": 2 } }]);
+  const md = markdown({ collected_at: "2026-12-26T10:41:00Z", property: PROPERTY, custom: {}, custom_missing: [],
+    windows: { yesterday: { start: "2026-12-25", end: "2026-12-25", totals: { sessions: 1, screenPageViews: 1, engagedSessions: 1, userEngagementDuration: 1, activeUsers: 1 },
+      channels: [], pages: [], page_time: h, section_buckets: [{ key: "pass/status", n: 2, buckets: { "600+": 2 } }] } } });
+  assert.match(md, /- pass \(4\): 2-5 s 75%, 40-90 s 25%/);
+  assert.match(md, /- pass\/status \(2\): 600\+ s 100%/);
+  const snap = { visibility: "public-summary", property: PROPERTY, windows: { y: { page_time: h } } };
+  assert.ok(validate(snap, new Set()));
+  assert.throws(() => validate({ ...snap, windows: { y: { page_time: [{ key: "pass", n: 1, buckets: { "7-8": 1 } }] } } }, new Set()));
+  assert.ok(BUCKETS.includes("180-600"));
 });
