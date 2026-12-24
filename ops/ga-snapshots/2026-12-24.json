@@ -3,11 +3,12 @@
   "site": "conditions-now",
   "visibility": "public-summary",
   "property": "properties/571290093",
-  "collected_at": "2026-12-24T20:24:03.679Z",
+  "collected_at": "2026-12-24T20:26:01.668Z",
   "custom": {
     "section": "customEvent:section",
     "page_type": "customEvent:page_type",
     "link_domain": "customEvent:link_domain",
+    "time_bucket": "customEvent:time_bucket",
     "seconds": "customEvent:seconds"
   },
   "custom_missing": [],
@@ -781,6 +782,8 @@
           "eventCount": 4
         }
       ],
+      "page_time": [],
+      "section_buckets": [],
       "camera_source": [],
       "outbound": [
         {
@@ -1726,6 +1729,8 @@
           "eventCount": 13
         }
       ],
+      "page_time": [],
+      "section_buckets": [],
       "camera_source": [],
       "outbound": [
         {
