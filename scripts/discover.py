@@ -368,6 +368,43 @@ def idaho_cctv_probe():
             print(f"  CCTV probe {v}: {type(e).__name__}: {e}")
 
 
+# OWNER D50 (2026-12-24): before building pages for the states on Idaho's 511 platform, check that their camera images load
+# from GitHub runners (Idaho's CloudFront has refused runners since 2026-12-06). Camera Ids are the samples printed on each
+# state's own API help page (/help/endpoint/cameras); /map/Cctv/{Id} is allowed by every robots.txt (only /map/map*/ is not).
+# Ids that answer with the 15,136-byte PNG are the platform's 'no image' card: still a test of the path, not of a live camera.
+D50_CCTV = [
+    ("Wisconsin", "https://511wi.gov/map/Cctv/", (1450, 1451)),
+    ("Nevada", "https://www.nvroads.com/map/Cctv/", (2362, 2363)),
+    ("Utah", "https://udottraffic.utah.gov/map/Cctv/", (15160, 15161)),
+    ("Arizona", "https://az511.com/map/Cctv/", (960, 961)),
+    ("Alaska", "https://511.alaska.gov/map/Cctv/", (459, 467)),
+    ("Idaho (control)", "https://511.idaho.gov/map/Cctv/", (460,)),
+]
+
+
+def d50_cctv_probe(rounds=2, gap=90):
+    """One plain request per camera per round, rounds `gap` s apart (Idaho's refusals came and went)."""
+    import time
+    for n in range(rounds):
+        if n:
+            time.sleep(gap)
+        print(f"  round {n + 1} at {time.strftime('%H:%M:%SZ', time.gmtime())}")
+        for state, base, ids in D50_CCTV:
+            for v in ids:
+                req = urllib.request.Request(f"{base}{v}", headers={"User-Agent": UA})
+                try:
+                    with urllib.request.urlopen(req, timeout=20) as r:
+                        body = r.read()
+                        card = " (no-image card)" if len(body) == 15136 and body[:4] == b"\x89PNG" else ""
+                        print(f"    {state} {v}: HTTP {r.status} | {r.headers.get('Content-Type')} | {len(body)} bytes{card} | "
+                              f"x-cache {r.headers.get('X-Cache')} | last-modified {r.headers.get('Last-Modified')}")
+                except urllib.error.HTTPError as e:
+                    print(f"    {state} {v}: HTTP {e.code} | {e.headers.get('Content-Type')} | server {e.headers.get('Server')} | "
+                          f"x-cache {e.headers.get('X-Cache')} | {e.read()[:120]!r}")
+                except Exception as e:
+                    print(f"    {state} {v}: {type(e).__name__}: {e}")
+
+
 def idaho_keyed_views():
     """2026-12-24 (Q34, OWNER D37 reply): ITD's 511 team says an approved image endpoint exists for API key holders. Its docs
     (help/endpoint/cameras, help/subendpoint/cameras) list only View Id, Url, Status, Description, sample Url /map/Cctv/{Id}.
@@ -637,6 +674,8 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 if __name__ == "__main__":
     print("\n=== Idaho CCTV probe from this runner")
     idaho_cctv_probe()
+    print("\n=== D50 camera image probe from this runner (WI, NV, UT, AZ, AK; Idaho as control)")
+    d50_cctv_probe()
     for fn in (idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
         try:
             fn()
