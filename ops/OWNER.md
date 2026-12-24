@@ -154,6 +154,7 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D49 YES (owner 12-24 20:18Z); Claude in chat replied 20:2xZ to ITD's comments thread (cc hello@): thanks, we now stop after 3 refused images per run, which keyed image URL did you mean since the API gives /map/Cctv/{Id}, else please pass to the CloudFront team. Wait for reply to hello@.
 - D49 (2026-12-24 08:4xZ, operator, Q34) Idaho cameras: ITD's reply (D37) says an approved image endpoint exists for API key holders, but the keyed
   cameras API itself (discovery 9d6878c, 665 cameras, 940 views) gives only https://511.idaho.gov/map/Cctv/{Id}, the URL CloudFront refuses from GitHub's
   runners (403 again 08:2xZ); the docs list no other. We now ask at most 3 Idaho images per refused run (was 54, 5d88f88). May Claude in chat reply to
