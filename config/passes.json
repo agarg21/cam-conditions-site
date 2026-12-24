@@ -1519,7 +1519,13 @@
    "cams": [
     {
      "title": "US 26 at Ochoco Summit",
-     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Ochoco%20Summit_pid2588.JPG"
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Ochoco%20Summit_pid2588.JPG",
+     "mp": 49.9
+    },
+    {
+     "title": "US 26 at Keyes Summit",
+     "image": "https://www.tripcheck.com/roadcams/cams/US26%20at%20Keyes%20Summit_pid2550.JPG",
+     "mp": 73.3
     }
    ],
    "webcam": {

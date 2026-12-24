@@ -7429,7 +7429,7 @@ def build():
             else:
                 k = len(rest)
                 head2 = (f'{"Another" if k == 1 else "More"} {e(name)} camera view{"" if k == 1 else "s"}' if one_place and lead else
-                         f'Other {e(name)} camera{"" if k == 1 else "s"}' if one_place else
+                         f'Other {e(name)} camera{"" if k == 1 else "s"}' if one_place or (k == 1 and not lead) else
                          f'{"All" if lead else "Other"} {e(name)} cameras, {e(sides[0])} to {e(sides[1])}')
                 # Idaho 511 sends no image time (no Last-Modified): its cards show our check time, so say that
                 own_t = any(c.get("lm") for c in cams)
