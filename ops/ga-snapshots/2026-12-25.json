@@ -1,0 +1,2222 @@
+{
+  "schema_version": 1,
+  "site": "conditions-now",
+  "visibility": "public-summary",
+  "property": "properties/571290093",
+  "collected_at": "2026-12-25T17:22:41.161Z",
+  "custom": {
+    "section": "customEvent:section",
+    "page_type": "customEvent:page_type",
+    "link_domain": "customEvent:link_domain",
+    "time_bucket": "customEvent:time_bucket",
+    "seconds": "customEvent:seconds"
+  },
+  "custom_missing": [],
+  "windows": {
+    "yesterday": {
+      "start": "2026-12-24",
+      "end": "2026-12-24",
+      "totals": {
+        "sessions": 258,
+        "screenPageViews": 327,
+        "engagedSessions": 134,
+        "userEngagementDuration": 10269,
+        "activeUsers": 204
+      },
+      "channels": [
+        {
+          "sessionDefaultChannelGroup": "Direct",
+          "sessions": 162,
+          "engagedSessions": 74
+        },
+        {
+          "sessionDefaultChannelGroup": "AI Assistant",
+          "sessions": 49,
+          "engagedSessions": 28
+        },
+        {
+          "sessionDefaultChannelGroup": "Organic Search",
+          "sessions": 47,
+          "engagedSessions": 32
+        },
+        {
+          "sessionDefaultChannelGroup": "Unassigned",
+          "sessions": 20,
+          "engagedSessions": 0
+        }
+      ],
+      "page_kinds": [
+        {
+          "kind": "pass",
+          "screenPageViews": 148,
+          "sessions": 121,
+          "engagedSessions": 67,
+          "userEngagementDuration": 4787,
+          "avg_engagement_s_per_view": 32
+        },
+        {
+          "kind": "state_cameras",
+          "screenPageViews": 92,
+          "sessions": 84,
+          "engagedSessions": 53,
+          "userEngagementDuration": 3237,
+          "avg_engagement_s_per_view": 35
+        },
+        {
+          "kind": "road",
+          "screenPageViews": 59,
+          "sessions": 59,
+          "engagedSessions": 24,
+          "userEngagementDuration": 1663,
+          "avg_engagement_s_per_view": 28
+        },
+        {
+          "kind": "home",
+          "screenPageViews": 14,
+          "sessions": 9,
+          "engagedSessions": 7,
+          "userEngagementDuration": 93,
+          "avg_engagement_s_per_view": 7
+        },
+        {
+          "kind": "state",
+          "screenPageViews": 14,
+          "sessions": 12,
+          "engagedSessions": 9,
+          "userEngagementDuration": 489,
+          "avg_engagement_s_per_view": 35
+        }
+      ],
+      "pages": [
+        {
+          "pagePath": "/states/california/cameras/",
+          "sessions": 81,
+          "screenPageViews": 89,
+          "engagedSessions": 51,
+          "userEngagementDuration": 3233,
+          "avg_engagement_s_per_view": 36
+        },
+        {
+          "pagePath": "/passes/snoqualmie-pass/",
+          "sessions": 18,
+          "screenPageViews": 19,
+          "engagedSessions": 10,
+          "userEngagementDuration": 475,
+          "avg_engagement_s_per_view": 25
+        },
+        {
+          "pagePath": "/passes/donner-pass/",
+          "sessions": 8,
+          "screenPageViews": 17,
+          "engagedSessions": 6,
+          "userEngagementDuration": 379,
+          "avg_engagement_s_per_view": 22
+        },
+        {
+          "pagePath": "/passes/hatchet-mountain-pass/",
+          "sessions": 8,
+          "screenPageViews": 17,
+          "engagedSessions": 3,
+          "userEngagementDuration": 649,
+          "avg_engagement_s_per_view": 38
+        },
+        {
+          "pagePath": "/",
+          "sessions": 9,
+          "screenPageViews": 14,
+          "engagedSessions": 7,
+          "userEngagementDuration": 93,
+          "avg_engagement_s_per_view": 7
+        },
+        {
+          "pagePath": "/passes/sexton-summit/",
+          "sessions": 7,
+          "screenPageViews": 13,
+          "engagedSessions": 5,
+          "userEngagementDuration": 34,
+          "avg_engagement_s_per_view": 3
+        },
+        {
+          "pagePath": "/passes/government-camp/",
+          "sessions": 7,
+          "screenPageViews": 9,
+          "engagedSessions": 4,
+          "userEngagementDuration": 33,
+          "avg_engagement_s_per_view": 4
+        },
+        {
+          "pagePath": "/passes/siskiyou-summit/",
+          "sessions": 9,
+          "screenPageViews": 9,
+          "engagedSessions": 5,
+          "userEngagementDuration": 629,
+          "avg_engagement_s_per_view": 70
+        },
+        {
+          "pagePath": "/roads/i-84-idaho/",
+          "sessions": 9,
+          "screenPageViews": 9,
+          "engagedSessions": 2,
+          "userEngagementDuration": 147,
+          "avg_engagement_s_per_view": 16
+        },
+        {
+          "pagePath": "/passes/fourth-of-july-pass/",
+          "sessions": 9,
+          "screenPageViews": 8,
+          "engagedSessions": 3,
+          "userEngagementDuration": 358,
+          "avg_engagement_s_per_view": 45
+        },
+        {
+          "pagePath": "/roads/i-82-washington/",
+          "sessions": 8,
+          "screenPageViews": 8,
+          "engagedSessions": 0,
+          "userEngagementDuration": 16,
+          "avg_engagement_s_per_view": 2
+        },
+        {
+          "pagePath": "/passes/lookout-pass/",
+          "sessions": 7,
+          "screenPageViews": 7,
+          "engagedSessions": 4,
+          "userEngagementDuration": 253,
+          "avg_engagement_s_per_view": 36
+        },
+        {
+          "pagePath": "/roads/us-395-eastern-sierra/",
+          "sessions": 7,
+          "screenPageViews": 7,
+          "engagedSessions": 0,
+          "userEngagementDuration": 13,
+          "avg_engagement_s_per_view": 2
+        },
+        {
+          "pagePath": "/passes/echo-summit/",
+          "sessions": 5,
+          "screenPageViews": 6,
+          "engagedSessions": 5,
+          "userEngagementDuration": 79,
+          "avg_engagement_s_per_view": 13
+        },
+        {
+          "pagePath": "/roads/i-90-washington/",
+          "sessions": 6,
+          "screenPageViews": 6,
+          "engagedSessions": 5,
+          "userEngagementDuration": 417,
+          "avg_engagement_s_per_view": 70
+        },
+        {
+          "pagePath": "/passes/black-butte-summit/",
+          "sessions": 6,
+          "screenPageViews": 5,
+          "engagedSessions": 2,
+          "userEngagementDuration": 15,
+          "avg_engagement_s_per_view": 3
+        },
+        {
+          "pagePath": "/states/iowa/",
+          "sessions": 4,
+          "screenPageViews": 5,
+          "engagedSessions": 4,
+          "userEngagementDuration": 252,
+          "avg_engagement_s_per_view": 50
+        },
+        {
+          "pagePath": "/passes/santiam-pass/",
+          "sessions": 4,
+          "screenPageViews": 4,
+          "engagedSessions": 3,
+          "userEngagementDuration": 99,
+          "avg_engagement_s_per_view": 25
+        },
+        {
+          "pagePath": "/passes/stevens-pass/",
+          "sessions": 4,
+          "screenPageViews": 4,
+          "engagedSessions": 2,
+          "userEngagementDuration": 296,
+          "avg_engagement_s_per_view": 74
+        },
+        {
+          "pagePath": "/roads/highway-50/",
+          "sessions": 4,
+          "screenPageViews": 4,
+          "engagedSessions": 0,
+          "userEngagementDuration": 6,
+          "avg_engagement_s_per_view": 2
+        },
+        {
+          "pagePath": "/roads/i-90-minnesota/",
+          "sessions": 4,
+          "screenPageViews": 4,
+          "engagedSessions": 2,
+          "userEngagementDuration": 81,
+          "avg_engagement_s_per_view": 20
+        },
+        {
+          "pagePath": "/passes/canyon-creek-pass/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 52,
+          "avg_engagement_s_per_view": 17
+        },
+        {
+          "pagePath": "/passes/sweetzer-summit/",
+          "sessions": 2,
+          "screenPageViews": 3,
+          "engagedSessions": 1,
+          "userEngagementDuration": 21,
+          "avg_engagement_s_per_view": 7
+        },
+        {
+          "pagePath": "/passes/tollgate/",
+          "sessions": 2,
+          "screenPageViews": 3,
+          "engagedSessions": 0,
+          "userEngagementDuration": 136,
+          "avg_engagement_s_per_view": 45
+        },
+        {
+          "pagePath": "/passes/willamette-pass/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 591,
+          "avg_engagement_s_per_view": 197
+        },
+        {
+          "pagePath": "/roads/i-35-minnesota/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 72,
+          "avg_engagement_s_per_view": 24
+        },
+        {
+          "pagePath": "/roads/i-5-california/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 260,
+          "avg_engagement_s_per_view": 87
+        },
+        {
+          "pagePath": "/roads/i-80-iowa/",
+          "sessions": 2,
+          "screenPageViews": 3,
+          "engagedSessions": 1,
+          "userEngagementDuration": 290,
+          "avg_engagement_s_per_view": 97
+        },
+        {
+          "pagePath": "/states/washington/cameras/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 4,
+          "avg_engagement_s_per_view": 1
+        },
+        {
+          "pagePath": "/passes/blewett-pass/",
+          "sessions": 3,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 290,
+          "avg_engagement_s_per_view": 145
+        },
+        {
+          "pagePath": "/passes/deadman-pass/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 81,
+          "avg_engagement_s_per_view": 41
+        },
+        {
+          "pagePath": "/passes/ochoco-pass/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 19,
+          "avg_engagement_s_per_view": 10
+        },
+        {
+          "pagePath": "/passes/satus-pass/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 131,
+          "avg_engagement_s_per_view": 66
+        },
+        {
+          "pagePath": "/passes/snowmans-hill-summit/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 11,
+          "avg_engagement_s_per_view": 6
+        },
+        {
+          "pagePath": "/roads/highway-88/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 38,
+          "avg_engagement_s_per_view": 19
+        },
+        {
+          "pagePath": "/roads/i-5-oregon/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 102,
+          "avg_engagement_s_per_view": 51
+        },
+        {
+          "pagePath": "/roads/i-80-california/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 8,
+          "avg_engagement_s_per_view": 4
+        },
+        {
+          "pagePath": "/roads/i-84-oregon/",
+          "sessions": 3,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 114,
+          "avg_engagement_s_per_view": 57
+        },
+        {
+          "pagePath": "/roads/lake-tahoe/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 19,
+          "avg_engagement_s_per_view": 10
+        },
+        {
+          "pagePath": "/roads/us-95-idaho/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 0,
+          "userEngagementDuration": 80,
+          "avg_engagement_s_per_view": 40
+        },
+        {
+          "pagePath": "/states/california/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 21,
+          "avg_engagement_s_per_view": 11
+        },
+        {
+          "pagePath": "/states/oregon/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 0,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        },
+        {
+          "pagePath": "/states/washington/",
+          "sessions": 1,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 4,
+          "avg_engagement_s_per_view": 2
+        },
+        {
+          "pagePath": "/passes/conway-summit/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 1,
+          "avg_engagement_s_per_view": 1
+        },
+        {
+          "pagePath": "/passes/deadman-summit/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        },
+        {
+          "pagePath": "/passes/fredonyer-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 1,
+          "avg_engagement_s_per_view": 1
+        },
+        {
+          "pagePath": "/passes/kings-hill-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 68,
+          "avg_engagement_s_per_view": 68
+        },
+        {
+          "pagePath": "/passes/raynolds-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 22,
+          "avg_engagement_s_per_view": 22
+        },
+        {
+          "pagePath": "/passes/sherman-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 59,
+          "avg_engagement_s_per_view": 59
+        },
+        {
+          "pagePath": "/passes/wauconda-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 5,
+          "avg_engagement_s_per_view": 5
+        },
+        {
+          "pagePath": "/passes/willow-creek-summit/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        },
+        {
+          "pagePath": "/states/idaho/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 3,
+          "avg_engagement_s_per_view": 3
+        },
+        {
+          "pagePath": "/states/minnesota/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 127,
+          "avg_engagement_s_per_view": 127
+        },
+        {
+          "pagePath": "/states/montana/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 82,
+          "avg_engagement_s_per_view": 82
+        }
+      ],
+      "short_sessions": {
+        "under_s": 2,
+        "sessions": 293,
+        "short": 106,
+        "sessions_in_single_rows": 228,
+        "channels": [
+          {
+            "channel": "Direct",
+            "sessions": 168,
+            "engagedSessions": 80,
+            "short": 63,
+            "short_by_landing_kind": {
+              "pass": 25,
+              "state": 3,
+              "other": 3,
+              "home": 2,
+              "road": 4,
+              "state_cameras": 26
+            }
+          },
+          {
+            "channel": "AI Assistant",
+            "sessions": 53,
+            "engagedSessions": 32,
+            "short": 20,
+            "short_by_landing_kind": {
+              "pass": 15,
+              "road": 3,
+              "other": 2
+            }
+          },
+          {
+            "channel": "Organic Search",
+            "sessions": 47,
+            "engagedSessions": 32,
+            "short": 16,
+            "short_by_landing_kind": {
+              "other": 4,
+              "pass": 7,
+              "road": 5
+            }
+          },
+          {
+            "channel": "Unassigned",
+            "sessions": 25,
+            "engagedSessions": 0,
+            "short": 7,
+            "short_by_landing_kind": {
+              "other": 5,
+              "home": 1,
+              "pass": 1
+            }
+          }
+        ]
+      },
+      "sections": [
+        {
+          "page_type": "pass",
+          "section": "status",
+          "events": 112,
+          "seconds_raw": 2408,
+          "seconds": 2408,
+          "rows_over_cap": 0,
+          "avg_s": 22,
+          "reach_pct": 76
+        },
+        {
+          "page_type": "pass",
+          "section": "summit_camera",
+          "events": 101,
+          "seconds_raw": 2348,
+          "seconds": 2348,
+          "rows_over_cap": 0,
+          "avg_s": 23,
+          "reach_pct": 68
+        },
+        {
+          "page_type": "state_cameras",
+          "section": "cameras",
+          "events": 66,
+          "seconds_raw": 1608,
+          "seconds": 1608,
+          "rows_over_cap": 0,
+          "avg_s": 24,
+          "reach_pct": 72
+        },
+        {
+          "page_type": "road",
+          "section": "status",
+          "events": 49,
+          "seconds_raw": 632,
+          "seconds": 632,
+          "rows_over_cap": 0,
+          "avg_s": 13,
+          "reach_pct": 83
+        },
+        {
+          "page_type": "pass",
+          "section": "last_hours",
+          "events": 44,
+          "seconds_raw": 623,
+          "seconds": 623,
+          "rows_over_cap": 0,
+          "avg_s": 14,
+          "reach_pct": 30
+        },
+        {
+          "page_type": "pass",
+          "section": "forecast_alerts",
+          "events": 38,
+          "seconds_raw": 607,
+          "seconds": 607,
+          "rows_over_cap": 0,
+          "avg_s": 16,
+          "reach_pct": 26
+        },
+        {
+          "page_type": "state_cameras",
+          "section": "board",
+          "events": 40,
+          "seconds_raw": 505,
+          "seconds": 505,
+          "rows_over_cap": 0,
+          "avg_s": 13,
+          "reach_pct": 43
+        },
+        {
+          "page_type": "pass",
+          "section": "our_reading",
+          "events": 36,
+          "seconds_raw": 474,
+          "seconds": 474,
+          "rows_over_cap": 0,
+          "avg_s": 13,
+          "reach_pct": 24
+        },
+        {
+          "page_type": "pass",
+          "section": "cameras",
+          "events": 22,
+          "seconds_raw": 343,
+          "seconds": 343,
+          "rows_over_cap": 0,
+          "avg_s": 16,
+          "reach_pct": 15
+        },
+        {
+          "page_type": "road",
+          "section": "cameras",
+          "events": 9,
+          "seconds_raw": 157,
+          "seconds": 157,
+          "rows_over_cap": 0,
+          "avg_s": 17,
+          "reach_pct": 15
+        },
+        {
+          "page_type": "road",
+          "section": "forecast_alerts",
+          "events": 25,
+          "seconds_raw": 150,
+          "seconds": 150,
+          "rows_over_cap": 0,
+          "avg_s": 6,
+          "reach_pct": 42
+        },
+        {
+          "page_type": "pass",
+          "section": "history",
+          "events": 14,
+          "seconds_raw": 95,
+          "seconds": 95,
+          "rows_over_cap": 0,
+          "avg_s": 7,
+          "reach_pct": 9
+        },
+        {
+          "page_type": "home",
+          "section": "board",
+          "events": 5,
+          "seconds_raw": 68,
+          "seconds": 68,
+          "rows_over_cap": 0,
+          "avg_s": 14,
+          "reach_pct": 36
+        },
+        {
+          "page_type": "state",
+          "section": "status",
+          "events": 3,
+          "seconds_raw": 60,
+          "seconds": 60,
+          "rows_over_cap": 0,
+          "avg_s": 20,
+          "reach_pct": 21
+        },
+        {
+          "page_type": "state",
+          "section": "cameras",
+          "events": 2,
+          "seconds_raw": 27,
+          "seconds": 27,
+          "rows_over_cap": 0,
+          "avg_s": 14,
+          "reach_pct": 14
+        },
+        {
+          "page_type": "state",
+          "section": "forecast_alerts",
+          "events": 1,
+          "seconds_raw": 24,
+          "seconds": 24,
+          "rows_over_cap": 0,
+          "avg_s": 24,
+          "reach_pct": 7
+        },
+        {
+          "page_type": "state",
+          "section": "board",
+          "events": 1,
+          "seconds_raw": 17,
+          "seconds": 17,
+          "rows_over_cap": 0,
+          "avg_s": 17,
+          "reach_pct": 7
+        }
+      ],
+      "camera_open": [
+        {
+          "customEvent:page_type": "state_cameras",
+          "customEvent:section": "cameras",
+          "eventCount": 31
+        },
+        {
+          "customEvent:page_type": "pass",
+          "customEvent:section": "summit_camera",
+          "eventCount": 20
+        },
+        {
+          "customEvent:page_type": "pass",
+          "customEvent:section": "cameras",
+          "eventCount": 6
+        },
+        {
+          "customEvent:page_type": "road",
+          "customEvent:section": "cameras",
+          "eventCount": 5
+        }
+      ],
+      "page_time": [
+        {
+          "key": "state_cameras",
+          "n": 50,
+          "buckets": {
+            "40-90": 14,
+            "2-5": 9,
+            "5-10": 9,
+            "10-20": 7,
+            "20-40": 7,
+            "90-180": 2,
+            "0-2": 1,
+            "180-600": 1
+          }
+        },
+        {
+          "key": "pass",
+          "n": 47,
+          "buckets": {
+            "40-90": 15,
+            "5-10": 9,
+            "90-180": 6,
+            "0-2": 5,
+            "2-5": 5,
+            "20-40": 4,
+            "10-20": 3
+          }
+        },
+        {
+          "key": "road",
+          "n": 21,
+          "buckets": {
+            "2-5": 14,
+            "10-20": 2,
+            "20-40": 2,
+            "180-600": 1,
+            "40-90": 1,
+            "90-180": 1
+          }
+        },
+        {
+          "key": "home",
+          "n": 2,
+          "buckets": {
+            "10-20": 1,
+            "20-40": 1
+          }
+        },
+        {
+          "key": "state",
+          "n": 2,
+          "buckets": {
+            "180-600": 1,
+            "20-40": 1
+          }
+        }
+      ],
+      "section_buckets": [
+        {
+          "key": "pass/status",
+          "n": 53,
+          "buckets": {
+            "5-10": 16,
+            "2-5": 13,
+            "40-90": 9,
+            "10-20": 8,
+            "20-40": 7
+          }
+        },
+        {
+          "key": "pass/summit_camera",
+          "n": 52,
+          "buckets": {
+            "5-10": 16,
+            "10-20": 14,
+            "2-5": 8,
+            "40-90": 8,
+            "20-40": 6
+          }
+        },
+        {
+          "key": "state_cameras/cameras",
+          "n": 45,
+          "buckets": {
+            "2-5": 13,
+            "5-10": 11,
+            "40-90": 7,
+            "10-20": 5,
+            "20-40": 5,
+            "90-180": 4
+          }
+        },
+        {
+          "key": "state_cameras/board",
+          "n": 29,
+          "buckets": {
+            "5-10": 12,
+            "10-20": 6,
+            "2-5": 5,
+            "20-40": 5,
+            "40-90": 1
+          }
+        },
+        {
+          "key": "road/status",
+          "n": 22,
+          "buckets": {
+            "2-5": 15,
+            "10-20": 3,
+            "40-90": 2,
+            "5-10": 2
+          }
+        },
+        {
+          "key": "pass/last_hours",
+          "n": 19,
+          "buckets": {
+            "2-5": 8,
+            "5-10": 5,
+            "10-20": 2,
+            "20-40": 2,
+            "40-90": 2
+          }
+        },
+        {
+          "key": "pass/forecast_alerts",
+          "n": 14,
+          "buckets": {
+            "5-10": 4,
+            "10-20": 3,
+            "2-5": 3,
+            "20-40": 3,
+            "40-90": 1
+          }
+        },
+        {
+          "key": "pass/our_reading",
+          "n": 11,
+          "buckets": {
+            "10-20": 4,
+            "2-5": 4,
+            "5-10": 2,
+            "20-40": 1
+          }
+        },
+        {
+          "key": "pass/cameras",
+          "n": 10,
+          "buckets": {
+            "5-10": 4,
+            "10-20": 3,
+            "20-40": 2,
+            "2-5": 1
+          }
+        },
+        {
+          "key": "road/forecast_alerts",
+          "n": 9,
+          "buckets": {
+            "2-5": 7,
+            "20-40": 1,
+            "5-10": 1
+          }
+        },
+        {
+          "key": "pass/history",
+          "n": 5,
+          "buckets": {
+            "5-10": 3,
+            "10-20": 1,
+            "2-5": 1
+          }
+        },
+        {
+          "key": "road/cameras",
+          "n": 3,
+          "buckets": {
+            "10-20": 1,
+            "40-90": 1,
+            "5-10": 1
+          }
+        },
+        {
+          "key": "home/board",
+          "n": 1,
+          "buckets": {
+            "10-20": 1
+          }
+        },
+        {
+          "key": "state/status",
+          "n": 1,
+          "buckets": {
+            "20-40": 1
+          }
+        }
+      ],
+      "camera_source": [
+        {
+          "customEvent:page_type": "pass",
+          "customEvent:link_domain": "cwwp2.dot.ca.gov",
+          "eventCount": 3
+        },
+        {
+          "customEvent:page_type": "state_cameras",
+          "customEvent:link_domain": "cwwp2.dot.ca.gov",
+          "eventCount": 2
+        },
+        {
+          "customEvent:page_type": "pass",
+          "customEvent:link_domain": "www.tripcheck.com",
+          "eventCount": 1
+        }
+      ],
+      "outbound": [
+        {
+          "customEvent:link_domain": "cwwp2.dot.ca.gov",
+          "eventCount": 9
+        },
+        {
+          "customEvent:link_domain": "511.idaho.gov",
+          "eventCount": 2
+        },
+        {
+          "customEvent:link_domain": "quickmap.dot.ca.gov",
+          "eventCount": 2
+        },
+        {
+          "customEvent:link_domain": "www.tripcheck.com",
+          "eventCount": 2
+        },
+        {
+          "customEvent:link_domain": "images.wsdot.wa.gov",
+          "eventCount": 1
+        },
+        {
+          "customEvent:link_domain": "wsdot.com",
+          "eventCount": 1
+        }
+      ]
+    },
+    "to_date": {
+      "start": "2026-12-22",
+      "end": "2026-12-25",
+      "totals": {
+        "sessions": 617,
+        "screenPageViews": 805,
+        "engagedSessions": 335,
+        "userEngagementDuration": 25606,
+        "activeUsers": 499
+      },
+      "channels": [
+        {
+          "sessionDefaultChannelGroup": "Direct",
+          "sessions": 361,
+          "engagedSessions": 161
+        },
+        {
+          "sessionDefaultChannelGroup": "AI Assistant",
+          "sessions": 141,
+          "engagedSessions": 89
+        },
+        {
+          "sessionDefaultChannelGroup": "Organic Search",
+          "sessions": 113,
+          "engagedSessions": 85
+        },
+        {
+          "sessionDefaultChannelGroup": "Unassigned",
+          "sessions": 23,
+          "engagedSessions": 1
+        },
+        {
+          "sessionDefaultChannelGroup": "Organic Social",
+          "sessions": 1,
+          "engagedSessions": 1
+        }
+      ],
+      "page_kinds": [
+        {
+          "kind": "pass",
+          "screenPageViews": 394,
+          "sessions": 305,
+          "engagedSessions": 189,
+          "userEngagementDuration": 12798,
+          "avg_engagement_s_per_view": 32
+        },
+        {
+          "kind": "road",
+          "screenPageViews": 216,
+          "sessions": 204,
+          "engagedSessions": 98,
+          "userEngagementDuration": 6698,
+          "avg_engagement_s_per_view": 31
+        },
+        {
+          "kind": "state_cameras",
+          "screenPageViews": 123,
+          "sessions": 116,
+          "engagedSessions": 74,
+          "userEngagementDuration": 4659,
+          "avg_engagement_s_per_view": 38
+        },
+        {
+          "kind": "home",
+          "screenPageViews": 41,
+          "sessions": 32,
+          "engagedSessions": 22,
+          "userEngagementDuration": 704,
+          "avg_engagement_s_per_view": 17
+        },
+        {
+          "kind": "state",
+          "screenPageViews": 31,
+          "sessions": 24,
+          "engagedSessions": 16,
+          "userEngagementDuration": 747,
+          "avg_engagement_s_per_view": 24
+        }
+      ],
+      "pages": [
+        {
+          "pagePath": "/states/california/cameras/",
+          "sessions": 107,
+          "screenPageViews": 114,
+          "engagedSessions": 67,
+          "userEngagementDuration": 4483,
+          "avg_engagement_s_per_view": 39
+        },
+        {
+          "pagePath": "/passes/canyon-creek-pass/",
+          "sessions": 17,
+          "screenPageViews": 58,
+          "engagedSessions": 13,
+          "userEngagementDuration": 1380,
+          "avg_engagement_s_per_view": 24
+        },
+        {
+          "pagePath": "/",
+          "sessions": 32,
+          "screenPageViews": 41,
+          "engagedSessions": 22,
+          "userEngagementDuration": 704,
+          "avg_engagement_s_per_view": 17
+        },
+        {
+          "pagePath": "/passes/lookout-pass/",
+          "sessions": 31,
+          "screenPageViews": 34,
+          "engagedSessions": 22,
+          "userEngagementDuration": 1601,
+          "avg_engagement_s_per_view": 47
+        },
+        {
+          "pagePath": "/passes/donner-pass/",
+          "sessions": 23,
+          "screenPageViews": 32,
+          "engagedSessions": 13,
+          "userEngagementDuration": 1067,
+          "avg_engagement_s_per_view": 33
+        },
+        {
+          "pagePath": "/passes/snoqualmie-pass/",
+          "sessions": 28,
+          "screenPageViews": 28,
+          "engagedSessions": 18,
+          "userEngagementDuration": 791,
+          "avg_engagement_s_per_view": 28
+        },
+        {
+          "pagePath": "/roads/i-84-idaho/",
+          "sessions": 23,
+          "screenPageViews": 23,
+          "engagedSessions": 6,
+          "userEngagementDuration": 290,
+          "avg_engagement_s_per_view": 13
+        },
+        {
+          "pagePath": "/roads/us-95-idaho/",
+          "sessions": 21,
+          "screenPageViews": 22,
+          "engagedSessions": 7,
+          "userEngagementDuration": 151,
+          "avg_engagement_s_per_view": 7
+        },
+        {
+          "pagePath": "/passes/hatchet-mountain-pass/",
+          "sessions": 12,
+          "screenPageViews": 21,
+          "engagedSessions": 5,
+          "userEngagementDuration": 690,
+          "avg_engagement_s_per_view": 33
+        },
+        {
+          "pagePath": "/roads/i-82-washington/",
+          "sessions": 21,
+          "screenPageViews": 21,
+          "engagedSessions": 0,
+          "userEngagementDuration": 40,
+          "avg_engagement_s_per_view": 2
+        },
+        {
+          "pagePath": "/passes/sweetzer-summit/",
+          "sessions": 16,
+          "screenPageViews": 19,
+          "engagedSessions": 10,
+          "userEngagementDuration": 186,
+          "avg_engagement_s_per_view": 10
+        },
+        {
+          "pagePath": "/passes/sexton-summit/",
+          "sessions": 11,
+          "screenPageViews": 18,
+          "engagedSessions": 7,
+          "userEngagementDuration": 83,
+          "avg_engagement_s_per_view": 5
+        },
+        {
+          "pagePath": "/roads/big-bear/",
+          "sessions": 18,
+          "screenPageViews": 18,
+          "engagedSessions": 7,
+          "userEngagementDuration": 290,
+          "avg_engagement_s_per_view": 16
+        },
+        {
+          "pagePath": "/roads/highway-50/",
+          "sessions": 17,
+          "screenPageViews": 18,
+          "engagedSessions": 2,
+          "userEngagementDuration": 84,
+          "avg_engagement_s_per_view": 5
+        },
+        {
+          "pagePath": "/passes/siskiyou-summit/",
+          "sessions": 13,
+          "screenPageViews": 17,
+          "engagedSessions": 8,
+          "userEngagementDuration": 703,
+          "avg_engagement_s_per_view": 41
+        },
+        {
+          "pagePath": "/roads/highway-26-oregon/",
+          "sessions": 15,
+          "screenPageViews": 17,
+          "engagedSessions": 13,
+          "userEngagementDuration": 1016,
+          "avg_engagement_s_per_view": 60
+        },
+        {
+          "pagePath": "/passes/government-camp/",
+          "sessions": 14,
+          "screenPageViews": 16,
+          "engagedSessions": 7,
+          "userEngagementDuration": 76,
+          "avg_engagement_s_per_view": 5
+        },
+        {
+          "pagePath": "/passes/fourth-of-july-pass/",
+          "sessions": 15,
+          "screenPageViews": 14,
+          "engagedSessions": 6,
+          "userEngagementDuration": 548,
+          "avg_engagement_s_per_view": 39
+        },
+        {
+          "pagePath": "/passes/stevens-pass/",
+          "sessions": 14,
+          "screenPageViews": 14,
+          "engagedSessions": 8,
+          "userEngagementDuration": 723,
+          "avg_engagement_s_per_view": 52
+        },
+        {
+          "pagePath": "/passes/tejon-pass/",
+          "sessions": 10,
+          "screenPageViews": 14,
+          "engagedSessions": 6,
+          "userEngagementDuration": 563,
+          "avg_engagement_s_per_view": 40
+        },
+        {
+          "pagePath": "/roads/i-5-oregon/",
+          "sessions": 12,
+          "screenPageViews": 14,
+          "engagedSessions": 10,
+          "userEngagementDuration": 606,
+          "avg_engagement_s_per_view": 43
+        },
+        {
+          "pagePath": "/passes/black-butte-summit/",
+          "sessions": 13,
+          "screenPageViews": 13,
+          "engagedSessions": 7,
+          "userEngagementDuration": 43,
+          "avg_engagement_s_per_view": 3
+        },
+        {
+          "pagePath": "/passes/santiam-pass/",
+          "sessions": 9,
+          "screenPageViews": 13,
+          "engagedSessions": 8,
+          "userEngagementDuration": 214,
+          "avg_engagement_s_per_view": 16
+        },
+        {
+          "pagePath": "/roads/i-5-california/",
+          "sessions": 13,
+          "screenPageViews": 13,
+          "engagedSessions": 7,
+          "userEngagementDuration": 526,
+          "avg_engagement_s_per_view": 40
+        },
+        {
+          "pagePath": "/states/oregon/",
+          "sessions": 10,
+          "screenPageViews": 13,
+          "engagedSessions": 4,
+          "userEngagementDuration": 230,
+          "avg_engagement_s_per_view": 18
+        },
+        {
+          "pagePath": "/passes/echo-summit/",
+          "sessions": 10,
+          "screenPageViews": 10,
+          "engagedSessions": 10,
+          "userEngagementDuration": 385,
+          "avg_engagement_s_per_view": 39
+        },
+        {
+          "pagePath": "/roads/i-90-washington/",
+          "sessions": 9,
+          "screenPageViews": 9,
+          "engagedSessions": 7,
+          "userEngagementDuration": 471,
+          "avg_engagement_s_per_view": 52
+        },
+        {
+          "pagePath": "/roads/us-395-eastern-sierra/",
+          "sessions": 9,
+          "screenPageViews": 9,
+          "engagedSessions": 0,
+          "userEngagementDuration": 17,
+          "avg_engagement_s_per_view": 2
+        },
+        {
+          "pagePath": "/passes/tollgate/",
+          "sessions": 4,
+          "screenPageViews": 7,
+          "engagedSessions": 1,
+          "userEngagementDuration": 192,
+          "avg_engagement_s_per_view": 27
+        },
+        {
+          "pagePath": "/roads/lake-tahoe/",
+          "sessions": 6,
+          "screenPageViews": 7,
+          "engagedSessions": 5,
+          "userEngagementDuration": 153,
+          "avg_engagement_s_per_view": 22
+        },
+        {
+          "pagePath": "/states/california/",
+          "sessions": 5,
+          "screenPageViews": 7,
+          "engagedSessions": 4,
+          "userEngagementDuration": 49,
+          "avg_engagement_s_per_view": 7
+        },
+        {
+          "pagePath": "/passes/snowmans-hill-summit/",
+          "sessions": 6,
+          "screenPageViews": 6,
+          "engagedSessions": 3,
+          "userEngagementDuration": 81,
+          "avg_engagement_s_per_view": 14
+        },
+        {
+          "pagePath": "/roads/i-35-iowa/",
+          "sessions": 4,
+          "screenPageViews": 6,
+          "engagedSessions": 4,
+          "userEngagementDuration": 394,
+          "avg_engagement_s_per_view": 66
+        },
+        {
+          "pagePath": "/roads/i-80-iowa/",
+          "sessions": 4,
+          "screenPageViews": 6,
+          "engagedSessions": 3,
+          "userEngagementDuration": 470,
+          "avg_engagement_s_per_view": 78
+        },
+        {
+          "pagePath": "/roads/i-84-oregon/",
+          "sessions": 7,
+          "screenPageViews": 6,
+          "engagedSessions": 6,
+          "userEngagementDuration": 458,
+          "avg_engagement_s_per_view": 76
+        },
+        {
+          "pagePath": "/states/washington/cameras/",
+          "sessions": 7,
+          "screenPageViews": 6,
+          "engagedSessions": 5,
+          "userEngagementDuration": 85,
+          "avg_engagement_s_per_view": 14
+        },
+        {
+          "pagePath": "/passes/malad-summit/",
+          "sessions": 5,
+          "screenPageViews": 5,
+          "engagedSessions": 3,
+          "userEngagementDuration": 257,
+          "avg_engagement_s_per_view": 51
+        },
+        {
+          "pagePath": "/passes/satus-pass/",
+          "sessions": 5,
+          "screenPageViews": 5,
+          "engagedSessions": 3,
+          "userEngagementDuration": 169,
+          "avg_engagement_s_per_view": 34
+        },
+        {
+          "pagePath": "/roads/i-90-minnesota/",
+          "sessions": 5,
+          "screenPageViews": 5,
+          "engagedSessions": 3,
+          "userEngagementDuration": 230,
+          "avg_engagement_s_per_view": 46
+        },
+        {
+          "pagePath": "/roads/i-94-minnesota/",
+          "sessions": 3,
+          "screenPageViews": 5,
+          "engagedSessions": 3,
+          "userEngagementDuration": 987,
+          "avg_engagement_s_per_view": 197
+        },
+        {
+          "pagePath": "/states/iowa/",
+          "sessions": 4,
+          "screenPageViews": 5,
+          "engagedSessions": 4,
+          "userEngagementDuration": 252,
+          "avg_engagement_s_per_view": 50
+        },
+        {
+          "pagePath": "/passes/deadman-pass/",
+          "sessions": 4,
+          "screenPageViews": 4,
+          "engagedSessions": 3,
+          "userEngagementDuration": 153,
+          "avg_engagement_s_per_view": 38
+        },
+        {
+          "pagePath": "/passes/fish-creek-summit/",
+          "sessions": 3,
+          "screenPageViews": 4,
+          "engagedSessions": 3,
+          "userEngagementDuration": 44,
+          "avg_engagement_s_per_view": 11
+        },
+        {
+          "pagePath": "/passes/ochoco-pass/",
+          "sessions": 4,
+          "screenPageViews": 4,
+          "engagedSessions": 3,
+          "userEngagementDuration": 153,
+          "avg_engagement_s_per_view": 38
+        },
+        {
+          "pagePath": "/passes/stinkingwater-pass/",
+          "sessions": 4,
+          "screenPageViews": 4,
+          "engagedSessions": 4,
+          "userEngagementDuration": 642,
+          "avg_engagement_s_per_view": 161
+        },
+        {
+          "pagePath": "/passes/willamette-pass/",
+          "sessions": 4,
+          "screenPageViews": 4,
+          "engagedSessions": 3,
+          "userEngagementDuration": 655,
+          "avg_engagement_s_per_view": 164
+        },
+        {
+          "pagePath": "/passes/blewett-pass/",
+          "sessions": 4,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 341,
+          "avg_engagement_s_per_view": 114
+        },
+        {
+          "pagePath": "/passes/lewiston-hill/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 479,
+          "avg_engagement_s_per_view": 160
+        },
+        {
+          "pagePath": "/roads/highway-88/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 3,
+          "userEngagementDuration": 54,
+          "avg_engagement_s_per_view": 18
+        },
+        {
+          "pagePath": "/roads/i-35-minnesota/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 72,
+          "avg_engagement_s_per_view": 24
+        },
+        {
+          "pagePath": "/roads/i-80-california/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 3,
+          "userEngagementDuration": 93,
+          "avg_engagement_s_per_view": 31
+        },
+        {
+          "pagePath": "/roads/i-90-montana/",
+          "sessions": 3,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        },
+        {
+          "pagePath": "/states/oregon/cameras/",
+          "sessions": 2,
+          "screenPageViews": 3,
+          "engagedSessions": 2,
+          "userEngagementDuration": 91,
+          "avg_engagement_s_per_view": 30
+        },
+        {
+          "pagePath": "/passes/bozeman-pass/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 0,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        },
+        {
+          "pagePath": "/passes/conway-summit/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 0,
+          "userEngagementDuration": 3,
+          "avg_engagement_s_per_view": 2
+        },
+        {
+          "pagePath": "/passes/deadman-summit/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 134,
+          "avg_engagement_s_per_view": 67
+        },
+        {
+          "pagePath": "/passes/homestake-pass/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        },
+        {
+          "pagePath": "/passes/manastash-ridge/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 18,
+          "avg_engagement_s_per_view": 9
+        },
+        {
+          "pagePath": "/passes/sherman-pass/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 59,
+          "avg_engagement_s_per_view": 30
+        },
+        {
+          "pagePath": "/passes/stage-road-pass/",
+          "sessions": 1,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 23,
+          "avg_engagement_s_per_view": 12
+        },
+        {
+          "pagePath": "/passes/white-pass/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 72,
+          "avg_engagement_s_per_view": 36
+        },
+        {
+          "pagePath": "/roads/highway-58-oregon/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 186,
+          "avg_engagement_s_per_view": 93
+        },
+        {
+          "pagePath": "/roads/highway-89-california/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 2,
+          "userEngagementDuration": 103,
+          "avg_engagement_s_per_view": 52
+        },
+        {
+          "pagePath": "/states/washington/",
+          "sessions": 1,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 4,
+          "avg_engagement_s_per_view": 2
+        },
+        {
+          "pagePath": "/passes/flesher-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 83,
+          "avg_engagement_s_per_view": 83
+        },
+        {
+          "pagePath": "/passes/fredonyer-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 1,
+          "avg_engagement_s_per_view": 1
+        },
+        {
+          "pagePath": "/passes/horseshoe-bend-hill/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 91,
+          "avg_engagement_s_per_view": 91
+        },
+        {
+          "pagePath": "/passes/kings-hill-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 68,
+          "avg_engagement_s_per_view": 68
+        },
+        {
+          "pagePath": "/passes/pine-creek-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        },
+        {
+          "pagePath": "/passes/raynolds-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 22,
+          "avg_engagement_s_per_view": 22
+        },
+        {
+          "pagePath": "/passes/wauconda-pass/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 5,
+          "avg_engagement_s_per_view": 5
+        },
+        {
+          "pagePath": "/passes/willow-creek-summit/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        },
+        {
+          "pagePath": "/roads/i-29-north-dakota/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 7,
+          "avg_engagement_s_per_view": 7
+        },
+        {
+          "pagePath": "/states/idaho/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 3,
+          "avg_engagement_s_per_view": 3
+        },
+        {
+          "pagePath": "/states/minnesota/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 127,
+          "avg_engagement_s_per_view": 127
+        },
+        {
+          "pagePath": "/states/montana/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 1,
+          "userEngagementDuration": 82,
+          "avg_engagement_s_per_view": 82
+        },
+        {
+          "pagePath": "/states/north-dakota/",
+          "sessions": 1,
+          "screenPageViews": 1,
+          "engagedSessions": 0,
+          "userEngagementDuration": 0,
+          "avg_engagement_s_per_view": 0
+        }
+      ],
+      "short_sessions": {
+        "under_s": 2,
+        "sessions": 677,
+        "short": 236,
+        "sessions_in_single_rows": 523,
+        "channels": [
+          {
+            "channel": "Direct",
+            "sessions": 376,
+            "engagedSessions": 176,
+            "short": 141,
+            "short_by_landing_kind": {
+              "home": 9,
+              "pass": 51,
+              "road": 34,
+              "other": 9,
+              "state": 5,
+              "state_cameras": 33
+            }
+          },
+          {
+            "channel": "AI Assistant",
+            "sessions": 155,
+            "engagedSessions": 103,
+            "short": 54,
+            "short_by_landing_kind": {
+              "road": 22,
+              "pass": 28,
+              "other": 4
+            }
+          },
+          {
+            "channel": "Organic Search",
+            "sessions": 117,
+            "engagedSessions": 89,
+            "short": 33,
+            "short_by_landing_kind": {
+              "other": 4,
+              "home": 1,
+              "pass": 16,
+              "road": 11,
+              "state": 1
+            }
+          },
+          {
+            "channel": "Unassigned",
+            "sessions": 28,
+            "engagedSessions": 1,
+            "short": 8,
+            "short_by_landing_kind": {
+              "other": 6,
+              "home": 1,
+              "pass": 1
+            }
+          },
+          {
+            "channel": "Organic Social",
+            "sessions": 1,
+            "engagedSessions": 1,
+            "short": 0,
+            "short_by_landing_kind": {}
+          }
+        ]
+      },
+      "sections": [
+        {
+          "page_type": "pass",
+          "section": "status",
+          "events": 314,
+          "seconds_raw": 6199,
+          "seconds": 6199,
+          "rows_over_cap": 0,
+          "avg_s": 20,
+          "reach_pct": 80
+        },
+        {
+          "page_type": "pass",
+          "section": "summit_camera",
+          "events": 292,
+          "seconds_raw": 9293,
+          "seconds": 6165,
+          "rows_over_cap": 1,
+          "avg_s": 21,
+          "reach_pct": 74
+        },
+        {
+          "page_type": "pass",
+          "section": "forecast_alerts",
+          "events": 119,
+          "seconds_raw": 6548,
+          "seconds": 3110,
+          "rows_over_cap": 2,
+          "avg_s": 26,
+          "reach_pct": 30
+        },
+        {
+          "page_type": "pass",
+          "section": "last_hours",
+          "events": 109,
+          "seconds_raw": 9152,
+          "seconds": 2974,
+          "rows_over_cap": 2,
+          "avg_s": 27,
+          "reach_pct": 28
+        },
+        {
+          "page_type": "pass",
+          "section": "cameras",
+          "events": 82,
+          "seconds_raw": 6549,
+          "seconds": 2770,
+          "rows_over_cap": 2,
+          "avg_s": 34,
+          "reach_pct": 21
+        },
+        {
+          "page_type": "state_cameras",
+          "section": "cameras",
+          "events": 85,
+          "seconds_raw": 2581,
+          "seconds": 2581,
+          "rows_over_cap": 0,
+          "avg_s": 30,
+          "reach_pct": 69
+        },
+        {
+          "page_type": "pass",
+          "section": "our_reading",
+          "events": 102,
+          "seconds_raw": 5400,
+          "seconds": 2353,
+          "rows_over_cap": 1,
+          "avg_s": 23,
+          "reach_pct": 26
+        },
+        {
+          "page_type": "road",
+          "section": "status",
+          "events": 156,
+          "seconds_raw": 2143,
+          "seconds": 2143,
+          "rows_over_cap": 0,
+          "avg_s": 14,
+          "reach_pct": 72
+        },
+        {
+          "page_type": "road",
+          "section": "cameras",
+          "events": 41,
+          "seconds_raw": 1723,
+          "seconds": 1601,
+          "rows_over_cap": 1,
+          "avg_s": 39,
+          "reach_pct": 19
+        },
+        {
+          "page_type": "state_cameras",
+          "section": "board",
+          "events": 59,
+          "seconds_raw": 834,
+          "seconds": 834,
+          "rows_over_cap": 0,
+          "avg_s": 14,
+          "reach_pct": 48
+        },
+        {
+          "page_type": "road",
+          "section": "forecast_alerts",
+          "events": 75,
+          "seconds_raw": 698,
+          "seconds": 698,
+          "rows_over_cap": 0,
+          "avg_s": 9,
+          "reach_pct": 35
+        },
+        {
+          "page_type": "state",
+          "section": "board",
+          "events": 7,
+          "seconds_raw": 7923,
+          "seconds": 665,
+          "rows_over_cap": 1,
+          "avg_s": 95,
+          "reach_pct": 23
+        },
+        {
+          "page_type": "pass",
+          "section": "history",
+          "events": 40,
+          "seconds_raw": 313,
+          "seconds": 313,
+          "rows_over_cap": 0,
+          "avg_s": 8,
+          "reach_pct": 10
+        },
+        {
+          "page_type": "home",
+          "section": "board",
+          "events": 18,
+          "seconds_raw": 249,
+          "seconds": 249,
+          "rows_over_cap": 0,
+          "avg_s": 14,
+          "reach_pct": 44
+        },
+        {
+          "page_type": "state",
+          "section": "status",
+          "events": 3,
+          "seconds_raw": 60,
+          "seconds": 60,
+          "rows_over_cap": 0,
+          "avg_s": 20,
+          "reach_pct": 10
+        },
+        {
+          "page_type": "state",
+          "section": "cameras",
+          "events": 2,
+          "seconds_raw": 27,
+          "seconds": 27,
+          "rows_over_cap": 0,
+          "avg_s": 14,
+          "reach_pct": 6
+        },
+        {
+          "page_type": "state",
+          "section": "forecast_alerts",
+          "events": 1,
+          "seconds_raw": 24,
+          "seconds": 24,
+          "rows_over_cap": 0,
+          "avg_s": 24,
+          "reach_pct": 3
+        }
+      ],
+      "camera_open": [
+        {
+          "customEvent:page_type": "pass",
+          "customEvent:section": "summit_camera",
+          "eventCount": 81
+        },
+        {
+          "customEvent:page_type": "pass",
+          "customEvent:section": "cameras",
+          "eventCount": 42
+        },
+        {
+          "customEvent:page_type": "state_cameras",
+          "customEvent:section": "cameras",
+          "eventCount": 37
+        },
+        {
+          "customEvent:page_type": "road",
+          "customEvent:section": "cameras",
+          "eventCount": 24
+        }
+      ],
+      "page_time": [
+        {
+          "key": "state_cameras",
+          "n": 59,
+          "buckets": {
+            "40-90": 15,
+            "10-20": 10,
+            "5-10": 10,
+            "2-5": 9,
+            "20-40": 9,
+            "90-180": 4,
+            "0-2": 1,
+            "180-600": 1
+          }
+        },
+        {
+          "key": "pass",
+          "n": 51,
+          "buckets": {
+            "40-90": 16,
+            "5-10": 10,
+            "90-180": 6,
+            "0-2": 5,
+            "2-5": 5,
+            "20-40": 5,
+            "10-20": 3,
+            "180-600": 1
+          }
+        },
+        {
+          "key": "road",
+          "n": 28,
+          "buckets": {
+            "2-5": 18,
+            "40-90": 3,
+            "10-20": 2,
+            "20-40": 2,
+            "90-180": 2,
+            "180-600": 1
+          }
+        },
+        {
+          "key": "home",
+          "n": 6,
+          "buckets": {
+            "2-5": 2,
+            "0-2": 1,
+            "10-20": 1,
+            "20-40": 1,
+            "40-90": 1
+          }
+        },
+        {
+          "key": "state",
+          "n": 2,
+          "buckets": {
+            "180-600": 1,
+            "20-40": 1
+          }
+        }
+      ],
+      "section_buckets": [
+        {
+          "key": "pass/status",
+          "n": 57,
+          "buckets": {
+            "5-10": 18,
+            "2-5": 14,
+            "40-90": 9,
+            "10-20": 8,
+            "20-40": 8
+          }
+        },
+        {
+          "key": "pass/summit_camera",
+          "n": 56,
+          "buckets": {
+            "5-10": 18,
+            "10-20": 15,
+            "2-5": 8,
+            "40-90": 8,
+            "20-40": 6,
+            "90-180": 1
+          }
+        },
+        {
+          "key": "state_cameras/cameras",
+          "n": 49,
+          "buckets": {
+            "2-5": 14,
+            "5-10": 11,
+            "40-90": 9,
+            "20-40": 6,
+            "10-20": 5,
+            "90-180": 4
+          }
+        },
+        {
+          "key": "state_cameras/board",
+          "n": 36,
+          "buckets": {
+            "5-10": 16,
+            "10-20": 7,
+            "20-40": 6,
+            "2-5": 5,
+            "40-90": 2
+          }
+        },
+        {
+          "key": "road/status",
+          "n": 29,
+          "buckets": {
+            "2-5": 19,
+            "10-20": 3,
+            "40-90": 3,
+            "5-10": 3,
+            "20-40": 1
+          }
+        },
+        {
+          "key": "pass/last_hours",
+          "n": 21,
+          "buckets": {
+            "2-5": 8,
+            "5-10": 6,
+            "20-40": 3,
+            "10-20": 2,
+            "40-90": 2
+          }
+        },
+        {
+          "key": "pass/forecast_alerts",
+          "n": 15,
+          "buckets": {
+            "10-20": 4,
+            "5-10": 4,
+            "2-5": 3,
+            "20-40": 3,
+            "40-90": 1
+          }
+        },
+        {
+          "key": "pass/cameras",
+          "n": 13,
+          "buckets": {
+            "10-20": 4,
+            "5-10": 4,
+            "2-5": 2,
+            "20-40": 2,
+            "40-90": 1
+          }
+        },
+        {
+          "key": "pass/our_reading",
+          "n": 13,
+          "buckets": {
+            "10-20": 4,
+            "2-5": 4,
+            "20-40": 2,
+            "5-10": 2,
+            "40-90": 1
+          }
+        },
+        {
+          "key": "road/forecast_alerts",
+          "n": 11,
+          "buckets": {
+            "2-5": 7,
+            "10-20": 1,
+            "20-40": 1,
+            "40-90": 1,
+            "5-10": 1
+          }
+        },
+        {
+          "key": "pass/history",
+          "n": 7,
+          "buckets": {
+            "5-10": 3,
+            "10-20": 2,
+            "2-5": 2
+          }
+        },
+        {
+          "key": "road/cameras",
+          "n": 4,
+          "buckets": {
+            "10-20": 1,
+            "20-40": 1,
+            "40-90": 1,
+            "5-10": 1
+          }
+        },
+        {
+          "key": "home/board",
+          "n": 1,
+          "buckets": {
+            "10-20": 1
+          }
+        },
+        {
+          "key": "state/status",
+          "n": 1,
+          "buckets": {
+            "20-40": 1
+          }
+        }
+      ],
+      "camera_source": [
+        {
+          "customEvent:page_type": "pass",
+          "customEvent:link_domain": "cwwp2.dot.ca.gov",
+          "eventCount": 4
+        },
+        {
+          "customEvent:page_type": "state_cameras",
+          "customEvent:link_domain": "cwwp2.dot.ca.gov",
+          "eventCount": 2
+        },
+        {
+          "customEvent:page_type": "pass",
+          "customEvent:link_domain": "www.tripcheck.com",
+          "eventCount": 1
+        }
+      ],
+      "outbound": [
+        {
+          "customEvent:link_domain": "cwwp2.dot.ca.gov",
+          "eventCount": 69
+        },
+        {
+          "customEvent:link_domain": "www.tripcheck.com",
+          "eventCount": 21
+        },
+        {
+          "customEvent:link_domain": "511.idaho.gov",
+          "eventCount": 9
+        },
+        {
+          "customEvent:link_domain": "quickmap.dot.ca.gov",
+          "eventCount": 3
+        },
+        {
+          "customEvent:link_domain": "images.wsdot.wa.gov",
+          "eventCount": 1
+        },
+        {
+          "customEvent:link_domain": "wsdot.com",
+          "eventCount": 1
+        }
+      ]
+    }
+  }
+}
