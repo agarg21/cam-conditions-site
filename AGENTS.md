@@ -51,7 +51,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 ## Operator cycle (scheduled task: every 2 hours from 2026-11-27; hourly 2026-11-28 to 2026-12-01 for the expansion sprint, D10)
 1. Lock: if `ops/STATE.md` `run:` is not `none` and started < 55 min ago, stop. Older = previous run died; take over its item and
    say so. From 2026-12-01 00:00Z the task still fires hourly: on odd UTC hours, stop at once (back to every 2 hours). EXCEPT the D45
-   sprint: from 2026-12-22 to 2026-12-29 00:00Z run on odd hours too (owner: "sprint mode to do them faster"); order in OWNER D45.
+   sprint: from 2026-12-22 to 2027-01-05 00:00Z run on odd hours too (owner: "sprint mode to do them faster"; extended by D54); order in OWNER D54.
 2. Claim: set `run:`, commit "ops: claim run", push fast-forward.
 3. Pick: continue `active:` or take the first unblocked item in `ops/QUEUE.md`. Live-site defect first. Never invent work.
 4. Do one bounded piece (about 45 min). Expansion sprint (D10): adding passes from one already-approved feed counts as one

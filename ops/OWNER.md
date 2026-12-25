@@ -154,6 +154,7 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D54 Approved (owner 2026-12-25 12:38Z, 'we can go in another sprint to make these pages'): hourly sprint (odd hours too) extended to 2027-01-05 00:00Z. Order: Utah (UDOT_KEY: Cottonwood canyons, Parleys, I-80, I-15/I-70 passes + /states/utah/), Alaska (AK511_KEY), Ohio (OHGO_KEY), Missouri hub, Nevada/Arizona when keys arrive, then hidden Colorado pages (D50), then the Dec 26-27 measures and low-CTR pages. One state's build per run; the same QA, persona and live checks.
 - D51/D52/D53 ANSWERED YES (owner 2026-12-25 07:32Z, 'Yes to all'):
   - D52: build Wisconsin, South Dakota and Nebraska road-condition hubs from Iowa DOT's CC BY 4.0 Midwest layer now (credit Iowa DOT and the state DOT, the state's disclaimer, link its 511 site, take a page down at once if the state asks). No state cameras until that state's own consent/feed.
   - D53: build /states/illinois/ from IDOT's own public ArcGIS road-conditions layer (credit IDOT, its disclaimer, link gettingaroundillinois.com, take down at once if asked).
