@@ -58,5 +58,44 @@
     "sources": [
       ["WYDOT: Wyoming’s chain law", "https://dot.state.wy.us/home/travel/winter/chain_law.html"]
     ]
+  },
+  "UT": {
+    "checked": "2026-12-25",
+    "rules": [
+      "Utah’s traction rule applies only on road stretches UDOT designates. UDOT or the police decide when it is on; road signs, message boards, the UDOT Traffic app and UDOT’s social media say so. You may have to comply up to 24 hours before a storm.",
+      "When the rule covers cars, vehicles rated under 12,000 lb (GVWR) need one of: traction devices on at least two drive tires; all-wheel or four-wheel drive with M+S or 3PMSF (mountain-snowflake) tires; or two-wheel drive with 3PMSF tires.",
+      "Traction devices are tire chains, tire cables, snow socks or tire studs.",
+      "A driver who doesn’t comply can get a citation for an infraction."
+    ],
+    "sources": [
+      ["UDOT: Snow tire, chain and traction device requirements", "https://connect.udot.utah.gov/public/snow-tire-and-chain-up-requirements"],
+      ["Utah rule R920-6, quoted on UDOT’s Traction Law page", "https://cottonwoodcanyons.udot.utah.gov/traction-law/"]
+    ]
+  },
+  "passes": {
+    "_note": "Rules for one pass that replace its state's section (same shape plus 'title' and 'today'; a rule may be {lead, items} for a short list under one line; a string value is another pass's key, so shared rules have one copy). Official pages only.",
+    "little-cottonwood-canyon": {
+      "title": "Cottonwood Canyons traction law",
+      "checked": "2026-12-25",
+      "rules": [
+        "Big and Little Cottonwood Canyons are UDOT “Class 3” traction segments, with stricter requirements.",
+        {
+          "lead": "When the beacons outside the canyons are flashing, cars and light trucks need one of these:",
+          "items": [
+            "All-wheel or four-wheel drive with M+S or 3PMSF (mountain-snowflake) tires, each with at least 5/32 inch of tread.",
+            "Two-wheel drive with 3PMSF tires, each with at least 5/32 inch of tread.",
+            "Traction devices on at least two drive tires: chains, cables, snow socks or studs. Under 5/32 inch of tread, you need them."
+          ]
+        },
+        "When UDOT posts “Be Traction Law Ready”, the rules are already in effect ahead of a storm: you need qualifying tires or must carry traction devices, but chains, cables and snow socks needn’t be on yet.",
+        "When UDOT posts “Traction Devices Required”, put them on if your vehicle needs them to meet the rules.",
+        "UDOT may put the rules in place 24 hours before a storm begins. Police may check vehicles whenever the rules are in effect; traction enforcement officers are out when the traction lights are on, in the winter season while the resorts are open."
+      ],
+      "sources": [
+        ["UDOT Cottonwood Canyons: Traction Law", "https://cottonwoodcanyons.udot.utah.gov/traction-law/"]
+      ],
+      "today": "The canyon beacons, the signs and UDOT’s report decide what applies today."
+    },
+    "big-cottonwood-canyon": "little-cottonwood-canyon"
   }
 }

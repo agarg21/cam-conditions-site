@@ -5275,17 +5275,28 @@ def other_roads_html(c, roads):
     return f'<h2>Other {STATE_NAMES[c["state"]]} roads</h2><ul class="related">{"".join(items)}</ul>' if items else ""
 
 
-def rules_html(state, chain_rules):
-    """State chain and traction rules for passenger vehicles, from config/chain-rules.json (official pages only)."""
-    r = chain_rules.get(state)
+def rules_html(state, chain_rules, slug=None):
+    """State chain and traction rules for passenger vehicles, from config/chain-rules.json (official pages only). A pass with
+    its own entry under "passes" (the Cottonwood Canyons' Class 3 traction law) shows that instead, under its own title."""
+    own = chain_rules.get("passes", {})
+    r = own.get(slug) if slug else None
+    r = own.get(r) if isinstance(r, str) else r  # "big-cottonwood-canyon": "little-cottonwood-canyon" (one copy)
+    r = r or chain_rules.get(state)
     if not r:
         return ""
     checked = datetime.fromisoformat(r["checked"]).strftime("%b %-d, %Y")
     src = ", ".join(f'<a href="{e(u)}">{e(n)}</a>' for n, u in r["sources"])
-    return (f'<h2>{STATE_NAMES[state]} chain and traction tire rules</h2>'
-            f'<ul class="checklist">{"".join(f"<li>{e(t)}</li>" for t in r["rules"])}</ul>'
-            f'<p class="note">Rules for cars and light trucks, summarised from {src} (read {checked}). '
-            f'The signs on the road and the official report decide what applies today.</p>')
+    today = r.get("today", "The signs on the road and the official report decide what applies today.")
+    return (f'<h2>{e(r.get("title") or STATE_NAMES[state] + " chain and traction tire rules")}</h2>'
+            f'<ul class="checklist">{"".join(rule_li(t) for t in r["rules"])}</ul>'
+            f'<p class="note">Rules for cars and light trucks, summarised from {src} (read {checked}). {e(today)}</p>')
+
+
+def rule_li(t):
+    """One rule line; {"lead": ..., "items": [...]} is a line with its short list ('need one of these:')."""
+    if isinstance(t, dict):
+        return f'<li>{e(t["lead"])}<ul>{"".join(f"<li>{e(x)}</li>" for x in t["items"])}</ul></li>'
+    return f"<li>{e(t)}</li>"
 
 
 def ski_html(slug, name, ski):
@@ -7792,7 +7803,7 @@ def build():
 <dt>Between</dt><dd>{e(p["between"])}</dd>
 <dt>Official reports</dt><dd><a href="{dot_link}">{dot_name}</a></dd></dl>
 {ski_html(p["slug"], name, ski)}
-{rules_html(p["state"], chain_rules)}
+{rules_html(p["state"], chain_rules, p["slug"])}
 <!--RELATED-->
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check the official report on <a href="{dot_link}">{dot_name}</a> right before you leave.</li>
@@ -7819,7 +7830,7 @@ def build():
 <dt>Between</dt><dd>{e(p["between"])}</dd>
 <dt>Official reports</dt><dd><a href="{dot_link}">{dot_name}</a></dd></dl>
 {ski_html(p["slug"], name, ski)}
-{rules_html(p["state"], chain_rules)}
+{rules_html(p["state"], chain_rules, p["slug"])}
 <!--RELATED-->
 <h2>Before you go</h2>
 <ul class="checklist"><li>Check the official report on <a href="{dot_link}">{dot_name}</a> right before you leave.</li>
