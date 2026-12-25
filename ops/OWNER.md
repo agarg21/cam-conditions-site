@@ -154,6 +154,11 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D51/D52/D53 ANSWERED YES (owner 2026-12-25 07:32Z, 'Yes to all'):
+  - D52: build Wisconsin, South Dakota and Nebraska road-condition hubs from Iowa DOT's CC BY 4.0 Midwest layer now (credit Iowa DOT and the state DOT, the state's disclaimer, link its 511 site, take a page down at once if the state asks). No state cameras until that state's own consent/feed.
+  - D53: build /states/illinois/ from IDOT's own public ArcGIS road-conditions layer (credit IDOT, its disclaimer, link gettingaroundillinois.com, take down at once if asked).
+  - D51 WI consent: SENT 2026-12-25 07:3xZ by Claude in chat via the 511wi.gov Contact Us form (type Question; reply to hello@): WisDOT written consent for camera stills (unaltered, <=15 min, WisDOT logo/caption + copyright + link) and road conditions. WI cameras stay off until WisDOT says yes.
+  - Key sign-ups (WI, UT, NV, AZ, AK, OH) prefilled in the owner's Chrome; waiting for the owner's passwords.
 - D53 (2026-12-25 06:3xZ, operator, D51) Illinois road conditions: Iowa DOT's CC BY copy shows Illinois ~6 h late with one word
   ('Seasonal'), so no hub from it. IDOT publishes the same report itself as a public ArcGIS layer (410 maintenance sections, IDOT's
   words Clear / Partly / Mostly Covered / Covered with ice or snow, updated within minutes; docs/discovery/il-mo-road-conditions-2026-12-25.md).
