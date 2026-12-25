@@ -2067,18 +2067,30 @@ UDOT_RWIS_MAX = timedelta(hours=2)  # a sensor reading older than this is left o
 UDOT_MAX_AGE = timedelta(hours=3)
 
 
+def udot_ways(rows, field):
+    """[(UDOT's word, our direction word)] for one field, one per row (one row per direction of the segment)."""
+    return [(txt(r.get(field)), UDOT_WAYS.get((re.search(r"\((EB|WB|NB|SB)\)\s*$", str(r.get("RoadwayName"))) or [None, ""])[1], ""))
+            for r in rows]
+
+
+def udot_parts(rows, field):
+    """The directions that say something: [(word, "")] once when every direction says the same word, else [(word, direction)]."""
+    said = udot_ways(rows, field)
+    some = [(w, d) for w, d in said if not UDOT_NONE.fullmatch(w)]
+    if some and len({w for w, _ in some}) == 1 and len(some) == len(said):  # every direction says the same
+        return [(some[0][0], "")]
+    return some
+
+
 def udot_said(rows, field):
     """One UDOT field over a segment's rows (one row per direction): the word once when every direction says it, else each
     direction's word with its direction ('Snowy (eastbound); Wet (westbound)'). Words as UDOT published them."""
-    said = [(txt(r.get(field)), UDOT_WAYS.get((re.search(r"\((EB|WB|NB|SB)\)\s*$", str(r.get("RoadwayName"))) or [None, ""])[1], ""))
-            for r in rows]
-    some = [(w, d) for w, d in said if not UDOT_NONE.fullmatch(w)]
-    if not some:
-        return ""
-    if len({w for w, _ in some}) == 1 and len(some) == len(said):  # every direction says the same
-        return some[0][0]
-    said = some
-    return "; ".join(f"{w} ({d})" if d else w for w, d in said)
+    return "; ".join(f"{w} ({d})" if d else w for w, d in udot_parts(rows, field))
+
+
+def udot_quoted(parts):
+    """UDOT's words in quotes and our direction words outside them: 'eastbound \u201cDry\u201d; westbound \u201cSnowy\u201d'."""
+    return "; ".join(f"{d} \u201c{w.strip().rstrip('.')}\u201d" if d else f"\u201c{w.strip().rstrip('.')}\u201d" for w, d in parts)
 
 
 def udot_rwis(run_dir, p, now=None):
@@ -2139,7 +2151,19 @@ def udot_status(run_dir, p, now=None):
         sensor = ""
     if sensor:
         restr.append(("UDOT road sensor", sensor))
-    return {"road": road, "weather": udot_said(rows, "WeatherCondition"), "temp": "", "restrictions": restr,
+    limits = udot_parts(rows, "Restriction")
+    every = [(w, d) for w, d in udot_ways(rows, "Restriction") if w]
+    ways = [d for _, d in limits if d]
+    quoted = {"road": udot_quoted(udot_parts(rows, "RoadCondition")),
+              # every direction's restriction, the ones saying "None" too, so a one-way rule reads as one way; "" when UDOT left it blank
+              "chains": ("UDOT: Restriction " + udot_quoted(every if ways else limits)) if limits else
+                        "UDOT: Restriction \u201cNone\u201d" if restr and restr[0] == ("Restrictions", "None") else "",
+              # the rule holds in only some directions: the answer says which ("Required, westbound only")
+              # only when every other direction says "None": a blank or "No Report" direction is not a direction without a rule
+              "way": " and ".join(dict.fromkeys(ways)) if ways and len(ways) < len(rows) and all(
+                  txt(r.get("Restriction")).lower() == "none" for r, (w, _) in zip(rows, udot_ways(rows, "Restriction"))
+                  if UDOT_NONE.fullmatch(w)) else ""}
+    return {"road": road, "weather": udot_said(rows, "WeatherCondition"), "temp": "", "restrictions": restr, "udot_q": quoted,
             "where": p["udot_road"].get("search", ""),
             # UDOT's text report filtered to this segment's name, as for Idaho 511 (same 511 software)
             "link": "https://www.udottraffic.utah.gov/roadconditions?search=" + quote(p["udot_road"]["search"]) if p["udot_road"].get("search") else None,
@@ -2399,6 +2423,7 @@ def next_answers(nxt, rows):
 
 def chain_rank(a):
     """How strict a chain answer is, so that a stricter rule on the road up is not hidden behind the pass's own."""
+    a = ONE_WAY.sub("", a) if a else a
     return (0 if a in NO_CHAIN_RULE else 1 if a in ("Advised", "Traction tires advised") else 2 if a.startswith("Carry") else
             3 if a.startswith(("Required for some", "Traction tires required")) else 4 if a.startswith("Chains or traction") else
             5 if a.startswith("Required, except") else 6)
@@ -3740,6 +3765,14 @@ def status_note(st, tz):
                                  f'old report: {age_words(st["stale_h"])} old' if st.get("stale_h") else "") if x)
 
 
+def udot_time_tag(p, st):
+    """Board rows: the time of UDOT's report. UDOT restamps all its segments together, hours apart on holidays and weekends
+    (2026-12-25: ~4 h), so a row's road word can be nearly UDOT_MAX_AGE old while every other state's is minutes old."""
+    if p.get("state") != "UT" or not (st or {}).get("updated"):
+        return ""
+    return f'<span class="pass-row__road">UDOT report {e(hm(st["updated"], ZoneInfo(p.get("tz") or "America/Denver"), True))}</span>'
+
+
 def note_tag(note):
     return f' <span class="pass-row__stale">{e(note[:1].upper() + note[1:])}</span>' if note else ""
 
@@ -4095,8 +4128,12 @@ def chain_answer(texts):
     return rest
 
 
+ONE_WAY = re.compile(r", (?:(?:east|west|north|south)bound(?: and )?)+ only$")  # answers(): a UDOT rule in some directions only
+
+
 def chain_key(a):
     """The coarse answer the status history has always stored as "ch" (read_cams.py CHAIN_RULES and the archive read it)."""
+    a = ONE_WAY.sub("", a) if a else a
     if a and "some vehicles" in a:
         return "Required for some vehicles"
     if a and (a.startswith("Required") or a == "Chains or traction tires required"):
@@ -4607,6 +4644,10 @@ def answers(st, level, state):
                   if st.get("cc_lost") else "Caltrans chain-control points on this highway.")
     else:
         detail = f"{dot}'s report doesn't list chain rules here."
+    if uq := st.get("udot_q"):  # UDOT: its words quoted, directions ours and outside the quotes (udot_status)
+        detail = uq["chains"] or detail
+        if uq["way"] and ans not in NO_CHAIN_RULE:
+            ans = f"{ans}, {uq['way']} only"
     chain_row = ("Chains?", ans, detail)
 
     if st.get("said"):
@@ -4618,7 +4659,7 @@ def answers(st, level, state):
     elif chain_feed or not road:
         snow = ("Not reported", "This feed doesn't describe the road surface. Check the camera images on this page.")
     else:
-        q = f"{dot}: \u201c{road.rstrip('.')}\u201d"
+        q = f"{dot}: {st['udot_q']['road']}" if st.get("udot_q", {}).get("road") else f"{dot}: \u201c{road.rstrip('.')}\u201d"
         if more := special_snow(st):
             q += f" and, under special conditions, \u201c{', '.join(more)}\u201d"
             other = [(d, t) for d, t in other if [x.strip() for x in t.split(",")] != more]
@@ -5040,7 +5081,8 @@ def chain_tag(st, level, state):
     ans, detail = rule
     if chain_words(ans) == (st.get("label") or "").lower() and "required" not in ans.lower():  # a rule keeps its full wording
         return ""
-    said = detail if len(detail) <= 110 else ans.lower()
+    # UDOT: the plain answer carries the direction ("chains required, westbound only"); its quoted detail repeats both ways
+    said = chain_words(ans) if (st.get("udot_q") or {}).get("way") else detail if len(detail) <= 110 else ans.lower()
     return f'<span class="pass-row__chains">Chains and tires: {e(said)}</span>'
 
 
@@ -5054,7 +5096,8 @@ def chain_line(items):
     short = lambda q: q["name"].split(" (")[0]
     note = lambda a: (" (some vehicles)" if "some vehicles" in a else " (traction tires allowed)" if a.startswith("Chains or") else
                       f" ({m[1]})" if (m := re.match(r"Required, (except .*)", a)) else "")
-    must = [short(q) + note(a) for q, a in rules if chain_key(a) in ("Required", "Required for some vehicles")]
+    way = lambda a: f" ({m[0][2:]})" if (m := ONE_WAY.search(a)) else ""  # UDOT: "Parleys Canyon (westbound only)"
+    must = [short(q) + note(ONE_WAY.sub("", a)) + way(a) for q, a in rules if chain_key(a) in ("Required", "Required for some vehicles")]
     tires = [short(q) for q, a in rules if a.startswith("Traction tires required")]
     out = f'Chain or traction-tire rules or advice at {n} pass{"es" if n > 1 else ""}'
     for what, at in (("chains", must), ("traction tires", tires)):
@@ -7581,8 +7624,8 @@ def build():
             nxt = []
         ans = {q: a for q, a, _ in answers(st, level, p["state"])[0]}
         advice = {"Carry chains or traction tires", "Traction tires advised", "Advised"}
-        if st and level == "caution" and not st.get("label") and ans.get("Chains?") in advice:
-            st["label"] = "Chains advised" if ans["Chains?"] == "Advised" else ans["Chains?"]
+        if st and level == "caution" and not st.get("label") and chain_key(ans.get("Chains?")) in advice | {"Advised"}:
+            st["label"] = ans["Chains?"].replace("Advised", "Chains advised", 1) if ans["Chains?"].startswith("Advised") else ans["Chains?"]
         elif st and level == "caution" and not st.get("label") and any(
                 re.search(r"carry chains|traction (tires|devices)", t, re.I) for _, t in st.get("restrictions", [])):
             st["label"] = "Carry chains or traction tires"
@@ -7866,8 +7909,10 @@ def build():
             odot = p.get("source") == "odot-tripcheck" or any(
                 q.get("source") == "odot-tripcheck" and f'/passes/{q["slug"]}/' in rel for q, *_ in summary) or any(
                 c["source"] == "odot-rw" and f'/roads/{c["slug"]}/' in rel for c in roads)
+            udot = p.get("source") == "udot-api" or any(  # a Utah pass's UDOT status in this page's nearby lists
+                q.get("source") == "udot-api" and f'/passes/{q["slug"]}/' in rel for q, *_ in summary)
             f.write(page.replace("<!--RELATED-->", rel, 1).replace("<!--ODOT-->", (odot_disclaimer() if odot else "")
-                                                                             + (udot_disclaimer() if p.get("source") == "udot-api" else ""), 1))
+                                                                             + (udot_disclaimer() if udot else ""), 1))
 
     def fc_line(items, roads=()):
         notes = [fc_notes.get(q["slug"]) for q, *_ in items], [note for *_, note in roads]
@@ -7897,7 +7942,7 @@ def build():
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
             f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") else e(report_words(st))}</span>'
-            f'{blocked_tag(st)}{notice_tag(st)}{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}'
+            f'{blocked_tag(st)}{notice_tag(st)}{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}{udot_time_tag(p, st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'
             for p, st, lv in summary if p["state"] == state)
@@ -7932,6 +7977,7 @@ def build():
 <ul class="tally">{tally}</ul>{late_line(summary)}{changed_line}</div>
 <section class="board" id="passes">{groups}</section>
 {odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in summary) else ""}
+{udot_disclaimer() if any(q.get("source") == "udot-api" for q, *_ in summary) else ""}
 """
     with open(os.path.join(SITE, "index.html"), "w") as f:
         f.write(head("Mountain pass conditions and live cameras | Conditions Now",

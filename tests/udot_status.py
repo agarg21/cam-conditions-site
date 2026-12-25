@@ -69,5 +69,30 @@ check("open answer names the missing closure list", next(a for q, a, _ in b.answ
 check("odd sensor row keeps the report", status([seg(670, "EB"), seg(657, "WB")], [dict(rwis(5)[0], LastUpdated=10 ** 20)])["road"], "Dry")
 check("missing feed", b.udot_status(tempfile.gettempdir() + "/no-such-run", P, NOW), None)
 
+# Reviewer P3s 2026-12-25: our direction words outside UDOT's quotes, a one-way rule says which way, 'None' attributed
+st = status([seg(670, "EB"), seg(657, "WB", "Snowy", "Snowing", "Chains Required")])
+rows = {q: (a, d) for q, a, d in b.answers(st, b.classify(st), "UT")[0]}
+check("one-way chains answer", rows["Chains?"][0], "Required, westbound only")
+check("one-way chains detail", rows["Chains?"][1], "UDOT: Restriction eastbound \u201cNone\u201d; westbound \u201cChains Required\u201d")
+check("split road detail", rows["Snow on the road?"][1], "UDOT: eastbound \u201cDry\u201d; westbound \u201cSnowy\u201d")
+check("one-way rule keeps its history key", b.chain_key(rows["Chains?"][0]), "Required")
+check("one-way rule keeps its rank", b.chain_rank("Advised, westbound only"), b.chain_rank("Advised"))
+st = status([seg(670, "EB", "Snowy", restr="Chains Required"), seg(657, "WB", "Snowy", restr="Chains Required")])
+rows = {q: (a, d) for q, a, d in b.answers(st, b.classify(st), "UT")[0]}
+check("both-way chains", rows["Chains?"], ("Required", "UDOT: Restriction \u201cChains Required\u201d"))
+st = status([seg(670, "EB"), seg(657, "WB")])
+check("none attributed", next(d for q, a, d in b.answers(st, "clear", "UT")[0] if q == "Chains?"), "UDOT: Restriction \u201cNone\u201d")
+st = status([seg(670, "EB", restr=""), seg(657, "WB", restr="")])
+check("blank restriction says nothing", next((a, d) for q, a, d in b.answers(st, "clear", "UT")[0] if q == "Chains?"),
+      ("Not reported", "UDOT's report doesn't list chain rules here."))
+for other in ("", "No Report"):  # reviewer P2: UDOT said nothing about the other way, so no "only"
+    st = status([seg(670, "EB", restr=other), seg(657, "WB", "Snowy", "Snowing", "Chains Required")])
+    check(f"other way {other!r} is not 'only'", next(a for q, a, _ in b.answers(st, b.classify(st), "UT")[0] if q == "Chains?"), "Required")
+b.REPORTS = __import__("types").SimpleNamespace(fetched=NOW, run_dir=None)
+check("hub row time", b.udot_time_tag(P, status([seg(670, "EB"), seg(657, "WB")])), '<span class="pass-row__road">UDOT report 6:20 AM MST</span>')
+check("hub intro names the way", b.chain_line([(dict(P, name="Parleys Canyon"), status([seg(670, "EB"), seg(657, "WB", "Snowy", "Snowing", "Chains Required")]), "snowice")]),
+      '<p class="board-intro__chains">Chain or traction-tire rules or advice at 1 pass; chains required at Parleys Canyon (westbound only).</p>')
+check("no hub time off Utah", b.udot_time_tag(dict(P, state="ID"), status([seg(670, "EB"), seg(657, "WB")])), "")
+
 print(f"udot_status: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)
