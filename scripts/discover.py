@@ -884,6 +884,91 @@ def alaska():
                     print(f"     probe cam {c.get('Id')} {c.get('Roadway')} | {c.get('Location')} | {str(v.get('Url')).replace(key, 'KEY')} | {img_probe(v['Url'])}")
 
 
+# OWNER D54 (2026-12-25): Ohio from OHGO_KEY. Terms read 12-25 22:2xZ (publicapi.ohgo.com: ODOT data "considered public domain and
+# therefore freely available to anyone"; terms of use: a key on every request, a rate limit "for example 25 requests per second",
+# AS IS, ODOT may revoke access; no attribution or image rule). The key rides in the Authorization header, never the URL. Four calls.
+OH_ROUTES = re.compile(r"^(I|US|SR)-?\s?\d+", re.I)
+
+
+def ohio():
+    key = os.environ.get("OHGO_KEY")
+    if not key:
+        print("OHGO_KEY not set; skipping Ohio")
+        return
+    hdr = {"Authorization": "APIKEY " + key}
+    out = {}
+    for ep in ("cameras", "weather-sensor-sites", "incidents", "travel-delays"):
+        st, body = get(f"https://publicapi.ohgo.com/api/v1/{ep}?page-all=true", headers=hdr)
+        print(f"\n=== Ohio {ep}: HTTP {st}, {len(body)} bytes")
+        if st != 200:
+            print(f"  {body[:200]!r}".replace(key, "KEY"))
+            out[ep] = []
+            continue
+        doc = json.loads(body)
+        print(f"  top-level {sorted(doc.keys()) if isinstance(doc, dict) else type(doc).__name__}; "
+              + "; ".join(f"{k}={doc.get(k)}" for k in ("lastUpdated", "totalPageCount", "totalResultCount", "currentResultCount") if isinstance(doc, dict)))
+        rows = doc.get("results", []) if isinstance(doc, dict) else doc
+        out[ep] = rows
+        if rows:
+            print(f"  fields {sorted(rows[0].keys())}")
+            print(f"  shape {shape(rows[0])}"[:900].replace(key, "KEY"))
+    cams = out["cameras"]
+    routes, hosts, dirs = {}, {}, {}
+    for c in cams:
+        for v in c.get("cameraViews") or c.get("CameraViews") or []:
+            r = str(v.get("mainRoute") or v.get("MainRoute"))
+            m = OH_ROUTES.match(r)
+            routes[m.group(0).upper().replace(" ", "") if m else "other"] = routes.get(m.group(0).upper().replace(" ", "") if m else "other", 0) + 1
+            u = str(v.get("largeUrl") or v.get("LargeUrl") or "")
+            h = u.split("/")[2] if u.count("/") >= 2 else "?"
+            hosts[h] = hosts.get(h, 0) + 1
+            d = v.get("direction") or v.get("Direction")
+            dirs[d] = dirs.get(d, 0) + 1
+    print(f"\n  {len(cams)} camera sites; views by route (top 30) {sorted(routes.items(), key=lambda x: -x[1])[:30]}")
+    print(f"  image hosts {hosts}; directions {dirs}")
+    for c in cams[:3]:
+        print(f"  sample {json.dumps(c)[:700]}".replace(key, "KEY"))
+    print("\n  -- image probe from this runner (one request each; spread over routes)")
+    seen, n = set(), 0
+    for c in cams:
+        vs = c.get("cameraViews") or c.get("CameraViews") or []
+        if not vs:
+            continue
+        r = str(vs[0].get("mainRoute") or vs[0].get("MainRoute"))
+        if r in seen or n >= 8:
+            continue
+        seen.add(r)
+        n += 1
+        for size in ("smallUrl", "largeUrl"):
+            u = vs[0].get(size) or vs[0].get(size[0].upper() + size[1:])
+            if u:
+                print(f"     {c.get('location') or c.get('Location')} | {r} | {size} {str(u).replace(key, 'KEY')} | {img_probe(u)}")
+    wx = out["weather-sensor-sites"]
+    st_words, cond, newest = {}, {}, ""
+    for w in wx:
+        cond[w.get("condition")] = cond.get(w.get("condition"), 0) + 1
+        for s in w.get("surfaceSensors") or []:
+            st_words[s.get("status")] = st_words.get(s.get("status"), 0) + 1
+            newest = max(newest, str(s.get("lastUpdate") or ""))
+    print(f"\n  {len(wx)} weather sites; severe {sum(1 for w in wx if w.get('severe'))}; condition counts {cond}; "
+          f"surface status counts {sorted(st_words.items(), key=lambda x: -(x[1]))[:25]}; newest surface lastUpdate {newest}")
+    for w in [w for w in wx if w.get("severe")][:10] + wx[:3]:
+        print(f"     {w.get('location')} | {w.get('description')} | cond {w.get('condition')} | air {w.get('averageAirTemperature')} | "
+              f"surface {[(s.get('name'), s.get('status'), s.get('surfaceTemperature'), s.get('lastUpdate')) for s in (w.get('surfaceSensors') or [])][:3]} | "
+              f"atm {[(a.get('precipitation'), a.get('visibility'), a.get('lastUpdate')) for a in (w.get('atmosphericSensors') or [])][:2]}")
+    phone = re.compile(r"\(?\d{3}\)?[-. ]?\d{3}[-. ]\d{4}")
+    for ep in ("incidents", "travel-delays"):
+        rows = out[ep]
+        cats, stat = {}, {}
+        for r in rows:
+            cats[r.get("category")] = cats.get(r.get("category"), 0) + 1
+            stat[r.get("roadStatus")] = stat.get(r.get("roadStatus"), 0) + 1
+        print(f"\n  {ep}: {len(rows)} rows; category {cats}; roadStatus {stat}; with closure details {sum(1 for r in rows if r.get('roadClosureDetails'))}")
+        for r in sorted(rows, key=lambda x: str(x.get("roadStatus")))[:25]:
+            print(f"     {r.get('routeName')} {r.get('direction')} | {r.get('category')} | {r.get('roadStatus')} | {r.get('location')} | "
+                  f"{phone.sub('[phone]', str(r.get('description')))[:220]}")
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -892,9 +977,9 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
-    # 2026-12-25 16Z: Utah events only (the others: utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
+    # 2026-12-25 22Z: Ohio only (the others: utah_events, utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
     # wsdot, idaho, idaho_joins, oregon, corridors)
-    for fn in (utah_events,):
+    for fn in (ohio,):
         try:
             fn()
         except Exception as e:
