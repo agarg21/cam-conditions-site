@@ -748,6 +748,103 @@ def utah():
         print(f"     {name} | {u.replace(key, 'KEY')} | {img_probe(u)}")
 
 
+# 2026-12-25 (Q5, Utah NEXT 1): UDOT's event list (same 511 software and key as Idaho's: api/v2/get/event) for "Is it open?" on the
+# 7 Utah passes. Like Idaho, an event has points and no milepost field, so each pass's stretch is turned into [miles from the summit,
+# lat, lon] from UDOT's own road-condition segments (one direction each, in road order) for config/ut-roads.json.
+UT_STRETCH = {"little-cottonwood-canyon": ["542", "670"], "big-cottonwood-canyon": ["609", "629"], "parleys-canyon": ["667", "628"],
+              "provo-canyon": ["490"], "daniels-summit": ["702"], "soldier-summit": ["654", "509"], "logan-canyon": ["643"]}
+
+
+def utah_events():
+    key = os.environ.get("UDOT_KEY")
+    if not key:
+        print("UDOT_KEY not set; skipping Utah events")
+        return
+    from build_site import decode_polyline, norm_route
+    api = "https://www.udottraffic.utah.gov/api/v2/get/{}?key=" + key + "&format=json"
+    st, body = get(api.format("roadconditions"))
+    by = {str(r["Id"]): r for r in json.loads(body)} if st == 200 else {}
+    st2, body2 = get(api.format("event"))
+    events = json.loads(body2) if st2 == 200 else []
+    print(f"\n=== UTAH EVENTS: roadconditions HTTP {st}, {len(by)} segments; event HTTP {st2}, {len(events)} rows")
+    if st2 != 200:
+        print(f"  {body2[:160]!r}".replace(key, "KEY"))
+    if events:
+        print(f"  fields {sorted(events[0].keys())}")
+        cnt = {}
+        for r in events:
+            k = (r.get("EventType"), r.get("EventSubType"), bool(r.get("IsFullClosure")))
+            cnt[k] = cnt.get(k, 0) + 1
+        print(f"  (type, subtype, full) counts {sorted(cnt.items(), key=lambda x: -x[1])[:30]}")
+        print(f"  road names (I/US/SR) {sorted({str(r.get('RoadwayName')) for r in events if re.match(r'(I|US|SR)-', str(r.get('RoadwayName')))})[:120]}")
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "config", "passes.json")) as f:
+        passes = {p["slug"]: p for p in json.load(f)["ready"] if p.get("source") == "udot-api"}
+    size = lambda ln: sum(km(*a, *b) for a, b in zip(ln, ln[1:]))
+    table = {}
+    for slug, segs in UT_STRETCH.items():
+        p, pts = passes.get(slug), []
+        if not p:
+            print(f"  !! {slug} not in config")
+            continue
+        for i in segs:
+            r = by.get(i)
+            lines = [ln for ln in map(decode_polyline, (r or {}).get("EncodedPolyline") or []) if len(ln) > 1]
+            if not lines:
+                print(f"  !! {slug}: segment {i} gone")
+                continue
+            # join the pieces end to end, nearest end first, starting from the piece farthest from the summit
+            lines.sort(key=lambda ln: -min(km(p["lat"], p["lon"], *q) for q in (ln[0], ln[-1])))
+            ln = list(lines.pop(0))
+            while lines:
+                j = min(range(len(lines)), key=lambda n: min(km(*ln[-1], *lines[n][0]), km(*ln[-1], *lines[n][-1])))
+                nxt = lines.pop(j)
+                ln += nxt if km(*ln[-1], *nxt[0]) <= km(*ln[-1], *nxt[-1]) else nxt[::-1]
+            if pts:  # continue from where the previous segment ended
+                last = (pts[-1][1], pts[-1][2])
+                if km(*last, *ln[-1]) < km(*last, *ln[0]):
+                    ln = ln[::-1]
+            elif km(p["lat"], p["lon"], *ln[0]) < km(p["lat"], p["lon"], *ln[-1]) and len(segs) > 1:
+                ln = ln[::-1]
+            total, run, a, last = size(ln), 0.0, pts[-1][0] if pts else 0.0, -9
+            print(f"  {slug}: segment {i} {r.get('RoadwayName')}: {len(r.get('EncodedPolyline') or [])} lines, {total / 1.609344:.1f} mi, "
+                  f"ends {ln[0][0]:.4f},{ln[0][1]:.4f} to {ln[-1][0]:.4f},{ln[-1][1]:.4f}")
+            for n, q in enumerate(ln):
+                run += km(*ln[n - 1], *q) if n else 0
+                m = a + run / 1.609344
+                if m - last >= 0.9 or n == len(ln) - 1:
+                    pts.append([m, round(q[0], 4), round(q[1], 4)])
+                    last = m
+        if not pts:
+            continue
+        at = min(pts, key=lambda x: km(p["lat"], p["lon"], x[1], x[2]))
+        pts = [[round(m - at[0], 1), y, x] for m, y, x in pts]
+        table[slug] = pts
+        print(f"  {slug}: {len(pts)} points, {pts[0][0]} to {pts[-1][0]}; summit {km(p['lat'], p['lon'], at[1], at[2]):.2f} km away; "
+              f"first {pts[0][1:]}, last {pts[-1][1:]}")
+        for r in events:
+            if norm_route(r.get("RoadwayName")) != norm_route(p["route"]):
+                continue
+            ms = []
+            for y, x in ((r.get("Latitude"), r.get("Longitude")), (r.get("LatitudeSecondary"), r.get("LongitudeSecondary"))):
+                if y and x:
+                    d, m = min((km(y, x, q[1], q[2]), q[0]) for q in pts)
+                    ms.append(f"{m} ({d:.1f} km off)")
+            print(f"     event {r.get('ID')} {r.get('RoadwayName')} {r.get('DirectionOfTravel')} {r.get('EventType')}/{r.get('EventSubType')} "
+                  f"full={r.get('IsFullClosure')} sev={r.get('Severity')} | ours {' / '.join(ms)} | {r.get('StartDate')}-{r.get('PlannedEndDate')} "
+                  f"upd {r.get('LastUpdated')} | sched {json.dumps(r.get('RecurrenceSchedules'))[:200]} | "
+                  + re.sub(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+", "(removed)", str(r.get("Description")))[:300])
+    for slug, pts in table.items():
+        print(f"POINTS {slug} " + json.dumps(pts, separators=(",", ":")))
+    print("\n  -- every full closure and incident in Utah (no comments)")
+    for r in events:
+        if r.get("IsFullClosure") or r.get("EventType") not in ("roadwork",):
+            print("     " + re.sub(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+", "(removed)", json.dumps(
+                {k: r.get(k) for k in ("ID", "RoadwayName", "DirectionOfTravel", "Description", "EventType", "EventSubType", "IsFullClosure",
+                                       "Severity", "LanesAffected", "StartDate", "PlannedEndDate", "LastUpdated", "Latitude", "Longitude",
+                                       "LatitudeSecondary", "LongitudeSecondary", "RecurrenceSchedules")}))[:700])
+
+
 def alaska():
     key = os.environ.get("AK511_KEY")
     if not key:
@@ -790,7 +887,9 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
-    for fn in (utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
+    # 2026-12-25 16Z: Utah events only (the others: utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
+    # wsdot, idaho, idaho_joins, oregon, corridors)
+    for fn in (utah_events,):
         try:
             fn()
         except Exception as e:
