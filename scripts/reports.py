@@ -55,6 +55,8 @@ SHAPE = {
     "ia_event_extents.json": lambda d: isinstance(d["extents"], list) and not d.get("error"),
     "mn_events.json": lambda d: isinstance(d["events"], list) and not d.get("error"),  # no closure or crash is an answer
     "nd_roads.json": lambda d: len(d["features"]) > 0,
+    # Kansas alone is ~1,030 rows in Iowa DOT's Midwest set (OWNER D51): none for a state is a broken answer, not clear roads
+    "midwest_roads.json": lambda d: not d.get("error") and all(d["per_state"].get(k, {}).get("total", 0) > 100 for k in ("KS",)),
     "nd_alerts.json": lambda d: isinstance(d["features"], list),
 }
 

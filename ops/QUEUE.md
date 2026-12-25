@@ -564,6 +564,7 @@
    colour (Iowa's 0-3 remap puts KS 'Icy Spots' at normal), stale/blank = 'no current report', the read time is Iowa's copy's, never the agency's; credit Iowa DOT
    + the state DOT, link its 511 site, show its disclaimer. NEXT: collect.py fetch (4 GETs, slim to IL/KS/MO/NE/SD/WI fields) + a generic 'statewide from
    Iowa's set' hub with per-state word table + tests; Kansas first (no recorded terms block, live snow now), then IL, MO; WI/NE/SD after OWNER D52.
+   KANSAS SHIPPED 2026-12-25 04:4xZ: /states/kansas/ (scripts/midwest.py, one GET per collect, KS only, no geometry, ~40 KB kept; home line; /sources/ row; NWS statewide alerts via HUB_STATES). First read: 167 of 1,029 KDOT segments current (all 'icy spots' / 'partially covered'), 862 no report; 3 I-70 'Road Closed' rows not re-read by Iowa DOT since 12-23 (COPY_GAP 2 h) shown as 'can't say', never closed. NEXT: add IL/MO to midwest.STATES only if their data is a report (IL one stamp, MO 97% stale: likely one honest 'no current report' line, not a hub); measure /states/kansas/ in GSC ~01-08.
 4b. **Q10 New states (D5): Iowa, Montana, South Dakota, Nebraska.** MONTANA UNBLOCKED (D7a) and IOWA UNBLOCKED (D13: stills only,
    credit "Iowa DOT", direct link https://511ia.org); do them before Q5. NE/SD stay blocked until a written yes (D7b). Terms read 2026-11-27
    (docs/research/state-terms-2026-11-27.md, config/SOURCES.md): IA needs written consent; NE cameras need NDOT approval; SD has no
