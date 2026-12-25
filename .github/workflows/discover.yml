@@ -1,4 +1,4 @@
-name: Discover keyed feeds (WSDOT, Idaho, Oregon)
+name: Discover keyed feeds (WSDOT, Idaho, Oregon, Utah, Alaska)
 
 on:
   workflow_dispatch:
@@ -20,11 +20,13 @@ jobs:
           IDAHO511_KEY: ${{ secrets.IDAHO511_KEY }}
           ODOT_KEY: ${{ secrets.ODOT_KEY }}
           WSDOT_ACCESS_CODE: ${{ secrets.WSDOT_ACCESS_CODE }}
+          UDOT_KEY: ${{ secrets.UDOT_KEY }}
+          AK511_KEY: ${{ secrets.AK511_KEY }}
         run: |
           mkdir -p docs/discovery
           python3 scripts/discover.py docs/discovery/feeds.txt
           # safety: never commit a key
-          if grep -qF "$IDAHO511_KEY" docs/discovery/feeds.txt || grep -qF "$ODOT_KEY" docs/discovery/feeds.txt || { [ -n "$WSDOT_ACCESS_CODE" ] && grep -qF "$WSDOT_ACCESS_CODE" docs/discovery/feeds.txt; }; then
+          if grep -qF "$IDAHO511_KEY" docs/discovery/feeds.txt || grep -qF "$ODOT_KEY" docs/discovery/feeds.txt || { [ -n "$WSDOT_ACCESS_CODE" ] && grep -qF "$WSDOT_ACCESS_CODE" docs/discovery/feeds.txt; } || { [ -n "$UDOT_KEY" ] && grep -qF "$UDOT_KEY" docs/discovery/feeds.txt; } || { [ -n "$AK511_KEY" ] && grep -qF "$AK511_KEY" docs/discovery/feeds.txt; }; then
             echo "key found in output; not committing"; exit 1; fi
       - name: Commit the listing
         run: |
