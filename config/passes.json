@@ -2471,6 +2471,7 @@
    "elev_ft": 8771,
    "between": "Sandy and Alta",
    "read": false,
+   "udot_events": {"from": "the canyon mouth", "to": "Alta", "sides": ["west", "east"], "anchor": "Alta", "names": ["Little Cottonwood Canyon Road", "Little Cottonwood Road"]},
    "udot_road": {
     "segs": [
      "670",
@@ -2515,6 +2516,7 @@
    "elev_ft": 8775,
    "between": "Cottonwood Heights and Brighton",
    "read": false,
+   "udot_events": {"from": "the canyon mouth", "to": "Brighton", "sides": ["west", "east"], "anchor": "Brighton", "names": ["Big Cottonwood Canyon Road"]},
    "udot_road": {
     "segs": [
      "629",
@@ -2554,6 +2556,7 @@
    "elev_ft": 7016,
    "between": "Salt Lake City and Park City",
    "read": false,
+   "udot_events": {"from": "I-15 in Salt Lake City", "to": "Kimball Junction", "sides": ["west", "east"], "anchor": "Parleys Summit", "names": ["Dwight D. Eisenhower Highway"]},
    "udot_road": {
     "segs": [
      "628",
@@ -2602,6 +2605,7 @@
    "elev_ft": 5440,
    "between": "Orem and Heber City",
    "read": false,
+   "udot_events": {"from": "Orem", "to": "Charleston", "sides": ["south", "north"], "anchor": "Lower Deer Creek Road", "names": ["Provo Canyon Road"]},
    "udot_road": {
     "segs": [
      "490",
@@ -2646,6 +2650,7 @@
    "elev_ft": 8020,
    "between": "Heber City and Duchesne",
    "read": false,
+   "udot_events": {"from": "Heber City", "to": "Pinion Ridge (SR 208)", "sides": ["west", "east"], "anchor": "Daniels Summit", "names": []},
    "udot_road": {
     "segs": [
      "702",
@@ -2680,6 +2685,7 @@
    "elev_ft": 7490,
    "between": "Spanish Fork and Price",
    "read": false,
+   "udot_events": {"from": "Spanish Fork", "to": "Helper", "sides": ["west", "east"], "anchor": "Soldier Summit", "names": ["Grand Army of the Republic Highway"]},
    "udot_road": {
     "segs": [
      "509",
@@ -2724,6 +2730,7 @@
    "elev_ft": 7800,
    "between": "Logan and Garden City",
    "read": false,
+   "udot_events": {"from": "Logan", "to": "Garden City", "sides": ["west", "east"], "anchor": "Logan Summit", "names": ["Logan Canyon Scenic Byway", "Bear Lake Scenic Byway"]},
    "udot_road": {
     "segs": [
      "643",

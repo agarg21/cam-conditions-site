@@ -27,6 +27,7 @@ import ia_events
 import midwest
 import mn_events
 import or_incidents
+import ut_events
 import wa_alerts
 import history as hist
 import keep
@@ -4328,6 +4329,16 @@ def idaho_road_events(run_dir, p, roads):
     return dict(found, t=late["t"] if late else REPORTS.fetched, tz=tz)
 
 
+def udot_road_events(run_dir, p, roads):
+    """ut_events.on_pass() for one Utah pass, with the time of the list. None when UDOT's event list did not load."""
+    data = load_run_json(run_dir, "udot_events.json") if p.get("udot_events") else None
+    if data is None or p["slug"] not in roads:
+        return None
+    late, tz = feed_late(["udot_events.json"]), ZoneInfo(p.get("tz") or "America/Denver")
+    found = ut_events.on_pass(p, data, REPORTS.fetched, roads[p["slug"]], km, tz)
+    return dict(found, t=late["t"] if late else REPORTS.fetched, tz=tz)
+
+
 def road_spot(c, ends, spots):
     """Where an alert is on a road page whose mileposts run through the state, from 1 or 2 ends (milepost or None, lat, lon): 'near Easton',
     'North Bend to Easton' (a long one), 'mileposts 34 to 106', 'at milepost 10', 'between Easton and Elk Heights', or ''."""
@@ -4463,7 +4474,7 @@ def alerts_open(found, level, road, state, why="", said=None):
         return "No closure reported", f"{said}. Its list of crashes and closures did not load at this check."
     if some := wa_alerts.maybe_shut(found):
         return f"See {dot}\u2019s alert", f"{alert_quote(some[0])} ({alert_meta(some[0], found)}). {said}."
-    kind = {"WA": "alert", "OR": "incident", "ID": "event"}[state]
+    kind = {"WA": "alert", "OR": "incident", "ID": "event", "UT": "event"}[state]
     listed, t = f"its {kind} list, checked {hm(found['t'], found.get('tz', TZ), True)},", found["road"]
     if why:
         return "No closure listed", f"{why}, but {listed} has no closure on {t}" + (" right now. One is listed for other hours or days, below." if any(r.get("later") and r["full"] for r in found["rows"]) else ".")
@@ -4479,7 +4490,7 @@ def alerts_html(st):
     rest = [r for r in (found or {}).get("rows", []) if not any(r is t for t in told)]
     if not rest:
         return ""
-    dot, link = DOT_NAMES[{"WSDOT": "WA", "ODOT": "OR", "Idaho 511": "ID"}[found["dot"]]]
+    dot, link = DOT_NAMES[{"WSDOT": "WA", "ODOT": "OR", "Idaho 511": "ID", "UDOT": "UT"}[found["dot"]]]
     li = [f'<li><strong>{e(r["cat"] or "Alert")}</strong>, {e(alert_meta(r, found))}: {e(alert_quote(r))}</li>' for r in rest[:CLOSURES_MAX]]
     if len(rest) > CLOSURES_MAX:
         li.append(f'<li>{len(rest) - CLOSURES_MAX} more on <a href="{link}">{dot}</a></li>')
@@ -4564,7 +4575,7 @@ def answers(st, level, state):
         opened = ("No full closure listed", f"Caltrans\u2019s lane closure list, {list_time(lcs)}, has none on {lcs['road']}. " + hw_none(st))
     elif chain_feed:
         opened = ("Not reported", "Caltrans\u2019s lane closure list did not load at this check. Check QuickMap.")
-    elif state == "UT":  # we read UDOT's road report, not its events list, where canyon avalanche-control closures go
+    elif state == "UT":  # a Utah pass without config udot_events: UDOT's road report only, not its event list (closures, crashes)
         opened = ("No closure in its report", f"{dot}'s road report doesn't mention a closure. We don't carry UDOT's closures and "
                   "crash list yet (canyon avalanche-control closures go there): check UDOT before you go.")
     else:
@@ -7457,6 +7468,8 @@ def build():
         WA_POINTS.update(json.load(f))
     with open(os.path.join(ROOT, "config", "id-roads.json")) as f:
         id_roads = json.load(f)
+    with open(os.path.join(ROOT, "config", "ut-roads.json")) as f:
+        ut_roads = json.load(f)
     for p in passes:
         tz = ZoneInfo(p.get("tz", "America/Los_Angeles"))
         src = p.get("source", "")
@@ -7515,11 +7528,11 @@ def build():
                 st.update(level="closed", label=shut)
             if st:
                 st["hw"] = dict(hw, route=p["route"])
-        if (p.get("wsdot_road") or p.get("odot_road") or p.get("idaho_road")) and run_dir:
+        if (p.get("wsdot_road") or p.get("odot_road") or p.get("idaho_road") or p.get("udot_events")) and run_dir:
             dot = AGENCY[p["state"]]
             try:
                 found = (wsdot_road_alerts(run_dir, p, WA_POINTS) if p.get("wsdot_road") else odot_road_incidents(run_dir, p) if p.get("odot_road")
-                         else idaho_road_events(run_dir, p, id_roads))
+                         else udot_road_events(run_dir, p, ut_roads) if p.get("udot_events") else idaho_road_events(run_dir, p, id_roads))
             except Exception as ex:
                 print(f"{dot} alerts failed for {p['slug']}: {type(ex).__name__}: {ex}")
                 found = None
@@ -7530,7 +7543,9 @@ def build():
                 if not st:  # the report is missing: a closure we do know of is still said
                     st = {"road": "", "weather": "", "temp": "", "restrictions": [], "updated": None,
                           "no_report": "WSDOT\u2019s pass report did not load" if p["state"] == "WA" else
-                          f"{dot}\u2019s road report did not load" if isinstance(st, NotLoaded) else f"{dot} has no road report for this pass"}
+                          f"{dot}\u2019s road report did not load" if isinstance(st, NotLoaded) else
+                          # UDOT: a stamp older than UDOT_MAX_AGE or an empty row (udot_status), not a missing segment
+                          f"{dot} has no current road report for this pass" if p["state"] == "UT" else f"{dot} has no road report for this pass"}
                 st.update(level="closed", label=shut)
             if st:
                 st["alerts"] = found
@@ -8140,7 +8155,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>, and Caltrans\u2019s <a href="https://roads.dot.ca.gov/">highway conditions</a> text, quoted with its time.</li>
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras, road conditions, and events (crashes, closures, road work) on the Idaho passes and on the Idaho side of Teton Pass and Raynolds Pass, from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
-<li><strong>Utah:</strong> camera images, road conditions and road-weather sensor readings from the Utah Department of Transportation, via the <a href="https://www.udottraffic.utah.gov/">UDOT Traffic</a> developer API. Conditions Now is not affiliated with or endorsed by UDOT.</li>
+<li><strong>Utah:</strong> camera images, road conditions, road-weather sensor readings and the list of crashes, closures and road work from the Utah Department of Transportation, via the <a href="https://www.udottraffic.utah.gov/">UDOT Traffic</a> developer API. Conditions Now is not affiliated with or endorsed by UDOT.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission. Closures and incidents on the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (<a href="https://data.iowadot.gov/">data.iowadot.gov</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
 <li><strong>Minnesota:</strong> camera images (unmodified) and winter road-condition wording, as published, from the Minnesota Department of Transportation, via <a href="https://511mn.org/">511mn.org</a>. {MN_ASIS}</li>
