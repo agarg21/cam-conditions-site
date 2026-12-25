@@ -135,5 +135,16 @@ for label, want in [("All westbound traffic held at Truckee", 9), ("Westbound tr
     check(f"strictness of {label!r}", b.cc_strict(label), want)
 check("R-2 before R-1 in a sort", sorted(["Chain controls R-1", "Chain controls R-2", "All traffic held"], key=lambda x: -b.cc_strict(x)),
       ["All traffic held", "Chain controls R-2", "Chain controls R-1"])
+# 2026-12-24 (live, I-5 north of Redding): Caltrans's "VS", not on its own chart. The board cut its sentence mid-word ("...a full s").
+WORDS["VS"] = ("Vehicle Screening - All vehicles will be checked to make sure they have a full set of tire chains before being allowed to travel "
+               "into areas where chains will be required.")
+st = b.caltrans_status("I-80", [row("Colfax", 134, "VS", "West"), row("Alta", 146, "R-0"), row("Boca", 193, "R-0")])
+check("vehicle screening headline", st["label"], "All westbound vehicles checked for chains at Colfax")
+check("vehicle screening keeps Caltrans's sentence", WORDS["VS"] in st["road"], True)
+check("strictness of vehicle screening", (b.cc_strict(st["label"]), b.cc_read(row("Colfax", 134, "VS")["cc"])[2]), (2, "caution"))
+WORDS["ZZ"] = WORDS["VS"].replace("Vehicle Screening - ", "")
+check("a code we don't know: whole words", b.cc_read(row("Colfax", 134, "ZZ")["cc"])[3],
+      "All vehicles will be checked to make sure they have a full set of tire chains\u2026")
+check("a short notice is not cut", b.cc_cut("Watch for crews."), "Watch for crews")
 print(f"{n - bad} of {n} right")
 sys.exit(bool(bad))

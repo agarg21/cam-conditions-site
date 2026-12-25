@@ -5407,6 +5407,10 @@ CORRIDOR_TZ = ZoneInfo("America/Chicago")
 CC_CODES = {"R-0": ("clear", "No chain controls", 0),
             "W": ("caution", "No restrictions, watch for snow", 1),
             "VM": ("caution", "Traffic metered", 3),
+            # not on the chart (re-read 2026-12-25); first seen 2026-12-24 14:29 PST at Fawndale on I-5 (District 2): "Vehicle Screening - All
+            # vehicles will be checked to make sure they have a full set of tire chains before being allowed to travel into areas where chains
+            # will be required." Before this the board cut that sentence at 80 characters: "...they have a full s 10 miles north of Redding".
+            "VS": ("caution", "All vehicles checked for chains", 2),
             "R-1 MODIFIED": ("snowice", "Chain controls R-1 for trucks and trailers", 4),
             "R-1": ("snowice", "Chain controls R-1", 5), "R-2": ("snowice", "Chain controls R-2", 6), "R-3": ("snowice", "Chain controls R-3", 7),
             "ESC": ("snowice", "Traffic escorted by the CHP", 8), "HT": ("snowice", "All traffic held", 9)}
@@ -5432,7 +5436,15 @@ def cc_read(cc):
         return code, words, "unknown", "Rule for trucks only"
     if not words or re.search(r"not reported", f"{code} {words}", re.I):  # also a garbled row: a longitude where the code belongs
         return code, words, "unknown", "No report"
-    return code, words, "caution", re.split(r"(?<=[a-z])\.(?:\s|$)", words)[0][:80].rstrip(" .")
+    return code, words, "caution", cc_cut(re.split(r"(?<=[a-z])\.(?:\s|$)", words)[0])
+
+
+def cc_cut(words, most=80):
+    """A notice's first sentence as a headline: whole words only ("...a full s" on the board, 2026-12-24), '...' when cut."""
+    words = words.rstrip(" .")
+    if len(words) <= most:
+        return words
+    return words[:most + 1].rsplit(" ", 1)[0].rstrip(" ,;:-") + "\u2026"
 
 
 def cc_where(loc):
@@ -5530,7 +5542,7 @@ def cc_held(kind, way="", road=""):
     """"All traffic held" for one direction (and, on a page over several highways, one road): "All westbound I-80 traffic held". At the first
     real one (Truckee, 2026-12-20 17:55 PST) only westbound cars were held, and the headline read as if I-80 was shut both ways."""
     words = " ".join(x for x in (way, road) if x)
-    if not words or not re.match(r"(All t|T)raffic ", kind):
+    if not words or not re.match(r"(All t|T)raffic |All vehicles ", kind):
         return kind
     if kind.startswith("All "):
         return f"All {words} " + kind[4:]
@@ -5550,6 +5562,8 @@ def cc_strict(label):
         return CC_CODES["R-1 MODIFIED" if m[2] else f"R-{m[1]}"][2]
     if re.search(r"\btraffic metered\b", label, re.I):
         return CC_CODES["VM"][2]
+    if re.search(r"\bvehicles checked for chains\b", label):
+        return CC_CODES["VS"][2]
     return CC_CODES["W"][2] if re.search(r"watch for snow", label, re.I) else 0
 
 

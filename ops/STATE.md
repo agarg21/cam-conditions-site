@@ -15,4 +15,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-24T22:18-22:3xZ no live defect (collects green). D50 runner probe (0356128, 47c1db6): camera images from a GitHub runner load for NV, AZ, AK (real JPEGs) and WI, UT (no-image card on doc sample Ids, path not refused), 22/22 HTTP 200, Idaho control 200 too. Next: keys (chat) -> NV first; WI needs WisDOT written consent; Q38/Q39/Q40 measures crawl-gated; credit empty.
+last_run: 2026-12-25T00:18-00:5xZ live defect fixed: Caltrans 'VS' (vehicle screening, I-5 Fawndale) was cut mid-word on the I-5 CA page, board and CA hub; now 'All northbound vehicles checked for chains 10 miles north of Redding'. Storm live (WA/OR/CA warnings). Credit empty.
