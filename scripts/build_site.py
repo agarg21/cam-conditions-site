@@ -44,7 +44,7 @@ TZ = ZoneInfo("America/Los_Angeles")
 HUB_PHRASE = {"WA": "pass report"}  # state hub wording by search demand (Q37 (4)); default "pass conditions"
 STATE_NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming",
                "IA": "Iowa", "ND": "North Dakota", "MN": "Minnesota", "KS": "Kansas",
-               "WI": "Wisconsin", "SD": "South Dakota", "NE": "Nebraska"}
+               "WI": "Wisconsin", "SD": "South Dakota", "NE": "Nebraska", "IL": "Illinois"}
 STATE_ORDER = list(STATE_NAMES)
 DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"),
              "CA": ("Caltrans QuickMap", "https://quickmap.dot.ca.gov/"),
@@ -57,7 +57,8 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
              "MN": ("MnDOT", "https://511mn.org/"),
              "KS": ("KDOT", "https://www.kandrive.gov/"),
              "WI": ("WisDOT", "https://511wi.gov/"), "SD": ("SDDOT", "https://www.sd511.org/"),
-             "NE": ("NDOT", "https://511.nebraska.gov/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
+             "NE": ("NDOT", "https://511.nebraska.gov/"),
+             "IL": ("IDOT", "https://www.gettingaroundillinois.com/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
 # Who publishes the camera images, for the credit line under each camera grid.
 CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
               "odot-tripcheck": "Oregon Department of Transportation (TripCheck)",
@@ -1843,6 +1844,35 @@ def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card=
 HUB_STATUS = {}  # hub path -> [level, label] of hubs with their own statewide verdict (midwest hubs), for the sitemap dates
 
 
+def midwest_sw(run_dir, st, fetched):
+    """midwest.statewide() for one hub state; Illinois (OWNER D53) with IDOT's layer time from its second file."""
+    cfg = midwest.STATES[st]
+    meta = (load_run_json(run_dir, cfg["meta_file"]) or {}) if run_dir and cfg.get("meta_file") else {}
+    return midwest.statewide(load_run_json(run_dir, cfg["file"]) if run_dir else None, st, fetched, meta.get("edited"))
+
+
+def midwest_copy(st):
+    """Whose data a midwest hub shows: Iowa DOT's CC BY copy of the state's report, or the state DOT's own layer (Illinois)."""
+    cfg = midwest.STATES[st]
+    return f"{cfg['agency']}’s road-conditions map data" if cfg.get("via") else "Iowa DOT’s copy"
+
+
+def midwest_source_html(st, short=False):
+    """The credit of a midwest hub's data, on the hub ('Where this comes from') and on /sources/ (short)."""
+    cfg = midwest.STATES[st]
+    tail = " " + cfg["disclaimer"] if cfg.get("disclaimer") else ""
+    if cfg.get("via"):  # Illinois (OWNER D53): the agency's own public layer
+        return (("winter road-condition wording" if short else "Road-condition wording")
+                + f', as published, from the {e(cfg["full"])} ({e(cfg["agency"])}), from its public <a href="{cfg["item"]}">winter '
+                f'road conditions map data</a>; {e(cfg["agency"])}’s own map is <a href="{cfg["link"]}">{e(cfg["site"])}</a>.{tail}')
+    if short:
+        return (f'winter road-condition wording, as published, from the {e(cfg["full"])} (<a href="{cfg["link"]}">{e(cfg["site"])}</a>), '
+                f'via {midwest.CREDIT_HTML}, which Iowa DOT publishes for reference only.{tail}')
+    return (f'Road-condition wording from the {e(cfg["full"])} ({e(cfg["agency"])}), as published, via {midwest.CREDIT_HTML}, which credits each\n'
+            f'state DOT. Iowa DOT publishes that copy for reference only; for the most accurate information use {e(cfg["agency"])}’s own\n'
+            f'<a href="{cfg["link"]}">{e(cfg["site"])}</a>.{tail}')
+
+
 def midwest_hub_html(sw, st, fetched, nws_card=""):
     """A state hub built only from Iowa DOT's Midwest winter road conditions (OWNER D51; Kansas first): verdict from the
     state's own words, worst segments first, and how many segments have no current report (never 'clear').
@@ -1850,10 +1880,11 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
     cfg, tz = midwest.STATES[st], CORRIDOR_TZ
     sname, ag, link, site = STATE_NAMES[st], cfg["agency"], cfg["link"], cfg["site"]
     n, cls, rows, total = sw["reports"], sw["cls"], sw["rows"], sw["total"]
-    words = {k: w for k, w, _ in midwest.CLASSES}
-    late = feed_late([cfg["file"]])
+    words = {**{k: w for k, w, _ in midwest.CLASSES}, **cfg.get("words", {})}  # IDOT's 'Clear' stays 'clear' (D53)
+    unit = cfg.get("unit", "segment")
+    late = feed_late([cfg["file"], *([cfg["meta_file"]] if cfg.get("meta_file") else [])])
     if not n:
-        lv, label = "unknown", f"No current {ag} report in Iowa DOT’s copy"
+        lv, label = "unknown", f"No current {ag} report" + ("" if cfg.get("via") else " in Iowa DOT’s copy")
     elif cls.get("closed"):
         lv, label = "closed", "Closed roads reported"
     elif cls.get("notravel"):
@@ -1867,7 +1898,7 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
     elif cls.get("unknown"):
         lv, label = "unknown", f"{ag} wording we can’t place"
     else:
-        lv, label = "clear", "Normal or dry where reported"
+        lv, label = "clear", f"{words['normal'].capitalize()} where reported"
     parts = []
     for k in midwest.ORDER:
         if k == "normal" or not cls.get(k):
@@ -1882,7 +1913,7 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
         said = [h.lower() for h, _ in sorted(cnt.items(), key=lambda x: -x[1])][:3]
         said_w = ", ".join(said[:-1]) + " or " + said[-1] if len(said) > 1 else "".join(said)
         parts.append(f'{e(said_w if k in ("light", "heavy", "slick", "unknown") else words[k])} on '
-                     f'{cls[k]} segment{"s" if cls[k] != 1 else ""} ({named})')
+                     f'{cls[k]} {unit}{"s" if cls[k] != 1 else ""} ({named})')
     focus = f'<p class="verdict__official">{e(ag)} reports {"; ".join(parts)}.</p>' if parts else ""
     chips = [(k, cls.get(k, 0)) for k in midwest.ORDER if cls.get(k)] + [("none", sw["none"])]
     tally = "".join(f'<li class="{LEVELS["unknown" if k == "none" else midwest.LEVEL_OF.get(k, "unknown")][0]}"><span class="status-mark">'
@@ -1892,7 +1923,11 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
     when = (f'; {ag}’s report times go back to {old_time(datetime.fromisoformat(sw["oldest"]), fetched, tz)}'
             if sw.get("oldest") and cfg.get("own_time") else "")
     drop = ""
-    if sw["dropped"]:
+    if sw["dropped"] and cfg.get("via"):  # one time for the whole layer (Illinois): all rows are old together
+        drop = (f'<p class="verdict__stale">{e(ag)} has not updated its road-conditions map data since '
+                f'{old_time(read, fetched, tz) if read else "a time we could not read"}, so we can’t say what its '
+                f'{len(sw["dropped"]):,} {unit}s say now. Check <a href="{link}">{e(site)}</a>.</p>')
+    elif sw["dropped"]:
         d = sw["dropped"]
         last = [r for r in d if midwest.level(r["head"]) in ("closed", "notravel")]
         rts = list(dict.fromkeys(r["route"] for r in (last or d)))
@@ -1905,9 +1940,13 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
     verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="{e(sname)} road status now">'
                f'<p class="verdict__source">{right_now(late, tz)} across {e(sname)}, from {e(ag)}’s road conditions</p>'
                f'<h2 class="verdict__label">{e(label)}</h2>{focus}<ul class="tally">{tally}</ul>{drop}'
-               f'<p class="verdict__meta">{e(ag)}’s own words for {n:,} of the {total:,} highway segments in Iowa DOT’s copy of its '
-               f'report, read by Iowa DOT {old_time(read, fetched, tz) if read else "at an unknown time"}'
-               f'{f", our copy from {checked}" if late and late.get("shown") else ""}{when}. '
+               + (f'<p class="verdict__meta">{e(ag)}’s own words for {n:,} of its {total:,} {unit}s (routes and maintenance '
+                  f'sections, by county) in its road-conditions map data, last updated by {e(ag)} '
+                  f'{old_time(read, fetched, tz) if read else "at a time we could not read"}'
+                  if cfg.get("via") else
+                  f'<p class="verdict__meta">{e(ag)}’s own words for {n:,} of the {total:,} highway segments in Iowa DOT’s copy of its '
+                  f'report, read by Iowa DOT {old_time(read, fetched, tz) if read else "at an unknown time"}')
+               + f'{f", our copy from {checked}" if late and late.get("shown") else ""}{when}. '
                + (f'The other {sw["none"]:,} {"have" if sw["none"] != 1 else "has"} no current report, which is not the same as clear. '
                   if sw["none"] else "") + 'This covers the road surface; '
                f'for crashes, construction and the latest, see <a href="{link}">{e(site)}</a> right before you drive.</p></section>')
@@ -1930,7 +1969,7 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
     seg = ""
     if rows:
         seg = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
-               + (f'<details class="segments-more"><summary>{sum(r["n"] for r in rest)} more segments, worst first</summary>'
+               + (f'<details class="segments-more"><summary>{sum(r["n"] for r in rest)} more {unit}s, worst first</summary>'
                   f'<ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else ""))
     return verdict + nws_card + seg, label, lv
 
@@ -3440,7 +3479,7 @@ def road_alerts_html(c, road, now, tz, spots="our cameras and pass pages", above
 # state code -> weather.statewide() for the hubs that carry a statewide road report (HUB_STATES), set by build(). Until 2026-12-17
 # /states/montana/ listed 459 road sections and said nothing of the Winter Storm Warning for its western passes.
 STATE_NWS = {}
-HUB_STATES = ("ND", "MT", "IA", "MN", "KS", "WI", "SD", "NE")
+HUB_STATES = ("ND", "MT", "IA", "MN", "KS", "WI", "SD", "NE", "IL")
 STATE_ALERTS_OPEN, STATE_ALERTS_MAX, STATE_AREAS_MAX = 4, 30, 6  # alerts in view, alerts in all, area names before they fold
 
 
@@ -7749,7 +7788,7 @@ def build():
         groups += f'<h2><a href="/states/{hub_slug(st)}/">{STATE_NAMES[st]}</a></h2><ul>{corridor_rows.get(st, "")}</ul>'
     try:  # OWNER D51/D52: statewide hubs with no pages of ours under them (Kansas, Wisconsin, ...): one line each
         for st in sorted(midwest.STATES, key=STATE_NAMES.get):
-            if midwest.statewide(load_run_json(run_dir, midwest.STATES[st]["file"]) if run_dir else None, st, fetched):
+            if midwest_sw(run_dir, st, fetched):
                 groups += (f'<h2><a href="/states/{hub_slug(st)}/">{STATE_NAMES[st]}</a></h2><p class="board__cams">'
                            f'<a href="/states/{hub_slug(st)}/">Statewide road conditions from {e(DOT_NAMES[st][0])}</a></p>')
     except Exception as ex:
@@ -7940,7 +7979,7 @@ as published. Conditions change fast: check the official map right before you dr
         sname, (dot_name, dot_link) = STATE_NAMES[st], DOT_NAMES[st]
         cfg, path = midwest.STATES[st], f"/states/{hub_slug(st)}/"
         try:
-            sw = midwest.statewide(load_run_json(run_dir, cfg["file"]) if run_dir else None, st, fetched)
+            sw = midwest_sw(run_dir, st, fetched)
             nws_card, nws_line = state_alerts_html(st, fetched, CORRIDOR_TZ)
             top_html, label, lv = midwest_hub_html(sw, st, fetched, nws_card) if sw else ("", "", "unknown")
         except Exception as ex:  # a feed changing shape must never stop the deploy
@@ -7949,8 +7988,10 @@ as published. Conditions change fast: check the official map right before you dr
         if not sw:  # no copy at all: no page rather than an empty one (the sitemap keeps what it had only while the page exists)
             continue
         HUB_STATUS[path] = [lv, label]
-        title = f"{sname} Road Conditions Now: Snow, Ice & Closures | Conditions Now"
-        desc = (f"Are {sname} highways icy, snowy or closed right now? {dot_name}'s road conditions for every reported segment, "
+        shut = not cfg.get("via")  # IDOT's layer (D53) has no closures: the title never promises them
+        title = f"{sname} Road Conditions Now: Snow{', Ice & Closures' if shut else ' & Ice'} | Conditions Now"
+        desc = (f"Are {sname} highways icy, snowy{' or closed' if shut else ''} right now? {dot_name}'s road conditions for every reported "
+                f"{cfg.get('unit', 'segment')}, "
                 f"worst first, with National Weather Service winter alerts. Checked about every 15 minutes.")
         ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
               "name": title, "description": desc, "inLanguage": "en-US",
@@ -7959,12 +8000,10 @@ as published. Conditions change fast: check the official map right before you dr
         body = f"""
 {crumbs_html([("All passes", "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} road conditions</h1>
-<p>{e(dot_name)}’s winter road report for {e(sname)} highways, checked about every 15 minutes.</p>{late_html(feed_late([cfg["file"]]), "Iowa DOT’s copy of " + dot_name, dot_link, cfg["site"], CORRIDOR_TZ, cls="board-intro__fc")}{nws_line}</div>
+<p>{e(dot_name)}’s winter road report for {e(sname)} highways, checked about every 15 minutes.</p>{late_html(feed_late([cfg["file"], *([cfg["meta_file"]] if cfg.get("meta_file") else [])]), midwest_copy(st) if cfg.get("via") else "Iowa DOT’s copy of " + dot_name, dot_link, cfg["site"], CORRIDOR_TZ, cls="board-intro__fc")}{nws_line}</div>
 {top_html}
 <h2>Where this comes from</h2>
-<p>Road-condition wording from the {e(cfg["full"])} ({e(dot_name)}), as published, via {midwest.CREDIT_HTML}, which credits each
-state DOT. Iowa DOT publishes that copy for reference only; for the most accurate information use {e(dot_name)}’s own
-<a href="{dot_link}">{e(cfg["site"])}</a>.{" " + cfg["disclaimer"] if cfg.get("disclaimer") else ""} Forecasts and alerts from the <a href="https://www.weather.gov/">National Weather Service</a>.
+<p>{midwest_source_html(st)} Forecasts and alerts from the <a href="https://www.weather.gov/">National Weather Service</a>.
 Conditions change fast: check the official map right before you drive.</p>
 """
         os.makedirs(os.path.join(SITE, "states", hub_slug(st)), exist_ok=True)
@@ -7985,7 +8024,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission. Closures and incidents on the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (<a href="https://data.iowadot.gov/">data.iowadot.gov</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
 <li><strong>Minnesota:</strong> camera images (unmodified) and winter road-condition wording, as published, from the Minnesota Department of Transportation, via <a href="https://511mn.org/">511mn.org</a>. {MN_ASIS}</li>
-{"".join(f'<li><strong>{STATE_NAMES[st]}:</strong> winter road-condition wording, as published, from the {e(c["full"])} (<a href="{c["link"]}">{e(c["site"])}</a>), via {midwest.CREDIT_HTML}, which Iowa DOT publishes for reference only.{" " + c["disclaimer"] if c.get("disclaimer") else ""}</li>' for st, c in sorted(midwest.STATES.items(), key=lambda x: STATE_NAMES[x[0]]))}
+{"".join(f'<li><strong>{STATE_NAMES[st]}:</strong> {midwest_source_html(st, short=True)}</li>' for st in sorted(midwest.STATES, key=STATE_NAMES.get))}
 <li><strong>Forecasts:</strong> the <a href="https://www.weather.gov/">National Weather Service</a>.</li>
 </ul>
 <p>Conditions change fast. Always check official closures and chain rules before you drive.</p>

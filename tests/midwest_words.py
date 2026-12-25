@@ -4,6 +4,7 @@ remap), place words, rows that are no report, and rows Iowa DOT's copy stopped r
 scripts/midwest.py or midwest_hub_html()."""
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 from urllib.parse import unquote_plus
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
@@ -95,8 +96,51 @@ sd = m.statewide(w, "SD")
 check((sd["rows"][0]["cls"], sd["rows"][0]["also"], sd["rows"][0]["where"]), ("slick", ["Scattered wet"], "Exit 1 to Exit 2"),
       "South Dakota row: class, SDDOT's code as words, place")
 check({st: c["file"] for st, c in m.STATES.items()},
-      {"KS": "midwest_roads.json", "WI": "midwest_wi.json", "SD": "midwest_sd.json", "NE": "midwest_ne.json"}, "one file per state")
-check(all(f"SOURCE = '{c['source']}'" in unquote_plus(m.url(st)) for st, c in m.STATES.items()), True, "one state per GET")
+      {"KS": "midwest_roads.json", "WI": "midwest_wi.json", "SD": "midwest_sd.json", "NE": "midwest_ne.json",
+       "IL": "midwest_il.json"}, "one file per state")
+check(all(f"SOURCE = '{c['source']}'" in unquote_plus(m.url(st)) for st, c in m.STATES.items() if not c.get("via")), True,
+      "one state per GET")
+
+# Illinois from IDOT's own layer (OWNER D53): IDOT's 4 words, its section names, one layer time for every row
+for words, k in [("Clear", "normal"), ("Partly Covered with ice or snow", "light"), ("Mostly Covered with ice or snow", "heavy"),
+                 ("Covered with ice or snow", "heavy")]:
+    check(m.level(words), k, f"IDOT class of {words!r}")
+for name, want in [("I 57 - EFFINGHAM (EFFINGHAM)", ("I-57", "Effingham (Effingham County)")),
+                   ("011 - ARLINGTON HEIGHTS (COOK) (I)", ("Maintenance section", "Arlington Heights, no. 011 (I) (Cook County)")),
+                   ("136 - NEW LENOX (WILL) (A)", ("Maintenance section", "New Lenox, no. 136 (A) (Will County)")),
+                   ("IL 251 (WINNEBAGO)", ("IL-251", "Winnebago County")),
+                   ("I 55B - SPRINGFIELD (SANGAMON)", ("I-55B", "Springfield (Sangamon County)")),
+                   ("US 34 - SYCAMORE (DEKALB)", ("US-34", "Sycamore (DeKalb County)")),
+                   ("US 336/136 - MACOMB (MCDONOUGH)", ("US-336/136", "Macomb (McDonough County)")),
+                   ("US 67 - VIOLA TO MERCER/ROCK ISLAND CO. LINE (MERCER)",
+                    ("US-67", "Viola to Mercer/Rock Island Co. Line (Mercer County)")),
+                   ("US 67 - MONMOUTH To MCDONOUGH/WARREN Co. LINE (WARREN)",
+                    ("US-67", "Monmouth to McDonough/Warren Co. Line (Warren County)")),
+                   ("CARMAN RD - US 34 To IL 96 LOMAX (HENDERSON)", ("Carman Rd", "US 34 to IL 96 Lomax (Henderson County)")),
+                   ("741 - FAIRFIELD (EDWARDS/WABASH)", ("Maintenance section", "Fairfield, no. 741 (Edwards/Wabash Counties)"))]:
+    check(m.il_row(name), want, f"IDOT section {name!r}")
+
+
+def il(name, cond):
+    return {"attributes": {"DIST": "7", "WrcMntSectionName": name, "COUNTY_NAM": "X", "Condition": cond}}
+
+
+ild = m.slim({"features": [il("I 57 - EFFINGHAM (EFFINGHAM)", "Partly Covered with ice or snow"),
+                           il("I 70 - EFFINGHAM (EFFINGHAM)", "Clear"), il("I 70 - MARSHALL (CLARK)", "Clear"),
+                           il("011 - ARLINGTON HEIGHTS (COOK)", "Covered with ice or snow")]})
+check((len(ild["rows"]), ild["per_state"]["IL"]["total"], ild["calm"]), (2, 4, [{"st": "IL", "route": "I-70", "read": None,
+      "n": 2, "upd": None}]), "IDOT: Clear rows counted per route, the rest in full")
+t0 = datetime(2026, 12, 25, 10, 13, tzinfo=timezone.utc)
+sw = m.statewide(ild, "IL", t0 + timedelta(minutes=20), t0.isoformat())
+check((sw["reports"], sw["none"], sw["cls"], [r["cls"] for r in sw["rows"]], sw["read"]),
+      (4, 0, {"normal": 2, "light": 1, "heavy": 1}, ["heavy", "light"], t0.isoformat()), "IDOT: the layer time is every row's")
+check(sw["rows"][0]["where"], "Arlington Heights, no. 011 (Cook County)", "IDOT place kept as we wrote it")
+old = m.statewide(ild, "IL", t0 + timedelta(hours=10), t0.isoformat())
+check((old["reports"], old["none"], len(old["dropped"]), old["cls"]), (0, 4, 4, {}), "IDOT layer 10 h old: no current report, never clear")
+check((m.statewide(ild, "IL", t0, None) or {}).get("reports"), 0, "IDOT layer time missing: no current report")
+check(m.slim_meta({"editingInfo": {"lastEditDate": 1798193595651, "dataLastEditDate": 1798193595651}}),
+      {"edited": "2026-12-25T10:13:15.651000+00:00"}, "IDOT layer time")
+check(m.META_FILES, {"midwest_il_layer.json": "IL"}, "IDOT layer time file")
 
 print("midwest_words:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)

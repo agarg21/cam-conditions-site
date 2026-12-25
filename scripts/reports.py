@@ -59,6 +59,7 @@ SHAPE = {
     # Iowa DOT's Midwest set, one file per state (OWNER D51/D52): KS ~1,030 rows, WI ~1,300, SD ~875, NE ~886 on 2026-12-25;
     # none for the state is a broken answer, not clear roads
     **{f: (lambda d, st=st: not d.get("error") and d["per_state"].get(st, {}).get("total", 0) > 100) for f, st in midwest.FILES.items()},
+    **{f: (lambda d: not d.get("error") and bool(d["edited"])) for f in midwest.META_FILES},  # IDOT's layer time (D53)
     "nd_alerts.json": lambda d: isinstance(d["features"], list),
 }
 
