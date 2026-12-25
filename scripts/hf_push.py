@@ -35,7 +35,8 @@ HIST_PULLED, HIST_DIRTY = os.path.join(HIST, ".pulled"), os.path.join(HIST, ".di
 
 
 HOURLY = ("idaho_winterroads.json", "idaho_events.json", "iowa_winter_driving.json", "mn_winter_driving.json",
-          "odot_rw_reports.json", "odot_rw_metadata.json", "odot_incidents.json", "mdt_road_conditions.json", "nd_roads.json")
+          "odot_rw_reports.json", "odot_rw_metadata.json", "odot_incidents.json", "mdt_road_conditions.json", "nd_roads.json",
+          "midwest_roads.json", "midwest_wi.json", "midwest_sd.json", "midwest_ne.json")  # Iowa DOT's Midwest copy (D51/D52)
 RUN_DIR = re.compile(r"raw/(\d{4}-\d{2}-\d{2})/(\d{4})/([^/]+)$")
 
 

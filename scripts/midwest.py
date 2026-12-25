@@ -14,9 +14,10 @@ What the copy holds, and how a page must read it:
     last read 12-23, while the other 167 were read minutes before. Such rows are 'no current report', never a closure.
   - REPORT_UPDATED is the state's report time for Kansas (and Nebraska); for WI, SD, MO and IL it is Iowa DOT's read time, so a
     page names it only where STATES says it is the agency's.
+  - One GET per state (url(st), our file STATES[st]["file"]): the service sends at most 2,000 rows and KS+WI+SD+NE are ~4,100.
 
-  URL                    what collect.py asks
-  slim(d)                the answer as we keep it: {"rows": [...], "per_state": {state: {"total": n}}, "read": newest read}
+  url(st)                what collect.py asks for one state (URL: Kansas)
+  slim(d)                the answer as we keep it: {"rows": [not normal], "calm": [normal, counted], "per_state": {state: {...}}}
   level(words)           a state's words -> ('closed' | 'notravel' | 'heavy' | 'light' | 'slick' | 'normal' | 'unknown')
   statewide(d, state)    one state's hub summary: classes, rows worst first, counts of rows with no current report
 """
@@ -24,15 +25,39 @@ import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
-STATES = {  # state code -> Iowa DOT's SOURCE value, the state's own site, and whether REPORT_UPDATED is the agency's time
+STATES = {  # state code -> Iowa DOT's SOURCE value, the state's own site, whether REPORT_UPDATED is the agency's time, our file,
+    # and the state's own disclaimer (OWNER D52: WI, SD, NE from Iowa DOT's copy; credit Iowa DOT and the state DOT, link its 511 site)
     "KS": {"source": "Kansas DOT", "agency": "KDOT", "full": "Kansas Department of Transportation",
-           "link": "https://www.kandrive.gov/", "site": "kandrive.gov", "own_time": True},
+           "link": "https://www.kandrive.gov/", "site": "kandrive.gov", "own_time": True, "file": "midwest_roads.json"},
+    "WI": {"source": "Wisconsin DOT", "agency": "WisDOT", "full": "Wisconsin Department of Transportation",
+           "link": "https://511wi.gov/", "site": "511wi.gov", "own_time": False, "file": "midwest_wi.json",
+           # WisDOT Legal notices, 'Warranties and accuracy of data' (read 2026-12-25)
+           "disclaimer": ('WisDOT provides its information on an “as is” basis: “no warranty, expressed or implied, is made '
+                          'regarding accuracy, adequacy, completeness, legality, reliability or usefulness” '
+                          '(<a href="https://www.wisconsindot.gov/Pages/global-footer/Legal-notices.aspx">WisDOT legal notices</a>).')},
+    "SD": {"source": "South Dakota DOT", "agency": "SDDOT", "full": "South Dakota Department of Transportation",
+           "link": "https://www.sd511.org/", "site": "sd511.org", "own_time": False, "file": "midwest_sd.json",
+           # no SD511 terms or disclaimer found (docs/research/state-terms-2026-11-27.md; searched again 2026-12-25)
+           "disclaimer": "SD511 publishes no terms of use or disclaimer that we could find; SDDOT’s own sd511.org is the authority."},
+    "NE": {"source": "Nebraska DOT", "agency": "NDOT", "full": "Nebraska Department of Transportation",
+           "link": "https://511.nebraska.gov/", "site": "511.nebraska.gov", "own_time": True, "file": "midwest_ne.json",
+           # NDOT Policies and Disclaimers, 'File Download and Use Disclaimer' (read 2026-12-25)
+           "disclaimer": ('NDOT “expressly disclaims warranty of any type for such information” '
+                          '(<a href="https://dot.nebraska.gov/policies-and-disclaimers/">NDOT policies and disclaimers</a>).')},
 }
+FILES = {cfg["file"]: st for st, cfg in STATES.items()}  # one GET per state: Iowa DOT's service sends at most 2,000 rows
 _BASE = ("https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Midwest_Winter_Road_Conditions_View/"
          "FeatureServer/0/query?")
 _FIELDS = "ROUTE_NAME,SEGMENT_NAME,HEADLINE,DESCRIPTION,REPORT_UPDATED,FMEDATA_READ,STATUS,SOURCE,ROUTE_RANK"
-URL = _BASE + urlencode({"where": "SOURCE IN (" + ",".join(f"'{s['source']}'" for s in STATES.values()) + ")",
-                         "outFields": _FIELDS, "returnGeometry": "false", "resultRecordCount": "2000", "f": "json"})
+
+
+def url(st):
+    """One state's rows (Wisconsin ~1,300, the most; the service's cap is 2,000)."""
+    return _BASE + urlencode({"where": f"SOURCE = '{STATES[st]['source']}'", "outFields": _FIELDS,
+                              "returnGeometry": "false", "resultRecordCount": "2000", "f": "json"})
+
+
+URL = url("KS")
 ITEM = "https://www.arcgis.com/home/item.html?id=c8475c490fd24aee8bdbbe5b2c0392c4"
 CREDIT_HTML = ('Iowa DOT’s <a href="' + ITEM + '">Winter Road Conditions - Midwest Region</a> open data '
                '(<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)')
@@ -78,12 +103,14 @@ def _iso(ms):
 
 
 def _words(v):
-    return " ".join(str(v or "").split())
+    """SDDOT's descriptions are codes ('scattered_wet'): shown as words ('scattered wet')."""
+    return " ".join(str(v or "").replace("_", " ").split())
 
 
 def slim(d):
-    """Every row of the asked states without geometry; rows that are not reports kept as counts only."""
-    rows, per = [], {}
+    """Every row of the asked states without geometry; rows that are not reports kept as counts only, and normal rows as
+    counts per route and read time in "calm" (Wisconsin has ~1,100 'Normal' rows: ~25 KB instead of ~250 KB)."""
+    rows, per, calm = [], {}, {}
     if d.get("error"):
         return {"error": str(d["error"])[:200]}
     for f in d.get("features") or []:
@@ -99,14 +126,23 @@ def slim(d):
         if a.get("STATUS") != "ACTIVE-CURRENT":
             continue
         p["current"] += 1
+        head, desc = _words(a.get("HEADLINE")), _words(a.get("DESCRIPTION"))
+        upd = _iso(a.get("REPORT_UPDATED"))
+        if level(head or desc) == "normal":
+            k = (st, _words(a.get("ROUTE_NAME")), read[:16] + ":00+00:00" if read else None)  # read to the minute: rows group
+            n, old = calm.get(k, (0, None))
+            calm[k] = (n + 1, min(x for x in (old, upd) if x) if old or upd else None)  # the oldest report time among them
+            continue
         rows.append({"st": st, "route": _words(a.get("ROUTE_NAME")), "seg": _words(a.get("SEGMENT_NAME")),
-                     "head": _words(a.get("HEADLINE")), "desc": _words(a.get("DESCRIPTION")),
-                     "upd": _iso(a.get("REPORT_UPDATED")), "read": read, "rank": a.get("ROUTE_RANK")})
-    return {"rows": rows, "per_state": per}
+                     "head": head, "desc": desc,
+                     "upd": upd, "read": read, "rank": a.get("ROUTE_RANK")})
+    return {"rows": rows, "per_state": per,
+            "calm": [{"st": st, "route": r, "read": t, "n": n, "upd": u} for (st, r, t), (n, u) in calm.items()]}
 
 
 _KIND = {"I": 0, "US": 1}
 KEEP_UPPER = {"KS", "MO", "NE", "CO", "OK", "IA", "KTA", "US", "I", "K"}  # state codes and the Kansas Turnpike (KTA)
+_LEAD = re.compile(r"^(?:[A-Z]{1,4}[- ]?\d+[A-Z]?)\s*[:,]\s*")  # 'STH 35, ' (WisDOT), 'SD46: ' (SDDOT), 'I-129, ' (NDOT)
 
 
 def _route_key(route):
@@ -117,8 +153,13 @@ def _route_key(route):
 
 
 def where(seg, route):
-    """Iowa DOT's 'I-70, between LOGAN-GOVE CO. LINE and JCT.I70/CAMPUS RD.' -> 'Logan-Gove Co. Line to Jct. I70/Campus Rd.'"""
+    """Iowa DOT's 'I-70, between LOGAN-GOVE CO. LINE and JCT.I70/CAMPUS RD.' -> 'Logan-Gove Co. Line to Jct. I70/Campus Rd.'
+    A state that writes its places in mixed case (WisDOT, SDDOT, NDOT) keeps its own words, only the route in front taken off:
+    NDOT's 'between Exit 401C: US 34; I 80 west and US 34; ...' has 'and' inside a place, so it is never split there."""
     t = re.sub(r"^" + re.escape(route) + r"\s*,\s*", "", seg).strip()
+    t = _LEAD.sub("", t).strip()
+    if re.search(r"[a-z]", re.sub(r"\b(?:between|and)\b", "", t)):
+        return t[:1].upper() + t[1:]
     m = re.match(r"between\s+(.+?)\s+and\s+(.+)$", t, re.I)
     ends = [m.group(1), m.group(2)] if m else [t]
 
@@ -150,6 +191,16 @@ def statewide(d, state, now=None):
         return None
     newest = per.get("read")
     cls, rows, dropped, routes, oldest = {}, [], [], {}, None
+    for c in (d.get("calm") or []):  # normal rows, counted per route and read time by slim()
+        if c.get("st") != state:
+            continue
+        if not c.get("read") or (newest and datetime.fromisoformat(newest) - datetime.fromisoformat(c["read"]) > COPY_GAP):
+            dropped += [{"route": c["route"], "read": c.get("read"), "head": "", "seg": ""}] * c["n"]
+            continue
+        cls["normal"] = cls.get("normal", 0) + c["n"]
+        if c.get("upd") and (not oldest or c["upd"] < oldest):
+            oldest = c["upd"]
+        routes[c["route"]] = routes.get(c["route"], 0) + c["n"]
     for r in (d.get("rows") or []):
         if r.get("st") != state:
             continue
