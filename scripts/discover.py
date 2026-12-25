@@ -776,7 +776,10 @@ def utah_events():
             k = (r.get("EventType"), r.get("EventSubType"), bool(r.get("IsFullClosure")))
             cnt[k] = cnt.get(k, 0) + 1
         print(f"  (type, subtype, full) counts {sorted(cnt.items(), key=lambda x: -x[1])[:30]}")
-        print(f"  road names (I/US/SR) {sorted({str(r.get('RoadwayName')) for r in events if re.match(r'(I|US|SR)-', str(r.get('RoadwayName')))})[:120]}")
+        print(f"  road names {sorted({str(r.get('RoadwayName')) for r in events})}")
+        for r in events[:4]:
+            print("  sample " + re.sub(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+", "(removed)",
+                  json.dumps({k: v for k, v in r.items() if k not in ("Comment", "EncodedPolyline", "DetourPolyline")}))[:900])
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, "..", "config", "passes.json")) as f:
         passes = {p["slug"]: p for p in json.load(f)["ready"] if p.get("source") == "udot-api"}
@@ -789,7 +792,9 @@ def utah_events():
             continue
         for i in segs:
             r = by.get(i)
-            lines = [ln for ln in map(decode_polyline, (r or {}).get("EncodedPolyline") or []) if len(ln) > 1]
+            raw = (r or {}).get("EncodedPolyline") or []
+            raw = [raw] if isinstance(raw, str) else raw  # UDOT sends one string (Idaho a list)
+            lines = [ln for ln in map(decode_polyline, raw) if len(ln) > 1]
             if not lines:
                 print(f"  !! {slug}: segment {i} gone")
                 continue
@@ -807,7 +812,7 @@ def utah_events():
             elif km(p["lat"], p["lon"], *ln[0]) < km(p["lat"], p["lon"], *ln[-1]) and len(segs) > 1:
                 ln = ln[::-1]
             total, run, a, last = size(ln), 0.0, pts[-1][0] if pts else 0.0, -9
-            print(f"  {slug}: segment {i} {r.get('RoadwayName')}: {len(r.get('EncodedPolyline') or [])} lines, {total / 1.609344:.1f} mi, "
+            print(f"  {slug}: segment {i} {r.get('RoadwayName')}: {len(raw)} lines, {total / 1.609344:.1f} mi, "
                   f"ends {ln[0][0]:.4f},{ln[0][1]:.4f} to {ln[-1][0]:.4f},{ln[-1][1]:.4f}")
             for n, q in enumerate(ln):
                 run += km(*ln[n - 1], *q) if n else 0
@@ -841,7 +846,7 @@ def utah_events():
         if r.get("IsFullClosure") or r.get("EventType") not in ("roadwork",):
             print("     " + re.sub(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+", "(removed)", json.dumps(
                 {k: r.get(k) for k in ("ID", "RoadwayName", "DirectionOfTravel", "Description", "EventType", "EventSubType", "IsFullClosure",
-                                       "Severity", "LanesAffected", "StartDate", "PlannedEndDate", "LastUpdated", "Latitude", "Longitude",
+                                       "Severity", "Name", "Location", "MPStart", "MPEnd", "EventCategory", "LanesAffected", "StartDate", "PlannedEndDate", "LastUpdated", "Latitude", "Longitude",
                                        "LatitudeSecondary", "LongitudeSecondary", "RecurrenceSchedules")}))[:700])
 
 
