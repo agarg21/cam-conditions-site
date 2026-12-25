@@ -2458,6 +2458,298 @@
    ],
    "read": true,
    "webcam": {"sides": ["west", "east"]}
+  },
+  {
+   "slug": "little-cottonwood-canyon",
+   "name": "Little Cottonwood Canyon (SR 210)",
+   "state": "UT",
+   "source": "udot-api",
+   "route": "SR 210",
+   "tz": "America/Denver",
+   "lat": 40.592,
+   "lon": -111.6279,
+   "elev_ft": 8771,
+   "between": "Sandy and Alta",
+   "read": false,
+   "udot_road": {
+    "segs": [
+     "670",
+     "657"
+    ],
+    "search": "SR-210 (White Pine to Alta)"
+   },
+   "udot_rwis": "98",
+   "cams": [
+    {
+     "title": "SR 210 at Alta, MP 12.16",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/178136",
+     "mp": 12.16
+    },
+    {
+     "title": "SR 210 at Alta Bypass, MP 10.95",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/178421",
+     "mp": 10.95
+    },
+    {
+     "title": "SR 210 at Upper White Pine, MP 9.7",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/178864",
+     "mp": 9.7
+    }
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
+  },
+  {
+   "slug": "big-cottonwood-canyon",
+   "name": "Big Cottonwood Canyon (SR 190)",
+   "state": "UT",
+   "source": "udot-api",
+   "route": "SR 190",
+   "tz": "America/Denver",
+   "lat": 40.5992,
+   "lon": -111.5841,
+   "elev_ft": 8775,
+   "between": "Cottonwood Heights and Brighton",
+   "read": false,
+   "udot_road": {
+    "segs": [
+     "629",
+     "450"
+    ],
+    "search": "SR-190 (Cardiff Fork to Brighton)"
+   },
+   "udot_rwis": "97",
+   "cams": [
+    {
+     "title": "SR 190 at Solitude, MP 14.53",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/179390",
+     "mp": 14.53
+    },
+    {
+     "title": "SR 190 at Silver Fork, MP 12.54",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/179316",
+     "mp": 12.54
+    }
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
+  },
+  {
+   "slug": "parleys-canyon",
+   "name": "Parleys Canyon (I-80)",
+   "state": "UT",
+   "source": "udot-api",
+   "route": "I-80",
+   "tz": "America/Denver",
+   "lat": 40.7539,
+   "lon": -111.6225,
+   "elev_ft": 7016,
+   "between": "Salt Lake City and Park City",
+   "read": false,
+   "udot_road": {
+    "segs": [
+     "628",
+     "676"
+    ],
+    "search": "I-80 over Parley's Summit"
+   },
+   "cams": [
+    {
+     "title": "I-80 westbound at Parleys Summit, MP 138.9",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/180169",
+     "mp": 138.9
+    },
+    {
+     "title": "I-80 eastbound at Parleys Summit, MP 139.24",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/179362",
+     "mp": 139.24
+    },
+    {
+     "title": "I-80 eastbound at Summit Park, MP 140.13",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/180174",
+     "mp": 140.13
+    },
+    {
+     "title": "I-80 eastbound in Parleys Canyon, MP 138",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/171859",
+     "mp": 138.0
+    }
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
+  },
+  {
+   "slug": "provo-canyon",
+   "name": "Provo Canyon (US 189)",
+   "state": "UT",
+   "source": "udot-api",
+   "route": "US 189",
+   "tz": "America/Denver",
+   "lat": 40.411,
+   "lon": -111.5089,
+   "elev_ft": 5440,
+   "between": "Orem and Heber City",
+   "read": false,
+   "udot_road": {
+    "segs": [
+     "490",
+     "482"
+    ],
+    "search": "US-189 Provo Canyon"
+   },
+   "udot_rwis": "102",
+   "cams": [
+    {
+     "title": "US 189 at MP 19.13",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/179403",
+     "mp": 19.13
+    },
+    {
+     "title": "US 189 at Deer Creek Dam, MP 17.87",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/177619",
+     "mp": 17.87
+    },
+    {
+     "title": "US 189 at MP 21.57",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/172358",
+     "mp": 21.57
+    }
+   ],
+   "webcam": {
+    "sides": [
+     "south",
+     "north"
+    ]
+   }
+  },
+  {
+   "slug": "daniels-summit",
+   "name": "Daniels Summit (US 40)",
+   "state": "UT",
+   "source": "udot-api",
+   "route": "US 40",
+   "tz": "America/Denver",
+   "lat": 40.2993,
+   "lon": -111.2536,
+   "elev_ft": 8020,
+   "between": "Heber City and Duchesne",
+   "read": false,
+   "udot_road": {
+    "segs": [
+     "702",
+     "516"
+    ],
+    "search": "US-40 (US-189 Heber to SR-208 Pinion Ridge)"
+   },
+   "udot_rwis": "104",
+   "cams": [
+    {
+     "title": "US 40 at Daniels Summit, MP 34.21",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/177863",
+     "mp": 34.21
+    }
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
+  },
+  {
+   "slug": "soldier-summit",
+   "name": "Soldier Summit (US 6)",
+   "state": "UT",
+   "source": "udot-api",
+   "route": "US 6",
+   "tz": "America/Denver",
+   "lat": 39.9285,
+   "lon": -111.0835,
+   "elev_ft": 7490,
+   "between": "Spanish Fork and Price",
+   "read": false,
+   "udot_road": {
+    "segs": [
+     "509",
+     "489"
+    ],
+    "search": "US-6 (Tie Fork Rest Area to Main Street Helper)"
+   },
+   "udot_rwis": "105",
+   "cams": [
+    {
+     "title": "US 6 westbound at Soldier Summit, MP 210.36",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/179837",
+     "mp": 210.36
+    },
+    {
+     "title": "US 6 at MP 212.15",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/179736",
+     "mp": 212.15
+    },
+    {
+     "title": "US 6 at Gilluly Switchback, MP 206.46",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/179545",
+     "mp": 206.46
+    }
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
+  },
+  {
+   "slug": "logan-canyon",
+   "name": "Logan Canyon (US 89)",
+   "state": "UT",
+   "source": "udot-api",
+   "route": "US 89",
+   "tz": "America/Denver",
+   "lat": 41.9255,
+   "lon": -111.4733,
+   "elev_ft": 7800,
+   "between": "Logan and Garden City",
+   "read": false,
+   "udot_road": {
+    "segs": [
+     "643",
+     "710"
+    ],
+    "search": "US-89 (US-91 Logan to SR-30 Garden City)"
+   },
+   "udot_rwis": "89",
+   "cams": [
+    {
+     "title": "US 89 at Logan Summit, MP 489.68",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/179561",
+     "mp": 489.68
+    },
+    {
+     "title": "US 89 at MP 496.3",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/177497",
+     "mp": 496.3
+    }
+   ],
+   "webcam": {
+    "sides": [
+     "west",
+     "east"
+    ]
+   }
   }
  ],
  "pending": [
@@ -2495,21 +2787,6 @@
    "slug": "loveland-pass",
    "state": "CO",
    "source": "cotrip-api (key)"
-  },
-  {
-   "slug": "parleys-canyon",
-   "state": "UT",
-   "source": "udot-api (key)"
-  },
-  {
-   "slug": "big-cottonwood-canyon",
-   "state": "UT",
-   "source": "udot-api (key)"
-  },
-  {
-   "slug": "little-cottonwood-canyon",
-   "state": "UT",
-   "source": "udot-api (key)"
   }
  ]
 }

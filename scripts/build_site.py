@@ -42,7 +42,7 @@ BASE = "https://conditionsnow.com"
 UA = "ConditionsNow/0.1 (+https://conditionsnow.com; hello@conditionsnow.com)"
 TZ = ZoneInfo("America/Los_Angeles")
 HUB_PHRASE = {"WA": "pass report"}  # state hub wording by search demand (Q37 (4)); default "pass conditions"
-STATE_NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming",
+STATE_NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming", "UT": "Utah",
                "IA": "Iowa", "ND": "North Dakota", "MN": "Minnesota", "KS": "Kansas",
                "WI": "Wisconsin", "SD": "South Dakota", "NE": "Nebraska", "IL": "Illinois"}
 STATE_ORDER = list(STATE_NAMES)
@@ -52,6 +52,7 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
              "ID": ("Idaho 511", "https://511.idaho.gov/"),
              "MT": ("MDT", "https://www.511mt.net/"),
              "WY": ("WYDOT", "https://www.wyoroad.info/"),
+             "UT": ("UDOT", "https://www.udottraffic.utah.gov/"),
              "IA": ("Iowa DOT", "https://511ia.org"),
              "ND": ("NDDOT", "https://travel.dot.nd.gov/"),
              "MN": ("MnDOT", "https://511mn.org/"),
@@ -63,7 +64,22 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
 CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
               "odot-tripcheck": "Oregon Department of Transportation (TripCheck)",
               "idaho-511": "Idaho Transportation Department (Idaho 511)",
-              "mdt-rwis": "Montana Department of Transportation (MDT)"}
+              "mdt-rwis": "Montana Department of Transportation (MDT)",
+              "udot-api": "Utah Department of Transportation (UDOT Traffic)"}
+# UDOT Traffic's disclaimer (udottraffic.utah.gov/about/disclaimer, read 2026-12-25): its only terms text, shown on every Utah
+# page and /sources/ (OWNER D54; docs/discovery/utah-alaska-2026-12-25.md).
+UDOT_DISCLAIMER = [
+    "Traveler information is provided by UDOT as a public service. Information is published automatically; accuracy or "
+    "timeliness cannot be guaranteed. Availability of information is dependent upon several factors that are beyond the "
+    "control of UDOT, such as Internet service, communications networks, and computer equipment. While information is designed "
+    "to be delivered in real-time, the website is only monitored Monday-Friday, 7 am to 6 pm, excluding state holidays.",
+    "Information listings of roadway snow and ice conditions are not a guarantee that UDOT has plowed or salted those areas. "
+    "Plowing and salting is done based on a priority system, and is determined by local road maintenance officials according "
+    "to conditions at a given time. Weather and road conditions change swiftly; therefore, drivers are in the best position to "
+    "analyze conditions and adjust their driving accordingly. Those relying on the abovementioned information do so at their "
+    "own risk. The state of Utah, UDOT or any of their employees are not liable for the accuracy of this information or any "
+    "actions taken in reliance thereon.",
+]
 # ODOT's terms require republishers to repeat this disclaimer (Disclaimer of Warranty; Limitation of Liability).
 ODOT_DISCLAIMER = [
     "ODOT and public agencies providing the data on this portal attempt to provide the best service reasonably "
@@ -649,7 +665,7 @@ def norm_route(r):
 
 
 REPORTS = None  # this build's official feeds (reports.Reports), set by build()
-AGENCY = {"WA": "WSDOT", "OR": "ODOT", "CA": "Caltrans", "ID": "Idaho 511", "MT": "MDT", "IA": "Iowa DOT", "ND": "NDDOT", "MN": "MnDOT"}
+AGENCY = {"WA": "WSDOT", "OR": "ODOT", "CA": "Caltrans", "ID": "Idaho 511", "MT": "MDT", "UT": "UDOT", "IA": "Iowa DOT", "ND": "NDDOT", "MN": "MnDOT"}
 
 
 NOT_LOADED = ("Report not loaded", "Report only partly loaded", "Reports only partly loaded")  # status words for such a feed
@@ -686,6 +702,8 @@ def pass_feeds(p):
         return ["odot_rw_reports.json", "odot_rw_metadata.json"]
     if src == "idaho-511" and p["state"] == "ID":
         return ["idaho_winterroads.json"]
+    if src == "udot-api":
+        return ["udot_roadconditions.json"]
     return ["mdt_road_conditions.json"] if src == "mdt-rwis" else []
 
 
@@ -2038,6 +2056,93 @@ def mdt_status(run_dir, p):
     elif (odd := [w for w in road if w not in MDT_RANK]) and classify(st) in ("clear", "caution"):
         st.update(level="caution", label=odd[0])
     return st
+
+
+UDOT_WAYS = {"EB": "eastbound", "WB": "westbound", "NB": "northbound", "SB": "southbound"}
+UDOT_NONE = re.compile(r"(no report|none|unknown|n/?a)?", re.I)  # words that say nothing about the road
+UDOT_RWIS_MAX = timedelta(hours=2)  # a sensor reading older than this is left out (Soldier Summit's was weeks old on 2026-12-25)
+# UDOT stamps all ~280 segments at once and watches its site only on weekdays 7 am-6 pm (its disclaimer): on 2026-12-25 every
+# segment said "Dry" from one 08:09Z stamp while the Alta camera showed snow. An older stamp is no current report, never clear.
+UDOT_MAX_AGE = timedelta(hours=3)
+
+
+def udot_said(rows, field):
+    """One UDOT field over a segment's rows (one row per direction): the word once when every direction says it, else each
+    direction's word with its direction ('Snowy (eastbound); Wet (westbound)'). Words as UDOT published them."""
+    said = [(txt(r.get(field)), UDOT_WAYS.get((re.search(r"\((EB|WB|NB|SB)\)\s*$", str(r.get("RoadwayName"))) or [None, ""])[1], ""))
+            for r in rows]
+    some = [(w, d) for w, d in said if not UDOT_NONE.fullmatch(w)]
+    if not some:
+        return ""
+    if len({w for w, _ in some}) == 1 and len(some) == len(said):  # every direction says the same
+        return some[0][0]
+    said = some
+    return "; ".join(f"{w} ({d})" if d else w for w, d in said)
+
+
+def udot_rwis(run_dir, p, now=None):
+    """UDOT's road-weather sensor on the pass (udot_rwis = UDOT's MountainPassId): its own surface word and temperatures, as a
+    sentence, or "" when it has no reading within UDOT_RWIS_MAX. A measurement, not UDOT's road report: shown, never coloured."""
+    if not p.get("udot_rwis"):
+        return ""
+    now = now or datetime.now(timezone.utc)
+    for r in load_run_json(run_dir, "udot_mountainpasses.json") or []:
+        if str(r.get("MountainPassId")) != str(p["udot_rwis"]) or not r.get("LastUpdated"):
+            continue
+        t = datetime.fromtimestamp(r["LastUpdated"], timezone.utc)
+        if not timedelta(minutes=-10) <= now - t <= UDOT_RWIS_MAX:
+            return ""
+        parts = []
+        surf = txt(r.get("SurfaceStatus"))
+        if surf and not UDOT_NONE.fullmatch(surf):
+            parts.append(f"road surface \u201c{surf}\u201d")
+        for k, what in (("SurfaceTemp", "road"), ("AirTemperature", "air")):
+            try:
+                v = float(r.get(k))
+            except (TypeError, ValueError):
+                continue
+            if -60 < v < 140:
+                parts.append(f"{what} {round(v)}\u00b0F")
+        if not parts:
+            return ""
+        where = re.sub(r"^\S+\s*@\s*", "", txt(r.get("StationName"))).strip() or "the pass"
+        return f"{', '.join(parts)} at {where}, {local(t, ZoneInfo(p.get('tz', 'America/Denver')))}"
+    return ""
+
+
+def udot_status(run_dir, p, now=None):
+    """UDOT's road-condition report for the segment over the pass (udot_road.segs: UDOT segment Ids, both directions), its
+    restriction, and UDOT's road sensor there. None when UDOT says nothing about the road (an empty or 'No Report' row)."""
+    data = load_run_json(run_dir, "udot_roadconditions.json")
+    if not data:
+        return None
+    segs = {str(x) for x in p["udot_road"]["segs"]}
+    rows = [r for r in data if str(r.get("Id")) in segs]
+    if not rows:
+        print(f"UDOT: none of {p['slug']}'s segments {sorted(segs)} in the feed")
+    stamps = [r["LastUpdated"] for r in rows if isinstance(r.get("LastUpdated"), (int, float))]
+    if not stamps or (now or datetime.now(timezone.utc)) - datetime.fromtimestamp(min(stamps), timezone.utc) > UDOT_MAX_AGE:
+        return None
+    road = udot_said(rows, "RoadCondition")
+    if not road:
+        return None
+    restr = []
+    if limit := udot_said(rows, "Restriction"):
+        restr.append(("Chains and tires", limit))
+    elif rows and all(txt(r.get("Restriction")).lower() == "none" for r in rows):
+        restr.append(("Restrictions", "None"))  # UDOT's word in its Restriction field
+    try:
+        sensor = udot_rwis(run_dir, p, now)
+    except (TypeError, ValueError, OverflowError, OSError) as ex:  # an odd sensor row never takes the road report with it
+        print(f"UDOT sensor failed for {p['slug']}: {type(ex).__name__}: {ex}")
+        sensor = ""
+    if sensor:
+        restr.append(("UDOT road sensor", sensor))
+    return {"road": road, "weather": udot_said(rows, "WeatherCondition"), "temp": "", "restrictions": restr,
+            "where": p["udot_road"].get("search", ""),
+            # UDOT's text report filtered to this segment's name, as for Idaho 511 (same 511 software)
+            "link": "https://www.udottraffic.utah.gov/roadconditions?search=" + quote(p["udot_road"]["search"]) if p["udot_road"].get("search") else None,
+            "updated": datetime.fromtimestamp(min(stamps), timezone.utc)}
 
 
 def road_next(run_dir, p, fetched, roads=None):
@@ -3638,7 +3743,7 @@ def note_tag(note):
     return f' <span class="pass-row__stale">{e(note[:1].upper() + note[1:])}</span>' if note else ""
 
 
-INFO_ONLY = {"Notes", "Snow beside the road", "Trucks"}  # shown, but not used to pick the status colour
+INFO_ONLY = {"Notes", "Snow beside the road", "Trucks", "UDOT road sensor"}  # shown, but not used to pick the status colour
 
 
 # Words for snow, ice or frost on the road, shared by the status colour and the "Snow on the road?" answer so the two
@@ -4459,11 +4564,14 @@ def answers(st, level, state):
         opened = ("No full closure listed", f"Caltrans\u2019s lane closure list, {list_time(lcs)}, has none on {lcs['road']}. " + hw_none(st))
     elif chain_feed:
         opened = ("Not reported", "Caltrans\u2019s lane closure list did not load at this check. Check QuickMap.")
+    elif state == "UT":  # we read UDOT's road report, not its events list, where canyon avalanche-control closures go
+        opened = ("No closure in its report", f"{dot}'s road report doesn't mention a closure. We don't carry UDOT's closures and "
+                  "crash list yet (canyon avalanche-control closures go there): check UDOT before you go.")
     else:
         opened = ("No closure reported", f"{dot}'s report doesn't mention a closure.")
 
     ctext = " ".join(t for _, t in chains) + (" " + road if chain_feed else "")
-    none_said = re.search(r"no restrictions?|no chain controls?|\br-0\b", ctext, re.I)
+    none_said = re.search(r"no restrictions?|no chain controls?|\br-0\b|^none$", ctext.strip(), re.I)  # UDOT: Restriction "None"
     if chain_feed and not st.get("chain_points"):
         ans = "None reported" if level != "unknown" and not st.get("cc_lost") else "Unknown"
     elif chain_feed and st.get("cc_top") in CC_ANSWERS:
@@ -4993,6 +5101,13 @@ def pass_meta(p, name, title, desc, path, cams, fetched, trail):
 
 LAZY = 'loading="lazy" '
 NEARBY_KM = 300  # "Nearby passes" lists up to 3 other passes within this straight-line distance
+
+
+def udot_disclaimer():
+    """UDOT's disclaimer on Utah pass pages and the Utah hub (OWNER D54). Conditions Now is not affiliated with UDOT."""
+    return ('<details class="disclaimer"><summary>UDOT data disclaimer</summary>'
+            + "".join(f"<p>{e(t)}</p>" for t in UDOT_DISCLAIMER)
+            + "<p>Conditions Now is not affiliated with or endorsed by UDOT.</p></details>")
 
 
 def odot_disclaimer():
@@ -7362,6 +7477,8 @@ def build():
                 st = idaho_status(run_dir, p)
             elif src == "mdt-rwis":
                 st = mdt_status(run_dir, p)
+            elif src == "udot-api":
+                st = udot_status(run_dir, p)
         except Exception as ex:  # a feed changing shape must never stop the deploy
             print(f"status failed for {p['slug']}: {type(ex).__name__}: {ex}")
         late = lates[p["slug"]] = feed_late(pass_feeds(p))
@@ -7512,7 +7629,7 @@ def build():
             title = f"{name} Road Conditions: Webcams & Forecast | Conditions Now"
             desc = (f"{name}: live webcam analysis, the pass forecast and a link to {dot_short}\u2019s official road report. "
                     f"Updated about every 15 minutes; open for the latest.")
-        short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))  # whose cameras (Teton Pass: Idaho 511's, not WYDOT's)
+        short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT", "udot-api": "UDOT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))  # whose cameras (Teton Pass: Idaho 511's, not WYDOT's)
         if web:
             n_cams = len(p["cams"])
             # no chain status to promise where we do not carry the official report (Teton Pass, WYDOT)
@@ -7606,7 +7723,7 @@ def build():
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))} A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure.</p>
+{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt)}</div>
 <h2>{e(name)} weather</h2>
 {weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
@@ -7734,7 +7851,8 @@ def build():
             odot = p.get("source") == "odot-tripcheck" or any(
                 q.get("source") == "odot-tripcheck" and f'/passes/{q["slug"]}/' in rel for q, *_ in summary) or any(
                 c["source"] == "odot-rw" and f'/roads/{c["slug"]}/' in rel for c in roads)
-            f.write(page.replace("<!--RELATED-->", rel, 1).replace("<!--ODOT-->", odot_disclaimer() if odot else "", 1))
+            f.write(page.replace("<!--RELATED-->", rel, 1).replace("<!--ODOT-->", (odot_disclaimer() if odot else "")
+                                                                             + (udot_disclaimer() if p.get("source") == "udot-api" else ""), 1))
 
     def fc_line(items, roads=()):
         notes = [fc_notes.get(q["slug"]) for q, *_ in items], [note for *_, note in roads]
@@ -7832,7 +7950,8 @@ def build():
                   {"@type": "ListItem", "position": i, "name": n, "url": f'{BASE}{u}'}
                   for i, (n, u) in enumerate([(n, f'/passes/{q["slug"]}/') for n, (q, *_) in zip(names, items)]
                                              + [(f"{sh} roads", rp) for rp, sh, *_ in road_items.get(state, [])], 1)]}}
-        disclaimer = odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in items) else ""
+        disclaimer = (odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in items) else "") + (
+            udot_disclaimer() if any(q.get("source") == "udot-api" for q, *_ in items) else "")
         msw = mt_statewide(run_dir) if state == "MT" else None
         nws_card, nws_line = state_alerts_html(state, fetched, tz)
         h1 = f"{sname} {phrase}: all passes now" if state in HUB_PHRASE else f"{sname} mountain pass conditions"
@@ -8021,6 +8140,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>, and Caltrans\u2019s <a href="https://roads.dot.ca.gov/">highway conditions</a> text, quoted with its time.</li>
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras, road conditions, and events (crashes, closures, road work) on the Idaho passes and on the Idaho side of Teton Pass and Raynolds Pass, from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
+<li><strong>Utah:</strong> camera images, road conditions and road-weather sensor readings from the Utah Department of Transportation, via the <a href="https://www.udottraffic.utah.gov/">UDOT Traffic</a> developer API. Conditions Now is not affiliated with or endorsed by UDOT.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission. Closures and incidents on the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (<a href="https://data.iowadot.gov/">data.iowadot.gov</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
 <li><strong>Minnesota:</strong> camera images (unmodified) and winter road-condition wording, as published, from the Minnesota Department of Transportation, via <a href="https://511mn.org/">511mn.org</a>. {MN_ASIS}</li>
@@ -8030,6 +8150,8 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <p>Conditions change fast. Always check official closures and chain rules before you drive.</p>
 <h2>ODOT data disclaimer</h2>
 {"".join(f"<p>{e(t)}</p>" for t in ODOT_DISCLAIMER)}
+<h2>UDOT data disclaimer</h2>
+{"".join(f"<p>{e(t)}</p>" for t in UDOT_DISCLAIMER)}
 """
     os.makedirs(os.path.join(SITE, "sources"), exist_ok=True)
     with open(os.path.join(SITE, "sources", "index.html"), "w") as f:

@@ -43,6 +43,7 @@ jobs:
           WSDOT_ACCESS_CODE: ${{ secrets.WSDOT_ACCESS_CODE }}
           IDAHO511_KEY: ${{ secrets.IDAHO511_KEY }}
           ODOT_KEY: ${{ secrets.ODOT_KEY }}
+          UDOT_KEY: ${{ secrets.UDOT_KEY }}
         run: python3 scripts/collect.py
       - name: Install Hugging Face client
         continue-on-error: true

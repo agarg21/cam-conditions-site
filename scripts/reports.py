@@ -46,6 +46,8 @@ SHAPE = {
     "odot_rw_metadata.json": lambda d: bool(d["road-weather-items"]),
     "odot_incidents.json": lambda d: len(d["incidents"]) > 0,  # ~90 rows statewide: an empty list is a broken answer, not a clear road
     "mdt_road_conditions.json": lambda d: isinstance(d, dict) and len(d) > 20,
+    "udot_roadconditions.json": lambda d: isinstance(d, list) and len(d) > 50,  # 280 UDOT segments on 2026-12-25
+    "udot_mountainpasses.json": lambda d: isinstance(d, list) and len(d) > 10,  # 78 UDOT passes on 2026-12-25
     "iowa_winter_driving.json": lambda d: (isinstance(d["data"]["mapFeaturesQuery"]["mapFeatures"], list)
                                             and not d["data"]["mapFeaturesQuery"].get("error")),
     # MnDOT lists its "Normal" segments too (~430 statewide on 2026-12-22): a short list is a broken answer, not clear roads

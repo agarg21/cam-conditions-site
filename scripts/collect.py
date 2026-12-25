@@ -10,6 +10,8 @@ Writes to out/<UTC date>/<UTC time>/:
   odot_rw_reports.json          ODOT TripCheck road & weather reports (needs ODOT_KEY)
   odot_rw_metadata.json         ODOT code lists for those reports
   odot_incidents.json           ODOT TripCheck incidents: crashes, closures, road work (needs ODOT_KEY; slimmed by or_incidents.slim)
+  udot_roadconditions.json      UDOT road-condition segments, polylines dropped (needs UDOT_KEY)
+  udot_mountainpasses.json      UDOT mountain passes with their road-weather (RWIS) sensor reading (needs UDOT_KEY)
   mdt_road_conditions.json      MDT (511MT) road-condition code per highway segment (public, no key)
   iowa_winter_driving.json      Iowa DOT (511ia.org) winter driving segments for the corridors' routes (public, no key; D13)
   mn_winter_driving.json        MnDOT (511mn.org) winter driving segments statewide (public, no key; OWNER D46)
@@ -68,6 +70,8 @@ def wsdot_reports():
 IDAHO_ROADS = "https://511.idaho.gov/api/v3/get/winterroads?key={key}&format=json"
 IDAHO_EVENTS = "https://511.idaho.gov/api/v2/get/event?key={key}&format=json"
 ODOT_API = "https://api.odot.state.or.us/tripcheck/{path}"
+# UDOT Traffic (OWNER D54): 10 calls per 60 s allowed; we make 2 per collect. Terms are a disclaimer only (shown on Utah pages).
+UDOT_API = "https://www.udottraffic.utah.gov/api/v2/get/{ep}?key={key}&format=json"
 
 
 # WSDOT Travel Center alerts: "Road Report" rows ("I-90 FROM RITZVILLE TO SR 904: The road is bare and wet."), incidents,
@@ -85,7 +89,7 @@ MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 51
 # call them), no faster than every 5 minutes (we run every ~15). Geometry is dropped: pages need only the attributes.
 ND_FEEDS = {"nd_roads.json": "https://travelfiles.dot.nd.gov/geojson_nc/roads.json",
             "nd_alerts.json": "https://travelfiles.dot.nd.gov/geojson_nc/alerts.json"}
-SLIM = {*ND_FEEDS, "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json", *midwest.FILES, *midwest.META_FILES}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
+SLIM = {*ND_FEEDS, "udot_roadconditions.json", "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json", *midwest.FILES, *midwest.META_FILES}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
 IOWA_GRAPHQL = "https://511ia.org/api/graphql"  # what 511ia.org's map reads (CARS); D13 consent covers road-condition wording
 IOWA_QUERY = ("query MapFeatures($input: MapFeaturesArgs!) { mapFeaturesQuery(input: $input) { mapFeatures "
               "{ bbox tooltip uri ... on Event { title description priority color } } error { message type } } }")
@@ -149,6 +153,8 @@ def slim(fname, body, routes):
     the corridors' routes, plus, for the statewide summary on /states/north-dakota/, every other segment that is not calm
     (fields the page uses only) and a count of all segments in "cn_statewide" (ours, not NDDOT's). alerts: all routes."""
     d = json.loads(body)
+    if fname == "udot_roadconditions.json":  # ~460 KB statewide, ~40 KB without the polylines (pages pick segments by Id)
+        return json.dumps([{k: v for k, v in r.items() if k != "EncodedPolyline"} for r in d], separators=(",", ":")).encode()
     if fname == "odot_incidents.json":
         return json.dumps(or_incidents.slim(d), separators=(",", ":")).encode()
     if fname == "idaho_events.json":
@@ -199,6 +205,9 @@ def keyed_feeds():
     if os.environ.get("IDAHO511_KEY"):
         feeds["idaho_winterroads.json"] = (IDAHO_ROADS.format(key=os.environ["IDAHO511_KEY"]), {})
         feeds["idaho_events.json"] = (IDAHO_EVENTS.format(key=os.environ["IDAHO511_KEY"]), {})
+    if os.environ.get("UDOT_KEY"):
+        for ep in ("roadconditions", "mountainpasses"):
+            feeds[f"udot_{ep}.json"] = (UDOT_API.format(ep=ep, key=os.environ["UDOT_KEY"]), {})
     if os.environ.get("ODOT_KEY"):
         hdr = {"Ocp-Apim-Subscription-Key": os.environ["ODOT_KEY"]}
         feeds["odot_rw_reports.json"] = (ODOT_API.format(path="RW/Reports"), hdr)
