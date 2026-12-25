@@ -664,6 +664,124 @@ def road_page_alerts():
                   f"{r.get('Latitude')},{r.get('Longitude')} to {r.get('LatitudeSecondary')},{r.get('LongitudeSecondary')} | {r.get('StartDate')}-{r.get('PlannedEndDate')} upd {r.get('LastUpdated')} | {plain(r.get('Description'))[:260]}")
 
 
+# OWNER line 161 (2026-12-25): Utah then Alaska from the owner's new keys (UDOT_KEY, AK511_KEY). Terms read 12-25: UDOT
+# publishes only a disclaimer (no reuse limit); Alaska DOT&PF's copyright notice asks prior written authorization to republish
+# its images, so Alaska cameras stay off pages (OWNER question). Three keyed Utah calls (10 per 60 s allowed), two Alaska calls.
+UT_ROADS = re.compile(r"^(SR-210|SR-190|I-80|US-40|US-189|US-6|SR-92|SR-35|SR-39|SR-14|SR-143|SR-12|US-89|SR-150|SR-224|SR-248|US-191|SR-24|I-70|I-15|SR-20|SR-21|SR-153|SR-31|SR-65|SR-158)\b")
+
+
+def img_probe(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            b = r.read()
+            card = " (no-image card)" if len(b) == 15136 and b[:4] == b"\x89PNG" else ""
+            return f"HTTP {r.status} | {r.headers.get('Content-Type')} | {len(b)} bytes{card} | last-modified {r.headers.get('Last-Modified')}"
+    except urllib.error.HTTPError as e:
+        return f"HTTP {e.code} | {e.headers.get('Content-Type')} | server {e.headers.get('Server')}"
+    except Exception as e:  # noqa: BLE001
+        return f"{type(e).__name__}"
+
+
+def utah():
+    key = os.environ.get("UDOT_KEY")
+    if not key:
+        print("UDOT_KEY not set; skipping Utah")
+        return
+    api = "https://www.udottraffic.utah.gov/api/v2/get/{}?key=" + key + "&format=json"
+    out = {}
+    for ep in ("mountainpasses", "cameras", "roadconditions"):
+        st, body = get(api.format(ep))
+        print(f"\n=== Utah {ep}: HTTP {st}, {len(body)} bytes")
+        out[ep] = json.loads(body) if st == 200 else []
+        if st != 200:
+            print(f"  {body[:160]!r}".replace(key, "KEY"))
+        elif out[ep]:
+            print(f"  fields {sorted(out[ep][0].keys())}")
+    passes, cams, roads = out["mountainpasses"], out["cameras"], out["roadconditions"]
+    srcs = {}
+    for c in cams:
+        srcs[c.get("Source")] = srcs.get(c.get("Source"), 0) + 1
+    print(f"\n  {len(cams)} cameras by Source {srcs}")
+    probe = []
+    for p in sorted(passes, key=lambda x: str(x.get("Roadway"))):
+        upd = p.get("LastUpdated")
+        print(f"\n  PASS {p.get('MountainPassId')} | {p.get('Name')} | {p.get('Roadway')} | max elev {p.get('MaxElevation')} | "
+              f"{p.get('Latitude')},{p.get('Longitude')} | RWIS {p.get('StationName')} | surface {p.get('SurfaceStatus')!r} "
+              f"{p.get('SurfaceTemp')} | air {p.get('AirTemperature')} | precip {p.get('Precipitation')} rate {p.get('SnowfallRate')} | "
+              f"vis {p.get('Visibility')} | updated {upd}")
+        near = []
+        for c in cams:
+            try:
+                d = km(float(p["Latitude"]), float(p["Longitude"]), float(c["Latitude"]), float(c["Longitude"]))
+            except (TypeError, ValueError, KeyError):
+                continue
+            if d <= 6:
+                near.append((d, c))
+        for d, c in sorted(near, key=lambda x: x[0])[:6]:
+            views = c.get("Views") or []
+            vs = "; ".join(f"view {v.get('Id')} {v.get('Status')} {v.get('Description')!r} {str(v.get('Url')).replace(key, 'KEY')}" for v in views)
+            print(f"     cam {c.get('Id')} {c.get('Source')} | {d:.1f} km | {c.get('Roadway')} {c.get('Direction')} | {c.get('Location')} | {vs}")
+            for v in views:
+                if v.get("Status") == "Enabled" and len(probe) < 8 and v.get("Url") and not any(v["Url"] == u for _, u in probe):
+                    probe.append((p.get("Name"), v["Url"]))
+                    break
+    print("\n  -- canyon cameras (Location names a canyon, summit or pass)")
+    for c in sorted(cams, key=lambda x: (str(x.get("Roadway")), str(x.get("Location")))):
+        loc = str(c.get("Location"))
+        if re.search(r"canyon|summit|pass\b|cyn|parleys|alta|snowbird|brighton|solitude", loc, re.I):
+            views = c.get("Views") or []
+            print(f"     cam {c.get('Id')} {c.get('Source')} | {c.get('Roadway')} {c.get('Direction')} | {loc} | "
+                  f"{c.get('Latitude')},{c.get('Longitude')} | " + "; ".join(f"view {v.get('Id')} {v.get('Status')} {v.get('Description')!r}" for v in views))
+    print("\n  -- road conditions on canyon and pass routes")
+    words = {}
+    for r in roads:
+        words[(r.get("RoadCondition"), r.get("WeatherCondition"), r.get("Restriction"))] = words.get((r.get("RoadCondition"), r.get("WeatherCondition"), r.get("Restriction")), 0) + 1
+    print(f"  {len(roads)} segments; (road, weather, restriction) counts {sorted(words.items(), key=lambda x: -x[1])[:25]}")
+    newest = max((r.get("LastUpdated") or 0 for r in roads), default=0)
+    print(f"  newest LastUpdated {newest}")
+    for r in sorted(roads, key=lambda x: str(x.get("RoadwayName"))):
+        if UT_ROADS.match(str(r.get("RoadwayName"))):
+            print(f"     {r.get('Id')} | {r.get('RoadwayName')} | {r.get('RoadCondition')} | {r.get('WeatherCondition')} | {r.get('Restriction')} | upd {r.get('LastUpdated')}")
+    print("\n  -- image probe from this runner (one request each)")
+    for name, u in probe:
+        print(f"     {name} | {u.replace(key, 'KEY')} | {img_probe(u)}")
+
+
+def alaska():
+    key = os.environ.get("AK511_KEY")
+    if not key:
+        print("AK511_KEY not set; skipping Alaska")
+        return
+    api = "https://511.alaska.gov/api/v2/get/{}?key=" + key + "&format=json"
+    st, body = get(api.format("winterroads"))
+    print(f"\n=== Alaska winterroads: HTTP {st}, {len(body)} bytes")
+    rows = json.loads(body) if st == 200 else []
+    if rows:
+        print(f"  fields {sorted(rows[0].keys())}")
+        cnt = {}
+        for r in rows:
+            cnt[r.get("Overall Status")] = cnt.get(r.get("Overall Status"), 0) + 1
+        print(f"  {len(rows)} rows; Overall Status counts {cnt}; newest {max((r.get('LastUpdated') or 0) for r in rows)}")
+        for r in sorted(rows, key=lambda x: (str(x.get('RoadwayName')), str(x.get('LocationDescription'))))[:120]:
+            print(f"     {r.get('RoadwayName')} | {r.get('AreaName')} | {r.get('LocationDescription')} | {r.get('Overall Status')} | "
+                  f"{r.get('Surface Conditions')} | {r.get('Warnings')} | upd {r.get('LastUpdated')}")
+    st, body = get(api.format("cameras"))
+    print(f"\n=== Alaska cameras: HTTP {st}, {len(body)} bytes")
+    cams = json.loads(body) if st == 200 else []
+    if cams:
+        srcs = {}
+        for c in cams:
+            srcs[c.get("Source")] = srcs.get(c.get("Source"), 0) + 1
+        print(f"  {len(cams)} cameras by Source {srcs}; fields {sorted(cams[0].keys())}")
+        n = 0
+        for c in cams:
+            for v in c.get("Views") or []:
+                if v.get("Status") == "Enabled" and n < 2:
+                    n += 1
+                    print(f"     probe cam {c.get('Id')} {c.get('Roadway')} | {c.get('Location')} | {str(v.get('Url')).replace(key, 'KEY')} | {img_probe(v['Url'])}")
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -672,11 +790,7 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
-    print("\n=== Idaho CCTV probe from this runner")
-    idaho_cctv_probe()
-    print("\n=== D50 camera image probe from this runner (WI, NV, UT, AZ, AK; Idaho as control)")
-    d50_cctv_probe()
-    for fn in (idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
+    for fn in (utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds, wsdot, idaho, idaho_joins, oregon, corridors):
         try:
             fn()
         except Exception as e:
