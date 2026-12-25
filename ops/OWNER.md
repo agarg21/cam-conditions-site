@@ -154,6 +154,13 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D53 (2026-12-25 06:3xZ, operator, D51) Illinois road conditions: Iowa DOT's CC BY copy shows Illinois ~6 h late with one word
+  ('Seasonal'), so no hub from it. IDOT publishes the same report itself as a public ArcGIS layer (410 maintenance sections, IDOT's
+  words Clear / Partly / Mostly Covered / Covered with ice or snow, updated within minutes; docs/discovery/il-mo-road-conditions-2026-12-25.md).
+  Its only terms text is a no-warranty disclaimer: no grant, no restriction. Build /states/illinois/ from IDOT's own layer (credit
+  IDOT, show its disclaimer, link gettingaroundillinois.com, take it down at once if IDOT asks)? Recommend YES: same IDOT data that
+  Iowa already relicenses under CC BY, 6 h fresher. ('illinois road conditions' ~18K/month.) Missouri needs no question: the Missouri
+  Data Policy allows use with a disclaimer (D23); its layer lacks road names, so the operator builds MO after naming its lines.
 - D52 (2026-12-25 02:4xZ, operator, D51) D51 names Wisconsin, South Dakota and Nebraska for hubs from Iowa DOT's CC BY 4.0 Midwest road-conditions
   layer (licence confirmed, docs/discovery/midwest-road-conditions-2026-12-25.md). Older records say otherwise: D7b 'NE/SD stay off until a written yes',
   and WisDOT's Developers Access Agreement asks written consent for public use of 511wi data. Build WI, SD and NE from Iowa's copy now (credit Iowa DOT
