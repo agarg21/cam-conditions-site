@@ -557,6 +557,13 @@
    robots.txt on all 5 allows /map/Cctv (disallows /map/map*/ and /list/getdata/, so no Id lists without the API). NEXT: keys (Claude in chat, owner's
    Chrome) -> secrets; then discover per state (cameras near passes), re-probe real Ids, build NV first (Mt Rose; NV terms unclear, no credit rules read),
    then UT; WI needs WisDOT's explicit written consent per its Developers Access Agreement (config/SOURCES.md WI) before public pages.
+   D51 (owner yes 2026-12-25 00:36Z: state road-condition hubs from Iowa's open set). READ 2026-12-25 02:2xZ (docs/discovery/midwest-road-conditions-2026-12-25.md,
+   config/SOURCES.md 'IL, KS, MO, NE, SD, WI' row): licence CONFIRMED (Iowa DOT ArcGIS item 'Winter Road Conditions - Midwest Region', CC BY 4.0 + Iowa DOT GIS
+   terms; data.iowa.gov copy 404s). 7,121 segments: WI 1,302 (1,270 current), SD 875 (all current), NE 886 (852, real report times), KS 1,029 (only 194 with
+   a condition; 3 Road Closed, 111 Icy Spots), IL 410 (one stamp 6 h old, no wording), MO 987 (955 flagged ACTIVE-STALE). Rules: state's own words set the
+   colour (Iowa's 0-3 remap puts KS 'Icy Spots' at normal), stale/blank = 'no current report', the read time is Iowa's copy's, never the agency's; credit Iowa DOT
+   + the state DOT, link its 511 site, show its disclaimer. NEXT: collect.py fetch (4 GETs, slim to IL/KS/MO/NE/SD/WI fields) + a generic 'statewide from
+   Iowa's set' hub with per-state word table + tests; Kansas first (no recorded terms block, live snow now), then IL, MO; WI/NE/SD after OWNER D52.
 4b. **Q10 New states (D5): Iowa, Montana, South Dakota, Nebraska.** MONTANA UNBLOCKED (D7a) and IOWA UNBLOCKED (D13: stills only,
    credit "Iowa DOT", direct link https://511ia.org); do them before Q5. NE/SD stay blocked until a written yes (D7b). Terms read 2026-11-27
    (docs/research/state-terms-2026-11-27.md, config/SOURCES.md): IA needs written consent; NE cameras need NDOT approval; SD has no

@@ -154,6 +154,11 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D52 (2026-12-25 02:4xZ, operator, D51) D51 names Wisconsin, South Dakota and Nebraska for hubs from Iowa DOT's CC BY 4.0 Midwest road-conditions
+  layer (licence confirmed, docs/discovery/midwest-road-conditions-2026-12-25.md). Older records say otherwise: D7b 'NE/SD stay off until a written yes',
+  and WisDOT's Developers Access Agreement asks written consent for public use of 511wi data. Build WI, SD and NE from Iowa's copy now (credit Iowa DOT
+  and the state DOT, the state's disclaimer, link its 511 site, take a page down at once if the state asks)? Recommend YES: the data comes to us under
+  Iowa DOT's open licence, not the states' own feeds. Until then the operator builds Kansas, Illinois, Missouri only.
 - D51 (2026-12-24 22:3xZ, operator, D50) Runner probe done: camera images load from GitHub runners for all 5 (NV, AZ, AK live JPEGs; WI, UT
   path open, sample Ids show only 'no image'); 22/22 HTTP 200. Wisconsin's Developers Access Agreement needs WisDOT's explicit written consent
   for public use (config/SOURCES.md WI). When Claude in chat signs up for the 511wi.gov key, may it also send WisDOT the consent request
