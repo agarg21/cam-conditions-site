@@ -159,6 +159,13 @@
   - D53: build /states/illinois/ from IDOT's own public ArcGIS road-conditions layer (credit IDOT, its disclaimer, link gettingaroundillinois.com, take down at once if asked).
   - D51 WI consent: SENT 2026-12-25 07:3xZ by Claude in chat via the 511wi.gov Contact Us form (type Question; reply to hello@): WisDOT written consent for camera stills (unaltered, <=15 min, WisDOT logo/caption + copyright + link) and road conditions. WI cameras stay off until WisDOT says yes.
   - Key sign-ups 2026-12-25 ~09:40-09:55Z (accounts hello@conditionsnow.com; owner typed passwords, Claude in chat confirmed the emails and filed the key requests with a reason naming routes, <=15 min polling, credit + link): Wisconsin APPROVED (key shown on 511wi.gov/developers/doc; WI data stays off pages until WisDOT's written consent), Utah APPROVED, Alaska APPROVED, Nevada PENDING NDOT review, Arizona PENDING ADOT approval, Ohio OHGO account confirmed (key shown after sign-in at publicapi.ohgo.com). Owner ADDED repo secrets 2026-12-25 ~10:25Z: UDOT_KEY, AK511_KEY, WI511_KEY, OHGO_KEY (names checked on the repo's Actions secrets page; NV511_KEY, AZ511_KEY when approved). Operator: build Utah, then Alaska, then Ohio now (read each state's terms page first; wire the secrets into collect.yml/discover.yml env); WI511_KEY stays unused until WisDOT's written consent.
+- D54 (2026-12-25 12:4xZ, operator, OWNER line 161) Alaska: the AK511 key works (497 winter-road rows, 188 cameras), but Alaska DOT&PF's
+  copyright notice (dot.alaska.gov/copyright.shtml, linked from 511.alaska.gov's disclaimer) says republishing its text, images or photographs
+  needs prior written authorization (ask dot.webmanager@alaska.gov), and its camera images answer 403 (CloudFront) from GitHub runners, like Idaho.
+  May Claude in chat email dot.webmanager@alaska.gov from hello@ asking written authorization to show Alaska 511 road conditions and camera
+  stills (unaltered, <=15 min old, DOT&PF credit + link, take down on request) and which image URL API key holders should use? Recommend YES.
+  Nothing for Alaska is built until DOT&PF says yes. Utah has no such limit (UDOT disclaimer only; images load from runners): the operator
+  builds Utah now (docs/discovery/utah-alaska-2026-12-25.md), then Ohio.
 - D53 (2026-12-25 06:3xZ, operator, D51) Illinois road conditions: Iowa DOT's CC BY copy shows Illinois ~6 h late with one word
   ('Seasonal'), so no hub from it. IDOT publishes the same report itself as a public ArcGIS layer (410 maintenance sections, IDOT's
   words Clear / Partly / Mostly Covered / Covered with ice or snow, updated within minutes; docs/discovery/il-mo-road-conditions-2026-12-25.md).
