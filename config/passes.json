@@ -2085,6 +2085,7 @@
    ],
    "mdt_next": [{"ids": ["10467", "11464"]}, {"ids": ["10469", "11466"]}],
    "mdt_where": "9 miles east of Bozeman over Bozeman Pass",
+   "ask": "open",
    "cams": [
     {
      "title": "I-90 at Bozeman Pass, looking east",

@@ -5968,8 +5968,30 @@ def road_blocked_tag(alerts, agency):
     return f'<span class="pass-row__chains">{e(agency)} alert{", " + e(r["at_words"]) if r["at_words"] else ""}: {e(alert_quote(r, 110))}</span>' if r else ""
 
 
-def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=None):
-    """Q38: the official report in one line at the top of a webcam page; the full answers follow further down."""
+def ask_open(p):
+    """A pass whose searchers ask 'is it open?' (config "ask": "open"): its title asks that and its status line answers it.
+    Never where we don't carry the agency's report: we could not answer."""
+    return p.get("ask") == "open" and p.get("webcam") and p["state"] not in NOT_CARRIED
+
+
+def open_line(st, level, state, name):
+    """The 'Is X open?' answer for the top of a page whose title asks it: the same answer as the 'open?' row further down.
+    A closed label above already says so; an answer we can't give says why."""
+    if level == "closed" or not name:
+        return ""
+    row = next((r for r in answers(st, level, state)[0] if r[0] == "Open?"), None)
+    if not row:
+        return ""
+    _, a, d = row
+    # only the plain 'X's report doesn't mention a closure' goes unsaid; any other answer keeps its caveat (UDOT's closure list
+    # not carried, a crash list that did not load, a missing report)
+    sure = a == "No closure reported" and d == f"{DOT_NAMES[state][0]}'s report doesn't mention a closure."
+    return f"Is {name} open? {a}" + ("." if sure else f": {d.rstrip('.')}.")
+
+
+def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=None, ask=""):
+    """Q38: the official report in one line at the top of a webcam page; the full answers follow further down.
+    ask: the pass name when the page's title asks 'is it open?' (ask_open): the answer goes right under the label."""
     cls, label = LEVELS[level][0], status_label(st, level, state)
     dot = DOT_NAMES[state][0]
     when = ""
@@ -5990,6 +6012,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
         src += f". Last one, seen {last_seen(*last, tz)}: {e(last_report_words(last[0]))}"
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
             f'<span class="statusline__src">{src} · <a href="#report">details</a></span>'
+            + (f'<span class="statusline__next">{e(opened)}</span>' if (opened := open_line(st, level, state, ask)) else "")
             + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
             + (f'<span class="statusline__next">{e(rule)}</span>' if (rule := next_rule_words(nxt, st, level, chains)) else "")
             + (f'<span class="statusline__next">{"Caltrans lane closure list" if shut_src(st) == "lcs" else "Caltrans highway report"}: {e(shut_words(st, True))}</span>'
@@ -8080,6 +8103,10 @@ def build():
             if one:
                 desc = (f"{name} webcam: the {short_credit} camera on {p['route']} with its image time, our reading of the road, "
                         f"{tail}. Updated about every 15 minutes.")
+            if ask_open(p):  # D54 low-CTR: its searchers ask 'is it open?' (GSC 12-26: 169 impr at pos 9.2, 0 clicks)
+                title = f"Is {name} Open? Live {p['route']} Webcams & Road Report | Conditions Now"
+                desc = (f"Is {name} open? {dot_short}\u2019s {p['route']} road report, checked about every 15 minutes, with "
+                        f"{'both' if n_cams == 2 else 'all ' + str(n_cams)} {short_credit} cameras, our reading of the road, chains and the forecast.")
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
         cam_html = "".join(
             f'<figure class="cam{old_cls(c, fetched)}"><img src="{c["site_url"]}" alt="{e(name)} webcam: {e(c["title"])}" '
@@ -8157,7 +8184,7 @@ def build():
             body = f"""
 {crumbs_html(trail)}<h1 class="page-title">{e(name)} webcam{"" if one else "s"} and road conditions</h1>
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
-{status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt)}
+{status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt, name if ask_open(p) else "")}
 {lead_html}
 {daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
 {camread}
