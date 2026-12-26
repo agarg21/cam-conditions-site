@@ -2777,6 +2777,8 @@
    "elev_ft": 11112,
    "between": "Silverthorne and Georgetown",
    "_elev": "CDOT EJMT overview: the tunnel crosses the Continental Divide at an average 11,112 ft (USGS 3DEP at CDOT milepoints: west portal MP 213.5 11,151 ft, east portal MP 215.4 11,014 ft); point = CDOT structures F-13-X/F-13-Y",
+   "elev_src": "CDOT: the tunnel’s average elevation where it crosses the Continental Divide",
+   "summit": false,
    "hidden": true
   },
   {
@@ -2791,6 +2793,7 @@
    "elev_ft": 10627,
    "between": "Vail and Copper Mountain",
    "_elev": "USGS 3DEP at CDOT milepoint I-70 MP 189.4, the highest of MP 189.0-190.3 at 0.1 mi (USGS GNIS 'Vail Pass' 176167 at MP 190.0); CDOT's signed figure not read yet",
+   "elev_src": "USGS elevation data (3DEP) at the highest point we sampled on I-70, CDOT milepoint 189.4; CDOT’s posted figure may differ",
    "hidden": true
   },
   {
@@ -2805,6 +2808,7 @@
    "elev_ft": 10857,
    "between": "Pagosa Springs and South Fork",
    "_elev": "CDOT Aeronautics VFR waypoint VPWLF 10,857 ft (USGS 3DEP at US 160 MP 166.8: 10,858 ft)",
+   "elev_src": "CDOT Aeronautics; USGS elevation data gives 10,858 ft",
    "hidden": true
   },
   {
@@ -2819,6 +2823,7 @@
    "elev_ft": 11308,
    "between": "Salida and Gunnison",
    "_elev": "USGS 3DEP at CDOT milepoint US 50 MP 199.3, highest of MP 199.0-199.8 at 0.1 mi (GNIS 189720)",
+   "elev_src": "USGS elevation data (3DEP) at the highest point we sampled on US 50, CDOT milepoint 199.3; CDOT’s posted figure may differ",
    "hidden": true
   },
   {
@@ -2833,6 +2838,7 @@
    "elev_ft": 11307,
    "between": "Empire and Winter Park",
    "_elev": "USGS 3DEP at CDOT milepoint US 40 MP 243.0, highest of MP 242.2-243.8 at 0.2 mi (GNIS 181335)",
+   "elev_src": "USGS elevation data (3DEP) at the highest point we sampled on US 40, CDOT milepoint 243.0; CDOT’s posted figure may differ",
    "hidden": true
   },
   {
@@ -2847,6 +2853,7 @@
    "elev_ft": 11982,
    "between": "I-70 exit 216 and Keystone",
    "_elev": "USGS 3DEP at CDOT milepoint US 6 MP 225.1, highest of MP 224.5-227.0 at 0.1-0.2 mi (GNIS 181813)",
+   "elev_src": "USGS elevation data (3DEP) at the highest point we sampled on US 6, CDOT milepoint 225.1; CDOT’s posted figure may differ",
    "hidden": true
   }
  ]

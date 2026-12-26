@@ -7700,6 +7700,67 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=(), nws_c
     return top, rest_html
 
 
+HIDDEN = os.path.join(ROOT, "_hidden")  # D50/D54: pages built only on request (CN_HIDDEN=1), never deployed (the deploy uploads _site)
+COTRIP = ("CDOT’s COtrip", "https://www.cotrip.org/")
+
+
+def hidden_pages(chain_rules=None, now=None, refresh=True):
+    """OWNER D50/D54 step 2: the Colorado pass pages from config/passes.json `pending` entries marked hidden, built into _hidden/
+    (outside _site, so the deploy never uploads them) and never listed in the sitemap, home, hubs or /sources/. CDOT's report
+    and cameras are not ours yet (COtrip key, Q8): the page says so and links COtrip; it shows the NWS forecast and alerts at
+    the pass, the elevation with its source and CDOT's traction rules. Returns [(path, html)]."""
+    with open(os.path.join(ROOT, "config", "passes.json")) as f:
+        todo = [p for p in json.load(f)["pending"] if p.get("hidden") and p.get("state") == "CO" and p.get("elev_ft")]
+    if chain_rules is None:
+        with open(os.path.join(ROOT, "config", "chain-rules.json")) as f:
+            chain_rules = json.load(f)
+    if refresh and todo:
+        weather.refresh([(p["lat"], p["lon"]) for p in todo])
+    now = now or datetime.now(timezone.utc)
+    out = []
+    STATE_NAMES["CO"] = "Colorado"  # only for these pages: STATE_ORDER (hub lists) was read at import and stays without it
+    try:
+        for p in todo:
+            name, tz, summit = p["name"], ZoneInfo(p["tz"]), p.get("summit", True)
+            path = f"/passes/{p['slug']}/"
+            nws = weather.bundle(p["lat"], p["lon"], now)
+            cot_name, cot_link = COTRIP
+            title = f"{name}: forecast and road rules"
+            place = "the pass" if summit else "the tunnel"
+            desc = (f"{name}: National Weather Service forecast and alerts at {p['elev_ft']:,} ft, Colorado traction rules, "
+                    f"and where to find CDOT’s road report and cameras.")
+            src = f' <span class="note">({e(p["elev_src"])})</span>' if p.get("elev_src") else ""
+            wx = (f'<h2>{e(name)} weather</h2>\n' + weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National '
+                  f'Weather Service', now, tz, place)) if nws.get("periods") else ""  # a failed forecast is said once, in the outlook
+            body = f"""
+{crumbs_html([("All passes", "/"), (name, None)])}<h1 class="page-title">{e(name)}: forecast and road rules</h1>
+<p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
+<p class="statusline is-unknown" data-nosnippet><span class="status-mark">Road report: check COtrip</span><span class="statusline__src">We don’t have CDOT’s road report or cameras for {e(name.split(" (")[0])} yet. <a href="{cot_link}"><strong>COtrip.org</strong></a>: closures, chain rules and cameras.</span></p>
+{outlook_html(nws, p, now, tz, place, "at the top" if summit else "at the tunnel", above="what CDOT reports on COtrip")}
+{wx}
+{rules_html("CO", chain_rules, p["slug"])}
+<h2>Before you go</h2>
+<ul class="checklist"><li>Check road conditions, closures and cameras on <a href="{cot_link}">COtrip.org</a> right before you leave.</li>
+<li>Drive on tires that meet CDOT’s Traction Law (above), or carry chains or an approved alternative traction device.</li></ul>
+<h2>About {e(name)}</h2>
+<dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft{src}</dd>
+<dt>Highway</dt><dd>{e(p["route"])}, Colorado</dd>
+<dt>Between</dt><dd>{e(p["between"])}</dd>
+<dt>Road report and cameras</dt><dd><a href="{cot_link}">{cot_name}</a></dd></dl>
+"""
+            out.append((path, head(title, desc, path, '<meta name="robots" content="noindex">') + body + FOOT))
+    finally:
+        STATE_NAMES.pop("CO", None)
+    for path, page in out:
+        d = os.path.join(HIDDEN, path.strip("/"))
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w") as f:
+            f.write(page)
+    if out:
+        shutil.copy(os.path.join(ROOT, "site", "styles.css"), os.path.join(HIDDEN, "styles.css"))
+    return out
+
+
 def build():
     t_step, steps = [time.monotonic()], []
 
@@ -8599,6 +8660,11 @@ or block cookies in your browser. The site works the same without them.</p>
     step("home, hubs and files")
     print("build time:", ", ".join(steps))
     print(f"built {len(urls)} pages into {SITE}")
+    if os.environ.get("CN_HIDDEN") == "1":  # D50: never in the deploy's _site, never in the sitemap
+        try:
+            print(f"hidden: {len(hidden_pages(chain_rules))} pages into {HIDDEN}")
+        except Exception as ex:  # a hidden page must never stop the deploy
+            print(f"hidden pages failed: {type(ex).__name__}: {ex}")
 
 
 if __name__ == "__main__":
