@@ -20,7 +20,7 @@ What the feeds hold (discovery 2026-12-25 22:18Z and 2026-12-26 00:17Z):
 """
 import math
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 API = "https://publicapi.ohgo.com/api/v1/{ep}?page-all=true"
@@ -126,3 +126,96 @@ def local_time(s):
 
 # What a usable answer looks like (reports.SHAPE): 165 sites statewide on 2026-12-25; no incident at all is an answer.
 SHAPE = {WX_FILE: lambda d: len(d["sites"]) > 100, INC_FILE: lambda d: isinstance(d["incidents"], list) and not d.get("error") and bool(d.get("lastUpdated"))}
+
+
+# ---------------------------------------------------------------- /states/ohio/ (Ohio build 1b)
+# ODOT's three-letter county codes as they open an RWIS site's location ('D01 OH002F HAR SR235 ...' = Hardin County).
+COUNTIES = dict(x.replace("_", " ").split(":") for x in (
+    "ADA:Adams ALL:Allen ASD:Ashland ATB:Ashtabula ATH:Athens AUG:Auglaize BEL:Belmont BRO:Brown BUT:Butler CAR:Carroll "
+    "CHP:Champaign CLA:Clark CLE:Clermont CLI:Clinton COL:Columbiana COS:Coshocton CRA:Crawford CUY:Cuyahoga DAR:Darke "
+    "DEF:Defiance DEL:Delaware ERI:Erie FAI:Fairfield FAY:Fayette FRA:Franklin FUL:Fulton GAL:Gallia GEA:Geauga GRE:Greene "
+    "GUE:Guernsey HAM:Hamilton HAN:Hancock HAR:Hardin HAS:Harrison HEN:Henry HIG:Highland HOC:Hocking HOL:Holmes HUR:Huron "
+    "JAC:Jackson JEF:Jefferson KNO:Knox LAK:Lake LAW:Lawrence LIC:Licking LOG:Logan LOR:Lorain LUC:Lucas MAD:Madison "
+    "MAH:Mahoning MAR:Marion MED:Medina MEG:Meigs MER:Mercer MIA:Miami MOE:Monroe MOT:Montgomery MRG:Morgan MRW:Morrow "
+    "MUS:Muskingum NOB:Noble OTT:Ottawa PAU:Paulding PER:Perry PIC:Pickaway PIK:Pike POR:Portage PRE:Preble PUT:Putnam "
+    "RIC:Richland ROS:Ross SAN:Sandusky SCI:Scioto SEN:Seneca SHE:Shelby STA:Stark SUM:Summit TRU:Trumbull TUS:Tuscarawas "
+    "UNI:Union VAN:Van_Wert VIN:Vinton WAR:Warren WAS:Washington WAY:Wayne WIL:Williams WOO:Wood WYA:Wyandot").split())
+SENSOR_MAX = timedelta(hours=3)  # an older surface reading is no current reading (ODOT stamps sites in batches)
+_LOC = re.compile(r"^D\d+\s+\S+\s+([A-Z]{3})\s+(\S+)\s+[\d.]+\s*-\s*(.*)$")
+_ROUTE = re.compile(r"\b(SR|US|IR|I)[- ]?(\d+[A-Z]?)\b")
+NO_NAME = {"no description available", "surface sensor location", ""}  # ODOT's placeholder sensor names: not shown
+
+
+def route_words(s):
+    """'SR235 @ SR309' -> 'SR-235 at SR-309'; ODOT's 'IR75' -> 'I-75'."""
+    s = _ROUTE.sub(lambda m: f"{'I' if m.group(1) in ('IR', 'I') else m.group(1)}-{m.group(2)}", s or "")
+    s = re.sub(r"\b((?:I|SR|US)-\d+)[NSEW]\b", r"\1", s)  # 'IR270N' -> 'I-270' (review: a direction letter left on)
+    return re.sub(r"\s*@\s*", " at ", s).strip()
+
+
+def place(loc):
+    """(route, 'SR-235 at SR-309', 'Hardin County') from an RWIS site's location; a location in another shape is kept whole."""
+    m = _LOC.match(loc or "")
+    if not m:
+        return None, route_words(loc) or None, None
+    county = COUNTIES.get(m.group(1))
+    return route_words(m.group(2)), route_words(m.group(3)) or None, f"{county} County" if county else None
+
+
+def sensor_level(w):
+    """Colour of one ODOT surface-sensor word. 'Watch' words are the sensor's own alert that ice or snow may form: amber, never
+    'ice on the road'. Words we have not met are never dry."""
+    t = (w or "").lower()
+    if not t or t in ("unknown", "error", "no report", "not available"):
+        return "unknown"
+    if t == "dry":
+        return "clear"
+    if re.search(r"\bwatch\b", t) and re.search(r"\b(?:ice|snow|frost)\b", t):
+        return "watch"
+    if re.search(r"\b(?:ice|icy|snow|frost|slush)\b", t):  # whole words: 'Device Error' or 'Service' is never ice (review)
+        return "snowice"
+    if re.search(r"\b(?:wet|damp|moist\w*|water|chemical\w*)\b", t):
+        return "caution"
+    return "unknown"
+
+
+RANK = {"snowice": 0, "watch": 1, "caution": 2, "unknown": 3, "clear": 4}
+
+
+def statewide(wx, inc, now):
+    """What /states/ohio/ says, from ohgo_wx.json and ohgo_incidents.json (either may be None):
+    sites with a current surface reading (worst sensor first; a reading older than SENSOR_MAX or 'Unknown' is no current
+    reading, never dry), closures and partial closures in ODOT's words, and counts. None when neither file is there."""
+    if not wx and not inc:
+        return None
+    sites, none, no_sensor = [], 0, 0
+    for s in (wx or {}).get("sites") or []:
+        cur = []
+        for x in s.get("surface") or []:
+            t = local_time(x.get("t")) if x.get("t") else None
+            lv = sensor_level(x.get("status"))
+            if t and timedelta(minutes=-10) <= now - t <= SENSOR_MAX and lv != "unknown":
+                cur.append({"name": x.get("name"), "status": x["status"], "lv": lv, "t": t})
+        if not s.get("surface"):
+            no_sensor += 1
+            continue
+        if not cur:
+            none += 1
+            continue
+        cur.sort(key=lambda x: RANK[x["lv"]])
+        route, where, county = place(s.get("location"))
+        sites.append({"id": s.get("id"), "lat": s.get("lat"), "lon": s.get("lon"), "route": route, "where": where,
+                      "county": county, "lv": cur[0]["lv"], "word": cur[0]["status"], "sensors": cur,
+                      "t": max(x["t"] for x in cur)})
+    sites.sort(key=lambda s: (RANK[s["lv"]], s["route"] or "~", s["where"] or ""))
+    cls = {}
+    for s in sites:
+        cls[s["lv"]] = cls.get(s["lv"], 0) + 1
+    closed, partial, other = [], [], []
+    for r in (inc or {}).get("incidents") or []:
+        st = (r.get("roadStatus") or "").lower()
+        row = {k: r.get(k) for k in ("routeName", "direction", "category", "roadStatus", "location", "description")}
+        row["route"] = route_words(re.split(r"\s+(?:North|South|East|West|Both)\b", r.get("routeName") or "")[0]) or None
+        (partial if re.search(r"partial|lane|ramp|restrict", st) else closed if "clos" in st else other).append(row)
+    return {"sites": sites, "cls": cls, "none": none, "no_sensor": no_sensor, "total": len((wx or {}).get("sites") or []),
+            "wx": bool(wx), "inc": bool(inc) and not (inc or {}).get("error"), "closed": closed, "partial": partial, "other": other}

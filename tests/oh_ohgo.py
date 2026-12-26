@@ -102,5 +102,41 @@ check("collect slims wx", json.loads(collect.slim("ohgo_wx.json", json.dumps(WX)
 check("collect slims incidents", "614-555" in collect.slim("ohgo_incidents.json", json.dumps(INC).encode(), set()).decode(), False)
 check("in SLIM", set(o.FILES) <= collect.SLIM, True)
 
+# /states/ohio/ (Ohio build 1b): statewide()
+check("place", o.place("D01 OH002F HAR SR235 16.00- SR235 @ SR309"), ("SR-235", "SR-235 at SR-309", "Hardin County"))
+check("place, interstate and Van Wert", o.place("D01 X VAN IR75 1.00- IR75 @ US30"), ("I-75", "I-75 at US-30", "Van Wert County"))
+check("place, other shape kept", o.place("surface sensor location"), (None, "surface sensor location", None))
+check("route direction letter", o.route_words("IR270N @ US23"), "I-270 at US-23")
+check("place, none", o.place(None), (None, None, None))
+for w, lv in (("Dry", "clear"), ("Wet", "caution"), ("Trace Wet", "caution"), ("Chemically Wet", "caution"), ("Snow Watch", "watch"),
+              ("Ice Watch", "watch"), ("Ice Warning", "snowice"), ("Unknown", "unknown"), ("Something new", "unknown"), (None, "unknown"),
+              ("Device Error", "unknown"), ("Service", "unknown"), ("Notice", "unknown"), ("Chemically Wet", "caution")):
+    check(f"sensor word {w}", o.sensor_level(w), lv)
+NOW = datetime(2026, 12, 26, 0, 20, tzinfo=timezone.utc)  # 19:20 EST
+def site(i, *sens, loc="D01 OH002F HAR SR235 16.00- SR235 @ SR309"):
+    return {"id": str(i), "location": loc, "surface": [{"name": n, "status": w, "t": t} for n, w, t in sens]}
+SW = {"sites": [site(1, ("SR309 EB Roadway", "Unknown", "2026-12-25T19:10:02")),             # Unknown: no current reading
+                site(2),                                                                     # no surface sensor
+                site(3, ("A", "Dry", "2026-12-25T19:10:02"), ("B", "Ice Watch", "2026-12-25T19:10:02")),
+                site(4, ("A", "Snow", "2026-12-25T15:10:02")),                               # 5 h old: no current reading, never snow
+                site(5, ("A", "Dry", "2026-12-25T19:10:02"), loc="D08 X FRA IR70 1.00- IR70 @ US40"),
+                site(6, ("A", "Wet", "2026-12-25T19:00:00"))]}
+sw = o.statewide(SW, {"lastUpdated": "x", "incidents": [
+    {"routeName": "SR-2 West Both Directions", "roadStatus": "Closed", "description": "SR-2 CLOSED in BOTH DIRECTIONS."},
+    {"routeName": "I-71 North", "roadStatus": "Partially Closed", "description": "Right lane closed."},
+    {"routeName": "US-33 East", "roadStatus": "Open", "description": "Crash on shoulder."}]}, NOW)
+check("current sites", [x["id"] for x in sw["sites"]], ["3", "6", "5"])
+check("worst sensor leads", (sw["sites"][0]["word"], sw["sites"][0]["lv"]), ("Ice Watch", "watch"))
+check("classes", sw["cls"], {"watch": 1, "caution": 1, "clear": 1})
+check("no current reading (Unknown, stale)", sw["none"], 2)
+check("no surface sensor", sw["no_sensor"], 1)
+check("closures", [r["route"] for r in sw["closed"]], ["SR-2"])
+check("partial", [r["route"] for r in sw["partial"]], ["I-71"])
+check("open incident not a closure", [r["route"] for r in sw["other"]], ["US-33"])
+check("incident list loaded", sw["inc"], True)
+check("error body: no incident list", o.statewide(SW, {"incidents": [], "error": True}, NOW)["inc"], False)
+check("nothing at all", o.statewide(None, None, NOW), None)
+check("only incidents", o.statewide(None, {"lastUpdated": "x", "incidents": []}, NOW)["sites"], [])
+
 print(f"oh_ohgo: {bad} wrong" if bad else "oh_ohgo: all right")
 sys.exit(1 if bad else 0)
