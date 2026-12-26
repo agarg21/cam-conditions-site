@@ -72,6 +72,22 @@
       ["Utah rule R920-6, quoted on UDOT’s Traction Law page", "https://cottonwoodcanyons.udot.utah.gov/traction-law/"]
     ]
   },
+  "CO": {
+    "checked": "2026-12-26",
+    "rules": [
+      "On I-70 between Dotsero and Morrison, CDOT says the Traction Law is in effect every year from Sept. 1 to May 31. On other state highways CDOT turns it on during winter storms; highway signs and COtrip.org say when.",
+      {"lead": "Under the Traction Law every passenger vehicle, all-wheel and four-wheel drive included, needs one of these:",
+       "items": ["Tires with at least 3/16 inch of tread that are winter (mountain-snowflake), all-weather or mud-and-snow (M+S) rated.",
+                 "Tire chains or an approved alternative traction device (such as a tire sock) on two or more drive tires."]},
+      "The Chain Law is CDOT’s last step before it closes a highway: every vehicle then needs chains or an approved alternative traction device.",
+      "Drivers who don’t comply can be fined, and fined more if their vehicle blocks a lane."
+    ],
+    "sources": [
+      ["CDOT: Passenger Vehicle Traction and Chain Laws", "https://www.codot.gov/travel/winter-driving/tractionlaw"],
+      ["CDOT news, Nov. 20, 2025: new Traction Law requirements", "https://www.codot.gov/news/2025/november/new-traction-law-requirements"]
+    ],
+    "today": "CDOT’s signs and COtrip.org decide what applies today."
+  },
   "passes": {
     "_note": "Rules for one pass that replace its state's section (same shape plus 'title' and 'today'; a rule may be {lead, items} for a short list under one line; a string value is another pass's key, so shared rules have one copy). Official pages only.",
     "little-cottonwood-canyon": {

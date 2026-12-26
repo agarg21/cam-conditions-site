@@ -2768,32 +2768,86 @@
   {
    "slug": "i-70-eisenhower",
    "state": "CO",
-   "source": "cotrip-api (key)"
+   "source": "cotrip-api (key)",
+   "name": "Eisenhower Tunnel (I-70)",
+   "route": "I-70",
+   "tz": "America/Denver",
+   "lat": 39.67919,
+   "lon": -105.91925,
+   "elev_ft": 11112,
+   "between": "Silverthorne and Georgetown",
+   "_elev": "CDOT EJMT overview: the tunnel crosses the Continental Divide at an average 11,112 ft (USGS 3DEP at CDOT milepoints: west portal MP 213.5 11,151 ft, east portal MP 215.4 11,014 ft); point = CDOT structures F-13-X/F-13-Y",
+   "hidden": true
   },
   {
    "slug": "vail-pass",
    "state": "CO",
-   "source": "cotrip-api (key)"
+   "source": "cotrip-api (key)",
+   "name": "Vail Pass (I-70)",
+   "route": "I-70",
+   "tz": "America/Denver",
+   "lat": 39.54025,
+   "lon": -106.2165,
+   "elev_ft": 10627,
+   "between": "Vail and Copper Mountain",
+   "_elev": "USGS 3DEP at CDOT milepoint I-70 MP 189.4, the highest of MP 189.0-190.3 at 0.1 mi (USGS GNIS 'Vail Pass' 176167 at MP 190.0); CDOT's signed figure not read yet",
+   "hidden": true
   },
   {
    "slug": "wolf-creek-pass",
    "state": "CO",
-   "source": "cotrip-api (key)"
+   "source": "cotrip-api (key)",
+   "name": "Wolf Creek Pass (US 160)",
+   "route": "US 160",
+   "tz": "America/Denver",
+   "lat": 37.48314,
+   "lon": -106.80176,
+   "elev_ft": 10857,
+   "between": "Pagosa Springs and South Fork",
+   "_elev": "CDOT Aeronautics VFR waypoint VPWLF 10,857 ft (USGS 3DEP at US 160 MP 166.8: 10,858 ft)",
+   "hidden": true
   },
   {
    "slug": "monarch-pass",
    "state": "CO",
-   "source": "cotrip-api (key)"
+   "source": "cotrip-api (key)",
+   "name": "Monarch Pass (US 50)",
+   "route": "US 50",
+   "tz": "America/Denver",
+   "lat": 38.49664,
+   "lon": -106.32621,
+   "elev_ft": 11308,
+   "between": "Salida and Gunnison",
+   "_elev": "USGS 3DEP at CDOT milepoint US 50 MP 199.3, highest of MP 199.0-199.8 at 0.1 mi (GNIS 189720)",
+   "hidden": true
   },
   {
    "slug": "berthoud-pass",
    "state": "CO",
-   "source": "cotrip-api (key)"
+   "source": "cotrip-api (key)",
+   "name": "Berthoud Pass (US 40)",
+   "route": "US 40",
+   "tz": "America/Denver",
+   "lat": 39.79776,
+   "lon": -105.77761,
+   "elev_ft": 11307,
+   "between": "Empire and Winter Park",
+   "_elev": "USGS 3DEP at CDOT milepoint US 40 MP 243.0, highest of MP 242.2-243.8 at 0.2 mi (GNIS 181335)",
+   "hidden": true
   },
   {
    "slug": "loveland-pass",
    "state": "CO",
-   "source": "cotrip-api (key)"
+   "source": "cotrip-api (key)",
+   "name": "Loveland Pass (US 6)",
+   "route": "US 6",
+   "tz": "America/Denver",
+   "lat": 39.66452,
+   "lon": -105.87868,
+   "elev_ft": 11982,
+   "between": "I-70 exit 216 and Keystone",
+   "_elev": "USGS 3DEP at CDOT milepoint US 6 MP 225.1, highest of MP 224.5-227.0 at 0.1-0.2 mi (GNIS 181813)",
+   "hidden": true
   }
  ]
 }
