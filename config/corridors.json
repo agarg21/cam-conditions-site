@@ -1,5 +1,5 @@
 {
- "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera). I-84 Idaho (2026-11-30): every Idaho 511 winter-road segment on I-84 (idaho_winterroads.json, IDAHO511_KEY), wording as published; 8 ITD RWIS cameras MP 3 to MP 228, each verified as a current JPEG 2026-11-30 13:25Z (overlay times 06:03-06:22 MST); Sweetzer Summit cameras stay on its pass page; ACHD and ODOT cameras on the Idaho 511 map skipped. I-90 Washington (2026-11-30): WSDOT public ArcGIS layers (TravelInfoMtPassReports pass report, TravelInfoRoadAlerts road reports and alerts, TravelInfoCamerasWeather cameras; D3), 10 WSDOT cameras picked 15:20Z, each a current JPEG, titles as WSDOT publishes them. I-80 California (2026-11-30, Q20a): Caltrans D3 chain-control points on I-80 (Applegate to Mogul) from ccStatusD03.json, plus Caltrans truck-screening notices (status TS) listed apart; 7 Caltrans D3 cameras Applegate to Floriston not on the Donner Pass page, each verified as a current JPEG 2026-11-30 16:19Z (Whitmore Grade skipped: 'Temporarily Unavailable'; Truckee Scales EB skipped: shows the scale yard, not the road). North Dakota (2026-11-30, D23): NDDOT published GeoJSON feeds (travelfiles.dot.nd.gov/geojson_nc/: roads.json segment conditions, alerts.json, cameras.json; terms on NDDOT's Web Map Services page: ETL use, not consumed directly by a public app, no faster than every 5 minutes, NDDOT name not in our title, 'provided as-is and without liability from the NDDOT' in the description). I-94: 9 NDDOT cameras Beach MP 0.5 to Casselton MP 330.5, I-29: 7 NDDOT cameras SD line MP 1 to Pembina MP 215, each a current 1920x1080 JPEG at 19:03-19:15Z 2026-11-30, one view per site looking along the road; Painted Canyon ('Image Not Available') and Tappen (404) skipped. I-90 Montana (2026-12-07, Q20a, D7a): every MDT road-condition section on I-90 (41, Lookout Pass to the Wyoming line), section names and mileposts from MDT's road_condition_segments.geojson (geojson/icons/metadata/, what 511mt.net reads; routes C000090A/C000090D; start_ldist/end_ldist are MDT linear distances, kept for order only: they run up to ~2 miles below signed mileposts, so pages show no mileposts), conditions each run from mt3/road_conditions.json; 10 MDT RWIS cameras Taft to Aberdeen Hill not on the Homestake and Bozeman Pass pages, each a complete current 1280x720 JPEG at 12:20Z 2026-12-07 (night views), served unmodified and credited to MDT (terms section 4). US 95 Idaho (2026-12-08, Q20): every Idaho 511 winter-road segment on US 95 (27, MP 0 Oregon line to MP 538 Canada line, read 00:28Z from the discovery listing), wording as published; 10 ITD RWIS cameras Ion Summit MP 3.5 to Five Mile Hill MP 526 (one view each, mileposts from ITD's image overlays, places named by the Idaho 511 segment they sit in), each a current 800x486 JPEG at 00:31Z 2026-12-08 (overlays 16:04-17:16 MST/PST); Midvale Hill and Lewiston Hill cameras stay on their pass pages; White Bird Hill RWIS offline ('Site Relocation'); ODOT Jordan Valley, the Nevada Paradise camera and Moscow/Coeur d'Alene city-street ITDNET cameras skipped. Highway 58 Oregon (2026-12-08): every ODOT TripCheck RW report on OR 58 (2 at discovery, both Willamette Pass sections); 5 ODOT cameras on OR 58 (Goshen MP 0.86 both views, Oakridge Crestview, Salt Creek Tunnel both views) not already on the Willamette Pass page, each verified as a current JPEG 2026-12-08 02:18Z (overlay titles and 'Looking' directions read from the images: the pid3021 'WB' file looks east, pid3025 'EB' looks west). I-82 Washington (2026-12-08, Q20): WSDOT public ArcGIS layers as for I-90 (Manastash Ridge pass report, I-82 road reports and alerts; D3); 10 WSDOT cameras Selah Creek MP 22.4 to Plymouth MP 130.5 not on the Manastash Ridge page, each a current JPEG at 04:13-04:17Z 2026-12-08 (overlays 8:12-8:16 PM PST), titles as WSDOT publishes them; Toppenish (distant town view) and the Yakima city interchanges (MP 31.3, 34.7, 36.5) skipped. route_mp = WSDOT's I-82 camera mileposts and positions, used only to order rows along the route. alert_places (2026-12-17): where the California road pages check NWS alerts, in road order; coordinates of Caltrans's own checkpoints (a camera's for Templin Highway, Mt Shasta and Burney), picked so that together they lie in every NWS zone any in-service checkpoint on the page lies in. ca_roads (2026-12-22, OWNER D41): per California road page, the highways of Caltrans's highway conditions text (scripts/ca_roads.py) and the place names, as Caltrans writes them, that put a statement on the page's stretch ('*' = the whole highway is on the page; 'Mono Co'/'Inyo Co' for US 395, all of it there is on the page); a closure naming none of them is said as 'elsewhere', never 'none'. places (2026-12-18): towns and summits in road order, used only to say where an alert is ('I-94 closed, Bismarck to Jamestown'); points on or near the highway, each checked against the nearest city in NWS's own point data.",
+ "_note": "Road corridors (not passes). Iowa: D13 consent (stills only, credit Iowa DOT, direct link https://511ia.org). Cameras picked 2026-11-28 from 511ia.org CARS normalCameras; each verified as a current JPEG; titles from Iowa DOT's camera names. Big Bear (2026-11-29): Caltrans D8 chain-control points on SR 330, SR 18, SR 38 and SR 138 (Cleghorn to Crestline) from ccStatusD08.json; the only in-service Caltrans cameras on these climbs are SR 18 at Lake Gregory and SR 138 north of SR 18 (both Crestline), each verified as a current JPEG 2026-11-29 02:18Z. No Caltrans camera at Big Bear Lake itself. Lake Tahoe (2026-11-29): Caltrans D3 chain-control points on I-80 (Applegate to the Nevada line), US 50 (Placerville to Meyers), SR 89 (Luther Pass to Truckee), SR 28 (Tahoe City to the Nevada line) and SR 267 (Truckee to Kings Beach) from ccStatusD03.json; 4 Caltrans D3 cameras on the California shore, each verified as a current JPEG 2026-11-29 07:19Z. Nevada-side roads are NDOT's and not included. US 395 Eastern Sierra (2026-11-29): Caltrans D9 chain-control points on US 395 (Johannesburg to the Nevada line) and SR 203 (Mammoth Lakes) from ccStatusD09.json; 6 Caltrans D9 cameras not already on the Deadman and Conway pass pages, each verified as a current JPEG 2026-11-29 08:15Z. Highway 50 (2026-11-30): Caltrans D3 chain-control points on US 50 (Placerville to Meyers) from ccStatusD03.json; 6 Caltrans D3 cameras between Placerville and Meyers not already on the Echo Summit and Lake Tahoe pages, each verified as a current JPEG 2026-11-30 08:18Z. Highway 88 (2026-11-30): Caltrans D10 chain-control points on SR 88 (Jackson to Paynesville) from ccStatusD10.json; Caltrans's only mountain camera on SR 88 is at Pine Grove (verified current JPEG 2026-11-30 08:16Z); none at Kirkwood or Carson Pass. I-84 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on I-84 (RW/Reports, ODOT_KEY, D3), wording as published; 6 ODOT cameras Multnomah Falls to Farewell Bend not on the Deadman Pass page, each verified as a current JPEG 2026-11-30 10:20Z (Arlington skipped: a City of Arlington camera). Highway 26 Oregon (2026-11-30, Q20a): every ODOT TripCheck road & weather report on US 26, ordered west to east (ODOT mileposts restart per state highway); 8 ODOT cameras Timber Junction to Eldorado Summit not on the Government Camp and Ochoco Pass pages, each verified as a current JPEG 2026-11-30 11:18Z (Brogan Hill skipped: 'image unavailable' since Nov 24; ZigZag skipped: a Clackamas County camera). I-84 Idaho (2026-11-30): every Idaho 511 winter-road segment on I-84 (idaho_winterroads.json, IDAHO511_KEY), wording as published; 8 ITD RWIS cameras MP 3 to MP 228, each verified as a current JPEG 2026-11-30 13:25Z (overlay times 06:03-06:22 MST); Sweetzer Summit cameras stay on its pass page; ACHD and ODOT cameras on the Idaho 511 map skipped. I-90 Washington (2026-11-30): WSDOT public ArcGIS layers (TravelInfoMtPassReports pass report, TravelInfoRoadAlerts road reports and alerts, TravelInfoCamerasWeather cameras; D3), 10 WSDOT cameras picked 15:20Z, each a current JPEG, titles as WSDOT publishes them. I-80 California (2026-11-30, Q20a): Caltrans D3 chain-control points on I-80 (Applegate to Mogul) from ccStatusD03.json, plus Caltrans truck-screening notices (status TS) listed apart; 7 Caltrans D3 cameras Applegate to Floriston not on the Donner Pass page, each verified as a current JPEG 2026-11-30 16:19Z (Whitmore Grade skipped: 'Temporarily Unavailable'; Truckee Scales EB skipped: shows the scale yard, not the road). North Dakota (2026-11-30, D23): NDDOT published GeoJSON feeds (travelfiles.dot.nd.gov/geojson_nc/: roads.json segment conditions, alerts.json, cameras.json; terms on NDDOT's Web Map Services page: ETL use, not consumed directly by a public app, no faster than every 5 minutes, NDDOT name not in our title, 'provided as-is and without liability from the NDDOT' in the description). I-94: 9 NDDOT cameras Beach MP 0.5 to Casselton MP 330.5, I-29: 7 NDDOT cameras SD line MP 1 to Pembina MP 215, each a current 1920x1080 JPEG at 19:03-19:15Z 2026-11-30, one view per site looking along the road; Painted Canyon ('Image Not Available') and Tappen (404) skipped. I-90 Montana (2026-12-07, Q20a, D7a): every MDT road-condition section on I-90 (41, Lookout Pass to the Wyoming line), section names and mileposts from MDT's road_condition_segments.geojson (geojson/icons/metadata/, what 511mt.net reads; routes C000090A/C000090D; start_ldist/end_ldist are MDT linear distances, kept for order only: they run up to ~2 miles below signed mileposts, so pages show no mileposts), conditions each run from mt3/road_conditions.json; 10 MDT RWIS cameras Taft to Aberdeen Hill not on the Homestake and Bozeman Pass pages, each a complete current 1280x720 JPEG at 12:20Z 2026-12-07 (night views), served unmodified and credited to MDT (terms section 4). US 95 Idaho (2026-12-08, Q20): every Idaho 511 winter-road segment on US 95 (27, MP 0 Oregon line to MP 538 Canada line, read 00:28Z from the discovery listing), wording as published; 10 ITD RWIS cameras Ion Summit MP 3.5 to Five Mile Hill MP 526 (one view each, mileposts from ITD's image overlays, places named by the Idaho 511 segment they sit in), each a current 800x486 JPEG at 00:31Z 2026-12-08 (overlays 16:04-17:16 MST/PST); Midvale Hill and Lewiston Hill cameras stay on their pass pages; White Bird Hill RWIS offline ('Site Relocation'); ODOT Jordan Valley, the Nevada Paradise camera and Moscow/Coeur d'Alene city-street ITDNET cameras skipped. Highway 58 Oregon (2026-12-08): every ODOT TripCheck RW report on OR 58 (2 at discovery, both Willamette Pass sections); 5 ODOT cameras on OR 58 (Goshen MP 0.86 both views, Oakridge Crestview, Salt Creek Tunnel both views) not already on the Willamette Pass page, each verified as a current JPEG 2026-12-08 02:18Z (overlay titles and 'Looking' directions read from the images: the pid3021 'WB' file looks east, pid3025 'EB' looks west). I-82 Washington (2026-12-08, Q20): WSDOT public ArcGIS layers as for I-90 (Manastash Ridge pass report, I-82 road reports and alerts; D3); 10 WSDOT cameras Selah Creek MP 22.4 to Plymouth MP 130.5 not on the Manastash Ridge page, each a current JPEG at 04:13-04:17Z 2026-12-08 (overlays 8:12-8:16 PM PST), titles as WSDOT publishes them; Toppenish (distant town view) and the Yakima city interchanges (MP 31.3, 34.7, 36.5) skipped. route_mp = WSDOT's I-82 camera mileposts and positions, used only to order rows along the route. alert_places (2026-12-17): where the California road pages check NWS alerts, in road order; coordinates of Caltrans's own checkpoints (a camera's for Templin Highway, Mt Shasta and Burney), picked so that together they lie in every NWS zone any in-service checkpoint on the page lies in. ca_roads (2026-12-22, OWNER D41): per California road page, the highways of Caltrans's highway conditions text (scripts/ca_roads.py) and the place names, as Caltrans writes them, that put a statement on the page's stretch ('*' = the whole highway is on the page; 'Mono Co'/'Inyo Co' for US 395, all of it there is on the page); a closure naming none of them is said as 'elsewhere', never 'none'. places (2026-12-18): towns and summits in road order, used only to say where an alert is ('I-94 closed, Bismarck to Jamestown'); points on or near the highway, each checked against the nearest city in NWS's own point data. Ohio I-70, I-71, I-75 (2026-12-26, OWNER D54 Ohio build 1c): 10 ODOT cameras each from the OHGO camera list (docs/discovery/ohio-cameras-2026-12-26.txt), spread along the road outside the cities, each verified as a current JPEG (Last-Modified within a minute of the time printed on the image) 2026-12-26 04:2xZ; I-71 at SR-435/US-35 skipped (image 2.8 h old). Road status from ODOT's OHGO incidents and road-weather sensors on the route (ODOT publishes no road-conditions report).",
  "ready": [
   {
    "slug": "i-80-iowa",
@@ -2424,6 +2424,228 @@
      "image": "https://public.carsprogram.org/cameras/MN/C30338-v2",
      "lat": 43.85785,
      "lon": -91.30343
+    }
+   ]
+  },
+  {
+   "slug": "i-70-ohio",
+   "name": "I-70 in Ohio",
+   "short": "I-70",
+   "state": "OH",
+   "route": "I-70",
+   "source": "ohgo",
+   "between": "from the Indiana line west of Dayton through Springfield, Columbus and Zanesville to the Ohio River at the West Virginia line",
+   "order": "west-east",
+   "tz": "America/New_York",
+   "cam_note": "ODOT camera names as published; some ODOT cameras show four views in one image.",
+   "cams": [
+    {
+     "title": "I-70 at Ohio/Indiana Line",
+     "image": "https://itscameras.dot.state.oh.us/images/dayton/I-70_at_OHio-Indiana_Line.jpg",
+     "lat": 39.8284,
+     "lon": -84.8004
+    },
+    {
+     "title": "I-70 at SR-49",
+     "image": "https://itscameras.dot.state.oh.us/images/dayton/CCTV1071.jpg",
+     "lat": 39.8552,
+     "lon": -84.372
+    },
+    {
+     "title": "I-70 at US-68",
+     "image": "https://itscameras.dot.state.oh.us/images/dayton/I-70_at_US-68.jpg",
+     "lat": 39.8957,
+     "lon": -83.854
+    },
+    {
+     "title": "I-70 at US-42",
+     "image": "https://itscameras.dot.state.oh.us/images/CMH/CMH2117.jpg",
+     "lat": 39.9564,
+     "lon": -83.3752
+    },
+    {
+     "title": "I-70 at I-270 (West side)",
+     "image": "https://itscameras.dot.state.oh.us/images/CMH/CMH054.jpg",
+     "lat": 39.9764,
+     "lon": -83.1185
+    },
+    {
+     "title": "I-70 at SR-37",
+     "image": "https://itscameras.dot.state.oh.us/images/D05/D05-005.jpg",
+     "lat": 39.9421,
+     "lon": -82.5358
+    },
+    {
+     "title": "I-70 at MM 156, East of Zanesville",
+     "image": "https://itscameras.dot.state.oh.us/images/D05/D05-030.jpg",
+     "lat": 39.9469,
+     "lon": -81.9815
+    },
+    {
+     "title": "I-70 at I-77",
+     "image": "https://itscameras.dot.state.oh.us/images/D05/I-70_at_I-77.jpg",
+     "lat": 39.9975,
+     "lon": -81.5613
+    },
+    {
+     "title": "I-70 at MM 210.5 Belmont EB Rest Area",
+     "image": "https://itscameras.dot.state.oh.us/images/rest_area/I-70_Belmont_Eb-1.jpg",
+     "lat": 40.0637,
+     "lon": -81.0128
+    },
+    {
+     "title": "I-70 at W of SR-7",
+     "image": "https://itscameras.dot.state.oh.us/images/D11/D11-004.jpg",
+     "lat": 40.0719,
+     "lon": -80.7477
+    }
+   ]
+  },
+  {
+   "slug": "i-71-ohio",
+   "name": "I-71 in Ohio",
+   "short": "I-71",
+   "state": "OH",
+   "route": "I-71",
+   "source": "ohgo",
+   "between": "from Cincinnati through Columbus and Mansfield to Cleveland",
+   "order": "south-north",
+   "tz": "America/New_York",
+   "cam_note": "ODOT camera names as published; some ODOT cameras show four views in one image.",
+   "cams": [
+    {
+     "title": "I-71 at I-275",
+     "image": "https://itscameras.dot.state.oh.us/images/artimis/CCTV041a-L.jpg",
+     "lat": 39.2711,
+     "lon": -84.3518
+    },
+    {
+     "title": "I-71 at Jeremiah Morrow Bridge",
+     "image": "https://itscameras.dot.state.oh.us/images/cincinnati/I-71_at_Jeremiah_Morrow_Bridge.jpg",
+     "lat": 39.4156,
+     "lon": -84.1157
+    },
+    {
+     "title": "I-71 at SR-73",
+     "image": "https://itscameras.dot.state.oh.us/images/artimis/CCTV4154.jpg",
+     "lat": 39.4855,
+     "lon": -83.9419
+    },
+    {
+     "title": "I-71 at SR-38",
+     "image": "https://itscameras.dot.state.oh.us/images/CMH/I-71_at_SR-38.jpg",
+     "lat": 39.6964,
+     "lon": -83.4572
+    },
+    {
+     "title": "I-71 at I-270 (South Side)",
+     "image": "https://itscameras.dot.state.oh.us/images/CMH/CMH050-L.jpg",
+     "lat": 39.8924,
+     "lon": -83.0381
+    },
+    {
+     "title": "I-71 at US-36/SR-37",
+     "image": "https://itscameras.dot.state.oh.us/images/CMH/I-71_at_US-36.jpg",
+     "lat": 40.2667,
+     "lon": -82.9279
+    },
+    {
+     "title": "I-71 at SR-61",
+     "image": "https://itscameras.dot.state.oh.us/images/CMH/CCTV2138.jpg",
+     "lat": 40.3732,
+     "lon": -82.8298
+    },
+    {
+     "title": "I-71 at US-30",
+     "image": "https://itscameras.dot.state.oh.us/images/D03/d03-001.jpg",
+     "lat": 40.7825,
+     "lon": -82.4128
+    },
+    {
+     "title": "I-71 at I-76",
+     "image": "https://itscameras.dot.state.oh.us/images/CLE/CLE064.jpg",
+     "lat": 41.026,
+     "lon": -81.9015
+    },
+    {
+     "title": "I-71 at I-80 Turnpike",
+     "image": "https://itscameras.dot.state.oh.us/images/CLE/CLE029.jpg",
+     "lat": 41.3389,
+     "lon": -81.8177
+    }
+   ]
+  },
+  {
+   "slug": "i-75-ohio",
+   "name": "I-75 in Ohio",
+   "short": "I-75",
+   "state": "OH",
+   "route": "I-75",
+   "source": "ohgo",
+   "between": "from Cincinnati through Dayton, Lima and Findlay to Toledo and the Michigan line",
+   "order": "south-north",
+   "tz": "America/New_York",
+   "cam_note": "ODOT camera names as published; some ODOT cameras show four views in one image.",
+   "cams": [
+    {
+     "title": "I-75 at I-275",
+     "image": "https://itscameras.dot.state.oh.us/images/artimis/CCTV4002.jpg",
+     "lat": 39.2902,
+     "lon": -84.4416
+    },
+    {
+     "title": "I-75 at SR-73",
+     "image": "https://itscameras.dot.state.oh.us/images/Dayton/I-75_at_SR-73.jpg",
+     "lat": 39.563,
+     "lon": -84.2699
+    },
+    {
+     "title": "I-75 at US-35",
+     "image": "https://itscameras.dot.state.oh.us/images/dayton/I-75_at_US-35.jpg",
+     "lat": 39.7474,
+     "lon": -84.206
+    },
+    {
+     "title": "I-75 at SR-41",
+     "image": "https://itscameras.dot.state.oh.us/images/dayton/I-75_at_SR-41.jpg",
+     "lat": 40.0518,
+     "lon": -84.232
+    },
+    {
+     "title": "I-75 at SR-274",
+     "image": "https://itscameras.dot.state.oh.us/images/Dayton/CCTV1073.jpg",
+     "lat": 40.4385,
+     "lon": -84.169
+    },
+    {
+     "title": "I-75 at US-33",
+     "image": "https://itscameras.dot.state.oh.us/images/D01/D01-023.jpg",
+     "lat": 40.5548,
+     "lon": -84.1699
+    },
+    {
+     "title": "I-75 at US-30 / SR-696",
+     "image": "https://itscameras.dot.state.oh.us/images/D01/I-75_at_US-30.jpg",
+     "lat": 40.8294,
+     "lon": -83.962
+    },
+    {
+     "title": "I-75 at US-224",
+     "image": "https://itscameras.dot.state.oh.us/images/D01/I-75_at_US-224.jpg",
+     "lat": 41.0591,
+     "lon": -83.6687
+    },
+    {
+     "title": "I-75 at US-6",
+     "image": "https://itscameras.dot.state.oh.us/images/toledo/I-75_at_US-6.jpg",
+     "lat": 41.3453,
+     "lon": -83.6237
+    },
+    {
+     "title": "I-75 at Ohio/Michigan Line",
+     "image": "https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Ohio-Michigan_Line.jpg",
+     "lat": 41.7293,
+     "lon": -83.4898
     }
    ]
   }

@@ -331,8 +331,10 @@ def last_modified(url):
 # on all 387 images 2026-12-16). Idaho 511 stamps every answer with the moment we ask, Iowa DOT re-stamps its files: Monida
 # Pass sent its 4:42 AM photo all morning as brand new. Those two get no "lm"; same_since (keep.py seen) covers them.
 # MnDOT's images on public.carsprogram.org (2026-12-22, 37 images): Last-Modified within 0-6 minutes after the time printed on them.
+# ODOT Ohio (itscameras.dot.state.oh.us, 2026-12-26, 3 images): within 1-2 s of the printed time (23:19:52 EST = 04:19:53Z); a
+# dead camera keeps its old Last-Modified (CMH081: Nov 6, 8 KB), so it is greyed, never shown as new.
 TIMED_HOSTS = ("cwwp2.dot.ca.gov", "tripcheck.com", "images.wsdot.wa.gov", "mt.cdn.iteris-atis.com", "www.dot.nd.gov",
-               "public.carsprogram.org")
+               "public.carsprogram.org", "itscameras.dot.state.oh.us")
 RESTAMP = timedelta(minutes=10)  # an image time this much later than our first copy of the same photo is a new stamp, not a new photo
 OLD_IMG_MIN = 30  # an image older than this is greyed, marked "Old image" and never read (pages, read_cams)
 IDAHO_BAR = 0.09  # Idaho 511 adds a black bar with its own clock (9% of the height, under the photo): not part of the photo

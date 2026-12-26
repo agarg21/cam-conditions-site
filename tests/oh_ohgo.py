@@ -138,5 +138,24 @@ check("error body: no incident list", o.statewide(SW, {"incidents": [], "error":
 check("nothing at all", o.statewide(None, None, NOW), None)
 check("only incidents", o.statewide(None, {"lastUpdated": "x", "incidents": []}, NOW)["sites"], [])
 
+# Ohio build 1c: a road page's share (route=) of the same files
+INC = {"lastUpdated": "x", "incidents": [
+    {"routeName": "I-70 West", "roadStatus": "Closed", "description": "I-70 CLOSED westbound."},
+    {"routeName": "I-71 North", "roadStatus": "Partially Closed", "description": "Right lane closed."},
+    {"routeName": "I-270 North", "roadStatus": "Closed", "description": "I-270 closed."}]}
+SW70 = {"sites": SW["sites"] + [site(7, ("A", "Unknown", "2026-12-25T19:10:02"), loc="D07 X MOT IR70 2.00- IR70 @ IR75"),
+                                site(8, ("A", "Snow Watch", "2026-12-25T19:10:02"), loc="D08 X FRA IR270 1.00- IR270 @ IR70")]}
+r70 = o.statewide(SW70, INC, NOW, route="I-70")
+check("road: its sites only (not I-270 at I-70)", [x["id"] for x in r70["sites"]], ["5"])
+check("road: total = sites on the road", r70["total"], 2)
+check("road: Unknown on the road is no current reading", r70["none"], 1)
+check("road: its closures only", [r["route"] for r in r70["closed"]], ["I-70"])
+check("road: other road's partial left out", r70["partial"], [])
+r71 = o.statewide(SW70, INC, NOW, route="I-71")
+check("road with no sensor sites", (r71["sites"], r71["total"], r71["none"]), ([], 0, 0))
+check("road: partial kept", [r["route"] for r in r71["partial"]], ["I-71"])
+check("nothing loaded: hub still says so", (o.nothing()["wx"], o.nothing()["inc"], o.nothing()["sites"]), (False, False, []))
+check("hub unchanged by the road filter", [x["id"] for x in o.statewide(SW70, INC, NOW)["sites"]], ["8", "3", "6", "5"])
+
 print(f"oh_ohgo: {bad} wrong" if bad else "oh_ohgo: all right")
 sys.exit(1 if bad else 0)

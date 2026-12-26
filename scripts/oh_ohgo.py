@@ -182,14 +182,19 @@ def sensor_level(w):
 RANK = {"snowice": 0, "watch": 1, "caution": 2, "unknown": 3, "clear": 4}
 
 
-def statewide(wx, inc, now):
+def statewide(wx, inc, now, route=None):
     """What /states/ohio/ says, from ohgo_wx.json and ohgo_incidents.json (either may be None):
     sites with a current surface reading (worst sensor first; a reading older than SENSOR_MAX or 'Unknown' is no current
-    reading, never dry), closures and partial closures in ODOT's words, and counts. None when neither file is there."""
+    reading, never dry), closures and partial closures in ODOT's words, and counts. None when neither file is there.
+    route ('I-70'): only the sensor sites and incidents ODOT places on that route (an Ohio road page, build 1c); 'total' is
+    then the sites on it. A site or incident whose route we cannot read is on no road page (the hub still lists it)."""
     if not wx and not inc:
         return None
-    sites, none, no_sensor = [], 0, 0
+    road, sites, none, no_sensor, total = route, [], 0, 0, 0  # 'route' is reused for each site's own route below
     for s in (wx or {}).get("sites") or []:
+        if road and place(s.get("location"))[0] != road:
+            continue
+        total += 1
         cur = []
         for x in s.get("surface") or []:
             t = local_time(x.get("t")) if x.get("t") else None
@@ -216,6 +221,14 @@ def statewide(wx, inc, now):
         st = (r.get("roadStatus") or "").lower()
         row = {k: r.get(k) for k in ("routeName", "direction", "category", "roadStatus", "location", "description")}
         row["route"] = route_words(re.split(r"\s+(?:North|South|East|West|Both)\b", r.get("routeName") or "")[0]) or None
+        if road and row["route"] != road:
+            continue
         (partial if re.search(r"partial|lane|ramp|restrict", st) else closed if "clos" in st else other).append(row)
-    return {"sites": sites, "cls": cls, "none": none, "no_sensor": no_sensor, "total": len((wx or {}).get("sites") or []),
+    return {"sites": sites, "cls": cls, "none": none, "no_sensor": no_sensor, "total": total,
             "wx": bool(wx), "inc": bool(inc) and not (inc or {}).get("error"), "closed": closed, "partial": partial, "other": other}
+
+
+def nothing():
+    """statewide()'s answer when neither OHGO file loaded: the hub still stands (its road pages link to it) and says so."""
+    return {"sites": [], "cls": {}, "none": 0, "no_sensor": 0, "total": 0, "wx": False, "inc": False,
+            "closed": [], "partial": [], "other": []}
