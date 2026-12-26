@@ -154,6 +154,7 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D55 (2026-12-26 14:3xZ, operator, Q9 owner ask 12-26) May Claude in chat register a GA4 custom dimension 'In-app browser' (event scope, parameter in_app) on property 571290093, as with time_bucket on 12-24? The tag sends it on page_view from 21e9ab5 (live 12-26 14:3xZ); GA fills it only from registration, so Direct-by-app needs it. Recommend YES.
 - D54 Approved (owner 2026-12-25 12:38Z, 'we can go in another sprint to make these pages'): hourly sprint (odd hours too) extended to 2027-01-05 00:00Z. Order: Utah (UDOT_KEY: Cottonwood canyons, Parleys, I-80, I-15/I-70 passes + /states/utah/), Alaska (AK511_KEY), Ohio (OHGO_KEY), Missouri hub, Nevada/Arizona when keys arrive, then hidden Colorado pages (D50), then the Dec 26-27 measures and low-CTR pages. One state's build per run; the same QA, persona and live checks.
 - D51/D52/D53 ANSWERED YES (owner 2026-12-25 07:32Z, 'Yes to all'):
   - D52: build Wisconsin, South Dakota and Nebraska road-condition hubs from Iowa DOT's CC BY 4.0 Midwest layer now (credit Iowa DOT and the state DOT, the state's disclaimer, link its 511 site, take a page down at once if the state asks). No state cameras until that state's own consent/feed.
