@@ -969,6 +969,38 @@ def ohio():
                   f"{phone.sub('[phone]', str(r.get('description')))[:220]}")
 
 
+def ohio_cams():
+    """2026-12-26: every OHGO camera on an interstate or US route (public metadata only) + RWIS sites, to pick Ohio build 1."""
+    key = os.environ.get("OHGO_KEY")
+    if not key:
+        print("OHGO_KEY not set; skipping Ohio cams")
+        return
+    hdr = {"Authorization": "APIKEY " + key}
+    st, body = get("https://publicapi.ohgo.com/api/v1/cameras?page-all=true", headers=hdr)
+    print(f"\n=== Ohio camera list: HTTP {st}")
+    if st != 200:
+        return
+    rows = []
+    for c in json.loads(body).get("results", []):
+        for v in c.get("cameraViews") or []:
+            r = str(v.get("mainRoute") or "")
+            m = re.match(r"^(I|US)-\d+", r)
+            if m:
+                rows.append((m.group(0), c.get("latitude"), c.get("longitude"), c.get("id"), r, v.get("largeUrl")))
+    rows.sort(key=lambda x: (x[0], -(x[1] or 0)))
+    print(f"  {len(rows)} views on I-/US- routes (route | id | lat,lon | mainRoute | url)")
+    for rt, la, lo, i, r, u in rows:
+        print(f"  CAM {rt} | {i} | {la:.4f},{lo:.4f} | {r} | {u}".replace(key, "KEY"))
+    st, body = get("https://publicapi.ohgo.com/api/v1/weather-sensor-sites?page-all=true", headers=hdr)
+    print(f"\n=== Ohio weather sites: HTTP {st}")
+    if st == 200:
+        for w in json.loads(body).get("results", []):
+            ss = [(s.get("name"), s.get("status"), s.get("lastUpdate")) for s in (w.get("surfaceSensors") or [])]
+            print(f"  WX {w.get('id')} | {w.get('latitude'):.4f},{w.get('longitude'):.4f} | {w.get('description')} | {ss[:4]}".replace(key, "KEY"))
+    st, body = get("https://publicapi.ohgo.com/api/v1/incidents?page-all=true", headers=hdr)
+    print(f"\n=== Ohio incidents: HTTP {st}; " + (f"{len(json.loads(body).get('results', []))} rows; first {json.dumps(json.loads(body).get('results', [])[:1])[:600]}" if st == 200 else ""))
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -977,9 +1009,9 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
-    # 2026-12-25 22Z: Ohio only (the others: utah_events, utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
+    # 2026-12-26 00Z: Ohio camera list only (2026-12-25 22Z: ohio; the others: utah_events, utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
     # wsdot, idaho, idaho_joins, oregon, corridors)
-    for fn in (ohio,):
+    for fn in (ohio_cams,):
         try:
             fn()
         except Exception as e:
