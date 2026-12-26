@@ -44,6 +44,7 @@ jobs:
           IDAHO511_KEY: ${{ secrets.IDAHO511_KEY }}
           ODOT_KEY: ${{ secrets.ODOT_KEY }}
           UDOT_KEY: ${{ secrets.UDOT_KEY }}
+          OHGO_KEY: ${{ secrets.OHGO_KEY }}
         run: python3 scripts/collect.py
       - name: Install Hugging Face client
         continue-on-error: true

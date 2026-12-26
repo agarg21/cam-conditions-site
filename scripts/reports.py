@@ -23,6 +23,7 @@ from datetime import datetime, timedelta
 import ca_roads
 import closures
 import midwest
+import oh_ohgo
 import signs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,6 +65,7 @@ SHAPE = {
     **{f: (lambda d, st=st: not d.get("error") and d["per_state"].get(st, {}).get("total", 0) > 100) for f, st in midwest.FILES.items()},
     **{f: (lambda d: not d.get("error") and bool(d["edited"])) for f in midwest.META_FILES},  # IDOT's layer time (D53)
     "nd_alerts.json": lambda d: isinstance(d["features"], list),
+    **oh_ohgo.SHAPE,  # ODOT Ohio OHGO (D54): 165 sensor sites; no incident is an answer
 }
 
 

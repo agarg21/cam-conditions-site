@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""ODOT OHGO feeds as collect.py keeps them (no network): missing-value codes become None, sensor times are Ohio local time,
+no sentence with a phone number, email or link survives, the key never sits in a URL, and the usable-answer rules.
+Run after touching scripts/oh_ohgo.py or the Ohio lines of collect.py."""
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "scripts"))
+import collect  # noqa: E402
+import oh_ohgo as o  # noqa: E402
+import reports  # noqa: E402
+
+bad = 0
+
+
+def check(what, got, want):
+    global bad
+    if got != want:
+        bad += 1
+        print(f"WRONG {what}: got {got!r}, want {want!r}")
+
+
+# weather-sensor-sites in the 2026-12-25 shape (docs/discovery/feeds.txt)
+WX = {"lastUpdated": "2026-12-26T00:17:52.1Z", "results": [
+    {"links": [{"href": "https://publicapi.ohgo.com/api/v1/weather-sensor-sites/200001", "rel": "self"}], "id": "200001",
+     "latitude": 40.7332, "longitude": -83.8236, "location": "D01 OH002F HAR SR235 16.00- SR235 @ SR309", "description": "",
+     "severe": False, "condition": "", "averageAirTemperature": "31.5",
+     "atmosphericSensors": [{"airTemperature": 31.5, "dewpointTemperature": 28.0, "humidity": 80, "averageWindSpeed": 5.0,
+                             "maximumWindSpeed": 9.0, "windDirection": "W", "pressure": -9999999, "precipitation": "None",
+                             "precipitationRate": -9999999, "precipitationAccumulation": -1, "precipitationintensity": "None",
+                             "visibility": -1, "lastUpdate": "2026-12-25T19:10:02"}],
+     "surfaceSensors": [{"name": "SR309 EB Roadway", "status": "Unknown", "surfaceTemperature": -9999999,
+                         "subSurfaceTemperature": -9999999.0, "lastUpdate": "2026-12-25T19:10:02"},
+                        {"name": "I-75 NB Roadway", "status": "Snow Watch", "surfaceTemperature": 30, "lastUpdate": "2026-12-25T19:10:02"}]}]
+      + [{"id": str(i), "latitude": 40.0, "longitude": -83.0, "location": f"site {i}", "surfaceSensors": []} for i in range(120)]}
+s = o.slim_wx(WX)
+site = s["sites"][0]
+check("site fields", sorted(site), ["air", "atm", "condition", "id", "lat", "location", "lon", "severe", "surface"])
+check("no links kept", "links" in json.dumps(s), False)
+check("empty condition", site["condition"], None)
+check("air from a string", site["air"], 31.5)
+check("missing surface temp", site["surface"][0]["temp"], None)
+check("Unknown kept as ODOT's word (pages never show it as dry)", site["surface"][0]["status"], "Unknown")
+check("Snow Watch", (site["surface"][1]["status"], site["surface"][1]["temp"]), ("Snow Watch", 30))
+check("precipitation 'None' word", site["atm"][0]["precip"], None)
+check("visibility -1", site["atm"][0]["visibility"], None)
+check("usable wx (121 sites)", reports.usable(o.WX_FILE, s), True)
+check("a short wx list is not an answer", reports.usable(o.WX_FILE, o.slim_wx({"results": WX["results"][:5]})), False)
+check("an error body is not an answer", reports.usable(o.WX_FILE, o.slim_wx({"message": "Unauthorized"})), False)
+
+# sensor times: Ohio local (EST in December): 19:10:02 local = 00:10:02Z next day
+t = o.local_time("2026-12-25T19:10:02")
+check("local time", t.astimezone(timezone.utc), datetime(2026, 12, 26, 0, 10, 2, tzinfo=timezone.utc))
+check("summer time is EDT", o.local_time("2026-07-01T12:00:00").astimezone(timezone.utc).hour, 16)
+check("bad time", o.local_time("garbage"), None)
+
+# incidents: ODOT's sentence kept, private sentences dropped
+INC = {"lastUpdated": "2026-12-25T22:18:11Z", "results": [
+    {"id": "1", "latitude": 41.6, "longitude": -83.5, "category": "Other Incident", "direction": "Both Directions",
+     "routeName": "SR-2", "roadStatus": "Closed", "location": "SR-2 Westbound.", "links": [{"href": "x", "rel": "self"}],
+     "description": "SR-2 CLOSED in BOTH DIRECTIONS at Holloway Rd (MM: 9.1), due to utility emergency other incident. Use alternate route.",
+     "roadClosureDetails": None},
+    {"id": "2", "category": "Crash", "roadStatus": "Open", "routeName": "I-71",
+     "description": "Crash on I-71 NB at MM 120. Call 614-555-0100 for info. Details at https://www.ohgo.com/x\nContact jdoe@dot.ohio.gov",
+     "roadClosureDetails": {"closureType": "Lane", "note": "Crew lead 6145550100.", "points": [1, 2]}}]}
+inc = o.slim_incidents(INC)["incidents"]
+check("closure sentence kept", inc[0]["description"],
+      "SR-2 CLOSED in BOTH DIRECTIONS at Holloway Rd (MM: 9.1), due to utility emergency other incident. Use alternate route.")
+check("road status", (inc[0]["roadStatus"], inc[0]["routeName"], inc[0]["closure"]), ("Closed", "SR-2", None))
+check("phone, link and email sentences dropped", inc[1]["description"], "Crash on I-71 NB at MM 120.")
+check("closure details: scalars only, private text dropped", inc[1]["closure"], {"closureType": "Lane", "note": None})
+check("no incident is an answer", reports.usable(o.INC_FILE, o.slim_incidents({"lastUpdated": "2026-12-26T00:17:52Z", "results": []})), True)
+check("an error body is not an answer", reports.usable(o.INC_FILE, {"message": "Unauthorized"}), False)
+check("a slimmed 200 error body is not an answer", reports.usable(o.INC_FILE, o.slim_incidents({"message": "Authorization has been denied"})), False)
+check("collect's slimmed error body is not an answer",
+      reports.usable(o.INC_FILE, json.loads(collect.slim(o.INC_FILE, b'{"message":"denied"}', set()))), False)
+for raw, want in (("Lane closed. Project contact: John Smith, ODOT District 4.", "Lane closed."),
+                  ("Shoulder work.\nCrew lead Jane Doe", "Shoulder work."),
+                  ("Bridge work. Supervisor: Bob Roe on site.", "Bridge work."),
+                  ("Lanes closed near St. Clairsville.", "Lanes closed near St. Clairsville."),
+                  ("Lane closed while crew repairs guardrail. SR-2 CLOSED in BOTH DIRECTIONS at Holloway Rd.",
+                   "Lane closed while crew repairs guardrail. SR-2 CLOSED in BOTH DIRECTIONS at Holloway Rd."),
+                  ("Utility crew on scene. Use alternate route.", "Utility crew on scene. Use alternate route."),
+                  ("Bridge inspection; inspector on site. Right lane closed.", "Bridge inspection; inspector on site. Right lane closed."),
+                  ("Right lane closed. Contact John Smith with questions. Use caution.", "Right lane closed. Use caution.")):
+    check(f"clean {raw!r}", o.clean(raw), want)
+check("NaN air temperature", o.slim_wx({"results": [{"averageAirTemperature": "NaN"}]})["sites"][0]["air"], None)
+check("a Z time is UTC", o.local_time("2026-12-26T00:17:52.1Z").astimezone(timezone.utc).hour, 0)
+
+# collect.py: key only in the header, both files slimmed
+os.environ["OHGO_KEY"] = "SECRETKEY123"
+for k in ("IDAHO511_KEY", "UDOT_KEY", "ODOT_KEY"):
+    os.environ.pop(k, None)
+fd = collect.keyed_feeds()
+check("two Ohio feeds", sorted(k for k in fd if k.startswith("ohgo_")), ["ohgo_incidents.json", "ohgo_wx.json"])
+check("key never in a URL", any("SECRETKEY123" in v[0] for v in fd.values()), False)
+check("key in the Authorization header", fd["ohgo_wx.json"][1].get("Authorization"), "APIKEY SECRETKEY123")
+check("collect slims wx", json.loads(collect.slim("ohgo_wx.json", json.dumps(WX).encode(), set()))["sites"][0]["surface"][0]["temp"], None)
+check("collect slims incidents", "614-555" in collect.slim("ohgo_incidents.json", json.dumps(INC).encode(), set()).decode(), False)
+check("in SLIM", set(o.FILES) <= collect.SLIM, True)
+
+print(f"oh_ohgo: {bad} wrong" if bad else "oh_ohgo: all right")
+sys.exit(1 if bad else 0)

@@ -13,6 +13,7 @@ Writes to out/<UTC date>/<UTC time>/:
   udot_roadconditions.json      UDOT road-condition segments, polylines dropped (needs UDOT_KEY)
   udot_mountainpasses.json      UDOT mountain passes with their road-weather (RWIS) sensor reading (needs UDOT_KEY)
   udot_events.json              UDOT events: crashes, closures, road work (needs UDOT_KEY; slimmed by ut_events.slim: no comments, contacts, phones)
+  ohgo_wx.json, ohgo_incidents.json  ODOT OHGO road-weather sensor sites and incidents, Ohio (needs OHGO_KEY; slimmed by oh_ohgo.slim)
   mdt_road_conditions.json      MDT (511MT) road-condition code per highway segment (public, no key)
   iowa_winter_driving.json      Iowa DOT (511ia.org) winter driving segments for the corridors' routes (public, no key; D13)
   mn_winter_driving.json        MnDOT (511mn.org) winter driving segments statewide (public, no key; OWNER D46)
@@ -44,6 +45,7 @@ import id_events
 import ia_events
 import midwest
 import mn_events
+import oh_ohgo
 import or_incidents
 import ut_events
 
@@ -91,7 +93,7 @@ MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 51
 # call them), no faster than every 5 minutes (we run every ~15). Geometry is dropped: pages need only the attributes.
 ND_FEEDS = {"nd_roads.json": "https://travelfiles.dot.nd.gov/geojson_nc/roads.json",
             "nd_alerts.json": "https://travelfiles.dot.nd.gov/geojson_nc/alerts.json"}
-SLIM = {*ND_FEEDS, "udot_roadconditions.json", "udot_events.json", "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json", *midwest.FILES, *midwest.META_FILES}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
+SLIM = {*ND_FEEDS, "udot_roadconditions.json", "udot_events.json", "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json", *midwest.FILES, *midwest.META_FILES, *oh_ohgo.FILES}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
 IOWA_GRAPHQL = "https://511ia.org/api/graphql"  # what 511ia.org's map reads (CARS); D13 consent covers road-condition wording
 IOWA_QUERY = ("query MapFeatures($input: MapFeaturesArgs!) { mapFeaturesQuery(input: $input) { mapFeatures "
               "{ bbox tooltip uri ... on Event { title description priority color } } error { message type } } }")
@@ -171,6 +173,8 @@ def slim(fname, body, routes):
         return json.dumps(ia_events.slim_extents(d), separators=(",", ":")).encode()
     if fname in midwest.FILES:
         return json.dumps(midwest.slim(d), separators=(",", ":")).encode()
+    if fname in oh_ohgo.FILES:  # OWNER D54 Ohio: no links, no missing-value codes, no private sentences
+        return json.dumps(oh_ohgo.slim(fname, d), separators=(",", ":")).encode()
     if fname in midwest.META_FILES:
         return json.dumps(midwest.slim_meta(d), separators=(",", ":")).encode()
     feats = d.get("features") or []
@@ -212,6 +216,8 @@ def keyed_feeds():
     if os.environ.get("UDOT_KEY"):
         for ep in ("roadconditions", "mountainpasses", "event"):  # 3 keyed calls per collect (UDOT allows 10 per 60 s)
             feeds[f"udot_{ep}s.json" if ep == "event" else f"udot_{ep}.json"] = (UDOT_API.format(ep=ep, key=os.environ["UDOT_KEY"]), {})
+    if os.environ.get("OHGO_KEY"):  # ODOT Ohio (OWNER D54): 2 keyed calls per collect, key in the Authorization header
+        feeds.update(oh_ohgo.feeds(os.environ["OHGO_KEY"]))
     if os.environ.get("ODOT_KEY"):
         hdr = {"Ocp-Apim-Subscription-Key": os.environ["ODOT_KEY"]}
         feeds["odot_rw_reports.json"] = (ODOT_API.format(path="RW/Reports"), hdr)
