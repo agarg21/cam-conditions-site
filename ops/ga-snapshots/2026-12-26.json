@@ -3,7 +3,7 @@
   "site": "conditions-now",
   "visibility": "public-summary",
   "property": "properties/571290093",
-  "collected_at": "2026-12-26T14:25:49.970Z",
+  "collected_at": "2026-12-26T16:37:43.499Z",
   "custom": {
     "section": "customEvent:section",
     "page_type": "customEvent:page_type",
@@ -1092,31 +1092,31 @@
       "start": "2026-12-22",
       "end": "2026-12-26",
       "totals": {
-        "sessions": 859,
-        "screenPageViews": 1120,
-        "engagedSessions": 473,
-        "userEngagementDuration": 36905,
-        "activeUsers": 679
+        "sessions": 871,
+        "screenPageViews": 1132,
+        "engagedSessions": 476,
+        "userEngagementDuration": 37117,
+        "activeUsers": 688
       },
       "channels": [
         {
           "sessionDefaultChannelGroup": "Direct",
-          "sessions": 530,
-          "engagedSessions": 247
+          "sessions": 540,
+          "engagedSessions": 250
         },
         {
           "sessionDefaultChannelGroup": "Organic Search",
-          "sessions": 165,
+          "sessions": 166,
           "engagedSessions": 122
         },
         {
           "sessionDefaultChannelGroup": "AI Assistant",
-          "sessions": 159,
+          "sessions": 160,
           "engagedSessions": 103
         },
         {
           "sessionDefaultChannelGroup": "Unassigned",
-          "sessions": 25,
+          "sessions": 26,
           "engagedSessions": 1
         },
         {
@@ -1128,27 +1128,27 @@
       "page_kinds": [
         {
           "kind": "pass",
-          "screenPageViews": 508,
-          "sessions": 403,
-          "engagedSessions": 265,
-          "userEngagementDuration": 18525,
-          "avg_engagement_s_per_view": 36
+          "screenPageViews": 512,
+          "sessions": 407,
+          "engagedSessions": 266,
+          "userEngagementDuration": 18695,
+          "avg_engagement_s_per_view": 37
         },
         {
           "kind": "road",
-          "screenPageViews": 280,
-          "sessions": 266,
-          "engagedSessions": 127,
-          "userEngagementDuration": 8974,
+          "screenPageViews": 282,
+          "sessions": 268,
+          "engagedSessions": 128,
+          "userEngagementDuration": 9001,
           "avg_engagement_s_per_view": 32
         },
         {
           "kind": "state_cameras",
-          "screenPageViews": 238,
-          "sessions": 217,
-          "engagedSessions": 133,
-          "userEngagementDuration": 7592,
-          "avg_engagement_s_per_view": 32
+          "screenPageViews": 244,
+          "sessions": 223,
+          "engagedSessions": 134,
+          "userEngagementDuration": 7607,
+          "avg_engagement_s_per_view": 31
         },
         {
           "kind": "home",
@@ -1170,10 +1170,10 @@
       "pages": [
         {
           "pagePath": "/states/california/cameras/",
-          "sessions": 208,
-          "screenPageViews": 229,
-          "engagedSessions": 126,
-          "userEngagementDuration": 7416,
+          "sessions": 214,
+          "screenPageViews": 235,
+          "engagedSessions": 127,
+          "userEngagementDuration": 7431,
           "avg_engagement_s_per_view": 32
         },
         {
@@ -1202,11 +1202,11 @@
         },
         {
           "pagePath": "/passes/donner-pass/",
-          "sessions": 28,
-          "screenPageViews": 36,
+          "sessions": 29,
+          "screenPageViews": 37,
           "engagedSessions": 18,
-          "userEngagementDuration": 1380,
-          "avg_engagement_s_per_view": 38
+          "userEngagementDuration": 1382,
+          "avg_engagement_s_per_view": 37
         },
         {
           "pagePath": "/passes/lookout-pass/",
@@ -1217,20 +1217,20 @@
           "avg_engagement_s_per_view": 46
         },
         {
+          "pagePath": "/passes/siskiyou-summit/",
+          "sessions": 29,
+          "screenPageViews": 33,
+          "engagedSessions": 19,
+          "userEngagementDuration": 1337,
+          "avg_engagement_s_per_view": 41
+        },
+        {
           "pagePath": "/roads/i-84-idaho/",
           "sessions": 32,
           "screenPageViews": 32,
           "engagedSessions": 6,
           "userEngagementDuration": 309,
           "avg_engagement_s_per_view": 10
-        },
-        {
-          "pagePath": "/passes/siskiyou-summit/",
-          "sessions": 27,
-          "screenPageViews": 31,
-          "engagedSessions": 18,
-          "userEngagementDuration": 1169,
-          "avg_engagement_s_per_view": 38
         },
         {
           "pagePath": "/passes/hatchet-mountain-pass/",
@@ -1241,20 +1241,20 @@
           "avg_engagement_s_per_view": 33
         },
         {
+          "pagePath": "/roads/highway-50/",
+          "sessions": 26,
+          "screenPageViews": 27,
+          "engagedSessions": 5,
+          "userEngagementDuration": 196,
+          "avg_engagement_s_per_view": 7
+        },
+        {
           "pagePath": "/roads/i-82-washington/",
           "sessions": 26,
           "screenPageViews": 26,
           "engagedSessions": 1,
           "userEngagementDuration": 71,
           "avg_engagement_s_per_view": 3
-        },
-        {
-          "pagePath": "/roads/highway-50/",
-          "sessions": 24,
-          "screenPageViews": 25,
-          "engagedSessions": 4,
-          "userEngagementDuration": 169,
-          "avg_engagement_s_per_view": 7
         },
         {
           "pagePath": "/roads/us-95-idaho/",
@@ -1713,6 +1713,14 @@
           "avg_engagement_s_per_view": 7
         },
         {
+          "pagePath": "/passes/soldier-summit/",
+          "sessions": 2,
+          "screenPageViews": 2,
+          "engagedSessions": 1,
+          "userEngagementDuration": 18,
+          "avg_engagement_s_per_view": 9
+        },
+        {
           "pagePath": "/passes/stage-road-pass/",
           "sessions": 1,
           "screenPageViews": 2,
@@ -1801,14 +1809,6 @@
           "avg_engagement_s_per_view": 22
         },
         {
-          "pagePath": "/passes/soldier-summit/",
-          "sessions": 1,
-          "screenPageViews": 1,
-          "engagedSessions": 1,
-          "userEngagementDuration": 18,
-          "avg_engagement_s_per_view": 18
-        },
-        {
           "pagePath": "/passes/willow-creek-summit/",
           "sessions": 1,
           "screenPageViews": 1,
@@ -1843,38 +1843,38 @@
       ],
       "short_sessions": {
         "under_s": 2,
-        "sessions": 935,
-        "short": 325,
-        "sessions_in_single_rows": 677,
+        "sessions": 948,
+        "short": 331,
+        "sessions_in_single_rows": 683,
         "channels": [
           {
             "channel": "Direct",
-            "sessions": 558,
-            "engagedSessions": 275,
-            "short": 214,
+            "sessions": 568,
+            "engagedSessions": 278,
+            "short": 218,
             "short_by_landing_kind": {
               "home": 14,
-              "road": 46,
-              "state_cameras": 68,
+              "road": 47,
+              "state_cameras": 70,
               "other": 14,
-              "pass": 66,
+              "pass": 67,
               "state": 6
             }
           },
           {
             "channel": "AI Assistant",
-            "sessions": 176,
+            "sessions": 177,
             "engagedSessions": 120,
-            "short": 55,
+            "short": 56,
             "short_by_landing_kind": {
               "road": 23,
-              "pass": 29,
+              "pass": 30,
               "other": 3
             }
           },
           {
             "channel": "Organic Search",
-            "sessions": 174,
+            "sessions": 175,
             "engagedSessions": 131,
             "short": 48,
             "short_by_landing_kind": {
@@ -1887,11 +1887,11 @@
           },
           {
             "channel": "Unassigned",
-            "sessions": 26,
+            "sessions": 27,
             "engagedSessions": 1,
-            "short": 8,
+            "short": 9,
             "short_by_landing_kind": {
-              "other": 6,
+              "other": 7,
               "state_cameras": 2
             }
           },
@@ -1908,32 +1908,32 @@
         {
           "page_type": "pass",
           "section": "status",
-          "events": 389,
-          "seconds_raw": 7940,
-          "seconds": 7940,
+          "events": 390,
+          "seconds_raw": 7943,
+          "seconds": 7943,
           "rows_over_cap": 0,
           "avg_s": 20,
-          "reach_pct": 77
+          "reach_pct": 76
         },
         {
           "page_type": "pass",
           "section": "summit_camera",
-          "events": 370,
-          "seconds_raw": 10575,
-          "seconds": 7447,
+          "events": 371,
+          "seconds_raw": 10578,
+          "seconds": 7450,
           "rows_over_cap": 1,
           "avg_s": 20,
-          "reach_pct": 73
+          "reach_pct": 72
         },
         {
           "page_type": "state_cameras",
           "section": "cameras",
-          "events": 146,
-          "seconds_raw": 4362,
-          "seconds": 4362,
+          "events": 147,
+          "seconds_raw": 4368,
+          "seconds": 4368,
           "rows_over_cap": 0,
           "avg_s": 30,
-          "reach_pct": 61
+          "reach_pct": 60
         },
         {
           "page_type": "pass",
@@ -1968,9 +1968,9 @@
         {
           "page_type": "road",
           "section": "status",
-          "events": 214,
-          "seconds_raw": 2903,
-          "seconds": 2903,
+          "events": 215,
+          "seconds_raw": 2931,
+          "seconds": 2931,
           "rows_over_cap": 0,
           "avg_s": 14,
           "reach_pct": 76
@@ -1998,12 +1998,12 @@
         {
           "page_type": "state_cameras",
           "section": "board",
-          "events": 111,
-          "seconds_raw": 1496,
-          "seconds": 1496,
+          "events": 113,
+          "seconds_raw": 1503,
+          "seconds": 1503,
           "rows_over_cap": 0,
           "avg_s": 13,
-          "reach_pct": 47
+          "reach_pct": 46
         },
         {
           "page_type": "road",
@@ -2106,12 +2106,12 @@
       "page_time": [
         {
           "key": "state_cameras",
-          "n": 146,
+          "n": 151,
           "buckets": {
             "40-90": 35,
-            "10-20": 29,
+            "10-20": 30,
+            "5-10": 24,
             "2-5": 23,
-            "5-10": 20,
             "20-40": 16,
             "90-180": 11,
             "0-2": 8,
@@ -2120,13 +2120,13 @@
         },
         {
           "key": "pass",
-          "n": 127,
+          "n": 128,
           "buckets": {
             "40-90": 27,
             "20-40": 21,
             "0-2": 18,
             "5-10": 18,
-            "2-5": 13,
+            "2-5": 14,
             "90-180": 13,
             "10-20": 11,
             "180-600": 6
@@ -2134,11 +2134,11 @@
         },
         {
           "key": "road",
-          "n": 82,
+          "n": 83,
           "buckets": {
             "2-5": 42,
             "40-90": 9,
-            "20-40": 7,
+            "20-40": 8,
             "5-10": 7,
             "10-20": 5,
             "0-2": 4,
@@ -2175,11 +2175,11 @@
       "section_buckets": [
         {
           "key": "pass/summit_camera",
-          "n": 134,
+          "n": 135,
           "buckets": {
             "10-20": 38,
             "5-10": 36,
-            "2-5": 25,
+            "2-5": 26,
             "20-40": 20,
             "40-90": 13,
             "90-180": 2
@@ -2187,10 +2187,10 @@
         },
         {
           "key": "pass/status",
-          "n": 132,
+          "n": 133,
           "buckets": {
             "5-10": 35,
-            "2-5": 32,
+            "2-5": 33,
             "10-20": 27,
             "20-40": 20,
             "40-90": 13,
@@ -2200,11 +2200,11 @@
         },
         {
           "key": "state_cameras/cameras",
-          "n": 110,
+          "n": 111,
           "buckets": {
             "2-5": 30,
             "40-90": 22,
-            "5-10": 21,
+            "5-10": 22,
             "10-20": 15,
             "20-40": 13,
             "90-180": 9
@@ -2212,23 +2212,23 @@
         },
         {
           "key": "state_cameras/board",
-          "n": 88,
+          "n": 90,
           "buckets": {
-            "5-10": 32,
+            "5-10": 33,
             "10-20": 21,
-            "2-5": 19,
+            "2-5": 20,
             "20-40": 10,
             "40-90": 6
           }
         },
         {
           "key": "road/status",
-          "n": 87,
+          "n": 88,
           "buckets": {
             "2-5": 51,
             "5-10": 13,
             "10-20": 8,
-            "20-40": 7,
+            "20-40": 8,
             "40-90": 7,
             "90-180": 1
           }
