@@ -4,7 +4,7 @@
   "property": "sc-domain:conditionsnow.com",
   "visibility": "public-summary",
   "collection_mode": "search-console-api-readonly",
-  "collected_at": "2026-12-26T16:18:51.541Z",
+  "collected_at": "2026-12-26T16:25:30.951Z",
   "data_through": "2026-12-24",
   "requested_period_end": "2026-12-24",
   "completeness": "finalized-conservative",
@@ -3242,6 +3242,608 @@
           "page_fetch_state": "SUCCESSFUL",
           "robots_txt_state": "ALLOWED",
           "last_crawl_time": "2026-12-22T03:19:37Z"
+        }
+      ]
+    },
+    "low_ctr_pages": {
+      "note": "impressions >= 300, position <= 15, CTR < 1.5%; families from 2562 query x page rows (GSC omits anonymized queries); families overlap; no query text kept",
+      "pages": [
+        {
+          "url": "https://conditionsnow.com/",
+          "clicks": 29,
+          "impressions": 2165,
+          "ctr_percent": 1.34,
+          "average_position": 11.43,
+          "impressions_in_query_rows": 273,
+          "families": [
+            {
+              "family": "pass / summit / hill (any)",
+              "clicks": 2,
+              "impressions": 264,
+              "ctr_percent": 0.76,
+              "average_position": 30.6
+            },
+            {
+              "family": "road conditions / report",
+              "clicks": 1,
+              "impressions": 185,
+              "ctr_percent": 0.54,
+              "average_position": 30.5
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 1,
+              "impressions": 56,
+              "ctr_percent": 1.79,
+              "average_position": 16.6
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 0,
+              "impressions": 38,
+              "ctr_percent": 0,
+              "average_position": 41.3
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 18,
+              "ctr_percent": 0,
+              "average_position": 11.4
+            },
+            {
+              "family": "interstate or highway number",
+              "clicks": 0,
+              "impressions": 15,
+              "ctr_percent": 0,
+              "average_position": 39.1
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 13,
+              "ctr_percent": 0,
+              "average_position": 63.5
+            },
+            {
+              "family": "chains / traction",
+              "clicks": 0,
+              "impressions": 9,
+              "ctr_percent": 0,
+              "average_position": 6.8
+            },
+            {
+              "family": "weather / forecast / snow",
+              "clicks": 0,
+              "impressions": 3,
+              "ctr_percent": 0,
+              "average_position": 14
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/passes/bozeman-pass/",
+          "clicks": 13,
+          "impressions": 1516,
+          "ctr_percent": 0.86,
+          "average_position": 9.18,
+          "impressions_in_query_rows": 363,
+          "families": [
+            {
+              "family": "pass / summit / hill (any)",
+              "clicks": 2,
+              "impressions": 348,
+              "ctr_percent": 0.57,
+              "average_position": 11.9
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 169,
+              "ctr_percent": 0,
+              "average_position": 9.2
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 0,
+              "impressions": 121,
+              "ctr_percent": 0,
+              "average_position": 12.2
+            },
+            {
+              "family": "road conditions / report",
+              "clicks": 1,
+              "impressions": 56,
+              "ctr_percent": 1.79,
+              "average_position": 17.3
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 0,
+              "impressions": 31,
+              "ctr_percent": 0,
+              "average_position": 14.1
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 13,
+              "ctr_percent": 0,
+              "average_position": 33.3
+            },
+            {
+              "family": "weather / forecast / snow",
+              "clicks": 1,
+              "impressions": 2,
+              "ctr_percent": 50,
+              "average_position": 27.5
+            },
+            {
+              "family": "interstate or highway number",
+              "clicks": 0,
+              "impressions": 1,
+              "ctr_percent": 0,
+              "average_position": 35
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/roads/highway-88/",
+          "clicks": 2,
+          "impressions": 709,
+          "ctr_percent": 0.28,
+          "average_position": 11.1,
+          "impressions_in_query_rows": 158,
+          "families": [
+            {
+              "family": "interstate or highway number",
+              "clicks": 0,
+              "impressions": 139,
+              "ctr_percent": 0,
+              "average_position": 20.1
+            },
+            {
+              "family": "road conditions / report",
+              "clicks": 0,
+              "impressions": 94,
+              "ctr_percent": 0,
+              "average_position": 16.3
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 0,
+              "impressions": 26,
+              "ctr_percent": 0,
+              "average_position": 49.7
+            },
+            {
+              "family": "chains / traction",
+              "clicks": 0,
+              "impressions": 24,
+              "ctr_percent": 0,
+              "average_position": 7.5
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 13,
+              "ctr_percent": 0,
+              "average_position": 32.7
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 0,
+              "impressions": 13,
+              "ctr_percent": 0,
+              "average_position": 29.3
+            },
+            {
+              "family": "pass / summit / hill (any)",
+              "clicks": 0,
+              "impressions": 7,
+              "ctr_percent": 0,
+              "average_position": 44.6
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 1,
+              "ctr_percent": 0,
+              "average_position": 6
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-84-oregon/",
+          "clicks": 9,
+          "impressions": 625,
+          "ctr_percent": 1.44,
+          "average_position": 14.14,
+          "impressions_in_query_rows": 84,
+          "families": [
+            {
+              "family": "road conditions / report",
+              "clicks": 0,
+              "impressions": 55,
+              "ctr_percent": 0,
+              "average_position": 33.7
+            },
+            {
+              "family": "interstate or highway number",
+              "clicks": 0,
+              "impressions": 28,
+              "ctr_percent": 0,
+              "average_position": 37.3
+            },
+            {
+              "family": "pass / summit / hill (any)",
+              "clicks": 0,
+              "impressions": 14,
+              "ctr_percent": 0,
+              "average_position": 43.8
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 0,
+              "impressions": 13,
+              "ctr_percent": 0,
+              "average_position": 47.7
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 0,
+              "impressions": 13,
+              "ctr_percent": 0,
+              "average_position": 35.5
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 12,
+              "ctr_percent": 0,
+              "average_position": 36.4
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 5,
+              "ctr_percent": 0,
+              "average_position": 48.8
+            },
+            {
+              "family": "weather / forecast / snow",
+              "clicks": 0,
+              "impressions": 1,
+              "ctr_percent": 0,
+              "average_position": 47
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/roads/us-395-eastern-sierra/",
+          "clicks": 4,
+          "impressions": 603,
+          "ctr_percent": 0.66,
+          "average_position": 12.47,
+          "impressions_in_query_rows": 89,
+          "families": [
+            {
+              "family": "road conditions / report",
+              "clicks": 0,
+              "impressions": 47,
+              "ctr_percent": 0,
+              "average_position": 45.8
+            },
+            {
+              "family": "chains / traction",
+              "clicks": 0,
+              "impressions": 35,
+              "ctr_percent": 0,
+              "average_position": 8.8
+            },
+            {
+              "family": "interstate or highway number",
+              "clicks": 0,
+              "impressions": 33,
+              "ctr_percent": 0,
+              "average_position": 47.2
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 0,
+              "impressions": 9,
+              "ctr_percent": 0,
+              "average_position": 19
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 4,
+              "ctr_percent": 0,
+              "average_position": 87.3
+            },
+            {
+              "family": "weather / forecast / snow",
+              "clicks": 0,
+              "impressions": 3,
+              "ctr_percent": 0,
+              "average_position": 26.7
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 2,
+              "ctr_percent": 0,
+              "average_position": 44
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/passes/tollgate/",
+          "clicks": 7,
+          "impressions": 594,
+          "ctr_percent": 1.18,
+          "average_position": 11.63,
+          "impressions_in_query_rows": 141,
+          "families": [
+            {
+              "family": "webcam / camera",
+              "clicks": 1,
+              "impressions": 74,
+              "ctr_percent": 1.35,
+              "average_position": 22.9
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 0,
+              "impressions": 29,
+              "ctr_percent": 0,
+              "average_position": 51.8
+            },
+            {
+              "family": "road conditions / report",
+              "clicks": 0,
+              "impressions": 28,
+              "ctr_percent": 0,
+              "average_position": 13.5
+            },
+            {
+              "family": "weather / forecast / snow",
+              "clicks": 1,
+              "impressions": 9,
+              "ctr_percent": 11.11,
+              "average_position": 16.9
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 9,
+              "ctr_percent": 0,
+              "average_position": 5.1
+            },
+            {
+              "family": "pass / summit / hill (any)",
+              "clicks": 0,
+              "impressions": 7,
+              "ctr_percent": 0,
+              "average_position": 22.7
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 0,
+              "impressions": 5,
+              "ctr_percent": 0,
+              "average_position": 26.4
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/passes/homestake-pass/",
+          "clicks": 7,
+          "impressions": 490,
+          "ctr_percent": 1.43,
+          "average_position": 9.73,
+          "impressions_in_query_rows": 144,
+          "families": [
+            {
+              "family": "pass / summit / hill (any)",
+              "clicks": 0,
+              "impressions": 144,
+              "ctr_percent": 0,
+              "average_position": 13.7
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 0,
+              "impressions": 107,
+              "ctr_percent": 0,
+              "average_position": 12.2
+            },
+            {
+              "family": "road conditions / report",
+              "clicks": 0,
+              "impressions": 28,
+              "ctr_percent": 0,
+              "average_position": 12.9
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 7,
+              "ctr_percent": 0,
+              "average_position": 40.3
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 2,
+              "ctr_percent": 0,
+              "average_position": 10.5
+            },
+            {
+              "family": "weather / forecast / snow",
+              "clicks": 0,
+              "impressions": 1,
+              "ctr_percent": 0,
+              "average_position": 52
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/passes/monida-pass/",
+          "clicks": 4,
+          "impressions": 391,
+          "ctr_percent": 1.02,
+          "average_position": 9.86,
+          "impressions_in_query_rows": 121,
+          "families": [
+            {
+              "family": "pass / summit / hill (any)",
+              "clicks": 2,
+              "impressions": 115,
+              "ctr_percent": 1.74,
+              "average_position": 13.7
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 2,
+              "impressions": 102,
+              "ctr_percent": 1.96,
+              "average_position": 12.1
+            },
+            {
+              "family": "road conditions / report",
+              "clicks": 0,
+              "impressions": 17,
+              "ctr_percent": 0,
+              "average_position": 19.2
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 4,
+              "ctr_percent": 0,
+              "average_position": 49.3
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 0,
+              "impressions": 1,
+              "ctr_percent": 0,
+              "average_position": 19
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/roads/i-82-washington/",
+          "clicks": 2,
+          "impressions": 371,
+          "ctr_percent": 0.54,
+          "average_position": 9.76,
+          "impressions_in_query_rows": 26,
+          "families": [
+            {
+              "family": "road conditions / report",
+              "clicks": 0,
+              "impressions": 11,
+              "ctr_percent": 0,
+              "average_position": 15.7
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 0,
+              "impressions": 9,
+              "ctr_percent": 0,
+              "average_position": 35.3
+            },
+            {
+              "family": "interstate or highway number",
+              "clicks": 0,
+              "impressions": 8,
+              "ctr_percent": 0,
+              "average_position": 27.3
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 4,
+              "ctr_percent": 0,
+              "average_position": 41
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 0,
+              "impressions": 3,
+              "ctr_percent": 0,
+              "average_position": 28.3
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 2,
+              "ctr_percent": 0,
+              "average_position": 53
+            }
+          ]
+        },
+        {
+          "url": "https://conditionsnow.com/passes/macdonald-pass/",
+          "clicks": 2,
+          "impressions": 364,
+          "ctr_percent": 0.55,
+          "average_position": 14.65,
+          "impressions_in_query_rows": 82,
+          "families": [
+            {
+              "family": "pass / summit / hill (any)",
+              "clicks": 0,
+              "impressions": 80,
+              "ctr_percent": 0,
+              "average_position": 34.6
+            },
+            {
+              "family": "no intent word (place or road name only)",
+              "clicks": 0,
+              "impressions": 33,
+              "ctr_percent": 0,
+              "average_position": 30.5
+            },
+            {
+              "family": "webcam / camera",
+              "clicks": 0,
+              "impressions": 19,
+              "ctr_percent": 0,
+              "average_position": 39.2
+            },
+            {
+              "family": "road conditions / report",
+              "clicks": 0,
+              "impressions": 16,
+              "ctr_percent": 0,
+              "average_position": 53.9
+            },
+            {
+              "family": "closed / open / closure",
+              "clicks": 0,
+              "impressions": 8,
+              "ctr_percent": 0,
+              "average_position": 9.4
+            },
+            {
+              "family": "weather / forecast / snow",
+              "clicks": 0,
+              "impressions": 7,
+              "ctr_percent": 0,
+              "average_position": 39.4
+            },
+            {
+              "family": "today / now / current",
+              "clicks": 0,
+              "impressions": 5,
+              "ctr_percent": 0,
+              "average_position": 47.6
+            }
+          ]
         }
       ]
     }
