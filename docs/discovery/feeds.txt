@@ -1,54 +1,905 @@
 
-=== Ohio cameras: HTTP 200, 555448 bytes
-  top-level ['accecptedFilters', 'currentResultCount', 'lastUpdated', 'links', 'rejectedFilters', 'results', 'totalPageCount', 'totalResultCount']; lastUpdated=2026-12-25T22:18:11.2712664Z; totalPageCount=1; totalResultCount=1123; currentResultCount=1123
-  fields ['cameraViews', 'description', 'id', 'latitude', 'links', 'location', 'longitude']
-  shape {'links': [{'href': 'str', 'rel': 'str'}], 'id': 'str', 'latitude': 'float', 'longitude': 'float', 'location': 'str', 'description': 'str', 'cameraViews': [{'direction': 'str', 'smallUrl': 'str', 'largeUrl': 'str', 'mainRoute': 'str'}]}
+=== Ohio camera list: HTTP 200
+  733 views on I-/US- routes (route | id | lat,lon | mainRoute | url)
+  CAM I-270 | 00000000000905 | 40.1125,-83.0357 | I-270 at SR-315, 2081 | https://itscameras.dot.state.oh.us/images/CMH/CMH081.jpg
+  CAM I-270 | 00000000000906 | 40.1116,-83.0171 | I-270 at US-23 (North Side), 2082 | https://itscameras.dot.state.oh.us/images/CMH/CMH082.jpg
+  CAM I-270 | 00000000001009 | 40.1114,-82.9930 | I-270 at Worthington Galena Rd, 2228 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2228.jpg
+  CAM I-270 | 00000000000885 | 40.1108,-83.0653 | I-270 at Smoky Row Rd, 2060 | https://itscameras.dot.state.oh.us/images/CMH/CMH060.jpg
+  CAM I-270 | 00000000000904 | 40.1086,-83.0905 | I-270 at Sawmill Rd, 2080 | https://itscameras.dot.state.oh.us/images/CMH/CMH080.jpg
+  CAM I-270 | 00000000000899 | 40.1083,-83.1152 | I-270 at Dublin Rd, 2075 | https://itscameras.dot.state.oh.us/images/CMH/CMH075.jpg
+  CAM I-270 | 00000000000713 | 40.1072,-82.9493 | I-270 at Cleveland Ave, 2143 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2143.jpg
+  CAM I-270 | 00000000000908 | 40.1004,-82.9255 | I-270 at SR 3/Westerville Rd, 2084 | https://itscameras.dot.state.oh.us/images/CMH/CMH084.jpg
+  CAM I-270 | 00000000000898 | 40.0994,-83.1365 | I-270 at US-33/SR-161 (NW Side), 2074 | https://itscameras.dot.state.oh.us/images/CMH/CMH074.jpg
+  CAM I-270 | 00000000000974 | 40.0829,-82.9066 | I-270 at SR-161 NE Tunnel, 2195 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2195.jpg
+  CAM I-270 | 00000000000696 | 40.0820,-82.9062 | I-270 at SR-161 NE Side, 2061 | https://itscameras.dot.state.oh.us/images/CMH/CMH061c.jpg
+  CAM I-270 | 00000000000897 | 40.0762,-83.1354 | I-270 at Tuttle Crossing, 2073 | https://itscameras.dot.state.oh.us/images/CMH/I-270_at_Tuttle_Crossing_Blvd.jpg
+  CAM I-270 | 00000000001257 | 40.0694,-82.9068 | I-270 at Sunbury Rd, 2244 | https://itscameras.dot.state.oh.us:443/images/CMH/I-270_at_Sunbury_Rd.jpg
+  CAM I-270 | 00000000000909 | 40.0578,-82.9026 | I-270 at Morse Rd, 2085 | https://itscameras.dot.state.oh.us/images/CMH/CMH085-L.jpg
+  CAM I-270 | 00000000000464 | 40.0495,-83.1288 | I-270 at Davidson Rd, 2146 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2146.jpg
+  CAM I-270 | 00000000000881 | 40.0330,-83.1245 | I-270 at Cemetery Rd, 2056 | https://itscameras.dot.state.oh.us/images/CMH/CMH056.jpg
+  CAM I-270 | 00000000000520 | 40.0329,-82.9028 | I-270 at McCutcheon Rd, 2104 | https://itscameras.dot.state.oh.us/images/CMH/I-270_at_McCutcheon_Rd.jpg
+  CAM I-270 | 00000000000171 | 40.0223,-82.9037 | I-270 at N of I-670/Agler Rd, 2181 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2181.jpg
+  CAM I-270 | 00000000000066 | 40.0157,-83.1207 | I-270 at N of Roberts Rd, 2113 | https://itscameras.dot.state.oh.us/images/CMH/I-270_at_N_of_Roberts_Rd.jpg
+  CAM I-270 | 00000000000886 | 40.0114,-82.9017 | I-270 at I-670, 2062 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH062.jpg
+  CAM I-270 | 00000000000887 | 40.0042,-82.8676 | I-270 at Hamilton Rd, Exit 37, 2063 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH063-L.jpg
+  CAM I-270 | 00000000000880 | 40.0023,-83.1188 | I-270 at Roberts Rd, 2055 | https://itscameras.dot.state.oh.us/images/CMH/CMH055.jpg
+  CAM I-270 | 00000000000274 | 39.9924,-82.8560 | I-270 at Claycraft/Morrison Rd, 2208 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2208_Quad.jpg
+  CAM I-270 | 00000000000888 | 39.9784,-82.8536 | I-270 at E Broad St/SR-16, 2064 | https://itscameras.dot.state.oh.us/images/CMH/CMH064.jpg
+  CAM I-270 | 00000000000998 | 39.9585,-82.8440 | I-270 at N of Main St, 2191 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2191.jpg
+  CAM I-270 | 00000000000422 | 39.9545,-82.8436 | I-270 at E Main St, 2100 | https://itscameras.dot.state.oh.us/images/CMH/I-270_at_E_Main_St.jpg
+  CAM I-270 | 00000000000878 | 39.9523,-83.1188 | I-270 at Broad St/US-40, 2053 | https://itscameras.dot.state.oh.us/images/CMH/CMH053.jpg
+  CAM I-270 | 00000000000999 | 39.9500,-82.8457 | I-270 at S of Main St, 2192 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2192.jpg
+  CAM I-270 | 00000000001000 | 39.9430,-82.8471 | I-270 at Livingston Ave, 2193 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2193.jpg
+  CAM I-270 | 00000000000889 | 39.9333,-82.8526 | I-270 at I-70 (East side), 2065 | https://itscameras.dot.state.oh.us/images/CMH/CMH065.jpg
+  CAM I-270 | 00000000000877 | 39.9231,-83.1202 | I-270 at Georgesville Rd  , 2052 | https://itscameras.dot.state.oh.us/images/CMH/CMH052-L.jpg
+  CAM I-270 | 00000000000191 | 39.9170,-82.8809 | I-270 at S Hamilton Rd, MM 44.8, 2142 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2142.jpg
+  CAM I-270 | 00000000000876 | 39.9039,-83.0755 | I-270 at US-62, 2051 | https://itscameras.dot.state.oh.us/images/CMH/CMH051-L.jpg
+  CAM I-270 | 00000000000890 | 39.9023,-82.8976 | I-270 at US-33 (SE Side), 2066 | https://itscameras.dot.state.oh.us/images/CMH/CMH066.jpg
+  CAM I-270 | 00000000000977 | 39.8998,-83.0539 | I-270 at Gantz Rd, 2197 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2197.jpg
+  CAM I-270 | 00000000000986 | 39.8875,-82.9127 | I-270 at Williams Rd, 2198 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2198.jpg
+  CAM I-270 | 00000000000975 | 39.8858,-83.0279 | I-270 at SR-104 / Jackson Pike, 2196 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2196.jpg
+  CAM I-270 | 00000000000892 | 39.8750,-83.0038 | I-270 at US-23 (South Side), 2068 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH068-L.jpg
+  CAM I-270 | 00000000000973 | 39.8725,-82.9682 | I-270 at Lockbourne Rd, 2194 | https://itscameras.dot.state.oh.us:443/images/cmh/CCTV2194.jpg
+  CAM I-270 | 00000000000891 | 39.8714,-82.9339 | I-270 at Alum Creek Dr, 2067 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH067.jpg
+  CAM I-271 | 00000000000018 | 41.5748,-81.4480 | I-271 at White Rd, 3066 | https://itscameras.dot.state.oh.us/images/CLE/CLE207-L.jpg
+  CAM I-271 | 00000000000547 | 41.5197,-81.4459 | I-271 at US-322 / Mayfield Rd, 3065 | https://itscameras.dot.state.oh.us/images/CLE/CLE201-L.jpg
+  CAM I-271 | 00000000000184 | 41.5014,-81.4813 | I-271 at Cedar Rd, 3064 | https://itscameras.dot.state.oh.us/images/CLE/CLE200-L.jpg
+  CAM I-271 | 00000000000585 | 41.4640,-81.4914 | I-271 at US-422 / Chagrin Blvd, 3063 | https://itscameras.dot.state.oh.us/images/CLE/CLE199-L.jpg
+  CAM I-271 | 00000000000314 | 41.4341,-81.5025 | I-271 at US-422 Split, 3062 | https://itscameras.dot.state.oh.us/images/CLE/CLE195-L.jpg
+  CAM I-271 | 00000000000746 | 41.4099,-81.5080 | I-271 at I-480 (North), 3061 | https://itscameras.dot.state.oh.us:443/images/CLE/CLE067-L.jpg
+  CAM I-271 | 00000000000447 | 41.3713,-81.5144 | I-271 at SR-14 / Broadway Ave, 3060 | https://itscameras.dot.state.oh.us/images/CLE/CLE189-L.jpg
+  CAM I-271 | 00000000000185 | 41.3510,-81.5119 | I-271 at I-480 (South), 3059 | https://itscameras.dot.state.oh.us/images/CLE/CLE187-L.jpg
+  CAM I-271 | 00000000000619 | 41.3042,-81.5170 | I-271 at SR-8, 3058 | https://itscameras.dot.state.oh.us/images/CLE/CLE185-L.jpg
+  CAM I-271 | 00000000001337 | 41.2635,-81.5536 | I-271 at Boston Mills Rd, 6082 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6082.jpg
+  CAM I-271 | 00000000001361 | 41.1934,-81.7435 | I-271 at SR-94, D03-031 | https://itscameras.dot.state.oh.us:443/images/D03/D03-031.jpg
+  CAM I-275 | 00000000000829 | 39.2989,-84.5236 | I-275 at Winton Rd, 4108 | https://itscameras.dot.state.oh.us/images/artimis/CCTV108a.jpg
+  CAM I-275 | 00000000000796 | 39.2951,-84.4848 | I-275 at SR-4, 4040 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV040a-L.jpg
+  CAM I-275 | 00000000000773 | 39.2948,-84.4661 | I-275 at SR-747, 4003 | https://itscameras.dot.state.oh.us/images/artimis/CCTV003a.jpg
+  CAM I-275 | 00000000000771 | 39.2891,-84.3952 | I-275 at US-42, 4001 | https://itscameras.dot.state.oh.us/images/artimis/CCTV001a-L.jpg
+  CAM I-275 | 00000000000825 | 39.2869,-84.4291 | I-275 at Mosteller Rd, 4101 | https://itscameras.dot.state.oh.us/images/artimis/CCTV101a.jpg
+  CAM I-275 | 00000000000795 | 39.2856,-84.3706 | I-275 at MM 47.7, Reed Hartman Highway, 4205 | https://itscameras.dot.state.oh.us/images/artimis/CCTV039a-L.jpg
+  CAM I-275 | 00000000000249 | 39.2851,-84.5642 | I-275 at Hamilton Ave / US-127, 4098 | https://itscameras.dot.state.oh.us/images/artimis/CCTV098a.jpg
+  CAM I-275 | 00000000001171 | 39.2754,-84.3569 | I-275 at MM 48.7, West of I-71, 4199 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4199.jpg
+  CAM I-275 | 00000000001203 | 39.2675,-84.3464 | I-275 at MM 49.5, East of I-71, 4196 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4196.jpg
+  CAM I-275 | 00000000001191 | 39.2645,-84.3418 | I-275 at MM 49.8, W of Montgomery Rd, 4193 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4193.jpg
+  CAM I-275 | 00000000000794 | 39.2618,-84.3380 | I-275 at MM 50.1, Montgomery Rd, 4038 | https://itscameras.dot.state.oh.us/images/artimis/CCTV038a-L.jpg
+  CAM I-275 | 00000000001122 | 39.2597,-84.3395 | I-275 EB Ramp at Montgomery Rd, 4304 | https://itscameras.dot.state.oh.us:443/images/artimis/I-275_EB_Ramp_Montgomery_Rd.jpg
+  CAM I-275 | 00000000000832 | 39.2566,-84.6007 | I-275 at Colerain Ave / US-27, 4112 | https://itscameras.dot.state.oh.us/images/artimis/CCTV112a.jpg
+  CAM I-275 | 00000000001170 | 39.2529,-84.3251 | I-275 at MM 51.0, W of Weil Rd, 4187 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4187.jpg
+  CAM I-275 | 00000000001032 | 39.2527,-84.3202 | I-275 at MM 51.2, Weil Rd, 4173 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4173.jpg
+  CAM I-275 | 00000000001031 | 39.2487,-84.3063 | I-275 at MM 52.0, Hopewell Rd, 4172 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4172.jpg
+  CAM I-275 | 00000000001169 | 39.2458,-84.3039 | I-275 at MM 52.4, W of Loveland Madeira Rd, 4182 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4182.jpg
+  CAM I-275 | 00000000001023 | 39.2393,-84.6245 | I-275 at Brehm Rd, 4167 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4167.jpg
+  CAM I-275 | 00000000000828 | 39.2332,-84.2920 | I-275 at E of Loveland-Madeira Rd, 4107 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4107.jpg
+  CAM I-275 | 00000000001066 | 39.2301,-84.6336 | I-275 at RRCC Hwy, 4178 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4178.jpg
+  CAM I-275 | 00000000001027 | 39.2177,-84.2698 | I-275 at Price Rd/Loveland-Milford Rd, 4168 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4168.jpg
+  CAM I-275 | 00000000001034 | 39.1915,-84.2623 | I-275 at North of SR-28, 4176 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4176.jpg
+  CAM I-275 | 00000000000827 | 39.1756,-84.2675 | I-275 at SR-131, 4105 | https://itscameras.dot.state.oh.us/images/artimis/CCTV105a.jpg
+  CAM I-275 | 00000000000477 | 39.1507,-84.8168 | I-275 at US-50 Underpass (E of OH/IN Line), 4062 | https://itscameras.dot.state.oh.us/images/artimis/CCTV062.jpg
+  CAM I-275 | 00000000000548 | 39.1224,-84.2754 | I-275 at Barg Salt Run Rd, 4153 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4153.jpg
+  CAM I-275 | 00000000000021 | 39.1219,-84.8342 | I-275 at US-50, Exit 16, Indiana, 4063 | https://itscameras.dot.state.oh.us/images/artimis/CCTV063.jpg
+  CAM I-275 | 00000000000830 | 39.1015,-84.2840 | I-275 at SR-32, 4109 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV109a.jpg
+  CAM I-275 | 00000000000675 | 39.0673,-84.2993 | I-275 at SR-125, 4152 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4152.jpg
+  CAM I-275 | 00000000000831 | 39.0604,-84.4214 | I-275 at Kellogg Ave, 4110 | https://itscameras.dot.state.oh.us/images/artimis/CCTV110a.jpg
+  CAM I-275 | 00000000000037 | 39.0592,-84.3542 | I-275 at Five Mile Rd, 4150 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4150.jpg
+  CAM I-275 | 00000000000149 | 39.0568,-84.3252 | I-275 at Eight Mile Rd, 4151 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4151.jpg
+  CAM I-275 | 00000000000217 | 39.0553,-84.4048 | I-275 at East of Kellogg Ave, 4110.5 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4110-5.jpg
+  CAM I-275 | 00000000000745 | 39.0550,-84.3918 | I-275 at US-52, 4111 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4111.jpg
+  CAM I-277 | 00000000000206 | 41.0350,-81.5528 | I-277 W of Waterloo Rd, 6048 | https://itscameras.dot.state.oh.us/images/CLE/CLE204a-L.jpg
+  CAM I-277 | 00000000000107 | 41.0317,-81.5496 | I-277 at W Waterloo Rd, 6049 | https://itscameras.dot.state.oh.us/images/CLE/CLE206-L.jpg
+  CAM I-277 | 00000000000262 | 41.0263,-81.5376 | I-277 at Ley Dr, 6050 | https://itscameras.dot.state.oh.us/images/CLE/CLE208-L.jpg
+  CAM I-280 | 00000000000056 | 41.6883,-83.5155 | I-280 at I-75, E Manhattan Blvd, 5038 | https://itscameras.dot.state.oh.us/images/toledo/I-280_at_Manhattan_Blvd.jpg
+  CAM I-280 | 00000000000388 | 41.6738,-83.5154 | I-280 at SR-25, Greenbelt Pkwy, 5037 | https://itscameras.dot.state.oh.us/images/toledo/I-280_at_SR-25.jpg
+  CAM I-280 | 00000000000540 | 41.6514,-83.5026 | I-280 at Seaman Rd, 5036 | https://itscameras.dot.state.oh.us/images/toledo/I-280_at_Seaman_Rd.jpg
+  CAM I-280 | 00000000000572 | 41.6412,-83.4954 | I-280 at Starr Ave, 5035 | https://itscameras.dot.state.oh.us/images/toledo/I-280_at_Starr_Ave.jpg
+  CAM I-280 | 00000000000366 | 41.6350,-83.4904 | I-280 at Navarre Ave, 5034 | https://itscameras.dot.state.oh.us/images/toledo/I-280_at_Navarre_Ave.jpg
+  CAM I-280 | 00000000000158 | 41.6296,-83.4792 | I-280 at Pickle Rd, 5033 | https://itscameras.dot.state.oh.us/images/toledo/I-280_at_Pickle_Rd.jpg
+  CAM I-280 | 00000000000225 | 41.6104,-83.4774 | I-280 at SR-51 / Woodville Rd, 5032 | https://itscameras.dot.state.oh.us/images/toledo/I-280_at_Woodville_Rd.jpg
+  CAM I-280 | 00000000000690 | 41.5805,-83.4754 | I-280 at Lemoyne Rd, 5031 | https://itscameras.dot.state.oh.us/images/toledo/I-280_at_Lemoyne_Rd.jpg
+  CAM I-280 | 00000000000061 | 41.5590,-83.4597 | I-280 at SR-795/Moline-Martin Rd, 5030 | https://itscameras.dot.state.oh.us:443/images/toledo/I-280_at_SR-795.jpg
+  CAM I-470 | 00000000000560 | 40.0492,-80.7337 | I-470 at SR-7, D11-003 | https://itscameras.dot.state.oh.us/images/D11/D11-003.jpg
+  CAM I-475 | 00000000000245 | 41.6901,-83.6639 | I-475 at Corey Rd, 5048 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Corey_Rd.jpg
+  CAM I-475 | 00000000000508 | 41.6879,-83.6431 | I-475 at Talmadge Rd, 5049 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Talmadge_Rd.jpg
+  CAM I-475 | 00000000000453 | 41.6867,-83.6226 | I-475 at Secor Rd, 5050 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Secor_Rd.jpg
+  CAM I-475 | 00000000000515 | 41.6855,-83.6041 | I-475 at Douglas Rd, 5052 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Douglas_Rd.jpg
+  CAM I-475 | 00000000000025 | 41.6852,-83.6168 | I-475 at Monroe St, 5051 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Monroe_St.jpg
+  CAM I-475 | 00000000000682 | 41.6848,-83.6945 | I-475 at US-23 Split (Southern Gore), 5047 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_US-23_Split_2.jpg
+  CAM I-475 | 00000000000148 | 41.6789,-83.5900 | I-475 at Promedica Pkwy, 5053 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Promedica_Pkwy.jpg
+  CAM I-475 | 00000000000058 | 41.6759,-83.6936 | I-475 at US-20 / SR-120 / W Central Ave, 5046 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_US-20.jpg
+  CAM I-475 | 00000000000699 | 41.6607,-83.6942 | I-475 at Bancroft St, 5074 | https://itscameras.dot.state.oh.us/images/toledo/CCTV5074.jpg
+  CAM I-475 | 00000000000523 | 41.6460,-83.6951 | I-475 at Nebraska Ave, 5045 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Nebraska_Ave.jpg
+  CAM I-475 | 00000000000214 | 41.6362,-83.6947 | I-475 at Hill Ave, 5044 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Hill_Ave.jpg
+  CAM I-475 | 00000000000230 | 41.6126,-83.6909 | I-475 at SR-2 / Airport Hwy, 5043 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_SR-2_Airport_Hwy.jpg
+  CAM I-475 | 00000000000741 | 41.5819,-83.6912 | I-475 at Salisbury Rd, 5042 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Salisbury_Rd.jpg
+  CAM I-475 | 00000000000706 | 41.5534,-83.6864 | I-475 at US-24, 5041 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_US-24.jpg
+  CAM I-475 | 00000000000646 | 41.5369,-83.6747 | I-475 at Hull Prairie Rd, 5040 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_Hull_Prairie_Rd.jpg
+  CAM I-475 | 00000000000159 | 41.5331,-83.6361 | I-475 at SR-25 / Dixie Hwy, 5039 | https://itscameras.dot.state.oh.us/images/toledo/I-475_at_SR-25.jpg
+  CAM I-480 | 00000000000932 | 41.4266,-81.7618 | I-480 at Tiedeman Rd, 3102 | https://itscameras.dot.state.oh.us/images/CLE/CCTV3102.jpg
+  CAM I-480 | 00000000000591 | 41.4253,-81.5379 | I-480 at Warrensville Center Rd, 3074 | https://itscameras.dot.state.oh.us/images/CLE/CLE232-L.jpg
+  CAM I-480 | 00000000000192 | 41.4245,-81.5633 | I-480 at Lee Rd, 3092 | https://itscameras.dot.state.oh.us/images/CLE/CLE230.jpg
+  CAM I-480 | 00000000000141 | 41.4243,-81.8687 | I-480 at W 220th St, 3088 | https://itscameras.dot.state.oh.us/images/CLE/I-480_at_W_220th_St.jpg
+  CAM I-480 | 00000000001359 | 41.4237,-81.8462 | I-480 at Grayton Rd, 3134 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3134.jpg
+  CAM I-480 | 00000000000300 | 41.4218,-81.7102 | I-480 at SR-94 / State Rd, 3070 | https://itscameras.dot.state.oh.us/images/CLE/CLE218-L.jpg
+  CAM I-480 | 00000000001364 | 41.4216,-81.7341 | I-480 at Ridge Rd, 3136 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3136.jpg
+  CAM I-480 | 00000000001332 | 41.4209,-81.8014 | I-480 at W 150th St, 3135 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3135.jpg
+  CAM I-480 | 00000000000059 | 41.4203,-81.7812 | I-480 at W 130th St, 3069 | https://itscameras.dot.state.oh.us/images/CLE/CLE216-L.jpg
+  CAM I-480 | 00000000000099 | 41.4203,-81.8268 | I-480 at SR-237, 3068 | https://itscameras.dot.state.oh.us/images/CLE/CLE214.jpg
+  CAM I-480 | 00000000000718 | 41.4190,-81.5191 | I-480 at E of SR-8 / Northfield Rd, 3075 | https://itscameras.dot.state.oh.us/images/CLE/CLE234-L.jpg
+  CAM I-480 | 00000000000200 | 41.4168,-81.5938 | I-480 at SR-17 / Granger Rd, 3073 | https://itscameras.dot.state.oh.us/images/CLE/CLE226-L.jpg
+  CAM I-480 | 00000000001333 | 41.4135,-81.9022 | I-480 at Great Northern Blvd, 3138 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3138.jpg
+  CAM I-480 | 00000000000747 | 41.4116,-81.6710 | I-480 at Lancaster Dr, 3071 | https://itscameras.dot.state.oh.us/images/CLE/CLE222-L.jpg
+  CAM I-480 | 00000000000420 | 41.4115,-81.6187 | I-480 at Transportation Blvd, 3072 | https://itscameras.dot.state.oh.us/images/CLE/CLE224.jpg
+  CAM I-480 | 00000000001318 | 41.3966,-81.9443 | I-480 at Stearns Rd, 3139 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3139.jpg
+  CAM I-480 | 00000000000110 | 41.3796,-81.9942 | I-480 at I-80 (West), 3067 | https://itscameras.dot.state.oh.us/images/CLE/CLE094.jpg
+  CAM I-480 | 00000000000247 | 41.2556,-81.3711 | I-480 at I-80 Turnpike (East), 3076 | https://itscameras.dot.state.oh.us/images/CLE/CLE096.jpg
+  CAM I-490 | 00000000000303 | 41.4793,-81.6648 | I-490 at Broadway Ave, West of I-77, 3025 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3025.jpg
+  CAM I-490 | 00000000000538 | 41.4744,-81.6895 | I-490 E of I-71 / I-90, 3077 | https://itscameras.dot.state.oh.us/images/CLE/CLE242-L.jpg
+  CAM I-670 | 00000000000136 | 40.0061,-82.9147 | I-670 EB at MM 9.4, West of Stelzer Rd, 2178 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2178.jpg
+  CAM I-670 | 00000000000677 | 40.0028,-82.9207 | I-670 EB at MM 9.2, International Gateway, 2177 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2177.jpg
+  CAM I-670 | 00000000000604 | 40.0009,-82.9244 | I-670 EB at MM 8.9, Airport Dr/International Gateway, 2174 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2174.jpg
+  CAM I-670 | 00000000000088 | 39.9969,-82.9300 | I-670 EB at MM 8.5, Cassady Ave, 2173 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2173.jpg
+  CAM I-670 | 00000000000683 | 39.9930,-82.9349 | I-670 EB at MM 8.1, East of 5th Ave, 2170 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2170.jpg
+  CAM I-670 | 00000000000348 | 39.9909,-82.9367 | I-670 EB at MM 8.0, East of 5th Ave, 2169 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2169.jpg
+  CAM I-670 | 00000000000902 | 39.9858,-82.9396 | I-670 at 5th Ave, 2078 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH078.jpg
+  CAM I-670 | 00000000000666 | 39.9824,-82.9404 | I-670 EB at MM 7.2, East of Nelson Rd/US-62, 2168 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2168.jpg
+  CAM I-670 | 00000000000721 | 39.9810,-82.9462 | I-670 EB at MM 7.0, W of Nelson Rd, 2165 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2165.jpg
+  CAM I-670 | 00000000000050 | 39.9807,-82.9501 | I-670 EB at MM 6.8, E of Sunbury Rd, 2164 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2164.jpg
+  CAM I-670 | 00000000000071 | 39.9807,-82.9545 | I-670 EB at MM 6.5, E of Leonard Ave, 2161 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2161.jpg
+  CAM I-670 | 00000000000901 | 39.9803,-82.9563 | I-670 at Leonard Ave, 2077 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH077.jpg
+  CAM I-670 | 00000000000753 | 39.9798,-82.9660 | I-670 EB at MM 6.0, E of Joyce Ave, 2158 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2158.jpg
+  CAM I-670 | 00000000000023 | 39.9791,-82.9867 | I-670 EB at MM 4.8, E of Cleveland Ave, 2150 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2150.jpg
+  CAM I-670 | 00000000000759 | 39.9789,-82.9806 | I-670 EB at MM 5.2, St Clair Ave, 2151 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2151.jpg
+  CAM I-670 | 00000000000306 | 39.9787,-82.9729 | I-670 EB at MM 5.6, W of Joyce Ave, 2155 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2155.jpg
+  CAM I-670 | 00000000000629 | 39.9783,-82.9742 | I-670 EB at MM 5.5, W of Joyce Ave, 2154 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2154.jpg
+  CAM I-670 | 00000000000673 | 39.9767,-82.9932 | I-670 EB at MM 4.5, 2149 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2149.jpg
+  CAM I-670 | 00000000000911 | 39.9761,-82.9976 | I-670 at Fourth St, 2087 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH087.jpg
+  CAM I-670 | 00000000000971 | 39.9745,-83.0018 | I-670 at East of park St Cap, 2088 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2088.jpg
+  CAM I-670 | 00000000000915 | 39.9735,-83.0098 | I-670 at Neil Ave, 2091 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH091.jpg
+  CAM I-670 | 00000000000970 | 39.9729,-83.0067 | I-670 at West of Park St Cap, 2089 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2089.jpg
+  CAM I-670 | 00000000000916 | 39.9716,-82.9900 | I-670 at Cleveland Ave, 2092 | https://itscameras.dot.state.oh.us/images/CMH/CMH092.jpg
+  CAM I-670 | 00000000000848 | 39.9689,-83.0460 | I-670 at Grandview Ave, 2020 | https://itscameras.dot.state.oh.us/images/CMH/I-670_at_Grandview_Ave.jpg
+  CAM I-670 | 00000000000582 | 39.9687,-83.0232 | I-670 at SR-315, 2105 | https://itscameras.dot.state.oh.us/images/CMH/I-670_at_SR-315.jpg
+  CAM I-675 | 00000000000583 | 39.8160,-84.0003 | I-675 at SR-235, 1062 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_SR-235.jpg
+  CAM I-675 | 00000000000529 | 39.7830,-84.0034 | I-675 at Dayton Yellow Springs Rd, 1061 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_Dayton_Yellow_Springs_Rd.jpg
+  CAM I-675 | 00000000000211 | 39.7749,-84.0525 | I-675 at North Fairfield Rd, 1046 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_North_Fairfield_Rd.jpg
+  CAM I-675 | 00000000000423 | 39.7696,-84.0902 | I-675 at Colonel Glenn Highway, 1045 | https://itscameras.dot.state.oh.us/images/Dayton/I-675_at_Colonel_Glenn_Highway.jpg
+  CAM I-675 | 00000000000504 | 39.7396,-84.0951 | I-675 at US-35 / Dayton Xenia Rd, 1044 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_US-35.jpg
+  CAM I-675 | 00000000000207 | 39.7136,-84.0915 | I-675 at Shakertown Rd, 1043 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_Shakertown_Rd.jpg
+  CAM I-675 | 00000000000034 | 39.6958,-84.0980 | I-675 at Indian Ripple Rd, 1042 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_Indian_Ripple_Rd.jpg
+  CAM I-675 | 00000000000389 | 39.6574,-84.1033 | I-675 at Wilmington Pike, 1041 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_Wilmington_Pike.jpg
+  CAM I-675 | 00000000000427 | 39.6468,-84.1583 | I-675 at SR-48/Far Hills Ave, 1040 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_SR-48.jpg
+  CAM I-675 | 00000000000661 | 39.6347,-84.1989 | I-675 at Yankee St / SR-725, 1039 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_Yankee_St.jpg
+  CAM I-675 | 00000000000205 | 39.6242,-84.2252 | I-675 at I-75, SR-741/Springboro Pike, 1038 | https://itscameras.dot.state.oh.us/images/dayton/I-675_at_SR-741.jpg
+  CAM I-680 | 00000000001340 | 41.1244,-80.7519 | I-680 at I-80/SR-11, 6086 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6086.jpg
+  CAM I-680 | 00000000001339 | 41.0912,-80.6506 | I-680 at US-62, 6088 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6088.jpg
+  CAM I-680 | 00000000001338 | 41.0239,-80.6260 | I-680 at US-224, 6087 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6087.jpg
+  CAM I-70 | 00000000000671 | 40.0727,-80.8673 | I-70 at Mall Rd, D11-005 | https://itscameras.dot.state.oh.us/images/D11/D11-005.jpg
+  CAM I-70 | 00000000000218 | 40.0719,-80.7477 | I-70 at W of SR-7, D11-004 | https://itscameras.dot.state.oh.us/images/D11/D11-004.jpg
+  CAM I-70 | 00000000000456 | 40.0693,-80.8479 | I-70 at I-470, D11-006 | https://itscameras.dot.state.oh.us/images/D11/D11-006.jpg
+  CAM I-70 | 00000000000260 | 40.0642,-81.0106 | I-70 @ MM 210.5 Belmont WB Rest Area, D11-010 | https://itscameras.dot.state.oh.us:443/images/rest_area/I-70_Belmont_WB-1.jpg
+  CAM I-70 | 00000000000228 | 40.0637,-81.0128 | I-70 @ MM 210.5 Belmont EB Rest Area, D11-009 | https://itscameras.dot.state.oh.us:443/images/rest_area/I-70_Belmont_Eb-1.jpg
+  CAM I-70 | 00000000000425 | 39.9989,-81.5787 | I-70 at SR-209, D05-001 | https://itscameras.dot.state.oh.us:443/images/D05/d05-001.jpg
+  CAM I-70 | 00000000000537 | 39.9975,-81.5613 | I-70 at I-77, D05-003 | https://itscameras.dot.state.oh.us:443/images/D05/I-70_at_I-77.jpg
+  CAM I-70 | 00000000000039 | 39.9814,-83.2448 | I-70 at E of SR-142, 2118 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2118.jpg
+  CAM I-70 | 00000000001296 | 39.9800,-83.2121 | I-70 at MM 88, 1296 | https://itscameras.dot.state.oh.us:443/images/CMH/I-70 at MM 88.jpg
+  CAM I-70 | 00000000000365 | 39.9786,-83.1835 | I-70 at Cole Rd, 2183 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2183.jpg
+  CAM I-70 | 00000000000924 | 39.9778,-83.2620 | I-70 at SR-142, 2122 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2122.jpg
+  CAM I-70 | 00000000000031 | 39.9769,-83.1501 | I-70 at Hilliard-Rome Rd, 2123 | https://itscameras.dot.state.oh.us/images/CMH/CMH123.jpg
+  CAM I-70 | 00000000000879 | 39.9764,-83.1185 | I-70 at I-270 (West side), 2054 | https://itscameras.dot.state.oh.us/images/CMH/CMH054.jpg
+  CAM I-70 | 00000000000203 | 39.9736,-83.0863 | I-70 at East of Wilson Rd, 2126 | https://itscameras.dot.state.oh.us/images/CMH/I-70_at_East_of_Wilson_Rd.jpg
+  CAM I-70 | 00000000001007 | 39.9680,-81.9009 | I-70 at SR-797 / Sonora Rd, D05-010 | https://itscameras.dot.state.oh.us:443/images/D05/D05-010.jpg
+  CAM I-70 | 00000000000894 | 39.9674,-83.0613 | I-70 at I-670, 2070 | https://itscameras.dot.state.oh.us/images/CMH/CMH070.jpg
+  CAM I-70 | 00000000000925 | 39.9646,-83.3025 | I-70 at Taylor Blair Rd, 2121 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2121.jpg
+  CAM I-70 | 00000000000926 | 39.9590,-83.3453 | I-70 at SR-29, 2120 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2120.jpg
+  CAM I-70 | 00000000000844 | 39.9567,-83.0448 | I-70 at W Broad St, 2015 | https://itscameras.dot.state.oh.us/images/CMH/I-70_at_W_Broad_St.jpg
+  CAM I-70 | 00000000000731 | 39.9564,-83.3752 | I-70 at US-42, 2117 | https://itscameras.dot.state.oh.us/images/CMH/CMH2117.jpg
+  CAM I-70 | 00000000001070 | 39.9550,-82.9825 | I-70 at I-71 Split, Parsons Ave, 2049 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2049.jpg
+  CAM I-70 | 00000000000847 | 39.9534,-82.9587 | I-70 at Kelton Ave, 2018 | https://itscameras.dot.state.oh.us/images/CMH/I-70_at_Kelton_Ave.jpg
+  CAM I-70 | 00000000001006 | 39.9495,-81.9605 | I-70 at SR-93, D05-009 | https://itscameras.dot.state.oh.us:443/images/D05/D05-009.jpg
+  CAM I-70 | 00000000001165 | 39.9491,-81.9718 | I-70 at MM 156, Looking West, D05-027.1 | https://itscameras.dot.state.oh.us:443/images/D05/D05_027_1.jpg
+  CAM I-70 | 00000000001164 | 39.9490,-81.9718 | I-70 at MM 156, Looking East, D05-027 | https://itscameras.dot.state.oh.us:443/images/D05/D05_027.jpg
+  CAM I-70 | 00000000000762 | 39.9489,-82.6830 | I-70 at SR-310, 2115 | https://itscameras.dot.state.oh.us/images/CMH/I-70_at_SR-310.jpg
+  CAM I-70 | 00000000002040 | 39.9487,-82.9439 | I-70 at Livingston Ave, 2040 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2040.jpg
+  CAM I-70 | 00000000001276 | 39.9481,-82.0398 | I-70 at East of US-40, Looking East, D05-034 | https://itscameras.dot.state.oh.us:443/images/D05/D05-034.jpg
+  CAM I-70 | 00000000000710 | 39.9480,-83.0301 | I-70 at Mound St, 2102 | https://itscameras.dot.state.oh.us/images/CMH/I-70_at_Mound_St.jpg
+  CAM I-70 | 00000000001196 | 39.9480,-82.0403 | I-70 at East of US-40, Exit 152, D05-029 | https://itscameras.dot.state.oh.us:443/images/D05/D05-029.jpg
+  CAM I-70 | 00000000000129 | 39.9476,-82.0170 | I-70 at State St, D05-004 | https://itscameras.dot.state.oh.us/images/D05/D05-004.jpg
+  CAM I-70 | 00000000000004 | 39.9473,-82.4531 | I-70 WB Licking county rest area, 4 | https://itscameras.dot.state.oh.us:443/images/rest_area/I-70_Licking_WB-4.jpg
+  CAM I-70 | 00000000001197 | 39.9469,-81.9815 | I-70 at MM 156, East of Zanesville, D05-030 | https://itscameras.dot.state.oh.us:443/images/D05/D05-030.jpg
+  CAM I-70 | 00000000000008 | 39.9459,-82.4528 | I-70 EB Licking county rest area, 8 | https://itscameras.dot.state.oh.us/images/rest_area/I-70_Licking_EB-5.jpg
+  CAM I-70 | 00000000000615 | 39.9457,-82.4802 | I-70 at SR-79, D05-002 | https://itscameras.dot.state.oh.us:443/images/D05/D05-002.jpg
+  CAM I-70 | 00000000000717 | 39.9445,-81.9968 | I-70 at Underwood St, D05-006 | https://itscameras.dot.state.oh.us/images/D05/D05-006.jpg
+  CAM I-70 | 00000000000096 | 39.9445,-82.4859 | I-70 at West of SR-79 (Buckeye Lake), 96 | https://itscameras.dot.state.oh.us/images/CMH/RWIS_D06-1.jpg
+  CAM I-70 | 00000000000934 | 39.9437,-82.4085 | I-70 at SR-13, D05-007 | https://itscameras.dot.state.oh.us/images/D05/D05-007.jpg
+  CAM I-70 | 00000000000516 | 39.9421,-82.5358 | I-70 at SR-37, D05-005 | https://itscameras.dot.state.oh.us/images/D05/D05-005.jpg
+  CAM I-70 | 00000000000052 | 39.9380,-82.9375 | I-70 at W of US-33, 2119 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2119.jpg
+  CAM I-70 | 00000000000853 | 39.9370,-82.8785 | I-70 at Hamilton Rd, 2024 | https://itscameras.dot.state.oh.us/images/CMH/I-70_at_Hamilton_Rd.jpg
+  CAM I-70 | 00000000000638 | 39.9353,-83.6445 | I-70 at Buena Vista Rd, 1016 | https://itscameras.dot.state.oh.us/images/Dayton/I-70_at_Buena_Vista_Rd.jpg
+  CAM I-70 | 00000000000032 | 39.9351,-82.8944 | I-70 at Courtright Rd, 2103 | https://itscameras.dot.state.oh.us/images/CMH/I-70_at_Courtright_Rd.jpg
+  CAM I-70 | 00000000000914 | 39.9331,-82.7884 | I-70 at SR-256, 2090 | https://itscameras.dot.state.oh.us/images/CMH/CMH090.jpg
+  CAM I-70 | 00000000000910 | 39.9316,-82.9267 | I-70 at US-33, 2086 | https://itscameras.dot.state.oh.us/images/CMH/CMH086.jpg
+  CAM I-70 | 00000000001273 | 39.9309,-82.8027 | I-70 at West of SR-256, 2275 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2275.jpg
+  CAM I-70 | 00000000000850 | 39.9303,-82.9158 | I-70 at James Rd, 2022 | https://itscameras.dot.state.oh.us/images/CMH/I-70_at_James_Rd.jpg
+  CAM I-70 | 00000000000226 | 39.9167,-83.6955 | I-70 at West of US-40, 1015 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_West_of_US-40.jpg
+  CAM I-70 | 00000000000371 | 39.8968,-83.7235 | I-70 at SR-41, 1014 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_SR-41.jpg
+  CAM I-70 | 00000000000424 | 39.8957,-83.8540 | I-70 at US-68, 1012 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_US-68.jpg
+  CAM I-70 | 00000000000182 | 39.8914,-83.8106 | I-70 at SR-72 / Limestone St, 1013 | https://itscameras.dot.state.oh.us/images/Dayton/I-70_at_SR-72.jpg
+  CAM I-70 | 00000000000750 | 39.8861,-83.9440 | I-70 at SR-4 (Enon), 1011 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_SR-4_Enon.jpg
+  CAM I-70 | 00000000000315 | 39.8783,-83.9629 | I-70 at Snider Rd, 1010 | https://itscameras.dot.state.oh.us/images/Dayton/I-70_at_Snider_Rd.jpg
+  CAM I-70 | 00000000000490 | 39.8704,-84.1377 | I-70 at SR-202 / Old Troy Pike, 1006 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_SR-202.jpg
+  CAM I-70 | 00000000000553 | 39.8677,-84.0955 | I-70 at SR-201 / Brandt Pike, 1007 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_SR-201.jpg
+  CAM I-70 | 00000000000470 | 39.8658,-84.0554 | I-70 at SR-4 / SR-235, 1008 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_SR-4.jpg
+  CAM I-70 | 00000000000015 | 39.8650,-83.9937 | I-70 at I-675, 1009 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_I-675.jpg
+  CAM I-70 | 00000000000648 | 39.8648,-84.1884 | I-70 at I-75, 1005 | https://itscameras.dot.state.oh.us/images/Dayton/I-70_at_I-75.jpg
+  CAM I-70 | 00000000000642 | 39.8647,-84.2233 | I-70 at Dayton Int'l Airport Access Rd, 1004 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_Dayton_Airport.jpg
+  CAM I-70 | 00000000000084 | 39.8572,-84.4103 | I-70 at Brookville Phillipsburg Rd, 1070 | https://itscameras.dot.state.oh.us/images/dayton/CCTV1070.jpg
+  CAM I-70 | 00000000000686 | 39.8556,-84.2909 | I-70 at Taywood Rd, 1003 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_Taywood_Rd.jpg
+  CAM I-70 | 00000000000286 | 39.8552,-84.3720 | I-70 at SR-49, 1071 | https://itscameras.dot.state.oh.us/images/dayton/CCTV1071.jpg
+  CAM I-70 | 00000000000599 | 39.8551,-84.3262 | I-70 at Hoke Rd, 1002 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_Hoke_Rd.jpg
+  CAM I-70 | 00000000000557 | 39.8539,-84.3514 | I-70 at Crestway Rd, 1001 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_Crestway_Rd.jpg
+  CAM I-70 | 00000000000448 | 39.8488,-84.4255 | I-70 at Arlington Rd, 1069 | https://itscameras.dot.state.oh.us/images/dayton/Day1069.jpg
+  CAM I-70 | 00000000000130 | 39.8378,-84.4640 | I-70 at Number 9 Rd, 1068 | https://itscameras.dot.state.oh.us/images/Dayton/CCTV1068.jpg
+  CAM I-70 | 00000000000121 | 39.8284,-84.8004 | I-70 at Ohio/Indiana Line, 1063 | https://itscameras.dot.state.oh.us/images/dayton/I-70_at_OHio-Indiana_Line.jpg
+  CAM I-71 | 00000000000074 | 41.4733,-81.6932 | I-71 at I-90 / I-490, 3017 | https://itscameras.dot.state.oh.us/images/CLE/CLE127-L.jpg
+  CAM I-71 | 00000000000404 | 41.4678,-81.6923 | I-71 at Clark Ave, N of SR-176, 3016 | https://itscameras.dot.state.oh.us/images/CLE/CLE059-L.jpg
+  CAM I-71 | 00000000000400 | 41.4562,-81.7014 | I-71 at SR-3 / W 25th St, 3015 | https://itscameras.dot.state.oh.us/images/CLE/CLE057-L.jpg
+  CAM I-71 | 00000000000627 | 41.4529,-81.7208 | I-71 at Denison Ave, 3014 | https://itscameras.dot.state.oh.us/images/CLE/CLE055-L.jpg
+  CAM I-71 | 00000000000028 | 41.4479,-81.7359 | I-71 at Ridge Rd, 3013 | https://itscameras.dot.state.oh.us/images/CLE/CLE051-L.jpg
+  CAM I-71 | 00000000000312 | 41.4459,-81.7595 | I-71 at E of W 117th St, 3012 | https://itscameras.dot.state.oh.us/images/CLE/CLE049-L.jpg
+  CAM I-71 | 00000000000522 | 41.4458,-81.7802 | I-71 at W 130th St, 3011 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3011-5.jpg
+  CAM I-71 | 00000000000293 | 41.4387,-81.7909 | I-71 at W 140th St, 3010 | https://itscameras.dot.state.oh.us/images/CLE/CLE045-L.jpg
+  CAM I-71 | 00000000000374 | 41.4384,-81.7943 | I-71 at W 143rd St, 3009 | https://itscameras.dot.state.oh.us/images/CLE/CLE043-L.jpg
+  CAM I-71 | 00000000000614 | 41.4292,-81.8162 | I-71 at Puritas Rd, 3008 | https://itscameras.dot.state.oh.us/images/CLE/CLE039.jpg
+  CAM I-71 | 00000000000421 | 41.4176,-81.8182 | I-71 at I-480, 3007 | https://itscameras.dot.state.oh.us/images/CLE/CLE037.jpg
+  CAM I-71 | 00000000000065 | 41.4038,-81.8178 | I-71 at Snow Rd, 3006 | https://itscameras.dot.state.oh.us/images/CLE/CLE035.jpg
+  CAM I-71 | 00000000000177 | 41.3715,-81.8212 | I-71 at Bagley Rd, 3005 | https://itscameras.dot.state.oh.us/images/CLE/CLE031-L.jpg
+  CAM I-71 | 00000000003104 | 41.3565,-81.8188 | I-71 at US-42/Pearl Rd, 3104 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3104.jpg
+  CAM I-71 | 00000000000580 | 41.3389,-81.8177 | I-71 at I-80 Turnpike, 3004 | https://itscameras.dot.state.oh.us/images/CLE/CLE029.jpg
+  CAM I-71 | 00000000000725 | 41.3136,-81.8119 | I-71 at SR-82, 3003 | https://itscameras.dot.state.oh.us/images/CLE/CLE027-L.jpg
+  CAM I-71 | 00000000000530 | 41.2380,-81.7985 | I-71 at SR-303, 3002 | https://itscameras.dot.state.oh.us/images/CLE/CLE065.jpg
+  CAM I-71 | 00000000001360 | 41.1931,-81.7911 | I-71 at SR-3, D03-028 | https://itscameras.dot.state.oh.us:443/images/D03/D03-028.jpg
+  CAM I-71 | 00000000000392 | 41.1618,-81.7851 | I-71 at I-271, 3001 | https://itscameras.dot.state.oh.us/images/CLE/CLE063.jpg
+  CAM I-71 | 00000000000179 | 41.1359,-81.7936 | I-71 at SR-18 / Medina Rd, 3095 | https://itscameras.dot.state.oh.us/images/CLE/I-71_at_SR-18.jpg
+  CAM I-71 | 00000000000362 | 41.0260,-81.9015 | I-71 at I-76, 6001 | https://itscameras.dot.state.oh.us/images/CLE/CLE064.jpg
+  CAM I-71 | 00000000001292 | 40.9981,-81.9961 | I-71 SB at SR-83, D03-017 | https://itscameras.dot.state.oh.us:443/images/D03/I-71_SB_at_SR-83.jpg
+  CAM I-71 | 00000000000588 | 40.7825,-82.4128 | I-71 at US-30, D03-001 | https://itscameras.dot.state.oh.us:443/images/D03/d03-001.jpg
+  CAM I-71 | 00000000000281 | 40.3732,-82.8298 | I-71 at SR-61, 2138 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2138.jpg
+  CAM I-71 | 00000000000931 | 40.2850,-82.9253 | I-71 at Berkshire Rd, 2186 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2186.jpg
+  CAM I-71 | 00000000000610 | 40.2667,-82.9279 | I-71 at US-36/SR-37, 2099 | https://itscameras.dot.state.oh.us:443/images/CMH/I-71_at_US-36.jpg
+  CAM I-71 | 00000000000930 | 40.2226,-82.9291 | I-71 at MM 127.6 Delaware NB Rest Area, 2184 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2184.jpg
+  CAM I-71 | 00000000000929 | 40.2091,-82.9303 | I-71 at Plumb Rd, 2188 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2188.jpg
+  CAM I-71 | 00000000000647 | 40.1976,-82.9346 | I-71 at Lewis Center Rd, 2147 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2147.jpg
+  CAM I-71 | 00000000000491 | 40.1675,-82.9639 | I-71 at Bale Kenyon Rd, 2148 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2148.jpg
+  CAM I-71 | 00000000000372 | 40.1565,-82.9696 | I-71 at E Powell Rd, 2141 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2141.jpg
+  CAM I-71 | 00000000000142 | 40.1500,-82.9701 | I-71 at Gemini Place, 2093 | https://itscameras.dot.state.oh.us/images/CMH/CMH093.jpg
+  CAM I-71 | 00000000001252 | 40.1482,-82.9721 | I-71 at Gemini Place, 2093.5 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2093.5.jpg
+  CAM I-71 | 00000000000864 | 40.1422,-82.9706 | I-71 at Polaris Pkwy, 2039 | https://itscameras.dot.state.oh.us/images/CMH/CMH039.jpg
+  CAM I-71 | 00000000000089 | 40.1246,-82.9719 | I-71 at Park Rd, 2110 | https://itscameras.dot.state.oh.us/images/CMH/I-71_at_Park_Rd.jpg
+  CAM I-71 | 00000000000865 | 40.1100,-82.9785 | I-71 at I-270 (North side), 2185 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2185.jpg
+  CAM I-71 | 00000000000843 | 40.0465,-82.9977 | I-71 at Cooke Rd, 2014 | https://itscameras.dot.state.oh.us/images/CMH/I-71_at_Cooke_Rd.jpg
+  CAM I-71 | 00000000000561 | 40.0240,-82.9953 | I-71 at Weber Rd, 2101 | https://itscameras.dot.state.oh.us/images/CMH/I-71_at_Weber_Rd.jpg
+  CAM I-71 | 00000000000834 | 40.0147,-82.9945 | I-71 at Hudson St, 2003 | https://itscameras.dot.state.oh.us/images/CMH/I-71_at_Hudson_St.jpg
+  CAM I-71 | 00000000000836 | 40.0008,-82.9842 | I-71 at 17th Ave, 2005 | https://itscameras.dot.state.oh.us/images/CMH/I-71_at_17th_Ave.jpg
+  CAM I-71 | 00000000000837 | 39.9862,-82.9857 | I-71 at 5th Ave, 2006 | https://itscameras.dot.state.oh.us/images/CMH/I-71_at_5th_Ave.jpg
+  CAM I-71 | 00000000000545 | 39.9783,-82.9835 | I-71 at I-670, 2000 | https://itscameras.dot.state.oh.us:443/images/CMH/CMH129.jpg
+  CAM I-71 | 00000000000866 | 39.9676,-82.9840 | I-71 at Long St, 2041 | https://itscameras.dot.state.oh.us/images/CMH/CMH041-L.jpg
+  CAM I-71 | 00000000001061 | 39.9667,-82.9829 | I-71 NB at Long St / Elijah Pierce Ave, 2237 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2237.jpg
+  CAM I-71 | 00000000001035 | 39.9635,-82.9833 | I-71 at E Broad St, 2236 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2236.jpg
+  CAM I-71 | 00000000000857 | 39.9396,-83.0095 | I-71 at Greenlawn Ave, 2028 | https://itscameras.dot.state.oh.us/images/CMH/I-71_at_Greenlawn_Ave.jpg
+  CAM I-71 | 00000000000893 | 39.9177,-83.0139 | I-71 at Frank Rd/SR-104, 2069 | https://itscameras.dot.state.oh.us/images/CMH/CMH069.jpg
+  CAM I-71 | 00000000000875 | 39.8924,-83.0381 | I-71 at I-270 (South Side), 2050 | https://itscameras.dot.state.oh.us/images/CMH/CMH050-L.jpg
+  CAM I-71 | 00000000000479 | 39.8791,-83.0486 | I-71 at Stringtown Rd, 2189 | https://itscameras.dot.state.oh.us/images/CMH/I-71_at_Stringtown.jpg
+  CAM I-71 | 00000000000927 | 39.8567,-83.0734 | I-71 at Hoover Rd, 2187 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2187.jpg
+  CAM I-71 | 00000000000383 | 39.8406,-83.0892 | I-71 at SR-665, 2097 | https://itscameras.dot.state.oh.us/images/CMH/CMH71-665.jpg
+  CAM I-71 | 00000000001235 | 39.6964,-83.4572 | I-71 at SR-38, 2042 | https://itscameras.dot.state.oh.us:443/images/CMH/I-71_at_SR-38.jpg
+  CAM I-71 | 00000000000554 | 39.6191,-83.6078 | I-71 at SR-435/US-35, 4416 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4416.jpg
+  CAM I-71 | 00000000000048 | 39.4855,-83.9419 | I-71 at SR-73, 4154 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4154.jpg
+  CAM I-71 | 00000000000408 | 39.4156,-84.1157 | I-71 at Jeremiah Morrow Bridge, 4099 | https://itscameras.dot.state.oh.us/images/cincinnati/I-71_at_Jeremiah_Morrow_Bridge.jpg
+  CAM I-71 | 00000000000183 | 39.4126,-84.1531 | I-71 at SR-123, 4156 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4156.jpg
+  CAM I-71 | 00000000000736 | 39.3833,-84.2199 | I-71 at SR-48, 4155 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4155.jpg
+  CAM I-71 | 00000000000823 | 39.3572,-84.2642 | I-71 at SR-741/Kings Mills Rd, 4092 | https://itscameras.dot.state.oh.us/images/artimis/CCTV092a.jpg
+  CAM I-71 | 00000000000936 | 39.3368,-84.2821 | I-71 at Western Row Rd, 4094 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4094.jpg
+  CAM I-71 | 00000000000380 | 39.3214,-84.2879 | I-71 at Socialville-Foster Rd, 4095 | https://itscameras.dot.state.oh.us/images/cincinnati/I-71_at_Socialville-Foster_Rd.jpg
+  CAM I-71 | 00000000000488 | 39.3052,-84.3007 | I-71 at N of Fields Ertel Rd, 4160 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4160.jpg
+  CAM I-71 | 00000000000817 | 39.2923,-84.3172 | I-71 at Mason-Montgomery/Fields Ertel Rd, 4096 | https://itscameras.dot.state.oh.us/images/artimis/CCTV096a-L.jpg
+  CAM I-71 | 00000000000220 | 39.2818,-84.3315 | I-71 at N of Snider Rd, 4158 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4158.jpg
+  CAM I-71 | 00000000000195 | 39.2799,-84.3366 | I-71 at S of Snider Rd, 4157 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4157.jpg
+  CAM I-71 | 00000000000797 | 39.2711,-84.3518 | I-71 at I-275, 4041 | https://itscameras.dot.state.oh.us/images/artimis/CCTV041a-L.jpg
+  CAM I-71 | 00000000000806 | 39.2610,-84.3600 | I-71 at Deerfield Rd, 4071 | https://itscameras.dot.state.oh.us/images/artimis/CCTV071a.jpg
+  CAM I-71 | 00000000000807 | 39.2495,-84.3656 | I-71 at Pfeiffer Rd, 4072 | https://itscameras.dot.state.oh.us/images/artimis/CCTV072a-L.jpg
+  CAM I-71 | 00000000001209 | 39.2395,-84.3668 | I-71 at North of SR-126, 4023 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4023.jpg
+  CAM I-71 | 00000000000982 | 39.2260,-84.3683 | I-71 SB Ramp at SR-126, 4305 | https://itscameras.dot.state.oh.us:443/images/artimis/I-71_SB_SR-126.jpg
+  CAM I-71 | 00000000001062 | 39.2130,-84.3700 | I-71 at North of Kugler Mill Rd, 4177 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4177.jpg
+  CAM I-71 | 00000000000808 | 39.2012,-84.3735 | I-71 at Montgomery Rd (Kenwood), 4074 | https://itscameras.dot.state.oh.us/images/artimis/CCTV074a.jpg
+  CAM I-71 | 00000000000809 | 39.1927,-84.3870 | I-71 at Euclid Ave, 4075 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4075.jpg
+  CAM I-71 | 00000000000810 | 39.1874,-84.3903 | I-71 at North of Stewart Rd, 4076 | https://itscameras.dot.state.oh.us/images/artimis/CCTV076a.jpg
+  CAM I-71 | 00000000000811 | 39.1718,-84.4002 | I-71 at Red Bank Rd, 4077 | https://itscameras.dot.state.oh.us/images/artimis/CCTV077a-L.jpg
+  CAM I-71 | 00000000000812 | 39.1695,-84.4201 | I-71 at Kennedy Ave, 4078 | https://itscameras.dot.state.oh.us/images/artimis/CCTV078a-L.jpg
+  CAM I-71 | 00000000000994 | 39.1667,-84.4239 | I-71 at Ridge Ave, 4165 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4165.jpg
+  CAM I-71 | 00000000000813 | 39.1651,-84.4311 | I-71 at SR-562 (Norwood Lateral), 4079 | https://itscameras.dot.state.oh.us/images/artimis/CCTV079a.jpg
+  CAM I-71 | 00000000000131 | 39.1578,-84.4391 | I-71 at Robertson Ave, 4080 | https://itscameras.dot.state.oh.us/images/artimis/CCTV080a.jpg
+  CAM I-71 | 00000000000814 | 39.1500,-84.4457 | I-71 at Smith Rd, 4081 | https://itscameras.dot.state.oh.us/images/artimis/CCTV081a.jpg
+  CAM I-71 | 00000000000815 | 39.1447,-84.4572 | I-71 at Dana Ave, 4082 | https://itscameras.dot.state.oh.us/images/artimis/CCTV082a.jpg
+  CAM I-71 | 00000000000818 | 39.1438,-84.4807 | I-71 at N of Victory Parkway, 4084 | https://itscameras.dot.state.oh.us/images/artimis/CCTV084a.jpg
+  CAM I-71 | 00000000001068 | 39.1426,-84.4640 | I-71 at South of Dana Ave, 4179 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4179.jpg
+  CAM I-71 | 00000000000819 | 39.1349,-84.4934 | I-71 at Martin Luther King Dr, 4085 | https://itscameras.dot.state.oh.us/images/artimis/CCTV085a.jpg
+  CAM I-71 | 00000000000820 | 39.1272,-84.4973 | I-71 at William Howard Taft Rd, 4086 | https://itscameras.dot.state.oh.us/images/artimis/CCTV086a.jpg
+  CAM I-71 | 00000000000821 | 39.1224,-84.4975 | I-71 at McGregor Ave, 4087 | https://itscameras.dot.state.oh.us/images/artimis/CCTV087a.jpg
+  CAM I-71 | 00000000001021 | 39.1155,-84.5010 | I-71 SB to Reading Rd Ramp, 4166 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4166.jpg
+  CAM I-71 | 00000000000574 | 39.1108,-84.5010 | I-71 at Casino, Gilbert Ave, 4036 | https://itscameras.dot.state.oh.us/images/artimis/CCTV_I-71-Gilbert.jpg
+  CAM I-71 | 00000000000793 | 39.1056,-84.5022 | I-71 at I-471 (Van Meter St), 4037 | https://itscameras.dot.state.oh.us/images/artimis/CCTV037a.jpg
+  CAM I-71 | 00000000000009 | 39.1029,-84.5040 | I-71 NB, East Tunnel, North End, 4045 | https://itscameras.dot.state.oh.us/images/artimis/CCTV045a.jpg
+  CAM I-71 | 00000000000013 | 39.1027,-84.5043 | I-71 SB, West Tunnel, North End, 4043 | https://itscameras.dot.state.oh.us/images/artimis/CCTV043a.jpg
+  CAM I-71 | 00000000000011 | 39.1027,-84.5041 | I-71 SB to 3rd St Exit, Center Tunnel, North End, 4044 | https://itscameras.dot.state.oh.us/images/artimis/CCTV044a.jpg
+  CAM I-71 | 00000000000014 | 39.1006,-84.5043 | I-71 SB, West Tunnel, South End, 4046 | https://itscameras.dot.state.oh.us/images/artimis/CCTV046a.jpg
+  CAM I-71 | 00000000000012 | 39.1004,-84.5039 | I-71 SB to 3rd St Exit, Center Tunnel, South End, 4047 | https://itscameras.dot.state.oh.us/images/artimis/CCTV047a.jpg
+  CAM I-71 | 00000000000798 | 39.0994,-84.5041 | I-71 at US-50 (Lytle Tunnel), 4042 | https://itscameras.dot.state.oh.us/images/artimis/CCTV042a.jpg
+  CAM I-71 | 00000000000791 | 39.0972,-84.5182 | I-71 at I-75, 4035 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV035a.jpg
+  CAM I-74 | 00000000000198 | 39.2290,-84.7549 | I-74 at Morgan Rd, 4139 | https://itscameras.dot.state.oh.us/images/artimis/CCTV139a.jpg
+  CAM I-74 | 00000000000414 | 39.2148,-84.6842 | I-74 at Wesselman Rd, 4149 | https://itscameras.dot.state.oh.us/images/artimis/CCTV149.jpg
+  CAM I-74 | 00000000000472 | 39.2143,-84.6775 | I-74 at I-275 N, 4148 | https://itscameras.dot.state.oh.us/images/artimis/CCTV148.jpg
+  CAM I-74 | 00000000000340 | 39.1968,-84.6634 | I-74 at Harrison Ave, 4147 | https://itscameras.dot.state.oh.us/images/artimis/CCTV147.jpg
+  CAM I-74 | 00000000000150 | 39.1954,-84.6510 | I-74 East of Harrison Ave, 4146 | https://itscameras.dot.state.oh.us/images/artimis/CCTV146.jpg
+  CAM I-74 | 00000000000322 | 39.1879,-84.6415 | I-74 at Haft Rd, 4145 | https://itscameras.dot.state.oh.us/images/artimis/CCTV145.jpg
+  CAM I-74 | 00000000000571 | 39.1856,-84.6031 | I-74 at North Bend Rd, 4144 | https://itscameras.dot.state.oh.us/images/artimis/CCTV144.jpg
+  CAM I-74 | 00000000000711 | 39.1726,-84.5848 | I-74 at Shepherd Creek Rd, 4143 | https://itscameras.dot.state.oh.us/images/artimis/CCTV143.jpg
+  CAM I-74 | 00000000000046 | 39.1606,-84.5523 | I-74 at Colerain Ave / Beekman St, 4141 | https://itscameras.dot.state.oh.us/images/artimis/CCTV141.jpg
+  CAM I-74 | 00000000000822 | 39.1572,-84.5661 | I-74 at Montana Ave, 4142 | https://itscameras.dot.state.oh.us/images/artimis/CCTV142.jpg
+  CAM I-74 | 00000000000006 | 39.1559,-84.5458 | I-74 at Elmore St, 4140 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV140.jpg
+  CAM I-75 | 00000000000234 | 41.7293,-83.4898 | I-75 at Ohio/Michigan Line, 5028 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Ohio-Michigan_Line.jpg
+  CAM I-75 | 00000000000680 | 41.7214,-83.5017 | I-75 at East Alexis Rd, 5027 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_East_Alexis_Rd.jpg
+  CAM I-75 | 00000000000229 | 41.7070,-83.5014 | I-75 at Ottawa River Rd, 5026 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Ottawa_River_Rd.jpg
+  CAM I-75 | 00000000000468 | 41.6900,-83.5185 | I-75 at I-280, 5025 | https://itscameras.dot.state.oh.us:443/images/toledo/I-75_at_I-280.jpg
+  CAM I-75 | 00000000000241 | 41.6897,-83.5333 | I-75 at Expressway Dr, 5024 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Expressway_Dr.jpg
+  CAM I-75 | 00000000000020 | 41.6887,-83.5638 | I-75 at Berdan Ave-Haverhill Dr, 5022 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Berdan_Ave-Haverhill_Dr.jpg
+  CAM I-75 | 00000000000594 | 41.6886,-83.5438 | I-75 at Lagrange St, 5023 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Lagrange_St.jpg
+  CAM I-75 | 00000000000763 | 41.6782,-83.5740 | I-75 at West Central Ave, 5021 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_West_Central_Ave.jpg
+  CAM I-75 | 00000000000394 | 41.6759,-83.5736 | I-75 at I-475 (North side), 5020 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_I-475_North_side.jpg
+  CAM I-75 | 00000000000426 | 41.6669,-83.5685 | I-75 at North Detroit Ave, 5019 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_North_Detroit_Ave.jpg
+  CAM I-75 | 00000000000259 | 41.6643,-83.5638 | I-75 at West Bancroft St, 5018 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_West_Bancroft_St.jpg
+  CAM I-75 | 00000000000462 | 41.6549,-83.5542 | I-75 at Collingwood Blvd, 5017 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Collingwood_Blvd.jpg
+  CAM I-75 | 00000000000466 | 41.6460,-83.5484 | I-75 at SR-25, Anthony Wayne Trail, 5016 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_SR-25.jpg
+  CAM I-75 | 00000000000232 | 41.6392,-83.5461 | I-75 at SR-2, Broadway St, 5015 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_SR-2.jpg
+  CAM I-75 | 00000000001008 | 41.6343,-83.5421 | I-75 at South Ave / Kuhlman Dr, 5082 | https://itscameras.dot.state.oh.us:443/images/toledo/CCTV5082.jpg
+  CAM I-75 | 00000000000320 | 41.6206,-83.5416 | I-75 at SR-65, Miami St, 5014 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_SR-65.jpg
+  CAM I-75 | 00000000000457 | 41.6087,-83.5418 | I-75 at Wales Rd, 5013 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Wales_Rd.jpg
+  CAM I-75 | 00000000000407 | 41.5970,-83.5519 | I-75 at North of Buck Rd, 5012 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_N_of_Buck_Rd.jpg
+  CAM I-75 | 00000000000483 | 41.5870,-83.5613 | I-75 at Buck Rd, 5011 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Buck_Rd.jpg
+  CAM I-75 | 00000000000125 | 41.5726,-83.5769 | I-75 at N of I-80/90 (Ohio Turnpike), 5010 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_N_of_OH_Turnpike.jpg
+  CAM I-75 | 00000000000493 | 41.5648,-83.5851 | I-75 at SR-795, Avenue Rd, 5009 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_SR-795.jpg
+  CAM I-75 | 00000000000098 | 41.5505,-83.6033 | I-75 at US-20/US-23, 5008 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_US-20_US-23.jpg
+  CAM I-75 | 00000000000590 | 41.5374,-83.6156 | I-75 at N of I-475 (South side), 5007 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_N_of_I-475_South_side.jpg
+  CAM I-75 | 00000000000035 | 41.5225,-83.6215 | I-75 at S of I-475 (South side), 5006 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_S_of_I-475_South_side.jpg
+  CAM I-75 | 00000000000079 | 41.4774,-83.6218 | I-75 at Dowling Rd, 5005 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Dowling_Rd.jpg
+  CAM I-75 | 00000000000204 | 41.4581,-83.6228 | I-75 at SR-582, Middleton Pike, 5004 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_SR-582.jpg
+  CAM I-75 | 00000000000287 | 41.4213,-83.6154 | I-75 at Simonds Rd, 5003 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Simonds_Rd.jpg
+  CAM I-75 | 00000000000263 | 41.3747,-83.6165 | I-75 at SR-64/SR-105, Bowling Green, 5002 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Bowling_Green.jpg
+  CAM I-75 | 00000000000212 | 41.3453,-83.6237 | I-75 at US-6, 5001 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_US-6.jpg
+  CAM I-75 | 00000000000712 | 41.3413,-83.6243 | I-75 NB Wood county rest area, 5083 | https://itscameras.dot.state.oh.us:443/images/rest_area/I-75_Wood_NB-1.jpg
+  CAM I-75 | 00000000000223 | 41.3358,-83.6265 | I-75 SB Wood county rest area, 5084 | https://itscameras.dot.state.oh.us:443/images/rest_area/I-75_Wood_SB-3.jpg
+  CAM I-75 | 00000000000620 | 41.3113,-83.6265 | I-75 at Greensburg Pike, 5073 | https://itscameras.dot.state.oh.us/images/toledo/CCTV5073.jpg
+  CAM I-75 | 00000000000756 | 41.2676,-83.6483 | I-75 at CR-55/Bays Rd, 5075 | https://itscameras.dot.state.oh.us/images/toledo/CCTV5075.jpg
+  CAM I-75 | 00000000000255 | 41.2404,-83.6550 | I-75 at Cygnet Rd, 5070 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Cygnet_Rd.jpg
+  CAM I-75 | 00000000000294 | 41.2114,-83.6496 | I-75 at Oil Center Rd, 5072 | https://itscameras.dot.state.oh.us/images/toledo/CCTV5072.jpg
+  CAM I-75 | 00000000000027 | 41.1725,-83.6481 | I-75 at SR-18, 5069 | https://itscameras.dot.state.oh.us/images/toledo/I-75_at_SR-18.jpg
+  CAM I-75 | 00000000000954 | 41.1375,-83.6593 | I-75 at SR-613, D01-015 | https://itscameras.dot.state.oh.us:443/images/D01/D01-015.jpg
+  CAM I-75 | 00000000000697 | 41.0591,-83.6687 | I-75 at US-224, D01-002 | https://itscameras.dot.state.oh.us:443/images/D01/I-75_at_US-224.jpg
+  CAM I-75 | 00000000000757 | 41.0418,-83.6730 | I-75 at SR-12, D01-013 | https://itscameras.dot.state.oh.us/images/D01/CCTV013.jpg
+  CAM I-75 | 00000000000507 | 41.0279,-83.6729 | I-75 at US-68 / SR-15, D01-003 | https://itscameras.dot.state.oh.us:443/images/D01/I-75_at_US-68_SR-15.jpg
+  CAM I-75 | 00000000000589 | 40.9861,-83.7135 | I-75 SB Hancock county rest area, 589 | https://itscameras.dot.state.oh.us:443/images/rest_area/I-75_Hancock_SB-3.jpg
+  CAM I-75 | 00000000000703 | 40.9854,-83.7122 | I-75 NB Hancock county rest area, 703 | https://itscameras.dot.state.oh.us:443/images/rest_area/I-75_Hancock_NB-3.jpg
+  CAM I-75 | 00000000000958 | 40.8923,-83.8677 | I-75 at SR-103, 958 | https://itscameras.dot.state.oh.us:443/images/D01/D01-016.jpg
+  CAM I-75 | 00000000000285 | 40.8294,-83.9620 | I-75 at US-30 / SR-696, D01-004 | https://itscameras.dot.state.oh.us:443/images/D01/I-75_at_US-30.jpg
+  CAM I-75 | 00000000000076 | 40.7558,-84.0760 | I-75 at SR-81, D01-012 | https://itscameras.dot.state.oh.us/images/D01/CCTV012.jpg
+  CAM I-75 | 00000000000319 | 40.7305,-84.0751 | I-75 at SR-117 / SR-309, D01-001 | https://itscameras.dot.state.oh.us:443/images/D01/I-75_at_SR-117_SR-309.jpg
+  CAM I-75 | 00000000000108 | 40.6986,-84.0903 | I-75 at SR-65 / St. Johns Rd, 108 | https://itscameras.dot.state.oh.us:443/images/D01/I-75_at_SR-65_St_Johns_Rd.jpg
+  CAM I-75 | 00000000000623 | 40.6868,-84.1242 | I-75 at Breese Rd, D01-014 | https://itscameras.dot.state.oh.us/images/D01/CCTV014.jpg
+  CAM I-75 | 00000000000170 | 40.5548,-84.1699 | I-75 at US-33, D01-023 | https://itscameras.dot.state.oh.us/images/D01/D01-023.jpg
+  CAM I-75 | 00000000000945 | 40.4385,-84.1690 | I-75 at SR-274, 1073 | https://itscameras.dot.state.oh.us:443/images/Dayton/CCTV1073.jpg
+  CAM I-75 | 00000000000168 | 40.2883,-84.1827 | I-75 at SR-47 / Michigan St, 1066 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_Michigan_St.jpg
+  CAM I-75 | 00000000000161 | 40.1516,-84.2199 | I-75 at US-36, 1064 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_US-36.jpg
+  CAM I-75 | 00000000000181 | 40.0518,-84.2320 | I-75 at SR-41, 1065 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_SR-41.jpg
+  CAM I-75 | 00000000000695 | 39.9242,-84.1889 | I-75 at MIA/MON County Line, 1037 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_MIA-MON_County_Line.jpg
+  CAM I-75 | 00000000000624 | 39.9013,-84.1884 | I-75 at Northwoods Blvd, 1036 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_Northwoods_Blvd.jpg
+  CAM I-75 | 00000000000354 | 39.8919,-84.1873 | I-75 at US-40, 1035 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_US-40.jpg
+  CAM I-75 | 00000000000742 | 39.8419,-84.1902 | I-75 at Benchwood Rd, 1034 | https://itscameras.dot.state.oh.us/images/Dayton/I-75_at_Benchwood_Rd.jpg
+  CAM I-75 | 00000000000596 | 39.8197,-84.1896 | I-75 at Needmore Rd, 1033 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_Needmore_Rd.jpg
+  CAM I-75 | 00000000000556 | 39.8007,-84.1901 | I-75 at Wagner Ford Rd, 1032 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_Wagoner_Ford_Rd.jpg
+  CAM I-75 | 00000000000081 | 39.7888,-84.1836 | I-75 at Stanley Ave, 1031 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_Stanley_Ave.jpg
+  CAM I-75 | 00000000000036 | 39.7720,-84.1856 | I-75 at SR-4, 1030 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_SR-4.jpg
+  CAM I-75 | 00000000000022 | 39.7708,-84.1946 | I-75 at Main St/SR-48, 1029 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_Main_St.jpg
+  CAM I-75 | 00000000000519 | 39.7657,-84.1996 | I-75 at W Riverview Ave, 1028.5 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_W_Riverview_Ave.jpg
+  CAM I-75 | 00000000000215 | 39.7474,-84.2060 | I-75 at US-35, 1027 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_US-35.jpg
+  CAM I-75 | 00000000000112 | 39.7277,-84.2079 | I-75 at Carillon Blvd, 1026 | https://itscameras.dot.state.oh.us/images/Dayton/I-75_at_Carillon_Blvd.jpg
+  CAM I-75 | 00000000000017 | 39.7122,-84.2273 | I-75 at South of Dryden Rd, 1025 | https://itscameras.dot.state.oh.us/images/Dayton/I-75_at_South_of_Dryden_Rd.jpg
+  CAM I-75 | 00000000000062 | 39.6806,-84.2305 | I-75 at Dixie Highway, 1024 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_Dixie_Highway.jpg
+  CAM I-75 | 00000000000038 | 39.6398,-84.2318 | I-75 at SR-725 / Miamisburg Centerville Rd, 1023 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_SR-725.jpg
+  CAM I-75 | 00000000000612 | 39.6281,-84.2293 | I-75 at Lyons Rd, 1022 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_Lyons_Rd.jpg
+  CAM I-75 | 00000000000438 | 39.6073,-84.2347 | I-75 at South of I-675, 1021 | https://itscameras.dot.state.oh.us/images/dayton/I-75_at_South_of_I-675.jpg
+  CAM I-75 | 00000000000331 | 39.5969,-84.2366 | I-75 at Austin Blvd, 1020 | https://itscameras.dot.state.oh.us/images/Dayton/Day1020.jpg
+  CAM I-75 | 00000000000656 | 39.5875,-84.2418 | I-75 at South of Austin Blvd, 1019 | https://itscameras.dot.state.oh.us/images/Dayton/I-75_at_South_of_Austin_Blvd.jpg
+  CAM I-75 | 00000000000309 | 39.5772,-84.2524 | I-75 at Pennyroyal Rd, 1018 | https://itscameras.dot.state.oh.us/images/Dayton/I-75_at_Pennyroyal_Rd.jpg
+  CAM I-75 | 00000000000694 | 39.5630,-84.2699 | I-75 at SR-73, 1017 | https://itscameras.dot.state.oh.us/images/Dayton/I-75_at_SR-73.jpg
+  CAM I-75 | 00000000000007 | 39.4923,-84.3245 | I-75 at SR-122, 1060 | https://itscameras.dot.state.oh.us:443/images/Dayton/I-75_at_SR-122.jpg
+  CAM I-75 | 00000000000153 | 39.4402,-84.3364 | I-75 at SR-63, 4418 | https://itscameras.dot.state.oh.us:443/images/Dayton/I-75_at_SR-63.jpg
+  CAM I-75 | 00000000000174 | 39.4205,-84.3484 | I-75 SB Butler county rest area, 4171 | https://itscameras.dot.state.oh.us:443/images/rest_area/I-75_Butler_SB-1.jpg
+  CAM I-75 | 00000000000139 | 39.4176,-84.3487 | I-75 NB Butler county rest area, 139 | https://itscameras.dot.state.oh.us/images/rest_area/I-75_Butler_NB-1.jpg
+  CAM I-75 | 00000000000598 | 39.4124,-84.3522 | I-75 at Kyle Station Rd, 1058 | https://itscameras.dot.state.oh.us:443/images/Dayton/I-75_at_Kyle_Station_Rd.jpg
+  CAM I-75 | 00000000000805 | 39.3693,-84.3653 | I-75 at Liberty Way, SR-129, 4070 | https://itscameras.dot.state.oh.us/images/artimis/CCTV070a-L.jpg
+  CAM I-75 | 00000000000803 | 39.3545,-84.3735 | I-75 at Tylersville Rd, 4069 | https://itscameras.dot.state.oh.us/images/artimis/CCTV069a.jpg
+  CAM I-75 | 00000000000802 | 39.3416,-84.3964 | I-75 at Cin-Day Rd, 4068 | https://itscameras.dot.state.oh.us/images/artimis/CCTV068a.jpg
+  CAM I-75 | 00000000000801 | 39.3325,-84.4131 | I-75 at N of Union Centre Blvd, 4067 | https://itscameras.dot.state.oh.us/images/cincinnati/I-75_at_Union_Centre_Blvd.jpg
+  CAM I-75 | 00000000000800 | 39.3157,-84.4316 | I-75 at Allen Rd, 4066 | https://itscameras.dot.state.oh.us/images/artimis/CCTV066a.jpg
+  CAM I-75 | 00000000000935 | 39.3004,-84.4402 | I-75 at Crescentville Rd, 4097 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4097.jpg
+  CAM I-75 | 00000000000772 | 39.2902,-84.4416 | I-75 at I-275, 4002 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4002.jpg
+  CAM I-75 | 00000000000774 | 39.2706,-84.4399 | I-75 at Sharon Rd, 4004 | https://itscameras.dot.state.oh.us/images/artimis/CCTV004a-L.jpg
+  CAM I-75 | 00000000000826 | 39.2544,-84.4439 | I-75 at Glendale Milford Rd, 4104 | https://itscameras.dot.state.oh.us/images/artimis/CCTV104a-L.jpg
+  CAM I-75 | 00000000000967 | 39.2432,-84.4500 | I-75 at Vision Way, 4005 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4005.jpg
+  CAM I-75 | 00000000000968 | 39.2363,-84.4512 | I-75 at Shepherd Ln, 4162 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4162.jpg
+  CAM I-75 | 00000000000776 | 39.2300,-84.4500 | I-75 at Lockland Split, 4006 | https://itscameras.dot.state.oh.us/images/artimis/CCTV006a-L.jpg
+  CAM I-75 | 00000000000777 | 39.2207,-84.4481 | I-75 NB at Davis St, 4007 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV007a.jpg
+  CAM I-75 | 00000000000778 | 39.2185,-84.4598 | I-75 SB at N of Galbraith Rd, 4008 | https://itscameras.dot.state.oh.us/images/artimis/CCTV008a-L.jpg
+  CAM I-75 | 00000000000779 | 39.2104,-84.4617 | I-75 at SR-126 (RRCC), 4009 | https://itscameras.dot.state.oh.us/images/artimis/CCTV009a-L.jpg
+  CAM I-75 | 00000000000780 | 39.1981,-84.4710 | I-75 at N of Paddock Rd, 4010 | https://itscameras.dot.state.oh.us/images/artimis/CCTV010.jpg
+  CAM I-75 | 00000000000781 | 39.1891,-84.4817 | I-75 at N of Towne St, 4011 | https://itscameras.dot.state.oh.us/images/artimis/CCTV011a.jpg
+  CAM I-75 | 00000000000979 | 39.1764,-84.4876 | I-75 at SR-562, Looking North, 4163 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4163.jpg
+  CAM I-75 | 00000000000782 | 39.1754,-84.4880 | I-75 at SR-562 (Norwood Lateral), 4012 | https://itscameras.dot.state.oh.us/images/artimis/I-75_at_SR-562.jpg
+  CAM I-75 | 00000000000980 | 39.1749,-84.4889 | I-75 at SR-562, Looking South, 4164 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4164.jpg
+  CAM I-75 | 00000000000783 | 39.1715,-84.4947 | I-75 at Vine St, 4013 | https://itscameras.dot.state.oh.us/images/artimis/I-75_at_Vine_St.jpg
+  CAM I-75 | 00000000000735 | 39.1692,-84.5043 | I-75 at North of Mitchell Ave, 4014 | https://itscameras.dot.state.oh.us/images/artimis/CCTV014a.jpg
+  CAM I-75 | 00000000000784 | 39.1627,-84.5090 | I-75 at Mitchell Ave, 4015 | https://itscameras.dot.state.oh.us/images/artimis/CCTV015a.jpg
+  CAM I-75 | 00000000000444 | 39.1616,-84.5157 | I-75 at Clifton Ave, 4127 | https://itscameras.dot.state.oh.us/images/cincinnati/I-75_at_Clifton_Ave.jpg
+  CAM I-75 | 00000000000785 | 39.1581,-84.5315 | I-75 at North of I-74, 4016 | https://itscameras.dot.state.oh.us/images/artimis/CCTV016a.jpg
+  CAM I-75 | 00000000000799 | 39.1515,-84.5401 | I-75 at I-74, 4049 | https://itscameras.dot.state.oh.us/images/artimis/CCTV049a-L.jpg
+  CAM I-75 | 00000000000317 | 39.1468,-84.5381 | I-75 at South of I-74, 4093 | https://itscameras.dot.state.oh.us/images/artimis/CCTV093a-L.jpg
+  CAM I-75 | 00000000000095 | 39.1395,-84.5341 | I-75 at N of Hopple St, 4017 | https://itscameras.dot.state.oh.us/images/artimis/I-75_N_of_Hopple.jpg
+  CAM I-75 | 00000000000786 | 39.1376,-84.5345 | I-75 at Hopple St, 4018 | https://itscameras.dot.state.oh.us/images/artimis/CCTV018a.jpg
+  CAM I-75 | 00000000000539 | 39.1301,-84.5326 | I-75 at S of Hopple St, 4125 | https://itscameras.dot.state.oh.us/images/artimis/I-75_S_of_Hopple.jpg
+  CAM I-75 | 00000000000787 | 39.1246,-84.5356 | I-75 at Western Hills Viaduct, 4019 | https://itscameras.dot.state.oh.us/images/artimis/CCTV019a-L.jpg
+  CAM I-75 | 00000000001396 | 39.1168,-84.5339 | I-75 at Findlay St | https://itscameras.dot.state.oh.us:443/images/artimis/I-75_at_Findlay_St.jpg
+  CAM I-75 | 00000000000788 | 39.1095,-84.5314 | I-75 at Ezzard Charles Dr, 4020 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4020.jpg
+  CAM I-75 | 00000000000431 | 39.1050,-84.5289 | I-75 at Linn St, 4091 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV091a-L.jpg
+  CAM I-75 | 00000000000789 | 39.1013,-84.5241 | I-75 at 6th St, 4021 | https://itscameras.dot.state.oh.us/images/artimis/CCTV021a.jpg
+  CAM I-75 | 00000000000790 | 39.0982,-84.5223 | I-75 at 3rd St, 4022 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV022.jpg
+  CAM I-76 | 00000000000503 | 41.1103,-80.8377 | I-76 at I-80, 6072 | https://itscameras.dot.state.oh.us/images/CLE/CCTV6072.jpg
+  CAM I-76 | 00000000001365 | 41.1096,-81.2421 | I-76 at SR-44, 6084 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6084.jpg
+  CAM I-76 | 00000000001341 | 41.1078,-81.3479 | I-76 at SR-43, 6083 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6083.jpg
+  CAM I-76 | 00000000001366 | 41.1056,-81.1564 | I-76 at SR-14, 6085 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6085.jpg
+  CAM I-76 | 00000000000155 | 41.0911,-81.3852 | I-76 W of Tallmadge Rd, 6017 | https://itscameras.dot.state.oh.us/images/CLE/CLE104a-L.jpg
+  CAM I-76 | 00000000000662 | 41.0830,-81.3966 | I-76 at Eastwood Ave, 6016 | https://itscameras.dot.state.oh.us/images/CLE/CLE100a-L.jpg
+  CAM I-76 | 00000000000041 | 41.0713,-81.4170 | I-76 at S Munroe Rd, 6015 | https://itscameras.dot.state.oh.us/images/CLE/CLE098-L.jpg
+  CAM I-76 | 00000000000489 | 41.0645,-81.4419 | I-76 at N Canton Rd, 6014 | https://itscameras.dot.state.oh.us/images/CLE/CLE097-L.jpg
+  CAM I-76 | 00000000000628 | 41.0637,-81.4930 | I-76 at S Arlington St, 6012 | https://itscameras.dot.state.oh.us/images/CLE/CLE092.jpg
+  CAM I-76 | 00000000000549 | 41.0623,-81.5197 | I-76 at Wolf Ledges Pky, 6010 | https://itscameras.dot.state.oh.us/images/CLE/CLE090.jpg
+  CAM I-76 | 00000000000337 | 41.0617,-81.5455 | I-76 at SR-59, 6009 | https://itscameras.dot.state.oh.us/images/CLE/CLE088.jpg
+  CAM I-76 | 00000000000618 | 41.0616,-81.5033 | I-76 at I-77 / SR-8, 6011 | https://itscameras.dot.state.oh.us/images/CLE/CLE012.jpg
+  CAM I-76 | 00000000000708 | 41.0611,-81.4572 | I-76 at E Market St, 6013 | https://itscameras.dot.state.oh.us/images/CLE/CLE094a-L.jpg
+  CAM I-76 | 00000000000279 | 41.0597,-81.5679 | I-76 at I-77 (West), 6008 | https://itscameras.dot.state.oh.us/images/CLE/CLE086-L.jpg
+  CAM I-76 | 00000000000543 | 41.0475,-81.5648 | I-76 at Battles Ave, 6007 | https://itscameras.dot.state.oh.us/images/CLE/CLE084-L.jpg
+  CAM I-76 | 00000000001362 | 41.0470,-81.7292 | I-76 at SR-94, D03-030 | https://itscameras.dot.state.oh.us:443/images/D03/D03-030.jpg
+  CAM I-76 | 00000000000222 | 41.0408,-81.6097 | I-76 at Barber Rd, 6076 | https://itscameras.dot.state.oh.us/images/CLE/CCTV6076.jpg
+  CAM I-76 | 00000000000221 | 41.0401,-81.6625 | I-76 at SR-21, 6003 | https://itscameras.dot.state.oh.us:443/images/CLE/CLE076.jpg
+  CAM I-76 | 00000000000120 | 41.0394,-81.6192 | I-76 at Clark Mill Rd, 6075 | https://itscameras.dot.state.oh.us/images/CLE/CCTV6075.jpg
+  CAM I-76 | 00000000000100 | 41.0393,-81.6375 | I-76 at Cleveland Massillon Rd, 6074 | https://itscameras.dot.state.oh.us/images/CLE/CCTV6074.jpg
+  CAM I-76 | 00000000000201 | 41.0391,-81.6022 | I-76 at Summit Rd, 6004 | https://itscameras.dot.state.oh.us/images/CLE/CLE078.jpg
+  CAM I-76 | 00000000000349 | 41.0357,-81.5798 | I-76 at SR-619 / Wooster Rd, 6005 | https://itscameras.dot.state.oh.us/images/CLE/CLE082.jpg
+  CAM I-76 | 00000000000271 | 41.0351,-81.5654 | I-76 at I-277, 6006 | https://itscameras.dot.state.oh.us/images/CLE/CLE202.jpg
+  CAM I-76 | 00000000001293 | 41.0338,-81.8642 | I-76 WB at SR-3, D03-018 | https://itscameras.dot.state.oh.us:443/images/D03/D03-018.jpg
+  CAM I-76 | 00000000001363 | 41.0337,-81.7617 | I-76 at SR-57, D03-029 | https://itscameras.dot.state.oh.us:443/images/D03/D03-029.jpg
+  CAM I-76 | 00000000000250 | 41.0304,-81.8994 | I-76 at US-224 / I-71, 6002 | https://itscameras.dot.state.oh.us/images/CLE/CLE072.jpg
+  CAM I-77 | 00000000000485 | 41.4924,-81.6748 | I-77 at S of I-90, 3027 | https://itscameras.dot.state.oh.us/images/CLE/CLE085-L.jpg
+  CAM I-77 | 00000000000333 | 41.4903,-81.6666 | I-77 at S of E 30th St, 3026 | https://itscameras.dot.state.oh.us/images/CLE/CLE083-L.jpg
+  CAM I-77 | 00000000001335 | 41.4793,-81.6606 | I-77 at I-490, 3141 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3141.jpg
+  CAM I-77 | 00000000000410 | 41.4704,-81.6599 | I-77 at Pershing Ave, 3024 | https://itscameras.dot.state.oh.us/images/CLE/CLE079-L.jpg
+  CAM I-77 | 00000000000053 | 41.4474,-81.6556 | I-77 at Harvard Ave, 3023 | https://itscameras.dot.state.oh.us/images/CLE/CLE075-L.jpg
+  CAM I-77 | 00000000000135 | 41.4388,-81.6501 | I-77 at Grant Ave, 3022 | https://itscameras.dot.state.oh.us/images/CLE/CLE073-L.jpg
+  CAM I-77 | 00000000000355 | 41.4337,-81.6492 | I-77 at S of Grant Ave, 3021 | https://itscameras.dot.state.oh.us/images/CLE/CLE071-L.jpg
+  CAM I-77 | 00000000000299 | 41.4059,-81.6479 | I-77 at I-480, 3020 | https://itscameras.dot.state.oh.us/images/CLE/CLE3020.jpg
+  CAM I-77 | 00000000001336 | 41.3970,-81.6534 | I-77 at Rockside Rd, 3140 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3140.jpg
+  CAM I-77 | 00000000000709 | 41.3709,-81.6515 | I-77 at Hillside Rd, 3085 | https://itscameras.dot.state.oh.us/images/CLE/I-77_at_Hillside_Rd.jpg
+  CAM I-77 | 00000000000513 | 41.3449,-81.6511 | I-77 at Wallings Rd, 3084 | https://itscameras.dot.state.oh.us/images/CLE/I-77_at_Wallings_Rd.jpg
+  CAM I-77 | 00000000000157 | 41.3162,-81.6492 | I-77 at SR-82, 3096 | https://itscameras.dot.state.oh.us/images/CLE/CLE3096.jpg
+  CAM I-77 | 00000000000310 | 41.2759,-81.6358 | I-77 at I-80 Turnpike, 3019 | https://itscameras.dot.state.oh.us/images/CLE/CLE066-L.jpg
+  CAM I-77 | 00000000000051 | 41.2294,-81.6269 | I-77 at I-271, 3018 | https://itscameras.dot.state.oh.us/images/CLE/CLE183-L.jpg
+  CAM I-77 | 00000000000175 | 41.1640,-81.6265 | I-77 at Martadale Dr, 6047 | https://itscameras.dot.state.oh.us/images/CLE/CLE188-L.jpg
+  CAM I-77 | 00000000000559 | 41.1503,-81.6300 | I-77 at Ghent Rd, 6046 | https://itscameras.dot.state.oh.us/images/CLE/CLE184-L.jpg
+  CAM I-77 | 00000000000482 | 41.1456,-81.6391 | I-77 at N Cleveland Massillon Rd, 6045 | https://itscameras.dot.state.oh.us/images/CLE/CLE182.jpg
+  CAM I-77 | 00000000000301 | 41.1362,-81.6503 | I-77 at SR-18, 6044 | https://itscameras.dot.state.oh.us/images/CLE/CLE180-L.jpg
+  CAM I-77 | 00000000000499 | 41.1203,-81.6515 | I-77 at SR-21, 6043 | https://itscameras.dot.state.oh.us/images/CLE/CLE178-L.jpg
+  CAM I-77 | 00000000000433 | 41.1189,-81.6282 | I-77 at Brunsdorph Dr, 6042 | https://itscameras.dot.state.oh.us/images/CLE/CLE176-L.jpg
+  CAM I-77 | 00000000000381 | 41.1172,-81.6162 | I-77 at Ridgewood Rd, 6041 | https://itscameras.dot.state.oh.us/images/CLE/CLE174-L.jpg
+  CAM I-77 | 00000000000390 | 41.1088,-81.6042 | I-77 at Schocalog Rd, 6040 | https://itscameras.dot.state.oh.us/images/CLE/CLE172-L.jpg
+  CAM I-77 | 00000000000609 | 41.0995,-81.5871 | I-77 at White Pond Dr, 6039 | https://itscameras.dot.state.oh.us/images/CLE/CLE170-L.jpg
+  CAM I-77 | 00000000000327 | 41.0804,-81.5751 | I-77 at SR-162 / Copley Rd, 6038 | https://itscameras.dot.state.oh.us/images/CLE/CLE166a-L.jpg
+  CAM I-77 | 00000000000267 | 41.0655,-81.5742 | I-77 at SR-261 / Vern Odom Blvd, 6037 | https://itscameras.dot.state.oh.us/images/CLE/CLE164-L.jpg
+  CAM I-77 | 00000000000417 | 41.0471,-81.5057 | I-77 at E Archwood Ave, 6036 | https://itscameras.dot.state.oh.us/images/CLE/CLE162-L.jpg
+  CAM I-77 | 00000000000356 | 41.0399,-81.5054 | I-77 at E Wilbeth Rd, 6035 | https://itscameras.dot.state.oh.us/images/CLE/CLE160a-L.jpg
+  CAM I-77 | 00000000000147 | 41.0300,-81.5052 | I-77 N of I-277 / Waterloo Rd, 6034 | https://itscameras.dot.state.oh.us/images/CLE/CLE158a-L.jpg
+  CAM I-77 | 00000000000643 | 41.0256,-81.5004 | I-77 at I-277, 6033 | https://itscameras.dot.state.oh.us/images/CLE/CLE156a-L.jpg
+  CAM I-77 | 00000000000593 | 41.0038,-81.4937 | I-77 at E Warner Rd, 6032 | https://itscameras.dot.state.oh.us:443/images/CLE/CLE152a-L.jpg
+  CAM I-77 | 00000000000352 | 40.9887,-81.4929 | I-77 at Arlington Rd, 6031 | https://itscameras.dot.state.oh.us/images/CLE/CLE150-L.jpg
+  CAM I-77 | 00000000000318 | 40.9741,-81.4771 | I-77 at E Turkeyfoot Lake Rd, 6030 | https://itscameras.dot.state.oh.us/images/CLE/CLE146a.jpg
+  CAM I-77 | 00000000000413 | 40.9552,-81.4552 | I-77 at Graybill Rd, 6029 | https://itscameras.dot.state.oh.us/images/CLE/CLE144a.jpg
+  CAM I-77 | 00000000000399 | 40.9311,-81.4343 | I-77 at Greensburg Rd, 6028 | https://itscameras.dot.state.oh.us/images/CLE/CLE140a-L.jpg
+  CAM I-77 | 00000000000091 | 40.9070,-81.4282 | I-77 at Mt Pleasant St, 6027 | https://itscameras.dot.state.oh.us/images/CLE/CLE136a-L.jpg
+  CAM I-77 | 00000000000962 | 40.8859,-81.4325 | I-77 at Portage St, 6077 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6077.jpg
+  CAM I-77 | 00000000000106 | 40.8697,-81.4308 | I-77 at Dressler Rd, 6026 | https://itscameras.dot.state.oh.us/images/CLE/CLE132a-L.jpg
+  CAM I-77 | 00000000000592 | 40.8589,-81.4236 | I-77 at Whipple Ave, 6025 | https://itscameras.dot.state.oh.us/images/CLE/CLE130a-L.jpg
+  CAM I-77 | 00000000000119 | 40.8546,-81.4150 | I-77 at Belden Village St, 6024 | https://itscameras.dot.state.oh.us/images/CLE/CLE128a-L.jpg
+  CAM I-77 | 00000000000487 | 40.8292,-81.3969 | I-77 at US-62, 6023 | https://itscameras.dot.state.oh.us/images/CLE/CLE124a.jpg
+  CAM I-77 | 00000000000033 | 40.8112,-81.3975 | I-77 at 13th St, 6022 | https://itscameras.dot.state.oh.us/images/CLE/CLE122.jpg
+  CAM I-77 | 00000000000080 | 40.8020,-81.3983 | I-77 at 4th St, 6021 | https://itscameras.dot.state.oh.us/images/CLE/CLE120a.jpg
+  CAM I-77 | 00000000000227 | 40.7843,-81.3868 | I-77 at US-30/US-62, 6019 | https://itscameras.dot.state.oh.us/images/CLE/CLE116a.jpg
+  CAM I-77 | 00000000000369 | 40.7813,-81.3817 | I-77 at South of US-30, 6018 | https://itscameras.dot.state.oh.us/images/CLE/CLE114a.jpg
+  CAM I-77 | 00000000000940 | 40.7728,-81.3876 | I-77 at SR-800, 6079 | https://itscameras.dot.state.oh.us/images/CLE/CCTV6079.jpg
+  CAM I-77 | 00000000000952 | 40.5857,-81.5225 | I-77 at US-250, D11-007 | https://itscameras.dot.state.oh.us:443/images/D11/D11-007.jpg
+  CAM I-77 | 00000000001328 | 40.5501,-81.5027 | I-77 at Schneiders Crossing Rd, D11-012 | https://itscameras.dot.state.oh.us:443/images/D11/D11-012.jpg
+  CAM I-77 | 00000000000953 | 40.5276,-81.4929 | I-77 at SR-39, D11-008 | https://itscameras.dot.state.oh.us:443/images/D11/D11-008.jpg
+  CAM I-77 | 00000000000368 | 40.4933,-81.4793 | I-77 at SR-39 / US-250, D11-002 | https://itscameras.dot.state.oh.us:443/images/D11/D11-002.jpg
+  CAM I-77 | 00000000001270 | 39.7874,-81.5526 | I-77 at SR-821 (Exit 28, Belle Valley), D10-012 | https://itscameras.dot.state.oh.us:443/images/D10/I-77_at_SR-821_Exit_28.jpg
+  CAM I-77 | 00000000000188 | 39.7386,-81.5324 | I-77 at SR-78, D10-009 | https://itscameras.dot.state.oh.us/images/D10/D10-009.jpg
+  CAM I-77 | 00000000001266 | 39.6286,-81.4624 | I-77 at TR-301 (Exit 16, Macksburg), D10-013 | https://itscameras.dot.state.oh.us:443/images/D10/I-77_at_TR-301.jpg
+  CAM I-77 | 00000000001267 | 39.4872,-81.4430 | I-77 at SR-821 (Exit 6), D10-014 | https://itscameras.dot.state.oh.us:443/images/D10/I-77_at_SR-821.jpg
+  CAM I-77 | 00000000000406 | 39.4092,-81.4250 | I-77 at SR-7, D10-001 | https://itscameras.dot.state.oh.us:443/images/D10/D10-001.jpg
+  CAM I-80 | 00000000000418 | 41.1596,-80.6347 | I-80 at Loganway Ave, 6068 | https://itscameras.dot.state.oh.us/images/CLE/I-80_at_Loganway_Ave.jpg
+  CAM I-80 | 00000000000506 | 41.1562,-80.6647 | I-80 at SR-193, 6069 | https://itscameras.dot.state.oh.us/images/CLE/CLE6069.jpg
+  CAM I-80 | 00000000000298 | 41.1487,-80.6755 | I-80 at SR-11/SR-711, 6071 | https://itscameras.dot.state.oh.us/images/CLE/CCTV6071.jpg
+  CAM I-80 | 00000000006078 | 41.1424,-80.7204 | I-80 at Salt Springs Rd, 6078 | https://itscameras.dot.state.oh.us/images/CLE/CCTV6078.jpg
+  CAM I-80 | 00000000000292 | 41.1232,-80.7684 | I-80 at SR-46, 6065 | https://itscameras.dot.state.oh.us/images/CLE/I-80_at_SR-46.jpg
+  CAM I-90 | 00000000001387 | 41.9352,-80.5236 | I-90 at PA Line, Looking West, 6094 | https://itscameras.dot.state.oh.us:443/images/RWIS/I-90_PA_Line.jpg
+  CAM I-90 | 00000000001368 | 41.9238,-80.5475 | I-90 at Ashtabula Rest Area, 6091 | https://itscameras.dot.state.oh.us:443/images/cle/CCTV6091.jpg
+  CAM I-90 | 00000000001393 | 41.9167,-80.5683 | I-90 at SR-7, 6090 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6090.jpg
+  CAM I-90 | 00000000001369 | 41.8809,-80.6667 | I-90 at SR-193, 6089 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6089.jpg
+  CAM I-90 | 00000000000040 | 41.8283,-80.7657 | I-90 at SR-11, 6070 | https://itscameras.dot.state.oh.us/images/CLE/CCTV6070.jpg
+  CAM I-90 | 00000000000622 | 41.7634,-81.0025 | I-90 at Ashtabula County Line, 3094 | https://itscameras.dot.state.oh.us/images/CLE/I-90_at_Ashtabula_County_Line.jpg
+  CAM I-90 | 00000000000045 | 41.7591,-81.0472 | I-90 at SR-528, 3100 | https://itscameras.dot.state.oh.us/images/CLE/CLE3100.jpg
+  CAM I-90 | 00000000000304 | 41.7491,-81.0733 | I-90 at Dayton Rd, 3101 | https://itscameras.dot.state.oh.us/images/CLE/CLE3101.jpg
+  CAM I-90 | 00000000000146 | 41.7281,-81.1143 | I-90 at Baker Rd, 3099 | https://itscameras.dot.state.oh.us/images/CLE/CLE099.jpg
+  CAM I-90 | 00000000000707 | 41.7191,-81.1446 | I-90 at CR-221 / Paine Rd, 3090 | https://itscameras.dot.state.oh.us:443/images/CLE/I-90_at_Paine_Rd.jpg
+  CAM I-90 | 00000000000435 | 41.7089,-81.1760 | I-90 at Vrooman Rd, 3098 | https://itscameras.dot.state.oh.us/images/CLE/CLE3098.jpg
+  CAM I-90 | 00000000000134 | 41.6931,-81.2015 | I-90 at SR-86, 3087 | https://itscameras.dot.state.oh.us/images/CLE/I-90_at_SR-86.jpg
+  CAM I-90 | 00000000003103 | 41.6786,-81.2262 | I-90 at Painesville/Ravenna Rd, 3103 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3103.jpg
+  CAM I-90 | 00000000000105 | 41.6627,-81.2635 | I-90 at Hermitage Rd, 3093 | https://itscameras.dot.state.oh.us/images/CLE/I-90_at_Hermitage_Rd.jpg
+  CAM I-90 | 00000000000178 | 41.6263,-81.4003 | I-90 at Riverside Dr, 3086 | https://itscameras.dot.state.oh.us/images/CLE/I-90_at_Riverside_Dr.jpg
+  CAM I-90 | 00000000000373 | 41.6056,-81.4958 | I-90 at SR-2 / Lakeland Fwy, 3054 | https://itscameras.dot.state.oh.us/images/CLE/CLE154-L.jpg
+  CAM I-90 | 00000000000258 | 41.6018,-81.4406 | I-90 at SR-91, 3057 | https://itscameras.dot.state.oh.us/images/CLE/CLE160.jpg
+  CAM I-90 | 00000000000469 | 41.5961,-81.5113 | I-90 at Babbit Rd, 3053 | https://itscameras.dot.state.oh.us/images/CLE/CLE152-L.jpg
+  CAM I-90 | 00000000000704 | 41.5908,-81.4490 | I-90 at I-271, 3056 | https://itscameras.dot.state.oh.us/images/CLE/CLE158-L.jpg
+  CAM I-90 | 00000000000024 | 41.5907,-81.4844 | I-90 at SR-84 / Bishop Rd, 3055 | https://itscameras.dot.state.oh.us/images/CLE/CLE156-L.jpg
+  CAM I-90 | 00000000000724 | 41.5788,-81.5451 | I-90 at E 185th St, 3052 | https://itscameras.dot.state.oh.us/images/CLE/CLE148-L.jpg
+  CAM I-90 | 00000000000357 | 41.5713,-81.5649 | I-90 E of E 152nd St, 3051 | https://itscameras.dot.state.oh.us/images/CLE/CLE146-L.jpg
+  CAM I-90 | 00000000000386 | 41.5640,-81.5891 | I-90 at W of E 140th St, 3050 | https://itscameras.dot.state.oh.us/images/CLE/CLE144-L.jpg
+  CAM I-90 | 00000000000104 | 41.5546,-81.5964 | I-90 at E of SR-283 / Eddy Rd, 3049 | https://itscameras.dot.state.oh.us/images/CLE/CLE142-L.jpg
+  CAM I-90 | 00000000000542 | 41.5457,-81.6148 | I-90 at E 105th St / Bratenahl Rd, 3048 | https://itscameras.dot.state.oh.us/images/CLE/CLE140-L.jpg
+  CAM I-90 | 00000000000534 | 41.5390,-81.6319 | I-90 at MLK Jr Dr, 3047 | https://itscameras.dot.state.oh.us/images/CLE/CLE136-L.jpg
+  CAM I-90 | 00000000000672 | 41.5295,-81.6525 | I-90 at E 55th St, 3046 | https://itscameras.dot.state.oh.us/images/CLE/CLE134-L.jpg
+  CAM I-90 | 00000000000324 | 41.5217,-81.6687 | I-90 at SR-2 / Lakefront Airport, 3045 | https://itscameras.dot.state.oh.us/images/CLE/CLE132-L.jpg
+  CAM I-90 | 00000000000398 | 41.5034,-81.6694 | I-90 at US-322 / Chester Ave, 3044 | https://itscameras.dot.state.oh.us/images/CLE/CLE100-L.jpg
+  CAM I-90 | 00000000000057 | 41.4974,-81.6741 | I-90 at E 22nd St, 3043 | https://itscameras.dot.state.oh.us/images/CLE/CLE131-L.jpg
+  CAM I-90 | 00000000000720 | 41.4949,-81.6824 | I-90 at I-77, 3042 | https://itscameras.dot.state.oh.us/images/CLE/CLE130.jpg
+  CAM I-90 | 00000000000517 | 41.4788,-81.6936 | I-90 at Kenilworth Ave, 3041 | https://itscameras.dot.state.oh.us/images/CLE/CLE128.jpg
+  CAM I-90 | 00000000000123 | 41.4756,-81.8818 | I-90 at Clague Rd, 3031 | https://itscameras.dot.state.oh.us/images/CLE/CLE106-L.jpg
+  CAM I-90 | 00000000000678 | 41.4749,-81.7169 | I-90 at W 44th St, 3039 | https://itscameras.dot.state.oh.us:443/images/CLE/CLE124-L.jpg
+  CAM I-90 | 00000000000461 | 41.4737,-81.7085 | I-90 at Fulton Rd, 3040 | https://itscameras.dot.state.oh.us/images/CLE/CLE126-L.jpg
+  CAM I-90 | 00000000000692 | 41.4725,-81.8580 | I-90 at SR-2 / SR-254 / Detroit Rd, 3032 | https://itscameras.dot.state.oh.us/images/CLE/CLE108.jpg
+  CAM I-90 | 00000000000005 | 41.4721,-81.9019 | I-90 at SR-252 / Columbia Rd, 3030 | https://itscameras.dot.state.oh.us:443/images/CLE/CLE104.jpg
+  CAM I-90 | 00000000000326 | 41.4720,-81.8209 | I-90 at Hilliard Rd, 3034 | https://itscameras.dot.state.oh.us/images/CLE/CLE112.jpg
+  CAM I-90 | 00000000000714 | 41.4718,-81.8357 | I-90 at US-20 / Wooster Rd, 3033 | https://itscameras.dot.state.oh.us/images/CLE/CLE110.jpg
+  CAM I-90 | 00000000000252 | 41.4699,-81.7412 | I-90 at W 84th St, 3038 | https://itscameras.dot.state.oh.us/images/CLE/CLE120-L.jpg
+  CAM I-90 | 00000000000334 | 41.4693,-81.8029 | I-90 at W of Warren Rd, 3035 | https://itscameras.dot.state.oh.us/images/CLE/CLE114-L.jpg
+  CAM I-90 | 00000000000103 | 41.4681,-81.7561 | I-90 at West Blvd, 3037 | https://itscameras.dot.state.oh.us/images/CLE/CLE118-L.jpg
+  CAM I-90 | 00000000001316 | 41.4678,-81.9504 | I-90 at Crocker Rd, 3143 | https://itscameras.dot.state.oh.us:443/images/cle/CCTV3143.jpg
+  CAM I-90 | 00000000000077 | 41.4667,-81.7681 | I-90 at W 117th St, 3036 | https://itscameras.dot.state.oh.us/images/CLE/CLE116-L.jpg
+  CAM I-90 | 00000000001330 | 41.4649,-81.9892 | I-90 at Nagel Rd, D03-027 | https://itscameras.dot.state.oh.us:443/images/D03/D03-027.jpg
+  CAM I-90 | 00000000000933 | 41.4648,-82.0214 | I-90 at SR-83, D03-002 | https://itscameras.dot.state.oh.us/images/CLE/D03-002.jpg
+  CAM I-90 | 00000000001315 | 41.4633,-82.0551 | I-90 at SR-611, D03-026 | https://itscameras.dot.state.oh.us:443/images/D03/D03-026.jpg
+  CAM I-90 | 00000000000951 | 41.4239,-82.0837 | I-90 at SR-254, D03-003 | https://itscameras.dot.state.oh.us:443/images/D03/D03-003.jpg
+  CAM I-90 | 00000000000439 | 41.4047,-82.1165 | I-90 at SR-57, D03-004 | https://itscameras.dot.state.oh.us:443/images/D03/d03-I-90_at_SR-57.jpg
+  CAM I-90 | 00000000000639 | 41.4025,-82.1491 | I-90 at SR-2 / Murray Ridge, 3029 | https://itscameras.dot.state.oh.us/images/CLE/CLE102.jpg
+  CAM I-90 | 00000000000070 | 41.3898,-82.1612 | I-90 at I-80 Turnpike, 3028 | https://itscameras.dot.state.oh.us/images/CLE/CLE101.jpg
+  CAM US-127 | 00000000000187 | 39.2879,-84.5640 | US-127 / Hamilton Ave at I-275 WB Ramp, 4364 | https://itscameras.dot.state.oh.us/images/artimis/US-127_I-275_WB_Ramp.jpg
+  CAM US-127 | 00000000000269 | 39.2838,-84.5644 | US-127 / Hamilton Ave at I-275 EB Ramp, 4363 | https://itscameras.dot.state.oh.us/images/artimis/US-127_at_I-275_EB_Ramp.jpg
+  CAM US-20 | 00000000001310 | 41.5438,-83.5869 | US-20 at Crossroads Pkwy/Thompson Rd, 5089 | https://itscameras.dot.state.oh.us:443/images/toledo/CCTV5089.jpg
+  CAM US-20 | 00000000001331 | 41.3180,-82.1173 | US-20 at SR-301 | https://itscameras.dot.state.oh.us:443/images/D03/D03-025.jpg
+  CAM US-22 | 00000000000524 | 40.3870,-80.6348 | US-22/SR-7 at SR-213, D11-011 | https://itscameras.dot.state.oh.us:443/images/D11/US-22_SR-7_SR-213_Quad.jpg
+  CAM US-22 | 00000000001255 | 39.3391,-84.2196 | US-22/3 at SR-48, 4408 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_3_at_SR-48.jpg
+  CAM US-22 | 00000000001156 | 39.3350,-84.2260 | US-22/3 at Willow Pond Blvd, 4400 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Willow_Pond.jpg
+  CAM US-22 | 00000000001138 | 39.3097,-84.2731 | US-22/3 at Landen Dr, 4370 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Landen.jpg
+  CAM US-22 | 00000000001132 | 39.3062,-84.2798 | US-22 at Columbia Rd, 4366 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Columbia.jpg
+  CAM US-22 | 00000000001143 | 39.3035,-84.2829 | US-22/3 at Townsley Dr, 4371 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Townsley.jpg
+  CAM US-22 | 00000000001148 | 39.2921,-84.2971 | US-22 at Green Arbors Ln, 4367 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Green_Arbors.jpg
+  CAM US-22 | 00000000001134 | 39.2875,-84.3053 | US-22/3 at Union Cemetery Rd, 4372 | https://itscameras.dot.state.oh.us:443/images/artimis/Montgomery_Union_Cemetary.jpg
+  CAM US-22 | 00000000001128 | 39.2777,-84.3219 | US-22 at Calumet Way/Appleseed Dr, 4365 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Calumet_Appleseed.jpg
+  CAM US-22 | 00000000001131 | 39.2728,-84.3272 | US-22 at Kemper Rd, 4368 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Kemper.jpg
+  CAM US-22 | 00000000001127 | 39.2672,-84.3315 | US-22 at Vintage Club Blvd, 4315 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Vintage_Club.jpg
+  CAM US-22 | 00000000001133 | 39.2646,-84.3346 | US-22/3 at Cornell Rd, 4369 | https://itscameras.dot.state.oh.us:443/images/artimis/US-22_Cornell.jpg
+  CAM US-224 | 00000000001420 | 41.0242,-80.6470 | US-224 at Shops (West), 6095 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6095.jpg
+  CAM US-224 | 00000000001421 | 41.0241,-80.6346 | US-224 at South Ave | https://itscameras.dot.state.oh.us:443/images/CLE/US-224_at_South_Ave.jpg
+  CAM US-23 | 00000000000216 | 41.7258,-83.6885 | US-23 at Ohio/Michigan Line, 5057 | https://itscameras.dot.state.oh.us/images/toledo/US-23_at_OH_MI_Line.jpg
+  CAM US-23 | 00000000000533 | 41.7151,-83.6883 | US-23 at SR-51 / Monroe St, 5056 | https://itscameras.dot.state.oh.us/images/toledo/US-23_at_SR-51.jpg
+  CAM US-23 | 00000000000411 | 41.7051,-83.6898 | US-23 at S of SR-51, 5055 | https://itscameras.dot.state.oh.us/images/toledo/US-23_at_S_of_SR-51.jpg
+  CAM US-23 | 00000000000727 | 41.6980,-83.6958 | US-23 at N of I-475, 5054 | https://itscameras.dot.state.oh.us/images/toledo/US-23_at_N_of_I-475.jpg
+  CAM US-23 | 00000000000458 | 40.5812,-83.0758 | US-23 at SR-95, 2145 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2145.jpg
+  CAM US-23 | 00000000001237 | 40.4338,-83.0726 | US-23 at SR-229, 2238 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2238.jpg
+  CAM US-23 | 00000000001238 | 40.3496,-83.0742 | US-23 at Coover Rd, 2239 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2239.jpg
+  CAM US-23 | 00000000001249 | 40.2562,-83.0634 | US-23 at SR-315, 2243 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2243.jpg
+  CAM US-23 | 00000000000412 | 40.2418,-83.0515 | US-23 at Cheshire Rd, 2216 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2216.jpg
+  CAM US-23 | 00000000001024 | 40.2287,-83.0386 | US-23 at Glenn Pkwy, 2213 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2213.jpg
+  CAM US-23 | 00000000000063 | 40.2137,-83.0330 | US-23 at Hyatts Rd/Shanahan Rd, 2212 | https://itscameras.dot.state.oh.us/images/cmh/US-23_at_Hyatts-Shanahan.jpg
+  CAM US-23 | 00000000000995 | 40.2005,-83.0291 | US-23 at Lewis Center Rd, 2210 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2210.jpg
+  CAM US-23 | 00000000000042 | 40.1945,-83.0276 | US-23 at Home Rd, 2211 | https://itscameras.dot.state.oh.us/images/cmh/US-23_at_Home_Rd.jpg
+  CAM US-23 | 00000000000660 | 40.1751,-83.0215 | US-23 at Orange Rd, 2218 | https://itscameras.dot.state.oh.us:443/images/CMH/US-23_at_Orange_Rd.jpg
+  CAM US-23 | 00000000000631 | 40.1569,-83.0185 | US-23 at SR-750, 2220 | https://itscameras.dot.state.oh.us:443/images/CMH/US-23_at_SR-750.jpg
+  CAM US-23 | 00000000000375 | 40.1272,-83.0161 | US-23 at Northwoods Blvd, 2215 | https://itscameras.dot.state.oh.us/images/CMH/US_23_at_Northwoods_Blvd.jpg
+  CAM US-23 | 00000000000180 | 40.1223,-83.0160 | US-23 at Flint Rd, 2207 | https://itscameras.dot.state.oh.us:443/images/CMH/US_23_at_Flint_Rd.jpg
+  CAM US-23 | 00000000000575 | 40.1183,-83.0162 | US-23 at Campus View Blvd, 2205 | https://itscameras.dot.state.oh.us:443/images/CMH/US_23_at_Campus_View_Blvd.jpg
+  CAM US-23 | 00000000001240 | 39.8319,-83.0006 | US-23 at SR-317/SR-665, 2240 | https://itscameras.dot.state.oh.us:443/images/cmh/CCTV2240.jpg
+  CAM US-23 | 00000000001241 | 39.7734,-82.9891 | US-23 at SR-762, 2242 | https://itscameras.dot.state.oh.us:443/images/cmh/CCTV2242.jpg
+  CAM US-23 | 00000000001239 | 39.5831,-82.9531 | US-23 at Sperry Dr, 2241 | https://itscameras.dot.state.oh.us:443/images/CMH/US-23_Sperry_Dr.jpg
+  CAM US-23 | 00000000000687 | 39.5572,-82.9586 | US-23 at DuPont Rd, 2206 | https://itscameras.dot.state.oh.us/images/CMH/US-23_at_DuPont.jpg
+  CAM US-23 | 00000000000983 | 39.3876,-82.9694 | US-23 at SR-159, D09-009 | https://itscameras.dot.state.oh.us:443/images/D09/US-23_SR_159.jpg
+  CAM US-23 | 00000000001146 | 39.1104,-82.9974 | US-23 at 2nd St Waverly, D09-023 | https://itscameras.dot.state.oh.us:443/images/D09/US-23_2nd.jpg
+  CAM US-23 | 00000000000700 | 38.8854,-82.9970 | US-23 at SR-348/SR-728, 700 | https://itscameras.dot.state.oh.us/images/D09/US-23_SR-348_SR-728.jpg
+  CAM US-24 | 00000000000758 | 41.5410,-83.7037 | US-24 at Fallen Timbers Ln, 5059 | https://itscameras.dot.state.oh.us/images/toledo/US-24_at_Fallen_Timbers_Ln.jpg
+  CAM US-24 | 00000000000751 | 41.5177,-83.7466 | US-24 at West of Dutch Rd, 5058 | https://itscameras.dot.state.oh.us/images/toledo/US-24_at_W_of_Dutch_Rd.jpg
+  CAM US-250 | 00000000000452 | 41.4212,-82.6774 | US-250 at Strub Rd, D03-010 | https://itscameras.dot.state.oh.us:443/images/D03/US-250_at_Strub_Rd.jpg
+  CAM US-250 | 00000000000419 | 41.4152,-82.6713 | US-250 at Hull Rd, D03-007 | https://itscameras.dot.state.oh.us:443/images/D03/US-250_at_Hull_Rd.jpg
+  CAM US-250 | 00000000000446 | 41.4012,-82.6572 | US-250 at SR-2 WB Ramp, D03-009 | https://itscameras.dot.state.oh.us:443/images/D03/US-250_at_SR-2_WB_Ramp.jpg
+  CAM US-250 | 00000000001314 | 41.3998,-82.6559 | US-250 at SR-2, D03-022 | https://itscameras.dot.state.oh.us:443/images/D03/D03-022.jpg
+  CAM US-250 | 00000000000339 | 41.3989,-82.6548 | US-250 at SR-2 EB Ramp, D03-008 | https://itscameras.dot.state.oh.us:443/images/D03/US-250_at_SR-2_EB_Ramp.jpg
+  CAM US-27 | 00000000001071 | 39.3601,-84.6476 | US-27 at New London Rd, 4374 | https://itscameras.dot.state.oh.us:443/images/artimis/US-27_New_London.jpg
+  CAM US-27 | 00000000001003 | 39.2643,-84.6045 | US-27/Colerain Ave at Struble Rd, 4393 | https://itscameras.dot.state.oh.us:443/images/artimis/struble3.jpg
+  CAM US-27 | 00000000000486 | 39.2624,-84.6040 | US-27/Colerain Ave at Raeann Dr, 4385 | https://itscameras.dot.state.oh.us/images/artimis/US-27_Raeann.jpg
+  CAM US-27 | 00000000001015 | 39.2595,-84.6022 | US-27/Colerain Ave at Dry Ridge Rd, 4377 | https://itscameras.dot.state.oh.us:443/images/artimis/US-27_Dry_Ridge.jpg
+  CAM US-27 | 00000000001014 | 39.2529,-84.5989 | US-27/Colerain Ave at Stone Creek Blvd, 4392 | https://itscameras.dot.state.oh.us:443/images/artimis/US-27_Stone_Creek.jpg
+  CAM US-27 | 00000000001002 | 39.2516,-84.5979 | US-27/Colerain Ave at Redskin Dr, 4386 | https://itscameras.dot.state.oh.us:443/images/artimis/US-27_Redskin.jpg
+  CAM US-27 | 00000000001001 | 39.2467,-84.5958 | US-27/Colerain Ave at Marshall Square, 4383 | https://itscameras.dot.state.oh.us:443/images/artimis/marshal131.jpg
+  CAM US-27 | 00000000001303 | 39.2443,-84.5949 | US-27 at Mall Dr, 4382 | https://itscameras.dot.state.oh.us:443/images/artimis/mall147.jpg
+  CAM US-27 | 00000000001005 | 39.2427,-84.5948 | US-27/Colerain Ave at Commons Circle, 4375 | https://itscameras.dot.state.oh.us:443/images/artimis/commons163.jpg
+  CAM US-27 | 00000000001103 | 39.2396,-84.5930 | US-27 at Roundtop Rd, 4387 | https://itscameras.dot.state.oh.us:443/images/artimis/Colerain_Ave_at_Roundtop.jpg
+  CAM US-27 | 00000000000480 | 39.2371,-84.5922 | US-27 at Compton Rd, 4376 | https://itscameras.dot.state.oh.us/images/artimis/compton195.jpg
+  CAM US-27 | 00000000001213 | 39.2347,-84.5913 | US-27/Colerain Ave at Poole Rd, 4384 | https://itscameras.dot.state.oh.us:443/images/artimis/Colerain_Ave_at_Poole_Rd.jpg
+  CAM US-27 | 00000000000732 | 39.2311,-84.5900 | US-27 at Joseph, 4381 | https://itscameras.dot.state.oh.us/images/artimis/joseph227.jpg
+  CAM US-27 | 00000000000127 | 39.2229,-84.5869 | US-27 / Colerain Ave at South of SR-126, 4388 | https://itscameras.dot.state.oh.us/images/artimis/US-27_at_Colerain_Crossings.jpg
+  CAM US-27 | 00000000000738 | 39.2202,-84.5860 | US-27 / Colerain Ave at Galbraith Rd, 4378 | https://itscameras.dot.state.oh.us/images/artimis/US-27_at_Galbraith_Rd.jpg
+  CAM US-27 | 00000000001159 | 39.2113,-84.5843 | US-27 at Banning Rd, 4404 | https://itscameras.dot.state.oh.us:443/images/artimis/US-27_Banning.jpg
+  CAM US-30 | 00000000001028 | 40.7966,-81.7655 | US-30 at SR-57, D03-012 | https://itscameras.dot.state.oh.us:443/images/D03/US-30_SR-57.jpg
+  CAM US-30 | 00000000000965 | 40.7948,-81.6944 | US-30 at SR-94, D03-013 | https://itscameras.dot.state.oh.us:443/images/D03/US-30_SR-94.jpg
+  CAM US-30 | 00000000006080 | 40.7877,-81.3753 | US-30 at Cherry Ave, 6080 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV6080.jpg
+  CAM US-30 | 00000000001342 | 40.7787,-82.5119 | US-30 at SR-13, D03-032 | https://itscameras.dot.state.oh.us:443/images/D03/D03-032.jpg
+  CAM US-33 | 00000000001329 | 40.6516,-84.5807 | US-33 at US-127, D01-022 | https://itscameras.dot.state.oh.us:443/images/D01/D01-022.jpg
+  CAM US-33 | 00000000000937 | 40.3235,-83.5878 | US-33 at SR-347, 1072 | https://itscameras.dot.state.oh.us/images/Dayton/CCTV1072.jpg
+  CAM US-33 | 00000000000577 | 40.2011,-83.2851 | US-33 EB rest area, 2232 | https://itscameras.dot.state.oh.us:443/images/CMH/US33-EB.jpg
+  CAM US-33 | 00000000000755 | 40.1095,-83.1797 | US-33 at SR-161/Post Rd, 2108 | https://itscameras.dot.state.oh.us/images/CMH/postrd.jpg
+  CAM US-33 | 00000000000253 | 40.1028,-83.1757 | US-33 at E of Post Rd, 2132 | https://itscameras.dot.state.oh.us/images/CMH/2132.jpg
+  CAM US-33 | 00000000000003 | 40.0990,-83.1602 | US-33 at W of Avery Rd, 2134 | https://itscameras.dot.state.oh.us:443/images/CMH/2134.jpg
+  CAM US-33 | 00000000001395 | 40.0684,-83.1050 | US-33 at Hayden Run Rd, 2279 | https://itscameras.dot.state.oh.us:443/images/cmh/CCTV2279.jpg
+  CAM US-33 | 00000000000681 | 40.0300,-83.0921 | US-33/Riverside Dr at Fishinger Rd, 2222 | https://itscameras.dot.state.oh.us/images/CMH/CCTV2222.jpg
+  CAM US-33 | 00000000000907 | 39.9176,-82.9199 | US-33 at SR-104, 2083 | https://itscameras.dot.state.oh.us/images/CMH/CMH083.jpg
+  CAM US-33 | 00000000000193 | 39.8892,-82.8833 | US-33 at Hamilton Rd, 2106 | https://itscameras.dot.state.oh.us/images/CMH/US-33_at_Hamilton_Rd.jpg
+  CAM US-33 | 00000000000358 | 39.8579,-82.8277 | US-33 at Gender Rd, 2107 | https://itscameras.dot.state.oh.us/images/CMH/US-33_at_Gender_Rd.jpg
+  CAM US-33 | 00000000000544 | 39.8347,-82.7445 | US-33 at Pickerington Rd, D05-018 | https://itscameras.dot.state.oh.us/images/CMH/US-33_at_Pickerington_Rd.jpg
+  CAM US-33 | 00000000001269 | 39.5764,-82.5222 | US-33 at SR-374, 1269 | https://itscameras.dot.state.oh.us:443/images/D10/CCTV_Trailer_11.jpg
+  CAM US-33 | 00000000000943 | 39.5384,-82.4423 | US-33 at SR-664, D10-010 | https://itscameras.dot.state.oh.us:443/images/D10/D10-010.jpg
+  CAM US-33 | 00000000000693 | 39.3648,-82.1143 | US-33 at W of SR-550, 693 | https://itscameras.dot.state.oh.us:443/images/D10/D10-003.jpg
+  CAM US-33 | 00000000000029 | 39.3372,-82.0812 | US-33 at E State Rd, D10-007 | https://itscameras.dot.state.oh.us/images/D10/CCTV007.jpg
+  CAM US-33 | 00000000000737 | 39.2722,-82.0899 | US-33 at Pleasant Hill Rd, 737 | https://itscameras.dot.state.oh.us:443/images/D10/D10-004.jpg
+  CAM US-33 | 00000000000947 | 39.0583,-82.0176 | US-33 at SR-7/833, 947 | https://itscameras.dot.state.oh.us:443/images/D10/D10-011.jpg
+  CAM US-35 | 00000000000613 | 39.7555,-84.1622 | US-35 at Steve Whalen Blvd, 1051 | https://itscameras.dot.state.oh.us/images/dayton/US-35_at_Steve_Whalen_Blvd.jpg
+  CAM US-35 | 00000000000403 | 39.7544,-84.1755 | US-35 at S Keowee St, 1050 | https://itscameras.dot.state.oh.us/images/dayton/US-35_at_S_Keowee_St.jpg
+  CAM US-35 | 00000000000237 | 39.7511,-84.1949 | US-35 at S Perry St, 1049 | https://itscameras.dot.state.oh.us/images/dayton/US-35_at_S_Perry_St.jpg
+  CAM US-35 | 00000000000450 | 39.7506,-84.1397 | US-35 at Smithville Rd, 1052 | https://itscameras.dot.state.oh.us/images/dayton/US-35_at_Smithville_Rd.jpg
+  CAM US-35 | 00000000000118 | 39.7463,-84.2889 | US-35 at W 3rd St, 1047 | https://itscameras.dot.state.oh.us/images/dayton/US-35_at_W_3rd_St.jpg
+  CAM US-35 | 00000000000688 | 39.7452,-84.1198 | US-35 at SR-835 / Woodman Dr, 1053 | https://itscameras.dot.state.oh.us/images/dayton/US-35_at_SR-835_Woodman_Dr.jpg
+  CAM US-35 | 00000000000645 | 39.7424,-84.2513 | US-35 at Gettysburg Ave, 1048 | https://itscameras.dot.state.oh.us/images/Dayton/US-35_at_Gettysburg_Ave.jpg
+  CAM US-35 | 00000000000649 | 39.7301,-84.0749 | US-35 at East of I-675, 1054 | https://itscameras.dot.state.oh.us/images/dayton/US-35_at_East_of_I-675.jpg
+  CAM US-35 | 00000000000101 | 39.7225,-84.0622 | US-35 at SR-835 / Research Blvd, 1055 | https://itscameras.dot.state.oh.us/images/dayton/US-35_at_SR-835_Research_Blvd.jpg
+  CAM US-35 | 00000000001025 | 39.7089,-84.0286 | US-35 at Factory Rd, 1123 | https://itscameras.dot.state.oh.us:443/images/Dayton/US-35_Factory_Rd_Quad.jpg
+  CAM US-35 | 00000000001022 | 39.7069,-84.0222 | US-35 at West of Orchard Ln, 1125 | https://itscameras.dot.state.oh.us:443/images/Dayton/US-35_W_of_Orchard_Ln.jpg
+  CAM US-35 | 00000000001020 | 39.7064,-84.0197 | US-35 at Orchard Lane, 1124 | https://itscameras.dot.state.oh.us:443/images/Dayton/US-35_Orchard_Ln.jpg
+  CAM US-35 | 00000000000332 | 39.5238,-83.4612 | US-35 at US-62, 4417 | https://itscameras.dot.state.oh.us/images/artimis/CCTV4417.jpg
+  CAM US-35 | 00000000001147 | 39.3522,-82.9982 | US-35 at SR-104 WB Ramp, D09-026 | https://itscameras.dot.state.oh.us:443/images/D09/US-35_SR-104_WB.jpg
+  CAM US-35 | 00000000001145 | 39.3501,-82.9971 | US-35 at SR-104 EB Ramp, D09-025 | https://itscameras.dot.state.oh.us:443/images/D09/US-35_SR-104_EB.jpg
+  CAM US-35 | 00000000000475 | 39.3486,-82.9773 | US-35 at SR-159 (West), D09-001 | https://itscameras.dot.state.oh.us/images/CHI/CHI011.jpg
+  CAM US-35 | 00000000000473 | 39.3485,-82.9768 | US-35 at SR-159 (PTZ), D09-001 | https://itscameras.dot.state.oh.us/images/CHI/CHI010.jpg
+  CAM US-35 | 00000000000474 | 39.3485,-82.9762 | US-35 at SR-159 (East), D09-001 | https://itscameras.dot.state.oh.us/images/CHI/CHI012.jpg
+  CAM US-35 | 00000000000248 | 38.8376,-82.1517 | US-35 at SR-7, D10-002 | https://itscameras.dot.state.oh.us:443/images/D10/D10-002.jpg
+  CAM US-36 | 00000000001307 | 40.2825,-81.8739 | US-36 at SR-16/SR-83, D05-036 | https://itscameras.dot.state.oh.us:443/images/D05/D05-036.jpg
+  CAM US-40 | 00000000000213 | 39.9594,-82.4139 | US-40 at SR-13, D05-020 | https://itscameras.dot.state.oh.us/images/D05/US-40_SR-13.jpg
+  CAM US-40 | 00000000001300 | 39.9590,-82.6827 | US-40 at SR-310, D05-035 | https://itscameras.dot.state.oh.us:443/images/D05/D05-035.jpg
+  CAM US-40 | 00000000000257 | 39.9580,-82.5326 | US-40 at SR-37, D05-021 | https://itscameras.dot.state.oh.us/images/D05/US-40_at_SR-37.jpg
+  CAM US-40 | 00000000001306 | 39.9528,-83.1107 | US-40/W Broad St at Georgesville Rd, 2223 | https://itscameras.dot.state.oh.us:443/images/CMH/CCTV2223.jpg
+  CAM US-40 | 00000000000019 | 39.9494,-82.0486 | US-40 at Rehl Rd, D05-019 | https://itscameras.dot.state.oh.us/images/D05/US-40_at_Rehl_Rd.jpg
+  CAM US-40 | 00000000001202 | 39.9251,-83.8578 | US-40 at Upper Valley Pike, 1108 | https://itscameras.dot.state.oh.us:443/images/Dayton/US-40_Upper_Vally_Pike.jpg
+  CAM US-40 | 00000000001367 | 39.8972,-84.1351 | US-40 at SR-202, 1118 | https://itscameras.dot.state.oh.us:443/images/dayton/CCTV1118.jpg
+  CAM US-40 | 00000000001201 | 39.8707,-84.3788 | US-40 at SR-49, 1107 | https://itscameras.dot.state.oh.us:443/images/Dayton/US-40 at SR-49.jpg
+  CAM US-40 | 00000000001198 | 39.8480,-84.6287 | US-40 at US-127, 1126 | https://itscameras.dot.state.oh.us:443/images/Dayton/CCTV1126.jpg
+  CAM US-422 | 00000000000987 | 41.3945,-81.4376 | US-422 at SR-91, 3105 | https://itscameras.dot.state.oh.us:443/images/CLE/CCTV3105.jpg
+  CAM US-50 | 00000000001065 | 39.3500,-83.0507 | US-50 at Veterans Pkwy, D09-028 | https://itscameras.dot.state.oh.us:443/images/D09/US-50_Veterans.jpg
+  CAM US-50 | 00000000000069 | 39.3315,-82.0480 | US-50 at E of US-33, D10-005 | https://itscameras.dot.state.oh.us:443/images/D10/D10-005.jpg
+  CAM US-50 | 00000000000566 | 39.2943,-82.1184 | US-50 at Clover Ln, D10-006 | https://itscameras.dot.state.oh.us:443/images/D10/D10-006.jpg
+  CAM US-50 | 00000000001142 | 39.2876,-82.8680 | US-50 at Lancaster Rd, D09-027 | https://itscameras.dot.state.oh.us:443/images/D09/US-50_Lancaster.jpg
+  CAM US-50 | 00000000001371 | 39.2192,-81.8070 | US-50 at South of Brimstone Rd (Temporary), 1371 | https://itscameras.dot.state.oh.us:443/images/D10/CCTV_Trailer_10.jpg
+  CAM US-50 | 00000000001275 | 39.1417,-84.2402 | US-50 at Wolfpen Pleasant Hill, 4414 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4414.jpg
+  CAM US-50 | 00000000001161 | 39.1381,-84.3522 | US-50 at Newtown Rd, 4402 | https://itscameras.dot.state.oh.us:443/images/artimis/US-50_Newtown.jpg
+  CAM US-50 | 00000000001274 | 39.1379,-84.2371 | US-50 at Roundbottom Rd, 4413 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4413.jpg
+  CAM US-52 | 00000000000209 | 38.5387,-82.6764 | US-52 at SR-93, D09-004 | https://itscameras.dot.state.oh.us:443/images/D09/US-52_at_SR-93.jpg
+  CAM US-52 | 00000000000361 | 38.4867,-82.6384 | US-52 at Ashland Bridge, D09-029 | https://itscameras.dot.state.oh.us/images/D09/US-52_Ashland_Bridge.jpg
+  CAM US-52 | 00000000001205 | 38.4516,-82.5906 | US-52 at Grandview Ave, D09-035 | https://itscameras.dot.state.oh.us:443/images/D09/US_52_Grandview_Ave.jpg
+  CAM US-52 | 00000000001206 | 38.4464,-82.5882 | US-52 at Delta Ln, D09-036 | https://itscameras.dot.state.oh.us:443/images/D09/US_52_Delta_Ln.jpg
+  CAM US-52 | 00000000000578 | 38.4229,-82.4903 | US-52 at SR-7, D09-006 | https://itscameras.dot.state.oh.us:443/images/D09/D09-006.jpg
+  CAM US-52 | 00000000000156 | 38.4197,-82.5038 | US-52 at Charley Creek Rd, D09-031 | https://itscameras.dot.state.oh.us/images/D09/US-52_Charley_Creek.jpg
+  CAM US-52 | 00000000001232 | 38.4167,-82.5116 | US-52 at Sandusky Rd, D09-037 | https://itscameras.dot.state.oh.us:443/images/D09/US-52_Sandusky_Rd.jpg
+  CAM US-52 | 00000000001233 | 38.4142,-82.5221 | US-52 at Walmart Way, D09-038 | https://itscameras.dot.state.oh.us:443/images/D09/US-52_Walmart_Way.jpg
+  CAM US-52 | 00000000000336 | 38.4121,-82.5312 | US-52 at Burlington-Macedonia Rd, D09-030 | https://itscameras.dot.state.oh.us/images/D09/US-52_Burlington.jpg
+  CAM US-6 | 00000000000966 | 41.3682,-83.1175 | US-6 / US-20 at SR-53, 5081 | https://itscameras.dot.state.oh.us:443/images/toledo/cctv5081.jpg
+  CAM US-68 | 00000000001309 | 39.5205,-83.8462 | US-68 at I-71 SB Ramp, 4412 | https://itscameras.dot.state.oh.us:443/images/artimis/CCTV4412.jpg
 
-=== Ohio weather-sensor-sites: HTTP 200, 122834 bytes
-  top-level ['accecptedFilters', 'currentResultCount', 'lastUpdated', 'links', 'rejectedFilters', 'results', 'totalPageCount', 'totalResultCount']; lastUpdated=2026-12-25T22:18:11.2117243Z; totalPageCount=1; totalResultCount=165; currentResultCount=165
-  fields ['atmosphericSensors', 'averageAirTemperature', 'condition', 'description', 'id', 'latitude', 'links', 'location', 'longitude', 'severe', 'surfaceSensors']
-  shape {'links': [{'href': 'str', 'rel': 'str'}], 'id': 'str', 'latitude': 'float', 'longitude': 'float', 'location': 'str', 'description': 'str', 'severe': 'bool', 'condition': 'str', 'averageAirTemperature': 'str', 'atmosphericSensors': [{'airTemperature': 'float', 'dewpointTemperature': 'float', 'humidity': 'int', 'averageWindSpeed': 'float', 'maximumWindSpeed': 'float', 'windDirection': 'str', 'pressure': 'int', 'precipitation': 'str', 'precipitationRate': 'float', 'precipitationAccumulation': 'int', 'precipitationintensity': 'str', 'visibility': 'int', 'lastUpdate': 'str'}], 'surfaceSensors': [{'name': 'str', 'status': 'str', 'surfaceTemperature': 'int', 'subSurfaceTemperature': 'float', 'lastUpdate': 'str'}]}
+=== Ohio weather sites: HTTP 200
+  WX 200001 | 40.7332,-83.8236 |  | [('SR309 EB Roadway', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200002 | 41.1540,-84.8006 |  | []
+  WX 200003 | 40.9471,-84.2715 |  | []
+  WX 200004 | 40.9539,-84.7268 |  | [('EB Driving', 'Dry', '2026-12-25T19:10:02')]
+  WX 200005 | 40.8348,-83.2413 |  | []
+  WX 200021 | 40.5455,-84.7721 |  | [('SR 29 EB Lane', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200077 | 40.6551,-84.1319 |  | [('I-75 NB Driving', 'Dry', '2026-12-25T19:10:02')]
+  WX 200078 | 40.8850,-83.8799 |  | []
+  WX 200182 | 40.8272,-83.6476 |  | []
+  WX 80001 | 40.5874,-83.8415 |  | []
+  WX 200185 | 40.7488,-84.7896 |  | [('SR81 EB Bridgedeck', 'Ice Watch', '2026-12-25T19:10:02')]
+  WX 200186 | 41.0930,-84.2026 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200117 | 41.1541,-84.8004 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200000 | 41.3829,-84.7481 |  | []
+  WX 582001 | 41.6349,-84.7665 |  | []
+  WX 582002 | 41.6438,-84.5729 |  | []
+  WX 582003 | 41.5808,-84.3341 |  | [('East Bound Right lane', 'Wet', '2026-12-25T19:10:02')]
+  WX 582004 | 41.6781,-84.2322 |  | []
+  WX 582005 | 41.6584,-83.9123 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 582006 | 41.4423,-84.3321 |  | []
+  WX 582008 | 41.4085,-84.0580 |  | [('No description available', 'Snow Watch', '2026-12-25T19:10:02')]
+  WX 582011 | 41.4151,-83.8603 |  | []
+  WX 582013 | 41.6877,-83.6936 |  | []
+  WX 582014 | 41.6747,-83.5730 |  | []
+  WX 582016 | 41.6590,-83.5100 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 582017 | 41.6386,-83.2877 |  | []
+  WX 582018 | 41.1822,-83.6501 |  | []
+  WX 582019 | 41.4379,-83.6195 |  | []
+  WX 582023 | 41.4946,-83.4703 |  | []
+  WX 582024 | 41.5223,-83.4628 |  | []
+  WX 582025 | 41.5103,-82.9880 |  | []
+  WX 582028 | 41.3671,-83.1084 |  | []
+  WX 582031 | 41.0650,-83.4016 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 582033 | 41.0966,-83.2007 |  | []
+  WX 200187 | 41.2710,-84.8036 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200006 | 40.8267,-82.9824 |  | [('', 'Dry', '2026-12-25T19:10:02')]
+  WX 200007 | 41.1773,-82.5606 |  | [('US 250 E.B.roadway ', 'Dry', '2026-12-25T19:10:02')]
+  WX 200063 | 40.5670,-82.6248 |  | [('surface sensor location', 'Dry', '2026-12-25T19:10:02')]
+  WX 200064 | 40.7528,-82.4404 |  | []
+  WX 200065 | 40.9296,-82.1191 |  | [('IR75 NB Driving', 'Dry', '2026-12-25T19:10:02')]
+  WX 200066 | 41.0367,-81.8798 |  | [('', 'Dry', '2026-12-25T19:10:02')]
+  WX 200084 | 41.3698,-82.5444 |  | [('', 'Dry', '2026-12-25T19:10:02')]
+  WX 200098 | 40.7983,-81.7427 |  | [('', 'Dry', '2026-12-25T19:10:02')]
+  WX 582026 | 41.4637,-82.8304 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200008 | 40.8594,-81.4242 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200009 | 41.2759,-80.8422 |  | []
+  WX 200067 | 41.2284,-81.6281 |  | [('I-271 SB Pass Bridge', 'Unknown', '2026-12-25T19:10:02'), ('I-271 NB Drive', 'Dry', '2026-12-25T19:10:02')]
+  WX 200083 | 40.6649,-81.4378 |  | [('', 'Unknown', '2026-12-25T19:10:02'), ('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200086 | 41.7637,-81.0030 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200087 | 41.8287,-80.7658 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200088 | 41.9294,-80.5355 |  | [('', 'Dry', '2026-12-25T19:10:02')]
+  WX 200089 | 41.1759,-80.5691 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200090 | 41.1012,-81.0227 |  | []
+  WX 200091 | 41.0616,-81.5041 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200093 | 41.5060,-80.7137 |  | [('SR 11 SB Driving', 'Dry', '2026-12-25T19:10:02')]
+  WX 200100 | 41.6587,-80.8612 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200101 | 41.7600,-80.5707 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 612000 | 41.2038,-81.6786 |  | [('', 'Unknown', '2026-12-25T19:10:02'), ('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 612004 | 41.2846,-81.4191 |  | [('I-480 EB Driving', 'Unknown', '2026-12-25T19:10:02'), ('I-480 WB Driving', 'Unknown', '2026-12-25T19:10:02'), ('Old Mill Rd. Bridge', 'Dry', '2026-12-25T19:10:02')]
+  WX 612006 | 41.1115,-81.6545 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 612011 | 40.9973,-81.4944 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200092 | 41.1238,-80.6804 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200010 | 40.3380,-82.1573 |  | [('', 'Unknown', '2026-12-25T19:10:02'), ('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200011 | 39.7181,-82.6744 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200012 | 40.2965,-82.4533 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200013 | 39.8319,-82.3766 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200054 | 39.9467,-82.2227 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200056 | 40.0575,-81.2400 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200074 | 40.1268,-82.1273 |  | []
+  WX 200102 | 39.9449,-82.4803 |  | []
+  WX 200103 | 40.5583,-82.2777 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200110 | 39.9336,-82.7896 |  | []
+  WX 200015 | 39.7238,-82.9619 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200016 | 40.6003,-83.0868 |  | [('US23 SB Passing Bridgedeck', 'Dry', '2026-12-25T19:10:02')]
+  WX 200017 | 40.2767,-83.5367 |  | [('SR 739 EB Departure', 'Dry', '2026-12-25T19:10:02')]
+  WX 200060 | 39.7266,-83.3854 |  | [('IR71 NB Driving Bridgedeck', 'Dry', '2026-12-25T19:10:02'), ('IR71 NB Driving', 'Dry', '2026-12-25T19:10:02')]
+  WX 200061 | 40.0331,-83.1245 |  | [('I270 WB Passing', 'Wet', '2026-12-25T19:10:02')]
+  WX 200062 | 40.3536,-82.8577 |  | []
+  WX 200097 | 40.0831,-82.9088 |  | []
+  WX 38000 | 40.2670,-82.9279 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 38001 | 40.1058,-82.9803 |  | []
+  WX 38004 | 39.6015,-82.9525 |  | []
+  WX 38005 | 39.9599,-83.3449 |  | [('IR70 WB Passing', 'Dry', '2026-12-25T19:10:02')]
+  WX 38007 | 39.8919,-83.0400 |  | [('', 'Unknown', '2026-12-25T19:10:02'), ('', 'Unknown', '2026-12-25T19:10:02'), ('', 'Unknown', '2026-12-25T19:10:02'), ('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 38010 | 39.8888,-82.8826 |  | [('US33 EB Road Roadway', 'Dry', '2026-12-25T19:10:02')]
+  WX 38014 | 40.0015,-82.9213 |  | []
+  WX 200181 | 39.8445,-83.0879 |  | [('I-71 SB Ramp', 'Dry', '2026-12-25T19:10:02')]
+  WX 38015 | 40.4842,-83.1909 |  | [('No description available', 'Trace Wet', '2026-12-25T19:10:02')]
+  WX 200018 | 40.0343,-83.7967 |  | []
+  WX 200019 | 40.1062,-84.7460 |  | []
+  WX 200020 | 40.3642,-83.7236 |  | []
+  WX 200050 | 39.8282,-84.8001 |  | []
+  WX 200051 | 39.8376,-84.4807 |  | []
+  WX 200052 | 39.8649,-83.9938 |  | []
+  WX 200053 | 39.9352,-83.6446 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200058 | 39.5727,-84.6522 |  | [('US127 NB Bridgedeck', 'Chemically Wet', '2026-12-25T19:10:02')]
+  WX 200070 | 39.6562,-84.1092 |  | []
+  WX 200075 | 40.0818,-84.2336 |  | [('I-75 SB Driving', 'Wet', '2026-12-25T19:10:02')]
+  WX 200076 | 40.4781,-84.1689 |  | []
+  WX 200104 | 39.8656,-84.1893 |  | [('I70 WB Driving Bridgedeck', 'Dry', '2026-12-25T19:10:02')]
+  WX 200049 | 40.2152,-84.2015 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200219 | 39.6625,-84.0994 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200014 | 39.5237,-83.4603 |  | [('SR62 SB Bridegdeck', 'Dry', '2026-12-25T19:10:02')]
+  WX 200039 | 39.4016,-83.8555 |  | []
+  WX 200059 | 39.5924,-83.6588 |  | [('IR71 NB Deck', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200068 | 39.1506,-84.8168 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200069 | 39.2373,-84.2958 |  | [('I-275 EB Driving', 'Wet', '2026-12-25T19:10:02')]
+  WX 200071 | 39.3009,-84.4395 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200072 | 39.4187,-84.3492 |  | []
+  WX 200073 | 39.5868,-84.2432 |  | []
+  WX 200111 | 39.5538,-84.8013 |  | []
+  WX 200112 | 39.0606,-84.4210 |  | []
+  WX 80000 | 39.1814,-84.3954 |  | []
+  WX 38028 | 39.4185,-84.1073 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200022 | 38.7451,-83.6132 |  | [('SR136 NB Roadway', 'Dry', '2026-12-25T19:10:02')]
+  WX 200023 | 38.8598,-83.8717 |  | [('SB US68', 'Dry', '2026-12-25T19:10:02')]
+  WX 200024 | 39.2637,-83.6596 |  | [('SR 73 WB', 'Wet', '2026-12-25T19:10:02')]
+  WX 200025 | 39.0457,-82.6127 |  | []
+  WX 200026 | 38.5165,-82.6527 |  | []
+  WX 200027 | 39.0438,-83.0265 |  | []
+  WX 200028 | 39.3666,-83.0222 |  | []
+  WX 200180 | 39.0196,-83.2793 |  | []
+  WX 937001 | 38.8637,-82.8970 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200030 | 39.3345,-82.0200 |  | []
+  WX 200031 | 38.8498,-82.2375 |  | [('', 'Dry', '2026-12-25T19:10:02')]
+  WX 200032 | 39.5358,-82.4436 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200033 | 39.0530,-81.9739 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200034 | 39.6466,-80.8711 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200035 | 39.6543,-81.8237 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200036 | 39.1292,-82.3772 |  | [('', 'Dry', '2026-12-25T19:10:02')]
+  WX 200079 | 39.4130,-81.4222 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200080 | 39.6286,-81.4625 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200081 | 39.8958,-81.5301 |  | []
+  WX 200095 | 39.4631,-82.2190 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 200221 | 39.5346,-82.4202 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200037 | 40.5213,-81.0274 |  | []
+  WX 200038 | 40.6832,-80.6368 |  | []
+  WX 200042 | 40.4644,-82.1299 |  | []
+  WX 200057 | 40.0484,-80.7371 |  | []
+  WX 200082 | 40.2204,-81.5524 |  | []
+  WX 200106 | 40.4044,-81.3341 |  | [('', 'Dry', '2026-12-25T19:10:02')]
+  WX 200108 | 40.3272,-80.8854 |  | [('SR22 EB Driving', 'Dry', '2026-12-25T19:10:02')]
+  WX 200109 | 40.5709,-80.6676 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 562000 | 41.4738,-81.9010 | Rain has been observed in the area. Roads could be slippery. Please use caution. | []
+  WX 562001 | 41.4819,-81.6919 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 562002 | 41.5657,-81.5841 |  | [('I-90 WB Driving', 'Unknown', '2026-12-25T19:10:02')]
+  WX 562003 | 41.5918,-81.4464 |  | []
+  WX 562004 | 41.3879,-81.9726 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 562005 | 41.4031,-81.8173 |  | [('I-71 NB N3 Lane Bridge Deck', 'Dry', '2026-12-25T19:10:02'), ('I-71 SB N3 Lane Bridge Deck', 'Dry', '2026-12-25T19:10:02')]
+  WX 562006 | 41.4115,-81.6439 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 562007 | 41.4255,-81.5212 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 562008 | 41.5197,-81.4465 |  | []
+  WX 562009 | 41.2904,-81.8083 |  | []
+  WX 562010 | 41.3171,-81.6483 |  | [('I-77 NB N2 Lane Bridge', 'Dry', '2026-12-25T19:10:02')]
+  WX 562011 | 41.3881,-81.3876 |  | []
+  WX 562012 | 41.3834,-81.2167 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 562013 | 41.4602,-81.0511 |  | []
+  WX 562014 | 41.5939,-81.2283 |  | [('', 'Unknown', '2026-12-25T19:10:02')]
+  WX 562015 | 41.6655,-81.0449 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 562016 | 41.6630,-81.2636 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 562017 | 41.7190,-81.1438 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 562018 | 41.7849,-81.1375 |  | []
+  WX 38020 | 41.7487,-81.0730 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 300001 | 41.6461,-81.3400 |  | [('No description available', 'Dry', '2026-12-25T19:10:02'), ('No description available', 'Dry', '2026-12-25T19:10:02')]
+  WX 200142 | 41.6919,-81.2038 |  | [('No description available', 'Dry', '2026-12-25T19:10:02')]
 
-=== Ohio incidents: HTTP 200, 866 bytes
-  top-level ['accecptedFilters', 'currentResultCount', 'lastUpdated', 'links', 'rejectedFilters', 'results', 'totalPageCount', 'totalResultCount']; lastUpdated=2026-12-25T22:18:11.2269367Z; totalPageCount=1; totalResultCount=1; currentResultCount=1
-  fields ['category', 'description', 'direction', 'id', 'latitude', 'links', 'location', 'longitude', 'roadClosureDetails', 'roadStatus', 'routeName']
-  shape {'links': [{'href': 'str', 'rel': 'str'}], 'id': 'str', 'latitude': 'float', 'longitude': 'float', 'location': 'str', 'description': 'str', 'category': 'str', 'direction': 'str', 'routeName': 'str', 'roadStatus': 'str', 'roadClosureDetails': 'NoneType'}
-
-=== Ohio travel-delays: HTTP 200, 294 bytes
-  top-level ['accecptedFilters', 'currentResultCount', 'lastUpdated', 'links', 'rejectedFilters', 'results', 'totalPageCount', 'totalResultCount']; lastUpdated=2026-12-25T22:18:11.2210212Z; totalPageCount=1; totalResultCount=0; currentResultCount=0
-
-  1123 camera sites; views by route (top 30) [('other', 214), ('I-75', 115), ('I-71', 95), ('I-70', 67), ('I-77', 54), ('I-90', 51), ('I-270', 40), ('I-275', 33), ('I-76', 26), ('I-670', 25), ('US-23', 25), ('SR-125', 22), ('US-35', 19), ('US-33', 18), ('I-480', 18), ('I-475', 16), ('US-27', 16), ('SR-8', 15), ('US-22', 12), ('I-74', 11), ('I-271', 11), ('I-675', 11), ('US-40', 9), ('I-280', 9), ('US-52', 9), ('SR-747', 9), ('SR-315', 9), ('SR-32', 9), ('SR-2', 8), ('US-50', 8)]
-  image hosts {'itscameras.dot.state.oh.us:443': 427, 'itscameras.dot.state.oh.us': 696}; directions {'View': 1123}
-  sample {"links": [{"href": "https://publicapi.ohgo.com/api/v1/cameras/00000000000001", "rel": "self"}], "id": "00000000000001", "latitude": 41.50557, "longitude": -82.84921, "location": "SR-2 at S Lightner Rd, 5060", "description": "SR-2 at S Lightner Rd, 5060", "cameraViews": [{"direction": "View", "smallUrl": "https://itscameras.dot.state.oh.us:443/images/toledo/SR2-EB-WestSign.jpg", "largeUrl": "https://itscameras.dot.state.oh.us:443/images/toledo/SR2-EB-WestSign.jpg", "mainRoute": "SR-2 at S Lightner Rd, 5060"}]}
-  sample {"links": [{"href": "https://publicapi.ohgo.com/api/v1/cameras/00000000000002", "rel": "self"}], "id": "00000000000002", "latitude": 39.2482, "longitude": -84.59682, "location": "Colerain Ave at Springdale Rd, 4389", "description": "Colerain Ave at Springdale Rd, 4389", "cameraViews": [{"direction": "View", "smallUrl": "https://itscameras.dot.state.oh.us:443/images/artimis/Colerain_Ave_at_Springdale.jpg", "largeUrl": "https://itscameras.dot.state.oh.us:443/images/artimis/Colerain_Ave_at_Springdale.jpg", "mainRoute": "Colerain Ave at Springdale Rd, 4389"}]}
-  sample {"links": [{"href": "https://publicapi.ohgo.com/api/v1/cameras/00000000000003", "rel": "self"}], "id": "00000000000003", "latitude": 40.098986, "longitude": -83.160191, "location": "US-33 at W of Avery Rd, 2134", "description": "US-33 at W of Avery Rd, 2134", "cameraViews": [{"direction": "View", "smallUrl": "https://itscameras.dot.state.oh.us:443/images/CMH/2134.jpg", "largeUrl": "https://itscameras.dot.state.oh.us:443/images/CMH/2134.jpg", "mainRoute": "US-33 at W of Avery Rd, 2134"}]}
-
-  -- image probe from this runner (one request each; spread over routes)
-     SR-2 at S Lightner Rd, 5060 | SR-2 at S Lightner Rd, 5060 | smallUrl https://itscameras.dot.state.oh.us:443/images/toledo/SR2-EB-WestSign.jpg | HTTP 200 | image/jpeg | 18019 bytes | last-modified Fri, 25 Dec 2026 22:18:53 GMT
-     SR-2 at S Lightner Rd, 5060 | SR-2 at S Lightner Rd, 5060 | largeUrl https://itscameras.dot.state.oh.us:443/images/toledo/SR2-EB-WestSign.jpg | HTTP 200 | image/jpeg | 18019 bytes | last-modified Fri, 25 Dec 2026 22:18:53 GMT
-     Colerain Ave at Springdale Rd, 4389 | Colerain Ave at Springdale Rd, 4389 | smallUrl https://itscameras.dot.state.oh.us:443/images/artimis/Colerain_Ave_at_Springdale.jpg | HTTP 200 | image/jpeg | 159515 bytes | last-modified Fri, 25 Dec 2026 22:18:58 GMT
-     Colerain Ave at Springdale Rd, 4389 | Colerain Ave at Springdale Rd, 4389 | largeUrl https://itscameras.dot.state.oh.us:443/images/artimis/Colerain_Ave_at_Springdale.jpg | HTTP 200 | image/jpeg | 159515 bytes | last-modified Fri, 25 Dec 2026 22:18:58 GMT
-     US-33 at W of Avery Rd, 2134 | US-33 at W of Avery Rd, 2134 | smallUrl https://itscameras.dot.state.oh.us:443/images/CMH/2134.jpg | HTTP 200 | image/jpeg | 76999 bytes | last-modified Fri, 25 Dec 2026 22:18:53 GMT
-     US-33 at W of Avery Rd, 2134 | US-33 at W of Avery Rd, 2134 | largeUrl https://itscameras.dot.state.oh.us:443/images/CMH/2134.jpg | HTTP 200 | image/jpeg | 76999 bytes | last-modified Fri, 25 Dec 2026 22:18:53 GMT
-     I-70 WB Licking county rest area, 4 | I-70 WB Licking county rest area, 4 | smallUrl https://itscameras.dot.state.oh.us:443/images/rest_area/I-70_Licking_WB-4.jpg | HTTP 200 | image/jpeg | 50160 bytes | last-modified Fri, 25 Dec 2026 22:18:58 GMT
-     I-70 WB Licking county rest area, 4 | I-70 WB Licking county rest area, 4 | largeUrl https://itscameras.dot.state.oh.us:443/images/rest_area/I-70_Licking_WB-4.jpg | HTTP 200 | image/jpeg | 50160 bytes | last-modified Fri, 25 Dec 2026 22:18:58 GMT
-     I-90 at SR-252 / Columbia Rd, 3030 | I-90 at SR-252 / Columbia Rd, 3030 | smallUrl https://itscameras.dot.state.oh.us:443/images/CLE/CLE104.jpg | HTTP 200 | image/jpeg | 144058 bytes | last-modified Fri, 25 Dec 2026 22:18:57 GMT
-     I-90 at SR-252 / Columbia Rd, 3030 | I-90 at SR-252 / Columbia Rd, 3030 | largeUrl https://itscameras.dot.state.oh.us:443/images/CLE/CLE104.jpg | HTTP 200 | image/jpeg | 144058 bytes | last-modified Fri, 25 Dec 2026 22:18:57 GMT
-     I-74 at Elmore St, 4140 | I-74 at Elmore St, 4140 | smallUrl https://itscameras.dot.state.oh.us:443/images/artimis/CCTV140.jpg | HTTP 200 | image/jpeg | 116745 bytes | last-modified Fri, 25 Dec 2026 22:18:57 GMT
-     I-74 at Elmore St, 4140 | I-74 at Elmore St, 4140 | largeUrl https://itscameras.dot.state.oh.us:443/images/artimis/CCTV140.jpg | HTTP 200 | image/jpeg | 116745 bytes | last-modified Fri, 25 Dec 2026 22:18:57 GMT
-     I-75 at SR-122, 1060 | I-75 at SR-122, 1060 | smallUrl https://itscameras.dot.state.oh.us:443/images/Dayton/I-75_at_SR-122.jpg | HTTP 200 | image/jpeg | 162458 bytes | last-modified Fri, 25 Dec 2026 22:18:58 GMT
-     I-75 at SR-122, 1060 | I-75 at SR-122, 1060 | largeUrl https://itscameras.dot.state.oh.us:443/images/Dayton/I-75_at_SR-122.jpg | HTTP 200 | image/jpeg | 162458 bytes | last-modified Fri, 25 Dec 2026 22:18:58 GMT
-     I-70 EB Licking county rest area, 8 | I-70 EB Licking county rest area, 8 | smallUrl https://itscameras.dot.state.oh.us/images/rest_area/I-70_Licking_EB-5.jpg | HTTP 200 | image/jpeg | 32026 bytes | last-modified Fri, 25 Dec 2026 22:18:58 GMT
-     I-70 EB Licking county rest area, 8 | I-70 EB Licking county rest area, 8 | largeUrl https://itscameras.dot.state.oh.us/images/rest_area/I-70_Licking_EB-5.jpg | HTTP 200 | image/jpeg | 32026 bytes | last-modified Fri, 25 Dec 2026 22:18:58 GMT
-
-  165 weather sites; severe 0; condition counts {'': 165}; surface status counts [('Dry', 74), ('Unknown', 37), ('Wet', 4), ('Snow Watch', 1), ('Trace Wet', 1), ('Chemically Wet', 1)]; newest surface lastUpdate 2026-12-25T17:10:02
-     D01 OH002F HAR SR235 16.00- SR235 @ SR309 |  | cond  | air 31.5 | surface [('SR309 EB Roadway', 'Unknown', -9999999, '2026-12-25T17:10:02')] | atm [('None', -1, '2026-12-25T17:10:02')]
-     D01 OH003FS PAU US24 00.14- US24 @ Indiana line |  | cond  | air 31.5 | surface [] | atm [('None', -1, '2026-12-25T17:10:02')]
-     D01 OH004FS PUT US224 07.06- US224 @ SR190 |  | cond  | air 32.5 | surface [] | atm [('None', -1, '2026-12-25T17:10:02')]
-
-  incidents: 1 rows; category {'Other Incident': 1}; roadStatus {'Closed': 1}; with closure details 0
-     SR-2 West Both Directions | Other Incident | Closed | SR-2 Westbound. | SR-2 CLOSED in BOTH DIRECTIONS at Holloway Rd (MM: 9.1), due to utility emergency other incident. Use alternate route.
-
-SR-2 CLOSED in BOTH DIRECTIONS at Holloway Rd (MM: 9.1), due to utility emergency other incident. Us
-
-  travel-delays: 0 rows; category {}; roadStatus {}; with closure details 0
+=== Ohio incidents: HTTP 200; 0 rows; first []
