@@ -1,0 +1,12020 @@
+{
+"_about": "MoDOT winter road-condition line names (scripts/mo_names.py): route from Iowa DOT's CC BY 4.0 copy (route_src iowa) or MoDOT's road layer (modot); counties and end cities from MoDOT's map layers. Labels for our pages, not MoDOT's own segment names.",
+"_read": "2026-12-26T06:42Z",
+"segments": {
+"1": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Newton",
+"Jasper"
+],
+"from": "Loma Linda",
+"to": "Sarcoxie"
+},
+"2": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Jasper",
+"Lawrence"
+],
+"from": "Sarcoxie",
+"to": "Mount Vernon"
+},
+"7": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Pulaski",
+"Phelps"
+],
+"from": "Richland",
+"to": null
+},
+"8": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": null,
+"to": "Rolla"
+},
+"9": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Phelps",
+"Crawford"
+],
+"from": "Rolla",
+"to": "Cuba"
+},
+"10": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Crawford",
+"Franklin"
+],
+"from": "Cuba",
+"to": "Sullivan"
+},
+"11": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Franklin",
+"St. Louis"
+],
+"from": "Sullivan",
+"to": null
+},
+"12": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": null,
+"to": "St. Louis"
+},
+"13": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"14": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Clark"
+],
+"from": "Alexandria",
+"to": "Alexandria"
+},
+"15": {
+"level": 1,
+"route": "US 61",
+"route_src": "modot",
+"counties": [
+"Clark",
+"Lewis"
+],
+"from": "Alexandria",
+"to": "Canton"
+},
+"17": {
+"level": 1,
+"route": "US 61",
+"route_src": "modot",
+"counties": [
+"Lewis",
+"Marion"
+],
+"from": "Canton",
+"to": null
+},
+"18": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Marion"
+],
+"from": null,
+"to": "Palmyra"
+},
+"19": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Marion"
+],
+"from": "Palmyra",
+"to": "Hannibal"
+},
+"20": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Marion",
+"Ralls"
+],
+"from": "Hannibal",
+"to": "New London"
+},
+"21": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Ralls",
+"Pike"
+],
+"from": "New London",
+"to": "Bowling Green"
+},
+"22": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Pike"
+],
+"from": "Bowling Green",
+"to": null
+},
+"23": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Pike",
+"Lincoln"
+],
+"from": null,
+"to": "Troy"
+},
+"24": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Lincoln",
+"St. Charles"
+],
+"from": "Troy",
+"to": "Moscow Mills"
+},
+"25": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Moscow Mills",
+"to": "Wentzville"
+},
+"26": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"St. Louis City",
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"27": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"Jefferson"
+],
+"from": "St. Louis",
+"to": null
+},
+"28": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": null,
+"to": null
+},
+"29": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Jefferson",
+"Ste. Genevieve"
+],
+"from": null,
+"to": "Ste. Genevieve"
+},
+"30": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Ste. Genevieve"
+],
+"from": "Ste. Genevieve",
+"to": "Ste. Genevieve"
+},
+"32": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": null,
+"to": "Jackson"
+},
+"42": {
+"level": 2,
+"route": "MO 21",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"Jefferson"
+],
+"from": null,
+"to": null
+},
+"43": {
+"level": 2,
+"route": "MO 21",
+"route_src": "iowa",
+"counties": [
+"Jefferson",
+"Washington"
+],
+"from": null,
+"to": null
+},
+"44": {
+"level": 2,
+"route": "MO 21",
+"route_src": "iowa",
+"counties": [
+"Washington"
+],
+"from": null,
+"to": "Potosi"
+},
+"45": {
+"level": 2,
+"route": "MO 21",
+"route_src": "iowa",
+"counties": [
+"Washington"
+],
+"from": "Potosi",
+"to": null
+},
+"46": {
+"level": 2,
+"route": "MO 21",
+"route_src": "iowa",
+"counties": [
+"Washington",
+"Iron",
+"Reynolds"
+],
+"from": null,
+"to": null
+},
+"47": {
+"level": 2,
+"route": "MO 21",
+"route_src": "iowa",
+"counties": [
+"Reynolds",
+"Carter"
+],
+"from": null,
+"to": "Van Buren"
+},
+"48": {
+"level": 2,
+"route": "MO 21",
+"route_src": "iowa",
+"counties": [
+"Carter",
+"Ripley"
+],
+"from": null,
+"to": "Doniphan"
+},
+"49": {
+"level": 2,
+"route": "MO 21",
+"route_src": "iowa",
+"counties": [
+"Ripley"
+],
+"from": "Doniphan",
+"to": null
+},
+"51": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"52": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Independence"
+},
+"53": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Oak Grove"
+},
+"54": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Jackson",
+"Lafayette"
+],
+"from": "Oak Grove",
+"to": "Higginsville"
+},
+"55": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Lafayette"
+],
+"from": "Higginsville",
+"to": "Concordia"
+},
+"56": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Lafayette",
+"Saline"
+],
+"from": "Concordia",
+"to": null
+},
+"58": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Cooper",
+"Boone"
+],
+"from": null,
+"to": "Columbia"
+},
+"60": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Kingdom City",
+"to": null
+},
+"61": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Callaway",
+"Montgomery"
+],
+"from": null,
+"to": "New Florence"
+},
+"63": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Montgomery",
+"Warren"
+],
+"from": "New Florence",
+"to": "Warrenton"
+},
+"64": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Warren",
+"St. Charles"
+],
+"from": "Warrenton",
+"to": "Wright City"
+},
+"65": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"St. Charles",
+"St. Louis"
+],
+"from": "Wright City",
+"to": null
+},
+"66": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": null,
+"to": "St. Louis"
+},
+"67": {
+"level": 2,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"Lincoln"
+],
+"from": "Winfield",
+"to": "Troy"
+},
+"68": {
+"level": 2,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"Lincoln"
+],
+"from": "Troy",
+"to": null
+},
+"69": {
+"level": 2,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"Lincoln",
+"Warren"
+],
+"from": null,
+"to": "Warrenton"
+},
+"70": {
+"level": 2,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"Warren"
+],
+"from": "Warrenton",
+"to": "Marthasville"
+},
+"71": {
+"level": 2,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"Warren",
+"Franklin"
+],
+"from": "Marthasville",
+"to": "Washington"
+},
+"79": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Audrain",
+"Montgomery"
+],
+"from": "Laddonia",
+"to": "New Florence"
+},
+"80": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Ralls"
+],
+"from": "New London",
+"to": "Perry"
+},
+"81": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Gasconade"
+],
+"from": "Hermann",
+"to": "Owensville"
+},
+"82": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Gasconade",
+"Crawford"
+],
+"from": "Owensville",
+"to": null
+},
+"83": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Crawford"
+],
+"from": null,
+"to": "Cuba"
+},
+"84": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Crawford",
+"Dent"
+],
+"from": "Steelville",
+"to": null
+},
+"85": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Dent"
+],
+"from": null,
+"to": "Salem"
+},
+"86": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Shannon"
+],
+"from": "Eminence",
+"to": "Winona"
+},
+"88": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Oregon"
+],
+"from": "Alton",
+"to": "Alton"
+},
+"90": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Schuyler"
+],
+"from": "Lancaster",
+"to": "Lancaster"
+},
+"93": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Macon",
+"Randolph"
+],
+"from": "Macon",
+"to": "Moberly"
+},
+"95": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Randolph",
+"Boone"
+],
+"from": "Moberly",
+"to": "Sturgeon"
+},
+"96": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Sturgeon",
+"to": "Columbia"
+},
+"97": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Ashland"
+},
+"99": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Osage",
+"Maries"
+],
+"from": null,
+"to": "Vienna"
+},
+"100": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": "Rolla",
+"to": "Rolla"
+},
+"101": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Phelps",
+"Texas"
+],
+"from": "Rolla",
+"to": "Licking"
+},
+"102": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Texas"
+],
+"from": "Licking",
+"to": "Cabool"
+},
+"103": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": "Willow Springs",
+"to": "West Plains"
+},
+"104": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Howell",
+"Oregon"
+],
+"from": "West Plains",
+"to": "Thayer"
+},
+"113": {
+"level": 2,
+"route": "MO 34",
+"route_src": "iowa",
+"counties": [
+"Reynolds",
+"Wayne"
+],
+"from": "Van Buren",
+"to": "Piedmont"
+},
+"124": {
+"level": 2,
+"route": "MO 8",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": "St. James",
+"to": "St. James"
+},
+"125": {
+"level": 2,
+"route": "MO 8",
+"route_src": "iowa",
+"counties": [
+"Crawford",
+"Washington"
+],
+"from": "Steelville",
+"to": null
+},
+"126": {
+"level": 2,
+"route": "MO 8",
+"route_src": "iowa",
+"counties": [
+"Washington"
+],
+"from": null,
+"to": "Potosi"
+},
+"127": {
+"level": 2,
+"route": "MO 8",
+"route_src": "iowa",
+"counties": [
+"Washington",
+"St. Francois"
+],
+"from": "Potosi",
+"to": "Leadwood"
+},
+"133": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": "Harrisonville",
+"to": null
+},
+"134": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Cass",
+"Henry"
+],
+"from": null,
+"to": "Clinton"
+},
+"135": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Henry"
+],
+"from": "Clinton",
+"to": null
+},
+"136": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Henry",
+"Benton"
+],
+"from": null,
+"to": "Warsaw"
+},
+"137": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Benton",
+"Camden"
+],
+"from": "Warsaw",
+"to": null
+},
+"138": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Camden"
+],
+"from": null,
+"to": "Camdenton"
+},
+"139": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Putnam"
+],
+"from": null,
+"to": "Unionville"
+},
+"140": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Putnam",
+"Sullivan"
+],
+"from": "Unionville",
+"to": null
+},
+"141": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Sullivan"
+],
+"from": "Milan",
+"to": null
+},
+"143": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Chariton"
+],
+"from": "Salisbury",
+"to": "Glasgow"
+},
+"145": {
+"level": 2,
+"route": "US 40",
+"route_src": "iowa",
+"counties": [
+"Howard",
+"Cooper"
+],
+"from": "Boonville",
+"to": "Boonville"
+},
+"146": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Cooper",
+"Morgan"
+],
+"from": "Pilot Grove",
+"to": "Tipton"
+},
+"147": {
+"level": 2,
+"route": "MO 5",
+"route_src": "modot",
+"counties": [
+"Moniteau",
+"Morgan"
+],
+"from": "Tipton",
+"to": "Versailles"
+},
+"149": {
+"level": 2,
+"route": "MO 5",
+"route_src": "modot",
+"counties": [
+"Morgan"
+],
+"from": "Versailles",
+"to": "Laurie"
+},
+"151": {
+"level": 2,
+"route": "MO 5",
+"route_src": "modot",
+"counties": [
+"Laclede"
+],
+"from": "Lebanon",
+"to": null
+},
+"152": {
+"level": 2,
+"route": "MO 5",
+"route_src": "modot",
+"counties": [
+"Laclede",
+"Wright"
+],
+"from": null,
+"to": "Hartville"
+},
+"153": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Wright"
+],
+"from": "Hartville",
+"to": "Mansfield"
+},
+"154": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Wright",
+"Douglas"
+],
+"from": "Mansfield",
+"to": "Ava"
+},
+"155": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Ozark"
+],
+"from": "Gainesville",
+"to": null
+},
+"156": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Vernon"
+],
+"from": null,
+"to": "Nevada"
+},
+"167": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Callaway",
+"Audrain"
+],
+"from": "Auxvasse",
+"to": "Mexico"
+},
+"168": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Audrain"
+],
+"from": "Mexico",
+"to": "Laddonia"
+},
+"169": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Audrain"
+],
+"from": "Laddonia",
+"to": "Laddonia"
+},
+"170": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Audrain",
+"Pike"
+],
+"from": "Laddonia",
+"to": "Vandalia"
+},
+"171": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Pike"
+],
+"from": "Vandalia",
+"to": "Bowling Green"
+},
+"172": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Pike"
+],
+"from": "Bowling Green",
+"to": "Louisiana"
+},
+"173": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Mercer"
+],
+"from": "South Lineville",
+"to": "Princeton"
+},
+"174": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Grundy"
+],
+"from": null,
+"to": "Trenton"
+},
+"175": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Grundy",
+"Livingston"
+],
+"from": null,
+"to": "Chillicothe"
+},
+"176": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Livingston",
+"Carroll"
+],
+"from": "Chillicothe",
+"to": null
+},
+"177": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Carroll"
+],
+"from": null,
+"to": "Carrollton"
+},
+"178": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Carroll",
+"Lafayette",
+"Saline"
+],
+"from": "Carrollton",
+"to": "Waverly"
+},
+"179": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Saline"
+],
+"from": "Waverly",
+"to": "Marshall"
+},
+"180": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Saline",
+"Pettis"
+],
+"from": "Marshall",
+"to": null
+},
+"183": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Pettis",
+"Benton"
+],
+"from": "Cole Camp",
+"to": "Cole Camp"
+},
+"185": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Benton"
+],
+"from": "Cole Camp",
+"to": "Lincoln"
+},
+"186": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Benton"
+],
+"from": "Lincoln",
+"to": null
+},
+"187": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Benton",
+"Hickory",
+"Dallas"
+],
+"from": null,
+"to": "Preston"
+},
+"188": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Dallas",
+"Greene"
+],
+"from": "Buffalo",
+"to": "Fair Grove"
+},
+"189": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Fremont Hills"
+},
+"190": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Christian"
+],
+"from": "Fremont Hills",
+"to": "Highlandville"
+},
+"191": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Christian",
+"Taney"
+],
+"from": "Highlandville",
+"to": "Merriam Woods"
+},
+"192": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Taney"
+],
+"from": "Merriam Woods",
+"to": null
+},
+"193": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Caldwell",
+"Ray"
+],
+"from": "Hamilton",
+"to": "Polo"
+},
+"194": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Ray",
+"Lafayette"
+],
+"from": "Polo",
+"to": "Lexington"
+},
+"195": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Lafayette"
+],
+"from": "Lexington",
+"to": "Higginsville"
+},
+"196": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Lafayette",
+"Johnson"
+],
+"from": "Higginsville",
+"to": "Warrensburg"
+},
+"197": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Johnson"
+],
+"from": "Warrensburg",
+"to": "Leeton"
+},
+"198": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Henry"
+],
+"from": "Clinton",
+"to": "Deepwater"
+},
+"199": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Henry",
+"St. Clair"
+],
+"from": "Deepwater",
+"to": "Osceola"
+},
+"200": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Polk",
+"Greene"
+],
+"from": "Bolivar",
+"to": "Pleasant Hope"
+},
+"202": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Pleasant Hope",
+"to": "Springfield"
+},
+"203": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Battlefield"
+},
+"204": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Stone"
+],
+"from": "Reeds Spring",
+"to": null
+},
+"205": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Nodaway"
+],
+"from": null,
+"to": "Maryville"
+},
+"206": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Nodaway",
+"Andrew"
+],
+"from": "Maryville",
+"to": null
+},
+"207": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Andrew"
+],
+"from": null,
+"to": "Savannah"
+},
+"208": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": null
+},
+"221": {
+"level": 1,
+"route": "US 50",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Lees Summit",
+"to": "Lone Jack"
+},
+"222": {
+"level": 1,
+"route": "US 50",
+"route_src": "iowa",
+"counties": [
+"Jackson",
+"Johnson"
+],
+"from": "Lone Jack",
+"to": "Warrensburg"
+},
+"223": {
+"level": 1,
+"route": "US 50",
+"route_src": "iowa",
+"counties": [
+"Johnson",
+"Pettis"
+],
+"from": "Warrensburg",
+"to": "La Monte"
+},
+"225": {
+"level": 1,
+"route": "US 50",
+"route_src": "iowa",
+"counties": [
+"Pettis",
+"Morgan",
+"Moniteau"
+],
+"from": "Smithton",
+"to": "Tipton"
+},
+"232": {
+"level": 1,
+"route": "US 50",
+"route_src": "iowa",
+"counties": [
+"Gasconade"
+],
+"from": "Rosebud",
+"to": "Rosebud"
+},
+"233": {
+"level": 1,
+"route": "US 50",
+"route_src": "iowa",
+"counties": [
+"Gasconade",
+"Franklin"
+],
+"from": "Rosebud",
+"to": "Union"
+},
+"243": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Atchison"
+],
+"from": "Rock Port",
+"to": "Tarkio"
+},
+"244": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Atchison",
+"Nodaway"
+],
+"from": "Tarkio",
+"to": "Burlington Junction"
+},
+"245": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Nodaway"
+],
+"from": "Maryville",
+"to": "Stanberry"
+},
+"246": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Gentry",
+"Harrison"
+],
+"from": "Albany",
+"to": "Bethany"
+},
+"247": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Harrison"
+],
+"from": "Bethany",
+"to": "Bethany"
+},
+"248": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Mercer"
+],
+"from": null,
+"to": "Princeton"
+},
+"249": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Mercer",
+"Putnam"
+],
+"from": "Princeton",
+"to": null
+},
+"250": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Putnam",
+"Schuyler"
+],
+"from": "Unionville",
+"to": null
+},
+"251": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Schuyler"
+],
+"from": null,
+"to": "Lancaster"
+},
+"252": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Schuyler",
+"Scotland"
+],
+"from": "Lancaster",
+"to": "Memphis"
+},
+"253": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Scotland",
+"Clark"
+],
+"from": "Memphis",
+"to": null
+},
+"254": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Clark"
+],
+"from": null,
+"to": "Alexandria"
+},
+"256": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"257": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Dekalb"
+],
+"from": "Stewartsville",
+"to": "Cameron"
+},
+"258": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Caldwell",
+"Livingston"
+],
+"from": null,
+"to": "Chillicothe"
+},
+"260": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Livingston",
+"Linn"
+],
+"from": "Chillicothe",
+"to": null
+},
+"261": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Linn"
+],
+"from": null,
+"to": "Brookfield"
+},
+"262": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Linn",
+"Macon"
+],
+"from": "Bucklin",
+"to": "Macon"
+},
+"263": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Macon",
+"Shelby"
+],
+"from": "Macon",
+"to": "Shelbina"
+},
+"265": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Shelby",
+"Marion",
+"Monroe",
+"Ralls"
+],
+"from": "Shelbina",
+"to": "Monroe City"
+},
+"267": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Ralls",
+"Marion"
+],
+"from": "Monroe City",
+"to": "Hannibal"
+},
+"268": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Jackson",
+"Lafayette"
+],
+"from": "Independence",
+"to": "Buckner"
+},
+"269": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Lafayette"
+],
+"from": "Buckner",
+"to": "Lexington"
+},
+"270": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Carroll",
+"Chariton"
+],
+"from": "Carrollton",
+"to": "Brunswick"
+},
+"271": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Chariton"
+],
+"from": "Brunswick",
+"to": "Keytesville"
+},
+"272": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Randolph"
+],
+"from": "Salisbury",
+"to": "Moberly"
+},
+"273": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Randolph",
+"Monroe"
+],
+"from": "Moberly",
+"to": "Paris"
+},
+"274": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Monroe",
+"Ralls"
+],
+"from": "Paris",
+"to": "Monroe City"
+},
+"276": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Marion"
+],
+"from": "Hannibal",
+"to": "Palmyra"
+},
+"277": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Marion"
+],
+"from": null,
+"to": null
+},
+"278": {
+"level": 1,
+"route": "I-35",
+"route_src": "iowa",
+"counties": [
+"Harrison"
+],
+"from": null,
+"to": "Ridgeway"
+},
+"279": {
+"level": 1,
+"route": "I-35",
+"route_src": "iowa",
+"counties": [
+"Harrison",
+"Daviess"
+],
+"from": null,
+"to": "Pattonsburg"
+},
+"280": {
+"level": 1,
+"route": "I-35",
+"route_src": "iowa",
+"counties": [
+"Daviess",
+"Dekalb",
+"Clinton"
+],
+"from": null,
+"to": "Cameron"
+},
+"283": {
+"level": 2,
+"route": "MO 752",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"284": {
+"level": 2,
+"route": "MO 152",
+"route_src": "iowa",
+"counties": [
+"Platte",
+"Clay"
+],
+"from": null,
+"to": null
+},
+"286": {
+"level": 2,
+"route": "MO 152",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": null,
+"to": null
+},
+"287": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Worth",
+"Gentry"
+],
+"from": "Grant City",
+"to": "Albany"
+},
+"288": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Gentry"
+],
+"from": "Albany",
+"to": "Albany"
+},
+"289": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Gentry"
+],
+"from": "Stanberry",
+"to": "Stanberry"
+},
+"290": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Gentry",
+"Dekalb"
+],
+"from": "Stanberry",
+"to": "King City"
+},
+"291": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Dekalb",
+"Andrew"
+],
+"from": "King City",
+"to": "Savannah"
+},
+"292": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"293": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "Gower"
+},
+"297": {
+"level": 1,
+"route": "I-229",
+"route_src": "iowa",
+"counties": [
+"Andrew",
+"Buchanan"
+],
+"from": "Savannah",
+"to": "Agency"
+},
+"298": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Atchison"
+],
+"from": null,
+"to": "Rock Port"
+},
+"299": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Holt"
+],
+"from": "Fairfax",
+"to": "Mound City"
+},
+"300": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Andrew",
+"Buchanan"
+],
+"from": null,
+"to": "St. Joseph"
+},
+"301": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "Agency"
+},
+"302": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": "Dearborn",
+"to": "Platte City"
+},
+"303": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": "Platte City",
+"to": null
+},
+"305": {
+"level": 2,
+"route": "MO 350",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Lees Summit"
+},
+"307": {
+"level": 1,
+"route": "I-470",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Lees Summit",
+"to": "Independence"
+},
+"310": {
+"level": 1,
+"route": "I-435",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": null,
+"to": "Platte City"
+},
+"311": {
+"level": 1,
+"route": "I-435",
+"route_src": "iowa",
+"counties": [
+"Platte",
+"Clay"
+],
+"from": "Platte City",
+"to": "Smithville"
+},
+"312": {
+"level": 1,
+"route": "I-435",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Smithville",
+"to": null
+},
+"313": {
+"level": 1,
+"route": "I-435",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": null,
+"to": "Kansas City"
+},
+"316": {
+"level": 1,
+"route": "I-270",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"317": {
+"level": 1,
+"route": "I-270",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"318": {
+"level": 1,
+"route": "I-270",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"321": {
+"level": 1,
+"route": "MO 370",
+"route_src": "iowa",
+"counties": [
+"St. Charles",
+"St. Louis"
+],
+"from": "St. Peters",
+"to": null
+},
+"322": {
+"level": 1,
+"route": "MO 370",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"323": {
+"level": 1,
+"route": "I-170",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": "St. Louis"
+},
+"324": {
+"level": 1,
+"route": "I-170",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"328": {
+"level": 2,
+"route": "MO 79",
+"route_src": "iowa",
+"counties": [
+"Pike",
+"Lincoln",
+"St. Charles"
+],
+"from": "Elsberry",
+"to": "Winfield"
+},
+"333": {
+"level": 1,
+"route": "I-255",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"334": {
+"level": 2,
+"route": "MO 15",
+"route_src": "iowa",
+"counties": [
+"Scotland"
+],
+"from": null,
+"to": "Memphis"
+},
+"335": {
+"level": 2,
+"route": "MO 15",
+"route_src": "iowa",
+"counties": [
+"Scotland",
+"Knox"
+],
+"from": "Memphis",
+"to": "Edina"
+},
+"337": {
+"level": 2,
+"route": "MO 15",
+"route_src": "iowa",
+"counties": [
+"Knox",
+"Shelby"
+],
+"from": "Edina",
+"to": "Shelbyville"
+},
+"338": {
+"level": 2,
+"route": "MO 15",
+"route_src": "iowa",
+"counties": [
+"Shelby"
+],
+"from": "Shelbyville",
+"to": "Shelbina"
+},
+"339": {
+"level": 2,
+"route": "MO 15",
+"route_src": "iowa",
+"counties": [
+"Shelby",
+"Monroe"
+],
+"from": "Shelbina",
+"to": "Paris"
+},
+"341": {
+"level": 2,
+"route": "MO 15",
+"route_src": "iowa",
+"counties": [
+"Monroe",
+"Audrain"
+],
+"from": "Paris",
+"to": "Mexico"
+},
+"364": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Ash Grove",
+"to": "Springfield"
+},
+"377": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Marion"
+],
+"from": "Hannibal",
+"to": "Hannibal"
+},
+"378": {
+"level": 2,
+"route": "MO 364",
+"route_src": "iowa",
+"counties": [
+"St. Charles",
+"St. Louis"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"379": {
+"level": 2,
+"route": "MO 364",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": "St. Peters",
+"to": null
+},
+"380": {
+"level": 2,
+"route": "MO 27",
+"route_src": "iowa",
+"counties": [
+"Clark"
+],
+"from": null,
+"to": "Alexandria"
+},
+"501": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Atchison",
+"Holt"
+],
+"from": "Rock Port",
+"to": "Fairfax"
+},
+"502": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Holt",
+"Andrew"
+],
+"from": "Mound City",
+"to": null
+},
+"503": {
+"level": 1,
+"route": "I-29",
+"route_src": "iowa",
+"counties": [
+"Buchanan",
+"Platte"
+],
+"from": "Agency",
+"to": "Dearborn"
+},
+"504": {
+"level": 4,
+"route": "US 59",
+"route_src": "iowa",
+"counties": [
+"Andrew",
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"505": {
+"level": 1,
+"route": "I-35",
+"route_src": "iowa",
+"counties": [
+"Harrison"
+],
+"from": "Ridgeway",
+"to": null
+},
+"506": {
+"level": 1,
+"route": "I-35",
+"route_src": "iowa",
+"counties": [
+"Daviess"
+],
+"from": "Pattonsburg",
+"to": null
+},
+"507": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Buchanan",
+"Dekalb"
+],
+"from": "St. Joseph",
+"to": "Stewartsville"
+},
+"508": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Dekalb",
+"Daviess"
+],
+"from": "Stewartsville",
+"to": null
+},
+"509": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Daviess"
+],
+"from": null,
+"to": "Gallatin"
+},
+"510": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Daviess",
+"Grundy"
+],
+"from": "Gallatin",
+"to": "Jamesport"
+},
+"511": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Grundy"
+],
+"from": "Jamesport",
+"to": "Trenton"
+},
+"512": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Grundy",
+"Sullivan"
+],
+"from": "Trenton",
+"to": null
+},
+"513": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Sullivan"
+],
+"from": null,
+"to": "Milan"
+},
+"514": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Sullivan"
+],
+"from": "Milan",
+"to": "Green City"
+},
+"516": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Sullivan",
+"Adair"
+],
+"from": "Green City",
+"to": "Kirksville"
+},
+"517": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Adair",
+"Knox"
+],
+"from": "Kirksville",
+"to": "Edina"
+},
+"518": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Daviess",
+"Caldwell"
+],
+"from": "Gallatin",
+"to": "Hamilton"
+},
+"519": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"St. Clair"
+],
+"from": "Osceola",
+"to": null
+},
+"520": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"St. Clair",
+"Polk"
+],
+"from": null,
+"to": "Bolivar"
+},
+"521": {
+"level": 2,
+"route": "MO 33",
+"route_src": "iowa",
+"counties": [
+"Dekalb"
+],
+"from": "Maysville",
+"to": "Cameron"
+},
+"522": {
+"level": 2,
+"route": "MO 33",
+"route_src": "iowa",
+"counties": [
+"Clinton"
+],
+"from": "Plattsburg",
+"to": "Lathrop"
+},
+"523": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Buchanan",
+"Dekalb"
+],
+"from": "St. Joseph",
+"to": "Stewartsville"
+},
+"525": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Dekalb",
+"Caldwell"
+],
+"from": "Cameron",
+"to": "Hamilton"
+},
+"526": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Caldwell"
+],
+"from": "Hamilton",
+"to": null
+},
+"527": {
+"level": 2,
+"route": "MO 45",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "Rushville",
+"to": "Rushville"
+},
+"528": {
+"level": 2,
+"route": "MO 46",
+"route_src": "iowa",
+"counties": [
+"Nodaway"
+],
+"from": null,
+"to": "Maryville"
+},
+"529": {
+"level": 2,
+"route": "MO 46",
+"route_src": "iowa",
+"counties": [
+"Nodaway"
+],
+"from": null,
+"to": null
+},
+"531": {
+"level": 1,
+"route": "US 69",
+"route_src": "iowa",
+"counties": [
+"Daviess"
+],
+"from": null,
+"to": null
+},
+"533": {
+"level": 1,
+"route": "US 69",
+"route_src": "iowa",
+"counties": [
+"Clinton"
+],
+"from": "Lathrop",
+"to": "Lawson"
+},
+"535": {
+"level": 1,
+"route": "US 136/US 71",
+"route_src": "iowa",
+"counties": [
+"Nodaway"
+],
+"from": "Maryville",
+"to": "Maryville"
+},
+"536": {
+"level": 4,
+"route": "US 59",
+"route_src": "iowa",
+"counties": [
+"Andrew"
+],
+"from": "Savannah",
+"to": "Savannah"
+},
+"537": {
+"level": 2,
+"route": "MO 116",
+"route_src": "iowa",
+"counties": [
+"Clinton"
+],
+"from": "Gower",
+"to": "Lathrop"
+},
+"538": {
+"level": 2,
+"route": "MO 116",
+"route_src": "iowa",
+"counties": [
+"Clinton"
+],
+"from": "Lathrop",
+"to": "Lathrop"
+},
+"539": {
+"level": 2,
+"route": "MO 116",
+"route_src": "iowa",
+"counties": [
+"Clinton",
+"Caldwell"
+],
+"from": "Lathrop",
+"to": "Polo"
+},
+"540": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Atchison"
+],
+"from": "Tarkio",
+"to": "Tarkio"
+},
+"541": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Nodaway",
+"Gentry"
+],
+"from": "Stanberry",
+"to": "Albany"
+},
+"542": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Harrison",
+"Mercer"
+],
+"from": "Bethany",
+"to": null
+},
+"543": {
+"level": 1,
+"route": "US 136",
+"route_src": "iowa",
+"counties": [
+"Putnam"
+],
+"from": null,
+"to": "Unionville"
+},
+"545": {
+"level": 2,
+"route": "MO 148",
+"route_src": "iowa",
+"counties": [
+"Nodaway"
+],
+"from": "Maryville",
+"to": null
+},
+"546": {
+"level": 1,
+"route": "US 159",
+"route_src": "iowa",
+"counties": [
+"Holt"
+],
+"from": "Mound City",
+"to": null
+},
+"548": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "Agency"
+},
+"549": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"Clinton"
+],
+"from": "Cameron",
+"to": "Cameron"
+},
+"550": {
+"level": 3,
+"route": "Route AC",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"551": {
+"level": 3,
+"route": "Route AC",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"553": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Andrew",
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"554": {
+"level": 3,
+"route": "Route V",
+"route_src": "iowa",
+"counties": [
+"Nodaway"
+],
+"from": "Maryville",
+"to": "Maryville"
+},
+"556": {
+"level": 3,
+"route": "Mitchell Ave",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"558": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Sullivan"
+],
+"from": null,
+"to": "Milan"
+},
+"559": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Sullivan",
+"Linn"
+],
+"from": null,
+"to": "Brookfield"
+},
+"560": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Linn",
+"Chariton"
+],
+"from": "Marceline",
+"to": "Marceline"
+},
+"561": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Chariton"
+],
+"from": "Marceline",
+"to": "Keytesville"
+},
+"562": {
+"level": 1,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Howard"
+],
+"from": "Fayette",
+"to": "New Franklin"
+},
+"563": {
+"level": 2,
+"route": "MO 10",
+"route_src": "iowa",
+"counties": [
+"Ray",
+"Carroll"
+],
+"from": "Hardin",
+"to": "Carrollton"
+},
+"566": {
+"level": 1,
+"route": "US 40",
+"route_src": "iowa",
+"counties": [
+"Howard"
+],
+"from": "Boonville",
+"to": null
+},
+"567": {
+"level": 2,
+"route": "MO 41",
+"route_src": "iowa",
+"counties": [
+"Carroll",
+"Saline"
+],
+"from": "Brunswick",
+"to": null
+},
+"568": {
+"level": 2,
+"route": "MO 41",
+"route_src": "iowa",
+"counties": [
+"Saline"
+],
+"from": null,
+"to": "Marshall"
+},
+"569": {
+"level": 2,
+"route": "MO 240",
+"route_src": "iowa",
+"counties": [
+"Saline",
+"Howard"
+],
+"from": "Marshall",
+"to": "Glasgow"
+},
+"570": {
+"level": 2,
+"route": "MO 240",
+"route_src": "iowa",
+"counties": [
+"Howard"
+],
+"from": "Fayette",
+"to": null
+},
+"571": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Schuyler",
+"Adair"
+],
+"from": "Lancaster",
+"to": "Kirksville"
+},
+"572": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Adair",
+"Macon"
+],
+"from": "Kirksville",
+"to": "La Plata"
+},
+"573": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Boone",
+"Callaway"
+],
+"from": "Ashland",
+"to": "Jefferson City"
+},
+"574": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Maries",
+"Phelps"
+],
+"from": "Vienna",
+"to": "Rolla"
+},
+"575": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Mercer",
+"Grundy"
+],
+"from": "Princeton",
+"to": null
+},
+"576": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Grundy"
+],
+"from": "Trenton",
+"to": null
+},
+"577": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Dallas"
+],
+"from": "Preston",
+"to": "Buffalo"
+},
+"579": {
+"level": 1,
+"route": "US 59",
+"route_src": "iowa",
+"counties": [
+"Atchison"
+],
+"from": null,
+"to": "Tarkio"
+},
+"580": {
+"level": 1,
+"route": "US 59",
+"route_src": "iowa",
+"counties": [
+"Atchison",
+"Holt"
+],
+"from": "Tarkio",
+"to": "Craig"
+},
+"581": {
+"level": 1,
+"route": "US 59",
+"route_src": "iowa",
+"counties": [
+"Holt"
+],
+"from": "Oregon",
+"to": "Oregon"
+},
+"582": {
+"level": 1,
+"route": "US 59",
+"route_src": "iowa",
+"counties": [
+"Andrew",
+"Buchanan"
+],
+"from": "Savannah",
+"to": "St. Joseph"
+},
+"583": {
+"level": 1,
+"route": "US 59",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"584": {
+"level": 1,
+"route": "US 59",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "Rushville"
+},
+"585": {
+"level": 2,
+"route": "MO 759",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": "St. Joseph",
+"to": "St. Joseph"
+},
+"586": {
+"level": 3,
+"route": "Route U",
+"route_src": "iowa",
+"counties": [
+"Buchanan"
+],
+"from": null,
+"to": "St. Joseph"
+},
+"587": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"Cooper"
+],
+"from": "Pilot Grove",
+"to": null
+},
+"588": {
+"level": 1,
+"route": "I-70",
+"route_src": "iowa",
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"589": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Knox",
+"Lewis"
+],
+"from": "Edina",
+"to": "La Belle"
+},
+"591": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Lewis"
+],
+"from": "La Belle",
+"to": "Ewing"
+},
+"592": {
+"level": 2,
+"route": "MO 6",
+"route_src": "iowa",
+"counties": [
+"Lewis",
+"Marion"
+],
+"from": "Ewing",
+"to": null
+},
+"593": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Ralls",
+"Audrain"
+],
+"from": "Perry",
+"to": "Laddonia"
+},
+"594": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Montgomery",
+"Gasconade"
+],
+"from": "New Florence",
+"to": "Hermann"
+},
+"595": {
+"level": 2,
+"route": "MO 22",
+"route_src": "iowa",
+"counties": [
+"Boone",
+"Audrain"
+],
+"from": "Sturgeon",
+"to": "Mexico"
+},
+"597": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Jefferson",
+"Ste. Genevieve"
+],
+"from": "Festus",
+"to": null
+},
+"602": {
+"level": 2,
+"route": "MO 94",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Washington",
+"to": "St. Peters"
+},
+"603": {
+"level": 2,
+"route": "MO 94",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": null
+},
+"604": {
+"level": 2,
+"route": "MO 94",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": null,
+"to": null
+},
+"611": {
+"level": 3,
+"route": "Route T",
+"route_src": "iowa",
+"counties": [
+"Warren",
+"St. Charles"
+],
+"from": "Wright City",
+"to": "Marthasville"
+},
+"615": {
+"level": 1,
+"route": "US 50",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": null,
+"to": "Lees Summit"
+},
+"616": {
+"level": 1,
+"route": "I-635",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"617": {
+"level": 1,
+"route": "I-670",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"618": {
+"level": 2,
+"route": "MO 1",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": null,
+"to": "Kansas City"
+},
+"619": {
+"level": 2,
+"route": "MO 2",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": "Cleveland",
+"to": "Harrisonville"
+},
+"620": {
+"level": 2,
+"route": "MO 2",
+"route_src": "iowa",
+"counties": [
+"Cass",
+"Johnson"
+],
+"from": "Garden City",
+"to": "Garden City"
+},
+"621": {
+"level": 2,
+"route": "MO 2",
+"route_src": "iowa",
+"counties": [
+"Johnson",
+"Henry"
+],
+"from": "Leeton",
+"to": "Windsor"
+},
+"622": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Grain Valley"
+},
+"623": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Grain Valley",
+"to": "Pleasant Hill"
+},
+"624": {
+"level": 2,
+"route": "MO 7",
+"route_src": "iowa",
+"counties": [
+"Jackson",
+"Cass"
+],
+"from": "Pleasant Hill",
+"to": "Harrisonville"
+},
+"626": {
+"level": 2,
+"route": "MO 9",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": null,
+"to": "Kansas City"
+},
+"627": {
+"level": 2,
+"route": "MO 10",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Excelsior Springs",
+"to": "Excelsior Springs"
+},
+"628": {
+"level": 2,
+"route": "MO 10",
+"route_src": "iowa",
+"counties": [
+"Clay",
+"Ray"
+],
+"from": "Excelsior Springs",
+"to": "Excelsior Springs"
+},
+"629": {
+"level": 2,
+"route": "MO 10",
+"route_src": "iowa",
+"counties": [
+"Ray"
+],
+"from": "Excelsior Springs",
+"to": "Hardin"
+},
+"630": {
+"level": 4,
+"route": "MO 10",
+"route_src": "iowa",
+"counties": [
+"Ray"
+],
+"from": "Richmond",
+"to": "Richmond"
+},
+"631": {
+"level": 2,
+"route": "MO 12",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Independence"
+},
+"633": {
+"level": 2,
+"route": "MO 23",
+"route_src": "iowa",
+"counties": [
+"Lafayette"
+],
+"from": "Waverly",
+"to": "Concordia"
+},
+"635": {
+"level": 2,
+"route": "MO 23",
+"route_src": "iowa",
+"counties": [
+"Lafayette",
+"Johnson"
+],
+"from": "Concordia",
+"to": "Knob Noster"
+},
+"636": {
+"level": 2,
+"route": "MO 33",
+"route_src": "iowa",
+"counties": [
+"Clinton",
+"Clay"
+],
+"from": "Lathrop",
+"to": "Kearney"
+},
+"639": {
+"level": 2,
+"route": "MO 45",
+"route_src": "iowa",
+"counties": [
+"Buchanan",
+"Platte"
+],
+"from": "Rushville",
+"to": "Platte City"
+},
+"640": {
+"level": 2,
+"route": "MO 45",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": null,
+"to": null
+},
+"641": {
+"level": 4,
+"route": "MO 45",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": "Weston",
+"to": "Platte City"
+},
+"644": {
+"level": 2,
+"route": "MO 52",
+"route_src": "iowa",
+"counties": [
+"Henry",
+"Pettis"
+],
+"from": "Clinton",
+"to": "Windsor"
+},
+"645": {
+"level": 2,
+"route": "MO 52",
+"route_src": "iowa",
+"counties": [
+"Pettis"
+],
+"from": "Windsor",
+"to": "Cole Camp"
+},
+"646": {
+"level": 2,
+"route": "MO 58",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": null,
+"to": "Peculiar"
+},
+"647": {
+"level": 2,
+"route": "MO 58",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": "Pleasant Hill",
+"to": null
+},
+"648": {
+"level": 2,
+"route": "MO 58",
+"route_src": "iowa",
+"counties": [
+"Cass",
+"Johnson"
+],
+"from": null,
+"to": "Holden"
+},
+"649": {
+"level": 1,
+"route": "US 69",
+"route_src": "iowa",
+"counties": [
+"Clinton",
+"Clay"
+],
+"from": "Lawson",
+"to": "Excelsior Springs"
+},
+"650": {
+"level": 1,
+"route": "US 69",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Excelsior Springs",
+"to": "Kearney"
+},
+"651": {
+"level": 1,
+"route": "US 69",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": null,
+"to": "Kansas City"
+},
+"652": {
+"level": 1,
+"route": "US 69",
+"route_src": "iowa",
+"counties": [
+"Clay",
+"Platte"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"653": {
+"level": 1,
+"route": "US 69",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"655": {
+"level": 2,
+"route": "MO 78",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Independence"
+},
+"656": {
+"level": 2,
+"route": "MO 92",
+"route_src": "iowa",
+"counties": [
+"Platte",
+"Clay"
+],
+"from": "Weston",
+"to": "Smithville"
+},
+"657": {
+"level": 2,
+"route": "MO 92",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Smithville",
+"to": "Smithville"
+},
+"658": {
+"level": 2,
+"route": "MO 92",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Smithville",
+"to": "Excelsior Springs"
+},
+"660": {
+"level": 2,
+"route": "MO 131",
+"route_src": "iowa",
+"counties": [
+"Lafayette"
+],
+"from": "Wellington",
+"to": "Odessa"
+},
+"661": {
+"level": 2,
+"route": "MO 131",
+"route_src": "iowa",
+"counties": [
+"Lafayette",
+"Johnson"
+],
+"from": "Odessa",
+"to": null
+},
+"662": {
+"level": 2,
+"route": "MO 131",
+"route_src": "iowa",
+"counties": [
+"Johnson"
+],
+"from": null,
+"to": "Holden"
+},
+"663": {
+"level": 2,
+"route": "MO 150",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": null,
+"to": "Lees Summit"
+},
+"664": {
+"level": 2,
+"route": "MO 150",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Lees Summit",
+"to": "Pleasant Hill"
+},
+"665": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Buchanan",
+"Clinton"
+],
+"from": "Gower",
+"to": "Smithville"
+},
+"666": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Clinton",
+"Clay"
+],
+"from": "Smithville",
+"to": "Smithville"
+},
+"667": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Clay",
+"Jackson"
+],
+"from": null,
+"to": "Kansas City"
+},
+"668": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"669": {
+"level": 4,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Smithville",
+"to": "Smithville"
+},
+"670": {
+"level": 2,
+"route": "MO 210",
+"route_src": "iowa",
+"counties": [
+"Clay",
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Independence"
+},
+"671": {
+"level": 2,
+"route": "MO 210",
+"route_src": "iowa",
+"counties": [
+"Jackson",
+"Clay"
+],
+"from": "Independence",
+"to": "Orrick"
+},
+"672": {
+"level": 2,
+"route": "MO 210",
+"route_src": "iowa",
+"counties": [
+"Clay",
+"Ray"
+],
+"from": "Orrick",
+"to": "Richmond"
+},
+"673": {
+"level": 2,
+"route": "MO 269",
+"route_src": "iowa",
+"counties": [
+"Clay",
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"675": {
+"level": 2,
+"route": "MO 291",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Smithville",
+"to": null
+},
+"676": {
+"level": 2,
+"route": "MO 291",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": null,
+"to": null
+},
+"677": {
+"level": 2,
+"route": "MO 291",
+"route_src": "iowa",
+"counties": [
+"Clay",
+"Jackson"
+],
+"from": null,
+"to": "Independence"
+},
+"678": {
+"level": 2,
+"route": "MO 291",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Lees Summit",
+"to": "Lees Summit"
+},
+"679": {
+"level": 2,
+"route": "MO 291",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Lees Summit",
+"to": "Lees Summit"
+},
+"682": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Kearney",
+"to": "Kearney"
+},
+"684": {
+"level": 3,
+"route": "Route AA",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"685": {
+"level": 3,
+"route": "Route BB",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Buckner",
+"to": "Grain Valley"
+},
+"686": {
+"level": 3,
+"route": "Route C",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": "Peculiar",
+"to": "Peculiar"
+},
+"687": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Clay"
+],
+"from": "Lawson",
+"to": "Lawson"
+},
+"688": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": "Platte City",
+"to": "Platte City"
+},
+"689": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Jackson",
+"Cass"
+],
+"from": null,
+"to": null
+},
+"690": {
+"level": 3,
+"route": "Route DD",
+"route_src": "iowa",
+"counties": [
+"Johnson"
+],
+"from": "Warrensburg",
+"to": "Knob Noster"
+},
+"691": {
+"level": 3,
+"route": "Route F",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Oak Grove",
+"to": "Lone Jack"
+},
+"692": {
+"level": 3,
+"route": "Route H",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Oak Grove",
+"to": "Oak Grove"
+},
+"693": {
+"level": 3,
+"route": "Route J",
+"route_src": "iowa",
+"counties": [
+"Johnson"
+],
+"from": "Knob Noster",
+"to": "Knob Noster"
+},
+"694": {
+"level": 3,
+"route": "Route J",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": "Peculiar",
+"to": "Peculiar"
+},
+"695": {
+"level": 3,
+"route": "Route V",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Lees Summit"
+},
+"696": {
+"level": 3,
+"route": "Route W",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": null,
+"to": null
+},
+"697": {
+"level": 3,
+"route": "Route Y",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": "Peculiar",
+"to": "Peculiar"
+},
+"698": {
+"level": 3,
+"route": "Route YY",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": "Peculiar",
+"to": "Peculiar"
+},
+"699": {
+"level": 4,
+"route": "I-70 BR",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"700": {
+"level": 4,
+"route": "I-70 BR",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"701": {
+"level": 2,
+"route": "MO 5",
+"route_src": "modot",
+"counties": [
+"Morgan",
+"Camden"
+],
+"from": "Laurie",
+"to": "Camdenton"
+},
+"702": {
+"level": 2,
+"route": "MO 5",
+"route_src": "modot",
+"counties": [
+"Camden",
+"Laclede"
+],
+"from": "Camdenton",
+"to": null
+},
+"703": {
+"level": 2,
+"route": "MO 5",
+"route_src": "modot",
+"counties": [
+"Laclede"
+],
+"from": null,
+"to": "Lebanon"
+},
+"704": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Douglas",
+"Ozark"
+],
+"from": "Ava",
+"to": null
+},
+"705": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Ozark"
+],
+"from": null,
+"to": "Gainesville"
+},
+"706": {
+"level": 2,
+"route": "MO 17",
+"route_src": "iowa",
+"counties": [
+"Cole",
+"Miller"
+],
+"from": null,
+"to": null
+},
+"707": {
+"level": 2,
+"route": "MO 17",
+"route_src": "iowa",
+"counties": [
+"Miller"
+],
+"from": null,
+"to": null
+},
+"708": {
+"level": 2,
+"route": "MO 17",
+"route_src": "iowa",
+"counties": [
+"Miller"
+],
+"from": null,
+"to": "Crocker"
+},
+"709": {
+"level": 2,
+"route": "MO 28",
+"route_src": "iowa",
+"counties": [
+"Maries",
+"Osage"
+],
+"from": null,
+"to": "Belle"
+},
+"710": {
+"level": 2,
+"route": "MO 28",
+"route_src": "iowa",
+"counties": [
+"Gasconade"
+],
+"from": "Owensville",
+"to": "Rosebud"
+},
+"711": {
+"level": 1,
+"route": "US 40",
+"route_src": "iowa",
+"counties": [
+"Howard",
+"Boone"
+],
+"from": null,
+"to": "Columbia"
+},
+"712": {
+"level": 2,
+"route": "MO 42",
+"route_src": "iowa",
+"counties": [
+"Camden",
+"Miller"
+],
+"from": "Lake Ozark",
+"to": null
+},
+"713": {
+"level": 2,
+"route": "MO 42",
+"route_src": "iowa",
+"counties": [
+"Miller"
+],
+"from": null,
+"to": null
+},
+"714": {
+"level": 2,
+"route": "MO 42",
+"route_src": "iowa",
+"counties": [
+"Miller",
+"Maries"
+],
+"from": null,
+"to": "Vienna"
+},
+"716": {
+"level": 2,
+"route": "MO 52",
+"route_src": "iowa",
+"counties": [
+"Benton",
+"Morgan"
+],
+"from": "Cole Camp",
+"to": "Stover"
+},
+"717": {
+"level": 2,
+"route": "MO 52",
+"route_src": "iowa",
+"counties": [
+"Morgan"
+],
+"from": "Stover",
+"to": "Versailles"
+},
+"718": {
+"level": 2,
+"route": "MO 52",
+"route_src": "iowa",
+"counties": [
+"Morgan"
+],
+"from": "Versailles",
+"to": "Eldon"
+},
+"719": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Vernon"
+],
+"from": "Nevada",
+"to": "El Dorado Springs"
+},
+"721": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Vernon",
+"Cedar"
+],
+"from": "El Dorado Springs",
+"to": "El Dorado Springs"
+},
+"723": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Cedar",
+"St. Clair"
+],
+"from": "El Dorado Springs",
+"to": null
+},
+"724": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"St. Clair",
+"Hickory"
+],
+"from": null,
+"to": null
+},
+"725": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Hickory"
+],
+"from": null,
+"to": "Preston"
+},
+"727": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Hickory",
+"Camden"
+],
+"from": "Preston",
+"to": null
+},
+"728": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Camden"
+],
+"from": null,
+"to": "Camdenton"
+},
+"729": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Camden"
+],
+"from": "Camdenton",
+"to": "Osage Beach"
+},
+"730": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Camden",
+"Miller"
+],
+"from": "Osage Beach",
+"to": "Eldon"
+},
+"731": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Miller",
+"Cole"
+],
+"from": "Eldon",
+"to": null
+},
+"732": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Cole"
+],
+"from": null,
+"to": "Wardsville"
+},
+"733": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Cole",
+"Callaway"
+],
+"from": "Wardsville",
+"to": "Jefferson City"
+},
+"734": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Jefferson City",
+"to": "New Bloomfield"
+},
+"735": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "New Bloomfield",
+"to": "Kingdom City"
+},
+"736": {
+"level": 1,
+"route": "US 54",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Kingdom City",
+"to": "Auxvasse"
+},
+"738": {
+"level": 4,
+"route": "US 54 BR",
+"route_src": "iowa",
+"counties": [
+"Miller"
+],
+"from": "Eldon",
+"to": "Eldon"
+},
+"739": {
+"level": 4,
+"route": "US 54 BR",
+"route_src": "iowa",
+"counties": [
+"Miller"
+],
+"from": "Eldon",
+"to": "Eldon"
+},
+"740": {
+"level": 4,
+"route": "US 54 BR",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Fulton",
+"to": "Fulton"
+},
+"741": {
+"level": 4,
+"route": "US 54 BR",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Fulton",
+"to": "Fulton"
+},
+"742": {
+"level": 2,
+"route": "MO 68",
+"route_src": "iowa",
+"counties": [
+"Maries",
+"Phelps"
+],
+"from": null,
+"to": "St. James"
+},
+"743": {
+"level": 2,
+"route": "MO 87",
+"route_src": "iowa",
+"counties": [
+"Cooper"
+],
+"from": "Boonville",
+"to": "Boonville"
+},
+"744": {
+"level": 2,
+"route": "MO 87",
+"route_src": "iowa",
+"counties": [
+"Cooper",
+"Moniteau"
+],
+"from": null,
+"to": "California"
+},
+"745": {
+"level": 2,
+"route": "MO 87",
+"route_src": "iowa",
+"counties": [
+"Moniteau"
+],
+"from": "California",
+"to": "Russellville"
+},
+"746": {
+"level": 3,
+"route": "MO 87",
+"route_src": "iowa",
+"counties": [
+"Moniteau",
+"Miller"
+],
+"from": "Russellville",
+"to": "Eldon"
+},
+"747": {
+"level": 2,
+"route": "MO 94",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Jefferson City",
+"to": null
+},
+"748": {
+"level": 2,
+"route": "MO 100",
+"route_src": "iowa",
+"counties": [
+"Gasconade"
+],
+"from": "Hermann",
+"to": "Hermann"
+},
+"749": {
+"level": 2,
+"route": "MO 100",
+"route_src": "iowa",
+"counties": [
+"Gasconade",
+"Franklin"
+],
+"from": "Hermann",
+"to": "Hermann"
+},
+"750": {
+"level": 3,
+"route": "MO 124",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Hallsville",
+"to": "Centralia"
+},
+"751": {
+"level": 2,
+"route": "MO 135",
+"route_src": "iowa",
+"counties": [
+"Morgan"
+],
+"from": "Stover",
+"to": "Laurie"
+},
+"752": {
+"level": 2,
+"route": "MO 163",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"755": {
+"level": 2,
+"route": "MO 179",
+"route_src": "iowa",
+"counties": [
+"Cole"
+],
+"from": "Jefferson City",
+"to": "Jefferson City"
+},
+"756": {
+"level": 2,
+"route": "MO 740",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"757": {
+"level": 2,
+"route": "MO 763",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"758": {
+"level": 2,
+"route": "MO 765",
+"route_src": "iowa",
+"counties": [
+"Pettis"
+],
+"from": "Sedalia",
+"to": "Sedalia"
+},
+"759": {
+"level": 2,
+"route": "MO 740",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"760": {
+"level": 3,
+"route": "Route B",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Hallsville",
+"to": "Columbia"
+},
+"761": {
+"level": 3,
+"route": "Route B",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"762": {
+"level": 3,
+"route": "Route B",
+"route_src": "iowa",
+"counties": [
+"Cole"
+],
+"from": "Jefferson City",
+"to": "Wardsville"
+},
+"763": {
+"level": 3,
+"route": "Route B",
+"route_src": "iowa",
+"counties": [
+"Cole",
+"Miller",
+"Osage"
+],
+"from": "Wardsville",
+"to": null
+},
+"764": {
+"level": 3,
+"route": "Route C",
+"route_src": "iowa",
+"counties": [
+"Morgan",
+"Moniteau"
+],
+"from": "Versailles",
+"to": null
+},
+"765": {
+"level": 3,
+"route": "Route C",
+"route_src": "iowa",
+"counties": [
+"Moniteau",
+"Cole"
+],
+"from": null,
+"to": "Russellville"
+},
+"766": {
+"level": 3,
+"route": "Route C",
+"route_src": "iowa",
+"counties": [
+"Cole"
+],
+"from": "Russellville",
+"to": "Jefferson City"
+},
+"767": {
+"level": 2,
+"route": "Route C",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Fulton",
+"to": "Fulton"
+},
+"768": {
+"level": 3,
+"route": "Route E",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": null,
+"to": "Columbia"
+},
+"769": {
+"level": 3,
+"route": "Route F",
+"route_src": "iowa",
+"counties": [
+"Camden"
+],
+"from": "Village Of Four Seasons",
+"to": "Village Of Four Seasons"
+},
+"770": {
+"level": 3,
+"route": "Route F",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": null,
+"to": "Fulton"
+},
+"771": {
+"level": 3,
+"route": "Route J",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": null,
+"to": null
+},
+"772": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"773": {
+"level": 3,
+"route": "Route MM",
+"route_src": "iowa",
+"counties": [
+"Camden",
+"Miller"
+],
+"from": "Village Of Four Seasons",
+"to": "Lake Ozark"
+},
+"774": {
+"level": 3,
+"route": "Route O",
+"route_src": "iowa",
+"counties": [
+"Morgan"
+],
+"from": "Laurie",
+"to": "Village Of Four Seasons"
+},
+"775": {
+"level": 2,
+"route": "Route O",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Fulton",
+"to": null
+},
+"778": {
+"level": 3,
+"route": "Route TT",
+"route_src": "iowa",
+"counties": [
+"Camden"
+],
+"from": "Village Of Four Seasons",
+"to": "Village Of Four Seasons"
+},
+"779": {
+"level": 3,
+"route": "Route TT",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"780": {
+"level": 3,
+"route": "Route W",
+"route_src": "iowa",
+"counties": [
+"Morgan",
+"Miller"
+],
+"from": "Village Of Four Seasons",
+"to": "Lake Ozark"
+},
+"781": {
+"level": 3,
+"route": "Route WW",
+"route_src": "iowa",
+"counties": [
+"Boone",
+"Callaway"
+],
+"from": "Columbia",
+"to": null
+},
+"782": {
+"level": 3,
+"route": "Route WW",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": null,
+"to": null
+},
+"783": {
+"level": 3,
+"route": "Route Y",
+"route_src": "iowa",
+"counties": [
+"Miller",
+"Morgan"
+],
+"from": "Eldon",
+"to": "Village Of Four Seasons"
+},
+"784": {
+"level": 3,
+"route": "Route Y",
+"route_src": "iowa",
+"counties": [
+"Pettis"
+],
+"from": "La Monte",
+"to": "Sedalia"
+},
+"785": {
+"level": 3,
+"route": "Route Z",
+"route_src": "iowa",
+"counties": [
+"Callaway"
+],
+"from": "Fulton",
+"to": "Fulton"
+},
+"787": {
+"level": 4,
+"route": "MO 66",
+"route_src": "iowa",
+"counties": [
+"Franklin",
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"788": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Ste. Genevieve",
+"Perry",
+"Cape Girardeau"
+],
+"from": "Ste. Genevieve",
+"to": null
+},
+"789": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau",
+"Scott"
+],
+"from": "Jackson",
+"to": "Benton"
+},
+"790": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Scott",
+"New Madrid"
+],
+"from": "Miner",
+"to": "Matthews"
+},
+"791": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Scott"
+],
+"from": "Benton",
+"to": "Miner"
+},
+"792": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"New Madrid"
+],
+"from": "Matthews",
+"to": "New Madrid"
+},
+"793": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"New Madrid",
+"Pemiscot"
+],
+"from": "New Madrid",
+"to": "Portageville"
+},
+"794": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Portageville",
+"to": "Hayti Heights"
+},
+"795": {
+"level": 1,
+"route": "I-55",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Hayti Heights",
+"to": "Steele"
+},
+"796": {
+"level": 1,
+"route": "I-64",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": "Weldon Spring Heights",
+"to": "St. Louis"
+},
+"797": {
+"level": 1,
+"route": "I-64",
+"route_src": "iowa",
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"798": {
+"level": 4,
+"route": "5th St",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"799": {
+"level": 1,
+"route": "I-270",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": null,
+"to": null
+},
+"800": {
+"level": 2,
+"route": "MO 30",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "St. Clair",
+"to": "Cedar Hill"
+},
+"801": {
+"level": 2,
+"route": "MO 30",
+"route_src": "iowa",
+"counties": [
+"Franklin",
+"Jefferson"
+],
+"from": "Cedar Hill",
+"to": "Cedar Hill"
+},
+"802": {
+"level": 2,
+"route": "MO 30",
+"route_src": "iowa",
+"counties": [
+"Jefferson",
+"St. Louis"
+],
+"from": "Cedar Hill",
+"to": "St. Louis"
+},
+"803": {
+"level": 2,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "Washington",
+"to": "Union"
+},
+"804": {
+"level": 2,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "Union",
+"to": "St. Clair"
+},
+"805": {
+"level": 4,
+"route": "I-55 BR",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "Festus",
+"to": "Festus"
+},
+"806": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"St. Charles",
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"807": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"808": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"809": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "Festus",
+"to": "Olympian Village"
+},
+"810": {
+"level": 2,
+"route": "MO 100",
+"route_src": "iowa",
+"counties": [
+"Franklin",
+"St. Louis"
+],
+"from": "Hermann",
+"to": null
+},
+"811": {
+"level": 2,
+"route": "MO 100",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": "St. Louis"
+},
+"812": {
+"level": 2,
+"route": "MO 109",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"Jefferson"
+],
+"from": "Weldon Spring Heights",
+"to": null
+},
+"813": {
+"level": 2,
+"route": "MO 110",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "De Soto",
+"to": "Olympian Village"
+},
+"814": {
+"level": 2,
+"route": "MO 115",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": null,
+"to": "St. Louis"
+},
+"815": {
+"level": 2,
+"route": "MO 141",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": "St. Peters",
+"to": null
+},
+"816": {
+"level": 2,
+"route": "MO 141",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"Jefferson"
+],
+"from": null,
+"to": null
+},
+"817": {
+"level": 2,
+"route": "MO 180",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": null,
+"to": "St. Louis"
+},
+"818": {
+"level": 2,
+"route": "MO 185",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "Sullivan",
+"to": "Sullivan"
+},
+"819": {
+"level": 2,
+"route": "MO 231",
+"route_src": "iowa",
+"counties": [
+"St. Louis City",
+"St. Louis",
+"Jefferson"
+],
+"from": "St. Louis",
+"to": null
+},
+"820": {
+"level": 2,
+"route": "MO 267",
+"route_src": "modot",
+"counties": [
+"St. Louis City",
+"St. Louis"
+],
+"from": "St. Louis",
+"to": null
+},
+"821": {
+"level": 2,
+"route": "MO 340",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": "St. Louis"
+},
+"822": {
+"level": 2,
+"route": "MO 366",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": null,
+"to": "St. Louis"
+},
+"823": {
+"level": 2,
+"route": "MO 367",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": null,
+"to": "St. Louis"
+},
+"824": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Lawrence",
+"Greene"
+],
+"from": "Mount Vernon",
+"to": "Springfield"
+},
+"825": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Strafford"
+},
+"826": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Webster"
+],
+"from": "Strafford",
+"to": "Marshfield"
+},
+"827": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Webster",
+"Laclede"
+],
+"from": "Marshfield",
+"to": "Conway"
+},
+"828": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Laclede"
+],
+"from": "Conway",
+"to": "Lebanon"
+},
+"829": {
+"level": 1,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Laclede",
+"Pulaski"
+],
+"from": "Lebanon",
+"to": "Richland"
+},
+"830": {
+"level": 4,
+"route": "MO 39",
+"route_src": "iowa",
+"counties": [
+"Lawrence"
+],
+"from": "Mount Vernon",
+"to": "Mount Vernon"
+},
+"831": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Cedar"
+],
+"from": "El Dorado Springs",
+"to": "Stockton"
+},
+"833": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Cedar"
+],
+"from": "Stockton",
+"to": null
+},
+"835": {
+"level": 2,
+"route": "MO 37",
+"route_src": "iowa",
+"counties": [
+"Jasper",
+"Newton",
+"Lawrence",
+"Barry"
+],
+"from": "Sarcoxie",
+"to": "Monett"
+},
+"836": {
+"level": 2,
+"route": "MO 37",
+"route_src": "iowa",
+"counties": [
+"Barry"
+],
+"from": "Monett",
+"to": "Purdy"
+},
+"837": {
+"level": 2,
+"route": "MO 37",
+"route_src": "iowa",
+"counties": [
+"Barry"
+],
+"from": "Purdy",
+"to": "Seligman"
+},
+"838": {
+"level": 2,
+"route": "MO 39",
+"route_src": "iowa",
+"counties": [
+"Cedar",
+"Dade"
+],
+"from": "Stockton",
+"to": null
+},
+"839": {
+"level": 2,
+"route": "MO 39",
+"route_src": "iowa",
+"counties": [
+"Dade"
+],
+"from": null,
+"to": "Greenfield"
+},
+"840": {
+"level": 2,
+"route": "MO 39",
+"route_src": "iowa",
+"counties": [
+"Dade",
+"Lawrence"
+],
+"from": "Greenfield",
+"to": "Miller"
+},
+"841": {
+"level": 2,
+"route": "MO 39",
+"route_src": "iowa",
+"counties": [
+"Lawrence"
+],
+"from": "Miller",
+"to": "Mount Vernon"
+},
+"842": {
+"level": 2,
+"route": "MO 39",
+"route_src": "iowa",
+"counties": [
+"Lawrence"
+],
+"from": "Mount Vernon",
+"to": "Aurora"
+},
+"843": {
+"level": 2,
+"route": "MO 39",
+"route_src": "iowa",
+"counties": [
+"Lawrence",
+"Barry"
+],
+"from": "Aurora",
+"to": null
+},
+"844": {
+"level": 2,
+"route": "MO 39",
+"route_src": "iowa",
+"counties": [
+"Barry",
+"Stone"
+],
+"from": null,
+"to": null
+},
+"845": {
+"level": 4,
+"route": "MO 39 BR",
+"route_src": "iowa",
+"counties": [
+"Lawrence"
+],
+"from": "Mount Vernon",
+"to": "Mount Vernon"
+},
+"846": {
+"level": 2,
+"route": "MO 43",
+"route_src": "iowa",
+"counties": [
+"Barton"
+],
+"from": "Liberal",
+"to": "Liberal"
+},
+"848": {
+"level": 2,
+"route": "MO 43",
+"route_src": "iowa",
+"counties": [
+"Barton",
+"Jasper"
+],
+"from": "Liberal",
+"to": "Oronogo"
+},
+"849": {
+"level": 2,
+"route": "MO 43",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Oronogo",
+"to": "Webb City"
+},
+"850": {
+"level": 2,
+"route": "MO 43",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Joplin",
+"to": "Joplin"
+},
+"851": {
+"level": 2,
+"route": "MO 43",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Loma Linda",
+"to": "Loma Linda"
+},
+"852": {
+"level": 2,
+"route": "MO 43",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Loma Linda",
+"to": "Seneca"
+},
+"853": {
+"level": 2,
+"route": "MO 43",
+"route_src": "iowa",
+"counties": [
+"Mcdonald"
+],
+"from": "Anderson",
+"to": null
+},
+"854": {
+"level": 2,
+"route": "MO 59",
+"route_src": "iowa",
+"counties": [
+"Jasper",
+"Newton"
+],
+"from": "Carthage",
+"to": "Granby"
+},
+"857": {
+"level": 2,
+"route": "MO 59",
+"route_src": "iowa",
+"counties": [
+"Mcdonald"
+],
+"from": "Anderson",
+"to": "Noel"
+},
+"858": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Seneca",
+"to": "Neosho"
+},
+"859": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Neosho",
+"to": "Granby"
+},
+"860": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Granby",
+"to": "Granby"
+},
+"861": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Newton",
+"Barry"
+],
+"from": "Granby",
+"to": "Monett"
+},
+"862": {
+"level": 2,
+"route": "MO 66",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Joplin",
+"to": "Duquesne"
+},
+"864": {
+"level": 2,
+"route": "MO 66",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Duenweg",
+"to": "Duenweg"
+},
+"866": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Lawrence"
+],
+"from": "Verona",
+"to": "Aurora"
+},
+"867": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Barry",
+"Lawrence"
+],
+"from": "Monett",
+"to": "Verona"
+},
+"868": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Seneca",
+"to": "Seneca"
+},
+"869": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Neosho",
+"to": "Neosho"
+},
+"870": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Neosho",
+"to": "Granby"
+},
+"871": {
+"level": 4,
+"route": "I-49 BR",
+"route_src": "iowa",
+"counties": [
+"Bates"
+],
+"from": "Butler",
+"to": "Butler"
+},
+"872": {
+"level": 4,
+"route": "I-49 BR",
+"route_src": "iowa",
+"counties": [
+"Vernon"
+],
+"from": "Nevada",
+"to": "Nevada"
+},
+"873": {
+"level": 4,
+"route": "I-49 BR",
+"route_src": "iowa",
+"counties": [
+"Jasper",
+"Newton"
+],
+"from": "Webb City",
+"to": "Duquesne"
+},
+"874": {
+"level": 4,
+"route": "MO 175",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Duquesne",
+"to": "Diamond"
+},
+"875": {
+"level": 4,
+"route": "MO 175",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Neosho",
+"to": "Neosho"
+},
+"876": {
+"level": 2,
+"route": "MO 76",
+"route_src": "iowa",
+"counties": [
+"Mcdonald"
+],
+"from": null,
+"to": "Anderson"
+},
+"877": {
+"level": 2,
+"route": "MO 86/MO 76",
+"route_src": "iowa",
+"counties": [
+"Barry"
+],
+"from": "Cassville",
+"to": "Cassville"
+},
+"879": {
+"level": 2,
+"route": "MO 82",
+"route_src": "iowa",
+"counties": [
+"Cedar",
+"St. Clair"
+],
+"from": "El Dorado Springs",
+"to": "El Dorado Springs"
+},
+"880": {
+"level": 2,
+"route": "MO 86",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Joplin",
+"to": "Loma Linda"
+},
+"881": {
+"level": 2,
+"route": "MO 86",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Neosho",
+"to": "Neosho"
+},
+"882": {
+"level": 2,
+"route": "MO 86",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Neosho",
+"to": "Granby"
+},
+"883": {
+"level": 2,
+"route": "MO 86",
+"route_src": "iowa",
+"counties": [
+"Barry",
+"Stone"
+],
+"from": null,
+"to": null
+},
+"884": {
+"level": 2,
+"route": "MO 90",
+"route_src": "iowa",
+"counties": [
+"Mcdonald"
+],
+"from": "Noel",
+"to": "Noel"
+},
+"885": {
+"level": 2,
+"route": "MO 96",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carl Junction",
+"to": "Oronogo"
+},
+"886": {
+"level": 2,
+"route": "MO 96",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Oronogo",
+"to": "Carthage"
+},
+"887": {
+"level": 2,
+"route": "MO 96",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carthage",
+"to": "Carthage"
+},
+"888": {
+"level": 2,
+"route": "MO 96",
+"route_src": "iowa",
+"counties": [
+"Jasper",
+"Lawrence"
+],
+"from": "Carthage",
+"to": null
+},
+"889": {
+"level": 2,
+"route": "MO 96",
+"route_src": "iowa",
+"counties": [
+"Lawrence"
+],
+"from": null,
+"to": null
+},
+"890": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Barton"
+],
+"from": null,
+"to": "Liberal"
+},
+"891": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Barton"
+],
+"from": "Liberal",
+"to": "Lamar"
+},
+"892": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Barton"
+],
+"from": "Lamar",
+"to": "Golden City"
+},
+"893": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Barton",
+"Dade"
+],
+"from": "Golden City",
+"to": "Greenfield"
+},
+"894": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Dade",
+"Greene"
+],
+"from": "Greenfield",
+"to": "Ash Grove"
+},
+"895": {
+"level": 1,
+"route": "US 400",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Loma Linda",
+"to": "Loma Linda"
+},
+"896": {
+"level": 2,
+"route": "MO 171",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": null,
+"to": "Carl Junction"
+},
+"897": {
+"level": 2,
+"route": "MO 171",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carl Junction",
+"to": "Webb City"
+},
+"898": {
+"level": 2,
+"route": "MO 171",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carterville",
+"to": "Carthage"
+},
+"900": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "Hillsboro",
+"to": "Festus"
+},
+"901": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"902": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "Washington",
+"to": "Union"
+},
+"903": {
+"level": 2,
+"route": "MO 174",
+"route_src": "iowa",
+"counties": [
+"Lawrence",
+"Greene"
+],
+"from": "Mount Vernon",
+"to": "Billings"
+},
+"904": {
+"level": 3,
+"route": "MO 340",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"905": {
+"level": 2,
+"route": "MO 175",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Diamond",
+"to": "Neosho"
+},
+"906": {
+"level": 2,
+"route": "MO 248",
+"route_src": "iowa",
+"counties": [
+"Barry"
+],
+"from": "Cassville",
+"to": null
+},
+"907": {
+"level": 2,
+"route": "MO 249",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carterville",
+"to": "Duenweg"
+},
+"908": {
+"level": 2,
+"route": "MO 571",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carthage",
+"to": "Carthage"
+},
+"909": {
+"level": 4,
+"route": "MO 266",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Springfield"
+},
+"910": {
+"level": 3,
+"route": "Route AF",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "Sullivan",
+"to": "Sullivan"
+},
+"911": {
+"level": 4,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Douglas"
+],
+"from": "Ava",
+"to": "Ava"
+},
+"912": {
+"level": 2,
+"route": "MO 14",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Clever",
+"to": "Ozark"
+},
+"913": {
+"level": 3,
+"route": "Route AT",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "Union",
+"to": null
+},
+"914": {
+"level": 2,
+"route": "MO 14",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Ozark",
+"to": "Sparta"
+},
+"915": {
+"level": 2,
+"route": "MO 14",
+"route_src": "iowa",
+"counties": [
+"Christian",
+"Douglas"
+],
+"from": "Sparta",
+"to": null
+},
+"916": {
+"level": 2,
+"route": "MO 14",
+"route_src": "iowa",
+"counties": [
+"Douglas"
+],
+"from": null,
+"to": "Ava"
+},
+"917": {
+"level": 3,
+"route": "Route B",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "Cedar Hill",
+"to": "Hillsboro"
+},
+"918": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Cedar",
+"Polk"
+],
+"from": null,
+"to": "Bolivar"
+},
+"920": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Polk"
+],
+"from": "Bolivar",
+"to": null
+},
+"921": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Polk",
+"Dallas"
+],
+"from": null,
+"to": "Buffalo"
+},
+"922": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Dallas",
+"Laclede"
+],
+"from": "Buffalo",
+"to": null
+},
+"923": {
+"level": 3,
+"route": "Route BB",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "Union",
+"to": "Union"
+},
+"924": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Laclede"
+],
+"from": null,
+"to": "Lebanon"
+},
+"925": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Laclede"
+],
+"from": "Lebanon",
+"to": "Lebanon"
+},
+"926": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"927": {
+"level": 2,
+"route": "MO 38",
+"route_src": "iowa",
+"counties": [
+"Webster"
+],
+"from": "Marshfield",
+"to": "Marshfield"
+},
+"928": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Lawrence",
+"Christian",
+"Greene"
+],
+"from": "Aurora",
+"to": "Republic"
+},
+"929": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Republic",
+"to": "Republic"
+},
+"930": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Republic",
+"to": "Fremont Hills"
+},
+"931": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Webster"
+],
+"from": "Fremont Hills",
+"to": "Fordland"
+},
+"932": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Webster",
+"Wright"
+],
+"from": "Fordland",
+"to": "Mansfield"
+},
+"933": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Wright"
+],
+"from": "Mansfield",
+"to": "Mountain Grove"
+},
+"934": {
+"level": 3,
+"route": "WOODSON RD",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"935": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Wright",
+"Texas"
+],
+"from": "Mountain Grove",
+"to": "Cabool"
+},
+"936": {
+"level": 3,
+"route": "Route FF",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": null,
+"to": "Cedar Hill"
+},
+"939": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Wright",
+"Texas"
+],
+"from": "Mountain Grove",
+"to": "Mountain Grove"
+},
+"940": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "St. Clair",
+"to": "Sullivan"
+},
+"941": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Wright"
+],
+"from": "Mansfield",
+"to": "Mansfield"
+},
+"942": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Webster"
+],
+"from": "Rogersville",
+"to": "Rogersville"
+},
+"943": {
+"level": 2,
+"route": "MO 64",
+"route_src": "iowa",
+"counties": [
+"Laclede"
+],
+"from": "Lebanon",
+"to": "Lebanon"
+},
+"944": {
+"level": 4,
+"route": "US 65 BR",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Fremont Hills"
+},
+"945": {
+"level": 2,
+"route": "MO 73",
+"route_src": "iowa",
+"counties": [
+"Camden",
+"Dallas"
+],
+"from": null,
+"to": "Buffalo"
+},
+"946": {
+"level": 3,
+"route": "Route KK",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": "New Haven",
+"to": "Washington"
+},
+"947": {
+"level": 3,
+"route": "Route M",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": null,
+"to": null
+},
+"948": {
+"level": 2,
+"route": "MO 76",
+"route_src": "iowa",
+"counties": [
+"Stone"
+],
+"from": "Reeds Spring",
+"to": "Reeds Spring"
+},
+"949": {
+"level": 2,
+"route": "MO 76",
+"route_src": "iowa",
+"counties": [
+"Stone",
+"Taney"
+],
+"from": "Branson West",
+"to": "Merriam Woods"
+},
+"950": {
+"level": 3,
+"route": "Route M",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"951": {
+"level": 2,
+"route": "MO 76",
+"route_src": "iowa",
+"counties": [
+"Taney"
+],
+"from": "Hollister",
+"to": "Forsyth"
+},
+"952": {
+"level": 2,
+"route": "MO 76",
+"route_src": "iowa",
+"counties": [
+"Taney"
+],
+"from": "Forsyth",
+"to": null
+},
+"953": {
+"level": 3,
+"route": "Route MM",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "Cedar Hill",
+"to": null
+},
+"954": {
+"level": 2,
+"route": "MO 83",
+"route_src": "iowa",
+"counties": [
+"Polk"
+],
+"from": "Bolivar",
+"to": "Bolivar"
+},
+"955": {
+"level": 2,
+"route": "MO 86",
+"route_src": "iowa",
+"counties": [
+"Stone"
+],
+"from": null,
+"to": null
+},
+"956": {
+"level": 2,
+"route": "MO 86",
+"route_src": "iowa",
+"counties": [
+"Stone",
+"Taney"
+],
+"from": null,
+"to": "Hollister"
+},
+"957": {
+"level": 2,
+"route": "MO 95",
+"route_src": "iowa",
+"counties": [
+"Wright"
+],
+"from": "Mountain Grove",
+"to": "Mountain Grove"
+},
+"958": {
+"level": 2,
+"route": "MO 123",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Ash Grove",
+"to": "Willard"
+},
+"959": {
+"level": 2,
+"route": "Route E",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Fair Grove",
+"to": "Fair Grove"
+},
+"960": {
+"level": 2,
+"route": "MO 125",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Strafford",
+"to": "Strafford"
+},
+"961": {
+"level": 2,
+"route": "MO 125",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Strafford",
+"to": "Rogersville"
+},
+"962": {
+"level": 3,
+"route": "Route N",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": "St. Louis"
+},
+"963": {
+"level": 2,
+"route": "MO 125",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Christian"
+],
+"from": "Rogersville",
+"to": "Sparta"
+},
+"964": {
+"level": 2,
+"route": "MO 125",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Sparta",
+"to": "Sparta"
+},
+"965": {
+"level": 3,
+"route": "Route N",
+"route_src": "iowa",
+"counties": [
+"Warren",
+"St. Charles"
+],
+"from": "Wright City",
+"to": "St. Peters"
+},
+"966": {
+"level": 3,
+"route": "Route O",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": null,
+"to": "Cedar Hill"
+},
+"967": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Battlefield"
+},
+"968": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Christian"
+],
+"from": "Battlefield",
+"to": "Nixa"
+},
+"970": {
+"level": 3,
+"route": "Route O",
+"route_src": "iowa",
+"counties": [
+"Franklin",
+"Jefferson"
+],
+"from": null,
+"to": null
+},
+"971": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Christian",
+"Stone"
+],
+"from": "Nixa",
+"to": "Reeds Spring"
+},
+"972": {
+"level": 3,
+"route": "Route P",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"973": {
+"level": 3,
+"route": "Route P",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "St. Peters"
+},
+"974": {
+"level": 3,
+"route": "Route PP",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": null,
+"to": null
+},
+"975": {
+"level": 3,
+"route": "Route TT",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "Festus",
+"to": "Olympian Village"
+},
+"976": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Stone",
+"Taney"
+],
+"from": "Reeds Spring",
+"to": "Merriam Woods"
+},
+"977": {
+"level": 3,
+"route": "Route U",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"978": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Taney"
+],
+"from": "Merriam Woods",
+"to": "Forsyth"
+},
+"979": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Ozark"
+],
+"from": "Gainesville",
+"to": null
+},
+"981": {
+"level": 2,
+"route": "MO 173",
+"route_src": "iowa",
+"counties": [
+"Stone"
+],
+"from": "Crane",
+"to": "Crane"
+},
+"982": {
+"level": 2,
+"route": "MO 174",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Billings",
+"to": "Republic"
+},
+"983": {
+"level": 2,
+"route": "MO 413",
+"route_src": "iowa",
+"counties": [
+"Stone"
+],
+"from": "Reeds Spring",
+"to": "Reeds Spring"
+},
+"984": {
+"level": 3,
+"route": "Route V",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "De Soto",
+"to": "Olympian Village"
+},
+"985": {
+"level": 2,
+"route": "MO 248",
+"route_src": "iowa",
+"counties": [
+"Taney"
+],
+"from": "Branson",
+"to": "Branson"
+},
+"986": {
+"level": 3,
+"route": "Route Z",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "Hillsboro",
+"to": "Festus"
+},
+"987": {
+"level": 3,
+"route": "Route Z",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"988": {
+"level": 2,
+"route": "MO 413",
+"route_src": "iowa",
+"counties": [
+"Stone"
+],
+"from": "Marionville",
+"to": "Reeds Spring"
+},
+"989": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Marthasville",
+"to": "Weldon Spring Heights"
+},
+"990": {
+"level": 2,
+"route": "MO 265",
+"route_src": "iowa",
+"counties": [
+"Stone",
+"Taney"
+],
+"from": "Reeds Spring",
+"to": "Hollister"
+},
+"991": {
+"level": 3,
+"route": "Route T",
+"route_src": "iowa",
+"counties": [
+"St. Charles",
+"Warren"
+],
+"from": "Wright City",
+"to": "Wright City"
+},
+"992": {
+"level": 2,
+"route": "MO 266",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Republic",
+"to": "Springfield"
+},
+"993": {
+"level": 2,
+"route": "MO 360",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Republic",
+"to": "Republic"
+},
+"994": {
+"level": 2,
+"route": "MO 376",
+"route_src": "iowa",
+"counties": [
+"Stone",
+"Taney"
+],
+"from": "Indian Point",
+"to": "Indian Point"
+},
+"995": {
+"level": 2,
+"route": "MO 413",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Republic"
+},
+"996": {
+"level": 2,
+"route": "MO 413",
+"route_src": "iowa",
+"counties": [
+"Christian",
+"Stone"
+],
+"from": "Billings",
+"to": "Marionville"
+},
+"998": {
+"level": 2,
+"route": "MO 744",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Willard",
+"to": "Strafford"
+},
+"999": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"Bates"
+],
+"from": "Rich Hill",
+"to": "Rich Hill"
+},
+"1000": {
+"level": 3,
+"route": "Route AA",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carterville",
+"to": "Duenweg"
+},
+"1001": {
+"level": 3,
+"route": "Route BB",
+"route_src": "iowa",
+"counties": [
+"Vernon"
+],
+"from": "Nevada",
+"to": "Nevada"
+},
+"1002": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Webb City",
+"to": "Alba"
+},
+"1003": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Neosho",
+"to": "Neosho"
+},
+"1006": {
+"level": 3,
+"route": "Route FF",
+"route_src": "iowa",
+"counties": [
+"Newton",
+"Jasper"
+],
+"from": "Joplin",
+"to": "Duenweg"
+},
+"1007": {
+"level": 3,
+"route": "MO 77",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Duenweg",
+"to": "Diamond"
+},
+"1009": {
+"level": 3,
+"route": "Route H",
+"route_src": "iowa",
+"counties": [
+"Bates"
+],
+"from": "Butler",
+"to": "Butler"
+},
+"1010": {
+"level": 3,
+"route": "Route H",
+"route_src": "iowa",
+"counties": [
+"Lawrence",
+"Barry"
+],
+"from": "Mount Vernon",
+"to": "Monett"
+},
+"1011": {
+"level": 3,
+"route": "Route HH",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Neosho",
+"to": "Neosho"
+},
+"1012": {
+"level": 3,
+"route": "Route HH",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carterville",
+"to": "Carthage"
+},
+"1014": {
+"level": 3,
+"route": "I-44",
+"route_src": "iowa",
+"counties": [
+"Pulaski"
+],
+"from": "St. Robert",
+"to": "St. Robert"
+},
+"1015": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Lawrence"
+],
+"from": "Aurora",
+"to": "Aurora"
+},
+"1016": {
+"level": 2,
+"route": "MO 17",
+"route_src": "iowa",
+"counties": [
+"Miller",
+"Pulaski"
+],
+"from": "Crocker",
+"to": "Waynesville"
+},
+"1017": {
+"level": 3,
+"route": "Route NN",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Joplin",
+"to": "Loma Linda"
+},
+"1018": {
+"level": 2,
+"route": "MO 17",
+"route_src": "iowa",
+"counties": [
+"Texas"
+],
+"from": null,
+"to": "Houston"
+},
+"1019": {
+"level": 2,
+"route": "MO 17",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": "West Plains",
+"to": null
+},
+"1020": {
+"level": 3,
+"route": "Route P",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carl Junction",
+"to": "Joplin"
+},
+"1021": {
+"level": 3,
+"route": "Route TT",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Joplin",
+"to": "Duquesne"
+},
+"1022": {
+"level": 3,
+"route": "Route U",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Seneca",
+"to": "Seneca"
+},
+"1023": {
+"level": 2,
+"route": "MO 28",
+"route_src": "iowa",
+"counties": [
+"Pulaski"
+],
+"from": "St. Robert",
+"to": "Dixon"
+},
+"1024": {
+"level": 3,
+"route": "Route YY",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carl Junction",
+"to": "Carl Junction"
+},
+"1025": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Barry",
+"Lawrence"
+],
+"from": "Monett",
+"to": "Aurora"
+},
+"1026": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Texas"
+],
+"from": null,
+"to": "Licking"
+},
+"1027": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"Wright"
+],
+"from": "Mansfield",
+"to": "Mansfield"
+},
+"1028": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Texas",
+"Dent"
+],
+"from": "Licking",
+"to": "Salem"
+},
+"1029": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Dent"
+],
+"from": "Salem",
+"to": null
+},
+"1030": {
+"level": 3,
+"route": "Route A",
+"route_src": "iowa",
+"counties": [
+"Webster"
+],
+"from": "Marshfield",
+"to": "Fordland"
+},
+"1031": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Dent",
+"Iron"
+],
+"from": null,
+"to": "Viburnum"
+},
+"1032": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Iron",
+"Washington"
+],
+"from": "Viburnum",
+"to": null
+},
+"1033": {
+"level": 1,
+"route": "I-70 CONNECTOR",
+"route_src": "iowa",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"1034": {
+"level": 3,
+"route": "Route AA",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Strafford"
+},
+"1035": {
+"level": 3,
+"route": "Route AB",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Willard",
+"to": "Republic"
+},
+"1036": {
+"level": 3,
+"route": "Route B",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Republic",
+"to": "Republic"
+},
+"1037": {
+"level": 3,
+"route": "Route BB",
+"route_src": "iowa",
+"counties": [
+"Taney"
+],
+"from": "Hollister",
+"to": "Hollister"
+},
+"1038": {
+"level": 3,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"Washington",
+"St. Francois"
+],
+"from": "Potosi",
+"to": "Bonne Terre"
+},
+"1039": {
+"level": 3,
+"route": "Route C",
+"route_src": "iowa",
+"counties": [
+"Webster"
+],
+"from": "Seymour",
+"to": "Seymour"
+},
+"1040": {
+"level": 3,
+"route": "Route CC",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Nixa",
+"to": "Fremont Hills"
+},
+"1041": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Texas",
+"Howell"
+],
+"from": "Cabool",
+"to": "Willow Springs"
+},
+"1042": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Polk"
+],
+"from": "Bolivar",
+"to": "Bolivar"
+},
+"1043": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": "Willow Springs",
+"to": "Mountain View"
+},
+"1044": {
+"level": 3,
+"route": "Route DD",
+"route_src": "iowa",
+"counties": [
+"Webster"
+],
+"from": "Marshfield",
+"to": "Marshfield"
+},
+"1045": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Howell",
+"Shannon",
+"Carter"
+],
+"from": "Mountain View",
+"to": null
+},
+"1046": {
+"level": 3,
+"route": "Route DD",
+"route_src": "iowa",
+"counties": [
+"Stone"
+],
+"from": "Branson West",
+"to": "Indian Point"
+},
+"1047": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Carter"
+],
+"from": null,
+"to": "Van Buren"
+},
+"1048": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Carter",
+"Butler"
+],
+"from": "Van Buren",
+"to": null
+},
+"1049": {
+"level": 3,
+"route": "Route EE",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Highlandville",
+"to": "Highlandville"
+},
+"1050": {
+"level": 3,
+"route": "Route EE",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Willard",
+"to": "Springfield"
+},
+"1051": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Carter"
+],
+"from": "Van Buren",
+"to": "Van Buren"
+},
+"1052": {
+"level": 3,
+"route": "Route F",
+"route_src": "iowa",
+"counties": [
+"Taney"
+],
+"from": "Merriam Woods",
+"to": "Merriam Woods"
+},
+"1053": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Texas"
+],
+"from": "Cabool",
+"to": "Cabool"
+},
+"1054": {
+"level": 3,
+"route": "Route FF",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Battlefield",
+"to": "Battlefield"
+},
+"1055": {
+"level": 3,
+"route": "Route H",
+"route_src": "iowa",
+"counties": [
+"Polk",
+"Greene"
+],
+"from": "Pleasant Hope",
+"to": "Springfield"
+},
+"1056": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": "Willow Springs",
+"to": "Willow Springs"
+},
+"1058": {
+"level": 3,
+"route": "Route J",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Fremont Hills",
+"to": "Fremont Hills"
+},
+"1059": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": "Willow Springs",
+"to": "Willow Springs"
+},
+"1060": {
+"level": 4,
+"route": "US 63 BR",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": "West Plains",
+"to": "West Plains"
+},
+"1061": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Christian",
+"Stone"
+],
+"from": "Clever",
+"to": "Clever"
+},
+"1062": {
+"level": 4,
+"route": "MO 25",
+"route_src": "iowa",
+"counties": [
+"Dunklin",
+"New Madrid"
+],
+"from": "Malden",
+"to": "Malden"
+},
+"1063": {
+"level": 3,
+"route": "Route M",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Republic",
+"to": "Battlefield"
+},
+"1065": {
+"level": 3,
+"route": "Route M",
+"route_src": "iowa",
+"counties": [
+"Stone",
+"Christian"
+],
+"from": "Highlandville",
+"to": "Nixa"
+},
+"1066": {
+"level": 3,
+"route": "Route MM",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Republic",
+"to": "Republic"
+},
+"1067": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": "Poplar Bluff"
+},
+"1068": {
+"level": 3,
+"route": "Route N",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Republic",
+"to": "Republic"
+},
+"1069": {
+"level": 4,
+"route": "US 60 BR",
+"route_src": "iowa",
+"counties": [
+"Stoddard"
+],
+"from": "Dexter",
+"to": "Dexter"
+},
+"1070": {
+"level": 3,
+"route": "Route NN",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Christian"
+],
+"from": "Fremont Hills",
+"to": "Ozark"
+},
+"1071": {
+"level": 4,
+"route": "US 67 BR",
+"route_src": "iowa",
+"counties": [
+"Madison"
+],
+"from": "Fredericktown",
+"to": "Fredericktown"
+},
+"1072": {
+"level": 3,
+"route": "Route OO",
+"route_src": "iowa",
+"counties": [
+"Stone"
+],
+"from": "Kimberling City",
+"to": "Kimberling City"
+},
+"1073": {
+"level": 4,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": "Poplar Bluff"
+},
+"1074": {
+"level": 4,
+"route": "MO 8",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Desloge",
+"to": "Desloge"
+},
+"1076": {
+"level": 3,
+"route": "Route OO",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Strafford",
+"to": "Strafford"
+},
+"1077": {
+"level": 3,
+"route": "Route OO",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Webster"
+],
+"from": "Strafford",
+"to": "Marshfield"
+},
+"1079": {
+"level": 3,
+"route": "Route P",
+"route_src": "iowa",
+"counties": [
+"Greene",
+"Christian"
+],
+"from": "Republic",
+"to": "Clever"
+},
+"1080": {
+"level": 2,
+"route": "MO 68",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": "St. James",
+"to": "St. James"
+},
+"1081": {
+"level": 2,
+"route": "MO 72",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": "Rolla",
+"to": null
+},
+"1082": {
+"level": 3,
+"route": "Route YY",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Strafford"
+},
+"1083": {
+"level": 2,
+"route": "MO 72",
+"route_src": "iowa",
+"counties": [
+"Phelps",
+"Dent"
+],
+"from": null,
+"to": "Salem"
+},
+"1084": {
+"level": 2,
+"route": "MO 72",
+"route_src": "iowa",
+"counties": [
+"Iron",
+"Madison"
+],
+"from": "Arcadia",
+"to": "Arcadia"
+},
+"1085": {
+"level": 3,
+"route": "Route BB",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": "Rolla",
+"to": "St. James"
+},
+"1086": {
+"level": 3,
+"route": "Route C",
+"route_src": "iowa",
+"counties": [
+"Pulaski"
+],
+"from": "Dixon",
+"to": "Dixon"
+},
+"1087": {
+"level": 3,
+"route": "Route CC",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": null,
+"to": "West Plains"
+},
+"1088": {
+"level": 2,
+"route": "MO 99",
+"route_src": "iowa",
+"counties": [
+"Shannon"
+],
+"from": "Birch Tree",
+"to": "Birch Tree"
+},
+"1089": {
+"level": 2,
+"route": "MO 103",
+"route_src": "iowa",
+"counties": [
+"Carter"
+],
+"from": "Van Buren",
+"to": "Van Buren"
+},
+"1090": {
+"level": 2,
+"route": "MO 133",
+"route_src": "iowa",
+"counties": [
+"Pulaski"
+],
+"from": "Dixon",
+"to": "Crocker"
+},
+"1091": {
+"level": 2,
+"route": "MO 133",
+"route_src": "iowa",
+"counties": [
+"Pulaski",
+"Laclede"
+],
+"from": "Richland",
+"to": "Richland"
+},
+"1092": {
+"level": 2,
+"route": "MO 142",
+"route_src": "iowa",
+"counties": [
+"Oregon",
+"Ripley"
+],
+"from": "Thayer",
+"to": null
+},
+"1093": {
+"level": 2,
+"route": "MO 142",
+"route_src": "iowa",
+"counties": [
+"Ripley"
+],
+"from": null,
+"to": "Doniphan"
+},
+"1094": {
+"level": 2,
+"route": "MO 142",
+"route_src": "iowa",
+"counties": [
+"Ripley"
+],
+"from": "Doniphan",
+"to": "Doniphan"
+},
+"1095": {
+"level": 3,
+"route": "Route KK",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": "St. James",
+"to": "St. James"
+},
+"1096": {
+"level": 3,
+"route": "Route N",
+"route_src": "iowa",
+"counties": [
+"St. Francois",
+"Iron"
+],
+"from": "Iron Mountain Lake",
+"to": "Pilot Knob"
+},
+"1097": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Ozark",
+"Howell"
+],
+"from": null,
+"to": "West Plains"
+},
+"1098": {
+"level": 3,
+"route": "Route O",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": "Rolla",
+"to": "Rolla"
+},
+"1099": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Howell",
+"Oregon"
+],
+"from": "West Plains",
+"to": null
+},
+"1100": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Oregon"
+],
+"from": null,
+"to": "Alton"
+},
+"1102": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Ripley",
+"Butler"
+],
+"from": "Doniphan",
+"to": "Naylor"
+},
+"1104": {
+"level": 3,
+"route": "Route AA",
+"route_src": "iowa",
+"counties": [
+"Scott"
+],
+"from": "Miner",
+"to": "Miner"
+},
+"1105": {
+"level": 1,
+"route": "I-57",
+"route_src": "iowa",
+"counties": [
+"Mississippi",
+"Scott"
+],
+"from": null,
+"to": "Miner"
+},
+"1106": {
+"level": 3,
+"route": "Route B",
+"route_src": "iowa",
+"counties": [
+"Perry",
+"Cape Girardeau"
+],
+"from": "Perryville",
+"to": null
+},
+"1107": {
+"level": 1,
+"route": "I-155",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Hayti",
+"to": "Caruthersville"
+},
+"1108": {
+"level": 2,
+"route": "MO 8",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Leadwood",
+"to": "Desloge"
+},
+"1109": {
+"level": 3,
+"route": "Route B",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": "Poplar Bluff"
+},
+"1110": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Bismarck",
+"to": "Park Hills"
+},
+"1111": {
+"level": 3,
+"route": "Route C",
+"route_src": "iowa",
+"counties": [
+"Bollinger",
+"Stoddard"
+],
+"from": null,
+"to": "Advance"
+},
+"1112": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"St. Francois",
+"Ste. Genevieve"
+],
+"from": "Farmington",
+"to": "Ste. Genevieve"
+},
+"1113": {
+"level": 2,
+"route": "MO 32",
+"route_src": "iowa",
+"counties": [
+"Ste. Genevieve"
+],
+"from": "Ste. Genevieve",
+"to": "Ste. Genevieve"
+},
+"1114": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"St. Francois",
+"Ste. Genevieve"
+],
+"from": null,
+"to": "Farmington"
+},
+"1115": {
+"level": 2,
+"route": "MO 53",
+"route_src": "iowa",
+"counties": [
+"Butler",
+"Dunklin"
+],
+"from": "Poplar Bluff",
+"to": null
+},
+"1116": {
+"level": 2,
+"route": "MO 53",
+"route_src": "iowa",
+"counties": [
+"Dunklin"
+],
+"from": null,
+"to": "Holcomb"
+},
+"1117": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Caruthersville",
+"to": "Caruthersville"
+},
+"1118": {
+"level": 3,
+"route": "Route DD",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": null,
+"to": null
+},
+"1119": {
+"level": 2,
+"route": "MO 80",
+"route_src": "iowa",
+"counties": [
+"New Madrid",
+"Mississippi"
+],
+"from": "Matthews",
+"to": "East Prairie"
+},
+"1120": {
+"level": 2,
+"route": "MO 25",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Jackson",
+"to": "Chaffee"
+},
+"1121": {
+"level": 2,
+"route": "MO 25",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau",
+"Stoddard"
+],
+"from": "Chaffee",
+"to": "Advance"
+},
+"1122": {
+"level": 2,
+"route": "MO 25",
+"route_src": "iowa",
+"counties": [
+"Stoddard"
+],
+"from": "Advance",
+"to": "Bloomfield"
+},
+"1123": {
+"level": 2,
+"route": "MO 25",
+"route_src": "iowa",
+"counties": [
+"Stoddard"
+],
+"from": "Bloomfield",
+"to": "Bernie"
+},
+"1124": {
+"level": 2,
+"route": "MO 25",
+"route_src": "iowa",
+"counties": [
+"Stoddard",
+"Dunklin",
+"New Madrid"
+],
+"from": "Bernie",
+"to": "Malden"
+},
+"1125": {
+"level": 2,
+"route": "MO 25",
+"route_src": "iowa",
+"counties": [
+"Dunklin"
+],
+"from": "Clarkton",
+"to": "Holcomb"
+},
+"1126": {
+"level": 2,
+"route": "MO 25",
+"route_src": "iowa",
+"counties": [
+"Dunklin"
+],
+"from": "Holcomb",
+"to": "Kennett"
+},
+"1127": {
+"level": 2,
+"route": "MO 47",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Bonne Terre",
+"to": "Bonne Terre"
+},
+"1128": {
+"level": 2,
+"route": "MO 34",
+"route_src": "iowa",
+"counties": [
+"Wayne"
+],
+"from": "Piedmont",
+"to": null
+},
+"1129": {
+"level": 2,
+"route": "MO 34",
+"route_src": "iowa",
+"counties": [
+"Wayne",
+"Bollinger"
+],
+"from": null,
+"to": null
+},
+"1130": {
+"level": 2,
+"route": "MO 34",
+"route_src": "iowa",
+"counties": [
+"Bollinger",
+"Cape Girardeau"
+],
+"from": null,
+"to": "Jackson"
+},
+"1131": {
+"level": 2,
+"route": "MO 34",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Jackson",
+"to": "Jackson"
+},
+"1132": {
+"level": 2,
+"route": "MO 74",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Cape Girardeau",
+"to": "Cape Girardeau"
+},
+"1133": {
+"level": 2,
+"route": "MO 51",
+"route_src": "iowa",
+"counties": [
+"Perry"
+],
+"from": null,
+"to": null
+},
+"1134": {
+"level": 2,
+"route": "MO 51",
+"route_src": "iowa",
+"counties": [
+"Perry",
+"Bollinger"
+],
+"from": null,
+"to": null
+},
+"1135": {
+"level": 2,
+"route": "MO 51",
+"route_src": "iowa",
+"counties": [
+"Bollinger"
+],
+"from": null,
+"to": "Marble Hill"
+},
+"1137": {
+"level": 2,
+"route": "MO 51",
+"route_src": "iowa",
+"counties": [
+"Bollinger"
+],
+"from": "Marble Hill",
+"to": null
+},
+"1138": {
+"level": 2,
+"route": "MO 51",
+"route_src": "modot",
+"counties": [
+"Bollinger",
+"Stoddard"
+],
+"from": null,
+"to": null
+},
+"1139": {
+"level": 3,
+"route": "Route E",
+"route_src": "iowa",
+"counties": [
+"Dunklin"
+],
+"from": "Kennett",
+"to": "Kennett"
+},
+"1140": {
+"level": 3,
+"route": "Route EE",
+"route_src": "iowa",
+"counties": [
+"New Madrid"
+],
+"from": "Marston",
+"to": "Marston"
+},
+"1141": {
+"level": 3,
+"route": "Route H",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Farmington",
+"to": "Farmington"
+},
+"1142": {
+"level": 3,
+"route": "Route HH",
+"route_src": "iowa",
+"counties": [
+"Scott"
+],
+"from": "Sikeston",
+"to": "Miner"
+},
+"1143": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": null,
+"to": "Poplar Bluff"
+},
+"1145": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": null
+},
+"1146": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Butler",
+"Stoddard"
+],
+"from": null,
+"to": "Morehouse"
+},
+"1147": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Cape Girardeau",
+"to": "Cape Girardeau"
+},
+"1149": {
+"level": 3,
+"route": "Route M",
+"route_src": "iowa",
+"counties": [
+"Scott"
+],
+"from": "Chaffee",
+"to": "Scott City"
+},
+"1150": {
+"level": 1,
+"route": "US 60",
+"route_src": "iowa",
+"counties": [
+"Stoddard",
+"New Madrid",
+"Scott"
+],
+"from": "Morehouse",
+"to": "Miner"
+},
+"1151": {
+"level": 1,
+"route": "US 62",
+"route_src": "iowa",
+"counties": [
+"Mississippi"
+],
+"from": "Charleston",
+"to": null
+},
+"1152": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Ste. Genevieve"
+],
+"from": null,
+"to": "Ste. Genevieve"
+},
+"1153": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Ste. Genevieve",
+"Perry"
+],
+"from": "Ste. Genevieve",
+"to": "Perryville"
+},
+"1154": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Perry"
+],
+"from": "Perryville",
+"to": "Perryville"
+},
+"1155": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Perry",
+"Cape Girardeau"
+],
+"from": "Perryville",
+"to": "Jackson"
+},
+"1157": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Jackson",
+"to": "Jackson"
+},
+"1158": {
+"level": 3,
+"route": "Route N",
+"route_src": "iowa",
+"counties": [
+"Scott"
+],
+"from": "Scott City",
+"to": "Scott City"
+},
+"1159": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Jackson",
+"to": "Cape Girardeau"
+},
+"1160": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Scott"
+],
+"from": "Kelso",
+"to": "Morley"
+},
+"1162": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Scott",
+"New Madrid"
+],
+"from": "Morley",
+"to": "Sikeston"
+},
+"1163": {
+"level": 3,
+"route": "Route N",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Bismarck",
+"to": "Iron Mountain Lake"
+},
+"1164": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"New Madrid"
+],
+"from": "Sikeston",
+"to": "Matthews"
+},
+"1165": {
+"level": 3,
+"route": "Route NN",
+"route_src": "iowa",
+"counties": [
+"Dunklin",
+"Pemiscot"
+],
+"from": "Kennett",
+"to": "Steele"
+},
+"1166": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"New Madrid"
+],
+"from": "Matthews",
+"to": "New Madrid"
+},
+"1167": {
+"level": 3,
+"route": "Route NN",
+"route_src": "iowa",
+"counties": [
+"Pemiscot",
+"Dunklin"
+],
+"from": "Steele",
+"to": null
+},
+"1168": {
+"level": 3,
+"route": "Route W",
+"route_src": "iowa",
+"counties": [
+"Dunklin"
+],
+"from": "Kennett",
+"to": "Kennett"
+},
+"1169": {
+"level": 3,
+"route": "Route O",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Park Hills",
+"to": "Park Hills"
+},
+"1170": {
+"level": 3,
+"route": "Route OO",
+"route_src": "iowa",
+"counties": [
+"St. Francois",
+"Madison"
+],
+"from": "Farmington",
+"to": "Fredericktown"
+},
+"1171": {
+"level": 3,
+"route": "Route P",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Desloge",
+"to": "Desloge"
+},
+"1172": {
+"level": 3,
+"route": "Route PP",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": null,
+"to": "Poplar Bluff"
+},
+"1173": {
+"level": 3,
+"route": "Route T",
+"route_src": "iowa",
+"counties": [
+"Wayne",
+"Butler"
+],
+"from": "Puxico",
+"to": "Poplar Bluff"
+},
+"1174": {
+"level": 3,
+"route": "Route T",
+"route_src": "iowa",
+"counties": [
+"Perry"
+],
+"from": "Perryville",
+"to": "Perryville"
+},
+"1175": {
+"level": 3,
+"route": "Route U",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Hayti Heights",
+"to": "Caruthersville"
+},
+"1176": {
+"level": 3,
+"route": "Route U",
+"route_src": "iowa",
+"counties": [
+"New Madrid"
+],
+"from": "New Madrid",
+"to": "New Madrid"
+},
+"1178": {
+"level": 3,
+"route": "Route WW",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": "Poplar Bluff"
+},
+"1179": {
+"level": 3,
+"route": "Route Y",
+"route_src": "iowa",
+"counties": [
+"Scott"
+],
+"from": "Sikeston",
+"to": "Sikeston"
+},
+"1180": {
+"level": 3,
+"route": "Route Y",
+"route_src": "iowa",
+"counties": [
+"Stoddard"
+],
+"from": "Bloomfield",
+"to": "Bloomfield"
+},
+"1181": {
+"level": 3,
+"route": "Route T",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"1182": {
+"level": 3,
+"route": "Route JJ",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carl Junction",
+"to": "Carl Junction"
+},
+"1183": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"New Madrid"
+],
+"from": "New Madrid",
+"to": "Portageville"
+},
+"1184": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Steele",
+"to": "Steele"
+},
+"1185": {
+"level": 1,
+"route": "US 62",
+"route_src": "iowa",
+"counties": [
+"Dunklin",
+"New Madrid"
+],
+"from": "Campbell",
+"to": "Lilbourn"
+},
+"1186": {
+"level": 1,
+"route": "US 62",
+"route_src": "iowa",
+"counties": [
+"New Madrid"
+],
+"from": "Lilbourn",
+"to": "Lilbourn"
+},
+"1187": {
+"level": 1,
+"route": "US 62",
+"route_src": "iowa",
+"counties": [
+"Scott",
+"Mississippi"
+],
+"from": "Sikeston",
+"to": "Bertrand"
+},
+"1188": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"Jefferson",
+"St. Francois"
+],
+"from": "Olympian Village",
+"to": "Park Hills"
+},
+"1189": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"St. Francois",
+"Madison"
+],
+"from": "Park Hills",
+"to": "Fredericktown"
+},
+"1190": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"Madison",
+"Wayne"
+],
+"from": "Fredericktown",
+"to": null
+},
+"1191": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"Wayne"
+],
+"from": null,
+"to": null
+},
+"1192": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"Wayne",
+"Butler"
+],
+"from": null,
+"to": "Poplar Bluff"
+},
+"1193": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": "Poplar Bluff"
+},
+"1194": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": "Naylor"
+},
+"1195": {
+"level": 2,
+"route": "MO 72",
+"route_src": "iowa",
+"counties": [
+"Madison"
+],
+"from": "Arcadia",
+"to": "Fredericktown"
+},
+"1196": {
+"level": 2,
+"route": "MO 72",
+"route_src": "iowa",
+"counties": [
+"Madison",
+"Bollinger"
+],
+"from": "Fredericktown",
+"to": null
+},
+"1197": {
+"level": 2,
+"route": "MO 72",
+"route_src": "iowa",
+"counties": [
+"Bollinger",
+"Cape Girardeau"
+],
+"from": null,
+"to": "Jackson"
+},
+"1199": {
+"level": 2,
+"route": "MO 74",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Chaffee",
+"to": "Scott City"
+},
+"1200": {
+"level": 2,
+"route": "MO 74",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Cape Girardeau",
+"to": "Cape Girardeau"
+},
+"1201": {
+"level": 2,
+"route": "MO 77",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau",
+"Scott"
+],
+"from": "Chaffee",
+"to": "Morley"
+},
+"1202": {
+"level": 2,
+"route": "MO 77",
+"route_src": "iowa",
+"counties": [
+"Scott"
+],
+"from": "Benton",
+"to": "Benton"
+},
+"1203": {
+"level": 2,
+"route": "MO 84",
+"route_src": "iowa",
+"counties": [
+"Dunklin"
+],
+"from": "Kennett",
+"to": "Kennett"
+},
+"1204": {
+"level": 2,
+"route": "MO 84",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Hayti Heights",
+"to": "Hayti"
+},
+"1205": {
+"level": 2,
+"route": "MO 84",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Hayti",
+"to": "Caruthersville"
+},
+"1206": {
+"level": 2,
+"route": "MO 91",
+"route_src": "iowa",
+"counties": [
+"Bollinger",
+"Stoddard"
+],
+"from": "Advance",
+"to": "Advance"
+},
+"1207": {
+"level": 2,
+"route": "MO 105",
+"route_src": "iowa",
+"counties": [
+"Mississippi"
+],
+"from": "Charleston",
+"to": "East Prairie"
+},
+"1208": {
+"level": 2,
+"route": "MO 114",
+"route_src": "iowa",
+"counties": [
+"Stoddard"
+],
+"from": "Dexter",
+"to": "Dexter"
+},
+"1209": {
+"level": 2,
+"route": "MO 114",
+"route_src": "iowa",
+"counties": [
+"Stoddard",
+"New Madrid",
+"Scott"
+],
+"from": "Morehouse",
+"to": "Sikeston"
+},
+"1210": {
+"level": 2,
+"route": "MO 142",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": "Poplar Bluff"
+},
+"1211": {
+"level": 2,
+"route": "MO 158",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": null,
+"to": "Poplar Bluff"
+},
+"1213": {
+"level": 1,
+"route": "US 160",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Naylor",
+"to": null
+},
+"1214": {
+"level": 2,
+"route": "MO 164",
+"route_src": "iowa",
+"counties": [
+"Dunklin",
+"Pemiscot"
+],
+"from": "Cardwell",
+"to": "Steele"
+},
+"1215": {
+"level": 2,
+"route": "MO 164",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Steele",
+"to": "Steele"
+},
+"1216": {
+"level": 2,
+"route": "MO 164",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Caruthersville",
+"to": null
+},
+"1217": {
+"level": 2,
+"route": "MO 177",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Jackson",
+"to": null
+},
+"1218": {
+"level": 2,
+"route": "MO 177",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": null,
+"to": "Cape Girardeau"
+},
+"1219": {
+"level": 2,
+"route": "MO 221",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Farmington",
+"to": "Farmington"
+},
+"1220": {
+"level": 1,
+"route": "US 412",
+"route_src": "iowa",
+"counties": [
+"Dunklin"
+],
+"from": "Cardwell",
+"to": "Kennett"
+},
+"1221": {
+"level": 1,
+"route": "US 412",
+"route_src": "iowa",
+"counties": [
+"Dunklin",
+"Pemiscot"
+],
+"from": "Kennett",
+"to": "Hayti Heights"
+},
+"1222": {
+"level": 1,
+"route": "US 412",
+"route_src": "iowa",
+"counties": [
+"Pemiscot"
+],
+"from": "Hayti Heights",
+"to": "Hayti"
+},
+"1223": {
+"level": 3,
+"route": "WILD HORSE CREEK RD",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": "Weldon Spring Heights",
+"to": "Weldon Spring Heights"
+},
+"1224": {
+"level": 3,
+"route": "Route DD",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Weldon Spring Heights",
+"to": "Wentzville"
+},
+"1225": {
+"level": 3,
+"route": "Route E",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "De Soto",
+"to": "Bonne Terre"
+},
+"1226": {
+"level": 3,
+"route": "Route F",
+"route_src": "iowa",
+"counties": [
+"Franklin",
+"St. Louis",
+"Jefferson"
+],
+"from": null,
+"to": null
+},
+"1227": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "Weldon Spring Heights"
+},
+"1229": {
+"level": 3,
+"route": "Route N",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": "De Soto",
+"to": "De Soto"
+},
+"1230": {
+"level": 3,
+"route": "Route N",
+"route_src": "iowa",
+"counties": [
+"Franklin"
+],
+"from": null,
+"to": null
+},
+"1232": {
+"level": 3,
+"route": "Route W",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": null,
+"to": "Cedar Hill"
+},
+"1233": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Vernon"
+],
+"from": "Nevada",
+"to": "Nevada"
+},
+"1234": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Newton"
+],
+"from": "Seneca",
+"to": "Seneca"
+},
+"1235": {
+"level": 3,
+"route": "Route W",
+"route_src": "iowa",
+"counties": [
+"Vernon"
+],
+"from": "Nevada",
+"to": "Nevada"
+},
+"1236": {
+"level": 3,
+"route": "Route Z",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Carl Junction",
+"to": "Carl Junction"
+},
+"1237": {
+"level": 3,
+"route": "Route AA",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Battlefield",
+"to": "Fremont Hills"
+},
+"1238": {
+"level": 3,
+"route": "Route CC",
+"route_src": "iowa",
+"counties": [
+"Webster"
+],
+"from": "Marshfield",
+"to": "Marshfield"
+},
+"1239": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Springfield",
+"to": "Rogersville"
+},
+"1240": {
+"level": 3,
+"route": "Route W",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Ozark",
+"to": "Highlandville"
+},
+"1241": {
+"level": 3,
+"route": "Route AW",
+"route_src": "iowa",
+"counties": [
+"Pulaski",
+"Texas"
+],
+"from": null,
+"to": null
+},
+"1242": {
+"level": 3,
+"route": "Route E",
+"route_src": "iowa",
+"counties": [
+"Washington"
+],
+"from": "Potosi",
+"to": "Potosi"
+},
+"1243": {
+"level": 3,
+"route": "Route F",
+"route_src": "iowa",
+"counties": [
+"Washington"
+],
+"from": "Potosi",
+"to": "Potosi"
+},
+"1244": {
+"level": 3,
+"route": "Route H",
+"route_src": "iowa",
+"counties": [
+"Pulaski"
+],
+"from": "Waynesville",
+"to": "Waynesville"
+},
+"1245": {
+"level": 3,
+"route": "Route K",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": "West Plains",
+"to": "West Plains"
+},
+"1246": {
+"level": 3,
+"route": "Route Y",
+"route_src": "iowa",
+"counties": [
+"Howell"
+],
+"from": "Mountain View",
+"to": "Mountain View"
+},
+"1247": {
+"level": 3,
+"route": "Route ZZ",
+"route_src": "iowa",
+"counties": [
+"Crawford"
+],
+"from": "Cuba",
+"to": "Cuba"
+},
+"1248": {
+"level": 3,
+"route": "Route EE",
+"route_src": "iowa",
+"counties": [
+"St. Francois"
+],
+"from": "Farmington",
+"to": "Farmington"
+},
+"1249": {
+"level": 3,
+"route": "Route HH",
+"route_src": "iowa",
+"counties": [
+"Wayne"
+],
+"from": "Piedmont",
+"to": "Piedmont"
+},
+"1250": {
+"level": 3,
+"route": "Route J",
+"route_src": "iowa",
+"counties": [
+"Dunklin"
+],
+"from": "Malden",
+"to": "Malden"
+},
+"1251": {
+"level": 2,
+"route": "MO 59",
+"route_src": "iowa",
+"counties": [
+"Newton",
+"Mcdonald"
+],
+"from": "Goodman",
+"to": "Anderson"
+},
+"1252": {
+"level": 2,
+"route": "MO 52",
+"route_src": "iowa",
+"counties": [
+"Bates"
+],
+"from": "Butler",
+"to": "Butler"
+},
+"1254": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"Carter"
+],
+"from": "Van Buren",
+"to": "Van Buren"
+},
+"1255": {
+"level": 3,
+"route": "Route V",
+"route_src": "iowa",
+"counties": [
+"Phelps"
+],
+"from": "Rolla",
+"to": "Rolla"
+},
+"1256": {
+"level": 3,
+"route": "Route AB",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau",
+"Scott"
+],
+"from": "Chaffee",
+"to": "Scott City"
+},
+"1257": {
+"level": 3,
+"route": "Route W",
+"route_src": "iowa",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Jackson",
+"to": "Cape Girardeau"
+},
+"1258": {
+"level": 3,
+"route": "Route Z",
+"route_src": "iowa",
+"counties": [
+"Madison"
+],
+"from": "Fredericktown",
+"to": "Fredericktown"
+},
+"1259": {
+"level": 2,
+"route": "US 50 BR",
+"route_src": "iowa",
+"counties": [
+"Cole"
+],
+"from": "Jefferson City",
+"to": "Jefferson City"
+},
+"1260": {
+"level": 3,
+"route": "Route KK",
+"route_src": "iowa",
+"counties": [
+"Camden"
+],
+"from": "Osage Beach",
+"to": "Osage Beach"
+},
+"1262": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"Perry",
+"Cape Girardeau"
+],
+"from": null,
+"to": "Jackson"
+},
+"1263": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Osage"
+],
+"from": "Taos",
+"to": null
+},
+"1265": {
+"level": 1,
+"route": "I-35",
+"route_src": "iowa",
+"counties": [
+"Clinton",
+"Clay"
+],
+"from": "Lawson",
+"to": null
+},
+"1266": {
+"level": 4,
+"route": "MO 13 BR",
+"route_src": "iowa",
+"counties": [
+"Lafayette"
+],
+"from": "Higginsville",
+"to": "Higginsville"
+},
+"1267": {
+"level": 2,
+"route": "MO 18",
+"route_src": "iowa",
+"counties": [
+"Henry"
+],
+"from": "Clinton",
+"to": "Clinton"
+},
+"1268": {
+"level": 1,
+"route": "I-35/I-29",
+"route_src": "iowa",
+"counties": [
+"Platte",
+"Clay"
+],
+"from": null,
+"to": "Kansas City"
+},
+"1270": {
+"level": 1,
+"route": "I-35",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"1271": {
+"level": 1,
+"route": "US 40",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Independence"
+},
+"1272": {
+"level": 1,
+"route": "US 40",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Grain Valley"
+},
+"1273": {
+"level": 2,
+"route": "MO 224",
+"route_src": "iowa",
+"counties": [
+"Lafayette"
+],
+"from": "Lexington",
+"to": "Lexington"
+},
+"1276": {
+"level": 3,
+"route": "Route Z",
+"route_src": "iowa",
+"counties": [
+"Platte"
+],
+"from": "Dearborn",
+"to": "Dearborn"
+},
+"1280": {
+"level": 1,
+"route": "US 50",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"1281": {
+"level": 3,
+"route": "Halls Ferry Road",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"1282": {
+"level": 3,
+"route": "Route D",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": "St. Louis"
+},
+"1283": {
+"level": 3,
+"route": "Route T",
+"route_src": "iowa",
+"counties": [
+"Taney"
+],
+"from": "Forsyth",
+"to": "Hollister"
+},
+"1284": {
+"level": 3,
+"route": "Route AA",
+"route_src": "iowa",
+"counties": [
+"Butler"
+],
+"from": "Poplar Bluff",
+"to": "Poplar Bluff"
+},
+"1285": {
+"level": 4,
+"route": "I-35 BR",
+"route_src": "iowa",
+"counties": [
+"Clinton"
+],
+"from": "Cameron",
+"to": "Cameron"
+},
+"1288": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Independence"
+},
+"1302": {
+"level": 1,
+"route": "US 61",
+"route_src": "iowa",
+"counties": [
+"St. Louis",
+"Jefferson"
+],
+"from": null,
+"to": null
+},
+"1303": {
+"level": 1,
+"route": "US 67",
+"route_src": "iowa",
+"counties": [
+"Jefferson"
+],
+"from": null,
+"to": "Festus"
+},
+"1401": {
+"level": 1,
+"route": "I-64",
+"route_src": "iowa",
+"counties": [
+"St. Charles",
+"St. Louis"
+],
+"from": "Wentzville",
+"to": "Weldon Spring Heights"
+},
+"1402": {
+"level": 1,
+"route": "US 69",
+"route_src": "iowa",
+"counties": [
+"Daviess",
+"Dekalb",
+"Clinton"
+],
+"from": null,
+"to": "Cameron"
+},
+"1403": {
+"level": 2,
+"route": "MO 17",
+"route_src": "iowa",
+"counties": [
+"Texas"
+],
+"from": null,
+"to": null
+},
+"1405": {
+"level": 1,
+"route": "MO 13",
+"route_src": "iowa",
+"counties": [
+"Johnson",
+"Henry"
+],
+"from": "Leeton",
+"to": "Clinton"
+},
+"1406": {
+"level": 1,
+"route": "US 65",
+"route_src": "iowa",
+"counties": [
+"Greene"
+],
+"from": "Fair Grove",
+"to": "Springfield"
+},
+"1407": {
+"level": 3,
+"route": "Route F",
+"route_src": "iowa",
+"counties": [
+"Barry"
+],
+"from": "Cassville",
+"to": null
+},
+"1408": {
+"level": 2,
+"route": "MO 112",
+"route_src": "iowa",
+"counties": [
+"Barry"
+],
+"from": "Cassville",
+"to": "Cassville"
+},
+"1410": {
+"level": 1,
+"route": "US 63",
+"route_src": "iowa",
+"counties": [
+"Macon"
+],
+"from": "La Plata",
+"to": "Macon"
+},
+"1411": {
+"level": 2,
+"route": "MO 141",
+"route_src": "iowa",
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": "St. Peters"
+},
+"1412": {
+"level": 3,
+"route": "MO 52",
+"route_src": "iowa",
+"counties": [
+"Morgan",
+"Miller"
+],
+"from": "Eldon",
+"to": "Eldon"
+},
+"1413": {
+"level": 4,
+"route": "US 54 BR",
+"route_src": "iowa",
+"counties": [
+"Miller"
+],
+"from": "Lake Ozark",
+"to": "Lake Ozark"
+},
+"1414": {
+"level": 2,
+"route": "MO 242",
+"route_src": "iowa",
+"counties": [
+"Miller"
+],
+"from": "Lake Ozark",
+"to": "Lake Ozark"
+},
+"1416": {
+"level": 2,
+"route": "MO 19",
+"route_src": "iowa",
+"counties": [
+"Crawford"
+],
+"from": "Cuba",
+"to": "Steelville"
+},
+"1417": {
+"level": 2,
+"route": "MO 8",
+"route_src": "iowa",
+"counties": [
+"Phelps",
+"Crawford"
+],
+"from": "St. James",
+"to": "Steelville"
+},
+"1418": {
+"level": 2,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Cooper"
+],
+"from": "Boonville",
+"to": "Pilot Grove"
+},
+"1419": {
+"level": 2,
+"route": "MO 87",
+"route_src": "iowa",
+"counties": [
+"Cooper"
+],
+"from": "Boonville",
+"to": null
+},
+"1420": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Jackson",
+"Cass"
+],
+"from": null,
+"to": null
+},
+"1421": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Cass"
+],
+"from": "Peculiar",
+"to": "Archie"
+},
+"1422": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Cass",
+"Bates"
+],
+"from": "Archie",
+"to": "Rich Hill"
+},
+"1424": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Bates",
+"Vernon"
+],
+"from": "Rich Hill",
+"to": "Sheldon"
+},
+"1425": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Vernon",
+"Barton"
+],
+"from": "Sheldon",
+"to": "Lamar"
+},
+"1426": {
+"level": 1,
+"route": "US 71",
+"route_src": "iowa",
+"counties": [
+"Jasper"
+],
+"from": "Jasper",
+"to": "Carthage"
+},
+"1427": {
+"level": 1,
+"route": "I-49",
+"route_src": "iowa",
+"counties": [
+"Jasper",
+"Newton",
+"Mcdonald"
+],
+"from": "Duquesne",
+"to": "Goodman"
+},
+"1428": {
+"level": 1,
+"route": "I-49",
+"route_src": "iowa",
+"counties": [
+"Mcdonald"
+],
+"from": "Goodman",
+"to": "Pineville"
+},
+"1429": {
+"level": 1,
+"route": "I-49",
+"route_src": "iowa",
+"counties": [
+"Mcdonald"
+],
+"from": "Pineville",
+"to": null
+},
+"1430": {
+"level": 2,
+"route": "MO 72",
+"route_src": "iowa",
+"counties": [
+"Dent",
+"Reynolds"
+],
+"from": null,
+"to": null
+},
+"1431": {
+"level": 1,
+"route": "I-35",
+"route_src": "iowa",
+"counties": [
+"Clinton"
+],
+"from": "Cameron",
+"to": "Lawson"
+},
+"1432": {
+"level": 4,
+"route": "US 71 BR",
+"route_src": "iowa",
+"counties": [
+"Andrew"
+],
+"from": "Savannah",
+"to": "Savannah"
+},
+"1433": {
+"level": 1,
+"route": "US 65 BR",
+"route_src": "iowa",
+"counties": [
+"Christian"
+],
+"from": "Ozark",
+"to": "Ozark"
+},
+"1435": {
+"level": 1,
+"route": "US 24",
+"route_src": "iowa",
+"counties": [
+"Chariton"
+],
+"from": "Keytesville",
+"to": "Salisbury"
+},
+"1437": {
+"level": 2,
+"route": "MO 2",
+"route_src": "iowa",
+"counties": [
+"Johnson"
+],
+"from": "Garden City",
+"to": "Leeton"
+},
+"1438": {
+"level": 1,
+"route": "US 36",
+"route_src": "iowa",
+"counties": [
+"Linn"
+],
+"from": "Brookfield",
+"to": "Bucklin"
+},
+"1439": {
+"level": 2,
+"route": "MO 46",
+"route_src": "iowa",
+"counties": [
+"Nodaway",
+"Worth"
+],
+"from": null,
+"to": "Grant City"
+},
+"1441": {
+"level": 1,
+"route": "US 169",
+"route_src": "iowa",
+"counties": [
+"Andrew",
+"Buchanan"
+],
+"from": "Savannah",
+"to": "St. Joseph"
+},
+"1442": {
+"level": 1,
+"route": "MO 5",
+"route_src": "iowa",
+"counties": [
+"Chariton",
+"Howard"
+],
+"from": "Glasgow",
+"to": "Fayette"
+},
+"1444": {
+"level": 2,
+"route": "MO 79",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Winfield",
+"to": "St. Peters"
+},
+"1445": {
+"level": 2,
+"route": "MO 364",
+"route_src": "iowa",
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "St. Peters"
+},
+"1446": {
+"level": 2,
+"route": "MO 16",
+"route_src": "iowa",
+"counties": [
+"Caldwell"
+],
+"from": "Polo",
+"to": "Braymer"
+},
+"2220": {
+"level": 3,
+"route": "Route O",
+"route_src": "modot",
+"counties": [
+"St. Francois",
+"Ste. Genevieve"
+],
+"from": "Park Hills",
+"to": "Farmington"
+},
+"2221": {
+"level": 1,
+"route": "US 62/MO 77",
+"route_src": "modot",
+"counties": [
+"Mississippi"
+],
+"from": "Bertrand",
+"to": "Charleston"
+},
+"2222": {
+"level": 1,
+"route": "Route K",
+"route_src": "modot",
+"counties": [
+"Cape Girardeau"
+],
+"from": "Jackson",
+"to": "Cape Girardeau"
+},
+"2240": {
+"level": 1,
+"route": "Route M",
+"route_src": "modot",
+"counties": [
+"Scott"
+],
+"from": "Scott City",
+"to": "Kelso"
+},
+"2241": {
+"level": 1,
+"route": "Route K",
+"route_src": "modot",
+"counties": [
+"Scott"
+],
+"from": "Scott City",
+"to": "Scott City"
+},
+"2260": {
+"level": 3,
+"route": "Route D",
+"route_src": "modot",
+"counties": [
+"Clay",
+"Ray"
+],
+"from": "Lawson",
+"to": "Lawson"
+},
+"2261": {
+"level": 2,
+"route": "MO 1",
+"route_src": "modot",
+"counties": [
+"Clay"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2262": {
+"level": 3,
+"route": "Route D",
+"route_src": "modot",
+"counties": [
+"Cass"
+],
+"from": null,
+"to": "Cleveland"
+},
+"2264": {
+"level": 3,
+"route": "Route D",
+"route_src": "modot",
+"counties": [
+"Cass"
+],
+"from": "Cleveland",
+"to": "Cleveland"
+},
+"2265": {
+"level": 2,
+"route": "MO 58",
+"route_src": "modot",
+"counties": [
+"Cass"
+],
+"from": "Peculiar",
+"to": "Pleasant Hill"
+},
+"2266": {
+"level": 2,
+"route": "MO 58",
+"route_src": "modot",
+"counties": [
+"Johnson"
+],
+"from": "Holden",
+"to": "Warrensburg"
+},
+"2267": {
+"level": 1,
+"route": "US 40",
+"route_src": "modot",
+"counties": [
+"Jackson"
+],
+"from": "Grain Valley",
+"to": "Grain Valley"
+},
+"2268": {
+"level": 2,
+"route": "MO 9",
+"route_src": "modot",
+"counties": [
+"Platte",
+"Clay"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2269": {
+"level": 2,
+"route": "MO 9",
+"route_src": "modot",
+"counties": [
+"Clay"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2271": {
+"level": 2,
+"route": "MO 9",
+"route_src": "modot",
+"counties": [
+"Clay",
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2272": {
+"level": 1,
+"route": "I-49/US 71",
+"route_src": "modot",
+"counties": [
+"Cass"
+],
+"from": null,
+"to": "Peculiar"
+},
+"2273": {
+"level": 2,
+"route": "MO 291",
+"route_src": "modot",
+"counties": [
+"Jackson",
+"Cass"
+],
+"from": "Lees Summit",
+"to": "Lees Summit"
+},
+"2274": {
+"level": 2,
+"route": "MO 291",
+"route_src": "modot",
+"counties": [
+"Cass"
+],
+"from": "Lees Summit",
+"to": "Harrisonville"
+},
+"2275": {
+"level": 1,
+"route": "US 169",
+"route_src": "modot",
+"counties": [
+"Clay"
+],
+"from": "Smithville",
+"to": null
+},
+"2278": {
+"level": 1,
+"route": "I-35",
+"route_src": "modot",
+"counties": [
+"Clay"
+],
+"from": null,
+"to": "Kansas City"
+},
+"2279": {
+"level": 1,
+"route": "I-35/I-70/US 24/US 40",
+"route_src": "modot",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2280": {
+"level": 1,
+"route": "I-29/I-35/US 71",
+"route_src": "modot",
+"counties": [
+"Clay"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2281": {
+"level": 1,
+"route": "I-29/I-35/US 71",
+"route_src": "modot",
+"counties": [
+"Clay",
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2321": {
+"level": 1,
+"route": "US 50",
+"route_src": "modot",
+"counties": [
+"Osage",
+"Gasconade"
+],
+"from": null,
+"to": "Rosebud"
+},
+"2322": {
+"level": 2,
+"route": "MO 28",
+"route_src": "modot",
+"counties": [
+"Osage",
+"Gasconade"
+],
+"from": "Belle",
+"to": "Owensville"
+},
+"2340": {
+"level": 1,
+"route": "I-70/US 24/US 40",
+"route_src": "modot",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2360": {
+"level": 1,
+"route": "I-49/US 71",
+"route_src": "modot",
+"counties": [
+"Barton",
+"Jasper"
+],
+"from": "Lamar",
+"to": "Jasper"
+},
+"2361": {
+"level": 2,
+"route": "MO 43",
+"route_src": "modot",
+"counties": [
+"Vernon",
+"Barton"
+],
+"from": "Nevada",
+"to": "Liberal"
+},
+"2420": {
+"level": 2,
+"route": "MO 45",
+"route_src": "modot",
+"counties": [
+"Platte"
+],
+"from": "Platte City",
+"to": null
+},
+"2440": {
+"level": 2,
+"route": "MO 72",
+"route_src": "modot",
+"counties": [
+"Madison"
+],
+"from": "Fredericktown",
+"to": "Fredericktown"
+},
+"2441": {
+"level": 2,
+"route": "MO 43",
+"route_src": "modot",
+"counties": [
+"Jasper"
+],
+"from": "Webb City",
+"to": "Joplin"
+},
+"2442": {
+"level": 2,
+"route": "MO 171",
+"route_src": "modot",
+"counties": [
+"Jasper"
+],
+"from": "Webb City",
+"to": "Carterville"
+},
+"2460": {
+"level": 2,
+"route": "MO 66",
+"route_src": "modot",
+"counties": [
+"Jasper"
+],
+"from": "Duquesne",
+"to": "Duenweg"
+},
+"2480": {
+"level": 1,
+"route": "US 50",
+"route_src": "modot",
+"counties": [
+"Moniteau",
+"Cole"
+],
+"from": "Tipton",
+"to": "St. Martins"
+},
+"2481": {
+"level": 1,
+"route": "US 50",
+"route_src": "modot",
+"counties": [
+"Cole"
+],
+"from": "St. Martins",
+"to": "St. Martins"
+},
+"2482": {
+"level": 1,
+"route": "US 50",
+"route_src": "modot",
+"counties": [
+"Cole"
+],
+"from": "St. Martins",
+"to": "Jefferson City"
+},
+"2483": {
+"level": 1,
+"route": "US 50/US 63",
+"route_src": "modot",
+"counties": [
+"Cole"
+],
+"from": "Jefferson City",
+"to": "Taos"
+},
+"2484": {
+"level": 1,
+"route": "US 50/US 63",
+"route_src": "modot",
+"counties": [
+"Cole",
+"Osage"
+],
+"from": "Taos",
+"to": "Taos"
+},
+"2485": {
+"level": 1,
+"route": "US 50",
+"route_src": "modot",
+"counties": [
+"Osage"
+],
+"from": "Taos",
+"to": null
+},
+"2486": {
+"level": 1,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": null
+},
+"2487": {
+"level": 1,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Boone",
+"Callaway"
+],
+"from": null,
+"to": "Kingdom City"
+},
+"2488": {
+"level": 1,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2489": {
+"level": 1,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Saline",
+"Cooper"
+],
+"from": null,
+"to": null
+},
+"2490": {
+"level": 1,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Cooper"
+],
+"from": null,
+"to": "Pilot Grove"
+},
+"2491": {
+"level": 1,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Saline"
+],
+"from": null,
+"to": null
+},
+"2500": {
+"level": 1,
+"route": "I-435/US 24",
+"route_src": "modot",
+"counties": [
+"Clay",
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2501": {
+"level": 1,
+"route": "I-435",
+"route_src": "modot",
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": null
+},
+"2502": {
+"level": 1,
+"route": "I-435/US 50",
+"route_src": "modot",
+"counties": [
+"Jackson"
+],
+"from": null,
+"to": null
+},
+"2505": {
+"level": 1,
+"route": "US 50",
+"route_src": "modot",
+"counties": [
+"Pettis"
+],
+"from": "La Monte",
+"to": "Sedalia"
+},
+"2506": {
+"level": 1,
+"route": "US 50",
+"route_src": "modot",
+"counties": [
+"Pettis"
+],
+"from": "Sedalia",
+"to": "Smithton"
+},
+"2507": {
+"level": 1,
+"route": "US 50",
+"route_src": "modot",
+"counties": [
+"Pettis"
+],
+"from": "Smithton",
+"to": "Smithton"
+},
+"2508": {
+"level": 1,
+"route": "US 65",
+"route_src": "modot",
+"counties": [
+"Pettis"
+],
+"from": null,
+"to": "Sedalia"
+},
+"2509": {
+"level": 1,
+"route": "US 65",
+"route_src": "modot",
+"counties": [
+"Pettis"
+],
+"from": "Sedalia",
+"to": "Sedalia"
+},
+"2510": {
+"level": 1,
+"route": "US 65",
+"route_src": "modot",
+"counties": [
+"Pettis"
+],
+"from": "Sedalia",
+"to": "Cole Camp"
+},
+"2511": {
+"level": 2,
+"route": "MO 23",
+"route_src": "modot",
+"counties": [
+"Johnson",
+"Henry"
+],
+"from": "Knob Noster",
+"to": "Windsor"
+},
+"2512": {
+"level": 2,
+"route": "MO 2",
+"route_src": "modot",
+"counties": [
+"Cass"
+],
+"from": "Harrisonville",
+"to": "Garden City"
+},
+"2514": {
+"level": 1,
+"route": "US 24",
+"route_src": "modot",
+"counties": [
+"Lafayette"
+],
+"from": "Lexington",
+"to": "Waverly"
+},
+"2520": {
+"level": 2,
+"route": "MO 291",
+"route_src": "modot",
+"counties": [
+"Clay"
+],
+"from": null,
+"to": null
+},
+"2540": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wright City",
+"to": "Wright City"
+},
+"2541": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wright City",
+"to": "Wright City"
+},
+"2542": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wright City",
+"to": "Wentzville"
+},
+"2543": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2544": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2545": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2546": {
+"level": 4,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2547": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2548": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2549": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2550": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2551": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2552": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2553": {
+"level": 4,
+"route": "I-64/US 40",
+"route_src": "modot",
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2554": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2555": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2556": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2557": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2558": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2559": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2560": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2561": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2562": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2563": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2564": {
+"level": 4,
+"route": "I-70",
+"route_src": "modot",
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2565": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2566": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "Wentzville"
+},
+"2567": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "Wentzville",
+"to": "St. Peters"
+},
+"2568": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2569": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2570": {
+"level": 4,
+"route": "I-70",
+"route_src": "modot",
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2571": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2572": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2573": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2574": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2575": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2576": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2577": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2578": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2579": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2580": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2581": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2582": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2583": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2584": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2585": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2586": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2587": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2588": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2589": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2590": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2591": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2592": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2593": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2594": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2595": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2596": {
+"level": 4,
+"route": "I-70/MO 94",
+"route_src": "modot",
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2597": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2598": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2599": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2600": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2601": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2602": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2603": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2604": {
+"level": 4,
+"route": "I-70",
+"route_src": "modot",
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2605": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2606": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2607": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2608": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2609": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2610": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2611": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2612": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2613": {
+"level": 4,
+"route": "I-70",
+"route_src": "modot",
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2614": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2615": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2616": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2617": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2618": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2619": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2620": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2621": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": null,
+"to": null
+},
+"2622": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2623": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2624": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2625": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2626": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2627": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2628": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2629": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis",
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2630": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2631": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2632": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2633": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2634": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2635": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2636": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2637": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2638": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2639": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2640": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2641": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2642": {
+"level": 4,
+"route": "I-70",
+"route_src": "modot",
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2643": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Charles"
+],
+"from": "St. Peters",
+"to": "St. Peters"
+},
+"2644": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2645": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"St. Louis City"
+],
+"from": "St. Louis",
+"to": "St. Louis"
+},
+"2660": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+},
+"2661": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Independence"
+},
+"2662": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Independence"
+},
+"2663": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Independence"
+},
+"2664": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Independence"
+},
+"2665": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Independence"
+},
+"2666": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Independence"
+},
+"2667": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Warren"
+],
+"from": "Warrenton",
+"to": "Warrenton"
+},
+"2668": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Warren"
+],
+"from": "Warrenton",
+"to": "Warrenton"
+},
+"2669": {
+"level": 4,
+"route": "I-70",
+"route_src": "modot",
+"counties": [
+"Jackson"
+],
+"from": "Grain Valley",
+"to": "Grain Valley"
+},
+"2670": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Grain Valley",
+"to": "Grain Valley"
+},
+"2671": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Grain Valley",
+"to": "Grain Valley"
+},
+"2672": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Montgomery"
+],
+"from": "New Florence",
+"to": "New Florence"
+},
+"2673": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Oak Grove",
+"to": "Oak Grove"
+},
+"2674": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Oak Grove",
+"to": "Oak Grove"
+},
+"2675": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Montgomery"
+],
+"from": "New Florence",
+"to": "New Florence"
+},
+"2676": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Oak Grove",
+"to": "Oak Grove"
+},
+"2677": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Oak Grove",
+"to": "Oak Grove"
+},
+"2678": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Lafayette"
+],
+"from": "Odessa",
+"to": "Odessa"
+},
+"2679": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Callaway"
+],
+"from": "Kingdom City",
+"to": "Kingdom City"
+},
+"2680": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Lafayette"
+],
+"from": "Higginsville",
+"to": "Higginsville"
+},
+"2681": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Lafayette"
+],
+"from": "Higginsville",
+"to": "Higginsville"
+},
+"2682": {
+"level": 4,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Lafayette"
+],
+"from": "Concordia",
+"to": "Concordia"
+},
+"2683": {
+"level": 4,
+"route": "MO 23",
+"route_src": "modot",
+"counties": [
+"Lafayette"
+],
+"from": "Concordia",
+"to": "Concordia"
+},
+"2684": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Saline"
+],
+"from": null,
+"to": null
+},
+"2685": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Callaway"
+],
+"from": "Kingdom City",
+"to": "Kingdom City"
+},
+"2686": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Saline"
+],
+"from": null,
+"to": null
+},
+"2687": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Saline"
+],
+"from": null,
+"to": null
+},
+"2688": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Saline"
+],
+"from": null,
+"to": null
+},
+"2689": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2690": {
+"level": 4,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2691": {
+"level": 4,
+"route": "US 40",
+"route_src": "modot",
+"counties": [
+"Cooper"
+],
+"from": "Boonville",
+"to": "Boonville"
+},
+"2692": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Cooper"
+],
+"from": "Boonville",
+"to": "Boonville"
+},
+"2693": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2694": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Cooper"
+],
+"from": "Boonville",
+"to": "Boonville"
+},
+"2695": {
+"level": 4,
+"route": "MO 87",
+"route_src": "modot",
+"counties": [
+"Cooper"
+],
+"from": "Boonville",
+"to": "Boonville"
+},
+"2696": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2697": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2698": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2699": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2700": {
+"level": 4,
+"route": "US 40/Route UU",
+"route_src": "modot",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2701": {
+"level": 4,
+"route": "MO 163",
+"route_src": "modot",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2702": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2703": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2704": {
+"level": 4,
+"route": "I-70/US 40",
+"route_src": "modot",
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2705": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2706": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2707": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2708": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Boone"
+],
+"from": "Columbia",
+"to": "Columbia"
+},
+"2709": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Independence"
+},
+"2710": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Independence",
+"to": "Independence"
+},
+"2711": {
+"level": 4,
+"route": null,
+"route_src": null,
+"counties": [
+"Jackson"
+],
+"from": "Kansas City",
+"to": "Kansas City"
+}
+}
+}
