@@ -91,7 +91,27 @@ for raw, want in (("Lane closed. Project contact: John Smith, ODOT District 4.",
                   ("Right lane closed.\nright lane  closed. Use caution.", "Right lane closed. Use caution."),
                   ("Exit at St. Clairsville. Detour via St. Clairsville.", "Exit at St. Clairsville. Detour via St. Clairsville."),
                   ("Closed at Holloway Rd. Closed at Holloway Rd.", "Closed at Holloway Rd. Closed at Holloway Rd."),
-                  ("Lane closed. Lane closed east of Zanesville.", "Lane closed. Lane closed east of Zanesville.")):
+                  ("Lane closed. Lane closed east of Zanesville.", "Lane closed. Lane closed east of Zanesville."),
+                  # a name split at a title or an initial (Q5 P3, 2026-12-26): the name goes, the facts around it stay
+                  ("Supervisor Mr. John Smith on site.", None),
+                  ("Bridge work near Main St. Supervisor Mr. J. Smith on site. Lane closed.", "Bridge work near Main St. Lane closed."),
+                  ("Lane closed. Supervisor J. Smith on site.", "Lane closed."),
+                  ("Contact Dr. Jane Roe for detours. Use caution.", "Use caution."),
+                  ("Crew lead J Doe on scene. Right lane closed.", "Right lane closed."),
+                  ("Supervisor John S. on site. Ramp open.", "Ramp open."),
+                  ("Foreman is Mr. Bob Roe. Shoulder closed.", "Shoulder closed."),
+                  ("Call Mr. Smith 614-555-0100. Lane closed.", "Lane closed."),
+                  ("Supervisor Mr. Smith on site at Main St. Lane closed.", "Lane closed."),
+                  ("Inspector on I-70 ramp. Exit 1 at US 22.", "Inspector on I-70 ramp. Exit 1 at US 22."),
+                  ("Lane closed near Exit A. Use caution.", "Lane closed near Exit A. Use caution."),
+                  # a direction letter, exit letter or 'Dr.' next to a dropped sentence is a road fact, kept (review 12-26)
+                  ("Lane closed on I-70 W. Call 614-555-0100 for info.", "Lane closed on I-70 W."),
+                  ("Right lane closed on I-71 N. Questions: 614-555-0100.", "Right lane closed on I-71 N."),
+                  ("Ramp closed at Exit B. Supervisor John Smith on site.", "Ramp closed at Exit B."),
+                  ("Supervisor John Smith on site near Exit A. Ramp closed.", "Ramp closed."),
+                  ("Supervisor John Smith at Oak Dr. Right lane closed.", "Right lane closed."),
+                  ("Lane closed on US 33 E. Info at www.ohgo.com. Use caution.", "Lane closed on US 33 E. Use caution."),
+                  ("See www.ohgo.com for I-77 S. Left lane closed.", "Left lane closed.")):
     check(f"clean {raw!r}", o.clean(raw), want)
 check("NaN air temperature", o.slim_wx({"results": [{"averageAirTemperature": "NaN"}]})["sites"][0]["air"], None)
 check("a Z time is UTC", o.local_time("2026-12-26T00:17:52.1Z").astimezone(timezone.utc).hour, 0)

@@ -31,7 +31,10 @@ MISSING_NUM = (-9999999, -999999, -99999)
 # 'Contact: ...' / 'Crew lead: ...' with a colon: that and everything after it goes (as ut_events._CONTACT; review 2026-12-26).
 # Without a colon only a sentence that names someone after the role goes ('Crew lead Jane Doe'); 'Utility crew on scene.' stays.
 _CONTACT = re.compile(r"\s*\b(?:project |field )?(?:contacts?|crew(?: lead| chief)?|supervisor|foreman|inspector)\s*:.*$", re.I | re.S)
-_NAMED = re.compile(r"\b(?i:contacts?|crew lead|crew chief|supervisor|foreman|inspector)\s+(?:is\s+)?[A-Z][a-z]+\.?\s+[A-Z][a-z]+")
+# A name is 2+ capitalised words, titles ('Mr.') and initials ('J.'), checked on a whole sentence after 'St.'/'Mr.' pieces rejoin
+# (Q5 P3 2026-12-26: 'Supervisor Mr. John Smith on site.' split at 'Mr.' passed piece by piece).
+_NAMED = re.compile(r"\b(?i:contacts?|crew lead|crew chief|supervisor|foreman|inspector)\s+(?:is\s+)?"
+                    r"(?:(?:Mrs?|Ms|Dr|[A-Z])\.?\s+|[A-Z][a-z]+\s+)+(?:[A-Z][a-z]+|[A-Z]\.)")
 _PRIVATE = re.compile(r"\(?\b\d{3}\)?[-. ]*\d{3}[-. ]?\d{4}\b|\S+@\S+|\S+\s*[\[(]at[\])]\s*\S+|https?://\S+|www\.\S+", re.I)
 
 
@@ -57,21 +60,46 @@ def word(v):
 
 
 _ABBR_END = re.compile(r"(?:^|\s)[A-Za-z]{1,3}\.$")
+_TITLE_END = re.compile(r"(?:^|\s)(?:Mr|Mrs|Ms)\.$")
 
 
 def clean(text):
-    """ODOT's sentence(s) without any sentence that holds a phone number, an email or a link; a sentence ODOT repeats
-    word for word (case and spacing aside) is kept once, in its first place."""
-    parts = re.split(r"(?<=[.!?])\s+|\s*\n\s*", _CONTACT.sub("", text or ""))
-    units = []  # kept pieces, a piece after a short abbreviation ('St.', 'Rd.') joined to it, so 'St. Clairsville.' stays whole
-    for p in parts:
-        p = p.strip()
-        if not p or _PRIVATE.search(p) or _NAMED.search(p):
-            continue
-        if units and _ABBR_END.search(units[-1]):
-            units[-1] += " " + p
+    """ODOT's sentence(s) without any sentence that holds a phone number, an email, a link or a named person; a sentence ODOT
+    repeats word for word (case and spacing aside) is kept once, in its first place."""
+    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\s*\n\s*", _CONTACT.sub("", text or ""))]
+    groups = []  # pieces after a short abbreviation ('St.', 'Mr.') joined to it, so 'St. Clairsville.' stays whole
+    for p in filter(None, parts):
+        if groups and _ABBR_END.search(groups[-1][-1]):
+            groups[-1].append(p)
         else:
-            units.append(p)
+            groups.append([p])
+    units = []
+    for g in groups:
+        # The checks run on the joined group, so a name or number split at 'Mr.' or 'J.' is caught; only the pieces a match
+        # touches go, and the pieces around them stay as their own units ('Main St.' before 'Supervisor Mr. ...' is kept).
+        joined, starts, at = " ".join(g), [], 0
+        for p in g:
+            starts.append(at)
+            at += len(p) + 1
+        spans = [m.span() for rx in (_PRIVATE, _NAMED) for m in rx.finditer(joined)]
+        drop = {i for i, a in enumerate(starts) if any(a < e and s0 < a + len(g[i]) for s0, e in spans)}
+        grown = True
+        while grown:  # the same sentence's other pieces: one before ending in 'Mr.'/'Mrs.'/'Ms.' ('Call Mr.' | 'Smith 614-...'),
+            # one after that starts in lower case ('Supervisor John S.' | 'on site.'); never 'W.', 'Exit A.' or 'Oak Dr.' (review 12-26)
+            more = {j for i in drop for j in (i - 1, i + 1) if 0 <= j < len(g) and j not in drop
+                    and (_TITLE_END.search(g[j]) if j < i else g[j][:1].islower())}
+            grown = bool(more)
+            drop |= more
+        run = []
+        for i, p in enumerate(g):
+            if i in drop:
+                if run:
+                    units.append(" ".join(run))
+                run = []
+            else:
+                run.append(p)
+        if run:
+            units.append(" ".join(run))
     kept, seen = [], set()
     for u in units:
         key = " ".join(u.lower().split())
