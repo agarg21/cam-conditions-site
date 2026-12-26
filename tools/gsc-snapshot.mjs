@@ -110,6 +110,11 @@ export function validatePublicSnapshot(snapshot, allowedUrls) {
       throw new Error(`Snapshot contains forbidden field: ${forbiddenKey}`);
     }
   }
+  const lowNames = new Set([...QUERY_FAMILIES.map(([name]) => name), NAME_ONLY]);
+  if (/"(query|keys)"\s*:/.test(JSON.stringify(snapshot.gsc?.low_ctr_pages ?? {}))
+    || (snapshot.gsc?.low_ctr_pages?.pages ?? []).some((page) => (page.families ?? []).some((row) => !lowNames.has(row.family)))) {
+    throw new Error("Low-CTR pages must hold family totals only, never query text.");
+  }
   if (!(allowedUrls instanceof Set) || allowedUrls.size === 0) {
     throw new Error("A non-empty checked-in URL allowlist is required for snapshot validation.");
   }
@@ -117,6 +122,7 @@ export function validatePublicSnapshot(snapshot, allowedUrls) {
     ...(snapshot.gsc?.performance?.page_rows ?? []).map((item) => item.url),
     ...(snapshot.gsc?.fresh_performance?.page_rows ?? []).map((item) => item.url),
     ...(snapshot.gsc?.webcam_queries?.page_rows ?? []).map((item) => item.url),
+    ...(snapshot.gsc?.low_ctr_pages?.pages ?? []).map((item) => item.url),
     ...(snapshot.gsc?.priority_inspection?.urls ?? []).map((item) => item.url),
     ...(snapshot.gsc?.priority_inspection?.unknown_urls ?? []),
   ];
@@ -296,6 +302,17 @@ export function renderMarkdown(snapshot) {
       "| Page | Clicks | Impressions | CTR | Position |", "|---|---:|---:|---:|---:|");
     for (const row of cam.page_rows) lines.push(`| ${row.url} | ${row.clicks} | ${row.impressions} | ${row.ctr_percent === null ? "UNKNOWN" : `${row.ctr_percent}%`} | ${row.average_position ?? "UNKNOWN"} |`);
   }
+  const low = snapshot.gsc.low_ctr_pages;
+  if (low) {
+    lines.push("", `## Low-CTR pages, 28 days (${low.note})`, "");
+    if (!low.pages.length) lines.push("- None.");
+    for (const page of low.pages) {
+      lines.push(`- ${page.url}: ${page.impressions} impressions, ${page.ctr_percent}% CTR, position ${page.average_position}; `
+        + `${page.impressions_in_query_rows} impressions in query rows`, "", "  | Family | Clicks | Impressions | CTR | Position |", "  |---|---:|---:|---:|---:|");
+      for (const row of page.families) lines.push(`  | ${row.family} | ${row.clicks} | ${row.impressions} | ${row.ctr_percent === null ? "UNKNOWN" : `${row.ctr_percent}%`} | ${row.average_position ?? "UNKNOWN"} |`);
+      lines.push("");
+    }
+  }
   const fresh = snapshot.gsc.fresh_performance;
   if (fresh?.page_rows?.length) {
     lines.push("", `## Fresh, preliminary (${fresh.period_start} to ${fresh.period_end}; not finalized, will change)`, "", "| Page | Clicks | Impressions | Position |", "|---|---:|---:|---:|");
@@ -325,6 +342,37 @@ export const QUERY_FAMILIES = [
   ["pass / summit / hill (any)", "pass|summit|hill"],
   ["interstate or highway number", "i-?[0-9]|hwy|highway|us ?[0-9]|route"],
 ];
+
+// Low-CTR pages (OWNER D54 'low-CTR pages', operator 2026-12-26): pages Google already shows near page one whose CTR is
+// low, with what people searched there by query family, computed in the runner from the private query x page rows
+// (GSC leaves out anonymized queries, so the family counts cover part of each page's impressions). No query text kept.
+export const LOW_CTR = { minImpressions: 300, maxPosition: 15, maxCtrPercent: 1.5, maxPages: 10 };
+// A query naming no intent word ('bozeman pass', 'i 90 montana'): Google's own weather/map boxes answer many of these.
+export const NAME_ONLY = "no intent word (place or road name only)";
+const INTENT = QUERY_FAMILIES.filter(([name]) => !/^pass \/|^interstate/.test(name)).map(([, expression]) => new RegExp(expression));
+
+function familyRow(family, rows) {
+  const impressions = rows.reduce((total, row) => total + Number(row.impressions ?? 0), 0);
+  const clicks = rows.reduce((total, row) => total + Number(row.clicks ?? 0), 0);
+  const weighted = rows.reduce((total, row) => total + Number(row.position ?? 0) * Number(row.impressions ?? 0), 0);
+  return { family, clicks, impressions, ctr_percent: impressions ? Number((100 * clicks / impressions).toFixed(2)) : null,
+    average_position: impressions ? Number((weighted / impressions).toFixed(1)) : null };
+}
+
+export function lowCtrPages(pageRows = [], queryRows = [], limits = LOW_CTR) {
+  const low = pageRows.filter((row) => row.impressions >= limits.minImpressions && row.average_position !== null
+    && row.average_position <= limits.maxPosition && row.ctr_percent !== null && row.ctr_percent < limits.maxCtrPercent)
+    .sort((a, b) => b.impressions - a.impressions).slice(0, limits.maxPages);
+  return low.map((page) => {
+    const rows = queryRows.filter((row) => row.keys?.[1] === page.url).map((row) => ({ ...row, query: String(row.keys?.[0] ?? "") }));
+    const families = QUERY_FAMILIES.map(([name, expression]) => familyRow(name, rows.filter((row) => new RegExp(expression).test(row.query))));
+    families.push(familyRow(NAME_ONLY, rows.filter((row) => !INTENT.some((re) => re.test(row.query)))));
+    const covered = familyRow("all", rows);
+    return { url: page.url, clicks: page.clicks, impressions: page.impressions, ctr_percent: page.ctr_percent,
+      average_position: page.average_position, impressions_in_query_rows: covered.impressions,
+      families: families.filter((row) => row.impressions > 0).sort((a, b) => b.impressions - a.impressions) };
+  });
+}
 
 export async function collectSnapshot({ credentials, monitor, now = new Date() }) {
   const accessToken = await getAccessToken(credentials);
@@ -481,15 +529,27 @@ async function main() {
   const monitor = await liveMonitor();
   const allowedUrls = await publicUrlAllowlist(monitor);
   const snapshot = keepPublishedPageRows(await collectSnapshot({ credentials, monitor }), allowedUrls);
-  validatePublicSnapshot(snapshot, allowedUrls);
   const date = snapshot.collected_at.slice(0, 10);
-  if (process.env.GSC_PRIVATE_DIR) {
-    // Query x page rows for the last 28 finalized days: private only (pushed to the HF dataset by the workflow, never git).
+  // Query x page rows for the last 28 finalized days: private only (pushed to the HF dataset by the workflow, never git);
+  // in public only as the low-CTR pages' family totals.
+  // Rows come back sorted by clicks: a low cap would drop the low-CTR pages' 0-click queries first (API allows 25,000).
+  let queryRows = null;
+  try {
     const token = await getAccessToken(credentials);
     const q = await querySearchAnalytics(token, { startDate: snapshot.gsc.performance.period_start,
-      endDate: snapshot.gsc.performance.period_end, dataState: "final", type: "web", dimensions: ["query", "page"], rowLimit: 5000 });
-    await writeFile(join(process.env.GSC_PRIVATE_DIR, `${date}-queries.json`), JSON.stringify(q.rows ?? []));
-    console.log(`Wrote ${(q.rows ?? []).length} private query rows.`);
+      endDate: snapshot.gsc.performance.period_end, dataState: "final", type: "web", dimensions: ["query", "page"], rowLimit: 25000 });
+    queryRows = q.rows ?? [];
+  } catch (error) {
+    console.warn(`query x page rows unavailable: ${String(error.message).slice(0, 80)}`);
+  }
+  if (queryRows === null) snapshot.gsc.low_ctr_pages = { note: "query x page rows unavailable this run", pages: [] };
+  else snapshot.gsc.low_ctr_pages = { note: `impressions >= ${LOW_CTR.minImpressions}, position <= ${LOW_CTR.maxPosition}, CTR < ${LOW_CTR.maxCtrPercent}%; `
+    + `families from ${queryRows.length} query x page rows (GSC omits anonymized queries); families overlap; no query text kept`,
+    pages: lowCtrPages(snapshot.gsc.performance.page_rows, queryRows) };
+  validatePublicSnapshot(snapshot, allowedUrls);
+  if (process.env.GSC_PRIVATE_DIR && queryRows !== null) {
+    await writeFile(join(process.env.GSC_PRIVATE_DIR, `${date}-queries.json`), JSON.stringify(queryRows));
+    console.log(`Wrote ${queryRows.length} private query rows.`);
   }
   await writeFile(join(outputDir, `${date}.json`), `${JSON.stringify(snapshot, null, 2)}\n`);
   await writeFile(join(outputDir, `${date}.md`), renderMarkdown(snapshot));
