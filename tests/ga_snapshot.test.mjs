@@ -1,7 +1,8 @@
 // node --test tests/ga_snapshot.test.mjs  (no network): GA snapshot windows, custom names, public-safety filters.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { windows, customNames, rows, pageRows, validate, markdown, PROPERTY, pageKind, kindRows, shortSessions, scaledShort, sectionTotals, SECTION_CAP_S, histograms, BUCKETS } from "../tools/ga-snapshot.mjs";
+import { windows, customNames, rows, pageRows, validate, markdown, PROPERTY, pageKind, kindRows, shortSessions, scaledShort, sectionTotals, SECTION_CAP_S, histograms, BUCKETS, inAppRows, IN_APPS } from "../tools/ga-snapshot.mjs";
+import { readFileSync } from "node:fs";
 
 test("first day has no 'yesterday'; later days do; window starts at the tag date, at most 28 days", () => {
   assert.deepEqual(windows(new Date("2026-12-22T22:00:00Z")).map((w) => w.name), ["to_date"]);
@@ -16,7 +17,7 @@ test("custom definitions: found by parameter, missing ones named", () => {
   const { found, missing } = customNames(meta);
   assert.equal(found.section, "customEvent:section");
   assert.equal(found.seconds, "customEvent:seconds");
-  assert.deepEqual(missing, ["dimension link_domain", "dimension time_bucket"]);
+  assert.deepEqual(missing, ["dimension link_domain", "dimension time_bucket", "dimension in_app"]);
 });
 
 test("rows() maps headers; pages outside the sitemap are summed, never listed", () => {
@@ -136,4 +137,24 @@ test("time-bucket histograms per page kind and section; events without a bucket 
   assert.ok(validate(snap, new Set()));
   assert.throws(() => validate({ ...snap, windows: { y: { page_time: [{ key: "pass", n: 1, buckets: { "7-8": 1 } }] } } }, new Set()));
   assert.ok(BUCKETS.includes("180-600"));
+});
+
+test("in-app browsers: Direct by app, unknown names summed, names match the tag in build_site.py (owner 2026-12-26)", () => {
+  const r = (ch, app, n, e) => ({ sessionDefaultChannelGroup: ch, "customEvent:in_app": app, sessions: n, engagedSessions: e, eventCount: n });
+  const rowsIn = [r("Direct", "facebook", 5, 3), r("Direct", "none", 9, 2), r("Direct", "(not set)", 40, 20), r("Organic Search", "none", 7, 6),
+    r("Direct", "Mozilla/5.0 (iPhone)", 1, 0), r("Direct", "tiktok", 1, 1)];
+  const list = inAppRows(rowsIn, "customEvent:in_app");
+  assert.deepEqual(list.find((x) => x.channel === "Direct" && x.in_app === "(other)"), { channel: "Direct", in_app: "(other)", sessions: 2, engagedSessions: 1, views: 2 });
+  assert.ok(!list.some((x) => /Mozilla|tiktok/.test(x.in_app)));
+  const md = markdown({ collected_at: "2026-12-27T10:41:00Z", property: PROPERTY, custom: {}, custom_missing: [],
+    windows: { yesterday: { start: "2026-12-26", end: "2026-12-26", totals: { sessions: 62, screenPageViews: 62, engagedSessions: 32, userEngagementDuration: 1, activeUsers: 1 },
+      channels: [], pages: [], in_app: list } } });
+  assert.match(md, /Direct: \(not set\) 40 \(20 engaged\), none 9 \(2 engaged\), facebook 5 \(3 engaged\), \(other\) 2 \(1 engaged\)\./);
+  assert.match(md, /All channels: \(not set\) 40 \(20 engaged\), none 16 \(8 engaged\)/);
+  const snap = { visibility: "public-summary", property: PROPERTY, windows: { y: { in_app: list } } };
+  assert.ok(validate(snap, new Set()));
+  assert.throws(() => validate({ ...snap, windows: { y: { in_app: [{ channel: "Direct", in_app: "Mozilla/5.0" }] } } }, new Set()));
+  const py = readFileSync(new URL("../scripts/build_site.py", import.meta.url), "utf8");
+  const names = [...py.match(/IN_APPS = \(([\s\S]*?)\)\n\n/)[1].matchAll(/\("([a-z_]+)", "/g)].map((m) => m[1]);
+  assert.deepEqual([...names, "none"], IN_APPS);
 });

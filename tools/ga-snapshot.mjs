@@ -14,7 +14,10 @@ export const PROPERTY = "properties/571290093";
 export const GA_START = "2026-12-22"; // tag live on every page from this day (D44)
 const API = "https://analyticsdata.googleapis.com/v1beta";
 // Event parameters sent by the D44 tracker in scripts/build_site.py (FOOT): section, page_type, link_domain, seconds.
-export const WANT_DIMS = ["section", "page_type", "link_domain", "time_bucket"];
+export const WANT_DIMS = ["section", "page_type", "link_domain", "time_bucket", "in_app"];
+// in_app on page_view (owner 2026-12-26): the app whose own browser opened the page, from the user agent in the tag
+// (scripts/build_site.py IN_APPS, same names), else 'none'. GA's '(not set)' = page views before that release.
+export const IN_APPS = ["instagram", "facebook", "reddit", "line", "snapchat", "google_app", "whatsapp", "none"];
 
 export function assertion(credentials, nowSeconds = Math.floor(Date.now() / 1000)) {
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
@@ -142,6 +145,24 @@ export function scaledShort(ss, total, channels = []) {
 }
 const pct = (n, d) => (d ? Math.round((100 * n) / d) : 0);
 
+// Sessions by channel and in-app browser (page_view rows). An unknown value is summed into '(other)' so the public file only
+// ever holds the names above.
+export function inAppRows(list, dim) {
+  const by = new Map();
+  for (const r of list) {
+    let ch = r.sessionDefaultChannelGroup || "(not set)";
+    if (!/^[A-Za-z ()-]{1,40}$/.test(ch)) ch = "(other)"; // never lose the snapshot over an odd channel name
+    let app = r[dim] || "(not set)";
+    if (app !== "(not set)" && !IN_APPS.includes(app)) app = "(other)";
+    const k = `${ch}\u0000${app}`;
+    const o = by.get(k) ?? { channel: ch, in_app: app, sessions: 0, engagedSessions: 0, views: 0 };
+    o.sessions += r.sessions ?? 0; o.engagedSessions += r.engagedSessions ?? 0; o.views += r.eventCount ?? 0;
+    by.set(k, o);
+  }
+  return [...by.values()].sort((a, b) => b.sessions - a.sessions || a.channel.localeCompare(b.channel) || a.in_app.localeCompare(b.in_app));
+}
+const appLine = (list) => list.map((r) => `${r.in_app} ${r.sessions} (${r.engagedSessions} engaged)`).join(", ");
+
 // section_time capped at 600 s per section per page view (owner 2026-12-24: one /states/ board event was 7,858 s, a tab left
 // open). The tracker caps from the release that added CAP; older events are capped here: rows split finely (page, minute,
 // screen, city, browser, OS) so most hold one event, and a row's seconds count at most 600 x its events. Totals only leave.
@@ -191,6 +212,10 @@ export function validate(snapshot, allowedPaths) {
     for (const h of [...(w.page_time ?? []), ...(w.section_buckets ?? [])]) {
       if (!/^[a-z_()/ ]{1,60}$/.test(h.key)) throw new Error(`histogram ${h.key}`);
       for (const b of Object.keys(h.buckets)) if (!BUCKETS.includes(b)) throw new Error(`bucket ${b}`);
+    }
+    for (const r of w.in_app ?? []) {
+      if (!/^[A-Za-z ()-]{1,40}$/.test(r.channel)) throw new Error(`channel ${r.channel}`);
+      if (![...IN_APPS, "(not set)", "(other)"].includes(r.in_app)) throw new Error(`in_app ${r.in_app}`);
     }
     for (const r of w.sections ?? []) for (const k of ["page_type", "section"]) if (!/^[a-z_()]{1,30}$/.test(r[k].replace(/ /g, ""))) throw new Error(`${k} ${r[k]}`);
   }
@@ -272,6 +297,16 @@ async function windowReport(tok, w, names, allowedPaths) {
         orderBys: [{ metric: { metricName: "eventCount" }, desc: true }] });
     }
   }
+  if (names.in_app) {
+    try {
+      out.in_app = inAppRows(await run({ dimensions: [{ name: "sessionDefaultChannelGroup" }, { name: names.in_app }],
+        metrics: [{ name: "sessions" }, { name: "engagedSessions" }, { name: "eventCount" }], dimensionFilter: ev("page_view") }), names.in_app);
+    } catch (err) {
+      const code = String(err.message).match(/returned (\d{3})/)?.[1] ?? "error";
+      console.log(`::warning::in_app query refused (${code}): ${String(err.message).slice(0, 300)}`);
+      out.in_app_skipped = `GA refused the query (${code})`;
+    }
+  }
   out.outbound = names.link_domain ? await run({ dimensions: [{ name: names.link_domain }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("outbound_link"),
     orderBys: [{ metric: { metricName: "eventCount" }, desc: true }] }) : null;
   return out;
@@ -281,7 +316,7 @@ const n0 = (x) => (x == null ? "-" : Math.round(x).toLocaleString("en-US"));
 export function markdown(s) {
   const L = [`# Google Analytics snapshot ${s.collected_at.slice(0, 10)}`, "",
     `Read-only, totals only (D44). Collected ${s.collected_at}. Property ${s.property}. Tag live since ${GA_START}; our own Playwright checks are not counted (navigator.webdriver).`,
-    s.custom_missing.length ? `Custom definitions not found in GA (their reports skipped): ${s.custom_missing.join(", ")}.` : "Custom definitions found: section, page_type, link_domain, time_bucket, seconds.",
+    s.custom_missing.length ? `Custom definitions not found in GA (their reports skipped): ${s.custom_missing.join(", ")}.` : `Custom definitions found: ${[...WANT_DIMS, "seconds"].join(", ")}.`,
     "GA has no median: engagement below is an average (userEngagementDuration / views)."];
   for (const [name, w] of Object.entries(s.windows)) {
     const t = w.totals;
@@ -322,6 +357,12 @@ export function markdown(s) {
       ...w.section_buckets.map((h) => `- ${histLine(h)}`));
     if (w.camera_open?.length) L.push(`Camera picture taps (camera_open; before the 2026-12-24 evening release any tap on a camera card, link included): ${w.camera_open.map((r) => `${r[s.custom.page_type]}/${r[s.custom.section]} ${r.eventCount}`).join(", ")}.`);
     if (w.camera_source?.length) L.push(`Camera 'Newest image from' link taps (camera_source, from the 2026-12-24 evening release): ${w.camera_source.map((r) => `${r[s.custom.page_type]} to ${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
+    if (w.in_app_skipped) L.push(`In-app browsers: not measured (${w.in_app_skipped}).`);
+    if (w.in_app?.length) {
+      const direct = w.in_app.filter((r) => r.channel === "Direct");
+      const all = inAppRows(w.in_app.map((r) => ({ sessionDefaultChannelGroup: "all", in_app: r.in_app, sessions: r.sessions, engagedSessions: r.engagedSessions, eventCount: r.views })), "in_app");
+      L.push(`In-app browsers (in_app on page_view, from the 2026-12-26 release; '(not set)' = views before that release or before in_app was registered in GA; 'none' = no listed app (also apps we do not name); sessions (engaged), a session can count under two values): Direct: ${direct.length ? appLine(direct) : "no Direct sessions"}. All channels: ${appLine(all)}.`);
+    }
     if (w.outbound?.length) L.push(`Official-link taps by domain: ${w.outbound.map((r) => `${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
   }
   return `${L.join("\n")}\n`;

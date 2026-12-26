@@ -4252,12 +4252,26 @@ def page_type(path):
     return "other"
 
 
+# Coarse in-app browser tag (owner 2026-12-26, 'how can direct be 101 real?'): links opened inside these apps often reach us
+# without a referrer, so GA files them as Direct. Only the app name (or 'none') is sent as the GA parameter in_app; the user
+# agent itself is never stored. Order matters: Instagram's browser can also carry Facebook's FBAV token.
+IN_APPS = (("instagram", "Instagram"), ("facebook", "FBAN|FBAV"), ("reddit", "Reddit"), ("line", "\\bLine\\/"),
+           ("snapchat", "Snapchat"), ("google_app", "\\bGSA\\/"), ("whatsapp", "WhatsApp"))
+
+
+def in_app_js():
+    """JS expression giving the in_app value from navigator.userAgent (tools/ga-snapshot.mjs IN_APPS lists the same names)."""
+    tests = "".join(f'/{rx}/.test(u)?"{name}":' for name, rx in IN_APPS)
+    return f'(function(u){{return {tests}"none";}})(navigator.userAgent||"")'
+
+
 def analytics_tag(path):
     """GA4 only on the real site and never for automated browsers (our own Playwright checks set navigator.webdriver)."""
     return (f'<script>(function(){{if(location.hostname!=="conditionsnow.com"||navigator.webdriver)return;'
             f'var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id={GA_ID}";'
             f'document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){{dataLayer.push(arguments);}};'
-            f'window.CN_PT="{page_type(path)}";gtag("js",new Date());gtag("config","{GA_ID}");}})();</script>')
+            f'window.CN_PT="{page_type(path)}";window.CN_APP={in_app_js()};'
+            f'gtag("js",new Date());gtag("config","{GA_ID}",{{in_app:window.CN_APP}});}})();</script>')
 
 
 def head(title, desc, path, extra=None):
@@ -8634,7 +8648,8 @@ We download camera images about every 15 minutes and serve our own copies, credi
     privacy = """
 <h1>Privacy</h1>
 <p>Conditions Now uses Google Analytics to count visits: which pages people open, how they got here (for example from a search),
-the kind of device, the rough region, and how long each part of a page (cameras, road status, forecast) stays on screen.
+the kind of device, whether the page opened inside an app's own browser (for example Facebook or Reddit; only the app's
+name, never the full browser details), the rough region, and how long each part of a page (cameras, road status, forecast) stays on screen.
 We use it only to decide which pages and sections to improve.</p>
 <p>Google Analytics sets cookies and does not give us names, email addresses or exact locations. We have turned off sharing
 this data with Google for other purposes, and we do not run ads or sell data.</p>
