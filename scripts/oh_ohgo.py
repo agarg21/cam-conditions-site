@@ -56,10 +56,29 @@ def word(v):
     return v if v and v.lower() != "none" else None
 
 
+_ABBR_END = re.compile(r"(?:^|\s)[A-Za-z]{1,3}\.$")
+
+
 def clean(text):
-    """ODOT's sentence(s) without any sentence that holds a phone number, an email or a link."""
+    """ODOT's sentence(s) without any sentence that holds a phone number, an email or a link; a sentence ODOT repeats
+    word for word (case and spacing aside) is kept once, in its first place."""
     parts = re.split(r"(?<=[.!?])\s+|\s*\n\s*", _CONTACT.sub("", text or ""))
-    return " ".join(p.strip() for p in parts if p.strip() and not _PRIVATE.search(p) and not _NAMED.search(p)) or None
+    units = []  # kept pieces, a piece after a short abbreviation ('St.', 'Rd.') joined to it, so 'St. Clairsville.' stays whole
+    for p in parts:
+        p = p.strip()
+        if not p or _PRIVATE.search(p) or _NAMED.search(p):
+            continue
+        if units and _ABBR_END.search(units[-1]):
+            units[-1] += " " + p
+        else:
+            units.append(p)
+    kept, seen = [], set()
+    for u in units:
+        key = " ".join(u.lower().split())
+        if key not in seen:
+            seen.add(key)
+            kept.append(u)
+    return " ".join(kept) or None
 
 
 def slim_wx(doc):

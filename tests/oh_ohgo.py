@@ -85,7 +85,13 @@ for raw, want in (("Lane closed. Project contact: John Smith, ODOT District 4.",
                    "Lane closed while crew repairs guardrail. SR-2 CLOSED in BOTH DIRECTIONS at Holloway Rd."),
                   ("Utility crew on scene. Use alternate route.", "Utility crew on scene. Use alternate route."),
                   ("Bridge inspection; inspector on site. Right lane closed.", "Bridge inspection; inspector on site. Right lane closed."),
-                  ("Right lane closed. Contact John Smith with questions. Use caution.", "Right lane closed. Use caution.")):
+                  ("Right lane closed. Contact John Smith with questions. Use caution.", "Right lane closed. Use caution."),
+                  # ODOT repeats a sentence word for word: kept once (Q5 P3, 2026-12-26)
+                  ("Ramp closed for crash. Ramp closed for crash.", "Ramp closed for crash."),
+                  ("Right lane closed.\nright lane  closed. Use caution.", "Right lane closed. Use caution."),
+                  ("Exit at St. Clairsville. Detour via St. Clairsville.", "Exit at St. Clairsville. Detour via St. Clairsville."),
+                  ("Closed at Holloway Rd. Closed at Holloway Rd.", "Closed at Holloway Rd. Closed at Holloway Rd."),
+                  ("Lane closed. Lane closed east of Zanesville.", "Lane closed. Lane closed east of Zanesville.")):
     check(f"clean {raw!r}", o.clean(raw), want)
 check("NaN air temperature", o.slim_wx({"results": [{"averageAirTemperature": "NaN"}]})["sites"][0]["air"], None)
 check("a Z time is UTC", o.local_time("2026-12-26T00:17:52.1Z").astimezone(timezone.utc).hour, 0)

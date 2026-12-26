@@ -5443,7 +5443,7 @@ def udot_disclaimer():
 
 def odot_disclaimer():
     """ODOT's terms: repeat its disclaimer wherever its data appears (pass pages, related lists, the Oregon hub)."""
-    return ('<details class="disclaimer"><summary>ODOT data disclaimer</summary>'
+    return ('<details class="disclaimer"><summary>Oregon DOT (ODOT) data disclaimer</summary>'
             + "".join(f"<p>{e(t)}</p>" for t in ODOT_DISCLAIMER) + "</details>")
 
 
@@ -8662,7 +8662,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>Forecasts:</strong> the <a href="https://www.weather.gov/">National Weather Service</a>.</li>
 </ul>
 <p>Conditions change fast. Always check official closures and chain rules before you drive.</p>
-<h2>ODOT data disclaimer</h2>
+<h2>Oregon DOT (ODOT) data disclaimer</h2>
 {"".join(f"<p>{e(t)}</p>" for t in ODOT_DISCLAIMER)}
 <h2>UDOT data disclaimer</h2>
 {"".join(f"<p>{e(t)}</p>" for t in UDOT_DISCLAIMER)}
