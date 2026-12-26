@@ -97,7 +97,7 @@ check((sd["rows"][0]["cls"], sd["rows"][0]["also"], sd["rows"][0]["where"]), ("s
       "South Dakota row: class, SDDOT's code as words, place")
 check({st: c["file"] for st, c in m.STATES.items()},
       {"KS": "midwest_roads.json", "WI": "midwest_wi.json", "SD": "midwest_sd.json", "NE": "midwest_ne.json",
-       "IL": "midwest_il.json"}, "one file per state")
+       "IL": "midwest_il.json", "MO": "midwest_mo.json"}, "one file per state")
 check(all(f"SOURCE = '{c['source']}'" in unquote_plus(m.url(st)) for st, c in m.STATES.items() if not c.get("via")), True,
       "one state per GET")
 
@@ -141,6 +141,66 @@ check((m.statewide(ild, "IL", t0, None) or {}).get("reports"), 0, "IDOT layer ti
 check(m.slim_meta({"editingInfo": {"lastEditDate": 1798193595651, "dataLastEditDate": 1798193595651}}),
       {"edited": "2026-12-25T10:13:15.651000+00:00"}, "IDOT layer time")
 check(m.META_FILES, {"midwest_il_layer.json": "IL"}, "IDOT layer time file")
+
+# OWNER D54 Missouri: MoDOT's own map service (codes from modot.org/winter-road-conditions; names from config/mo-segments.json)
+for w, want in [("Mostly clear", "light"), ("Partly covered", "light"), ("Covered", "heavy"), ("Clear", "normal"),
+                ("Closed", "closed"), ("", "unknown")]:
+    check(m.level(w), want, f"MoDOT code {w!r}")
+t1 = datetime(2026, 12, 26, 8, 20, tzinfo=timezone.utc)
+mod = m.slim({"features": [{"attributes": {"DATA_ID": 1, "ROAD_COND_CODE": "MOSTLY CLEAR"}},
+                           {"attributes": {"DATA_ID": 2, "ROAD_COND_CODE": "CLEAR"}},
+                           {"attributes": {"DATA_ID": 999999, "ROAD_COND_CODE": "COVERED"}},
+                           {"attributes": {"DATA_ID": 9, "ROAD_COND_CODE": "PARTLY COVERED"}}]})
+check((len(mod["rows"]), mod["per_state"]["MO"]["total"], [c["route"] for c in mod["calm"]]), (3, 4, ["I-44"]),
+      "MoDOT: CLEAR counted per route, the rest in full")
+check(mod["rows"][0]["seg"], "Loma Linda to Sarcoxie (Newton and Jasper counties)", "MoDOT line named from config")
+check((mod["rows"][1]["route"], mod["rows"][1]["seg"]), ("Road we could not name", "Missouri"), "MoDOT unnamed line")
+check(m.mo_place({"from": None, "to": "Rolla", "counties": ["Phelps"]}), "near Rolla (Phelps County)", "one end named")
+check(m.mo_place({"from": None, "to": None, "counties": ["St. Louis", "St. Louis City"]}),
+      "St. Louis County and City of St. Louis", "St. Louis City is not a county")
+check(m.mo_place({"from": "Cameron", "to": "Hamilton", "counties": ["Dekalb", "Caldwell"]}),
+      "Cameron to Hamilton (DeKalb and Caldwell counties)", "DeKalb")
+mt = datetime.fromisoformat(mod["per_state"]["MO"]["read"])
+sw = m.statewide(mod, "MO", mt + timedelta(minutes=5))
+check((sw["reports"], sw["none"], sw["cls"], [r["cls"] for r in sw["rows"]]),
+      (4, 0, {"normal": 1, "light": 2, "heavy": 1}, ["heavy", "light", "light"]), "MoDOT statewide: worst first, our read time")
+check([r["head"] for r in sw["rows"]], ["Covered", "Partly covered", "Mostly clear"], "MoDOT: partly covered before mostly clear")
+check(m.slim({"features": [{"attributes": {"DATA_ID": 1, "ROAD_COND_CODE": "CLEAR"}}]}, )["per_state"]["MO"]["total"], 1,
+      "MoDOT one line")
+
+
+def clo(layer, desg, name, way, typ, cty, text, did=None, opp=None):
+    return {"layerId": layer, "attributes": {"DATA_ID": did, "OPPOSING_DATA_ID": opp, "DESIGNATION": desg, "TRAVELWAY_NAME": name, "DIRECTION": way, "TYPE_CODE": typ,
+            "COUNTY_NAME": cty, "EXT_COMMENT": text, "LEVEL_OF_IMPACT_CODE": "CLOSED", "STATUS_CODE": "ACTIVE",
+            "START_DATE": "12/7/2026 1:20:00 PM", "LAST_CHANGED_USER": "abcd1", "LOC_LAST_CHANGED_USER": "efgh2"}}
+
+
+cl = m.slim_closures({"results": [clo(14, "RT", "N", "N", "FLOODING", "SHELBY", "Please use an alternate route.", 1, 2),
+                                  clo(14, "RT", "N", "S", "FLOODING", "SHELBY", "Please use an alternate route.", 2, 1),
+                                  clo(13, "RP", "BROADWAY TO IS44E", "E", "UTILITY DAMAGE", "ST. LOUIS CITY",
+                                      "Ramp closed. Call 314-555-1212 for info."),
+                                  clo(17, "IS", "70", "E", "WINTER WEATHER", "DEKALB", "Closed. See www.modot.org")]})
+check([(r["road"], r["ways"], r["county"], r["kind"], r["state_road"]) for r in cl["closures"]],
+      [("Route N", ["northbound", "southbound"], "Shelby", "flood", True),
+       ("Ramp, Broadway to I-44 E", ["eastbound"], "City of St. Louis", "traffic", False),
+       ("I-70", ["eastbound"], "DeKalb", "winter", True)], "MoDOT closures: both directions as one row")
+check([r["text"] for r in cl["closures"]], ["Please use an alternate route.", "Ramp closed.", "Closed."],
+      "MoDOT closure sentences: no phone or link sentence")
+check(cl["closures"][0]["since"], "2026-12-07T19:20:00+00:00", "MoDOT find dates are Central time")
+check("abcd1" in str(cl) or "efgh2" in str(cl), False, "no MoDOT staff ids kept")
+check("error" in m.slim_closures({"error": {"code": 500}}), True, "MoDOT closure error is no answer, never 'no closures'")
+check(m.slim_closures({"results": []}), {"closures": []}, "no closures is an answer")
+two = m.slim_closures({"results": [clo(13, "IS", "70", "E", "CRASH", "BOONE", "Crash at mile 128.", 5),
+                                   clo(13, "IS", "70", "W", "CRASH", "BOONE", "Crash at mile 115.", 6)]})
+check([(r["ways"], r["text"]) for r in two["closures"]], [(["eastbound"], "Crash at mile 128."), (["westbound"], "Crash at mile 115.")],
+      "two closures on one road and county stay two rows (review: only OPPOSING_DATA_ID pairs)")
+for t, want in [("Road closed. Contact Bob Jones at the Macon shed.", "Road closed."), ("Closed. See modot.org/closures", "Closed."),
+                ("Closed. Call 555-1212.", "Closed."), ("Closed. Email bob (at) mo dot gov", "Closed."),
+                ("Bridge out on Route VV.", "Bridge out on Route VV.")]:
+    check(m._mo_sentence(t), want, f"MoDOT sentence filter {t!r}")
+rv = m.slim_closures({"results": [clo(13, "RV", "70", "E", "UTILITY DAMAGE", "ST. LOUIS CITY", "Express Lanes closed.", 9)]})
+check((rv["closures"][0]["road"], rv["closures"][0]["state_road"]), ("Express lanes, I-70", True), "I-70 express lanes are a state road")
+check(m.CLOSURE_FILES, {"midwest_mo_closed.json": "MO"}, "MoDOT closure file")
 
 print("midwest_words:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)

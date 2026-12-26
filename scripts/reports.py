@@ -64,6 +64,7 @@ SHAPE = {
     # none for the state is a broken answer, not clear roads
     **{f: (lambda d, st=st: not d.get("error") and d["per_state"].get(st, {}).get("total", 0) > 100) for f, st in midwest.FILES.items()},
     **{f: (lambda d: not d.get("error") and bool(d["edited"])) for f in midwest.META_FILES},  # IDOT's layer time (D53)
+    **{f: (lambda d: not d.get("error") and isinstance(d["closures"], list)) for f in midwest.CLOSURE_FILES},  # MoDOT (D54): none is an answer
     "nd_alerts.json": lambda d: isinstance(d["features"], list),
     **oh_ohgo.SHAPE,  # ODOT Ohio OHGO (D54): 165 sensor sites; no incident is an answer
 }

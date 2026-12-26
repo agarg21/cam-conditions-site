@@ -46,7 +46,7 @@ TZ = ZoneInfo("America/Los_Angeles")
 HUB_PHRASE = {"WA": "pass report"}  # state hub wording by search demand (Q37 (4)); default "pass conditions"
 STATE_NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming", "UT": "Utah",
                "IA": "Iowa", "ND": "North Dakota", "MN": "Minnesota", "KS": "Kansas",
-               "WI": "Wisconsin", "SD": "South Dakota", "NE": "Nebraska", "IL": "Illinois", "OH": "Ohio"}
+               "WI": "Wisconsin", "SD": "South Dakota", "NE": "Nebraska", "IL": "Illinois", "MO": "Missouri", "OH": "Ohio"}
 STATE_ORDER = list(STATE_NAMES)
 DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"),
              "CA": ("Caltrans QuickMap", "https://quickmap.dot.ca.gov/"),
@@ -62,6 +62,7 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
              "WI": ("WisDOT", "https://511wi.gov/"), "SD": ("SDDOT", "https://www.sd511.org/"),
              "NE": ("NDOT", "https://511.nebraska.gov/"),
              "IL": ("IDOT", "https://www.gettingaroundillinois.com/"),
+             "MO": ("MoDOT", "https://traveler.modot.org/map/"),
              "OH": ("ODOT (OHGO)", "https://www.ohgo.com/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
 # Who publishes the camera images, for the credit line under each camera grid.
 CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
@@ -1882,9 +1883,10 @@ def midwest_copy(st):
 def midwest_source_html(st, short=False):
     """The credit of a midwest hub's data, on the hub ('Where this comes from') and on /sources/ (short)."""
     cfg = midwest.STATES[st]
-    tail = " " + cfg["disclaimer"] if cfg.get("disclaimer") else ""
+    tail = (" " + cfg["names"] if cfg.get("names") else "") + (" " + cfg["disclaimer"] if cfg.get("disclaimer") else "")
     if cfg.get("via"):  # Illinois (OWNER D53): the agency's own public layer
         return (("winter road-condition wording" if short else "Road-condition wording")
+                + (" and road closures" if cfg.get("closures_file") else "")
                 + f', as published, from the {e(cfg["full"])} ({e(cfg["agency"])}), from its public <a href="{cfg["item"]}">winter '
                 f'road conditions map data</a>; {e(cfg["agency"])}’s own map is <a href="{cfg["link"]}">{e(cfg["site"])}</a>.{tail}')
     if short:
@@ -1895,7 +1897,42 @@ def midwest_source_html(st, short=False):
             f'<a href="{cfg["link"]}">{e(cfg["site"])}</a>.{tail}')
 
 
-def midwest_hub_html(sw, st, fetched, nws_card=""):
+def mo_closures_html(c, cfg, fetched, tz, late=None):
+    """MoDOT's closed lines (OWNER D54 Missouri): state highways in full, ramps, city streets and county roads folded away; each
+    row MoDOT's type, since when, and its own sentence. A closure list that did not load says so, never 'no closures'."""
+    ag, link, site = cfg["agency"], cfg["link"], cfg["site"]
+    if not c or c.get("error") or not isinstance(c.get("closures"), list):
+        return (f'<h2>{e(ag)} closures</h2><p class="note">{e(ag)}’s closure list did not load at our check, so we can’t say '
+                f'which roads are closed. Check <a href="{link}">{e(site)}</a>.</p>')
+    rows = c["closures"]
+    tag = late_html(late, ag, link, site, tz, what="closure list", cls="note") if late else ""
+
+    def li(r):
+        ways = r.get("ways") or []
+        way = "both directions" if len(ways) == 2 and {*ways} in ({"northbound", "southbound"}, {"eastbound", "westbound"}) \
+            else (", ".join(ways) + " only" if ways else "")
+        since = datetime.fromisoformat(r["since"]).astimezone(midwest.MO_TZ) if r.get("since") else None
+        fc = ((r["type"].capitalize() if r.get("type") else "Closed") + (f", since {since.strftime('%b %-d, %Y')}" if since else "")
+              + ". " + (f'{ag}: “{r["text"]}”' if r.get("text") else ""))
+        cty = r["county"] if r.get("county", "").startswith("City of") else (f'{r["county"]} County' if r.get("county") else "")
+        return (f'<li class="{LEVELS["closed"][0]}"><span class="status-mark">Closed{", " + e(way) if way else ""}</span>'
+                f'<span class="segments__where">{e(r["road"])}{f" ({e(cty)})" if cty else ""}</span>'
+                f'<span class="segments__fc">{e(fc.strip())}</span></li>')
+    state = [r for r in rows if r.get("state_road")]
+    other = [r for r in rows if not r.get("state_road")]
+    winter = [r for r in rows if r.get("kind") == "winter"]
+    lead = (f'{e(ag)} lists {len(state)} closure{"s" if len(state) != 1 else ""} on state highways'
+            + (f" and {len(other)} on ramps, city streets and county roads" if other else "")
+            + (f"; {len(winter)} {'are' if len(winter) != 1 else 'is'} for winter weather." if winter
+               else "; none is for winter weather.") if rows else
+            f"{e(ag)} lists no road closed for crashes, flooding or winter weather.")
+    return (f'<h2>{e(ag)} closures</h2>{tag}<p>{lead} Planned road-work closures are on <a href="{link}">{e(site)}</a>.</p>'
+            + (f'<ul class="segments">{"".join(li(r) for r in state)}</ul>' if state else "")
+            + (f'<details class="segments-more"><summary>{len(other)} on ramps, city streets and county roads</summary>'
+               f'<ul class="segments">{"".join(li(r) for r in other)}</ul></details>' if other else ""))
+
+
+def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=None):
     """A state hub built only from Iowa DOT's Midwest winter road conditions (OWNER D51; Kansas first): verdict from the
     state's own words, worst segments first, and how many segments have no current report (never 'clear').
     Returns (verdict html, label, level)."""
@@ -1904,17 +1941,22 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
     n, cls, rows, total = sw["reports"], sw["cls"], sw["rows"], sw["total"]
     words = {**{k: w for k, w, _ in midwest.CLASSES}, **cfg.get("words", {})}  # IDOT's 'Clear' stays 'clear' (D53)
     unit = cfg.get("unit", "segment")
+    labels = cfg.get("labels", {})  # MoDOT's 'mostly clear' is not an icy spot (D54)
+    winter = ([r for r in ((closures or {}).get("closures") or []) if r.get("kind") == "winter"]
+              if cfg.get("closures_file") and not closures_late else [])  # review: an older copy never heads the verdict
     late = feed_late([cfg["file"], *([cfg["meta_file"]] if cfg.get("meta_file") else [])])
     if not n:
         lv, label = "unknown", f"No current {ag} report" + ("" if cfg.get("via") else " in Iowa DOT’s copy")
     elif cls.get("closed"):
         lv, label = "closed", "Closed roads reported"
+    elif winter:
+        lv, label = "closed", "Roads closed for winter weather"
     elif cls.get("notravel"):
         lv, label = "closed", "Travel not advised on some roads"
     elif cls.get("heavy"):
-        lv, label = "snowice", "Snow or ice covering roads in places"
+        lv, label = "snowice", labels.get("heavy", "Snow or ice covering roads in places")
     elif cls.get("light"):
-        lv, label = "snowice", "Icy spots or partly covered roads in places"
+        lv, label = "snowice", labels.get("light", "Icy spots or partly covered roads in places")
     elif cls.get("slick"):
         lv, label = "caution", "Wet or slippery roads in places"
     elif cls.get("unknown"):
@@ -1938,9 +1980,30 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
                      f'{cls[k]} {unit}{"s" if cls[k] != 1 else ""} ({named})')
     focus = f'<p class="verdict__official">{e(ag)} reports {"; ".join(parts)}.</p>' if parts else ""
     chips = [(k, cls.get(k, 0)) for k in midwest.ORDER if cls.get(k)] + [("none", sw["none"])]
-    tally = "".join(f'<li class="{LEVELS["unknown" if k == "none" else midwest.LEVEL_OF.get(k, "unknown")][0]}"><span class="status-mark">'
-                    f'{c:,} {"with no current report" if k == "none" else words.get(k, "with wording we can’t place")}</span></li>'
+    if cfg.get("legend"):  # MoDOT (D54, persona review): one chip per MoDOT word, 'partly covered' apart from 'mostly clear'
+        heads = {}
+        for r in rows:
+            heads.setdefault(r["cls"], {}).setdefault(r["head"].lower(), 0)
+            heads[r["cls"]][r["head"].lower()] += 1
+        chips = [x for k, c in chips for x in ([(k, c)] if k not in heads else
+                 [((k, h), m) for h, m in sorted(heads[k].items(), key=lambda y: (midwest.MO_SEV.get(y[0].upper(), 0), -y[1]))])]
+    tally = "".join(f'<li class="{LEVELS["unknown" if k == "none" else midwest.LEVEL_OF.get(k[0] if isinstance(k, tuple) else k, "unknown")][0]}"><span class="status-mark">'
+                    f'{c:,} {"with no current report" if k == "none" else (e(k[1]) or "with wording we can’t place") if isinstance(k, tuple) else words.get(k, "with wording we can’t place")}</span></li>'
                     for k, c in chips if c)
+    clear_i = ""
+    if cfg.get("legend") and n:  # persona review: say which interstates are clear on every section, not only the worst roads
+        bad_r = {r["route"] for r in rows}
+        shut_r = {c.get("road", "") for c in ((closures or {}).get("closures") or [])}  # review: no 'clear' beside a closure
+        ok = sorted({x for x in sw["routes"] if re.fullmatch(r"I-\d+", x) and x not in bad_r
+                     and not any(x in y.split("/") for y in bad_r)
+                     and not any(y == x or y.endswith(", " + x) for y in shut_r)}, key=lambda x: int(x[2:]))
+        main, more = [x for x in ok if int(x[2:]) < 100], [x for x in ok if int(x[2:]) >= 100]  # persona: short on a phone
+        main, more = (main, more) if main else (ok[:4], ok[4:])
+        if ok:
+            clear_i = (f'<p class="verdict__official">{e(ag)} says clear on every {unit} we could name on '
+                       + ", ".join(f'<span class="route-name">{e(x)}</span>' for x in main)
+                       + (f' and {len(more)} more interstate{"s" if len(more) != 1 else ""} (loops and spurs)' if more else "")
+                       + '.</p>')
     read = datetime.fromisoformat(sw["read"]) if sw.get("read") else None
     when = (f'; {ag}’s report times go back to {old_time(datetime.fromisoformat(sw["oldest"]), fetched, tz)}'
             if sw.get("oldest") and cfg.get("own_time") else "")
@@ -1961,8 +2024,12 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
     checked = report_time(late, fetched.astimezone(tz).strftime("%-I:%M %p %Z"), tz)
     verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="{e(sname)} road status now">'
                f'<p class="verdict__source">{right_now(late, tz)} across {e(sname)}, from {e(ag)}’s road conditions</p>'
-               f'<h2 class="verdict__label">{e(label)}</h2>{focus}<ul class="tally">{tally}</ul>{drop}'
-               + (f'<p class="verdict__meta">{e(ag)}’s own words for {n:,} of its {total:,} {unit}s (routes and maintenance '
+               f'<h2 class="verdict__label">{e(label)}</h2>{focus}{clear_i}<ul class="tally">{tally}</ul>{drop}'
+               + (f'<p class="verdict__meta">{e(ag)}’s own words for {n:,} of its {total:,} {unit}s in its road-conditions map '
+                  f'data, read by us {old_time(read, fetched, tz) if read else "at a time we could not read"}. {e(ag)}’s map data '
+                  f'gives no report time, so a {unit} can say what {e(ag)} last reported some time before that'
+                  if cfg.get("no_time") else
+                  f'<p class="verdict__meta">{e(ag)}’s own words for {n:,} of its {total:,} {unit}s (routes and maintenance '
                   f'sections, by county) in its road-conditions map data, last updated by {e(ag)} '
                   f'{old_time(read, fetched, tz) if read else "at a time we could not read"}'
                   if cfg.get("via") else
@@ -1976,7 +2043,8 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
     def li(r):
         t = datetime.fromisoformat(r["upd"]) if r.get("upd") and cfg.get("own_time") else None
         also = "; ".join(r["also"])
-        fc = ((f"{r['n']} segments here (lanes or directions). " if r.get("n", 1) > 1 else "")
+        fc = ((f"{r['n']} {unit}s here. " if r.get("n", 1) > 1 and cfg.get("no_time") else
+               f"{r['n']} segments here (lanes or directions). " if r.get("n", 1) > 1 else "")
               + (f"Also: {also}. " if also else "") + (f"{ag}, {old_time(t, fetched, tz)}" if t else ""))
         return (f'<li class="{LEVELS[r["lv"]][0]}"><span class="status-mark">{e(r["head"] or r["desc"])}</span>'
                 f'<span class="segments__where">{e(r["route"])}: {e(r["where"])}</span>'
@@ -1993,6 +2061,10 @@ def midwest_hub_html(sw, st, fetched, nws_card=""):
         seg = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
                + (f'<details class="segments-more"><summary>{sum(r["n"] for r in rest)} more {unit}s, worst first</summary>'
                   f'<ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else ""))
+    if cfg.get("legend") and (rows or cfg.get("closures_file")):
+        seg += f'<p class="note">{cfg["legend"]}</p>'
+    if cfg.get("closures_file"):  # D54 Missouri: MoDOT's closed lines after the conditions
+        seg += mo_closures_html(closures, cfg, fetched, tz, closures_late)
     return verdict + nws_card + seg, label, lv
 
 
@@ -3801,7 +3873,7 @@ def road_alerts_html(c, road, now, tz, spots="our cameras and pass pages", above
 # state code -> weather.statewide() for the hubs that carry a statewide road report (HUB_STATES), set by build(). Until 2026-12-17
 # /states/montana/ listed 459 road sections and said nothing of the Winter Storm Warning for its western passes.
 STATE_NWS = {}
-HUB_STATES = ("ND", "MT", "IA", "MN", "KS", "WI", "SD", "NE", "IL", "OH")
+HUB_STATES = ("ND", "MT", "IA", "MN", "KS", "WI", "SD", "NE", "IL", "MO", "OH")
 STATE_ALERTS_OPEN, STATE_ALERTS_MAX, STATE_AREAS_MAX = 4, 30, 6  # alerts in view, alerts in all, area names before they fold
 
 
@@ -8401,14 +8473,16 @@ as published. Conditions change fast: check the official map right before you dr
         try:
             sw = midwest_sw(run_dir, st, fetched)
             nws_card, nws_line = state_alerts_html(st, fetched, CORRIDOR_TZ)
-            top_html, label, lv = midwest_hub_html(sw, st, fetched, nws_card) if sw else ("", "", "unknown")
+            clo = load_run_json(run_dir, cfg["closures_file"]) if run_dir and cfg.get("closures_file") else None
+            clo_late = feed_late([cfg["closures_file"]]) if cfg.get("closures_file") else None
+            top_html, label, lv = midwest_hub_html(sw, st, fetched, nws_card, clo, clo_late) if sw else ("", "", "unknown")
         except Exception as ex:  # a feed changing shape must never stop the deploy
             print(f"{sname} statewide failed: {type(ex).__name__}: {ex}")
             sw, top_html, label, lv, nws_line = None, "", "", "unknown", ""
         if not sw:  # no copy at all: no page rather than an empty one (the sitemap keeps what it had only while the page exists)
             continue
         HUB_STATUS[path] = [lv, label]
-        shut = not cfg.get("via")  # IDOT's layer (D53) has no closures: the title never promises them
+        shut = not cfg.get("via") or bool(cfg.get("closures_file"))  # IDOT's layer (D53) has no closures: the title never promises them
         title = f"{sname} Road Conditions Now: Snow{', Ice & Closures' if shut else ' & Ice'} | Conditions Now"
         desc = (f"Are {sname} highways icy, snowy{' or closed' if shut else ''} right now? {dot_name}'s road conditions for every reported "
                 f"{cfg.get('unit', 'segment')}, "

@@ -21,9 +21,14 @@ What the copy holds, and how a page must read it:
   level(words)           a state's words -> ('closed' | 'notravel' | 'heavy' | 'light' | 'slick' | 'normal' | 'unknown')
   statewide(d, state)    one state's hub summary: classes, rows worst first, counts of rows with no current report
 """
+import json
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+
+import oh_ohgo  # its clean(): the private-sentence filter reviewed for Ohio (D54)
 
 STATES = {  # state code -> Iowa DOT's SOURCE value, the state's own site, whether REPORT_UPDATED is the agency's time, our file,
     # and the state's own disclaimer (OWNER D52: WI, SD, NE from Iowa DOT's copy; credit Iowa DOT and the state DOT, link its 511 site)
@@ -62,8 +67,193 @@ STATES["IL"] = {"source": "IDOT", "agency": "IDOT", "full": "Illinois Department
                 # the item's own licence field: IDOT's no-warranty disclaimer, read 2026-12-25
                 "disclaimer": ('IDOT says its GIS data “lack the accuracy required for site-specific uses” and that it makes '
                                '“no representation, guarantee, or warrant” about them.')}
+# OWNER D54 Missouri (build 1, 2026-12-26): MoDOT's own public map service, not Iowa DOT's copy (955 of 987 MO rows stale on
+# 12-25). 'Winter Road Conditions' (MapServer/26) = the 4 disjoint WRC levels, 1,164 lines, DATA_ID + MoDOT's code, no names and
+# no time (hasLastEditTime false): names come from config/mo-segments.json (scripts/mo_names.py), the time is our read.
+# Closures: one MapServer 'find' over 'Traffic Impact Closed Line' (13), 'Flood Closed Line' (14) and 'Winter Weather Closed
+# Line' (17); its dates are Central time without a zone. LAST_CHANGED_USER / LOC_LAST_CHANGED_USER (staff ids) are never kept.
+# Terms: Missouri data policy (mo.gov/data-policy, read 2026-12-25/26): reuse with its disclaimer. Codes: modot.org/winter-road-conditions.
+_MODOT = "https://mapping.modot.org/arcgis/rest/services/TravelerInformation/TravelerInformationMod/MapServer"
+MO_TZ = ZoneInfo("America/Chicago")
+MO_SEV = {"MOSTLY CLEAR": 1}  # inside one class: MoDOT's 'partly covered' before its 'mostly clear'
+MO_LEVEL = {"CLEAR": "normal", "MOSTLY CLEAR": "light", "PARTLY COVERED": "light", "COVERED": "heavy", "CLOSED": "closed"}
+STATES["MO"] = {"source": "MoDOT", "agency": "MoDOT", "full": "Missouri Department of Transportation",
+                "link": "https://traveler.modot.org/map/", "site": "traveler.modot.org", "own_time": False,
+                "file": "midwest_mo.json", "closures_file": "midwest_mo_closed.json", "via": "modot", "unit": "road section",
+                "no_time": True,  # MoDOT's map data carries no report time: pages give our read time and say so
+                "words": {"normal": "clear", "light": "mostly clear or partly covered", "heavy": "covered"},
+                "labels": {"light": "Snow or ice on parts of some roads"},
+                "url": _MODOT + "/26/query?" + urlencode({"where": "1=1", "outFields": "DATA_ID,ROAD_COND_CODE",
+                                                          "returnGeometry": "false", "resultRecordCount": "2000", "f": "json"}),
+                "closures_url": _MODOT + "/find?" + urlencode({"searchText": "CLOSED", "searchFields": "LEVEL_OF_IMPACT_CODE",
+                                                               "contains": "false", "layers": "13,14,17",
+                                                               "returnGeometry": "false", "f": "json"}),
+                "item": _MODOT + "/26",
+                # review: 937 of the 1,164 route names come from Iowa DOT's CC BY 4.0 copy (config/mo-segments.json)
+                "names": ('Road and place names are our labels: routes matched from Iowa DOT’s <a href="'
+                          'https://www.arcgis.com/home/item.html?id=c8475c490fd24aee8bdbbe5b2c0392c4">Winter Road Conditions - '
+                          'Midwest Region</a> open data (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) '
+                          'and MoDOT’s road layer, towns and counties from MoDOT’s map layers.'),
+                # MoDOT's own definitions (modot.org/winter-road-conditions, read 2026-12-26)
+                "legend": ("MoDOT’s words: <strong>mostly clear</strong> = lanes mostly clear with a small ribbon of snow (50–75% "
+                           "clear); <strong>partly covered</strong> = 50–75% covered, snow or ice on significant portions; "
+                           "<strong>covered</strong> = 75–100% covered (<a href=\"https://www.modot.org/winter-road-conditions\">"
+                           "MoDOT winter road conditions</a>)."),
+                # Missouri data policy, 'Source Data' (mo.gov/data-policy): the first sentence verbatim, the rest in short
+                "disclaimer": ('This data “has been modified for use from its original source, which is the State of Missouri.” '
+                               'The State of Missouri makes no representations or warranties about its completeness, accuracy, '
+                               'timeliness or content; it may change as updates are made, and anyone relying on it does so at '
+                               'their own risk (<a href="https://mo.gov/data-policy">Missouri data policy</a>).')}
+_MO_NAMES = None
+_MO_CASE = {"Dekalb": "DeKalb", "Mcdonald": "McDonald", "St. Francois": "St. Francois", "Ste. Genevieve": "Ste. Genevieve"}
+
+
+def mo_names():
+    """config/mo-segments.json's segments (DATA_ID -> level, route, counties, from, to), read once."""
+    global _MO_NAMES
+    if _MO_NAMES is None:
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "..", "config", "mo-segments.json")) as f:
+            _MO_NAMES = json.load(f)["segments"]
+    return _MO_NAMES
+
+
+def _counties(cs):
+    """['Newton', 'Jasper'] -> 'Newton and Jasper counties'; 'St. Louis City' is a city, not a county."""
+    city = [c for c in cs if c == "St. Louis City"]
+    cty = [_MO_CASE.get(c, c) for c in cs if c != "St. Louis City"]
+    out = []
+    if cty:
+        out.append((", ".join(cty[:-1]) + " and " + cty[-1] if len(cty) > 1 else cty[0])
+                   + (" counties" if len(cty) > 1 else " County"))
+    if city:
+        out.append("City of St. Louis")
+    return " and ".join(out)
+
+
+def mo_place(seg):
+    """One MoDOT line as a page says where it is: 'Loma Linda to Sarcoxie (Newton and Jasper counties)'; 'near Rolla (Phelps
+    County)' with one end named; the counties alone with none."""
+    a, b = seg.get("from"), seg.get("to")
+    cty = _counties(seg.get("counties") or [])
+    if a and b and a != b:
+        at = f"{a} to {b}"
+    elif a or b:
+        at = f"near {a or b}"
+    else:
+        return cty or "Missouri"
+    return f"{at} ({cty})" if cty else at
+
+
+def slim_modot(d, now=None):
+    """MoDOT's lines as slim() keeps Iowa DOT's: lines that are not CLEAR in full (named from config/mo-segments.json), CLEAR
+    lines counted per route. MoDOT gives no time: "read" is our read (now), said as such on the page."""
+    now = (now or datetime.now(timezone.utc)).replace(microsecond=0).isoformat()
+    names, rows, calm, n = mo_names(), [], {}, 0
+    for f in d.get("features") or []:
+        a = f.get("attributes") or {}
+        code = " ".join(str(a.get("ROAD_COND_CODE") or "").upper().split())
+        n += 1
+        seg = names.get(str(a.get("DATA_ID"))) or {}
+        route = seg.get("route") or "Road we could not name"
+        head = code.capitalize() if code else ""
+        if MO_LEVEL.get(code) == "normal":
+            calm[route] = calm.get(route, 0) + 1
+            continue
+        rows.append({"st": "MO", "route": route, "seg": mo_place(seg) if seg else "Missouri", "head": head, "desc": "",
+                     "upd": None, "read": now, "rank": seg.get("level"), "code": code})
+    return {"rows": rows, "per_state": {"MO": {"total": n, "current": n, "read": now}},
+            "calm": [{"st": "MO", "route": r, "read": now, "n": k, "upd": None} for r, k in calm.items()]}
+
+
+_MO_DESG = {"IS": "I-{}", "US": "US {}", "MO": "MO {}", "RT": "Route {}"}
+_MO_STATE = {*_MO_DESG, "RV"}  # RV: the I-70 express lanes in St. Louis are a state highway
+_MO_WAY = {"N": "northbound", "S": "southbound", "E": "eastbound", "W": "westbound"}
+_MO_TYPE = {"FLOODING": "flooding", "BRIDGE DAMAGE": "bridge damage", "BRIDGE CLOSED": "bridge closed",
+            "UTILITY DAMAGE": "utility damage", "CRASH": "crash", "WINTER WEATHER": "winter weather"}
+
+
+def _mo_title(w):
+    """MoDOT's upper-case street words: 'SE BLUE PKWY' -> 'SE Blue Pkwy', 'BROADWAY TO IS44E' -> 'Broadway to IS44E'."""
+    def one(x):
+        m = re.fullmatch(r"IS(\d+)([NSEW])?", x)  # MoDOT's 'IS44E' -> 'I-44 E'
+        if m:
+            return f"I-{m.group(1)}" + (f" {m.group(2)}" if m.group(2) else "")
+        if re.search(r"\d", x) or x in ("N", "S", "E", "W", "NE", "NW", "SE", "SW", "US", "MO", "IS"):
+            return x
+        return x.lower() if x in ("TO", "AT", "OF", "AND") else x.capitalize()
+    return " ".join(one(x) for x in str(w or "").split())
+
+
+def mo_road(desg, name):
+    """('RT', 'N') -> 'Route N'; ('IS', '70') -> 'I-70'; a ramp, city street or county road in plain words."""
+    name = " ".join(str(name or "").split())
+    if desg in _MO_DESG:
+        return _MO_DESG[desg].format(name)
+    if desg == "CRD":
+        return f"County Road {name}" if re.fullmatch(r"\d+[A-Z]?", name) else _mo_title(name)
+    if desg == "RP":
+        return f"Ramp, {_mo_title(name)}"
+    if desg == "RV":
+        return f"Express lanes, I-{name}" if re.fullmatch(r"\d+", name) else _mo_title(name)
+    return _mo_title(name)
+
+
+def _mo_time(s):
+    """'12/7/2026 1:21:19 PM' (Central, no zone, as the find answer writes dates) -> ISO UTC; epoch ms too."""
+    if isinstance(s, (int, float)):
+        return _iso(s)
+    try:
+        return datetime.strptime(str(s).strip(), "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=MO_TZ).astimezone(timezone.utc).isoformat()
+    except ValueError:
+        return None
+
+
+_MO_PRIVATE = re.compile(r"\b\d{3}[-. ]\d{4}\b|\b[\w-]+(?:\.[\w-]+)*\.(?:org|com|gov|net|us|info)\b", re.I)  # 7-digit, bare domains
+
+
+def _mo_sentence(t):
+    """MoDOT's EXT_COMMENT without any sentence that holds a phone number, email or link."""
+    parts = re.split(r"(?<=[.!?])\s+", oh_ohgo.clean(" ".join(str(t or "").split())) or "")
+    return " ".join(p.strip() for p in parts if p.strip() and not _MO_PRIVATE.search(p)) or None  # as MoDOT wrote it (some all upper case): quoted, never re-cased
+
+
+def slim_closures(d):
+    """MoDOT's closed lines as we keep them: road, direction, county, MoDOT's type and sentence, since when; the two directions
+    of one closure (MoDOT's OPPOSING_DATA_ID) as one row. No staff ids, no geometry."""
+    if not isinstance(d, dict) or d.get("error") or not isinstance(d.get("results"), list):
+        return {"error": str((d or {}).get("error") or "no results list")[:200]}
+    rows, by_id = [], {}
+    layer = {13: "traffic", 14: "flood", 17: "winter"}
+    for x in d["results"]:
+        a = x.get("attributes") or {}
+        if str(a.get("LEVEL_OF_IMPACT_CODE") or "").upper() != "CLOSED" or str(a.get("STATUS_CODE") or "ACTIVE").upper() != "ACTIVE":
+            continue
+        desg = str(a.get("DESIGNATION") or "").upper()
+        road = mo_road(desg, a.get("TRAVELWAY_NAME"))
+        cty = _mo_title(a.get("COUNTY_NAME"))
+        cty = "City of St. Louis" if cty == "St. Louis City" else _MO_CASE.get(cty, cty)
+        typ = str(a.get("TYPE_CODE") or "").upper()
+        way = _MO_WAY.get(str(a.get("DIRECTION") or "").upper())
+        twin = by_id.get(a.get("OPPOSING_DATA_ID")) if a.get("OPPOSING_DATA_ID") else None
+        if twin is not None:  # MoDOT's other direction of the same closure (review: never pair by road and county alone)
+            if way and way not in twin["ways"]:
+                twin["ways"].append(way)
+            if a.get("DATA_ID") is not None:
+                by_id[a["DATA_ID"]] = twin
+            continue
+        r = {"road": road, "state_road": desg in _MO_STATE, "county": cty, "kind": layer.get(x.get("layerId"), "traffic"),
+             "type": _MO_TYPE.get(typ, " ".join(typ.lower().split()) or None), "ways": [way] if way else [],
+             "text": _mo_sentence(a.get("EXT_COMMENT")), "since": _mo_time(a.get("START_DATE"))}
+        if a.get("DATA_ID") is not None:
+            by_id[a["DATA_ID"]] = r
+        rows.append(r)
+    return {"closures": rows}
+
+
 FILES = {cfg["file"]: st for st, cfg in STATES.items()}  # one GET per state: Iowa DOT's service sends at most 2,000 rows
 META_FILES = {cfg["meta_file"]: st for st, cfg in STATES.items() if cfg.get("meta_file")}
+CLOSURE_FILES = {cfg["closures_file"]: st for st, cfg in STATES.items() if cfg.get("closures_file")}  # D54 Missouri
 _BASE = ("https://services.arcgis.com/8lRhdTsQyJpO52F1/arcgis/rest/services/Midwest_Winter_Road_Conditions_View/"
          "FeatureServer/0/query?")
 _FIELDS = "ROUTE_NAME,SEGMENT_NAME,HEADLINE,DESCRIPTION,REPORT_UPDATED,FMEDATA_READ,STATUS,SOURCE,ROUTE_RANK"
@@ -110,6 +300,10 @@ def level(words):
         return "light"
     if re.search(r"\bwet\b|\bslippery\b|\bfrost\b|\bdamp\b|\bslick\b", t):
         return "slick"
+    if t == "covered":  # MoDOT's code: 75-100% covered (modot.org/winter-road-conditions)
+        return "heavy"
+    if t == "mostly clear":  # MoDOT's code: lanes mostly clear with a small ribbon of snow, never normal
+        return "light"
     if re.fullmatch(r"(?:seasonal(?: roadway)? conditions|seasonal|dry|clear|normal|good|bare(?: and dry)?|dry pavement)\.?", t):
         return "normal"
     return "unknown"
@@ -135,6 +329,8 @@ def slim(d):
         return {"error": str(d["error"])[:200]}
     if any("WrcMntSectionName" in (f.get("attributes") or {}) for f in (d.get("features") or [])[:5]):
         return slim_idot(d)
+    if any("ROAD_COND_CODE" in (f.get("attributes") or {}) for f in (d.get("features") or [])[:5]):
+        return slim_modot(d)
     for f in d.get("features") or []:
         a = f.get("attributes") or {}
         st = next((k for k, s in STATES.items() if s["source"] == a.get("SOURCE")), None)
@@ -317,7 +513,7 @@ def statewide(d, state, now=None, edited=None):
         extra = [x.strip() for x in r["desc"].split(",") if x.strip() and x.strip().lower() != r["head"].lower()]
         rows.append({**r, "cls": k, "lv": LEVEL_OF.get(k, "unknown"), "where": where(r["seg"], r["route"]),
                      "also": [x[:1].upper() + x[1:].lower() for x in extra]})
-    rows.sort(key=lambda r: (ORDER.index(r["cls"]), _route_key(r["route"]), r["seg"]))
+    rows.sort(key=lambda r: (ORDER.index(r["cls"]), MO_SEV.get(r.get("code"), 0), _route_key(r["route"]), r["seg"]))
     reports = sum(cls.values())
     return {"total": per["total"], "reports": reports, "none": per["total"] - reports, "dropped": dropped, "routes": routes,
             "cls": cls, "rows": rows, "read": newest, "oldest": oldest}

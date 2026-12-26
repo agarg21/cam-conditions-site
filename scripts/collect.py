@@ -22,6 +22,7 @@ Writes to out/<UTC date>/<UTC time>/:
   midwest_roads.json            state road conditions (KS) from Iowa DOT's Midwest winter road conditions (CC BY 4.0; OWNER D51; midwest.slim)
   midwest_{wi,sd,ne}.json       the same for Wisconsin, South Dakota, Nebraska (OWNER D52), one GET each (midwest.STATES)
   midwest_il.json, midwest_il_layer.json  Illinois from IDOT's own public ArcGIS layer and its last-edit time (OWNER D53)
+  midwest_mo.json, midwest_mo_closed.json  Missouri from MoDOT's own map service: line conditions + closures (OWNER D54)
   mn_events.json                MnDOT (511mn.org) closures and crashes statewide (same endpoint; slimmed by mn_events.slim)
   wsdot_road_alerts.json        WSDOT road reports, incidents, construction and closures (public ArcGIS layer, no key)
   nd_roads.json, nd_alerts.json NDDOT road-condition segments and alerts (published GeoJSON, no key; D23; geometry and other routes dropped)
@@ -93,7 +94,7 @@ MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 51
 # call them), no faster than every 5 minutes (we run every ~15). Geometry is dropped: pages need only the attributes.
 ND_FEEDS = {"nd_roads.json": "https://travelfiles.dot.nd.gov/geojson_nc/roads.json",
             "nd_alerts.json": "https://travelfiles.dot.nd.gov/geojson_nc/alerts.json"}
-SLIM = {*ND_FEEDS, "udot_roadconditions.json", "udot_events.json", "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json", *midwest.FILES, *midwest.META_FILES, *oh_ohgo.FILES}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
+SLIM = {*ND_FEEDS, "udot_roadconditions.json", "udot_events.json", "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json", *midwest.FILES, *midwest.META_FILES, *midwest.CLOSURE_FILES, *oh_ohgo.FILES}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
 IOWA_GRAPHQL = "https://511ia.org/api/graphql"  # what 511ia.org's map reads (CARS); D13 consent covers road-condition wording
 IOWA_QUERY = ("query MapFeatures($input: MapFeaturesArgs!) { mapFeaturesQuery(input: $input) { mapFeatures "
               "{ bbox tooltip uri ... on Event { title description priority color } } error { message type } } }")
@@ -133,6 +134,7 @@ def public_feeds(passes):
     # OWNER D51/D52: state hubs from Iowa DOT's Midwest winter road conditions (CC BY 4.0), one GET per state in midwest.STATES
     feeds.update({cfg["file"]: (midwest.url(st), {}) for st, cfg in midwest.STATES.items()})
     feeds.update({f: (midwest.STATES[st]["meta_url"], {}) for f, st in midwest.META_FILES.items()})  # D53: IDOT's layer time
+    feeds.update({f: (midwest.STATES[st]["closures_url"], {}) for f, st in midwest.CLOSURE_FILES.items()})  # D54: MoDOT closures
     if any(p.get("source") == "nd-rcrs" for p in passes):
         feeds.update({k: (u, {}) for k, u in ND_FEEDS.items()})
     return feeds
@@ -177,6 +179,8 @@ def slim(fname, body, routes):
         return json.dumps(oh_ohgo.slim(fname, d), separators=(",", ":")).encode()
     if fname in midwest.META_FILES:
         return json.dumps(midwest.slim_meta(d), separators=(",", ":")).encode()
+    if fname in midwest.CLOSURE_FILES:  # D54 Missouri: no staff ids, no private sentences
+        return json.dumps(midwest.slim_closures(d), separators=(",", ":")).encode()
     feats = d.get("features") or []
     for f in feats:
         f.pop("geometry", None)
