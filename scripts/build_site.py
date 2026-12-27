@@ -2324,6 +2324,7 @@ def mdt_status(run_dir, p):
 
 UDOT_WAYS = {"EB": "eastbound", "WB": "westbound", "NB": "northbound", "SB": "southbound"}
 UDOT_NONE = re.compile(r"(no report|none|unknown|n/?a)?", re.I)  # words that say nothing about the road
+UDOT_SHUT = re.compile(r"\s*closed\.?\s*", re.I)  # UDOT's RoadCondition word for a closed direction
 UDOT_RWIS_MAX = timedelta(hours=2)  # a sensor reading older than this is left out (Soldier Summit's was weeks old on 2026-12-25)
 # UDOT stamps all ~280 segments at once and watches its site only on weekdays 7 am-6 pm (its disclaimer): on 2026-12-25 every
 # segment said "Dry" from one 08:09Z stamp while the Alta camera showed snow. An older stamp is no current report, never clear.
@@ -2426,7 +2427,11 @@ def udot_status(run_dir, p, now=None):
               "way": " and ".join(dict.fromkeys(ways)) if ways and len(ways) < len(rows) and all(
                   txt(r.get("Restriction")).lower() == "none" for r, (w, _) in zip(rows, udot_ways(rows, "Restriction"))
                   if UDOT_NONE.fullmatch(w)) else ""}
-    return {"road": road, "weather": udot_said(rows, "WeatherCondition"), "temp": "", "restrictions": restr, "udot_q": quoted,
+    # closed in some directions while every other direction reports a road: say which ("Closed eastbound"), as for ODOT's one_way()
+    parts = udot_parts(rows, "RoadCondition")
+    shut = list(dict.fromkeys(d for w, d in parts if d and UDOT_SHUT.fullmatch(w)))
+    label = f"Closed {' and '.join(shut)}" if shut and len(parts) == len(rows) and len(shut) < len(parts) else None
+    return {"road": road, "weather": udot_said(rows, "WeatherCondition"), "temp": "", "restrictions": restr, "udot_q": quoted, "label": label,
             "where": p["udot_road"].get("search", ""),
             # UDOT's text report filtered to this segment's name, as for Idaho 511 (same 511 software)
             "link": "https://www.udottraffic.utah.gov/roadconditions?search=" + quote(p["udot_road"]["search"]) if p["udot_road"].get("search") else None,
@@ -4094,7 +4099,8 @@ def water_lines(st, nxt, dot):
 
 def water_tag(st, nxt):
     """Board row: the same, short. A row without a label of its own already shows the report's words."""
-    own = water_said(st) if (st or {}).get("label") or water_in((st or {}).get("road") or "") != water_said(st) else ""
+    # a Utah row shows UDOT's words even with a label ('Closed eastbound'), so its water is already there (no direction inside quotes)
+    own = water_said(st) if ((st or {}).get("label") and not udot_one_way(st)) or water_in((st or {}).get("road") or "") != water_said(st) else ""
     up = "; ".join(w for w, _ in water_next(nxt))
     return "".join(f'<span class="pass-row__chains">{e(t)}</span>' for t in
                    ([f"Water on the road: {alert_quote({'msg': own}, 110)}"] if own else []) + ([f"Water on the road up: {up}"] if up else []))
@@ -4768,16 +4774,32 @@ def ends_shut(run_dir, p, passes):
     return out
 
 
-def alerts_open(found, level, road, state, why="", said=None):
-    """The "open?" answer of a Washington, Oregon or Idaho pass: the agency's alerts first (minutes old), then its report (often hours old).
-    why: in words, that there is no report; then the list alone answers."""
+def udot_closed(st):
+    """("Closed eastbound" or "Closed", 'UDOT: eastbound \u201cClosed\u201d; westbound \u201cDry\u201d') for a closed Utah pass: UDOT's words in
+    its quotes and our direction words outside them (reviewer P3 2026-12-25: the answer read 'UDOT: \u201cClosed (eastbound); Dry (westbound)\u201d').
+    None for any other report."""
+    uq = (st or {}).get("udot_q") or {}
+    if not uq.get("road"):
+        return None
+    lb = st.get("label") or ""
+    return lb if lb.startswith("Closed") else "Closed", f"UDOT: {uq['road']}"
+
+
+def udot_one_way(st):
+    """A Utah pass closed in some directions only ('Closed eastbound'): its board row keeps UDOT's words for the open way."""
+    return bool((st or {}).get("udot_q")) and ((st or {}).get("label") or "").startswith("Closed ")
+
+
+def alerts_open(found, level, road, state, why="", said=None, uq=None):
+    """The "open?" answer of a Washington, Oregon, Idaho or Utah pass: the agency's alerts first (minutes old), then its report (often hours old).
+    why: in words, that there is no report; then the list alone answers. uq: the Utah status dict; its closed answer comes from udot_closed() (our directions outside UDOT's quotes)."""
     dot, report = AGENCY[state], "pass report" if state == "WA" else "road report"
     if full := wa_alerts.shut(found):
         return wa_alerts.label(found), f"{dot} alert: " + ". Also: ".join(f"{alert_quote(r)} ({alert_meta(r, found)})" for r in full[:SHUT_MAX])
     if level == "closed":
         if said:  # the closure's own sentences; the road surface is the answer further down
             return (f'Closed {said["way"]}' if said["way"] else "Closed"), f'{dot}\u2019s pass report: {said_quote(said["shut"], 420)}'
-        return "Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure."
+        return udot_closed(uq) or ("Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure.")
     note, quiet = (said or {}).get("note"), (said or {}).get("quiet") or (said or {}).get("when") == "ahead"
     gives = " gives notice" if (said or {}).get("notice") else ""
     said = why or f"{dot}'s {report} doesn't mention a closure"
@@ -4872,7 +4894,7 @@ def answers(st, level, state):
     if (lcs := st.get("lcs")) and (shut := closures.label(lcs)):  # Caltrans's lane closure list (closures.py), before the chain codes
         opened = (shut, "Caltrans\u2019s lane closure list, " + list_time(lcs) + ": " + shut_words(st))
     elif "alerts" in st:
-        opened = alerts_open(st["alerts"], level, road, state, said=st.get("said"))
+        opened = alerts_open(st["alerts"], level, road, state, said=st.get("said"), uq=st)
         opened = with_ends(opened, st)
         if gone := st.get("dropped"):
             opened = (opened[0], f'{opened[1]} {dropped_words(gone)}. Its newest report no longer has it and gives no reason.')
@@ -4884,7 +4906,7 @@ def answers(st, level, state):
     elif (hw := st.get("hw")) and hw["shut"]:  # Caltrans's highway text, where it writes storm closures (ca_roads.py)
         opened = (st.get("label") or "Closed", f"Caltrans\u2019s highway report, {hw_time(hw)}: " + ". ".join(hw_said(x) for x in hw["shut"][:2]))
     elif level == "closed":
-        opened = ("Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure.")
+        opened = udot_closed(st) or ("Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure.")
     elif chain_feed and lcs and lcs["ok"]:  # never "open": a sudden storm or crash closure may not be on the list
         opened = ("No full closure listed", f"Caltrans\u2019s lane closure list, {list_time(lcs)}, has none on {lcs['road']}. " + hw_none(st))
     elif chain_feed:
@@ -5284,7 +5306,8 @@ def last_report_words(r):
     if len(road) > 140:
         road = road[:140].rsplit(" ", 1)[0] + "\u2026"
     label = r.get("lb") or LEVELS[r["lv"]][1]
-    out = f"\u201c{road}\u201d" if road else label.lower()
+    rq = (r.get("rq") or "").strip()  # UDOT: its words quoted, our directions outside (udot_quoted); kept only whole (<= 200)
+    out = rq or (f"\u201c{road}\u201d" if road else label.lower())
     if r["lv"] == "closed" and "clos" not in out.lower():
         out = f"closed, {out}"
     ch = r.get("cx") or r.get("ch")
@@ -8050,6 +8073,7 @@ def build():
                # the rows keep the words they always had, so the lane closure list (2026-12-18) does not read as a change of the report
                "op": ("Unknown" if alerts_of(st) else ans.get("Open?")) if not st else ans.get("Open?") if p["state"] not in ("CA", "WA", "OR", "ID") else "Closed" if level == "closed" else "Not in this feed" if p["state"] == "CA" else "No closure reported", "ch": chain_key(ans.get("Chains?")), "cx": ans.get("Chains?"),
                "sn": ans.get("Snow on the road?"), "wa": water_said(st)[:200], "road": ((st or {}).get("road") or "")[:200],
+               **({"rq": st["udot_q"]["road"]} if st and 0 < len((st.get("udot_q") or {}).get("road") or "") <= 200 else {}),
                "up": st["updated"].isoformat() if st and st.get("updated") else None}
         hist_rows = [dict(r) for r in past.get(p["slug"], []) if r["t"] != row["t"]]
         gone = last_report(hist_rows + [dict(row, _t=fetched)]) if not st else None
@@ -8350,7 +8374,7 @@ def build():
             f'<li><a class="pass-row" href="/passes/{p["slug"]}/">{shield(p["route"])}'
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
             f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
-            f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") else e(report_words(st))}</span>'
+            f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") and not udot_one_way(st) else e(report_words(st))}</span>'
             f'{blocked_tag(st)}{notice_tag(st)}{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}{udot_time_tag(p, st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
             f'{thumb(p["slug"])}</a></li>'

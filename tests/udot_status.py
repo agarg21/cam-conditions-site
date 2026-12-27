@@ -94,5 +94,31 @@ check("hub intro names the way", b.chain_line([(dict(P, name="Parleys Canyon"), 
       '<p class="board-intro__chains">Chain or traction-tire rules or advice at 1 pass; chains required at Parleys Canyon (westbound only).</p>')
 check("no hub time off Utah", b.udot_time_tag(dict(P, state="ID"), status([seg(670, "EB"), seg(657, "WB")])), "")
 
+# Reviewer P3 2026-12-25 (fixed 2026-12-27): a one-way closure kept our direction words inside UDOT's quotes in 'Is it open?' and
+# 'Last report' ('UDOT: \u201cClosed (eastbound); Dry (westbound)\u201d') and the headline said 'Closed' for both ways
+st = status([seg(670, "EB", "Closed"), seg(657, "WB")])
+rows = {q: (a, d) for q, a, d in b.answers(st, b.classify(st), "UT")[0]}
+check("one-way closure label", (b.classify(st), st["label"]), ("closed", "Closed eastbound"))
+check("one-way closure open answer", rows["Open?"], ("Closed eastbound", "UDOT: eastbound \u201cClosed\u201d; westbound \u201cDry\u201d"))
+found = {"dot": "UDOT", "rows": [], "t": NOW, "road": "SR-210", "tz": "America/Denver"}
+check("one-way closure with UDOT's event list", b.answers(dict(st, alerts=found), "closed", "UT")[0][0][1:],
+      ("Closed eastbound", "UDOT: eastbound \u201cClosed\u201d; westbound \u201cDry\u201d"))
+st = status([seg(670, "EB", "Closed"), seg(657, "WB", "No Report")])
+check("closed one way, other way unreported: no direction claimed", (st["label"], b.answers(st, "closed", "UT")[0][0][1:]),
+      (None, ("Closed", "UDOT: eastbound \u201cClosed\u201d")))
+st = status([seg(670, "EB", "Closed"), seg(657, "WB", "Closed")])
+check("closed both ways", (st["label"], b.answers(st, "closed", "UT")[0][0][1:]), (None, ("Closed", "UDOT: \u201cClosed\u201d")))
+row = {"lv": "closed", "lb": "Closed eastbound", "road": "Closed (eastbound); Dry (westbound)", "cx": "None reported",
+       "rq": "eastbound \u201cClosed\u201d; westbound \u201cDry\u201d"}
+check("last report keeps UDOT's quotes", b.last_report_words(row), "eastbound \u201cClosed\u201d; westbound \u201cDry\u201d")
+check("last report of an older row (no rq)", b.last_report_words(dict(row, rq=None)), "\u201cClosed (eastbound); Dry (westbound)\u201d")
+st = status([seg(670, "EB", "Closed"), seg(657, "WB", "Standing Water")])
+check("one-way closure: board keeps UDOT's words for the open way (water not re-quoted)", b.water_tag(st, None), "")
+P["udot_road"]["segs"].append("1")
+check("same-direction closed segments named once", status([seg(670, "EB", "Closed"), seg(657, "EB", "Closed"), seg(1, "WB")])["label"],
+      "Closed eastbound")
+P["udot_road"]["segs"].remove("1")
+check("other states unchanged", b.answers({"road": "Closed", "restrictions": []}, "closed", "MT")[0][0][1:], ("Closed", "MDT: \u201cClosed\u201d"))
+
 print(f"udot_status: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)
