@@ -188,7 +188,24 @@ for said, want in [(MOGUL, (False, True)), ("Is closed to vehicles towing traile
                    ("Is closed to all eastbound vehicles and trucks", (True, False)),
                    ("Is closed to light vehicles and trucks", (True, False)),
                    ("Is closed to all trucks and buses and everybody", (True, False)),
-                   ("Is closed to trucks and anyone", (True, False))]:
+                   ("Is closed to trucks and anyone", (True, False)),
+                   # reviewer P3 2026-12-27: a comma list naming cars is every car; a capitalised class word is a place
+                   ("Is closed to trucks, cars and buses from A to B", (True, False)),
+                   ("Is closed to trucks, buses, and passenger vehicles at Truckee", (True, False)),
+                   ("Is closed to trucks, light vehicles and RVs", (True, False)),
+                   ("Is closed to trailers, motorhomes and RVs from Kyburz to Meyers", (False, True)),
+                   ("Is closed to trucks, traffic is being turned around at Truckee", (True, False)),
+                   ("Is closed to trucks, and to all westbound traffic", (True, False)),
+                   ("Is closed to trucks, and all traffic is being held at Kingvale", (True, False)),
+                   ("Is closed to trucks, pickups, cars and buses", (True, False)),
+                   ("Is closed to trucks, all vehicles are being turned around", (True, False)),
+                   ("Is closed to trucks, and closed to all vehicles at X", (True, False)),
+                   ("Is closed to trucks, commercial vehicles and RVs from A to B", (False, True)),
+                   ("Is closed to trucks, chains required for others", (False, True)),
+                   ("Is closed to trucks, 5 mi west of Reno", (False, True)),
+                   ("Is closed to Commercial Row", (True, False)),
+                   ("Is closed to Trailer Park Rd - Due to a crash", (True, False)),
+                   ("Is closed to RVs from A to B", (False, True))]:
     check(f"some: {said[:50]}", (c.shut({"said": said}), c.some({"said": said})), want)
 I80M = I80.replace("</p>\n</p>", f"</p>\n<p>\n{MOGUL}\n</p>\n</p>")
 d3 = c.parse(page(I80M.replace("Is closed from Colfax (Placer Co) to the Nevada State Line - Due to spin outs - Motorists are advised to use an alternate route",

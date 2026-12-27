@@ -37,7 +37,8 @@ WINTER = re.compile(r"\bfor the winter\b|\bwinter closure\b", re.I)  # Monitor P
 # after "closed to", up to the first place, reason or clause, must name vehicles and nothing that is all traffic; anything else
 # (all traffic, westbound traffic, through traffic, the public, cars, "and to all other traffic") stays a closure.
 SOME_TO = re.compile(r"^(?:(?:I|US|SR) \d+ )?(?:(?:north|south|east|west)bound (?:traffic |lanes )?)?(?:is|are) closed to (.*)", re.I)
-SOME_END = re.compile(r" - |\b(?:from|at|between|due|because|near|of|until|for|in|on|while)\b|[,;.:(]", re.I)
+SOME_STOP = re.compile(r" - |\b(?:from|at|between|due|because|near|of|until|for|in|on|while)\b|[;.:(]", re.I)  # commas: some_what()
+LIST_VERB = re.compile(r"\b(?:is|are|was|were|be|being|been|will|use|expect|turned|diverted|detoured|held|escorted)\b", re.I)
 SOME_CLASS = re.compile(r"\b(?:trucks?|tractors?|tractor-semitrailers?|semi-?trailers?|semis|trailers?|towing|doubles|commercial|rvs?|"
                         r"motorhomes?|buses|oversized?|high[- ]profile|big rigs?|campers?|axles?)\b", re.I)
 SOME_ALL = re.compile(r"traffic|motorists?|public|travel|vehicular|motor vehicles|passenger|cars?\b|autos?|other|emergency|everyone|everybody|everything|anyone|anybody|"
@@ -93,14 +94,30 @@ def shut(x):
     return bool(SHUT.match(x["said"])) and not NOT_NOW.search(x["said"]) and not some(x)
 
 
+def some_what(rest):
+    """The words after "closed to", up to the first place, reason or clause. A comma list of vehicles stays whole ("trucks, cars
+    and buses" is every car too, reviewer P3 2026-12-27), and any comma part naming all traffic counts ("trucks, and to all
+    westbound traffic", "trucks, traffic is being held": a closure, the safer reading). Other parts ("5 mi west") are left out."""
+    parts = SOME_STOP.split(rest, 1)[0].split(",")
+    what = parts[0]
+    for part in parts[1:]:
+        first = " ".join(re.sub(r"^\s*(?:and|or|&)\s+(?:to\s+)?", "", part).split()[:3])
+        if SOME_ALL.search(part) or re.search(r"\bvehicles?\b", SOME_VEH.sub(" ", part), re.I) or (not LIST_VERB.search(part) and (SOME_CLASS.search(first) or re.search(r"\bvehicles?\b", first, re.I))):
+            what += "," + part
+    return what
+
+
 def some(x):
     """Closed now to a class of vehicles only (trucks towing doubles, vehicles towing trailers): the road is open to the rest."""
     m = SOME_TO.match(x["said"])
     if not m or NOT_NOW.search(x["said"]):
         return False
-    what = SOME_END.split(m.group(1), 1)[0]
+    what = some_what(m.group(1))
     bare = re.search(r"\bvehicles?\b", SOME_VEH.sub(" ", what), re.I)  # "vehicles and trucks": every vehicle
-    return bool(SOME_CLASS.search(what)) and not SOME_ALL.search(what) and not bare
+    # Caltrans writes vehicle classes in lower case (mixed-case text, read 2026-12-27); a capitalised one is a place ("Is closed
+    # to Commercial Row"), so a closure. Were Caltrans to write in capitals again, every "closed to" would read as a closure.
+    cls = any(w.group(0)[0].islower() or re.fullmatch(r"RVs?", w.group(0)) for w in SOME_CLASS.finditer(what))
+    return cls and not SOME_ALL.search(what) and not bare
 
 
 def winter(x):
