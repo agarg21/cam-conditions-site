@@ -143,7 +143,7 @@ check(m.slim_meta({"editingInfo": {"lastEditDate": 1798193595651, "dataLastEditD
 check(m.META_FILES, {"midwest_il_layer.json": "IL"}, "IDOT layer time file")
 
 # OWNER D54 Missouri: MoDOT's own map service (codes from modot.org/winter-road-conditions; names from config/mo-segments.json)
-for w, want in [("Mostly clear", "light"), ("Partly covered", "light"), ("Covered", "heavy"), ("Clear", "normal"),
+for w, want in [("Mostly clear", "mostly"), ("Partly covered", "light"), ("Covered", "heavy"), ("Clear", "normal"),
                 ("Closed", "closed"), ("", "unknown")]:
     check(m.level(w), want, f"MoDOT code {w!r}")
 t1 = datetime(2026, 12, 26, 8, 20, tzinfo=timezone.utc)
@@ -163,7 +163,10 @@ check(m.mo_place({"from": "Cameron", "to": "Hamilton", "counties": ["Dekalb", "C
 mt = datetime.fromisoformat(mod["per_state"]["MO"]["read"])
 sw = m.statewide(mod, "MO", mt + timedelta(minutes=5))
 check((sw["reports"], sw["none"], sw["cls"], [r["cls"] for r in sw["rows"]]),
-      (4, 0, {"normal": 1, "light": 2, "heavy": 1}, ["heavy", "light", "light"]), "MoDOT statewide: worst first, our read time")
+      (4, 0, {"normal": 1, "light": 1, "mostly": 1, "heavy": 1}, ["heavy", "light", "mostly"]),
+      "MoDOT statewide: worst first, our read time; 'mostly clear' its own class (Q5 P3 2026-12-27)")
+check([m.LEVEL_OF[k] for k in ("heavy", "light", "mostly")], ["snowice", "snowice", "caution"],
+      "MoDOT: 'mostly clear' (a small ribbon of snow) is amber, 'partly covered' and 'covered' red")
 check([r["head"] for r in sw["rows"]], ["Covered", "Partly covered", "Mostly clear"], "MoDOT: partly covered before mostly clear")
 check(m.slim({"features": [{"attributes": {"DATA_ID": 1, "ROAD_COND_CODE": "CLEAR"}}]}, )["per_state"]["MO"]["total"], 1,
       "MoDOT one line")

@@ -18,7 +18,7 @@ What the copy holds, and how a page must read it:
 
   url(st)                what collect.py asks for one state (URL: Kansas)
   slim(d)                the answer as we keep it: {"rows": [not normal], "calm": [normal, counted], "per_state": {state: {...}}}
-  level(words)           a state's words -> ('closed' | 'notravel' | 'heavy' | 'light' | 'slick' | 'normal' | 'unknown')
+  level(words)           a state's words -> ('closed' | 'notravel' | 'heavy' | 'light' | 'mostly' | 'slick' | 'normal' | 'unknown')
   statewide(d, state)    one state's hub summary: classes, rows worst first, counts of rows with no current report
 """
 import json
@@ -75,14 +75,17 @@ STATES["IL"] = {"source": "IDOT", "agency": "IDOT", "full": "Illinois Department
 # Terms: Missouri data policy (mo.gov/data-policy, read 2026-12-25/26): reuse with its disclaimer. Codes: modot.org/winter-road-conditions.
 _MODOT = "https://mapping.modot.org/arcgis/rest/services/TravelerInformation/TravelerInformationMod/MapServer"
 MO_TZ = ZoneInfo("America/Chicago")
-MO_SEV = {"MOSTLY CLEAR": 1}  # inside one class: MoDOT's 'partly covered' before its 'mostly clear'
-MO_LEVEL = {"CLEAR": "normal", "MOSTLY CLEAR": "light", "PARTLY COVERED": "light", "COVERED": "heavy", "CLOSED": "closed"}
+MO_SEV = {"MOSTLY CLEAR": 1}  # safeguard only: 'mostly clear' has its own class (after 'partly covered') since 2026-12-27
+# Q5 Missouri P3 (2026-12-27): MoDOT's 'mostly clear' (a small ribbon of snow, 50-75% clear) is its own class, amber like
+# 'wet or slippery', never the red snow/ice of 'partly covered' (50-75% covered) and 'covered'.
+MO_LEVEL = {"CLEAR": "normal", "MOSTLY CLEAR": "mostly", "PARTLY COVERED": "light", "COVERED": "heavy", "CLOSED": "closed"}
 STATES["MO"] = {"source": "MoDOT", "agency": "MoDOT", "full": "Missouri Department of Transportation",
                 "link": "https://traveler.modot.org/map/", "site": "traveler.modot.org", "own_time": False,
                 "file": "midwest_mo.json", "closures_file": "midwest_mo_closed.json", "via": "modot", "unit": "road section",
                 "no_time": True,  # MoDOT's map data carries no report time: pages give our read time and say so
-                "words": {"normal": "clear", "light": "mostly clear or partly covered", "heavy": "covered"},
-                "labels": {"light": "Snow or ice on parts of some roads"},
+                "words": {"normal": "clear", "mostly": "mostly clear", "light": "partly covered", "heavy": "covered"},
+                "labels": {"light": "Snow or ice on parts of some roads",
+                           "mostly": "Mostly clear, a small ribbon of snow on some roads"},  # MoDOT's own definition
                 "url": _MODOT + "/26/query?" + urlencode({"where": "1=1", "outFields": "DATA_ID,ROAD_COND_CODE",
                                                           "returnGeometry": "false", "resultRecordCount": "2000", "f": "json"}),
                 "closures_url": _MODOT + "/find?" + urlencode({"searchText": "CLOSED", "searchFields": "LEVEL_OF_IMPACT_CODE",
@@ -276,6 +279,7 @@ COPY_GAP = timedelta(hours=2)  # Iowa DOT re-reads every row about every 10 minu
 CLASSES = [("closed", "closed", "closed"), ("notravel", "travel not advised", "closed"),
            ("heavy", "snow or ice covering the road", "snowice"),
            ("light", "partly covered or icy spots", "snowice"),
+           ("mostly", "mostly clear", "caution"),  # MoDOT only: lanes mostly clear with a small ribbon of snow
            ("slick", "wet or slippery", "caution"), ("normal", "normal or dry", "clear")]
 ORDER = [k for k, *_ in CLASSES[:-1]] + ["unknown", "normal"]
 LEVEL_OF = {k: lv for k, _, lv in CLASSES}
@@ -302,8 +306,8 @@ def level(words):
         return "slick"
     if t == "covered":  # MoDOT's code: 75-100% covered (modot.org/winter-road-conditions)
         return "heavy"
-    if t == "mostly clear":  # MoDOT's code: lanes mostly clear with a small ribbon of snow, never normal
-        return "light"
+    if t == "mostly clear":  # MoDOT's code: lanes mostly clear with a small ribbon of snow, never normal; amber, not red
+        return "mostly"
     if re.fullmatch(r"(?:seasonal(?: roadway)? conditions|seasonal|dry|clear|normal|good|bare(?: and dry)?|dry pavement)\.?", t):
         return "normal"
     return "unknown"

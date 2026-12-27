@@ -40,5 +40,34 @@ check("I-44" in html.split("we could name on")[1][:200] and "I-70" not in html.s
 for c, want in [(None, "did not load"), ({"error": "x"}, "did not load"), ({"closures": []}, "lists no road closed")]:
     h = b.mo_closures_html(c, m.STATES["MO"], now, m.MO_TZ)
     check(want in h, f"closures {c!r}: {want}")
+
+# Q5 Missouri P3 (2026-12-27): MoDOT's 'mostly clear' (a small ribbon of snow) is amber, never the red snow/ice box
+def mo_rows(*codes):
+    rows = [{"st": "MO", "route": f"US {60 + i}", "seg": "Daviess County", "head": c.capitalize(), "desc": "", "upd": None,
+             "read": read, "code": c} for i, c in enumerate(codes)]
+    return m.statewide({"rows": rows, "per_state": {"MO": {"total": len(codes) + 2, "current": len(codes) + 2, "read": read}},
+                        "calm": [{"st": "MO", "route": "I-70", "read": read, "n": 2, "upd": None}]}, "MO", now)
+
+
+none_clo = {"closures": []}
+html, label, lv = b.midwest_hub_html(mo_rows("MOSTLY CLEAR", "MOSTLY CLEAR"), "MO", now, "", none_clo, None)
+check(lv == "caution" and 'class="verdict is-caution"' in html, f"mostly clear alone: amber verdict ({lv})")
+check(label == "Mostly clear, a small ribbon of snow on some roads", f"mostly clear alone: MoDOT's own definition ({label})")
+check("is-snowice" not in html, "mostly clear alone: nothing red (rows, chips)")
+check("mostly clear on 2 road sections" in html, "mostly clear alone: the focus line counts them")
+html, label, lv = b.midwest_hub_html(mo_rows("MOSTLY CLEAR", "PARTLY COVERED", "MOSTLY CLEAR"), "MO", now, "", none_clo, None)
+check(lv == "snowice" and label == "Snow or ice on parts of some roads", f"partly covered leads ({lv}, {label})")
+check("partly covered on 1 road section" in html and "mostly clear on 2 road sections" in html,
+      "partly covered and mostly clear counted apart in the focus line")
+check(html.index(">Partly covered<") < html.index(">Mostly clear<"), "partly covered row before mostly clear")
+segs = html.split('<ul class="segments">')[1]
+check('<li class="is-snowice"><span class="status-mark">Partly covered' in segs
+      and '<li class="is-caution"><span class="status-mark">Mostly clear' in segs, "row colours: partly covered red, mostly clear amber")
+tally = html.split('<ul class="tally">')[1].split("</ul>")[0]
+check('<li class="is-caution"><span class="status-mark">2 mostly clear' in tally
+      and '<li class="is-snowice"><span class="status-mark">1 partly covered' in tally, f"chips: {tally}")
+check(m.level("Mostly clear") == "mostly" and m.level("Partly covered") == "light", "MoDOT codes")
+for st, w in [("KS", "Icy Spots"), ("IL", "Partly Covered with ice or snow"), ("WI", "Partly covered")]:
+    check(m.level(w) == "light" and m.LEVEL_OF["light"] == "snowice", f"other states unchanged: {st} {w!r} still red")
 print("mo_hub:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)

@@ -1941,7 +1941,7 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
     n, cls, rows, total = sw["reports"], sw["cls"], sw["rows"], sw["total"]
     words = {**{k: w for k, w, _ in midwest.CLASSES}, **cfg.get("words", {})}  # IDOT's 'Clear' stays 'clear' (D53)
     unit = cfg.get("unit", "segment")
-    labels = cfg.get("labels", {})  # MoDOT's 'mostly clear' is not an icy spot (D54)
+    labels = cfg.get("labels", {})  # MoDOT's own headline words per class (D54; 'mostly' amber since 2026-12-27)
     winter = ([r for r in ((closures or {}).get("closures") or []) if r.get("kind") == "winter"]
               if cfg.get("closures_file") and not closures_late else [])  # review: an older copy never heads the verdict
     late = feed_late([cfg["file"], *([cfg["meta_file"]] if cfg.get("meta_file") else [])])
@@ -1957,6 +1957,8 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
         lv, label = "snowice", labels.get("heavy", "Snow or ice covering roads in places")
     elif cls.get("light"):
         lv, label = "snowice", labels.get("light", "Icy spots or partly covered roads in places")
+    elif cls.get("mostly"):  # MoDOT's 'mostly clear' alone (Q5 P3 2026-12-27): amber, never the red snow/ice box
+        lv, label = "caution", labels.get("mostly", "Mostly clear in places")  # review: no MoDOT meaning for another agency
     elif cls.get("slick"):
         lv, label = "caution", "Wet or slippery roads in places"
     elif cls.get("unknown"):
@@ -1976,7 +1978,7 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
                 cnt[r["head"]] = cnt.get(r["head"], 0) + 1
         said = [h.lower() for h, _ in sorted(cnt.items(), key=lambda x: -x[1])][:3]
         said_w = ", ".join(said[:-1]) + " or " + said[-1] if len(said) > 1 else "".join(said)
-        parts.append(f'{e(said_w if k in ("light", "heavy", "slick", "unknown") else words[k])} on '
+        parts.append(f'{e(said_w if k in ("light", "mostly", "heavy", "slick", "unknown") else words[k])} on '
                      f'{cls[k]} {unit}{"s" if cls[k] != 1 else ""} ({named})')
     focus = f'<p class="verdict__official">{e(ag)} reports {"; ".join(parts)}.</p>' if parts else ""
     chips = [(k, cls.get(k, 0)) for k in midwest.ORDER if cls.get(k)] + [("none", sw["none"])]
