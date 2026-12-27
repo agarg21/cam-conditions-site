@@ -379,6 +379,14 @@ def old_image(c, now):
     return bool(t) and now - t > timedelta(minutes=OLD_IMG_MIN + 1)  # the pages count whole minutes
 
 
+def pixels(im):
+    """An RGB image's pixels as a list of (r, g, b) tuples (callers convert to RGB first). Pillow 12.1 deprecated Image.getdata() (removed in Pillow 14, 2027-10-15) for
+    get_flattened_data(); the workflows install Pillow unpinned, and the placeholder checks below swallow any error, so a
+    removed getdata() would have silently turned all three card checks off. Older Pillow has only getdata()."""
+    flat = getattr(im, "get_flattened_data", None)
+    return list(flat() if flat else im.getdata())
+
+
 def caltrans_placeholder(body):
     """True when a Caltrans camera sends its text card instead of a photo ('Temporarily Unavailable', 'Down for
     Construction'): a valid 320x260 JPEG, white with dark-blue words above Caltrans' usual grey time bar, re-stamped
@@ -391,7 +399,7 @@ def caltrans_placeholder(body):
         im = Image.open(io.BytesIO(body))
         if im.size != (320, 260):
             return False
-        px = list(im.convert("RGB").crop((0, 0, 320, 225)).reduce(2).getdata())
+        px = pixels(im.convert("RGB").crop((0, 0, 320, 225)).reduce(2))
     except Exception:  # noqa: BLE001 (no Pillow, odd file): keep the image, as before
         return False
     white = sum(r > 235 and g > 235 and b > 235 for r, g, b in px) / len(px)
@@ -410,7 +418,7 @@ def odot_placeholder(body):
         im = Image.open(io.BytesIO(body))
         if im.size[0] != 328 or not 280 <= im.size[1] <= 380:
             return False
-        px = list(im.convert("RGB").crop((8, 60, 320, 260)).getdata())
+        px = pixels(im.convert("RGB").crop((8, 60, 320, 260)))
     except Exception:  # noqa: BLE001 (no Pillow, odd file): keep the image, as before
         return False
     white = sum(min(p) >= 245 for p in px) / len(px)
@@ -428,7 +436,7 @@ def wsdot_placeholder(body):
         import io
         from PIL import Image
         im = Image.open(io.BytesIO(body)).convert("RGB")
-        px = list(im.resize((160, max(115, round(160 * im.size[1] / im.size[0]))), Image.BILINEAR).crop((0, 0, 160, 115)).getdata())
+        px = pixels(im.resize((160, max(115, round(160 * im.size[1] / im.size[0]))), Image.BILINEAR).crop((0, 0, 160, 115)))
     except Exception:  # noqa: BLE001 (no Pillow, odd file): keep the image, as before
         return False
     white = sum(min(p) >= 240 for p in px) / len(px)

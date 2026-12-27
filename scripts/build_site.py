@@ -7765,8 +7765,9 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=(), nws_c
                         f'{ND_STALE_H} hours ago)' if n_old else "") + '</dd>')
     inter_html = f'<dl>{"".join(inter)}</dl>' if inter else ""
     newest = sw.get("newest")
-    old = (f' {sw["old"]} of {n} were last updated more than {sw["old_h"]} hours ago, so check the cameras and NDDOT\u2019s map '
-           f'before trusting them.' if sw["old"] else "")
+    one = sw["old"] == 1  # '1 of 749 was ... trusting it', not 'were ... them'
+    old = (f' {sw["old"]} of {n} {"was" if one else "were"} last updated more than {sw["old_h"]} hours ago, so check the cameras '
+           f'and NDDOT\u2019s map before trusting {"it" if one else "them"}.' if sw["old"] else "")
     verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="North Dakota road status now">'
                f'<p class="verdict__source">{right_now(feed_late(["nd_roads.json"]), CORRIDOR_TZ)} across {e(sname)}, from NDDOT</p>'
                f'<h2 class="verdict__label">{e(label)}</h2>{focus}{inter_html}'
