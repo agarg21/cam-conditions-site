@@ -923,6 +923,11 @@ def caltrans_status(route, cc_rows, near=None):
 CC_LEVELS = ["closed", "snowice", "caution"]  # worst first
 
 
+def count_of(n, noun, plural=None):
+    """'1 more route', '3 more routes': a count with its noun in the right number (hubs said '1 more routes', 'all 1 segment')."""
+    return f"{n} {noun if n == 1 else plural or noun + 's'}"
+
+
 def txt(v):
     """Feed fields are sometimes a string, sometimes a list of strings."""
     if isinstance(v, list):
@@ -1793,7 +1798,7 @@ def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card=
             continue
         on = list(dict.fromkeys(r["route"] for r in rows if r["cls"] == k))
         named = (", ".join(f'<span class="route-name">{e(x)}</span>' for x in on[:4])
-                 + (f" and {len(on) - 4} more routes" if len(on) > 4 else ""))
+                 + (f" and {count_of(len(on) - 4, 'more route')}" if len(on) > 4 else ""))
         parts.append(f'{e(words.get(k, "wording we can’t place"))} on {cls[k]} of {n} segment{"s" if n != 1 else ""} ({named})')
     focus = f'<p class="verdict__official">MnDOT reports {"; ".join(parts)}.</p>' if parts else ""
     inter = []  # one line per interstate page: its worst class, in MnDOT's own wording, and how many segments say it
@@ -1806,7 +1811,7 @@ def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card=
         inter.append(f'<dt><a href="{path}">{e(name)}</a></dt><dd>'
                      + (f'<strong>{e(shut[path])}</strong> (MnDOT closure list); road surface: ' if path in shut else "")
                      + (f'{e(" or ".join(said[:2]).capitalize())} on {c_k} of {tot} segment{"s" if tot != 1 else ""}' if k
-                        else f'{"normal" if path in shut else "Normal"} driving conditions on all {tot} segment{"s" if tot != 1 else ""}' if tot
+                        else f'{"normal" if path in shut else "Normal"} driving conditions on {"its only segment" if tot == 1 else f"all {tot} segments"}' if tot
                         else "Not in MnDOT’s winter driving report") + '</dd>')
     focus += f'<dl>{"".join(inter)}</dl>' if inter else ""
     chips = [(k, cls.get(k, 0)) for k in ("closed", "notravel")] + [
@@ -1839,7 +1844,7 @@ def mn_statewide_html(sw, link, cams=(), fetched=None, interstates=(), nws_card=
     seg_html = cam_html = ""
     if rows:
         seg_html = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
-                    + (f'<details class="segments-more"><summary>{len(rest)} more segments, worst first</summary>'
+                    + (f'<details class="segments-more"><summary>{count_of(len(rest), "more segment")}, worst first</summary>'
                        f'<ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else ""))
     shown, figs, pad = set(), [], 0.03  # a camera inside (or ~2 miles beyond) a not-normal segment's box, worst first
     for r in rows:
@@ -1971,7 +1976,7 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
             continue
         on = list(dict.fromkeys(r["route"] for r in rows if r["cls"] == k))
         named = (", ".join(f'<span class="route-name">{e(x)}</span>' for x in on[:5])
-                 + (f" and {len(on) - 5} more routes" if len(on) > 5 else ""))
+                 + (f" and {count_of(len(on) - 5, 'more route')}" if len(on) > 5 else ""))
         cnt = {}
         for r in rows:
             if r["cls"] == k:
@@ -2061,7 +2066,7 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
     seg = ""
     if rows:
         seg = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
-               + (f'<details class="segments-more"><summary>{sum(r["n"] for r in rest)} more {unit}s, worst first</summary>'
+               + (f'<details class="segments-more"><summary>{count_of(sum(r["n"] for r in rest), "more " + unit)}, worst first</summary>'
                   f'<ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else ""))
     if cfg.get("legend") and (rows or cfg.get("closures_file")):
         seg += f'<p class="note">{cfg["legend"]}</p>'
@@ -2541,7 +2546,7 @@ def idaho_up(run_dir, p, roads):
             x.update(hot=True, word=r["cat"])
         out.append(x)
     if len(found["rows"]) > CLOSURES_MAX:
-        out.append(dict(base, line=f'{len(found["rows"]) - CLOSURES_MAX} more events on {road}: see Idaho 511'))
+        out.append(dict(base, line=f'{count_of(len(found["rows"]) - CLOSURES_MAX, "more event")} on {road}: see Idaho 511'))
     if not shut and not maybe:
         out.append(dict(base, line=f"No closure listed: Idaho 511\u2019s event list, checked {hm(found['t'], found['tz'], True)}, has none on {road}"
                         + (" right now; one is listed for other hours or days" if any(r["later"] and r["full"] for r in found["rows"]) else "")
@@ -2906,16 +2911,16 @@ def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=
         if not k_n:
             dd = "no report from MDT right now"
         elif worst in ("Road Closed", "Severe Driving Conditions"):
-            dd = "; ".join(f'{e(w)} on {iw[w]} of {k_n} sections' for w in ("Road Closed", "Severe Driving Conditions")
+            dd = "; ".join(f'{e(w)} on {iw[w]} of {count_of(k_n, "section")}' for w in ("Road Closed", "Severe Driving Conditions")
                            if iw.get(w)) + (f'; snow, ice or slush on {bad} more' if bad else "")
         elif bad:
-            dd = f'Snow, ice or slush on {bad} of {k_n} sections (worst: {e(worst)})'
+            dd = f'Snow, ice or slush on {bad} of {count_of(k_n, "section")} (worst: {e(worst)})'
         elif odd_i:
-            dd = f'wording we can’t place on {odd_i} of {k_n} sections'
+            dd = f'wording we can’t place on {odd_i} of {count_of(k_n, "section")}'
         elif worst in ("Wet", "Closed for the season"):
-            dd = f'{e(worst)} on {iw[worst]} of {k_n} sections, no snow or ice'
+            dd = f'{e(worst)} on {iw[worst]} of {count_of(k_n, "section")}, no snow or ice'
         else:
-            dd = f'Dry on all {k_n} sections MDT reports'
+            dd = f'Dry on {"the only section" if k_n == 1 else f"all {k_n} sections"} MDT reports'
         rp = (road_pages or {}).get(sh)
         anchor = (f'#{sh.lower()}' if sw.get("inter_rows", {}).get(sh) else None)
         dt = f'<a href="{rp or anchor}">{e(sh)}</a>' if rp or anchor else e(sh)
@@ -2953,7 +2958,7 @@ def mt_verdict_html(sw, link, cams=(), fetched=None, cams_page=None, road_pages=
     seg_html, cam_html, figs = "", "", []
     if rows:
         seg_html = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
-                    + (f'<details class="segments-more"><summary>{len(rest)} more sections that are not dry, worst first'
+                    + (f'<details class="segments-more"><summary>{count_of(len(rest), "more section")} that {"is" if len(rest) == 1 else "are"} not dry, worst first'
                        f'</summary><ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else "")
                     + '<p class="note">Section names as MDT publishes them; route numbers shown for interstates only.</p>')
         figs, shown = [], set()
@@ -3018,7 +3023,7 @@ def mt_statewide_html(sw, link):
     seg_html = ""
     if rows:
         seg_html = (f'<h3>Sections that are not dry, worst first</h3><ul class="segments">{"".join(li(r) for r in first)}</ul>'
-                    + (f'<details class="segments-more"><summary>{len(rest)} more sections</summary>'
+                    + (f'<details class="segments-more"><summary>{count_of(len(rest), "more section")}</summary>'
                        f'<ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else ""))
     return (f'<h2 id="statewide">Montana road conditions statewide</h2>'
             f'<p>MDT’s 511MT map splits Montana’s highways and many local roads into {n:,} road-condition sections '
@@ -3222,7 +3227,7 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
                 continue
             on = list(dict.fromkeys(r["route"] for r in rows if r["cls"] == k))
             named = (", ".join(f'<span class="route-name">{e(x)}</span>' for x in on[:4])
-                     + (f" and {len(on) - 4} more routes" if len(on) > 4 else ""))
+                     + (f" and {count_of(len(on) - 4, 'more route')}" if len(on) > 4 else ""))
             parts.append(f'{e(words.get(k, "wording we can’t place"))} on {cls[k]} of {n} segment'
                          f'{"s" if n != 1 else ""} ({named})')
         focus = (f'<p class="verdict__official">Iowa DOT reports {"; ".join(parts)}.</p>' if ks != ("unknown",) else
@@ -3237,7 +3242,7 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
         fc_html = ('<p class="verdict__stale">Iowa DOT’s 6-hour forecast mentions snow, sleet or ice on '
                    f'{sum(fcb.values())} segment{"s" if sum(fcb.values()) != 1 else ""} ('
                    + ", ".join(e(r) for r in sorted(fcb, key=lambda r: -fcb[r])[:4])
-                   + (f" and {len(fcb) - 4} more routes" if len(fcb) > 4 else "") + ").</p>")
+                   + (f" and {count_of(len(fcb) - 4, 'more route')}" if len(fcb) > 4 else "") + ").</p>")
     else:
         fc_html = ""
     inter = []  # Q40 review: one line per interstate we have a page for, its worst wording and how many segments say it
@@ -3281,7 +3286,7 @@ def ia_statewide_html(sw, link, cams=(), fetched=None, interstates=("I-80", "I-3
     seg_html = cam_html = ""
     if rows:
         seg_html = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
-                    + (f'<details class="segments-more"><summary>{len(rest)} more segments, worst first</summary>'
+                    + (f'<details class="segments-more"><summary>{count_of(len(rest), "more segment")}, worst first</summary>'
                        f'<ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else ""))
         shown, figs, pad = set(), [], 0.03  # a camera inside (or ~2 miles beyond) the segment's bounding box
         for r in first:
@@ -6587,7 +6592,7 @@ def ia_hub_events_html(run_dir, tz):
     when = f" (list as of our {hm(late['t'], tz)} check)" if late and late.get("shown") and late.get("t") else ""
     first, more = found[:6], found[6:]
     lis = "".join(ia_event_li(route, r, tz) for route, r in first)
-    more_html = (f'<details class="segments-more"><summary>{len(more)} more closures and incidents</summary>'
+    more_html = (f'<details class="segments-more"><summary>{count_of(len(more), "more closure or incident", "more closures and incidents")}</summary>'
                  f'<ul class="checklist">{"".join(ia_event_li(route, r, tz) for route, r in more)}</ul></details>' if more else "")
     counted = ([f'{other} other highway event{"s" if other != 1 else ""} (lane, shoulder and ramp closures, road work, limits)']
                if other else []) + ([f'{streets} on city and county streets'] if streets else [])
@@ -7313,7 +7318,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
         by_kind = {}
         for s_ in segs:
             by_kind.setdefault((s_["lv"], s_["kind"]), []).append(s_)
-        tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {len(segs)} segments: '
+        tally = "".join(f'<li class="{LEVELS[lv][0]}"><span class="status-mark">{len(v)} of {count_of(len(segs), "segment")}: '
                         f'{e(kind.lower())}</span></li>'
                         for (lv, kind), v in sorted(by_kind.items(), key=lambda x: tally_key(*x[0], x[1])))
         cam_html = "".join(
@@ -7786,7 +7791,7 @@ def statewide_html(sw, sname, link, cams=(), fetched=None, interstates=(), nws_c
     seg_html = cam_html = ""
     if rows:
         seg_html = (f'<h2>Worst roads first</h2><ul class="segments">{"".join(li(r) for r in first)}</ul>'
-                    + (f'<details class="segments-more"><summary>{len(rest)} more segments, worst first</summary>'
+                    + (f'<details class="segments-more"><summary>{count_of(len(rest), "more segment")}, worst first</summary>'
                        f'<ul class="segments">{"".join(li(r) for r in rest)}</ul></details>' if rest else ""))
         # Our copies of the I-94 / I-29 cameras whose milepost sits on (or within 2 miles of) one of the worst segments
         shown, figs = set(), []
