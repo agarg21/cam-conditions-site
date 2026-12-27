@@ -2075,7 +2075,7 @@ OH_WORDS = {"snowice": "reading snow or ice", "watch": "with an ice or snow watc
             "clear": "reading dry"}  # our words for the tally chips; each row quotes ODOT's own sensor word
 
 
-def ohio_hub_html(sw, fetched, nws_card="", road=None, roads_html=""):
+def ohio_hub_html(sw, fetched, nws_card="", road=None, roads_html="", road_pages=None):
     """/states/ohio/ (OWNER D54, Ohio build 1b): ODOT publishes no statewide road-conditions report, so the page says so and
     shows what ODOT does publish through OHGO: road closures in ODOT's own sentences, then its road-weather (RWIS) sensor
     readings, worst first, as point readings with ODOT's time ('Unknown' or older than 3 h = no current reading, never dry).
@@ -2194,9 +2194,52 @@ def ohio_hub_html(sw, fetched, nws_card="", road=None, roads_html=""):
                + (f'<details class="segments-more"><summary>{len(rest)}{" more" if first else ""} sensor site{"s" if len(rest) != 1 else ""}'
                   f'{(", all dry" if len(rest) > 1 else ", dry") if not bad[8:] else ""}</summary><ul class="segments">{"".join(li(s) for s in rest)}</ul></details>'
                   if rest else ""))
+    if sites and not road:  # persona usefulness 3 (Ohio build 1b): a driver on I-77 finds its sites without reading all of them
+        seg = (f'<h2>Road sensors, worst first</h2>'
+               + (f'<ul class="segments">{"".join(li(s) for s in bad[:8])}</ul>' if bad else
+                  f'<p class="note">Every ODOT sensor reporting now reads dry ({len(dry)} site{"s" if len(dry) != 1 else ""}).</p>')
+               + (f'<p class="note">{len(bad) - 8} more site{"s" if len(bad) > 9 else ""} that {"are" if len(bad) > 9 else "is"} not dry: '
+                  f'in the route folds below.</p>' if len(bad) > 8 else "")
+               + ohio_by_route(sites, li, road_pages or {}))
     if road and not sw["total"] and sw["wx"]:
         seg = f'<h2>Road sensors{e(scope)}</h2><p class="note">ODOT lists no road-weather sensor{e(scope)}.</p>'
     return verdict + nws_card + roads_html + inc_html + seg, label, lv
+
+
+OH_SHORT = {"snowice": "snow or ice", "watch": "ice or snow watch", "caution": "wet", "clear": "dry"}
+OH_ONE = {"snowice": "reads snow or ice", "watch": "flags an ice or snow watch", "caution": "reads wet", "clear": "reads dry"}
+
+
+def ohio_by_route(sites, li, road_pages):
+    """The Ohio hub's sensor sites grouped by route: one fold per interstate (I-70, I-71, ... I-270, I-480), then US routes
+    and state routes in one fold each, by route number; worst first inside a route. Counts in our words, rows in ODOT's."""
+    groups = {}
+    nat = lambda t: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", t or "")]  # 'CR9' before 'CR40'
+    for s in sorted(sites, key=lambda s: (oh_ohgo.route_key(s["route"]), oh_ohgo.RANK[s["lv"]], nat(s["where"]))):
+        k = oh_ohgo.route_key(s["route"])[0]
+        groups.setdefault(s["route"] if k == 0 else ("US routes", "State routes", "Other roads and sites")[k - 1], []).append(s)
+
+    def tally(rs):
+        n = {}
+        for s in rs:
+            n[s["lv"]] = n.get(s["lv"], 0) + 1
+        # persona P2: 'all dry' read as a verdict on the whole route; these are spot sensors and say so
+        if len(rs) == 1:
+            return f'1 sensor site, {OH_ONE[rs[0]["lv"]]}'
+        if list(n) == ["clear"]:
+            return f'{len(rs)} sensor sites, all read dry'
+        return (f'{len(rs)} sensor sites: '
+                + ", ".join(f"{n[k]} {OH_SHORT[k]}" for k in ("snowice", "watch", "caution", "clear") if n.get(k)))
+    blocks = []
+    for g, rs in groups.items():
+        rp = road_pages.get(g)
+        blocks.append(f'<details class="segments-more" id="{e(re.sub(r"[^a-z0-9]+", "-", g.lower()))}"><summary>{e(g)}: {tally(rs)}</summary>'
+                      f'<ul class="segments">{"".join(li(s) for s in rs)}</ul>'
+                      + (f'<p class="note"><a href="{rp}">{e(g)} in Ohio: its sensors, closures and ODOT cameras</a></p>' if rp else "")
+                      + '</details>')
+    return (f'<h2 id="by-route">Road sensors by route</h2><p class="note">Every ODOT sensor site with a reading in the last 3 hours, '
+            f'interstates first. Each reads one spot of pavement, not the whole route. Place names from ODOT’s site list, '
+            f'with its district and site codes left out; sensor names and readings are ODOT’s own.</p>{"".join(blocks)}')
 
 
 def ohgo_road_page(c, sw, cams, fetched, manifest):
@@ -8654,7 +8697,10 @@ Conditions change fast: check the official map right before you drive.</p>
             nws_card, nws_line = state_alerts_html("OH", fetched, oh_ohgo.OH_TZ, above="ODOT closures and sensor readings")
             oh_roads = (f'<h2>Interstates with ODOT cameras</h2><section class="board"><ul>{corridor_rows["OH"]}</ul></section>'
                         if corridor_rows.get("OH") else "")
-            top_html, label, lv = ohio_hub_html(sw, fetched, nws_card, roads_html=oh_roads)
+            with open(os.path.join(ROOT, "config", "corridors.json")) as f:  # the hub's route folds link our built Ohio road pages
+                oh_pages = {c["route"]: f'/roads/{c["slug"]}/' for c in json.load(f)["ready"]
+                            if c.get("source") == "ohgo" and f'/roads/{c["slug"]}/' in urls}
+            top_html, label, lv = ohio_hub_html(sw, fetched, nws_card, roads_html=oh_roads, road_pages=oh_pages)
             HUB_STATUS[path] = [lv, label]
             title = "Ohio Road Conditions Now: Closures & Road Sensors | Conditions Now"
             desc = ("Ohio road conditions right now: ODOT's road closures and its road-weather sensor readings (dry, wet, "

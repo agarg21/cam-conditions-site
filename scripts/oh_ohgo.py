@@ -259,9 +259,47 @@ def place(loc):
     """(route, 'SR-235 at SR-309', 'Hardin County') from an RWIS site's location; a location in another shape is kept whole."""
     m = _LOC.match(loc or "")
     if not m:
+        return other_place(loc)
+    county = COUNTIES.get(m.group(1))
+    # ODOT's '12.30 - - IR76 WB @ IR77 Ramp': the second dash is no part of the place (it read '- I-76 WB at ...', 2026-12-27)
+    return (route_words(m.group(2)), route_words(re.sub(r"^[-\u2013\s]+", "", m.group(3))) or None,
+            f"{county} County" if county else None)
+
+
+_LOC2 = re.compile(r"^D\d+\s+\S+\s+([A-Z]{3})(?:\s+(.*))?$")
+_HEAD = re.compile(r"^((?:I|US|SR)-\d+[A-Z]?)\b")
+# a milepost right after the route, only before a dash, 'at'/'on'/'over'/'near'/'under' or a route (review: '2.5 miles N of' is a distance)
+_MILE = re.compile(r"^((?:I|US|SR)-\d+[A-Z]?)(?:\s+[NSEW]B)?\s+\d+\.\d+(?:\s*[-\u2013]\s*|\s+(?=(?:at|on|over|near|under)\b|(?:I|US|SR)-\d))(?=\S)")
+
+
+def other_place(loc):
+    """place() for ODOT's other location shapes: 11 of 165 sites on 2026-12-27 showed whole on the hub as
+    'D06 OH104F DEL I-71 130.70 at US-36' or 'D10 OH221G HOC' (no dash after the milepost, a spaced route 'SR 2', no route).
+    District and site code dropped, the county read, the route read before the milepost (the place text after it can name another road), a milepost dropped
+    ('I-71 at US-36', 'SR-2 on Bay Bridge'); a place we still cannot read is kept whole as ODOT wrote it."""
+    m = _LOC2.match(re.sub(r"\s+", " ", (loc or "").strip()))
+    if not m:
         return None, route_words(loc) or None, None
     county = COUNTIES.get(m.group(1))
-    return route_words(m.group(2)), route_words(m.group(3)) or None, f"{county} County" if county else None
+    if not county:
+        return None, route_words(loc) or None, None
+    rest = route_words(m.group(2) or "")
+    h = _HEAD.match(rest)
+    route = h.group(1) if h else None  # the route before the milepost, as _LOC does (review: 'SR-13 12.5 I-71 ramp' is SR-13)
+    if (mm := _MILE.match(rest)) and not re.match(r"[-\u2013\s]*\d", rest[mm.end():]):  # '2.5 - 3 mi' is a range: kept whole
+        tail = re.sub(r"^[-\u2013\s]+", "", rest[mm.end():])  # ODOT's second dash (review: 'I-270 - I-270 at US-23')
+        rest = tail if _HEAD.match(tail) else f"{mm.group(1)} {tail}"
+    return route, (rest or None), f"{county} County"
+
+
+_KIND = {"I": 0, "US": 1, "SR": 2}
+
+
+def route_key(r):
+    """Natural order of Ohio routes: interstates, then US, then state routes, each by number ('I-70' before 'I-270');
+    a route we cannot read last."""
+    m = re.fullmatch(r"(I|US|SR)-(\d+)([A-Z]?)", r or "")
+    return (_KIND[m.group(1)], int(m.group(2)), m.group(3)) if m else (3, 0, r or "~")
 
 
 def sensor_level(w):

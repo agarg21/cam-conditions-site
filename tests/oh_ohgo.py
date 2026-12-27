@@ -279,5 +279,35 @@ check("road: partial kept", [r["route"] for r in r71["partial"]], ["I-71"])
 check("nothing loaded: hub still says so", (o.nothing()["wx"], o.nothing()["inc"], o.nothing()["sites"]), (False, False, []))
 check("hub unchanged by the road filter", [x["id"] for x in o.statewide(SW70, INC, NOW)["sites"]], ["8", "3", "6", "5"])
 
+# 2026-12-27: ODOT's second dash before the place ('- I-76 WB at I-77 Ramp' on the hub) and the hub's route order
+check("place, ODOT's second dash", o.place("D04 X SUM IR76 12.30 - - IR76 WB @ IR77 Ramp"), ("I-76", "I-76 WB at I-77 Ramp", "Summit County"))
+check("place, en dash", o.place("D04 X SUM IR76 12.30 - \u2013 IR76 WB @ IR77 Ramp")[1], "I-76 WB at I-77 Ramp")
+check("place, plain unchanged", o.place("D01 OH002F HAR SR235 16.00- SR235 @ SR309")[1], "SR-235 at SR-309")
+# 2026-12-27: 11 live sites showed ODOT's codes whole ('D06 OH104F DEL I-71 130.70 at US-36'); the hub's strings as shown, and spaced routes
+for loc, want in (("D03 OH142F ERI SR-2 01.11- SR-2 on Bay Bridge", ("SR-2", "SR-2 on Bay Bridge", "Erie County")),
+                  ("D03 OH142F ERI SR 2 01.11- SR 2 on Bay Bridge", ("SR-2", "SR-2 on Bay Bridge", "Erie County")),
+                  ("D04 OH082F TRU I-80 EB at I-80 & US-62", ("I-80", "I-80 EB at I-80 & US-62", "Trumbull County")),
+                  ("D05 OH013 KNO SR-13 mm 3.66", ("SR-13", "SR-13 mm 3.66", "Knox County")),
+                  ("D06 OH104F DEL I-71 130.70 at US-36", ("I-71", "I-71 at US-36", "Delaware County")),
+                  ("D06 OH104F DEL IR 71 130.70 @ US 36", ("I-71", "I-71 at US-36", "Delaware County")),
+                  ("D09 OH219F SCI  SR-823 over Lucasville-Minford Rd.", ("SR-823", "SR-823 over Lucasville-Minford Rd.", "Scioto County")),
+                  ("D10 OH033F HOC US-33 at Hocking County Garage", ("US-33", "US-33 at Hocking County Garage", "Hocking County")),
+                  ("D10 OH221G HOC", (None, None, "Hocking County")),
+                  ("D12 OH194F LAK I-90 EB 195.6- I-90 at SR-615", ("I-90", "I-90 at SR-615", "Lake County")),
+                  ("D12 OH211F LAK I-90 WB at OH86 (Painesville Warren Rd)", ("I-90", "I-90 WB at OH86 (Painesville Warren Rd)", "Lake County")),
+                  ("D06 X FRA IR 270 12.50 - - IR 270 @ US 23", ("I-270", "I-270 at US-23", "Franklin County")),  # review P2: second dash
+                  ("D06 X DEL I-71 SB 1.5 - - I-71 @ US 36", ("I-71", "I-71 at US-36", "Delaware County")),
+                  ("D05 OH013 KNO SR 13 2.5 miles N of Mt Vernon", ("SR-13", "SR-13 2.5 miles N of Mt Vernon", "Knox County")),  # a distance
+                  ("D05 OH013 KNO SR-13 2.50 mi N of SR-3", ("SR-13", "SR-13 2.50 mi N of SR-3", "Knox County")),
+                  ("D05 OH013 KNO SR-13 2.50 over Kokosing River", ("SR-13", "SR-13 over Kokosing River", "Knox County")),
+                  ("D05 X KNO SR 13 12.5 I-71 ramp", ("SR-13", "I-71 ramp", "Knox County")),  # review P2: route before the milepost
+                  ("D05 X KNO SR-13 12.5- I-71 ramp", ("SR-13", "I-71 ramp", "Knox County")),
+                  ("D05 X KNO SR 13 2.5 - 3 mi N of X", ("SR-13", "SR-13 2.5 - 3 mi N of X", "Knox County")),  # a range kept whole
+                  ("D01 X ZZZ SR2 foo", (None, "D01 X ZZZ SR-2 foo", None)),          # no county we know: kept whole
+                  ("US-33 2 miles east of town", (None, "US-33 2 miles east of town", None))):
+    check(f"other place {loc!r}", o.place(loc), want)
+check("route order", sorted(["SR-2", "I-270", "US-6", "I-70", "SR-13", "I-71", None, "US-127", "I-480", "SR-2A", "CR-5"], key=o.route_key),
+      ["I-70", "I-71", "I-270", "I-480", "US-6", "US-127", "SR-2", "SR-2A", "SR-13", "CR-5", None])
+
 print(f"oh_ohgo: {bad} wrong" if bad else "oh_ohgo: all right")
 sys.exit(1 if bad else 0)
