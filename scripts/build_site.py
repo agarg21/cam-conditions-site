@@ -6054,12 +6054,13 @@ def ask_open(p):
     return p.get("ask") == "open" and p.get("webcam") and p["state"] not in NOT_CARRIED
 
 
-def open_line(st, level, state, name):
-    """The 'Is X open?' answer for the top of a page whose title asks it: the same answer as the 'open?' row further down.
-    A closed label above already says so; an answer we can't give says why."""
+def open_line(st, level, state, name, nxt=None):
+    """The 'Is X open?' answer for the top of a page whose title asks it: the same answer as the 'open?' row further down,
+    road up included (next_answers: a closed section on the road up is 'Closed on the road up', never a bare 'No closure
+    reported'; Q38 P3 2026-12-27). A closed label above already says so; an answer we can't give says why."""
     if level == "closed" or not name:
         return ""
-    row = next((r for r in answers(st, level, state)[0] if r[0] == "Open?"), None)
+    row = next((r for r in next_answers(nxt, answers(st, level, state)[0]) if r[0] == "Open?"), None)
     if not row:
         return ""
     _, a, d = row
@@ -6092,7 +6093,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
         src += f". Last one, seen {last_seen(*last, tz)}: {e(last_report_words(last[0]))}"
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
             f'<span class="statusline__src">{src} · <a href="#report">details</a></span>'
-            + (f'<span class="statusline__next">{e(opened)}</span>' if (opened := open_line(st, level, state, ask)) else "")
+            + (f'<span class="statusline__next">{e(opened)}</span>' if (opened := open_line(st, level, state, ask, nxt)) else "")
             + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
             + (f'<span class="statusline__next">{e(rule)}</span>' if (rule := next_rule_words(nxt, st, level, chains)) else "")
             + (f'<span class="statusline__next">{"Caltrans lane closure list" if shut_src(st) == "lcs" else "Caltrans highway report"}: {e(shut_words(st, True))}</span>'
