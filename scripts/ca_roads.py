@@ -15,7 +15,8 @@ One request per check for every highway we need (roadscell.php?roadnumber=80,50,
   on_pass(d, spec, now) -> {"t", "said": [statements on this pass's stretch], "shut": [those that close the road],
                             "elsewhere": [closing statements on the same highway that name none of the pass's places]} or None
   on_road(d, specs, now) -> the same over the highways of a California road page (config corridors.json "ca_roads"), with
-                            "winter": its closures "for the winter" (the lane closure list names those gates already)
+                            "winter": its closures "for the winter" (the lane closure list names those gates already),
+                            "some": its closures to some vehicles only (trucks towing doubles), which never close the road
 """
 import html as htmllib
 import re
@@ -31,6 +32,18 @@ WAY = re.compile(r"^\*\*\s*for (north|south|east|west)bound traffic:?\s*", re.I)
 # of traffic. A lane, ramp, connector, rest area or a closure at set hours each night is not "the road is closed now".
 SHUT = re.compile(r"^(?:(?:I|US|SR) \d+ )?(?:(?:north|south|east|west)bound (?:traffic |lanes )?|all lanes |both directions )?(?:is|are) closed\b", re.I)
 WINTER = re.compile(r"\bfor the winter\b|\bwinter closure\b", re.I)  # Monitor Pass, SR 203 past Mammoth: closed all season
+# Closed to a class of vehicles only ("Is closed to westbound single drive axle tractor-semitrailers towing double trailers at 5 mi
+# west of Reno /at Mogul/", I-80 on 2026-12-27): cars still go, so it is never "I-80 closed westbound". Strict: the words right
+# after "closed to", up to the first place, reason or clause, must name vehicles and nothing that is all traffic; anything else
+# (all traffic, westbound traffic, through traffic, the public, cars, "and to all other traffic") stays a closure.
+SOME_TO = re.compile(r"^(?:(?:I|US|SR) \d+ )?(?:(?:north|south|east|west)bound (?:traffic |lanes )?)?(?:is|are) closed to (.*)", re.I)
+SOME_END = re.compile(r" - |\b(?:from|at|between|due|because|near|of|until|for|in|on|while)\b|[,;.:(]", re.I)
+SOME_CLASS = re.compile(r"\b(?:trucks?|tractors?|tractor-semitrailers?|semi-?trailers?|semis|trailers?|towing|doubles|commercial|rvs?|"
+                        r"motorhomes?|buses|oversized?|high[- ]profile|big rigs?|campers?|axles?)\b", re.I)
+SOME_ALL = re.compile(r"traffic|motorists?|public|travel|vehicular|motor vehicles|passenger|cars?\b|autos?|other|emergency|everyone|everybody|everything|anyone|anybody|"
+                      r"\bbut\b|including|\bevery|\bany\b|users|drivers|both directions|bound and|except|non-|local|residents|pedestrians", re.I)
+# "vehicles" counts as a class only with a class word before it ("commercial vehicles") or "towing"/"pulling" after it
+SOME_VEH = re.compile(r"\b(?:commercial|oversized?|high[- ]profile|recreational|heavy|large) vehicles?\b|\bvehicles? (?:towing|pulling)\b", re.I)
 NOT_NOW = re.compile(r"\b(?!24 hrs)\d{4} hrs\b|\beach (?:night|morning|day|evening)\b|\bnightly\b|\bconnector\b|\bramps?\b|\brest area\b|\bvista point\b",
                      re.I)
 
@@ -75,8 +88,19 @@ def parse(page, tz):
 
 
 def shut(x):
-    """True when the statement says the road itself is closed now (not a lane, a ramp, or a closure at set hours)."""
-    return bool(SHUT.match(x["said"])) and not NOT_NOW.search(x["said"])
+    """True when the statement says the road itself is closed now (not a lane, a ramp, a closure at set hours, or one to some
+    vehicles only)."""
+    return bool(SHUT.match(x["said"])) and not NOT_NOW.search(x["said"]) and not some(x)
+
+
+def some(x):
+    """Closed now to a class of vehicles only (trucks towing doubles, vehicles towing trailers): the road is open to the rest."""
+    m = SOME_TO.match(x["said"])
+    if not m or NOT_NOW.search(x["said"]):
+        return False
+    what = SOME_END.split(m.group(1), 1)[0]
+    bare = re.search(r"\bvehicles?\b", SOME_VEH.sub(" ", what), re.I)  # "vehicles and trucks": every vehicle
+    return bool(SOME_CLASS.search(what)) and not SOME_ALL.search(what) and not bare
 
 
 def winter(x):
@@ -114,7 +138,8 @@ def on_road(d, specs, now):
         return [dict(x, hwy=g["hwy"]) for g in got for x in g[k]]
     closing = every("shut")
     return {"t": min(g["t"] for g in got), "said": every("said"), "hwys": [g["hwy"] for g in got],
-            "shut": [x for x in closing if not winter(x)], "winter": [x for x in closing if winter(x)], "elsewhere": every("elsewhere")}
+            "shut": [x for x in closing if not winter(x)], "winter": [x for x in closing if winter(x)], "elsewhere": every("elsewhere"),
+            "some": [x for x in every("said") if some(x)]}
 
 
 def route(hwy):

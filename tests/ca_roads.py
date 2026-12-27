@@ -144,6 +144,60 @@ check("stretch, Caltrans's county and slashes tidied", c.stretch({"said": "Is cl
 check("stretch, set hours give none", c.stretch({"said": "Is closed from 2200 hrs to 0600 hrs from Kyburz to Strawberry"}), "")
 check("route names", [c.route(h) for h in ("I 80", "I 5", "US 50", "SR 89")], ["I-80", "I-5", "US 50", "SR 89"])
 
+# Closed to some vehicles only (I-80 at Mogul, 2026-12-27 02:15 AM: the I-80 California page, Lake Tahoe page and home board said
+# 'I-80 closed westbound' / 'Road closed? Yes' while cars went over Donner on R-2)
+MOGUL = ("Is closed to westbound single drive axle tractor-semitrailers towing double trailers at 5 mi west of Reno /at Mogul/ "
+         "(Washoe Co) - Due to snow - Single drive axle tractor-semitrailers towing doubles are being turned around")
+for said, want in [(MOGUL, (False, True)), ("Is closed to vehicles towing trailers from Colfax to Truckee", (False, True)),
+                   ("Is closed to trucks and RVs from Kyburz to Meyers - Due to high winds", (False, True)),
+                   ("Westbound traffic is closed to all commercial vehicles at Truckee", (False, True)),
+                   ("Is closed to all traffic from Colfax to Truckee", (True, False)),
+                   ("Is closed to through traffic from Kyburz to Meyers", (True, False)),
+                   ("Is closed to westbound traffic from Colfax to Truckee - Due to trucks spinning out", (True, False)),
+                   ("Is closed to all vehicles from Colfax to Truckee", (True, False)),
+                   ("Is closed to motorists from A to B - Due to an overturned truck", (True, False)),
+                   ("Is closed from Colfax to Truckee - Due to jackknifed trailers", (True, False)),
+                   ("Is closed to trucks from 2200 hrs to 0500 hrs at Kingvale", (False, False)),
+                   ("Is closed to big rig trucks at Truckee", (False, True)),
+                   # reviewer 2026-12-27: a truck that caused a full closure is not the class it is closed to
+                   ("Is closed to all eastbound and westbound traffic due to an overturned truck", (True, False)),
+                   ("Is closed to eastbound and westbound traffic, trucks are being turned around", (True, False)),
+                   ("Is closed to both directions of traffic due to an overturned truck", (True, False)),
+                   ("Is closed to all vehicular traffic due to an overturned truck", (True, False)),
+                   ("Is closed to all non-emergency traffic due to a jackknifed truck", (True, False)),
+                   ("Is closed to through-traffic due to a jackknifed truck", (True, False)),
+                   ("Is closed to vehicles due to a jackknifed tractor-semitrailer", (True, False)),
+                   ("Is closed to all motor vehicles due to jackknifed trucks", (True, False)),
+                   ("Is closed to the motoring public due to a truck fire", (True, False)),
+                   ("Is closed to public traffic due to a truck fire", (True, False)),
+                   ("Is closed to all except emergency vehicles due to a jackknifed truck", (True, False)),
+                   ("Is closed to vehicles towing trailers and to all other traffic", (True, False)),
+                   ("Is closed to trucks and to all other traffic from A to B", (True, False)),
+                   ("Is closed to passenger vehicles and trucks from A to B", (True, False)),
+                   ("Is closed to cars and trucks from A to B", (True, False)),
+                   ("Is closed to all vehicles towing trailers from A to B", (False, True)),
+                   ("Is closed to all commercial vehicles at Truckee", (False, True)),
+                   ("Is closed to all but trucks with chains", (True, False)),
+                   ("Is closed to all but escorted commercial vehicles", (True, False)),
+                   ("Is closed to everything but escorted trucks", (True, False)),
+                   ("Is closed to every vehicle including trucks", (True, False)),
+                   ("Is closed to all users including trucks", (True, False)),
+                   ("Is closed to any vehicle or truck", (True, False)),
+                   ("Is closed to vehicles and trucks", (True, False)),
+                   ("Is closed to trucks and vehicles", (True, False)),
+                   ("Is closed to all eastbound vehicles and trucks", (True, False)),
+                   ("Is closed to light vehicles and trucks", (True, False)),
+                   ("Is closed to all trucks and buses and everybody", (True, False)),
+                   ("Is closed to trucks and anyone", (True, False))]:
+    check(f"some: {said[:50]}", (c.shut({"said": said}), c.some({"said": said})), want)
+I80M = I80.replace("</p>\n</p>", f"</p>\n<p>\n{MOGUL}\n</p>\n</p>")
+d3 = c.parse(page(I80M.replace("Is closed from Colfax (Placer Co) to the Nevada State Line - Due to spin outs - Motorists are advised to use an alternate route",
+                               "Chains are required from Colfax to the Nevada State Line")), TZ)
+r3 = c.on_road(d3, [{"hwy": "I 80", "words": ["Colfax", "Truckee", "Mogul"]}], NOW)
+check("road: Mogul doubles only -> no closure, 'some' kept", (r3["shut"], [x["way"] for x in r3["some"]], c.road_label(r3)), ([], ["westbound"], ""))
+f = c.on_pass(d3, DONNER, NOW)
+check("pass: Mogul doubles only is not 'elsewhere' nor a closure", (f["shut"], f["elsewhere"], c.label(f, "I-80")), ([], [], ""))
+
 # what the road page says (build_site.road_closures_html)
 from types import SimpleNamespace  # noqa: E402
 import build_site as b  # noqa: E402
@@ -165,6 +219,14 @@ check("road page: lane list missing, text closes", ("<strong>Yes</strong>" in to
 away = c.on_road(d2, [{"hwy": "US 50", "words": ["Meyers"]}], NOW)
 top, rest = b.road_closures_html({"lcs": []}, LCS, False, away)
 check("road page: a closure elsewhere is named, never 'none'", ("lists a closure elsewhere: US 50: \u201cIs closed from Placerville" in rest, "none either" in rest), (True, False))
+
+top, rest = b.road_closures_html({"lcs": []}, LCS, False, r3)
+check("road page: closed to some vehicles is its own row, not 'Road closed? Yes'",
+      (top, "<dt>Closed to some vehicles</dt>" in rest, "I-80 westbound: \u201cIs closed to westbound single drive axle" in rest,
+       "names no closure to other traffic" in rest, "<strong>Yes</strong>" in rest), ("", True, False, True, False))
+check("road page: way word not repeated", "I-80: \u201cIs closed to westbound single" in rest, True)
+top, rest = b.road_closures_html({"lcs": []}, None, False, r3)
+check("road page: lane list missing, some vehicles still named", ("No closure listed" in rest, "Closed to some vehicles" in rest), (True, True))
 
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)
