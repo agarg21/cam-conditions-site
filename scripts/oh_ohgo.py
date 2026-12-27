@@ -31,11 +31,38 @@ MISSING_NUM = (-9999999, -999999, -99999)
 # 'Contact: ...' / 'Crew lead: ...' with a colon: that and everything after it goes (as ut_events._CONTACT; review 2026-12-26).
 # Without a colon only a sentence that names someone after the role goes ('Crew lead Jane Doe'); 'Utility crew on scene.' stays.
 _CONTACT = re.compile(r"\s*\b(?:project |field )?(?:contacts?|crew(?: lead| chief)?|supervisor|foreman|inspector)\s*:.*$", re.I | re.S)
+# capital words after a role word in all-caps text that are not a name
+_PLAIN = ("ON", "AT", "IN", "IS", "THE", "AND", "TO", "FOR", "OF", "WILL", "HAS", "WAS", "ARE", "NEAR", "SITE", "SCENE", "ONSITE",
+          "PRESENT", "NEEDED", "REQUIRED", "WORKING", "DIRECTING", "ASSISTING", "CLOSED", "OPEN", "TRAFFIC", "LANE", "LANES", "ROAD",
+          "BRIDGE", "WORK", "CREW", "CREWS", "WITH", "FROM", "BY", "AS", "A", "AN", "NO", "NOT", "OR", "UNTIL", "DUE", "ALL",
+          "REPORTS", "REPORTED", "REPORTING", "INVESTIGATING", "ADVISES", "ADVISED", "SAYS", "STATES", "REQUESTS", "EXPECTS", "ROUTE", "US", "HWY", "MM", "SR", "IR", "CR")
 # A name is 2+ capitalised words, titles ('Mr.') and initials ('J.'), checked on a whole sentence after 'St.'/'Mr.' pieces rejoin
-# (Q5 P3 2026-12-26: 'Supervisor Mr. John Smith on site.' split at 'Mr.' passed piece by piece).
-_NAMED = re.compile(r"\b(?i:contacts?|crew lead|crew chief|supervisor|foreman|inspector)\s+(?:is\s+)?"
-                    r"(?:(?:Mrs?|Ms|Dr|[A-Z])\.?\s+|[A-Z][a-z]+\s+)+(?:[A-Z][a-z]+|[A-Z]\.)")
-_PRIVATE = re.compile(r"\(?\b\d{3}\)?[-. ]*\d{3}[-. ]?\d{4}\b|\S+@\S+|\S+\s*[\[(]at[\])]\s*\S+|https?://\S+|www\.\S+", re.I)
+# (Q5 P3 2026-12-26: 'Supervisor Mr. John Smith on site.' split at 'Mr.' passed piece by piece). A word: 'John', 'McDonald',
+# "O'Brien", 'Mary-Ann'; in all-caps text 'JOHN', "O'BRIEN".
+_ROLES = r"contacts?|crew lead|crew chief|supervisor|foreman|inspector|engineer|superintendent|coordinator|technician|manager|trooper|deputy|sergeant|officer"
+_W = r"[A-Z][a-z]*['’]?[A-Z]?[a-z]+(?:-[A-Z][a-z]+)?"
+_WW = r"[A-Z](?:['’-]?[A-Z])+"
+_NOT_PLAIN = r"(?!(?:" + "|".join(_PLAIN) + r")\b)"
+_NAMED = re.compile(r"\b(?i:" + _ROLES + r")\s+(?:is\s+)?"
+                    r"(?:(?:Mrs?|Ms|Dr|[A-Z])\.?\s+|" + _W + r"\s+)+(?:" + _W + r"|[A-Z]\.)"
+                    # a title is a name without a role word ('Mr. John Smith on site.'); 'Dr.' alone may be a Drive, so only Mr/Mrs/Ms
+                    r"|\b(?:Mrs?|Ms)\.?\s+" + _W + r"|\b(?:MRS?\.?|MS\.)\s+" + _WW +
+                    # all-caps text (MoDOT writes some so): a role word, then two capital words that are not plain words ('ON SITE')
+                    r"|\b(?:" + _ROLES.upper() + r")\s+(?:IS\s+)?" + _NOT_PLAIN + r"(?:" + _WW + r"\s+|[A-Z](?:\.\s*|\s+))"
+                    + _NOT_PLAIN + _WW + r"\b")
+# 10-digit and 7-digit phones (a NANP exchange starts 2-9), emails, '[at]' addresses, links and bare domains ('ohgo.com'; never '.us',
+# which all-caps road text can hold: 'I-70.US 40'; 'info'/'edu' lower case only: 'CLOSED.INFO TO FOLLOW'). A 7-digit number is not a
+# phone after MM/MP/mile, 'from', 'between', 'hours', 'closed' or 'open', or before 'daily', 'nightly', 'hours', a weekday or am/pm
+# ('Lane closed 900-1500 daily'); with a space or no separator only after a phone word ('Call 555 0100').
+_PRIVATE = re.compile(r"\(?\b\d{3}\)?[-. ]*\d{3}[-. ]?\d{4}\b"
+                      r"|(?<!mm )(?<!mp )(?<!mile )(?<!milepost )(?<!marker )(?<!from )(?<!between )(?<!hours )(?<!closed )(?<!open )\b[2-9]\d{2}[-.–]\d{4}\b"
+                      r"(?!\s*(?:daily|nightly|hours|hrs|weekdays|weekends|each|every|mon|tue|wed|thu|fri|sat|sun|am|pm|a\.m|p\.m)\b)"
+                      r"|\b(?:call|phone|tel|dial|text|info|information|questions|number|contact)\W{0,3}[2-9]\d{2}[-.–\s]?\d{4}\b"
+                      r"|\S+@\S+|\S+\s*[\[(]at[\])]\s*\S+|https?://\S+|www\.\S+"
+                      r"|\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|gov|net|(?-i:info|edu))\b", re.I)
+# a phone number split by a line break at a hyphen or after ')' ('614-\n555-0100', '(614)\n555-0100', '555-\n0100'): joined before the
+# sentences split, so _PRIVATE sees it whole; never at a period ('Closed on I-270.\n2026 bridge work.' stays two sentences)
+_SPLIT_PHONE = re.compile(r"\(?\b\d{3}(?:\)|-)[ \t]*\n\s*\d{3}[-.]\d{4}\b|\b\d{3}-[ \t]*\n\s*\d{4}\b")
 
 
 def feeds(key):
@@ -66,7 +93,8 @@ _TITLE_END = re.compile(r"(?:^|\s)(?:Mr|Mrs|Ms)\.$")
 def clean(text):
     """ODOT's sentence(s) without any sentence that holds a phone number, an email, a link or a named person; a sentence ODOT
     repeats word for word (case and spacing aside) is kept once, in its first place."""
-    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\s*\n\s*", _CONTACT.sub("", text or ""))]
+    text = _SPLIT_PHONE.sub(lambda m: re.sub(r"\s+", "", m.group(0)), _CONTACT.sub("", text or ""))
+    parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\s*\n\s*", text)]
     groups = []  # pieces after a short abbreviation ('St.', 'Mr.') joined to it, so 'St. Clairsville.' stays whole
     for p in filter(None, parts):
         if groups and _ABBR_END.search(groups[-1][-1]):
