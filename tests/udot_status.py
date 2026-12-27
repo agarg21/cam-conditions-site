@@ -118,6 +118,33 @@ P["udot_road"]["segs"].append("1")
 check("same-direction closed segments named once", status([seg(670, "EB", "Closed"), seg(657, "EB", "Closed"), seg(1, "WB")])["label"],
       "Closed eastbound")
 P["udot_road"]["segs"].remove("1")
+
+# Reviewer P3s 2026-12-25 (fixed 2026-12-27): the hub's 'traction tires required at' list dropped the direction; a two-way board
+# row read 'Chains and tires: UDOT: Restriction \u201c...\u201d'; two segments one way repeated their words
+tt = status([seg(670, "EB"), seg(657, "WB", "Snowy", "Snowing", "Traction Tires Required")])
+check("one-way traction answer", next(a for q, a, _ in b.answers(tt, b.classify(tt), "UT")[0] if q == "Chains?"), "Traction tires required, westbound only")
+check("hub tires list names the way", b.chain_line([(dict(P, name="Parleys Canyon"), tt, b.classify(tt))]),
+      '<p class="board-intro__chains">Chain or traction-tire rules or advice at 1 pass; traction tires required at Parleys Canyon (westbound only).</p>')
+both = status([seg(670, "EB", "Snowy", restr="Chains Required"), seg(657, "WB", "Snowy", restr="Chains Required")])
+check("two-way board row: UDOT's words, no field name", b.chain_tag(both, b.classify(both), "UT"),
+      '<span class="pass-row__chains">Chains and tires: \u201cChains Required\u201d</span>')
+check("two-way detail keeps the attribution", next(d for q, a, d in b.answers(both, b.classify(both), "UT")[0] if q == "Chains?"),
+      "UDOT: Restriction \u201cChains Required\u201d")
+mixed = status([seg(670, "EB", "Snowy", restr="Chains Required"), seg(657, "WB", "Snowy", restr="Traction Tires Required")])
+check("two different rules: both ways on the row", b.chain_tag(mixed, b.classify(mixed), "UT"),
+      '<span class="pass-row__chains">Chains and tires: eastbound \u201cChains Required\u201d; westbound \u201cTraction Tires Required\u201d</span>')
+check("one-way board row unchanged", b.chain_tag(st := status([seg(670, "EB"), seg(657, "WB", "Snowy", "Snowing", "Chains Required")]), b.classify(st), "UT"),
+      '<span class="pass-row__chains">Chains and tires: chains required, westbound only</span>')
+nr = status([seg(670, "EB", "Snowy", restr="Chains Required"), seg(657, "WB", "Snowy", restr="No Report")])
+check("other way unreported: row keeps UDOT's 'No Report', no 'only'", b.chain_tag(nr, b.classify(nr), "UT"),
+      '<span class="pass-row__chains">Chains and tires: eastbound \u201cChains Required\u201d; westbound \u201cNo Report\u201d</span>')
+P["udot_road"]["segs"].append("1")
+two = status([seg(670, "EB", "Snowy", restr="Chains Required"), seg(1, "EB", "Snowy", restr="Chains Required"), seg(657, "WB")])
+check("two segments one way: road named once", (two["road"], two["udot_q"]["road"]),
+      ("Snowy (eastbound); Dry (westbound)", "eastbound \u201cSnowy\u201d; westbound \u201cDry\u201d"))
+check("two segments one way: rule named once", two["udot_q"]["chains"],
+      "UDOT: Restriction eastbound \u201cChains Required\u201d; westbound \u201cNone\u201d")
+P["udot_road"]["segs"].remove("1")
 check("other states unchanged", b.answers({"road": "Closed", "restrictions": []}, "closed", "MT")[0][0][1:], ("Closed", "MDT: \u201cClosed\u201d"))
 
 print(f"udot_status: {'all right' if not bad else f'{bad} wrong'}")

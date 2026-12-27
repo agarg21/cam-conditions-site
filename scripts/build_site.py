@@ -2351,12 +2351,13 @@ def udot_parts(rows, field):
 def udot_said(rows, field):
     """One UDOT field over a segment's rows (one row per direction): the word once when every direction says it, else each
     direction's word with its direction ('Snowy (eastbound); Wet (westbound)'). Words as UDOT published them."""
-    return "; ".join(f"{w} ({d})" if d else w for w, d in udot_parts(rows, field))
+    return "; ".join(f"{w} ({d})" if d else w for w, d in dict.fromkeys(udot_parts(rows, field)))  # two segments one way: once
 
 
 def udot_quoted(parts):
     """UDOT's words in quotes and our direction words outside them: 'eastbound \u201cDry\u201d; westbound \u201cSnowy\u201d'."""
-    return "; ".join(f"{d} \u201c{w.strip().rstrip('.')}\u201d" if d else f"\u201c{w.strip().rstrip('.')}\u201d" for w, d in parts)
+    return "; ".join(f"{d} \u201c{w.strip().rstrip('.')}\u201d" if d else f"\u201c{w.strip().rstrip('.')}\u201d"
+                     for w, d in dict.fromkeys(parts))  # two segments one way saying the same: named once
 
 
 def udot_rwis(run_dir, p, now=None):
@@ -2420,9 +2421,12 @@ def udot_status(run_dir, p, now=None):
     limits = udot_parts(rows, "Restriction")
     every = [(w, d) for w, d in udot_ways(rows, "Restriction") if w]
     ways = [d for _, d in limits if d]
+    restr_q = udot_quoted(every if ways else limits) if limits else ""
     quoted = {"road": udot_quoted(udot_parts(rows, "RoadCondition")),
+              # the board row's chain line: UDOT's words with our direction words outside, no "UDOT: Restriction" field name
+              "restr": restr_q,
               # every direction's restriction, the ones saying "None" too, so a one-way rule reads as one way; "" when UDOT left it blank
-              "chains": ("UDOT: Restriction " + udot_quoted(every if ways else limits)) if limits else
+              "chains": ("UDOT: Restriction " + restr_q) if limits else
                         "UDOT: Restriction \u201cNone\u201d" if restr and restr[0] == ("Restrictions", "None") else "",
               # the rule holds in only some directions: the answer says which ("Required, westbound only")
               # only when every other direction says "None": a blank or "No Report" direction is not a direction without a rule
@@ -5384,7 +5388,10 @@ def chain_tag(st, level, state):
     if chain_words(ans) == (st.get("label") or "").lower() and "required" not in ans.lower():  # a rule keeps its full wording
         return ""
     # UDOT: the plain answer carries the direction ("chains required, westbound only"); its quoted detail repeats both ways
-    said = chain_words(ans) if (st.get("udot_q") or {}).get("way") else detail if len(detail) <= 110 else ans.lower()
+    # UDOT both ways: its words as other agencies' rows show them ('\u201cChains Required\u201d'), not 'UDOT: Restriction \u201c...\u201d'
+    uq = st.get("udot_q") or {}
+    said = (chain_words(ans) if uq.get("way") else uq["restr"] if uq.get("restr") and len(uq["restr"]) <= 110
+            else detail if len(detail) <= 110 else ans.lower())
     return f'<span class="pass-row__chains">Chains and tires: {e(said)}</span>'
 
 
@@ -5400,7 +5407,7 @@ def chain_line(items):
                       f" ({m[1]})" if (m := re.match(r"Required, (except .*)", a)) else "")
     way = lambda a: f" ({m[0][2:]})" if (m := ONE_WAY.search(a)) else ""  # UDOT: "Parleys Canyon (westbound only)"
     must = [short(q) + note(ONE_WAY.sub("", a)) + way(a) for q, a in rules if chain_key(a) in ("Required", "Required for some vehicles")]
-    tires = [short(q) for q, a in rules if a.startswith("Traction tires required")]
+    tires = [short(q) + way(a) for q, a in rules if a.startswith("Traction tires required")]  # UDOT: "(westbound only)" here too
     out = f'Chain or traction-tire rules or advice at {n} pass{"es" if n > 1 else ""}'
     for what, at in (("chains", must), ("traction tires", tires)):
         if at:
