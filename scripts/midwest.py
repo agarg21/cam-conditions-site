@@ -19,7 +19,8 @@ What the copy holds, and how a page must read it:
   url(st)                what collect.py asks for one state (URL: Kansas)
   slim(d)                the answer as we keep it: {"rows": [not normal], "calm": [normal, counted], "per_state": {state: {...}}}
   level(words)           a state's words -> ('closed' | 'notravel' | 'heavy' | 'light' | 'mostly' | 'slick' | 'normal' | 'unknown')
-  statewide(d, state)    one state's hub summary: classes, rows worst first, counts of rows with no current report
+  statewide(d, state, now)  one state's hub summary: classes, rows worst first, counts of rows with no current report;
+                         "stalled" when Iowa DOT's newest read of the state is older than COPY_STALE (never for "via" states)
 """
 import json
 import os
@@ -275,6 +276,10 @@ ITEM = "https://www.arcgis.com/home/item.html?id=c8475c490fd24aee8bdbbe5b2c0392c
 CREDIT_HTML = ('Iowa DOT’s <a href="' + ITEM + '">Winter Road Conditions - Midwest Region</a> open data '
                '(<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)')
 COPY_GAP = timedelta(hours=2)  # Iowa DOT re-reads every row about every 10 minutes; 2 h behind the newest = dropped out
+# Iowa DOT's newest read of a state 3 h before our check = its copy of that state stalled: every row 'no current report'. Live
+# 2026-12-27 22:1xZ: the Kansas copy's newest read was 12-23 19:31Z, so /states/kansas/ headed 'Closed roads reported' from a
+# four-day-old I-70 'Road Closed' (KDOT's 12-23 report). COPY_GAP alone never caught it: the row was the newest read itself.
+COPY_STALE = timedelta(hours=3)
 
 CLASSES = [("closed", "closed", "closed"), ("notravel", "travel not advised", "closed"),
            ("heavy", "snow or ice covering the road", "snowice"),
@@ -475,7 +480,8 @@ def where(seg, route):
 
 
 def statewide(d, state, now=None, edited=None):
-    """One state's hub: {"total", "reports", "dropped", "routes", "cls", "rows" (not normal, worst first), "read", "oldest"};
+    """One state's hub: {"total", "reports", "dropped", "routes", "cls", "rows" (not normal, worst first), "read", "oldest",
+    "stalled" (Iowa DOT's copy of the state not read for COPY_STALE: every row dropped)};
     None when the copy has nothing for the state. edited: for a layer with no time per row (Illinois, OWNER D53), when the
     agency last rewrote it: every row's time; none, or older than STATES[state]["stale"], makes every row 'no current report'."""
     now = now or datetime.now(timezone.utc)
@@ -490,11 +496,13 @@ def statewide(d, state, now=None, edited=None):
              "calm": [{**c, "read": t} for c in d.get("calm") or []]}
         per = {**per, "read": edited}
     newest = per.get("read")
+    stalled = bool(not STATES.get(state, {}).get("via") and newest
+                   and now - datetime.fromisoformat(newest) > COPY_STALE)  # Iowa DOT's copy of this state stopped
     cls, rows, dropped, routes, oldest = {}, [], [], {}, None
     for c in (d.get("calm") or []):  # normal rows, counted per route and read time by slim()
         if c.get("st") != state:
             continue
-        if not c.get("read") or (newest and datetime.fromisoformat(newest) - datetime.fromisoformat(c["read"]) > COPY_GAP):
+        if stalled or not c.get("read") or (newest and datetime.fromisoformat(newest) - datetime.fromisoformat(c["read"]) > COPY_GAP):
             dropped += [{"route": c["route"], "read": c.get("read"), "head": "", "seg": ""}] * c["n"]
             continue
         cls["normal"] = cls.get("normal", 0) + c["n"]
@@ -504,7 +512,7 @@ def statewide(d, state, now=None, edited=None):
     for r in (d.get("rows") or []):
         if r.get("st") != state:
             continue
-        if not r.get("read") or (newest and datetime.fromisoformat(newest) - datetime.fromisoformat(r["read"]) > COPY_GAP):
+        if stalled or not r.get("read") or (newest and datetime.fromisoformat(newest) - datetime.fromisoformat(r["read"]) > COPY_GAP):
             dropped.append(r)  # Iowa DOT's copy stopped reading it: no current report, whatever it last said
             continue
         k = level(r["head"] or r["desc"])
@@ -520,4 +528,4 @@ def statewide(d, state, now=None, edited=None):
     rows.sort(key=lambda r: (ORDER.index(r["cls"]), MO_SEV.get(r.get("code"), 0), _route_key(r["route"]), r["seg"]))
     reports = sum(cls.values())
     return {"total": per["total"], "reports": reports, "none": per["total"] - reports, "dropped": dropped, "routes": routes,
-            "cls": cls, "rows": rows, "read": newest, "oldest": oldest}
+            "cls": cls, "rows": rows, "read": newest, "oldest": oldest, "stalled": stalled}

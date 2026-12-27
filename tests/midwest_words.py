@@ -42,6 +42,7 @@ def att(head, status="ACTIVE-CURRENT", read=1798171874000, upd=1798165552000, ro
 
 
 day_old = 1798171874000 - 36 * 3600 * 1000
+T = datetime.fromtimestamp(1798171874, timezone.utc) + timedelta(minutes=5)  # our check, 5 min after Iowa DOT's newest read
 d = m.slim({"features": [
     att("Icy Spots", route="I-135", seg="I-135, between JCT.I135/K260 and JCT.I135/U56"),
     att("Partially Covered With Snow", desc="Partially Covered With Snow,wet Pavement,treated Pavement", route="I-435"),
@@ -53,16 +54,26 @@ d = m.slim({"features": [
 ]})
 check(d["per_state"]["KS"]["total"], 7, "Kansas rows counted")
 check(d["per_state"]["KS"]["current"], 4, "Kansas rows with a current report")
-sw = m.statewide(d, "KS")
+sw = m.statewide(d, "KS", T)
 check(sw["reports"], 3, "reports after the dropped row")
 check(sw["none"], 4, "no current report (stale, blank, dropped)")
 check([r["head"] for r in sw["dropped"]], ["Road Closed"], "row Iowa DOT stopped reading")
 check(sw["cls"].get("closed"), None, "a dropped 'Road Closed' never counts as closed")
 check([r["route"] for r in sw["rows"]], ["I-135", "I-435"], "rows worst first, interstates by number, normal left out")
 check(sw["rows"][1]["also"], ["Wet pavement", "Treated pavement"], "KDOT's other words on a segment")
-check(m.statewide(d, "NE"), None, "a state not in the copy")
+check(m.statewide(d, "NE", T), None, "a state not in the copy")
 check(sum(c["n"] for c in d["calm"]), 1, "a normal row kept as a count only")
 check(m.statewide({"error": "x"}, "KS"), None, "an error answer")
+
+# Live 2026-12-27 22:1xZ: Iowa DOT's whole Kansas copy last read 12-23 19:31Z (3 'Road Closed' I-70 rows, 880 stale, 146 blank):
+# the hub said 'Closed roads reported'. A copy whose newest read is past COPY_STALE is no current report, never a closure.
+check(m.statewide(d, "KS", T)["stalled"], False, "copy read 5 min ago: not stalled")
+check(m.statewide(d, "KS", T + timedelta(hours=2, minutes=50))["stalled"], False, "copy read under 3 h ago: not stalled")
+old = m.statewide(d, "KS", T + timedelta(days=4))
+check((old["stalled"], old["reports"], old["cls"], old["rows"], old["none"]), (True, 0, {}, [], 7),
+      "copy 4 days old: stalled, no class, no rows, every segment no current report")
+check(sorted(r["head"] for r in old["dropped"]), ["", "Icy Spots", "Partially Covered With Snow", "Road Closed"],
+      "stalled copy: every current row dropped (the normal one as a count)")
 
 # OWNER D52 (2026-12-25 08:1xZ copy): WisDOT, SDDOT and NDOT words and places
 for words, k in [("Normal", "normal"), ("Partially Covered", "light"), ("Dry Pavement", "normal"), ("Wet Pavement", "slick"),
@@ -85,14 +96,14 @@ w = m.slim({"features": [
     att("Wet Pavement", desc="scattered_wet", source="South Dakota DOT", route="I-90", seg="I90: Exit 1 to Exit 2"),
 ]})
 check(len(w["rows"]), 2, "only rows that are not normal kept in full")
-sw = m.statewide(w, "WI")
+sw = m.statewide(w, "WI", T)
 check((sw["reports"], sw["cls"], sw["none"], len(sw["dropped"])), (3, {"normal": 2, "light": 1}, 1, 1),
       "Wisconsin: normal counted, the dropped normal row is no report")
 check(sw["routes"], {"I-94": 2, "WI-29": 1}, "routes counted with the normal rows")
 n = m.statewide(m.slim({"features": [att("Seasonal Roadway Conditions", source="Nebraska DOT", upd=day_old),
-                                     att("Partially Covered With Snow", source="Nebraska DOT")]}), "NE")
+                                     att("Partially Covered With Snow", source="Nebraska DOT")]}), "NE", T)
 check(n["oldest"], m._iso(day_old), "NDOT's oldest report time counts its normal rows too")
-sd = m.statewide(w, "SD")
+sd = m.statewide(w, "SD", T)
 check((sd["rows"][0]["cls"], sd["rows"][0]["also"], sd["rows"][0]["where"]), ("slick", ["Scattered wet"], "Exit 1 to Exit 2"),
       "South Dakota row: class, SDDOT's code as words, place")
 check({st: c["file"] for st, c in m.STATES.items()},
@@ -162,6 +173,8 @@ check(m.mo_place({"from": "Cameron", "to": "Hamilton", "counties": ["Dekalb", "C
       "Cameron to Hamilton (DeKalb and Caldwell counties)", "DeKalb")
 mt = datetime.fromisoformat(mod["per_state"]["MO"]["read"])
 sw = m.statewide(mod, "MO", mt + timedelta(minutes=5))
+check(m.statewide(mod, "MO", mt + timedelta(days=7))["stalled"], False, "MoDOT's own layer (via): never stalled by COPY_STALE")
+check(m.statewide(ild, "IL", t0 + timedelta(days=7), t0.isoformat())["stalled"], False, "IDOT's own layer (via): its own 'stale' rule only")
 check((sw["reports"], sw["none"], sw["cls"], [r["cls"] for r in sw["rows"]]),
       (4, 0, {"normal": 1, "light": 1, "mostly": 1, "heavy": 1}, ["heavy", "light", "mostly"]),
       "MoDOT statewide: worst first, our read time; 'mostly clear' its own class (Q5 P3 2026-12-27)")

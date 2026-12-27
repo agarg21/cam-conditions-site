@@ -69,5 +69,23 @@ check('<li class="is-caution"><span class="status-mark">2 mostly clear' in tally
 check(m.level("Mostly clear") == "mostly" and m.level("Partly covered") == "light", "MoDOT codes")
 for st, w in [("KS", "Icy Spots"), ("IL", "Partly Covered with ice or snow"), ("WI", "Partly covered")]:
     check(m.level(w) == "light" and m.LEVEL_OF["light"] == "snowice", f"other states unchanged: {st} {w!r} still red")
+
+# Kansas (live 2026-12-27 22:1xZ): Iowa DOT's whole copy of KDOT last read 12-23 19:31Z, 3 I-70 'Road Closed' rows. The hub said
+# 'Closed roads reported' and 'KDOT's own words for 1 of the 1,029'. Stalled: no closure, no row, one line that says why.
+ks_read = datetime(2026, 12, 23, 19, 31, tzinfo=timezone.utc).isoformat()
+ks = {"rows": [{"st": "KS", "route": "I-70", "seg": "I-70, between A and B", "head": "Road Closed", "desc": "Road Closed",
+                "upd": ks_read, "read": ks_read, "rank": 1}],
+      "per_state": {"KS": {"total": 1029, "current": 3, "read": ks_read}}, "calm": []}
+ksw = m.statewide(ks, "KS", datetime(2026, 12, 27, 22, 15, tzinfo=timezone.utc))
+html, label, lv = b.midwest_hub_html(ksw, "KS", datetime(2026, 12, 27, 22, 15, tzinfo=timezone.utc))
+check(lv == "unknown" and "Closed" not in label and "Road Closed" not in html, f"stalled Kansas copy: no closure ({label!r})")
+check("Iowa DOT’s copy of KDOT’s report has not been updated since" in html and "Dec 23" in html, "stalled copy says since when")
+check("own words for 0" not in html and "The other" not in html and "None of the 1,029 highway segments" in html,
+      "stalled copy: no 'own words for 0', no 'The other'")
+check("Worst roads first" not in html, "stalled copy: no worst-roads list")
+fresh = m.statewide(ks, "KS", datetime(2026, 12, 23, 19, 40, tzinfo=timezone.utc))
+html, label, lv = b.midwest_hub_html(fresh, "KS", datetime(2026, 12, 23, 19, 40, tzinfo=timezone.utc))
+check(lv == "closed" and label == "Closed roads reported", "the same copy 9 min after its read: closed as before")
+
 print("mo_hub:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)

@@ -2019,6 +2019,10 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
         drop = (f'<p class="verdict__stale">{e(ag)} has not updated its road-conditions map data since '
                 f'{old_time(read, fetched, tz) if read else "a time we could not read"}, so we can’t say what its '
                 f'{len(sw["dropped"]):,} {unit}s say now. Check <a href="{link}">{e(site)}</a>.</p>')
+    elif sw.get("stalled"):  # Iowa DOT's whole copy of the state stopped (Kansas from 12-23): never its last words as now
+        drop = (f'<p class="verdict__stale">Iowa DOT’s copy of {e(ag)}’s report has not been updated since '
+                f'{old_time(read, fetched, tz) if read else "an unknown time"}, so we can’t say what any {e(ag)} segment says now. '
+                f'Check <a href="{link}">{e(site)}</a>.</p>')
     elif sw["dropped"]:
         d = sw["dropped"]
         last = [r for r in d if midwest.level(r["head"]) in ("closed", "notravel")]
@@ -2040,11 +2044,15 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
                   f'sections, by county) in its road-conditions map data, last updated by {e(ag)} '
                   f'{old_time(read, fetched, tz) if read else "at a time we could not read"}'
                   if cfg.get("via") else
+                  f'<p class="verdict__meta">None of the {total:,} highway segments in Iowa DOT’s copy of {e(ag)}’s report has a '
+                  f'current report' + ("" if sw.get("stalled") or not read else f' (Iowa DOT’s copy read {old_time(read, fetched, tz)})')
+                  if not n else
                   f'<p class="verdict__meta">{e(ag)}’s own words for {n:,} of the {total:,} highway segments in Iowa DOT’s copy of its '
                   f'report, read by Iowa DOT {old_time(read, fetched, tz) if read else "at an unknown time"}')
                + f'{f", our copy from {checked}" if late and late.get("shown") else ""}{when}. '
                + (f'The other {sw["none"]:,} {"have" if sw["none"] != 1 else "has"} no current report, which is not the same as clear. '
-                  if sw["none"] else "") + 'This covers the road surface; '
+                  if sw["none"] and (n or cfg.get("via")) else "No current report is not the same as clear. " if not n else "")
+               + 'This covers the road surface; '
                f'for crashes, construction and the latest, see <a href="{link}">{e(site)}</a> right before you drive.</p></section>')
 
     def li(r):
