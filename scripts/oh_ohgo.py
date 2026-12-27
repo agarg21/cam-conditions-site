@@ -35,7 +35,9 @@ _CONTACT = re.compile(r"\s*\b(?:project |field )?(?:contacts?|crew(?: lead| chie
 _PLAIN = ("ON", "AT", "IN", "IS", "THE", "AND", "TO", "FOR", "OF", "WILL", "HAS", "WAS", "ARE", "NEAR", "SITE", "SCENE", "ONSITE",
           "PRESENT", "NEEDED", "REQUIRED", "WORKING", "DIRECTING", "ASSISTING", "CLOSED", "OPEN", "TRAFFIC", "LANE", "LANES", "ROAD",
           "BRIDGE", "WORK", "CREW", "CREWS", "WITH", "FROM", "BY", "AS", "A", "AN", "NO", "NOT", "OR", "UNTIL", "DUE", "ALL",
-          "REPORTS", "REPORTED", "REPORTING", "INVESTIGATING", "ADVISES", "ADVISED", "SAYS", "STATES", "REQUESTS", "EXPECTS", "ROUTE", "US", "HWY", "MM", "SR", "IR", "CR")
+          "REPORTS", "REPORTED", "REPORTING", "INVESTIGATING", "ADVISES", "ADVISED", "SAYS", "STATES", "REQUESTS", "EXPECTS", "ROUTE", "US", "HWY", "MM", "SR", "IR", "CR",
+          "OFFICE", "DEPARTMENT", "DIVISION", "DISTRICT", "TEAM", "STAFF", "UNIT", "PATROL", "SERVICES", "DISPATCH", "DETOUR", "EN",
+          "SHERIFF", "SHERIFFS", "POLICE", "FIRE", "EMS", "HERE", "STATE", "COUNTY", "CITY", "HIGHWAY")
 # A name is 2+ capitalised words, titles ('Mr.') and initials ('J.'), checked on a whole sentence after 'St.'/'Mr.' pieces rejoin
 # (Q5 P3 2026-12-26: 'Supervisor Mr. John Smith on site.' split at 'Mr.' passed piece by piece). A word: 'John', 'McDonald',
 # "O'Brien", 'Mary-Ann'; in all-caps text 'JOHN', "O'BRIEN".
@@ -43,10 +45,29 @@ _ROLES = r"contacts?|crew lead|crew chief|supervisor|foreman|inspector|engineer|
 _W = r"[A-Z][a-z]*['’]?[A-Z]?[a-z]+(?:-[A-Z][a-z]+)?"
 _WW = r"[A-Z](?:['’-]?[A-Z])+"
 _NOT_PLAIN = r"(?!(?:" + "|".join(_PLAIN) + r")\b)"
-_NAMED = re.compile(r"\b(?i:" + _ROLES + r")\s+(?:is\s+)?"
-                    r"(?:(?:Mrs?|Ms|Dr|[A-Z])\.?\s+|" + _W + r"\s+)+(?:" + _W + r"|[A-Z]\.)"
+# in Title Case text a word after a role word is no name when it is a plain word ('Officer Directing Traffic', 'Engineer Office');
+# a lone word also not when it is a verb form ('Engineer Notified'); a short '-ed' name ('Reed', 'Ted') still counts, and an initial
+# 'A.' is no plain word (Q5 P3 2026-12-27)
+_NOT_WORD = r"(?!(?i:" + "|".join(w for w in _PLAIN if len(w) > 1) + r")\b)(?!(?i:A)\b(?!\.))"
+# what may follow a lone surname: a lower-case word, a plain word ('Smith Directing traffic', 'Doe And crew'), punctuation
+# ('Smith (OSP)', 'Lee/OSP', 'Lee - OSP') or the end
+_AFTER_NAME = r"(?=\s+[a-z]|\s+(?i:" + "|".join(_PLAIN) + r")\b|\s*[.,;:!?()/–-]|\s*$)"
+# place words that are never the name after a title or initials ('T.R. Bridge', 'D.C. Ave.')
+_PLACE = r"(?:Park|St|Street|Rd|Road|Ave|Avenue|Dr|Drive|Blvd|Ln|Lane|Way|Pkwy|Parkway|Bridge|Creek|School|Elementary|Ohio|County|Jr|Sr|Memorial)"
+_NOT_VERB = r"(?![A-Za-z]{3,}(?:ing|ed)\b)"
+# a place named after someone is no person ('Mr. Rogers Park')
+_NOT_PLACE = r"(?!\s+" + _PLACE + r"\b)"
+_NAMED = re.compile(r"\b(?i:" + _ROLES + r")\s+(?:is\s+)?" + _NOT_WORD +
+                    r"(?:(?:(?:Mrs?|Ms|Dr|[A-Z])\.?\s+|" + _W + r"\s+)+(?:" + _NOT_WORD + _W + r"|[A-Z]\.)"
+                    # a role word and one surname ('Trooper Doe on scene.', 'Officer Smith.'): Title Case only, never all caps
+                    r"|" + _NOT_VERB + r"(?!(?:Dr|St|Rd|Ave|Ln|Blvd|Ct|Pl|Pkwy|Hwy|Way|Road|Street|Drive|Avenue|Lane)\b)" + _W
+                    + _AFTER_NAME + r")"
                     # a title is a name without a role word ('Mr. John Smith on site.'); 'Dr.' alone may be a Drive, so only Mr/Mrs/Ms
-                    r"|\b(?:Mrs?|Ms)\.?\s+" + _W + r"|\b(?:MRS?\.?|MS\.)\s+" + _WW +
+                    r"|\b(?:Mrs?|Ms)\.?\s+" + _W + r"\b" + _NOT_PLACE + r"|\b(?:MRS?\.?|MS\.)\s+" + _WW +
+                    # two initials and a lone name ('J.R. Smith on site'), never U.S., S.R., C.R., I.R., compass pairs (N.B., S.E.), A.M./P.M., D.C.,
+                    # nor a place word or a longer name ('M.L. King Jr. Blvd.', 'J.F. Kennedy Memorial Pkwy.')
+                    r"|\b(?!(?:U\.S|S\.R|C\.R|I\.R|[NSEW]\.[NSEWB]|A\.M|P\.M|P\.O|D\.C)\.)[A-Z]\.[A-Z]\.\s*(?!" + _PLACE + r"\b)"
+                    + _W + r"\b" + _AFTER_NAME +
                     # all-caps text (MoDOT writes some so): a role word, then two capital words that are not plain words ('ON SITE')
                     r"|\b(?:" + _ROLES.upper() + r")\s+(?:IS\s+)?" + _NOT_PLAIN + r"(?:" + _WW + r"\s+|[A-Z](?:\.\s*|\s+))"
                     + _NOT_PLAIN + _WW + r"\b")
@@ -55,9 +76,14 @@ _NAMED = re.compile(r"\b(?i:" + _ROLES + r")\s+(?:is\s+)?"
 # phone after MM/MP/mile, 'from', 'between', 'hours', 'closed' or 'open', or before 'daily', 'nightly', 'hours', a weekday or am/pm
 # ('Lane closed 900-1500 daily'); with a space or no separator only after a phone word ('Call 555 0100').
 _PRIVATE = re.compile(r"\(?\b\d{3}\)?[-. ]*\d{3}[-. ]?\d{4}\b"
-                      r"|(?<!mm )(?<!mp )(?<!mile )(?<!milepost )(?<!marker )(?<!from )(?<!between )(?<!hours )(?<!closed )(?<!open )\b[2-9]\d{2}[-.–]\d{4}\b"
+                      # work hours on the quarter hour ('Work zone 900-1500.') are no phone
+                      r"|(?<!mm )(?<!mp )(?<!mile )(?<!milepost )(?<!marker )(?<!from )(?<!between )(?<!hours )(?<!closed )(?<!open )"
+                      r"\b(?![1-9](?:00|15|30|45)[-–](?:[01]\d|2[0-3])(?:00|15|30|45)\b)[2-9]\d{2}[-.–]\d{4}\b"
                       r"(?!\s*(?:daily|nightly|hours|hrs|weekdays|weekends|each|every|mon|tue|wed|thu|fri|sat|sun|am|pm|a\.m|p\.m)\b)"
-                      r"|\b(?:call|phone|tel|dial|text|info|information|questions|number|contact)\W{0,3}[2-9]\d{2}[-.–\s]?\d{4}\b"
+                      # a phone word up to 3 small words before ('Call ODOT at 555 0100', 'Hotline open 555-0100')
+                      r"|\b(?:call|phone|tel|dial|text|info|information|questions|number|contact|hotline)"
+                      r"(?:\W{1,3}(?:at|us|the|our|odot|osp|modot|district|office|dispatch|desk|line|hotline|open|toll-free|free|is|on)\b){0,3}"
+                      r"\W{0,3}[2-9]\d{2}[-.–\s]?\d{4}\b"
                       r"|\S+@\S+|\S+\s*[\[(]at[\])]\s*\S+|https?://\S+|www\.\S+"
                       r"|\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|gov|net|(?-i:info|edu))\b", re.I)
 # a phone number split by a line break at a hyphen or after ')' ('614-\n555-0100', '(614)\n555-0100', '555-\n0100'): joined before the
@@ -86,7 +112,8 @@ def word(v):
     return v if v and v.lower() != "none" else None
 
 
-_ABBR_END = re.compile(r"(?:^|\s)[A-Za-z]{1,3}\.$")
+_ABBR_END = re.compile(r"(?:^|\s)(?:[A-Za-z]{1,3}|[A-Za-z]\.[A-Za-z])\.$")  # 'St.', 'Mr.', 'J.R.', 'U.S.'
+_ASK_END = re.compile(r"\b(?:call|phone|questions|info|information|hotline|number|contact)\W?$", re.I)  # 'Questions?' | '555 0100.'
 _TITLE_END = re.compile(r"(?:^|\s)(?:Mr|Mrs|Ms)\.$")
 
 
@@ -97,7 +124,7 @@ def clean(text):
     parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+|\s*\n\s*", text)]
     groups = []  # pieces after a short abbreviation ('St.', 'Mr.') joined to it, so 'St. Clairsville.' stays whole
     for p in filter(None, parts):
-        if groups and _ABBR_END.search(groups[-1][-1]):
+        if groups and (_ABBR_END.search(groups[-1][-1]) or (_ASK_END.search(groups[-1][-1]) and p[:1] in "0123456789(")):
             groups[-1].append(p)
         else:
             groups.append([p])
