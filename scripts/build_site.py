@@ -4664,8 +4664,11 @@ def road_closures_html(c, found, cc_shut, hw=None):
     elif hw_shut:
         body = (f'<strong>Yes</strong>{ul(hw_shut, HOT_MAX)}<span class="verdict__quote">{e(hw_when)} {e(when)}, '
                 f'has no {"other " if gates else ""}full closure on the roads this page covers.{part}</span>')
-    elif cc_shut and not gates:
-        body = f'<strong>Yes, see the closed checkpoints above</strong> <span class="verdict__quote">{e(when)}, has no full closure on the roads this page covers.{part}{sudden}</span>'
+    elif cc_shut:  # before the winter gates: SR 89 read 'Only for the winter' (Monitor Pass) under 'Closed at Emerald Bay' (2026-12-28)
+        besides = f" besides the winter closure{'s' if len(gates) > 1 else ''} below" if gates else ""
+        body = (f'<strong>Yes, see the closed checkpoints above</strong> <span class="verdict__quote">Caltrans\u2019s chain-control checkpoints '
+                f'say so, but its lane closure list, {e(list_time(found))}, has no full closure on the roads this page covers{besides}'
+                f'{"" if found["ok"] else " in the part that loaded"}.{part}{sudden}</span>')
     elif gates:
         body = (f'<strong>{"Only for the winter" if found["ok"] else "For the winter"}</strong>{ul([road_closure_li(c, x, "") for x in gates], HOT_MAX)}'
                 f'<span class="verdict__quote">{e(when)}{", has no other full closure on the roads this page covers" if found["ok"] else ""}.{part}{sudden}</span>')
@@ -4677,7 +4680,7 @@ def road_closures_html(c, found, cc_shut, hw=None):
     if full or hw_shut:
         first, out = f'<dl class="answers">{out}</dl>', ""
     out += some_dt
-    if (full or hw_shut) and gates:
+    if (full or hw_shut or cc_shut) and gates:
         out += f"<dt>Closed for the winter</dt><dd>{ul([road_closure_li(c, x, '') for x in gates], HOT_MAX)}</dd>"
     if work:
         out += f"<dt>Roadwork now</dt><dd>{ul([road_closure_li(c, x, closures.words(x)[0]) for x in work], ROAD_CLOSURES_MAX)}</dd>"

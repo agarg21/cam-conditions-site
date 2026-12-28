@@ -245,5 +245,29 @@ check("road page: way word not repeated", "I-80: \u201cIs closed to westbound si
 top, rest = b.road_closures_html({"lcs": []}, None, False, r3)
 check("road page: lane list missing, some vehicles still named", ("No closure listed" in rest, "Closed to some vehicles" in rest), (True, True))
 
+# a closed chain-control checkpoint beside a winter gate: 'Yes', never 'Only for the winter' (SR 89 2026-12-28: Emerald Bay
+# checkpoints 'Closed to traffic', Monitor Pass gates on the lane closure list; the page said 'Road closed? Only for the winter')
+GATE = {"rank": 0, "work": "Winter Closure", "road": "SR 89", "near": "near Monitor Pass", "dirs": [], "lanes": set(), "of": 2, "from": "Closure Gate",
+        "to": "", "gate": "", "mp": [17.5, 7.6], "start": NOW, "end": None, "delay": 0, "shifts": False, "at": []}
+C89 = {"lcs": [{"route": "SR-89", "name": "SR 89"}]}
+WINTER = {"now": [GATE], "planned": [], "ok": True, "t": NOW}
+top, rest = b.road_closures_html(C89, WINTER, True, calm)
+check("road page: closed checkpoint + winter gate -> Yes, gate in its own row",
+      (top, "<strong>Yes, see the closed checkpoints above</strong>" in rest, "Only for the winter" in rest,
+       "<dt>Closed for the winter</dt>" in rest, "Closure Gate" in rest, "besides the winter closure below." in rest,
+       "chain-control checkpoints say so, but its lane closure list, updated" in rest), ("", True, False, True, True, True, True))
+top, rest = b.road_closures_html(C89, {**WINTER, "now": [GATE, GATE]}, True, calm)
+check("road page: two gates -> 'closures'", "besides the winter closures below." in rest, True)
+top, rest = b.road_closures_html(C89, LCS, True, calm)
+check("road page: closed checkpoint alone says where 'Yes' comes from", (top, "<strong>Yes, see the closed checkpoints above</strong>" in rest,
+      "checkpoints say so, but its lane closure list" in rest, "Closed for the winter" in rest, "besides" in rest.split("highway report")[0]),
+      ("", True, True, False, False))
+top, rest = b.road_closures_html(C89, WINTER, False, calm)
+check("road page: winter gate alone still 'Only for the winter'", ("<strong>Only for the winter</strong>" in rest, "Yes" in rest), (True, False))
+
+top, rest = b.road_closures_html(C89, {**LCS, "ok": False}, True, None)
+check("road page: closed checkpoint, part of the list missing, text not loaded", ("<strong>Yes, see the closed checkpoints above</strong>" in rest,
+      "covers in the part that loaded. Part of the list did not load" in rest, "may not be on it" in rest), (True, True, True))
+
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)
