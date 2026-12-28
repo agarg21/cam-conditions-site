@@ -359,5 +359,5 @@
 - D54 NOTE 2026-12-28 11:38Z: the scheduled task's own prompt still said 'stop on odd UTC hours from 12-01', so the sprint ran only on even hours from 12-22 to 12-28. Owner approved the edit; the prompt now defers to AGENTS.md step 1. Odd hours work until 2027-01-05 00:00Z.
 - D59 DONE 2026-12-28 15:4xZ (owner: 'fix the emails please'): conditionsnow.com added to the owner's Google Workspace as a user alias domain (free, no new user), verified, Gmail active, DKIM authenticating. From now on Conditions Now email goes only from @conditionsnow.com (AGENTS.md rule). No email was sent.
   DNS at Porkbun, before -> after: MX 10 fwd1.porkbun.com -> 1 smtp.google.com; MX 20 fwd2.porkbun.com -> TXT _dmarc 'v=DMARC1; p=none; adkim=r; aspf=r'; SPF 'include:_spf.porkbun.com' -> 'v=spf1 include:_spf.google.com ~all'; added a second google-site-verification TXT and TXT google._domainkey (2048-bit). A, CNAME, _acme-challenge, _github-pages-challenge and the old google-site-verification records untouched; site answers 200.
-  Owner step: add hello@ and apoorva@ under Gmail Settings > Accounts > Send mail as.
+  Owner step DONE 2026-12-28 15:58Z: hello@ added and confirmed under Send mail as; Google's confirmation email to hello@ arrived in the Workspace inbox, so incoming mail works. apoorva@ receives too; adding it as a sender is optional.
 
