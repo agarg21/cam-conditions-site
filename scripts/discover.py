@@ -1001,6 +1001,89 @@ def ohio_cams():
     print(f"\n=== Ohio incidents: HTTP {st}; " + (f"{len(json.loads(body).get('results', []))} rows; first {json.dumps(json.loads(body).get('results', [])[:1])[:600]}" if st == 200 else ""))
 
 
+# OWNER D50/D54 + reply 2026-12-28 18:26Z: ADOT approved the az511.com developer key (repo secret AZ511_KEY, added by the owner).
+# Terms read 2026-12-28 19:2xZ (az511.com/developers/doc, /about/disclaimer, robots.txt): API 'enables developers to create mobile
+# traffic apps for Arizona', 'Ten calls every 60 seconds'; resources Cameras, Weather Stations, Message Boards, Events, Alerts, Rest
+# Areas, WZDx (no road-conditions resource listed); az511's disclaimer is only about suggested alternate routes and truck bans;
+# robots.txt does not disallow /map/Cctv. ADOT's own site disclaimer (azdot.gov, read 11-30): 'Permission to reproduce may be required'.
+# Keyless part first: does a GitHub runner get az511 images (Idaho and Alaska 403 there)? Then <= 7 keyed calls, 8 s apart.
+AZ_ROUTES = re.compile(r"^(I-17|I-40|US-180|US-89A?|SR-89A?|SR-260|SR-87|SR-64|US-60|US-191|SR-77|SR-273|SR-373|US-160|SR-264|SR-188|SR-288)\b")
+AZ_NORTH = 33.95  # north of the Phoenix metro: the snow country (Flagstaff 35.2, Payson 34.2, Show Low 34.25)
+
+
+def arizona():
+    import time
+    print("\n=== Arizona: keyless image probe from this runner (az511 docs' sample views 960, 961)")
+    for vid in (960, 961):
+        print(f"     view {vid} | {img_probe(f'https://az511.com/map/Cctv/{vid}')}")
+    key = os.environ.get("AZ511_KEY")
+    if not key:
+        print("AZ511_KEY not set; skipping keyed Arizona calls")
+        return
+    api = "https://az511.com/api/v2/get/{}?key=" + key + "&format=json"
+    out = {}
+    for n, ep in enumerate(("cameras", "weatherstations", "event", "alerts", "roadconditions", "winterroads", "mountainpasses")):
+        if n:
+            time.sleep(8)
+        st, body = get(api.format(ep))
+        print(f"\n=== Arizona {ep}: HTTP {st}, {len(body)} bytes")
+        try:
+            out[ep] = json.loads(body) if st == 200 else []
+        except ValueError:
+            out[ep] = []
+            print("  not JSON")
+        if st != 200:
+            print(f"  {body[:160]!r}".replace(key, "KEY"))
+        elif out[ep] and isinstance(out[ep], list):
+            print(f"  {len(out[ep])} rows; fields {sorted(out[ep][0].keys())}")
+    scrub = lambda t: re.sub(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+", "(removed)", re.sub(r"<[^>]+>", " ", str(t)))
+    cams = out.get("cameras") or []
+    srcs = {}
+    for c in cams:
+        srcs[c.get("Source")] = srcs.get(c.get("Source"), 0) + 1
+    print(f"\n  {len(cams)} cameras by Source {srcs}")
+    print(f"  -- cameras on snow-country routes north of {AZ_NORTH} (route | id | lat,lon | dir | location | views)")
+    probe = []
+    for c in sorted(cams, key=lambda x: (str(x.get("Roadway")), -(x.get("Latitude") or 0))):
+        if not AZ_ROUTES.match(str(c.get("Roadway"))) or (c.get("Latitude") or 0) < AZ_NORTH:
+            continue
+        views = c.get("Views") or []
+        print(f"  CAM {c.get('Roadway')} | {c.get('Id')} | {c.get('Latitude'):.4f},{c.get('Longitude'):.4f} | {c.get('Direction')} | "
+              f"{c.get('Location')} | " + "; ".join(f"view {v.get('Id')} {v.get('Status')} {v.get('Description')!r}" for v in views))
+        if str(c.get("Roadway")) in ("I-17", "I-40", "US-180") and len(probe) < 8:
+            for v in views:
+                if v.get("Status") == "Enabled" and v.get("Url"):
+                    probe.append((f"{c.get('Roadway')} {c.get('Location')}", v["Url"]))
+                    break
+    wx = out.get("weatherstations") or []
+    print(f"\n  -- {len(wx)} weather stations; north of {AZ_NORTH}: (id | lat,lon | air | surface | grip | updated)")
+    grips = {}
+    for w in wx:
+        grips[w.get("LevelOfGrip")] = grips.get(w.get("LevelOfGrip"), 0) + 1
+        if (w.get("Latitude") or 0) >= AZ_NORTH:
+            print(f"  WX {w.get('Id')} | {w.get('Latitude'):.4f},{w.get('Longitude'):.4f} | {w.get('AirTemperature')} | "
+                  f"{w.get('SurfaceTemperature')} | {w.get('LevelOfGrip')} | {w.get('LastUpdated')}")
+    print(f"  LevelOfGrip counts {grips}")
+    ev = out.get("event") or []
+    cnt = {}
+    for r in ev:
+        k = (r.get("EventType"), r.get("EventSubType"), bool(r.get("IsFullClosure")))
+        cnt[k] = cnt.get(k, 0) + 1
+    print(f"\n  -- {len(ev)} events; (type, subtype, full) counts {sorted(cnt.items(), key=lambda x: -x[1])[:30]}")
+    for r in ev:
+        if AZ_ROUTES.match(str(r.get("RoadwayName"))) and (r.get("Latitude") or 0) >= AZ_NORTH:
+            print("  EV " + scrub(json.dumps({k: r.get(k) for k in ("ID", "Organization", "RoadwayName", "DirectionOfTravel", "Description", "EventType",
+                  "EventSubType", "IsFullClosure", "Severity", "LanesAffected", "StartDate", "PlannedEndDate", "LastUpdated", "Latitude",
+                  "Longitude", "LatitudeSecondary", "LongitudeSecondary", "Recurrence")}))[:700])
+    al = out.get("alerts") or []
+    print(f"\n  -- {len(al)} alerts (message only)")
+    for a in al[:20]:
+        print(f"  AL {a.get('Id')} | high {a.get('HighImportance')} | {a.get('StartTime')}-{a.get('EndTime')} | {a.get('Regions')} | {scrub(a.get('Message'))[:240]}")
+    print("\n  -- image probe from this runner (one request each)")
+    for name, u in probe:
+        print(f"     {name} | {u.replace(key, 'KEY')} | {img_probe(u)}")
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -1009,9 +1092,9 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
-    # 2026-12-26 00Z: Ohio camera list only (2026-12-25 22Z: ohio; the others: utah_events, utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
+    # 2026-12-28 19Z: Arizona (AZ511_KEY) only (2026-12-26 00Z: ohio_cams; 2026-12-25 22Z: ohio; the others: utah_events, utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
     # wsdot, idaho, idaho_joins, oregon, corridors)
-    for fn in (ohio_cams,):
+    for fn in (arizona,):
         try:
             fn()
         except Exception as e:
