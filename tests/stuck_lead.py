@@ -3,7 +3,7 @@
 photo stamped 12/17 and led Big Cottonwood Canyon's page, greyed, 'at least 57 h old', in daylight, while Silver Fork's current
 image sat below the forecast). From STUCK_LEAD_H hours old (agency time, or since when it sends the same photo) and only while
 another camera of the pass is current: the note takes its place, says since when, links the agency's newest image; a D37b copy
-keeps its own note (no network). Run after touching stuck_lead(), stuck_note() or the webcam template's lead."""
+keeps its own note (no network); the daylight view leaves out the stuck photo itself (same_stuck_photo). Run after touching stuck_lead(), stuck_note(), same_stuck_photo() or the webcam template's lead."""
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -55,6 +55,15 @@ lm_note = b.stuck_note((NOW - timedelta(hours=7), True), "Lebec", "Caltrans", "h
 check("note: agency time, same day, place name", "Caltrans’s Lebec camera’s newest image is from 10:08 AM MST, so" in lm_note, True)
 check("note: several other cameras", "a newer camera is below." in lm_note, True)
 check("note: escaped", "<script" not in b.stuck_note((t, exact), "<script>", "UDOT", "x", TZ, NOW), True)
+
+# the 'last daylight view' is the stuck photo itself: left out, with or without the agency's image time (P3 on 45705eb)
+lm_stuck = (NOW - timedelta(hours=7), True)
+check("daylight = agency-timed stuck photo: left out", b.same_stuck_photo(lm_stuck, ("/d.jpg", 640, 360, NOW - timedelta(hours=7), True)), True)
+check("daylight older than agency-timed stuck photo: shown", b.same_stuck_photo(lm_stuck, ("/d.jpg", 640, 360, NOW - timedelta(hours=9), True)), False)
+check("daylight copied after we first got the same photo: left out", b.same_stuck_photo((t, False), ("/d.jpg", 640, 360, NOW - timedelta(hours=30), False)), True)
+check("daylight copied before the photo froze: shown", b.same_stuck_photo((t, False), ("/d.jpg", 640, 360, NOW - timedelta(hours=60), False)), False)
+check("not stuck: daylight shown", b.same_stuck_photo(None, ("/d.jpg", 640, 360, NOW, True)), False)
+check("stuck, no daylight copy: nothing to leave out", b.same_stuck_photo(lm_stuck, None), False)
 
 print("all right" if not fails else f"{fails} wrong")
 sys.exit(1 if fails else 0)

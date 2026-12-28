@@ -6004,6 +6004,15 @@ def stuck_lead(lead, rest, fetched):
     return t, exact
 
 
+def same_stuck_photo(stuck, dl):
+    """True when the 'last daylight view' (last_daylight item: url, w, h, t, has_lm) is the stuck lead's own photo, so the
+    page leaves it out after saying it doesn't show that picture. t is the agency's image time when it sends one (then the
+    stuck photo has the same time) or the run that copied it (then any copy since we first got the photo); a minute's slack.
+    An older, different daylight photo still shows with its own time. Before 2026-12-28 an agency-timed stuck lead kept its
+    daylight copy (reviewer P3 on 45705eb)."""
+    return bool(stuck and dl and dl[3] >= stuck[0] - timedelta(minutes=1))
+
+
 def stuck_note(stuck, lead_word, credit, url, tz, fetched, k=2):
     """The note in a stuck lead camera's place: since when, and the agency's newest image (it may come back any check)."""
     t, exact = stuck
@@ -8261,6 +8270,7 @@ def build():
             if web.get("anchor"):  # lead camera not at the summit itself (Tejon: Lebec, ~1 mi off): name its place instead
                 anchor = lead_word = web["anchor"]
             stuck = stuck_lead(lead, rest, fetched)
+            stuck_cam = lead if stuck else None  # still credited to its owner below (Tollgate Trailfinders' camera on TripCheck)
             if stuck:  # a picture hours old never leads the page; the note says why and links the agency's newest image
                 lead = None
             lead_html = (webcam_fig(lead, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
@@ -8318,11 +8328,11 @@ def build():
 {status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt, name if ask_open(p) else "")}
 {lead_html}
 {grid_sec if stuck else ""}
-{"" if stuck and not stuck[1] and (dl := daylights.get(p['slug'])) and dl[3] >= stuck[0] - timedelta(minutes=1) else daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
+{"" if same_stuck_photo(stuck, daylights.get(p['slug'])) else daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
+{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt)}</div>
 <h2>{e(name)} weather</h2>
 {weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
