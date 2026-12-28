@@ -1,0 +1,7 @@
+# Archive storage and history squash (Q12, OWNER D16b)
+
+Written by scripts/archive_squash.py (archive.yml). Aggregates only. 'used' = Hugging Face's used storage for the private dataset (history included); 'main' = the size of main's current files. A squash collapses history into one commit: current files stay, old copies (loose frames already packed, frames thinned away) stop counting. At most once in 25 days (D16b monthly).
+
+| at | used | main | used / main | refs besides main | action | sample re-read |
+|---|---:|---:|---:|---|---|---|
+| 2026-12-28 15:24Z | 85.5 GB | 43.5 GB | 1.96 | none | measure only | |
