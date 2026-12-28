@@ -25,6 +25,12 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python3 scripts/archive_index.py $(python3 -c "import json;print('--rebuild' if json.load(open('ops/archive-request.json')).get('rebuild') else '')" 2>/dev/null)
+      - name: Measure storage; squash history only when the pushed request asks (D16b monthly; irreversible)
+        continue-on-error: true
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: python3 scripts/archive_squash.py
       - name: Pack complete days into hourly tar shards (D16a; verified before and after the commit)
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -39,6 +45,6 @@ jobs:
         if: always()
         run: |
           git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
-          for f in docs/plan/archive-measure.md docs/plan/archive-pack.md docs/plan/archive-thin.md; do [ -f "$f" ] && git add "$f"; done
+          for f in docs/plan/archive-measure.md docs/plan/archive-pack.md docs/plan/archive-thin.md docs/plan/archive-squash.md ops/archive-request.json; do [ -f "$f" ] && git add "$f"; done
           git commit -m "Archive measurement" || exit 0
           git pull --no-rebase -q && git push
