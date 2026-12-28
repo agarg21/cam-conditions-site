@@ -5,3 +5,5 @@ Written by scripts/archive_squash.py (archive.yml). Aggregates only. 'used' = Hu
 | at | used | main | used / main | refs besides main | action | sample re-read |
 |---|---:|---:|---:|---|---|---|
 | 2026-12-28 15:24Z | 85.5 GB | 43.5 GB | 1.96 | none | measure only | |
+| 2026-12-28 16:22Z | 85.6 GB | 43.7 GB | 1.96 | none | squashed | |
+| 2026-12-28 16:22Z | 85.6 GB | 43.7 GB | 1.96 | none | checked after the squash (used can take a while to settle) | 25/25 |
