@@ -82,9 +82,11 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 
 ## Rules that never relax
 - Email sender (owner 2026-12-28, OWNER D59): Conditions Now email goes ONLY from @conditionsnow.com (hello@ or apoorva@), sent from the
-  owner's Google Workspace. Never from a personal Gmail or another domain, also not with hello@ in cc. The Gmail connector is signed in to
-  the personal account, so it cannot send Conditions Now email; older drafts and rows that say 'from apoorv20@gmail.com' are replaced by this.
-  Replies to hello@ arrive in the Workspace inbox, which the connector does not see. Sending still needs its own yes.
+  owner's Google Workspace. Never from a personal Gmail or another domain, also not with hello@ in cc. Two Gmail connectors
+  since 2026-12-28 ~19:20Z: the personal account (mail to hello@ until 12-28 ~15:45Z) and 'Apoorva Work' = the Workspace inbox (mail to hello@
+  since then; search `to:conditionsnow.com` only, never the owner's other projects' mail). Neither tool has a From field, so the Workspace one
+  would send from the account's default address, not hello@: read with it, never send Conditions Now email with it. Sending goes through
+  the Gmail page in the owner's Chrome with From hello@ (Claude in chat). Older rows that say 'from apoorv20@gmail.com' are replaced by this. Sending still needs its own yes.
 - Email (Claude in chat only): the Gmail connector rewrites EVERY link or bare domain into a google.com/url redirect, in plain
   text and in <a href> alike (re-tested 2026-12-01: 'conditionsnow.com' without a scheme was rewritten too). So send htmlBody, where
   the reader sees only the link text (the domain), and write domains in the plain-text part as 'conditionsnow[.]com'. Check the
