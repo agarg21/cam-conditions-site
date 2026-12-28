@@ -27,6 +27,7 @@ import ia_events
 import midwest
 import mn_events
 import oh_ohgo
+import az511
 import or_incidents
 import ut_events
 import wa_alerts
@@ -46,8 +47,10 @@ TZ = ZoneInfo("America/Los_Angeles")
 HUB_PHRASE = {"WA": "pass report"}  # state hub wording by search demand (Q37 (4)); default "pass conditions"
 STATE_NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming", "UT": "Utah",
                "IA": "Iowa", "ND": "North Dakota", "MN": "Minnesota", "KS": "Kansas",
-               "WI": "Wisconsin", "SD": "South Dakota", "NE": "Nebraska", "IL": "Illinois", "MO": "Missouri", "OH": "Ohio"}
+               "WI": "Wisconsin", "SD": "South Dakota", "NE": "Nebraska", "IL": "Illinois", "MO": "Missouri", "OH": "Ohio",
+               "AZ": "Arizona"}  # AZ: road pages only, no hub (OWNER D62a)
 STATE_ORDER = list(STATE_NAMES)
+NO_HUB = {"AZ"}  # states with road pages and no /states/ hub of ours
 DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"),
              "CA": ("Caltrans QuickMap", "https://quickmap.dot.ca.gov/"),
              "OR": ("ODOT TripCheck", "https://www.tripcheck.com/"),
@@ -63,7 +66,8 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
              "NE": ("NDOT", "https://511.nebraska.gov/"),
              "IL": ("IDOT", "https://www.gettingaroundillinois.com/"),
              "MO": ("MoDOT", "https://traveler.modot.org/map/"),
-             "OH": ("ODOT (OHGO)", "https://www.ohgo.com/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
+             "OH": ("ODOT (OHGO)", "https://www.ohgo.com/"),
+             "AZ": ("ADOT (AZ511)", "https://az511.com/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
 # Who publishes the camera images, for the credit line under each camera grid.
 CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
               "odot-tripcheck": "Oregon Department of Transportation (TripCheck)",
@@ -114,7 +118,7 @@ def latest_run():
 
 
 STALE_MAX = timedelta(hours=3)        # D37b: show our last copy of a camera we could not fetch only while it is this fresh
-STALE_HOSTS = {"511.idaho.gov": "Idaho"}  # D37b: the server that refuses our runners (Q34)
+STALE_HOSTS = {"511.idaho.gov": "Idaho", "az511.com": "Arizona"}  # D37b: the servers that refuse our runners (Q34; az511 D62)
 STALE_BUDGET_S = 75
 
 
@@ -502,7 +506,7 @@ def strip_html(items, name, credit, tz, current=None, where="summit"):
             f'so you can see if it is getting worse. {times} At night some pictures are dark.{gap}</p></section>')
 
 
-CAM_HOSTS = {"511.idaho.gov": "Idaho 511", "dot.ca.gov": "Caltrans", "tripcheck.com": "ODOT", "wsdot.wa.gov": "WSDOT",
+CAM_HOSTS = {"511.idaho.gov": "Idaho 511", "az511.com": "AZ511", "dot.ca.gov": "Caltrans", "tripcheck.com": "ODOT", "wsdot.wa.gov": "WSDOT",
              "iteris-atis.com": "MDT", "dot.nd.gov": "NDDOT", "iowadot.gov": "Iowa DOT",
              "carsprogram.org/cameras/MN": "MnDOT"}
 
@@ -532,7 +536,7 @@ def no_cams_html(manifest, slug):
     who = {next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), None) for m in miss}
     if not miss or None in who or not all("HTTP Error 403" in (m.get("error") or "") for m in miss):
         return '<p class="note">These cameras are offline right now.</p>'
-    name = f"{who.pop()} 511"
+    name = {"Arizona": "AZ511"}.get(w := who.pop(), f"{w} 511")
     return (f'<div><p class="note">We can’t show these cameras right now: {name}’s camera server is refusing our requests. '
             f'The cameras may still be working. See the newest image{"" if len(miss) == 1 else "s"} on {name}:</p>'
             f'<ul class="checklist">{items}</ul></div>')
@@ -1288,7 +1292,7 @@ MN_ASIS = ("MnDOT makes its road-condition and camera information available “a
            "endorsed by MnDOT, and takes down Minnesota pages at once if MnDOT asks.")
 # Served-copy width per source: NDDOT stills are 1920x1080 (~300 KB each, 9 on /roads/i-94-north-dakota/ = ~2.7 MB) and
 # its terms allow ETL use; pages show them at 640 px. Not for sources whose terms say "unmodified" (MDT) or not read yet.
-MIRROR_MAX_W = {"nd-rcrs": 960, "ohgo": 960}  # ODOT Ohio: up to 2560x1920, public domain (OHGO terms)
+MIRROR_MAX_W = {"nd-rcrs": 960, "ohgo": 960, "az511": 960}  # az511: 1920x1080, ~425 KB  # ODOT Ohio: up to 2560x1920, public domain (OHGO terms)
 
 
 def shrink_jpeg(src, dst, max_w, quality=80):
@@ -2322,6 +2326,125 @@ def ohgo_road_page(c, sw, cams, fetched, manifest):
     page = head(title, desc, path, social(title, desc, path, img, f"{short} Ohio webcam") + json_ld(ld)) + body + FOOT
     return page, lv, label, said
 
+
+
+AZ_LINK, AZ_SITE = "https://az511.com/", "az511.com"
+
+
+def az_event_li(r, tz, now):
+    """One ADOT event in ADOT's own sentence, with its direction when the sentence lacks it, and ADOT's update time."""
+    said = r.get("desc") or " ".join(x for x in (r.get("sub"), r.get("way_words")) if x) or "ADOT event"
+    tag = {"closed": "Closed", "ramp": "Ramp closed", "crash": "Crash", "incident": "Incident", "work": "Road work"}.get(r["kind"], "")
+    when = []
+    if r.get("t_start") and r["t_start"] > now:
+        when.append(f"starts {old_time(r['t_start'], now, tz)}")
+    if r.get("t_end"):
+        when.append(f"ADOT’s planned end {old_time(r['t_end'], now, tz)}")
+    if r.get("t_upd"):
+        when.append(f"updated {old_time(r['t_upd'], now, tz)}")
+    cls = LEVELS["closed" if r["kind"] == "closed" else "caution" if r["kind"] in ("crash", "ramp", "incident") else "unknown"][0]
+    meta = "; ".join(when)
+    return (f'<li class="{cls}"><span class="status-mark">{e(tag)}</span>'
+            f'<span class="segments__where">{e(said)}</span>'
+            + (f'<span class="segments__fc">{e(meta[:1].upper() + meta[1:])}</span>' if meta else "") + "</li>")
+
+
+def az_road_page(c, sw, cams, fetched, manifest):
+    """An Arizona road page (/roads/i-17-arizona/, OWNER D62a): ADOT's closures and crashes on the route (az511 events), its
+    road-weather stations' point readings, ADOT's alerts that name the route, NWS alerts, then ADOT's cameras (our copies only
+    when az511 lets an image through; never worked around). ADOT publishes no road-conditions report, so the page never says
+    a road is clear, snowy or dry. Returns (html, level, label, said)."""
+    tz, short, route = az511.AZ_TZ, c["short"], c["route"]
+    checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
+    late = feed_late([az511.EV_FILE])
+    lv, label, said = az511.headline(sw, route)
+    when = report_time(late, checked, tz)
+    nws = road_alerts_html(c, f"{short} in Arizona", fetched, tz, spots="our cameras", above="ADOT closures and sensor readings")
+    rows = (sw or {}).get("rows") or {}
+    top_rows = rows.get("closed", []) + rows.get("crash", []) + rows.get("incident", []) + rows.get("ramp", [])
+    if sw and sw["ev"]:
+        meta = (f'ADOT publishes no road-conditions report for {e(route)} (no snow, ice or chain wording). This is ADOT’s list of '
+                f'closures and crashes on {e(short)} in Arizona, checked {when}.')
+    else:
+        meta = f'ADOT’s closure and crash list did not load at our {checked} check, so we can’t say what it is now.'
+    meta += f' See <a href="{AZ_LINK}">{AZ_SITE}</a> right before you drive.'
+    verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="{e(short)} in Arizona road status now">'
+               f'<p class="verdict__source">On {e(short)} in Arizona, from ADOT’s closure list{" and road sensors" if c.get("wx") else ""}</p>'
+               f'<h2 class="verdict__label">{e(label)}</h2><p class="verdict__meta">{meta}</p></section>')
+    ev_html = ""
+    if sw and sw["ev"]:
+        later = "".join(az_event_li(r, tz, fetched) for r in rows.get("later", []))
+        work = rows.get("work", [])
+        ev_html = (f'<h2 id="alerts">ADOT closures and crashes on {e(short)}</h2>'
+                   + (f'<ul class="segments">{"".join(az_event_li(r, tz, fetched) for r in top_rows)}</ul>' if top_rows else
+                      f'<p class="note">No closure, crash or other incident on ADOT’s list for {e(short)} now.</p>')
+                   + (f'<p class="note">Closures ADOT has planned in the next 7 days:</p><ul class="segments">{later}</ul>' if later else "")
+                   + (f'<details class="segments-more"><summary>{len(work)} road work notice{"s" if len(work) != 1 else ""}</summary>'
+                      f'<ul class="segments">{"".join(az_event_li(r, tz, fetched) for r in work)}</ul></details>' if work else "")
+                   + f'<p class="note">ADOT’s own sentences, {"south to north" if c.get("order") == "south-north" else "west to east"}, '
+                     f'checked {when}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>')
+    al = (sw or {}).get("alerts") or []
+    al_html = (f'<h2>ADOT notices naming {e(short)}</h2><ul class="checklist">'
+               + "".join(f'<li>{e(a["msg"])}</li>' for a in al) + "</ul>") if al else (
+        f'<p class="note">ADOT’s statewide notices did not load at our {checked} check.</p>' if sw and not sw["al"] else "")
+    st_html = ""
+    if c.get("wx"):
+        st = (sw or {}).get("stations") or []
+        if not sw or not sw["wx"]:
+            st_html = f'<h2>ADOT road sensors on {e(short)}</h2><p class="note">ADOT’s road-weather readings did not load at our {checked} check.</p>'
+        else:
+            lis = "".join(
+                f'<li class="{LEVELS["caution" if s["cold"] or s["odd"] else "unknown"][0]}"><span class="status-mark">{e(s["where"][:1].upper() + s["where"][1:])}</span>'
+                f'<span class="segments__where">' + "; ".join(x for x in (
+                    f'pavement {s["surface"]:.0f}°F' if s.get("surface") is not None else "",
+                    f'air {s["air"]:.0f}°F' if s.get("air") is not None else "",
+                    f'grip “{e(s["grip"])}” (ADOT’s word)' if s.get("grip") else "") if x)
+                + f'</span><span class="segments__fc">ADOT’s reading {e(old_time(s["t"], fetched, tz))}</span></li>' for s in st)
+            gap = (f' {sw["none"]} more gave no reading in the last 3 hours, which is not the same as a dry road.' if sw["none"] else "")
+            st_html = (f'<h2>ADOT road sensors on {e(short)}</h2>'
+                       + (f'<ul class="segments">{lis}</ul>' if lis else f'<p class="note">No current reading from ADOT’s road-weather stations on {e(short)}.</p>')
+                       + f'<p class="note">Point readings at {sw["of"]} ADOT road-weather stations on {e(short)}, west to east, ADOT’s time. '
+                         f'Each reads one spot of pavement; it is not a report on the whole road.{gap}</p>')
+    along = "south to north" if c.get("order") == "south-north" else "west to east"
+    cam_html = "".join(
+        f'<figure class="cam{old_cls(m, fetched)}"><img src="{m["site_url"]}" alt="{e(short)} Arizona webcam: {e(m["title"])}" '
+        f'width="640" height="360" {LAZY if i else ""}decoding="async">'
+        f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
+        f'</figcaption></figure>' for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
+    path = f"/roads/{c['slug']}/"
+    title = c.get("title") or f"{short} Arizona Road Conditions & Webcams | Conditions Now"
+    desc = (f"{short} road conditions in Arizona, {c['between']}: ADOT's closures and crashes"
+            + (", road-sensor readings" if c.get("wx") else "") + f" and {len(c['cams'])} ADOT cameras. "
+            "Updated about every 15 minutes; open for the latest.")
+    trail = [("All passes", "/"), (short, None)]
+    body = f"""
+{crumbs_html(trail)}
+<h1 class="page-title">{e(short)} Arizona road conditions</h1>
+<p class="route-line">{shield(route)}<span>{e(route)} in Arizona, {e(c['between'])}</span></p>
+{late_html(late, "ADOT’s AZ511", AZ_LINK, AZ_SITE, tz, what="closure list")}
+{verdict}
+{nws}
+{ev_html}
+{al_html}
+{st_html}
+<h2>{e(short)} Arizona webcams</h2>
+<div class="cams">{cam_html}</div>
+<p class="note">Camera images from the Arizona Department of Transportation (<a href="{AZ_LINK}">{AZ_SITE}</a>), {along}. {e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], "ADOT")}</p>
+<!--ROADS-->
+<h2>Before you go</h2>
+<ul class="checklist"><li>Check closures, crashes and road work on <a href="{AZ_LINK}">{AZ_SITE}</a> right before you leave.</li>
+<li>ADOT publishes no road-conditions report, so this page can’t tell you whether {e(short)} is snowy or icy: look at the cameras and the weather alerts too.</li></ul>
+<p class="note">Closures, crashes, road-weather readings and camera images from the Arizona Department of Transportation via the
+<a href="https://az511.com/developers/doc">AZ511 developer API</a>, as published. Forecasts and alerts from the
+<a href="https://www.weather.gov/">National Weather Service</a>.</p>
+"""
+    img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
+          "name": title, "description": desc, "inLanguage": "en-US",
+          "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
+          "breadcrumb": crumbs_ld([(n_, f"{BASE}{u or path}") for n_, u in trail])}
+    page = head(title, desc, path, social(title, desc, path, img, f"{short} Arizona webcam") + json_ld(ld)) + body + FOOT
+    return page, lv, label, said
 
 CORRIDOR_SEGMENTS = {"odot-rw": odot_segments, "idaho-511": idaho_segments, "wsdot-alerts": wsdot_segments,
                      "nd-rcrs": nd_segments, "mdt-rwis": mdt_segments, "mn-511": mn_segments}
@@ -7282,6 +7405,38 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 + (f'<span class="pass-row__fc">{zoned(e(note_text(note)), rtz, TZ, fetched)}</span>' if note_text(note) else "")
                 + f'</span>{thumb}</a></li>'), note))
             continue
+        if c.get("source") == "az511":  # OWNER D62a Arizona: ADOT closures + road sensors on the route, ADOT cameras when served
+            try:
+                sw = az511.road(*(load_run_json(run_dir, f) for f in az511.FILES), fetched, c) if run_dir else None
+            except Exception as ex:  # a feed changing shape must never stop the deploy
+                print(f"status failed for {c['slug']}: {type(ex).__name__}: {ex}")
+                sw = None
+            cams = [m for m in manifest.get("cams", []) if m["pass"] == c["slug"] and m.get("saved")]
+            for m in cams:
+                m["site_url"] = mirror(m, MIRROR_MAX_W.get("az511"))
+            try:
+                page, worst, label, said = az_road_page(c, sw, cams, fetched, manifest)
+            except Exception as ex:  # never stop the deploy: the page without ADOT's data
+                print(f"Arizona road page failed for {c['slug']}: {type(ex).__name__}: {ex}")
+                page, worst, label, said = az_road_page(c, None, cams, fetched, manifest)
+            rtz, late = az511.AZ_TZ, feed_late([az511.EV_FILE])
+            ROAD_STATUS[c["slug"]] = (worst, label, f"as of {hm(late['t'], rtz, True)}" if late and late["shown"] else "", said)
+            path = f"/roads/{c['slug']}/"
+            os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
+            with open(os.path.join(SITE, "roads", c["slug"], "index.html"), "w") as f:
+                f.write(page)
+            urls.append(path)
+            thumb = (f'<img class="pass-row__thumb" src="{cams[0]["site_url"]}" alt="" width="112" height="84" '
+                     f'loading="lazy" decoding="async">') if cams else ""
+            note = road_note(c["slug"], fetched, rtz)
+            other.setdefault("AZ", []).append((path, c["short"], (
+                f'<li><a class="pass-row" href="{path}">{shield(c["route"])}'
+                f'<span class="pass-row__name">{e(c["short"])} in Arizona</span>'
+                f'<span class="pass-row__status {LEVELS[worst][0]}"><span class="status-mark">{e(label)}</span>'
+                f'<span class="pass-row__road">{e(said)}</span>{late_tag(late, "ADOT", rtz, True, what="closure list")}'
+                + (f'<span class="pass-row__fc">{zoned(e(note_text(note)), rtz, TZ, fetched)}</span>' if note_text(note) else "")
+                + f'</span>{thumb}</a></li>'), note))
+            continue
         if c.get("source") in CORRIDOR_AGENCY:
             ag = CORRIDOR_AGENCY[c["source"]]
             try:
@@ -8574,8 +8729,9 @@ def build():
         groups += f'<h2><a href="/states/iowa/">Iowa</a></h2><ul>{corridor_rows["IA"]}</ul>'
     pass_states = {p["state"] for p, *_ in summary}
     road_only = [st for st in STATE_ORDER if st not in pass_states and st not in ("IA", "OH") and road_items.get(st)]  # OH: own hub (D54)
-    for st in road_only:
-        groups += f'<h2><a href="/states/{hub_slug(st)}/">{STATE_NAMES[st]}</a></h2><ul>{corridor_rows.get(st, "")}</ul>'
+    for st in road_only:  # Arizona (D62a): road pages only, no state hub to link
+        h = STATE_NAMES[st] if st in NO_HUB else f'<a href="/states/{hub_slug(st)}/">{STATE_NAMES[st]}</a>'
+        groups += f'<h2>{h}</h2><ul>{corridor_rows.get(st, "")}</ul>'
     try:  # OWNER D51/D52: statewide hubs with no pages of ours under them (Kansas, Wisconsin, ...): one line each; Ohio (D54) in its place
         for st in sorted([*midwest.STATES, "OH"], key=STATE_NAMES.get):
             if st == "OH":
@@ -8685,6 +8841,8 @@ if state in cam_pages else ""}{nws_line}</div>{nws_card}
         urls.append(path)
 
     for st in road_only:  # states with road pages and no pass pages (North Dakota): a hub of their road pages
+        if st in NO_HUB:  # Arizona (D62a): road pages only, no /states/ hub
+            continue
         sname, (dot_name, dot_link) = STATE_NAMES[st], DOT_NAMES[st]
         path, items = f"/states/{hub_slug(st)}/", road_items[st]
         shorts = [sh for _, sh, *_ in items]
@@ -8865,6 +9023,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>Minnesota:</strong> camera images (unmodified) and winter road-condition wording, as published, from the Minnesota Department of Transportation, via <a href="https://511mn.org/">511mn.org</a>. {MN_ASIS}</li>
 {"".join(f'<li><strong>{STATE_NAMES[st]}:</strong> {midwest_source_html(st, short=True)}</li>' for st in sorted(midwest.STATES, key=STATE_NAMES.get))}
 <li><strong>Ohio:</strong> road closures, road-weather sensor readings and camera images (on our I-70, I-71 and I-75 pages), as published, from the Ohio Department of Transportation, via the <a href="https://publicapi.ohgo.com/">OHGO public API</a> (ODOT calls this data public domain); the full map and every camera at <a href="https://www.ohgo.com/">ohgo.com</a>.</li>
+<li><strong>Arizona:</strong> road closures, crashes, road work, road-weather station readings and camera images (on our I-17 and I-40 pages), as published, from the Arizona Department of Transportation, via the <a href="https://az511.com/developers/doc">AZ511 developer API</a>. ADOT publishes no road-conditions report, so those pages never say whether a road is snowy or clear. Our copies of ADOT camera images appear only when az511.com sends them to us; the full map and every camera at <a href="https://az511.com/">az511.com</a>.</li>
 <li><strong>Forecasts:</strong> the <a href="https://www.weather.gov/">National Weather Service</a>.</li>
 </ul>
 <p>Conditions change fast. Always check official closures and chain rules before you drive.</p>

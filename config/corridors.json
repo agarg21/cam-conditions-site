@@ -2648,6 +2648,205 @@
      "lon": -83.4898
     }
    ]
-  }
+  },
+ {
+  "slug": "i-17-arizona",
+  "name": "I-17 in Arizona",
+  "short": "I-17",
+  "state": "AZ",
+  "route": "I-17",
+  "source": "az511",
+  "between": "from north Phoenix up the Black Canyon grade and past Camp Verde to Flagstaff",
+  "order": "south-north",
+  "tz": "America/Phoenix",
+  "min_lat": 33.79,
+  "scope_note": "ADOT events on I-17 inside the Phoenix area (south of about the Carefree Highway) are left out.",
+  "cam_note": "Camera names as ADOT publishes them (direction and milepost); four of them are on the grade between Black Canyon City and Sunset Point.",
+  "wx": [],
+  "cams": [
+   {
+    "title": "I-17 at Black Canyon City, southbound, milepost 245.5",
+    "image": "https://az511.com/map/Cctv/1459",
+    "lat": 34.0999,
+    "lon": -112.1428
+   },
+   {
+    "title": "I-17 at Black Canyon City, southbound, milepost 247.8",
+    "image": "https://az511.com/map/Cctv/1467",
+    "lat": 34.1289,
+    "lon": -112.151
+   },
+   {
+    "title": "I-17 at Bumble Bee, southbound, milepost 250.7",
+    "image": "https://az511.com/map/Cctv/1478",
+    "lat": 34.1694,
+    "lon": -112.1424
+   },
+   {
+    "title": "I-17 at Sunset Point, northbound, milepost 251.9",
+    "image": "https://az511.com/map/Cctv/1484",
+    "lat": 34.185,
+    "lon": -112.1332
+   },
+   {
+    "title": "I-17 south of SR 69, southbound, milepost 261.7",
+    "image": "https://az511.com/map/Cctv/1488",
+    "lat": 34.3213,
+    "lon": -112.1231
+   },
+   {
+    "title": "I-17 at McGuireville, northbound, milepost 297.4",
+    "image": "https://az511.com/map/Cctv/1487",
+    "lat": 34.6755,
+    "lon": -111.7626
+   },
+   {
+    "title": "I-17 at Flagstaff, northbound, milepost 334.7",
+    "image": "https://az511.com/map/Cctv/1486",
+    "lat": 35.1011,
+    "lon": -111.682
+   }
+  ]
+ },
+ {
+  "slug": "i-40-arizona",
+  "name": "I-40 in Arizona",
+  "short": "I-40",
+  "state": "AZ",
+  "route": "I-40",
+  "source": "az511",
+  "between": "from the California line at Topock through Kingman, Williams, Flagstaff, Winslow and Holbrook to the New Mexico line",
+  "order": "west-east",
+  "tz": "America/Phoenix",
+  "cam_note": "Camera names as ADOT publishes them (direction and milepost); the cameras named only by milepost stand at ADOT road-weather stations.",
+  "wx": [
+   {
+    "id": 1319,
+    "where": "milepost 91.4"
+   },
+   {
+    "id": 694,
+    "where": "milepost 132.3"
+   },
+   {
+    "id": 695,
+    "where": "milepost 154.2"
+   },
+   {
+    "id": 696,
+    "where": "milepost 158.9"
+   },
+   {
+    "id": 1320,
+    "where": "milepost 190.8"
+   },
+   {
+    "id": 1352,
+    "where": "milepost 230"
+   },
+   {
+    "id": 699,
+    "where": "milepost 256.9"
+   },
+   {
+    "id": 701,
+    "where": "milepost 270"
+   },
+   {
+    "id": 704,
+    "where": "milepost 312"
+   },
+   {
+    "id": 702,
+    "where": "milepost 358.9"
+   }
+  ],
+  "cams": [
+   {
+    "title": "I-40 at Kingman, eastbound, milepost 42.2",
+    "image": "https://az511.com/map/Cctv/727",
+    "lat": 35.1084,
+    "lon": -114.1171
+   },
+   {
+    "title": "I-40 at Kingman, eastbound, milepost 69.3",
+    "image": "https://az511.com/map/Cctv/729",
+    "lat": 35.1654,
+    "lon": -113.7433
+   },
+   {
+    "title": "I-40 at MP 91.38",
+    "image": "https://az511.com/map/Cctv/1387",
+    "lat": 35.1906,
+    "lon": -113.3707
+   },
+   {
+    "title": "I-40 at Seligman, westbound, milepost 123.9",
+    "image": "https://az511.com/map/Cctv/730",
+    "lat": 35.3054,
+    "lon": -112.8464
+   },
+   {
+    "title": "I-40 at Ash Fork, westbound, milepost 148.1",
+    "image": "https://az511.com/map/Cctv/698",
+    "lat": 35.2188,
+    "lon": -112.4428
+   },
+   {
+    "title": "I-40 at Williams, westbound, milepost 168",
+    "image": "https://az511.com/map/Cctv/700",
+    "lat": 35.259,
+    "lon": -112.114
+   },
+   {
+    "title": "I-40 at Bellemont, eastbound, milepost 184.5",
+    "image": "https://az511.com/map/Cctv/696",
+    "lat": 35.2423,
+    "lon": -111.8343
+   },
+   {
+    "title": "I-40 at MP 190.78",
+    "image": "https://az511.com/map/Cctv/1395",
+    "lat": 35.1953,
+    "lon": -111.739
+   },
+   {
+    "title": "I-40 at Flagstaff, eastbound, milepost 199.6",
+    "image": "https://az511.com/map/Cctv/697",
+    "lat": 35.2064,
+    "lon": -111.6015
+   },
+   {
+    "title": "I-40 at Winona, westbound, milepost 212.1",
+    "image": "https://az511.com/map/Cctv/701",
+    "lat": 35.197,
+    "lon": -111.3924
+   },
+   {
+    "title": "I-40 at Winslow, westbound, milepost 250.7",
+    "image": "https://az511.com/map/Cctv/718",
+    "lat": 35.0412,
+    "lon": -110.7464
+   },
+   {
+    "title": "I-40 at Holbrook, eastbound, milepost 281",
+    "image": "https://az511.com/map/Cctv/715",
+    "lat": 34.9196,
+    "lon": -110.2565
+   },
+   {
+    "title": "I-40 at Chambers, eastbound, milepost 330.4",
+    "image": "https://az511.com/map/Cctv/714",
+    "lat": 35.1674,
+    "lon": -109.4809
+   },
+   {
+    "title": "I-40 at Sanders, westbound, milepost 358",
+    "image": "https://az511.com/map/Cctv/716",
+    "lat": 35.3484,
+    "lon": -109.06
+   }
+  ]
+ }
  ]
 }

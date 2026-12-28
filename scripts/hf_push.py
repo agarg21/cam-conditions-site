@@ -41,7 +41,8 @@ HOURLY = ("idaho_winterroads.json", "idaho_events.json", "iowa_winter_driving.js
           "midwest_roads.json", "midwest_wi.json", "midwest_sd.json", "midwest_ne.json",  # Iowa DOT's Midwest copy (D51/D52)
           "midwest_il.json", "midwest_il_layer.json",  # IDOT's own layer (D53)
           "midwest_mo.json", "midwest_mo_closed.json",  # MoDOT's own map service (D54)
-          "ohgo_wx.json", "ohgo_incidents.json")  # ODOT Ohio OHGO (D54)
+          "ohgo_wx.json", "ohgo_incidents.json",  # ODOT Ohio OHGO (D54)
+          "az511_events.json", "az511_wx.json", "az511_alerts.json")  # ADOT az511 (D62a)
 RUN_DIR = re.compile(r"raw/(\d{4}-\d{2}-\d{2})/(\d{4})/([^/]+)$")
 
 

@@ -3,7 +3,7 @@
 ## Next up
 - Store only a sample of bare-road photos, keep all snowy ones: running in test mode, switch on after a day of logs
 - East: 7 states asked Dec 28; build New York first once its data access arrives
-- Arizona I-17 and I-40 pages (closures, road sensors, forecast; approved Dec 28); Nevada still waiting
+- Arizona I-17 and I-40 pages live Dec 28: check ADOT's data and camera images in the next collects; Nevada still waiting
 - Colorado pages (built, hidden) go live when CDOT says yes
 - Owner labels batch 2 (200 photos), then retrain the model with all 400
 

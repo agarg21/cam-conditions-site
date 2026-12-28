@@ -47,6 +47,7 @@ import ia_events
 import midwest
 import mn_events
 import oh_ohgo
+import az511
 import or_incidents
 import ut_events
 
@@ -94,7 +95,7 @@ MDT_ROADS = "https://mt.cdn.iteris-atis.com/mt3/road_conditions.json"  # what 51
 # call them), no faster than every 5 minutes (we run every ~15). Geometry is dropped: pages need only the attributes.
 ND_FEEDS = {"nd_roads.json": "https://travelfiles.dot.nd.gov/geojson_nc/roads.json",
             "nd_alerts.json": "https://travelfiles.dot.nd.gov/geojson_nc/alerts.json"}
-SLIM = {*ND_FEEDS, "udot_roadconditions.json", "udot_events.json", "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json", *midwest.FILES, *midwest.META_FILES, *midwest.CLOSURE_FILES, *oh_ohgo.FILES}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
+SLIM = {*ND_FEEDS, "udot_roadconditions.json", "udot_events.json", "odot_incidents.json", "idaho_events.json", "mn_events.json", "ia_events.json", "ia_event_extents.json", *midwest.FILES, *midwest.META_FILES, *midwest.CLOSURE_FILES, *oh_ohgo.FILES, *az511.FILES}  # drop geometry; roads: corridor routes in full + statewide summary (see slim)
 IOWA_GRAPHQL = "https://511ia.org/api/graphql"  # what 511ia.org's map reads (CARS); D13 consent covers road-condition wording
 IOWA_QUERY = ("query MapFeatures($input: MapFeaturesArgs!) { mapFeaturesQuery(input: $input) { mapFeatures "
               "{ bbox tooltip uri ... on Event { title description priority color } } error { message type } } }")
@@ -177,6 +178,8 @@ def slim(fname, body, routes):
         return json.dumps(midwest.slim(d), separators=(",", ":")).encode()
     if fname in oh_ohgo.FILES:  # OWNER D54 Ohio: no links, no missing-value codes, no private sentences
         return json.dumps(oh_ohgo.slim(fname, d), separators=(",", ":")).encode()
+    if fname in az511.FILES:  # OWNER D62a Arizona: our routes only, no detour/detail text, no private sentences
+        return json.dumps(az511.slim(fname, d), separators=(",", ":")).encode()
     if fname in midwest.META_FILES:
         return json.dumps(midwest.slim_meta(d), separators=(",", ":")).encode()
     if fname in midwest.CLOSURE_FILES:  # D54 Missouri: no staff ids, no private sentences
@@ -222,6 +225,8 @@ def keyed_feeds():
             feeds[f"udot_{ep}s.json" if ep == "event" else f"udot_{ep}.json"] = (UDOT_API.format(ep=ep, key=os.environ["UDOT_KEY"]), {})
     if os.environ.get("OHGO_KEY"):  # ODOT Ohio (OWNER D54): 2 keyed calls per collect, key in the Authorization header
         feeds.update(oh_ohgo.feeds(os.environ["OHGO_KEY"]))
+    if os.environ.get("AZ511_KEY"):  # ADOT az511 (OWNER D62a): 3 keyed calls per collect (az511 allows 10 per 60 s)
+        feeds.update(az511.feeds(os.environ["AZ511_KEY"]))
     if os.environ.get("ODOT_KEY"):
         hdr = {"Ocp-Apim-Subscription-Key": os.environ["ODOT_KEY"]}
         feeds["odot_rw_reports.json"] = (ODOT_API.format(path="RW/Reports"), hdr)
@@ -275,7 +280,7 @@ HOST_GAP = 0.5       # seconds between two requests to the same server (be polit
 # 9d6878c: 940 views, all one shape). After this many 403s in a row from one of these servers, its other cameras are not asked
 # this run; they keep the 403 (pages: 'refusing our requests', D37b copies as before). A run where Idaho serves is unchanged.
 REFUSED_STOP = 3
-REFUSED_HOSTS = ("511.idaho.gov",)
+REFUSED_HOSTS = ("511.idaho.gov", "az511.com")  # az511 (D62): same 511 platform, same CloudFront refusal
 
 
 class Hosts:

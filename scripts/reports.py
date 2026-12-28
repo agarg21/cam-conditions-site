@@ -24,6 +24,7 @@ import ca_roads
 import closures
 import midwest
 import oh_ohgo
+import az511
 import signs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -66,6 +67,7 @@ SHAPE = {
     **{f: (lambda d: not d.get("error") and bool(d["edited"])) for f in midwest.META_FILES},  # IDOT's layer time (D53)
     **{f: (lambda d: not d.get("error") and isinstance(d["closures"], list)) for f in midwest.CLOSURE_FILES},  # MoDOT (D54): none is an answer
     "nd_alerts.json": lambda d: isinstance(d["features"], list),
+    **az511.SHAPE,  # ADOT az511 (D62a): ~2,200 events statewide; no alert is an answer
     **oh_ohgo.SHAPE,  # ODOT Ohio OHGO (D54): 165 sensor sites; no incident is an answer
 }
 
