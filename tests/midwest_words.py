@@ -84,6 +84,15 @@ check(m.where("STH 35, N Jct. USH 53 to Trempealeau Co. line", "WI-35"), "N Jct.
       "WisDOT's place, its words kept")
 check(m.where("I-90, MM 29 to STH 131 (Driving)", "I-90"), "MM 29 to STH 131 (Driving)", "WisDOT's mileposts")
 check(m.where("SD46: Jct SD50 south to Jct SD37", "SD-46"), "Jct SD50 south to Jct SD37", "SDDOT's place")
+check(m.where("SD87: Jct US385 at Wind Cave National Park to to Jct US16A west at Custer State Park", "SD-87"),
+      "Jct US385 at Wind Cave National Park to Jct US16A west at Custer State Park", "SDDOT's doubled 'to' said once")
+check(m.where("SD20: Jct US85 south south of Buffalo to Jct SD79 south west of Reva", "SD-20"),
+      "Jct US85 south south of Buffalo to Jct SD79 south west of Reva", "a real doubled word stays")
+check(m.where("NE 14, between NE 92; 16th Road (4 miles north of Central City) and Z Z Road (4 miles south of Fullerton)", "NE-14"),
+      "Between NE 92; 16th Road (4 miles north of Central City) and Z Z Road (4 miles south of Fullerton)", "NDOT's Z Z Road stays")
+check(m.where("I-70, between TOPEKA and TORONTO", "I-70"), "Topeka to Toronto", "a word starting 'to' is no doubled 'to'")
+check(m.where("I-70, between TOPEKA TO TO LAWRENCE and OAKLEY", "I-70"), "Topeka to Lawrence to Oakley", "KDOT's capitals: doubled TO once, still title-cased")
+check(m.where("SD1: Jct A to To-Go Rd", "SD-1"), "Jct A to To-Go Rd", "'to To-Go' is no doubled 'to'")
 check(m.where("I-180, between Exit 401C: US 34; I 80 west and US 34; US 34; North 9th Street (Lincoln)", "I-180"),
       "Between Exit 401C: US 34; I 80 west and US 34; US 34; North 9th Street (Lincoln)", "NDOT's place, never split at 'and'")
 check(m._words("scattered_wet"), "scattered wet", "SDDOT's code as words")

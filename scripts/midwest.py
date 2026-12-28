@@ -455,6 +455,9 @@ def where(seg, route):
     NDOT's 'between Exit 401C: US 34; I 80 west and US 34; ...' has 'and' inside a place, so it is never split there."""
     t = re.sub(r"^" + re.escape(route) + r"\s*,\s*", "", seg).strip()
     t = _LEAD.sub("", t).strip()
+    # a doubled 'to' is a typing slip in the place name (SDDOT 2026-12-28: 'Jct US385 at Wind Cave National Park to to Jct US16A');
+    # other doubled words are real ('Jct US85 south south of Buffalo', NDOT's 'Z Z Road') and stay
+    t = re.sub(r"(?<![\w-])(to)\s+to(?![\w-])", r"\1", t, flags=re.I)  # the source's own case (KDOT writes in capitals)
     if re.search(r"[a-z]", re.sub(r"\b(?:between|and)\b", "", t)):
         return t[:1].upper() + t[1:]
     m = re.match(r"between\s+(.+?)\s+and\s+(.+)$", t, re.I)
