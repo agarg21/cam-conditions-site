@@ -1,7 +1,7 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- East: read New York, North Carolina, Virginia and Pennsylvania data terms, then build
+- East: owner answers D57 (NY, NC, VA, PA, New England data requests), then keys, then build New York first
 - Nevada and Arizona pages once their 511 keys arrive
 - Colorado pages (built, hidden) go live when CDOT says yes
 - Owner labels batch 2 (200 photos), then retrain the model with all 400
