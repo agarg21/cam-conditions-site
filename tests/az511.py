@@ -124,5 +124,6 @@ sx = a.road(EXTRA, None, None, NOW, I17)
 ids = [x["id"] for x in sx["rows"]["closed"]]
 check(20 in ids and 21 not in ids, f"ramp named as an end stays a road closure; rest area is not the road: {ids}")
 check(a.way_word("SB") == "southbound" and a.way_word("Northbound") == "northbound", "NB/SB and Northbound")
+check(a._num("51.8") == 51.8 and a._num("28 °F") == 28.0 and a._num("") is None and a._num("n/a") is None, "temperatures sent as text")
 print(f"az511: {bad} wrong" if bad else "az511: all right")
 sys.exit(1 if bad else 0)

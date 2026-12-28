@@ -51,6 +51,11 @@ def _t(v):
 
 
 def _num(v):
+    """A temperature in degrees F: az511 sends numbers as text ('51.8', maybe '51.8 °F'; live 2026-12-28 every reading was
+    dropped when only numbers were read). Anything else is no reading."""
+    if isinstance(v, str):
+        m = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*(?:°?\s*F)?\s*", v)
+        v = float(m.group(1)) if m else None
     return v if isinstance(v, (int, float)) and not isinstance(v, bool) and -80 < v < 200 else None
 
 
