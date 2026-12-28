@@ -8,6 +8,7 @@ history.py push status/). HF degrades after a few thousand commits (docs/plan/ar
   readings/<file>             the readings files read_cams.py read appended to (only if its pull succeeded)
   thumbs/<date>/<pass>/...    this run's 240 px thumbnails (same condition)
   status/<date>.jsonl         the status file build_site.py appended to (only if history.py pull succeeded)
+  sample/state.json           Q44 (OWNER D61): which frames scripts/sample.py stored; in mode "on" bare frames are sampled
 
 Feed JSON (Q12b): the big public/keyed feeds (Idaho 511 is ~56 MB/day) go into raw/ once per UTC hour, by the
 first run of the hour whose folder does not already have that feed; manifest.json and WSDOT's reports go every run.
@@ -98,6 +99,22 @@ def hourly_feeds(api, raw):
     return [(r, l) for r, l in raw if r not in drop], sorted(d.rsplit("/", 1)[-1] for d in drop)
 
 
+def sampled(api, raw):
+    """Q44 (OWNER D61): store only a sample of bare-road frames (scripts/sample.py; config/sample.json "mode"). Any
+    failure here keeps every frame, as before."""
+    try:
+        import sample
+        how = sample.mode()
+        if how not in ("shadow", "on"):
+            return raw
+        import tempfile
+        out, state = sample.apply(api, REPO, raw, tempfile.mkdtemp(prefix="sample-"), how)
+        return out + state  # the state rides with raw/: if raw/ fails to commit, so does the state
+    except Exception as ex:  # noqa: BLE001 (import, config, HF, anything): every frame, as before Q44
+        print("sample failed, keeping every frame:", type(ex).__name__, str(ex)[:200])
+        return raw
+
+
 def commit(api, files, message):
     from huggingface_hub import CommitOperationAdd
     return api.create_commit(repo_id=REPO, repo_type="dataset", commit_message=message,
@@ -114,6 +131,7 @@ def main():
         p["raw"], dropped = hourly_feeds(api, p["raw"])
         if dropped:
             print("feeds already stored this hour, not re-saved:", ", ".join(dropped))
+        p["raw"] = sampled(api, p["raw"])
     summary = ", ".join(f"{k} {len(v)}" for k, v in p.items())
     files = [x for v in p.values() for x in v]
     if "--dry-run" in sys.argv:

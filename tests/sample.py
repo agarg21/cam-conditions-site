@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Which camera frames scripts/sample.py stores (Q44, OWNER D61; no network). Made-up runs every 15 min over a day:
+snowy frames in daylight are never dropped, bare ones are sampled, and a missing signal keeps everything. Run after
+touching decide(), slot_due() or the hint rules."""
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import sample as s  # noqa: E402
+
+T0 = datetime(2026, 12, 28, 0, 0, tzinfo=timezone.utc)
+BAD = []
+
+
+def check(name, ok):
+    print(("ok   " if ok else "FAIL ") + name)
+    if not ok:
+        BAD.append(name)
+
+
+def bare_row(p="calm"):
+    return {"lv": "clear", "lb": "Dry", "op": "Yes", "ch": "None reported", "sn": "None reported", "p": p}
+
+
+def sig(now, official=None, rows=(), storm=(), day=True, lead=(), ok=True, captions=()):
+    return {"ok": ok, "official": official if official is not None else {"calm": bare_row(), "snowy": bare_row("snowy")},
+            "roads": {"road-x": ["clear", "Dry"]}, "storm": set(storm), "rows": list(rows), "captions": list(captions),
+            "lead": set(lead), "sun": (lambda p, c: 20.0 if day else -30.0)}
+
+
+def frames(n, sha=lambda p, c, i: f"{p}{c}{i}", passes=("calm",)):
+    return lambda i: [{"pass": p, "cam": c, "sha1": sha(p, c, i)} for p in passes for c in range(n)]
+
+
+def run_day(make_frames, make_sig, runs=96, state=None):
+    state, kept, why = state if state is not None else {}, [], {}
+    for i in range(runs):
+        now = T0 + timedelta(minutes=15 * i)
+        keep, state = s.decide(make_frames(i), now, make_sig(now, i), state)
+        for k, v in keep.items():
+            why[v] = why.get(v, 0) + 1
+            if v:
+                kept.append((now, k, v))
+    return kept, why, state
+
+
+# 1. calm daylight all day: one frame per camera per 3 h (8 a day), spread over the slot
+kept, why, _ = run_day(frames(4), lambda now, i: sig(now))
+per_cam = {}
+for t, k, v in kept:
+    per_cam.setdefault(k, []).append(t)
+check("calm day: 8 frames per camera (one per 3 h)", all(len(v) == 8 for v in per_cam.values()) and len(per_cam) == 4)
+check("calm day: 96 runs x 4 cams, 32 kept", sum(why.get(x, 0) for x in why if x) == 32 and why.get(None) == 96 * 4 - 32)
+mins = {t.minute + 60 * (t.hour % 3) for v in per_cam.values() for t in v}
+check("calm day: the sample minute rotates", len(mins) > 3)
+
+# 2. official snow all day: every daylight frame kept
+kept, why, _ = run_day(frames(3), lambda now, i: sig(now, official={"calm": dict(bare_row(), lv="snowice", lb="Snow")}))
+check("official snow/ice: every daylight frame kept", len(kept) == 96 * 3 and why.get(None, 0) == 0)
+
+# 3. chains required (level caution) is a hint too
+kept, _, _ = run_day(frames(2), lambda now, i: sig(now, official={"calm": dict(bare_row(), lv="caution", ch="Required")}), runs=8)
+check("official chain rule: every daylight frame kept", len(kept) == 16)
+
+# 4. NWS storm window
+kept, _, _ = run_day(frames(2), lambda now, i: sig(now, storm={"calm"}), runs=8)
+check("NWS storm window: every daylight frame kept", len(kept) == 16)
+
+# 5. a snow reading at run 10 keeps every frame for 3 h, then sampling resumes
+def snow_once(now, i):
+    rows = [{"t": (T0 + timedelta(minutes=150)).isoformat(), "p": "calm", "c": 0, "s": "snow", "k": 0.9}] if now >= T0 + timedelta(minutes=150) else []
+    return sig(now, rows=[r for r in rows if now - s.parse(r["t"]) <= s.HINT_AFTER + timedelta(minutes=6)])
+kept, _, _ = run_day(frames(2), snow_once, runs=40)
+window = [x for x in kept if T0 + timedelta(minutes=150) <= x[0] <= T0 + timedelta(minutes=150) + s.HINT_AFTER]
+check("snow reading: all frames of both cams for 3 h after it", len(window) == 13 * 2)
+later = [x for x in kept if x[0] > T0 + timedelta(minutes=150) + s.HINT_AFTER + timedelta(minutes=15)]
+check("snow reading: sampled again after 3 h", len(later) <= 2 * 2)
+
+# 6. falling snow is a hint
+kept, _, _ = run_day(frames(1), lambda now, i: sig(now, rows=[{"t": now.isoformat(), "p": "calm", "c": 0, "s": "bare", "f": "y", "k": 0.9}]), runs=6)
+check("falling snow: kept", len(kept) == 6)
+
+# 7. the student not sure about one camera (caption k < 0.7): that camera kept, the other sampled
+def unsure(now, i):
+    return sig(now, captions=[{"t": now.isoformat(), "p": "calm", "c": 1, "s": "can't tell", "k": 0.4}])
+kept, _, _ = run_day(frames(2), unsure, runs=12)
+check("student not sure: that camera kept every run", sum(1 for x in kept if x[1] == ("calm", 1)) == 12)
+check("student not sure: the other camera sampled", sum(1 for x in kept if x[1] == ("calm", 0)) <= 1)
+
+# 8. a frame with a readings row this run is kept even when calm and even when a repeat
+def read_every(now, i):
+    return sig(now, rows=[{"t": now.isoformat(), "p": "calm", "c": 0, "s": "bare", "k": 0.95}])
+kept, why, _ = run_day(frames(1, sha=lambda p, c, i: "same"), read_every, runs=8)
+check("read frame: kept even as a repeat", len(kept) == 8 and why.get("read") == 8)
+
+# 9. repeats (same bytes as the last stored frame) are dropped, also when snowy
+kept, _, _ = run_day(frames(1, sha=lambda p, c, i: "stuck"), lambda now, i: sig(now, storm={"calm"}), runs=8)
+check("stuck camera in a storm: only the first frame stored", len(kept) == 1)
+
+# 10. an official change keeps every frame for 1 h
+def change(now, i):
+    lv = "clear" if i < 20 else "caution"
+    return sig(now, official={"calm": dict(bare_row(), lv=lv, lb="Wet" if i >= 20 else "Dry")})
+kept, why, _ = run_day(frames(2), change, runs=40)
+chg = [x for x in kept if x[2] == "change"]
+check("official change: every frame for 1 h after it", len(chg) == 5 * 2 and min(x[0] for x in chg) == T0 + timedelta(minutes=300))
+
+# 11. summit strip camera: about every 30 min
+kept, _, _ = run_day(frames(2), lambda now, i: sig(now, lead={("calm", 0)}))
+lead = sorted(x[0] for x in kept if x[1] == ("calm", 0))
+gaps = [(b - a) for a, b in zip(lead, lead[1:])]
+check("strip camera: a frame at least every 30 min", len(lead) == 48 and max(gaps) <= timedelta(minutes=30))
+
+# 12. night: one per 3 h; one an hour while a hint holds; never every frame
+kept, _, _ = run_day(frames(2), lambda now, i: sig(now, day=False))
+check("night calm: 8 per camera", len(kept) == 16)
+kept, _, _ = run_day(frames(2), lambda now, i: sig(now, day=False, storm={"calm"}))
+check("night storm: one an hour per camera", len(kept) == 48)
+
+# 13. missing signals keep every frame: failed pull, no official row for the pass, no sun, unreadable state, no storm file
+kept, why, _ = run_day(frames(2), lambda now, i: sig(now, ok=False), runs=8)
+check("pull failed: every frame kept", len(kept) == 16 and why == {"nosignal": 16})
+kept, _, _ = run_day(frames(2, passes=("unlisted",)), lambda now, i: sig(now), runs=8)
+check("no official row for the pass: every frame kept", len(kept) == 16)
+x = sig(T0)
+x["sun"] = lambda p, c: None
+k, _ = s.decide(frames(2)(0), T0, x, {})
+check("no sun height: kept", all(v == "nosignal" for v in k.values()))
+k, st = s.decide(frames(2)(0), T0, sig(T0), None)
+check("state not readable: kept", all(v == "nosignal" for v in k.values()))
+x = sig(T0)
+x["storm"] = None
+k, _ = s.decide(frames(2)(0), T0, x, {})
+check("storm file not readable: kept", all(v == "nosignal" for v in k.values()))
+
+# 14. road pages use the build's road status: snowice keeps, clear samples
+def road(level):
+    def f(now, i):
+        x = sig(now)
+        x["roads"] = {"road-x": [level, "Snow" if level == "snowice" else "Dry"]}
+        return x
+    return f
+kept, _, _ = run_day(frames(2, passes=("road-x",)), road("snowice"), runs=8)
+check("road page snow/ice: every frame kept", len(kept) == 16)
+kept, _, _ = run_day(frames(2, passes=("road-x",)), road("clear"), runs=96)
+check("road page clear: sampled", len(kept) == 16)
+
+# 15. a stormy day stores far more than a calm one, a calm day far less than everything
+calm, _, _ = run_day(frames(4, passes=("calm", "snowy")), lambda now, i: sig(now))
+storm, _, _ = run_day(frames(4, passes=("calm", "snowy")), lambda now, i: sig(now, storm={"snowy"}, day=12 <= now.hour < 24))
+check(f"calm day stores {len(calm)} of 768 frames (<= 10%)", len(calm) <= 77)
+check(f"stormy day stores {len(storm)}, all of the snowy pass's daylight frames", sum(1 for x in storm if x[1][0] == "snowy" and 12 <= x[0].hour) == 48 * 4)
+
+# 16. slot_due: no second frame in a slot, and the rotating minute always falls before the slot's last 30 min
+start = T0 + timedelta(hours=3)
+check("slot: not due twice", not s.slot_due("a/0", start + timedelta(minutes=170), start + timedelta(minutes=5), s.EVERY))
+check("slot: always due by its last 30 min", all(s.slot_due(f"p/{c}", start + timedelta(minutes=150), None, s.EVERY) for c in range(200)))
+
+# 17. a readings batch still pending from this run: its frames are kept (the rows and the Opus look come next run)
+x = sig(T0)
+x["pending"] = {("calm", 1)}
+k, _ = s.decide(frames(2)(0), T0, x, {"cams": {"calm/0": {"t": T0.isoformat()}, "calm/1": {"t": T0.isoformat()}}})
+check("pending batch frame kept as read", k[("calm", 1)] == "read" and k[("calm", 0)] is None)
+
+# 18. a stuck summit camera still gives the strip a frame every ~30 min
+kept, _, _ = run_day(frames(1, sha=lambda p, c, i: "stuck"), lambda now, i: sig(now, lead={("calm", 0)}), runs=8)
+check("stuck strip camera: kept every other run", len(kept) == 4)
+
+# 19. hf_push: any failure in the sampler keeps every frame; shadow commits every frame plus the state
+import hf_push  # noqa: E402
+RAW = [("raw/2026-12-28/0000/manifest.json", "m"), ("raw/2026-12-28/0000/calm/0.jpg", "j")]
+real_mode, real_apply = s.mode, s.apply
+s.mode = lambda: "on"
+s.apply = lambda *a: (_ for _ in ()).throw(RuntimeError("boom"))
+check("sampler error: hf_push keeps every frame", hf_push.sampled(None, RAW) == RAW)
+s.mode = lambda: (_ for _ in ()).throw(AttributeError("bad config"))
+check("bad config: hf_push keeps every frame", hf_push.sampled(None, RAW) == RAW)
+s.mode = lambda: "shadow"
+s.apply = lambda api, repo, raw, tmp, how: (raw, [("sample/state.json", "st")])
+check("shadow: every frame + state in the raw part", hf_push.sampled(None, RAW) == RAW + [("sample/state.json", "st")])
+s.mode = lambda: "off"
+check("off: unchanged", hf_push.sampled(None, RAW) == RAW)
+s.mode, s.apply = real_mode, real_apply
+
+# 20. a report that did not load ("unknown") is no signal: keep
+k, _ = s.decide(frames(1)(0), T0, sig(T0, official={"calm": dict(bare_row(), lv="unknown")}), {"cams": {"calm/0": {"t": T0.isoformat()}}})
+check("official unknown: kept", k[("calm", 0)] == "nosignal")
+x = sig(T0)
+x["roads"] = {"road-x": ["unknown", "Report not loaded"]}
+k, _ = s.decide(frames(1, passes=("road-x",))(0), T0, x, {"cams": {"road-x/0": {"t": T0.isoformat()}}})
+check("road report not loaded: kept", k[("road-x", 0)] == "nosignal")
+
+print(f"{len(BAD)} failed" if BAD else "all right")
+sys.exit(1 if BAD else 0)

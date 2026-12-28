@@ -8500,6 +8500,11 @@ def build():
 
     step("pass pages")
     corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules, shut_lists, highways)
+    try:  # Q44: road pages' official level for scripts/sample.py (hf_push.py), which has no other copy of it
+        with open(os.path.join(ROOT, ".sample-signals.json"), "w") as f:
+            json.dump({"t": fetched.isoformat(), "roads": {k: [v[0], v[1]] for k, v in ROAD_STATUS.items()}}, f)
+    except Exception as ex:  # noqa: BLE001 (sample.py then keeps every road frame)
+        print("sample signals not written:", type(ex).__name__)
     try:
         cam_pages = build_camera_pages(manifest, fetched, summary, page_caps, urls)
     except Exception as ex:  # a new page must never stop the deploy
