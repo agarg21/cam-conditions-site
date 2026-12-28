@@ -1937,6 +1937,16 @@ def mo_closures_html(c, cfg, fetched, tz, late=None):
                f'<ul class="segments">{"".join(li(r) for r in other)}</ul></details>' if other else ""))
 
 
+def route_parts(route):
+    """A shared stretch's route name, one route each: Iowa DOT's copy names WisDOT's concurrent interstates 'I-39, I-90' and
+    'I-90, I-94', so the WI hub's focus line read 'I-39, I-90, I-41, I-43, I-90, I-94, I-94' (live 2026-12-28). Split only when
+    every part is a route designation ('US-10, WI-441'); any other name stays whole."""
+    parts = [p.strip() for p in (route or "").split(",")]
+    if len(parts) > 1 and all(re.fullmatch(r"[A-Z]{1,4}[- ]\d+[A-Z]?(-[A-Z]+| BR)?", p) for p in parts):
+        return parts
+    return [route]
+
+
 def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=None):
     """A state hub built only from Iowa DOT's Midwest winter road conditions (OWNER D51; Kansas first): verdict from the
     state's own words, worst segments first, and how many segments have no current report (never 'clear').
@@ -1974,7 +1984,7 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
     for k in midwest.ORDER:
         if k == "normal" or not cls.get(k):
             continue
-        on = list(dict.fromkeys(r["route"] for r in rows if r["cls"] == k))
+        on = list(dict.fromkeys(x for r in rows if r["cls"] == k for x in route_parts(r["route"])))
         named = (", ".join(f'<span class="route-name">{e(x)}</span>' for x in on[:5])
                  + (f" and {count_of(len(on) - 5, 'more route')}" if len(on) > 5 else ""))
         cnt = {}
@@ -1999,7 +2009,7 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
                     for k, c in chips if c)
     clear_i = ""
     if cfg.get("legend") and n:  # persona review: say which interstates are clear on every section, not only the worst roads
-        bad_r = {r["route"] for r in rows}
+        bad_r = {x for r in rows for x in route_parts(r["route"])}  # 'I-39, I-90' is on both
         shut_r = {c.get("road", "") for c in ((closures or {}).get("closures") or [])}  # review: no 'clear' beside a closure
         ok = sorted({x for x in sw["routes"] if re.fullmatch(r"I-\d+", x) and x not in bad_r
                      and not any(x in y.split("/") for y in bad_r)
@@ -2026,7 +2036,7 @@ def midwest_hub_html(sw, st, fetched, nws_card="", closures=None, closures_late=
     elif sw["dropped"]:
         d = sw["dropped"]
         last = [r for r in d if midwest.level(r["head"]) in ("closed", "notravel")]
-        rts = list(dict.fromkeys(r["route"] for r in (last or d)))
+        rts = list(dict.fromkeys(x for r in (last or d) for x in route_parts(r["route"])))
         drop = (f'<p class="verdict__stale">{len(d)} segment{"s" if len(d) != 1 else ""} on {e(", ".join(rts[:4]))} '
                 + (f'last said “{e(last[0]["head"])}” but ' if last else "")
                 + f'{"have" if len(d) != 1 else "has"} not been read by Iowa DOT’s copy since '
