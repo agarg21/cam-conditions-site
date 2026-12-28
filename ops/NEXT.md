@@ -1,8 +1,8 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- Owner: yes to D58 (Hugging Face archive full: squash history now, then PRO $9/month?)
-- East: owner answers D57 (NY, NC, VA, PA, New England data requests), then keys, then build New York first
+- Store only a sample of bare-road photos, keep all snowy ones (cuts storage about 80%)
+- East: owner answers D57 (NY, NC, VA, PA, New England) and D60 (MD, CT, WV asks; skip NJ, MA), then keys, then build New York first
 - Nevada and Arizona pages once their 511 keys arrive
 - Colorado pages (built, hidden) go live when CDOT says yes
 - Owner labels batch 2 (200 photos), then retrain the model with all 400
