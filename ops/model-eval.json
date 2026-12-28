@@ -1,0 +1,6 @@
+[
+ {"group": "Test on your labels (swipe batch 1, 200 photos)", "metric": "Snowy roads shown as bare", "value": "1 of 62", "note": "live model (i5); the most important number"},
+ {"group": "Test on your labels (swipe batch 1, 200 photos)", "metric": "Bare roads answered bare", "value": "54 of 106", "note": "the rest: 25 can't tell, 14 snow, 13 no answer"},
+ {"group": "Test on your labels (swipe batch 1, 200 photos)", "metric": "Retrain with your labels", "value": "not used", "note": "3 of 62 snowy shown bare; waiting for batch 2 (2026-12-28)"},
+ {"group": "Labels", "metric": "Your labels", "value": "200", "note": "batch 2 (200 photos the model is unsure about) ready in Road swipe"}
+]

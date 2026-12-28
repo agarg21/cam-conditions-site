@@ -1,0 +1,5 @@
+group,metric,value,note
+"Test on your labels (swipe batch 1, 200 photos)",Snowy roads shown as bare,1 of 62,live model (i5); the most important number
+"Test on your labels (swipe batch 1, 200 photos)",Bare roads answered bare,54 of 106,"the rest: 25 can't tell, 14 snow, 13 no answer"
+"Test on your labels (swipe batch 1, 200 photos)",Retrain with your labels,not used,3 of 62 snowy shown bare; waiting for batch 2 (2026-12-28)
+Labels,Your labels,200,batch 2 (200 photos the model is unsure about) ready in Road swipe

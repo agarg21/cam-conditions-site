@@ -1,0 +1,29 @@
+name: Owner dashboard data
+
+# Owner 2026-12-27: small daily dashboard (Claude artifact 'Conditions Now dashboard'); aggregates only in ops/dashboard/.
+on:
+  schedule:
+    - cron: '45 17 * * *'   # after the GA (17:0x) and Search Console snapshots
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet huggingface_hub
+      - env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/dashboard.py
+      - run: |
+          git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
+          git add ops/dashboard/ && git commit -m "data: owner dashboard" || exit 0
+          git pull --no-rebase -q && git push

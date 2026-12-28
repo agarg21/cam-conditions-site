@@ -74,6 +74,7 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 5. Record: update QUEUE (≤15 items; move finished items verbatim to ops/queue-done-YYYY-MM.md), STATE (≤6 KB: active, holds, last run; add new public URLs to `to_index:` (D12); set `run: none` when done), append ≤6 lines to `ops/runs/YYYY-MM.md`,
    real questions to `ops/OWNER.md` as yes/no with a recommendation. Commit, push fast-forward
    (if rejected: `git pull --no-rebase` once; bots also commit docs/discovery and docs/bakeoff).
+5b. Dashboard (owner 2026-12-27): keep `ops/NEXT.md` current in the same commit when what is next or what we wait on changes (one short plain line each, <= 5 per list), and update `ops/model-eval.json` when a model test or retrain lands. `scripts/dashboard.py` (dashboard.yml, daily 17:45Z) turns them and the snapshots into `ops/dashboard/*.csv` for the owner's dashboard.
 6. Final message (owner's phone): ≤4 short lines: what shipped (URL), what was learned (one number), any owner question.
 
 ## Rules that never relax
