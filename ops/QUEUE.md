@@ -582,6 +582,7 @@
    robots.txt on all 5 allows /map/Cctv (disallows /map/map*/ and /list/getdata/, so no Id lists without the API). NEXT: keys (Claude in chat, owner's
    Chrome) -> secrets; then discover per state (cameras near passes), re-probe real Ids, build NV first (Mt Rose; NV terms unclear, no credit rules read),
    then UT; WI needs WisDOT's explicit written consent per its Developers Access Agreement (config/SOURCES.md WI) before public pages.
+   ARIZONA DISCOVERED 2026-12-28 19:2xZ (0558504 -> c34efdc, docs/discovery/arizona-2026-12-28.md, SOURCES.md AZ): key works; no road-conditions feed (roadconditions/winterroads/mountainpasses 404); runner images 10/10 CloudFront 403 (12-24: 200). NEXT (D54 build, OWNER D62): /roads/i-17-arizona/ (Flagstaff to Black Canyon City, 41 cameras north of Phoenix; then I-40 Flagstaff) from events (closures/crashes: is it open?), RWIS, alerts, NWS, camera links, collect tries images (D37b copies); hidden (CN_HIDDEN) until D62a yes. Slim events: no Comment-like text, scrub phones/emails.
    D51 (owner yes 2026-12-25 00:36Z: state road-condition hubs from Iowa's open set). READ 2026-12-25 02:2xZ (docs/discovery/midwest-road-conditions-2026-12-25.md,
    config/SOURCES.md 'IL, KS, MO, NE, SD, WI' row): licence CONFIRMED (Iowa DOT ArcGIS item 'Winter Road Conditions - Midwest Region', CC BY 4.0 + Iowa DOT GIS
    terms; data.iowa.gov copy 404s). 7,121 segments: WI 1,302 (1,270 current), SD 875 (all current), NE 886 (852, real report times), KS 1,029 (only 194 with

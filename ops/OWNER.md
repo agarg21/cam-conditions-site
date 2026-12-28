@@ -372,4 +372,12 @@
   - Arizona: ADOT approved the az511.com developer key 18:26Z. Waits on the owner adding repo secret AZ511_KEY; then build Arizona (terms page first, D54 order).
   - Idaho (Barton Phelps, Idaho 511, 14:10Z): knows no other image address for key holders; has asked the platform vendor to check for an image endpoint, extra authentication, and whether CloudFront wrongly blocks legitimate requests; thanked us for polling gently and for crediting. Write to idaho511@itd.idaho.gov from now on (not the web form). Nothing to change on our side; keep the 3-refusal stop.
   - Mail to hello@ sent before 2026-12-28 ~15:45Z is in the personal Gmail, later mail in the Workspace inbox (label 'Conditions Now'); check both.
-
+- D62 (2026-12-28 19:4xZ, operator) Arizona: the AZ511_KEY secret works (644 cameras, 17 road weather stations, 2,234 events, ADOT alerts;
+  docs/discovery/arizona-2026-12-28.md), but az511 has NO road-conditions feed and every camera image request from GitHub runners got
+  CloudFront 403 (10 of 10; 200 from the 12-24 probe and from the operator sandbox), the Idaho block again.
+  (a) Publish /roads/i-17-arizona/ and /roads/i-40-arizona/ anyway: ADOT closures and crashes (is it open?), road sensors, ADOT alerts,
+  NWS, each ADOT camera linked, our copies shown whenever az511 lets an image through (D37b rule, < 3 h old with its time)? Recommend YES
+  ('flagstaff road conditions' 720/mo, peak 18.1K; 'i-17' 140, peak 5.4K; I-17 NB was closed near Camp Verde at 19:25Z). Until you answer,
+  the operator builds them hidden (CN_HIDDEN, like Colorado), so publishing is one switch.
+  (b) Ask about az511 too in a short reply on the Idaho 511 thread (idaho511@itd.idaho.gov; same platform vendor), from hello@conditionsnow.com?
+  Recommend YES (Claude in chat drafts; you send).
