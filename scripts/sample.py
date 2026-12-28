@@ -284,6 +284,7 @@ def apply(api, repo, raw, tmpdir, how):
     log = new_state.setdefault("log", {})
     d = log.setdefault(day, {"runs": 0, "frames": 0, "kept": 0, "mb": 0.0, "kept_mb": 0.0, "why": {}})
     d["runs"] += 1
+    d["mode"] = how if d.get("mode", how) == how else "mixed"
     d["frames"] += len(keep)
     d["kept"] += sum(1 for v in keep.values() if v)
     d["mb"] = round(d["mb"] + sum(sizes.values()) / 1e6, 1)

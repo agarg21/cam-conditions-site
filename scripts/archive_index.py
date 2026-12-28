@@ -159,7 +159,40 @@ def mb(x):
     return f"{x / 1e6:,.0f} MB" if x < 1e9 else f"{x / 1e9:.2f} GB"
 
 
-def report(aggs, now):
+def sample_lines(log, now, how):
+    """Q44 (OWNER D61): the sampler's own tally per UTC day, as each collect run counted it (HF sample/state.json "log",
+    scripts/sample.apply). Counts and sizes only. In shadow mode nothing is dropped: the kept columns say what mode "on"
+    would have stored. Today's row is the day so far."""
+    if not isinstance(log, dict) or not log:
+        return []
+    out = ["", f"## Sampling at save time (Q44, OWNER D61; config/sample.json mode now: {how})", "",
+           "Counted by scripts/sample.py in each collect run. Shadow = it decided and logged but still stored every frame, so "
+           "'kept' is what mode on would store. Why: first rule that kept the frame (snow hint, strip, read, change, sample, "
+           "nosignal); dropped = not stored (in shadow: would not be). Camera images only: JSON, readings, status and thumbs are always stored.", "",
+           "| day | mode | runs | frames | kept | images | kept size | why kept |",
+           "|---|---|---:|---:|---:|---:|---:|---|"]
+    last = past = None
+    for d in sorted(log):
+        r = log[d] if isinstance(log[d], dict) else {}
+        n, k = int(r.get("frames") or 0), int(r.get("kept") or 0)
+        tot, kmb = float(r.get("mb") or 0), float(r.get("kept_mb") or 0)
+        why = {w: c for w, c in (r.get("why") or {}).items() if w != "dropped"}
+        so_far = " (so far)" if d >= now.strftime("%Y-%m-%d") else ""
+        out.append(f"| {d}{so_far} | {r.get('mode') or 'shadow'} | {int(r.get('runs') or 0)} | {n:,} | "
+                   f"{k:,} ({k / max(n, 1):.0%}) | {mb(tot * 1e6)} | {mb(kmb * 1e6)} ({kmb / max(tot, 1e-9):.0%}) | "
+                   + ", ".join(f"{w} {c:,}" for w, c in sorted(why.items(), key=lambda x: -x[1])) + " |")
+        if not so_far:
+            past = (d, r)
+            if int(r.get("runs") or 0) >= 80:
+                last = (d, r)
+    if last or past:
+        d, r = last or past
+        out += ["", f"- Latest {'full ' if last else ''}day {d} ({int(r.get('runs') or 0)} runs): {mb(float(r.get('kept_mb') or 0) * 1e6)} of {mb(float(r.get('mb') or 0) * 1e6)} "
+                f"camera images kept, {int(r.get('kept') or 0):,} of {int(r.get('frames') or 0):,} frames."]
+    return out
+
+
+def report(aggs, now, sample_log=None, sample_mode="off"):
     days = sorted(aggs, key=lambda a: a["date"])
     full = [a for a in days if a["runs"] >= 80] or days
     last = full[-1] if full else None
@@ -198,6 +231,10 @@ def report(aggs, now):
             f"({(last['keep_hourly'] + last['keep_change']) / n:.0%} of frames): {FULL_DAYS} days full ≈ {mb(FULL_DAYS * day_bytes)}, "
             f"then +{mb(kept_day)}/day ≈ ~{max(0, (FREE_GB * 1e9 - FULL_DAYS * day_bytes)) / kept_day / 30.4:,.0f} months more to {FREE_GB} GB.",
         ]
+    try:  # best effort: a bad tally never stops the index, pack or thin steps
+        lines += sample_lines(sample_log, now, sample_mode)
+    except Exception as ex:  # noqa: BLE001
+        print("sample section left out:", type(ex).__name__, str(ex)[:120])
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     open(REPORT, "w").write("\n".join(lines) + "\n")
     return lines
@@ -267,7 +304,15 @@ def main():
     local = os.path.join(tmp, "days.json")
     json.dump(sorted(aggs, key=lambda a: a["date"]), open(local, "w"), indent=1)
     ops.append(CommitOperationAdd(agg_path, local))
-    print("\n".join(report(aggs, now)))
+    sample_log, sample_mode = {}, "off"
+    try:  # Q44: the sampler's tally; best effort, the report goes on without it
+        import sample
+        sample_mode = sample.mode()
+        sample_log = json.load(open(hf_hub_download(REPO, sample.STATE_PATH, repo_type="dataset",
+                                                    token=os.environ["HF_TOKEN"]))).get("log") or {}
+    except Exception as ex:  # noqa: BLE001
+        print("sample log not read:", type(ex).__name__, str(ex)[:120])
+    print("\n".join(report(aggs, now, sample_log, sample_mode)))
     if "--dry-run" in sys.argv or len(ops) == 1 and old_aggs:
         print("no commit" if "--dry-run" in sys.argv else "nothing new to index")
         return 0
