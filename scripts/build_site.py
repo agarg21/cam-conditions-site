@@ -5138,6 +5138,21 @@ def snow_range(x):
     return (int(m.group(1)), int(m.group(2) or m.group(1))) if m else None
 
 
+def fc_day(x, first, always=False):
+    """A period's name with its date when the name alone could mean the wrong day: NWS's 7-day list read on a Sunday night ends
+    'Sunday', a week out (live 2026-12-28 at Little Cottonwood: 'Most new snow in this forecast: 7 to 11 inches Saturday' read
+    in a list whose last row was 'Sunday'). Rows get the date from 6 days out, where a weekday comes round again; the peak line,
+    which stands apart from the list, gets it from 2 days out (always=True). No start time = name alone."""
+    name = x.get("name") or ""
+    try:
+        d = datetime.fromisoformat(x["startTime"]).date()
+        d0 = datetime.fromisoformat(first["startTime"]).date()
+    except (KeyError, TypeError, ValueError):
+        return name
+    days = (d - d0).days
+    return f"{name}, {d:%b} {d.day}" if days >= 6 or (always and days >= 2) else name
+
+
 def forecast_html(periods):
     """Every NWS period in order, none left out: until 2026-12-16 only daytime Saturday and Sunday followed tomorrow, which hid
     Friday and every later night, often the heaviest snow of a storm. Four big cells, then one row per later period."""
@@ -5146,17 +5161,17 @@ def forecast_html(periods):
     cells = "".join(
         f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
         f'<div class="forecast__text">{e(x["shortForecast"])}</div>{snow_note(x)}</div>' for x in periods[:FC_CELLS])
-    amounts = [(r, x["name"]) for x in periods if (r := snow_range(x))]
+    amounts = [(r, fc_day(x, periods[0], always=True)) for x in periods if (r := snow_range(x))]
     peak = ""
     if amounts:
         top = max((r for r, _ in amounts), key=lambda r: (r[1], r[0]))
         names = [n for r, n in amounts if r == top]
         inches = f"{top[0]} to {top[1]} inches" if top[0] != top[1] else f"about {top[0]} inches"
-        when = (f"{inches} {names[0]}" if len(names) == 1 else f"{inches} each, {names[0]} and {names[1]}" if len(names) == 2 else
+        when = (f"{inches} {names[0]}" if len(names) == 1 else (f"{inches} each: {names[0]}, and {names[1]}" if "," in names[0] else f"{inches} each, {names[0]} and {names[1]}") if len(names) == 2 else
                 f"{inches} in each of {len(names)} periods, first {names[0]}")
         peak = f'<p class="forecast__peak">Most new snow in this forecast: {e(when)}.</p>'
     rows = "".join(
-        f'<li><span class="forecast__name">{e(x["name"])}</span>'
+        f'<li><span class="forecast__name">{e(fc_day(x, periods[0]))}</span>'
         f'<span class="forecast__deg">{"" if x.get("temperature") is None else str(x["temperature"]) + "°" + e(x.get("temperatureUnit") or "")}</span>'
         f'<span class="forecast__what"><span class="forecast__text">{e(x["shortForecast"])}</span>{snow_short(x)}</span></li>'
         for x in periods[FC_CELLS:])

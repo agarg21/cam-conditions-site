@@ -3,7 +3,6 @@
 ## Next up
 - Nevada and Arizona pages once their 511 keys arrive
 - Colorado pages (built, hidden) go live when CDOT says yes
-- Analytics fixes: in-app browser tag, section time cap, camera taps split
 - Owner labels batch 2 (200 photos), then retrain the model with all 400
 
 ## Waiting on
