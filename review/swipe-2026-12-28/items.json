@@ -1,0 +1,1802 @@
+[
+ {
+  "id": "b2-001",
+  "path": "raw/2026-12-16/1941/geneva-summit/1.jpg",
+  "pass": "geneva-summit",
+  "name": "Geneva Summit (US 89)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-002",
+  "path": "raw/2026-12-16/1941/sherman-pass/1.jpg",
+  "pass": "sherman-pass",
+  "name": "Sherman Pass (SR 20)",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-003",
+  "path": "raw/2026-12-25/1847/rogers-pass/1.jpg",
+  "pass": "rogers-pass",
+  "name": "Rogers Pass (MT 200)",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-004",
+  "path": "raw/2026-12-25/1642/big-cottonwood-canyon/1.jpg",
+  "pass": "big-cottonwood-canyon",
+  "name": "Big Cottonwood Canyon (SR 190)",
+  "state": "UT",
+  "cam": 1,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-005",
+  "path": "raw/2026-12-17/2247/stevens-pass/1.jpg",
+  "pass": "stevens-pass",
+  "name": "Stevens Pass (US 2)",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-17T22:47:00+00:00"
+ },
+ {
+  "id": "b2-006",
+  "path": "raw/2026-12-20/2227/black-butte-summit/8.jpg",
+  "pass": "black-butte-summit",
+  "name": "Black Butte Summit (I-5)",
+  "state": "CA",
+  "cam": 8,
+  "when": "2026-12-20T22:27:00+00:00"
+ },
+ {
+  "id": "b2-007",
+  "path": "raw/2026-12-21/1953/homestake-pass/2.jpg",
+  "pass": "homestake-pass",
+  "name": "Homestake Pass (I-90)",
+  "state": "MT",
+  "cam": 2,
+  "when": "2026-12-21T19:53:00+00:00"
+ },
+ {
+  "id": "b2-008",
+  "path": "raw/2026-12-25/1947/tejon-pass/6.jpg",
+  "pass": "tejon-pass",
+  "name": "Tejon Pass (I-5 Grapevine)",
+  "state": "CA",
+  "cam": 6,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-009",
+  "path": "raw/2026-12-18/2152/rogers-pass/0.jpg",
+  "pass": "rogers-pass",
+  "name": "Rogers Pass (MT 200)",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-18T21:52:00+00:00"
+ },
+ {
+  "id": "b2-010",
+  "path": "raw/2026-12-14/2250/fish-creek-summit/0.jpg",
+  "pass": "fish-creek-summit",
+  "name": "Fish Creek Summit (US 30)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-011",
+  "path": "raw/2026-12-23/1732/echo-summit/9.jpg",
+  "pass": "echo-summit",
+  "name": "Echo Summit (US 50)",
+  "state": "CA",
+  "cam": 9,
+  "when": "2026-12-23T17:32:00+00:00"
+ },
+ {
+  "id": "b2-012",
+  "path": "raw/2026-12-21/2230/loup-loup-pass/1.jpg",
+  "pass": "loup-loup-pass",
+  "name": "Loup Loup Pass (SR 20)",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-21T22:30:00+00:00"
+ },
+ {
+  "id": "b2-013",
+  "path": "raw/2026-12-25/1947/big-hole-pass/2.jpg",
+  "pass": "big-hole-pass",
+  "name": "Big Hole Pass (S-278)",
+  "state": "MT",
+  "cam": 2,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-014",
+  "path": "raw/2026-12-20/2350/stage-road-pass/2.jpg",
+  "pass": "stage-road-pass",
+  "name": "Stage Road Pass (I-5)",
+  "state": "OR",
+  "cam": 2,
+  "when": "2026-12-20T23:50:00+00:00"
+ },
+ {
+  "id": "b2-015",
+  "path": "raw/2026-12-23/2226/siskiyou-summit/7.jpg",
+  "pass": "siskiyou-summit",
+  "name": "Siskiyou Summit (I-5)",
+  "state": "OR",
+  "cam": 7,
+  "when": "2026-12-23T22:26:00+00:00"
+ },
+ {
+  "id": "b2-016",
+  "path": "raw/2026-12-16/1941/border-summit/1.jpg",
+  "pass": "border-summit",
+  "name": "Border Summit (US 30)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-017",
+  "path": "raw/2026-12-16/1941/lewiston-hill/1.jpg",
+  "pass": "lewiston-hill",
+  "name": "Lewiston Hill (US 95)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-018",
+  "path": "raw/2026-12-15/1726/tombstone-pass/0.jpg",
+  "pass": "tombstone-pass",
+  "name": "Tombstone Pass (US 20)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-15T17:26:00+00:00"
+ },
+ {
+  "id": "b2-019",
+  "path": "raw/2026-12-17/2247/macdonald-pass/1.jpg",
+  "pass": "macdonald-pass",
+  "name": "MacDonald Pass (US 12)",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-17T22:47:00+00:00"
+ },
+ {
+  "id": "b2-020",
+  "path": "raw/2026-12-25/1642/snoqualmie-pass/13.jpg",
+  "pass": "snoqualmie-pass",
+  "name": "Snoqualmie Pass (I-90)",
+  "state": "WA",
+  "cam": 13,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-021",
+  "path": "raw/2026-12-14/1540/malad-summit/1.jpg",
+  "pass": "malad-summit",
+  "name": "Malad Summit (I-15)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-022",
+  "path": "raw/2026-12-15/1726/santiam-pass/0.jpg",
+  "pass": "santiam-pass",
+  "name": "Santiam Pass (US 20)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-15T17:26:00+00:00"
+ },
+ {
+  "id": "b2-023",
+  "path": "raw/2026-12-25/1847/stevens-pass/3.jpg",
+  "pass": "stevens-pass",
+  "name": "Stevens Pass (US 2)",
+  "state": "WA",
+  "cam": 3,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-024",
+  "path": "raw/2026-12-15/1955/manastash-ridge/0.jpg",
+  "pass": "manastash-ridge",
+  "name": "Manastash Ridge (I-82)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-15T19:55:00+00:00"
+ },
+ {
+  "id": "b2-025",
+  "path": "raw/2026-12-14/2250/geneva-summit/1.jpg",
+  "pass": "geneva-summit",
+  "name": "Geneva Summit (US 89)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-026",
+  "path": "raw/2026-12-16/1941/pine-creek-pass/1.jpg",
+  "pass": "pine-creek-pass",
+  "name": "Pine Creek Pass (ID 31)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-027",
+  "path": "raw/2026-12-16/1941/willow-creek-summit/0.jpg",
+  "pass": "willow-creek-summit",
+  "name": "Willow Creek Summit (US 93)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-028",
+  "path": "raw/2026-12-14/1540/pine-creek-pass/0.jpg",
+  "pass": "pine-creek-pass",
+  "name": "Pine Creek Pass (ID 31)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-029",
+  "path": "raw/2026-12-25/1847/provo-canyon/2.jpg",
+  "pass": "provo-canyon",
+  "name": "Provo Canyon (US 189)",
+  "state": "UT",
+  "cam": 2,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-030",
+  "path": "raw/2026-12-25/1642/soldier-summit/0.jpg",
+  "pass": "soldier-summit",
+  "name": "Soldier Summit (US 6)",
+  "state": "UT",
+  "cam": 0,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-031",
+  "path": "raw/2026-12-16/1941/stage-road-pass/2.jpg",
+  "pass": "stage-road-pass",
+  "name": "Stage Road Pass (I-5)",
+  "state": "OR",
+  "cam": 2,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-032",
+  "path": "raw/2026-12-17/1802/blewett-pass/0.jpg",
+  "pass": "blewett-pass",
+  "name": "Blewett Pass (US 97)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-17T18:02:00+00:00"
+ },
+ {
+  "id": "b2-033",
+  "path": "raw/2026-12-25/1642/government-camp/7.jpg",
+  "pass": "government-camp",
+  "name": "Government Camp (US 26, Mt Hood)",
+  "state": "OR",
+  "cam": 7,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-034",
+  "path": "raw/2026-12-25/1642/parleys-canyon/0.jpg",
+  "pass": "parleys-canyon",
+  "name": "Parleys Canyon (I-80)",
+  "state": "UT",
+  "cam": 0,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-035",
+  "path": "raw/2026-12-25/1642/snowmans-hill-summit/0.jpg",
+  "pass": "snowmans-hill-summit",
+  "name": "Snowmans Hill Summit (SR 89)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-036",
+  "path": "raw/2026-12-14/1540/georgetown-summit/0.jpg",
+  "pass": "georgetown-summit",
+  "name": "Georgetown Summit (US 30)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-037",
+  "path": "raw/2026-12-16/1941/sherman-pass/0.jpg",
+  "pass": "sherman-pass",
+  "name": "Sherman Pass (SR 20)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-038",
+  "path": "raw/2026-12-16/1713/fredonyer-pass/0.jpg",
+  "pass": "fredonyer-pass",
+  "name": "Fredonyer Pass (SR 36)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-16T17:13:00+00:00"
+ },
+ {
+  "id": "b2-039",
+  "path": "raw/2026-12-23/1802/manastash-ridge/1.jpg",
+  "pass": "manastash-ridge",
+  "name": "Manastash Ridge (I-82)",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-23T18:02:00+00:00"
+ },
+ {
+  "id": "b2-040",
+  "path": "raw/2026-12-22/2250/battle-mountain-summit/1.jpg",
+  "pass": "battle-mountain-summit",
+  "name": "Battle Mountain Summit (US 395)",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-22T22:50:00+00:00"
+ },
+ {
+  "id": "b2-041",
+  "path": "raw/2026-12-14/2250/fourth-of-july-pass/0.jpg",
+  "pass": "fourth-of-july-pass",
+  "name": "Fourth of July Pass (I-90)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-042",
+  "path": "raw/2026-12-16/1941/lolo-pass/1.jpg",
+  "pass": "lolo-pass",
+  "name": "Lolo Pass (US 12)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-043",
+  "path": "raw/2026-12-14/1913/horseshoe-bend-hill/1.jpg",
+  "pass": "horseshoe-bend-hill",
+  "name": "Horseshoe Bend Hill (ID 55)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-044",
+  "path": "raw/2026-12-25/1642/tejon-pass/2.jpg",
+  "pass": "tejon-pass",
+  "name": "Tejon Pass (I-5 Grapevine)",
+  "state": "CA",
+  "cam": 2,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-045",
+  "path": "raw/2026-12-25/1847/donner-pass/4.jpg",
+  "pass": "donner-pass",
+  "name": "Donner Pass (I-80)",
+  "state": "CA",
+  "cam": 4,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-046",
+  "path": "raw/2026-12-21/2230/siskiyou-summit/4.jpg",
+  "pass": "siskiyou-summit",
+  "name": "Siskiyou Summit (I-5)",
+  "state": "OR",
+  "cam": 4,
+  "when": "2026-12-21T22:30:00+00:00"
+ },
+ {
+  "id": "b2-047",
+  "path": "raw/2026-12-22/2129/stinkingwater-pass/1.jpg",
+  "pass": "stinkingwater-pass",
+  "name": "Stinkingwater Pass (US 20)",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-22T21:29:00+00:00"
+ },
+ {
+  "id": "b2-048",
+  "path": "raw/2026-12-15/1955/flesher-pass/0.jpg",
+  "pass": "flesher-pass",
+  "name": "Flesher Pass (S-279)",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-15T19:55:00+00:00"
+ },
+ {
+  "id": "b2-049",
+  "path": "raw/2026-12-19/2055/kings-hill-pass/3.jpg",
+  "pass": "kings-hill-pass",
+  "name": "Kings Hill Pass (US 89)",
+  "state": "MT",
+  "cam": 3,
+  "when": "2026-12-19T20:55:00+00:00"
+ },
+ {
+  "id": "b2-050",
+  "path": "raw/2026-12-14/2250/malad-summit/0.jpg",
+  "pass": "malad-summit",
+  "name": "Malad Summit (I-15)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-051",
+  "path": "raw/2026-12-25/1642/donner-pass/5.jpg",
+  "pass": "donner-pass",
+  "name": "Donner Pass (I-80)",
+  "state": "CA",
+  "cam": 5,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-052",
+  "path": "raw/2026-12-14/1540/fish-creek-summit/0.jpg",
+  "pass": "fish-creek-summit",
+  "name": "Fish Creek Summit (US 30)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-053",
+  "path": "raw/2026-12-21/1953/black-butte-summit/1.jpg",
+  "pass": "black-butte-summit",
+  "name": "Black Butte Summit (I-5)",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-21T19:53:00+00:00"
+ },
+ {
+  "id": "b2-054",
+  "path": "raw/2026-12-24/1735/white-pass/0.jpg",
+  "pass": "white-pass",
+  "name": "White Pass (US 12)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-24T17:35:00+00:00"
+ },
+ {
+  "id": "b2-055",
+  "path": "raw/2026-12-22/2250/deadman-pass/5.jpg",
+  "pass": "deadman-pass",
+  "name": "Deadman Pass (I-84, Cabbage Hill)",
+  "state": "OR",
+  "cam": 5,
+  "when": "2026-12-22T22:50:00+00:00"
+ },
+ {
+  "id": "b2-056",
+  "path": "raw/2026-12-14/1913/highland-valley-summit/0.jpg",
+  "pass": "highland-valley-summit",
+  "name": "Highland Valley Summit (ID 21)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-057",
+  "path": "raw/2026-12-17/2332/sexton-summit/1.jpg",
+  "pass": "sexton-summit",
+  "name": "Sexton Summit (I-5)",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-17T23:32:00+00:00"
+ },
+ {
+  "id": "b2-058",
+  "path": "raw/2026-12-14/1540/fish-creek-summit/1.jpg",
+  "pass": "fish-creek-summit",
+  "name": "Fish Creek Summit (US 30)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-059",
+  "path": "raw/2026-12-25/1642/bennett-pass/0.jpg",
+  "pass": "bennett-pass",
+  "name": "Bennett Pass (OR 35)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-060",
+  "path": "raw/2026-12-25/1847/deadman-summit/0.jpg",
+  "pass": "deadman-summit",
+  "name": "Deadman Summit (US 395)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-061",
+  "path": "raw/2026-12-14/1540/georgetown-summit/1.jpg",
+  "pass": "georgetown-summit",
+  "name": "Georgetown Summit (US 30)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-062",
+  "path": "raw/2026-12-14/1913/ochoco-pass/0.jpg",
+  "pass": "ochoco-pass",
+  "name": "Ochoco Pass (US 26)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-063",
+  "path": "raw/2026-12-16/1941/lookout-pass/1.jpg",
+  "pass": "lookout-pass",
+  "name": "Lookout Pass (I-90)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-064",
+  "path": "raw/2026-12-21/1953/government-camp/6.jpg",
+  "pass": "government-camp",
+  "name": "Government Camp (US 26, Mt Hood)",
+  "state": "OR",
+  "cam": 6,
+  "when": "2026-12-21T19:53:00+00:00"
+ },
+ {
+  "id": "b2-065",
+  "path": "raw/2026-12-25/1947/logan-canyon/1.jpg",
+  "pass": "logan-canyon",
+  "name": "Logan Canyon (US 89)",
+  "state": "UT",
+  "cam": 1,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-066",
+  "path": "raw/2026-12-16/1941/midvale-hill/1.jpg",
+  "pass": "midvale-hill",
+  "name": "Midvale Hill (US 95)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-067",
+  "path": "raw/2026-12-14/2250/border-summit/0.jpg",
+  "pass": "border-summit",
+  "name": "Border Summit (US 30)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-068",
+  "path": "raw/2026-12-15/1955/ochoco-pass/0.jpg",
+  "pass": "ochoco-pass",
+  "name": "Ochoco Pass (US 26)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-15T19:55:00+00:00"
+ },
+ {
+  "id": "b2-069",
+  "path": "raw/2026-12-16/2219/macdonald-pass/1.jpg",
+  "pass": "macdonald-pass",
+  "name": "MacDonald Pass (US 12)",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-16T22:19:00+00:00"
+ },
+ {
+  "id": "b2-070",
+  "path": "raw/2026-12-16/2219/canyon-creek-pass/2.jpg",
+  "pass": "canyon-creek-pass",
+  "name": "Canyon Creek Pass (I-5)",
+  "state": "OR",
+  "cam": 2,
+  "when": "2026-12-16T22:19:00+00:00"
+ },
+ {
+  "id": "b2-071",
+  "path": "raw/2026-12-25/1642/bozeman-pass/3.jpg",
+  "pass": "bozeman-pass",
+  "name": "Bozeman Pass (I-90)",
+  "state": "MT",
+  "cam": 3,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-072",
+  "path": "raw/2026-12-25/1947/little-cottonwood-canyon/2.jpg",
+  "pass": "little-cottonwood-canyon",
+  "name": "Little Cottonwood Canyon (SR 210)",
+  "state": "UT",
+  "cam": 2,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-073",
+  "path": "raw/2026-12-17/1802/government-camp/7.jpg",
+  "pass": "government-camp",
+  "name": "Government Camp (US 26, Mt Hood)",
+  "state": "OR",
+  "cam": 7,
+  "when": "2026-12-17T18:02:00+00:00"
+ },
+ {
+  "id": "b2-074",
+  "path": "raw/2026-12-23/1802/sherman-pass/1.jpg",
+  "pass": "sherman-pass",
+  "name": "Sherman Pass (SR 20)",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-23T18:02:00+00:00"
+ },
+ {
+  "id": "b2-075",
+  "path": "raw/2026-12-16/1941/horseshoe-bend-hill/0.jpg",
+  "pass": "horseshoe-bend-hill",
+  "name": "Horseshoe Bend Hill (ID 55)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-076",
+  "path": "raw/2026-12-25/1847/parleys-canyon/2.jpg",
+  "pass": "parleys-canyon",
+  "name": "Parleys Canyon (I-80)",
+  "state": "UT",
+  "cam": 2,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-077",
+  "path": "raw/2026-12-24/1735/blewett-pass/1.jpg",
+  "pass": "blewett-pass",
+  "name": "Blewett Pass (US 97)",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-24T17:35:00+00:00"
+ },
+ {
+  "id": "b2-078",
+  "path": "raw/2026-12-25/1642/macdonald-pass/2.jpg",
+  "pass": "macdonald-pass",
+  "name": "MacDonald Pass (US 12)",
+  "state": "MT",
+  "cam": 2,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-079",
+  "path": "raw/2026-12-23/2226/deadman-summit/1.jpg",
+  "pass": "deadman-summit",
+  "name": "Deadman Summit (US 395)",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-23T22:26:00+00:00"
+ },
+ {
+  "id": "b2-080",
+  "path": "raw/2026-12-15/1955/homestake-pass/3.jpg",
+  "pass": "homestake-pass",
+  "name": "Homestake Pass (I-90)",
+  "state": "MT",
+  "cam": 3,
+  "when": "2026-12-15T19:55:00+00:00"
+ },
+ {
+  "id": "b2-081",
+  "path": "raw/2026-12-15/2216/black-butte-summit/8.jpg",
+  "pass": "black-butte-summit",
+  "name": "Black Butte Summit (I-5)",
+  "state": "CA",
+  "cam": 8,
+  "when": "2026-12-15T22:16:00+00:00"
+ },
+ {
+  "id": "b2-082",
+  "path": "raw/2026-12-25/1642/santiam-pass/4.jpg",
+  "pass": "santiam-pass",
+  "name": "Santiam Pass (US 20)",
+  "state": "OR",
+  "cam": 4,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-083",
+  "path": "raw/2026-12-23/1802/brockway-summit/1.jpg",
+  "pass": "brockway-summit",
+  "name": "Brockway Summit (SR 267)",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-23T18:02:00+00:00"
+ },
+ {
+  "id": "b2-084",
+  "path": "raw/2026-12-16/2219/deadman-summit/1.jpg",
+  "pass": "deadman-summit",
+  "name": "Deadman Summit (US 395)",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-16T22:19:00+00:00"
+ },
+ {
+  "id": "b2-085",
+  "path": "raw/2026-12-23/1802/satus-pass/0.jpg",
+  "pass": "satus-pass",
+  "name": "Satus Pass (US 97)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-23T18:02:00+00:00"
+ },
+ {
+  "id": "b2-086",
+  "path": "raw/2026-12-21/1953/tollgate/4.jpg",
+  "pass": "tollgate",
+  "name": "Tollgate (OR 204)",
+  "state": "OR",
+  "cam": 4,
+  "when": "2026-12-21T19:53:00+00:00"
+ },
+ {
+  "id": "b2-087",
+  "path": "raw/2026-12-25/1642/stinkingwater-pass/0.jpg",
+  "pass": "stinkingwater-pass",
+  "name": "Stinkingwater Pass (US 20)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-088",
+  "path": "raw/2026-12-25/1642/little-cottonwood-canyon/0.jpg",
+  "pass": "little-cottonwood-canyon",
+  "name": "Little Cottonwood Canyon (SR 210)",
+  "state": "UT",
+  "cam": 0,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-089",
+  "path": "raw/2026-12-15/1955/flesher-pass/1.jpg",
+  "pass": "flesher-pass",
+  "name": "Flesher Pass (S-279)",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-15T19:55:00+00:00"
+ },
+ {
+  "id": "b2-090",
+  "path": "raw/2026-12-25/1847/manastash-ridge/1.jpg",
+  "pass": "manastash-ridge",
+  "name": "Manastash Ridge (I-82)",
+  "state": "WA",
+  "cam": 1,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-091",
+  "path": "raw/2026-12-25/1642/snoqualmie-pass/10.jpg",
+  "pass": "snoqualmie-pass",
+  "name": "Snoqualmie Pass (I-90)",
+  "state": "WA",
+  "cam": 10,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-092",
+  "path": "raw/2026-12-20/2227/wauconda-pass/0.jpg",
+  "pass": "wauconda-pass",
+  "name": "Wauconda Pass (SR 20)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-20T22:27:00+00:00"
+ },
+ {
+  "id": "b2-093",
+  "path": "raw/2026-12-24/2323/santiam-pass/0.jpg",
+  "pass": "santiam-pass",
+  "name": "Santiam Pass (US 20)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-24T23:23:00+00:00"
+ },
+ {
+  "id": "b2-094",
+  "path": "raw/2026-12-23/1802/willamette-pass/4.jpg",
+  "pass": "willamette-pass",
+  "name": "Willamette Pass (OR 58)",
+  "state": "OR",
+  "cam": 4,
+  "when": "2026-12-23T18:02:00+00:00"
+ },
+ {
+  "id": "b2-095",
+  "path": "raw/2026-12-16/1941/fourth-of-july-pass/1.jpg",
+  "pass": "fourth-of-july-pass",
+  "name": "Fourth of July Pass (I-90)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-096",
+  "path": "raw/2026-12-14/1540/geneva-summit/0.jpg",
+  "pass": "geneva-summit",
+  "name": "Geneva Summit (US 89)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-097",
+  "path": "raw/2026-12-14/1913/lolo-pass/1.jpg",
+  "pass": "lolo-pass",
+  "name": "Lolo Pass (US 12)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-098",
+  "path": "raw/2026-12-25/1847/raynolds-pass/0.jpg",
+  "pass": "raynolds-pass",
+  "name": "Raynolds Pass (MT 87)",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-099",
+  "path": "raw/2026-12-19/2055/white-pass/0.jpg",
+  "pass": "white-pass",
+  "name": "White Pass (US 12)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-19T20:55:00+00:00"
+ },
+ {
+  "id": "b2-100",
+  "path": "raw/2026-12-14/2250/lookout-pass/0.jpg",
+  "pass": "lookout-pass",
+  "name": "Lookout Pass (I-90)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-101",
+  "path": "raw/2026-12-14/1913/canyon-creek-pass/2.jpg",
+  "pass": "canyon-creek-pass",
+  "name": "Canyon Creek Pass (I-5)",
+  "state": "OR",
+  "cam": 2,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-102",
+  "path": "raw/2026-12-16/1713/hatchet-mountain-pass/0.jpg",
+  "pass": "hatchet-mountain-pass",
+  "name": "Hatchet Mountain Pass (SR 299)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-16T17:13:00+00:00"
+ },
+ {
+  "id": "b2-103",
+  "path": "raw/2026-12-25/1847/fredonyer-pass/1.jpg",
+  "pass": "fredonyer-pass",
+  "name": "Fredonyer Pass (SR 36)",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-104",
+  "path": "raw/2026-12-17/1802/bozeman-pass/2.jpg",
+  "pass": "bozeman-pass",
+  "name": "Bozeman Pass (I-90)",
+  "state": "MT",
+  "cam": 2,
+  "when": "2026-12-17T18:02:00+00:00"
+ },
+ {
+  "id": "b2-105",
+  "path": "raw/2026-12-15/1955/conway-summit/1.jpg",
+  "pass": "conway-summit",
+  "name": "Conway Summit (US 395)",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-15T19:55:00+00:00"
+ },
+ {
+  "id": "b2-106",
+  "path": "raw/2026-12-16/1941/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "name": "Teton Pass (WY 22)",
+  "state": "WY",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-107",
+  "path": "raw/2026-12-15/2216/satus-pass/2.jpg",
+  "pass": "satus-pass",
+  "name": "Satus Pass (US 97)",
+  "state": "WA",
+  "cam": 2,
+  "when": "2026-12-15T22:16:00+00:00"
+ },
+ {
+  "id": "b2-108",
+  "path": "raw/2026-12-14/1913/lookout-pass/1.jpg",
+  "pass": "lookout-pass",
+  "name": "Lookout Pass (I-90)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-109",
+  "path": "raw/2026-12-23/1802/white-pass/2.jpg",
+  "pass": "white-pass",
+  "name": "White Pass (US 12)",
+  "state": "WA",
+  "cam": 2,
+  "when": "2026-12-23T18:02:00+00:00"
+ },
+ {
+  "id": "b2-110",
+  "path": "raw/2026-12-23/1732/wauconda-pass/0.jpg",
+  "pass": "wauconda-pass",
+  "name": "Wauconda Pass (SR 20)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-23T17:32:00+00:00"
+ },
+ {
+  "id": "b2-111",
+  "path": "raw/2026-12-14/1540/monida-pass/1.jpg",
+  "pass": "monida-pass",
+  "name": "Monida Pass (I-15)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-112",
+  "path": "raw/2026-12-24/2323/bennett-pass/0.jpg",
+  "pass": "bennett-pass",
+  "name": "Bennett Pass (OR 35)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-24T23:23:00+00:00"
+ },
+ {
+  "id": "b2-113",
+  "path": "raw/2026-12-16/2219/rogers-pass/0.jpg",
+  "pass": "rogers-pass",
+  "name": "Rogers Pass (MT 200)",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-16T22:19:00+00:00"
+ },
+ {
+  "id": "b2-114",
+  "path": "raw/2026-12-25/1847/conway-summit/0.jpg",
+  "pass": "conway-summit",
+  "name": "Conway Summit (US 395)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-115",
+  "path": "raw/2026-12-16/1941/monida-pass/0.jpg",
+  "pass": "monida-pass",
+  "name": "Monida Pass (I-15)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-116",
+  "path": "raw/2026-12-16/1941/highland-valley-summit/0.jpg",
+  "pass": "highland-valley-summit",
+  "name": "Highland Valley Summit (ID 21)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-117",
+  "path": "raw/2026-12-16/1941/sweetzer-summit/1.jpg",
+  "pass": "sweetzer-summit",
+  "name": "Sweetzer Summit (I-84)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-118",
+  "path": "raw/2026-12-16/2219/bozeman-pass/5.jpg",
+  "pass": "bozeman-pass",
+  "name": "Bozeman Pass (I-90)",
+  "state": "MT",
+  "cam": 5,
+  "when": "2026-12-16T22:19:00+00:00"
+ },
+ {
+  "id": "b2-119",
+  "path": "raw/2026-12-20/2227/black-butte-summit/1.jpg",
+  "pass": "black-butte-summit",
+  "name": "Black Butte Summit (I-5)",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-20T22:27:00+00:00"
+ },
+ {
+  "id": "b2-120",
+  "path": "raw/2026-12-14/1540/sweetzer-summit/0.jpg",
+  "pass": "sweetzer-summit",
+  "name": "Sweetzer Summit (I-84)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-121",
+  "path": "raw/2026-12-14/2250/lewiston-hill/0.jpg",
+  "pass": "lewiston-hill",
+  "name": "Lewiston Hill (US 95)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-122",
+  "path": "raw/2026-12-21/1953/brockway-summit/0.jpg",
+  "pass": "brockway-summit",
+  "name": "Brockway Summit (SR 267)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-21T19:53:00+00:00"
+ },
+ {
+  "id": "b2-123",
+  "path": "raw/2026-12-20/2350/snowmans-hill-summit/0.jpg",
+  "pass": "snowmans-hill-summit",
+  "name": "Snowmans Hill Summit (SR 89)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-20T23:50:00+00:00"
+ },
+ {
+  "id": "b2-124",
+  "path": "raw/2026-12-15/2216/fredonyer-pass/0.jpg",
+  "pass": "fredonyer-pass",
+  "name": "Fredonyer Pass (SR 36)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-15T22:16:00+00:00"
+ },
+ {
+  "id": "b2-125",
+  "path": "raw/2026-12-18/2152/stevens-pass/0.jpg",
+  "pass": "stevens-pass",
+  "name": "Stevens Pass (US 2)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-18T21:52:00+00:00"
+ },
+ {
+  "id": "b2-126",
+  "path": "raw/2026-12-16/1941/malad-summit/1.jpg",
+  "pass": "malad-summit",
+  "name": "Malad Summit (I-15)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-127",
+  "path": "raw/2026-12-25/1642/soldier-summit/2.jpg",
+  "pass": "soldier-summit",
+  "name": "Soldier Summit (US 6)",
+  "state": "UT",
+  "cam": 2,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-128",
+  "path": "raw/2026-12-16/1713/conway-summit/1.jpg",
+  "pass": "conway-summit",
+  "name": "Conway Summit (US 395)",
+  "state": "CA",
+  "cam": 1,
+  "when": "2026-12-16T17:13:00+00:00"
+ },
+ {
+  "id": "b2-129",
+  "path": "raw/2026-12-16/1941/highland-valley-summit/1.jpg",
+  "pass": "highland-valley-summit",
+  "name": "Highland Valley Summit (ID 21)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-130",
+  "path": "raw/2026-12-25/1642/soldier-summit/1.jpg",
+  "pass": "soldier-summit",
+  "name": "Soldier Summit (US 6)",
+  "state": "UT",
+  "cam": 1,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-131",
+  "path": "raw/2026-12-25/1847/provo-canyon/1.jpg",
+  "pass": "provo-canyon",
+  "name": "Provo Canyon (US 189)",
+  "state": "UT",
+  "cam": 1,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-132",
+  "path": "raw/2026-12-25/1642/provo-canyon/0.jpg",
+  "pass": "provo-canyon",
+  "name": "Provo Canyon (US 189)",
+  "state": "UT",
+  "cam": 0,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-133",
+  "path": "raw/2026-12-14/1913/midvale-hill/1.jpg",
+  "pass": "midvale-hill",
+  "name": "Midvale Hill (US 95)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-134",
+  "path": "raw/2026-12-25/1642/hatchet-mountain-pass/0.jpg",
+  "pass": "hatchet-mountain-pass",
+  "name": "Hatchet Mountain Pass (SR 299)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-135",
+  "path": "raw/2026-12-25/1947/daniels-summit/0.jpg",
+  "pass": "daniels-summit",
+  "name": "Daniels Summit (US 40)",
+  "state": "UT",
+  "cam": 0,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-136",
+  "path": "raw/2026-12-16/2219/santiam-pass/2.jpg",
+  "pass": "santiam-pass",
+  "name": "Santiam Pass (US 20)",
+  "state": "OR",
+  "cam": 2,
+  "when": "2026-12-16T22:19:00+00:00"
+ },
+ {
+  "id": "b2-137",
+  "path": "raw/2026-12-25/1847/echo-summit/9.jpg",
+  "pass": "echo-summit",
+  "name": "Echo Summit (US 50)",
+  "state": "CA",
+  "cam": 9,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-138",
+  "path": "raw/2026-12-24/1735/kings-hill-pass/4.jpg",
+  "pass": "kings-hill-pass",
+  "name": "Kings Hill Pass (US 89)",
+  "state": "MT",
+  "cam": 4,
+  "when": "2026-12-24T17:35:00+00:00"
+ },
+ {
+  "id": "b2-139",
+  "path": "raw/2026-12-25/1947/ochoco-pass/1.jpg",
+  "pass": "ochoco-pass",
+  "name": "Ochoco Pass (US 26)",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-140",
+  "path": "raw/2026-12-15/1955/blewett-pass/0.jpg",
+  "pass": "blewett-pass",
+  "name": "Blewett Pass (US 97)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-15T19:55:00+00:00"
+ },
+ {
+  "id": "b2-141",
+  "path": "raw/2026-12-16/1941/border-summit/0.jpg",
+  "pass": "border-summit",
+  "name": "Border Summit (US 30)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-142",
+  "path": "raw/2026-12-14/1540/monida-pass/0.jpg",
+  "pass": "monida-pass",
+  "name": "Monida Pass (I-15)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-143",
+  "path": "raw/2026-12-24/2323/tollgate/3.jpg",
+  "pass": "tollgate",
+  "name": "Tollgate (OR 204)",
+  "state": "OR",
+  "cam": 3,
+  "when": "2026-12-24T23:23:00+00:00"
+ },
+ {
+  "id": "b2-144",
+  "path": "raw/2026-12-16/1941/willow-creek-summit/1.jpg",
+  "pass": "willow-creek-summit",
+  "name": "Willow Creek Summit (US 93)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-145",
+  "path": "raw/2026-12-20/1924/battle-mountain-summit/0.jpg",
+  "pass": "battle-mountain-summit",
+  "name": "Battle Mountain Summit (US 395)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-20T19:24:00+00:00"
+ },
+ {
+  "id": "b2-146",
+  "path": "raw/2026-12-16/1941/midvale-hill/0.jpg",
+  "pass": "midvale-hill",
+  "name": "Midvale Hill (US 95)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-147",
+  "path": "raw/2026-12-22/2250/tejon-pass/5.jpg",
+  "pass": "tejon-pass",
+  "name": "Tejon Pass (I-5 Grapevine)",
+  "state": "CA",
+  "cam": 5,
+  "when": "2026-12-22T22:50:00+00:00"
+ },
+ {
+  "id": "b2-148",
+  "path": "raw/2026-12-16/1713/raynolds-pass/3.jpg",
+  "pass": "raynolds-pass",
+  "name": "Raynolds Pass (MT 87)",
+  "state": "MT",
+  "cam": 3,
+  "when": "2026-12-16T17:13:00+00:00"
+ },
+ {
+  "id": "b2-149",
+  "path": "raw/2026-12-15/1955/tollgate/1.jpg",
+  "pass": "tollgate",
+  "name": "Tollgate (OR 204)",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-15T19:55:00+00:00"
+ },
+ {
+  "id": "b2-150",
+  "path": "raw/2026-12-14/1913/lewiston-hill/1.jpg",
+  "pass": "lewiston-hill",
+  "name": "Lewiston Hill (US 95)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-151",
+  "path": "raw/2026-12-20/1924/sexton-summit/2.jpg",
+  "pass": "sexton-summit",
+  "name": "Sexton Summit (I-5)",
+  "state": "OR",
+  "cam": 2,
+  "when": "2026-12-20T19:24:00+00:00"
+ },
+ {
+  "id": "b2-152",
+  "path": "raw/2026-12-25/1947/satus-pass/0.jpg",
+  "pass": "satus-pass",
+  "name": "Satus Pass (US 97)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-153",
+  "path": "raw/2026-12-16/1941/lolo-pass/0.jpg",
+  "pass": "lolo-pass",
+  "name": "Lolo Pass (US 12)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-154",
+  "path": "raw/2026-12-16/1941/stinkingwater-pass/1.jpg",
+  "pass": "stinkingwater-pass",
+  "name": "Stinkingwater Pass (US 20)",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-155",
+  "path": "raw/2026-12-25/1847/little-cottonwood-canyon/1.jpg",
+  "pass": "little-cottonwood-canyon",
+  "name": "Little Cottonwood Canyon (SR 210)",
+  "state": "UT",
+  "cam": 1,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-156",
+  "path": "raw/2026-12-19/2055/snoqualmie-pass/14.jpg",
+  "pass": "snoqualmie-pass",
+  "name": "Snoqualmie Pass (I-90)",
+  "state": "WA",
+  "cam": 14,
+  "when": "2026-12-19T20:55:00+00:00"
+ },
+ {
+  "id": "b2-157",
+  "path": "raw/2026-12-14/1913/horseshoe-bend-hill/0.jpg",
+  "pass": "horseshoe-bend-hill",
+  "name": "Horseshoe Bend Hill (ID 55)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-158",
+  "path": "raw/2026-12-14/1913/midvale-hill/0.jpg",
+  "pass": "midvale-hill",
+  "name": "Midvale Hill (US 95)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-159",
+  "path": "raw/2026-12-24/1735/bozeman-pass/3.jpg",
+  "pass": "bozeman-pass",
+  "name": "Bozeman Pass (I-90)",
+  "state": "MT",
+  "cam": 3,
+  "when": "2026-12-24T17:35:00+00:00"
+ },
+ {
+  "id": "b2-160",
+  "path": "raw/2026-12-16/1941/loup-loup-pass/0.jpg",
+  "pass": "loup-loup-pass",
+  "name": "Loup Loup Pass (SR 20)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-161",
+  "path": "raw/2026-12-23/1732/siskiyou-summit/9.jpg",
+  "pass": "siskiyou-summit",
+  "name": "Siskiyou Summit (I-5)",
+  "state": "OR",
+  "cam": 9,
+  "when": "2026-12-23T17:32:00+00:00"
+ },
+ {
+  "id": "b2-162",
+  "path": "raw/2026-12-25/1642/parleys-canyon/3.jpg",
+  "pass": "parleys-canyon",
+  "name": "Parleys Canyon (I-80)",
+  "state": "UT",
+  "cam": 3,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-163",
+  "path": "raw/2026-12-16/1941/georgetown-summit/0.jpg",
+  "pass": "georgetown-summit",
+  "name": "Georgetown Summit (US 30)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-164",
+  "path": "raw/2026-12-15/2216/raynolds-pass/2.jpg",
+  "pass": "raynolds-pass",
+  "name": "Raynolds Pass (MT 87)",
+  "state": "MT",
+  "cam": 2,
+  "when": "2026-12-15T22:16:00+00:00"
+ },
+ {
+  "id": "b2-165",
+  "path": "raw/2026-12-18/1706/loup-loup-pass/0.jpg",
+  "pass": "loup-loup-pass",
+  "name": "Loup Loup Pass (SR 20)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-18T17:06:00+00:00"
+ },
+ {
+  "id": "b2-166",
+  "path": "raw/2026-12-22/2129/brockway-summit/3.jpg",
+  "pass": "brockway-summit",
+  "name": "Brockway Summit (SR 267)",
+  "state": "CA",
+  "cam": 3,
+  "when": "2026-12-22T21:29:00+00:00"
+ },
+ {
+  "id": "b2-167",
+  "path": "raw/2026-12-14/1540/teton-pass/1.jpg",
+  "pass": "teton-pass",
+  "name": "Teton Pass (WY 22)",
+  "state": "WY",
+  "cam": 1,
+  "when": "2026-12-14T15:40:00+00:00"
+ },
+ {
+  "id": "b2-168",
+  "path": "raw/2026-12-15/1726/willamette-pass/0.jpg",
+  "pass": "willamette-pass",
+  "name": "Willamette Pass (OR 58)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-15T17:26:00+00:00"
+ },
+ {
+  "id": "b2-169",
+  "path": "raw/2026-12-21/1953/battle-mountain-summit/1.jpg",
+  "pass": "battle-mountain-summit",
+  "name": "Battle Mountain Summit (US 395)",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-21T19:53:00+00:00"
+ },
+ {
+  "id": "b2-170",
+  "path": "raw/2026-12-16/2219/willamette-pass/3.jpg",
+  "pass": "willamette-pass",
+  "name": "Willamette Pass (OR 58)",
+  "state": "OR",
+  "cam": 3,
+  "when": "2026-12-16T22:19:00+00:00"
+ },
+ {
+  "id": "b2-171",
+  "path": "raw/2026-12-22/2335/conway-summit/0.jpg",
+  "pass": "conway-summit",
+  "name": "Conway Summit (US 395)",
+  "state": "CA",
+  "cam": 0,
+  "when": "2026-12-22T23:35:00+00:00"
+ },
+ {
+  "id": "b2-172",
+  "path": "raw/2026-12-16/1941/lost-trail-pass/1.jpg",
+  "pass": "lost-trail-pass",
+  "name": "Lost Trail Pass (US 93)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-16T19:41:00+00:00"
+ },
+ {
+  "id": "b2-173",
+  "path": "raw/2026-12-21/1953/tombstone-pass/0.jpg",
+  "pass": "tombstone-pass",
+  "name": "Tombstone Pass (US 20)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-21T19:53:00+00:00"
+ },
+ {
+  "id": "b2-174",
+  "path": "raw/2026-12-14/2250/fourth-of-july-pass/1.jpg",
+  "pass": "fourth-of-july-pass",
+  "name": "Fourth of July Pass (I-90)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-175",
+  "path": "raw/2026-12-20/1924/sexton-summit/4.jpg",
+  "pass": "sexton-summit",
+  "name": "Sexton Summit (I-5)",
+  "state": "OR",
+  "cam": 4,
+  "when": "2026-12-20T19:24:00+00:00"
+ },
+ {
+  "id": "b2-176",
+  "path": "raw/2026-12-25/1947/deadman-pass/7.jpg",
+  "pass": "deadman-pass",
+  "name": "Deadman Pass (I-84, Cabbage Hill)",
+  "state": "OR",
+  "cam": 7,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-177",
+  "path": "raw/2026-12-17/2247/kings-hill-pass/1.jpg",
+  "pass": "kings-hill-pass",
+  "name": "Kings Hill Pass (US 89)",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-17T22:47:00+00:00"
+ },
+ {
+  "id": "b2-178",
+  "path": "raw/2026-12-17/2332/echo-summit/8.jpg",
+  "pass": "echo-summit",
+  "name": "Echo Summit (US 50)",
+  "state": "CA",
+  "cam": 8,
+  "when": "2026-12-17T23:32:00+00:00"
+ },
+ {
+  "id": "b2-179",
+  "path": "raw/2026-12-15/1726/stage-road-pass/0.jpg",
+  "pass": "stage-road-pass",
+  "name": "Stage Road Pass (I-5)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-15T17:26:00+00:00"
+ },
+ {
+  "id": "b2-180",
+  "path": "raw/2026-12-19/2055/flesher-pass/3.jpg",
+  "pass": "flesher-pass",
+  "name": "Flesher Pass (S-279)",
+  "state": "MT",
+  "cam": 3,
+  "when": "2026-12-19T20:55:00+00:00"
+ },
+ {
+  "id": "b2-181",
+  "path": "raw/2026-12-14/1913/lost-trail-pass/1.jpg",
+  "pass": "lost-trail-pass",
+  "name": "Lost Trail Pass (US 93)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-182",
+  "path": "raw/2026-12-14/2250/border-summit/1.jpg",
+  "pass": "border-summit",
+  "name": "Border Summit (US 30)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-183",
+  "path": "raw/2026-12-20/2227/snoqualmie-pass/5.jpg",
+  "pass": "snoqualmie-pass",
+  "name": "Snoqualmie Pass (I-90)",
+  "state": "WA",
+  "cam": 5,
+  "when": "2026-12-20T22:27:00+00:00"
+ },
+ {
+  "id": "b2-184",
+  "path": "raw/2026-12-14/2250/lost-trail-pass/0.jpg",
+  "pass": "lost-trail-pass",
+  "name": "Lost Trail Pass (US 93)",
+  "state": "ID",
+  "cam": 0,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-185",
+  "path": "raw/2026-12-25/1947/sherman-pass/0.jpg",
+  "pass": "sherman-pass",
+  "name": "Sherman Pass (SR 20)",
+  "state": "WA",
+  "cam": 0,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-186",
+  "path": "raw/2026-12-17/2247/deadman-pass/5.jpg",
+  "pass": "deadman-pass",
+  "name": "Deadman Pass (I-84, Cabbage Hill)",
+  "state": "OR",
+  "cam": 5,
+  "when": "2026-12-17T22:47:00+00:00"
+ },
+ {
+  "id": "b2-187",
+  "path": "raw/2026-12-23/1802/tollgate/2.jpg",
+  "pass": "tollgate",
+  "name": "Tollgate (OR 204)",
+  "state": "OR",
+  "cam": 2,
+  "when": "2026-12-23T18:02:00+00:00"
+ },
+ {
+  "id": "b2-188",
+  "path": "raw/2026-12-25/1947/logan-canyon/0.jpg",
+  "pass": "logan-canyon",
+  "name": "Logan Canyon (US 89)",
+  "state": "UT",
+  "cam": 0,
+  "when": "2026-12-25T19:47:00+00:00"
+ },
+ {
+  "id": "b2-189",
+  "path": "raw/2026-12-20/2227/big-hole-pass/0.jpg",
+  "pass": "big-hole-pass",
+  "name": "Big Hole Pass (S-278)",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-20T22:27:00+00:00"
+ },
+ {
+  "id": "b2-190",
+  "path": "raw/2026-12-25/1642/donner-pass/8.jpg",
+  "pass": "donner-pass",
+  "name": "Donner Pass (I-80)",
+  "state": "CA",
+  "cam": 8,
+  "when": "2026-12-25T16:42:00+00:00"
+ },
+ {
+  "id": "b2-191",
+  "path": "raw/2026-12-25/1847/big-cottonwood-canyon/0.jpg",
+  "pass": "big-cottonwood-canyon",
+  "name": "Big Cottonwood Canyon (SR 190)",
+  "state": "UT",
+  "cam": 0,
+  "when": "2026-12-25T18:47:00+00:00"
+ },
+ {
+  "id": "b2-192",
+  "path": "raw/2026-12-23/1732/homestake-pass/0.jpg",
+  "pass": "homestake-pass",
+  "name": "Homestake Pass (I-90)",
+  "state": "MT",
+  "cam": 0,
+  "when": "2026-12-23T17:32:00+00:00"
+ },
+ {
+  "id": "b2-193",
+  "path": "raw/2026-12-14/1913/pine-creek-pass/1.jpg",
+  "pass": "pine-creek-pass",
+  "name": "Pine Creek Pass (ID 31)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-194",
+  "path": "raw/2026-12-14/2250/willow-creek-summit/1.jpg",
+  "pass": "willow-creek-summit",
+  "name": "Willow Creek Summit (US 93)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-195",
+  "path": "raw/2026-12-21/1953/big-hole-pass/1.jpg",
+  "pass": "big-hole-pass",
+  "name": "Big Hole Pass (S-278)",
+  "state": "MT",
+  "cam": 1,
+  "when": "2026-12-21T19:53:00+00:00"
+ },
+ {
+  "id": "b2-196",
+  "path": "raw/2026-12-14/1913/battle-mountain-summit/0.jpg",
+  "pass": "battle-mountain-summit",
+  "name": "Battle Mountain Summit (US 395)",
+  "state": "OR",
+  "cam": 0,
+  "when": "2026-12-14T19:13:00+00:00"
+ },
+ {
+  "id": "b2-197",
+  "path": "raw/2026-12-14/2250/sweetzer-summit/1.jpg",
+  "pass": "sweetzer-summit",
+  "name": "Sweetzer Summit (I-84)",
+  "state": "ID",
+  "cam": 1,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-198",
+  "path": "raw/2026-12-18/1706/canyon-creek-pass/1.jpg",
+  "pass": "canyon-creek-pass",
+  "name": "Canyon Creek Pass (I-5)",
+  "state": "OR",
+  "cam": 1,
+  "when": "2026-12-18T17:06:00+00:00"
+ },
+ {
+  "id": "b2-199",
+  "path": "raw/2026-12-14/2250/teton-pass/0.jpg",
+  "pass": "teton-pass",
+  "name": "Teton Pass (WY 22)",
+  "state": "WY",
+  "cam": 0,
+  "when": "2026-12-14T22:50:00+00:00"
+ },
+ {
+  "id": "b2-200",
+  "path": "raw/2026-12-16/1941/kings-hill-pass/3.jpg",
+  "pass": "kings-hill-pass",
+  "name": "Kings Hill Pass (US 89)",
+  "state": "MT",
+  "cam": 3,
+  "when": "2026-12-16T19:41:00+00:00"
+ }
+]
