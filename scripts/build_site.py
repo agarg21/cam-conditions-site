@@ -5984,6 +5984,35 @@ def webcam_fig(c, i, name, route, fetched, checked, tz, caps, credit, ref_mp=Non
             f'</figcaption></figure>')
 
 
+STUCK_LEAD_H = 6  # a summit camera whose newest picture is at least this old gives up the top of its page
+
+
+def stuck_lead(lead, rest, fetched):
+    """The lead camera's image time when its picture is STUCK_LEAD_H hours old or more (its agency's own time, or since when
+    it has sent us the same photo) while another camera of the pass is current; else None. UDOT's Solitude camera kept
+    sending one night photo stamped 12/17 and led Big Cottonwood Canyon's page, greyed, 'at least 57 h old' in daylight
+    (2026-12-28), with Silver Fork's current image below the forecast. A D37b copy (stale_t) has its own note."""
+    if not lead or lead.get("stale_t"):
+        return None
+    t, exact = image_time(lead)
+    if not t or fetched - t < timedelta(hours=STUCK_LEAD_H):
+        return None
+    if not any(not c.get("stale_t") and not old_image(c, fetched) for c in rest):
+        return None
+    return t, exact
+
+
+def stuck_note(stuck, lead_word, credit, url, tz, fetched, k=2):
+    """The note in a stuck lead camera's place: since when, and the agency's newest image (it may come back any check)."""
+    t, exact = stuck
+    at = t.astimezone(tz)
+    day = "" if at.date() == fetched.astimezone(tz).date() else at.strftime(", %b %-d")
+    when = (f"’s newest image is from {at.strftime('%-I:%M %p %Z')}{day}" if exact else
+            f" has sent us the same picture since {at.strftime('%-I:%M %p %Z')}{day}")
+    return (f'<p class="note">{e(credit)}’s {e(lead_word)} camera{when}, so we don’t show it; {"the camera below is newer" if k == 1 else "a newer camera is below"}. '
+            f'<a href="{e(url)}" rel="noopener">See {e(credit)}’s newest {e(lead_word)} image</a></p>')
+
+
 def live_words(c, credit):
     """Link text to the agency's newest image. A camera the agency serves for someone else (Tollgate: Tollgate
     Trailfinders' camera on TripCheck; "owner" in config) credits that owner, never the agency."""
@@ -8214,6 +8243,7 @@ def build():
         credit = CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])
         if web and p.get("read", True):
             caps = webcam_caps(p, wreads.get(p["slug"], []), cams, fetched, tz, dict(caps))
+        stuck = None
         if web:  # lead = the summit camera (config cams[web.lead], default 0; indices stay stable); the rest by milepost
             sides = tuple(web.get("sides", ("west", "east")))
             lead_i = web.get("lead", 0)
@@ -8228,8 +8258,11 @@ def build():
             anchor, lead_word = ("the summit", "summit") if p.get("summit", True) else (name, name)
             if web.get("anchor"):  # lead camera not at the summit itself (Tejon: Lebec, ~1 mi off): name its place instead
                 anchor = lead_word = web["anchor"]
+            stuck = stuck_lead(lead, rest, fetched)
+            if stuck:  # a picture hours old never leads the page; the note says why and links the agency's newest image
+                lead = None
             lead_html = (webcam_fig(lead, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
-                         if lead else f'<p class="note">{e(card_words([m for m in manifest.get("cams", []) if m["pass"] == p["slug"] and m["cam"] == lead_i], short_credit)) or f"We got no usable image from the {e(lead_word)} camera this check."} '
+                         if lead else stuck_note(stuck, lead_word, short_credit, p["cams"][lead_i]["image"], tz, fetched, len(rest)) if stuck else f'<p class="note">{e(card_words([m for m in manifest.get("cams", []) if m["pass"] == p["slug"] and m["cam"] == lead_i], short_credit)) or f"We got no usable image from the {e(lead_word)} camera this check."} '
                                       f'<a href="{e(p["cams"][lead_i]["image"])}" rel="noopener">See {e(short_credit)}’s newest image</a></p>')
             # no image at all because the agency's camera server refused us (D39: Idaho 511 and our runners, our copy too old) or did
             # not answer: the page-wide note that says so and links each camera, as on the old layout. Anything else (an agency card,
@@ -8282,11 +8315,12 @@ def build():
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
 {status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt, name if ask_open(p) else "")}
 {lead_html}
-{daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
+{grid_sec if stuck else ""}
+{"" if stuck and not stuck[1] and (dl := daylights.get(p['slug'])) and dl[3] >= stuck[0] - timedelta(minutes=1) else daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
 {camread}
-{strip_html(strips.get(p["slug"], []), name, short_credit, tz, image_time(lead)[0] if lead else None, lead_word)}
+{strip_html(strips.get(p["slug"], []), name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
+{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead] if lead else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt)}</div>
 <h2>{e(name)} weather</h2>
 {weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
@@ -8334,7 +8368,7 @@ def build():
 """
         page_caps[p["slug"]] = (name, caps)  # Q39: the state camera page reuses each pass camera's reading caption
         ld_trail = [(n, f"{BASE}{u or path}") for n, u in trail]
-        pages.append((p, path, head(title, desc, path, pass_meta(p, name, title, desc, path, cams, fetched, ld_trail)) + body + FOOT))
+        pages.append((p, path, head(title, desc, path, pass_meta(p, name, title, desc, path, [c for c in cams if not stuck or c["cam"] != lead_i], fetched, ld_trail)) + body + FOOT))
         urls.append(path)
         summary.append((p, st, level))
         ch = last_change(hist_rows)
@@ -8349,8 +8383,9 @@ def build():
         print(f"history: {hist.append(fetched, new_rows)} rows added, {sum(map(len, past.values()))} loaded")
     checked = fetched.astimezone(TZ).strftime("%-I:%M %p %Z")
 
-    def thumb(slug):
-        c = next((c for c in manifest.get("cams", []) if c["pass"] == slug and c.get("saved")), None)
+    def thumb(slug):  # the first camera we saved, unless it has sent one picture for hours and another is newer (stuck_lead)
+        got = [c for c in manifest.get("cams", []) if c["pass"] == slug and c.get("saved")]
+        c = next((c for c in got if not stuck_lead(c, [x for x in got if x is not c], fetched)), None)
         return (f'<img class="pass-row__thumb" src="{c["site_url"]}" alt="" '
                 f'width="112" height="84" loading="lazy" decoding="async">') if c else ""
 
