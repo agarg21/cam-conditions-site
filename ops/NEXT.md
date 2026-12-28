@@ -3,11 +3,12 @@
 ## Next up
 - Store only a sample of bare-road photos, keep all snowy ones: running in test mode, switch on after a day of logs
 - East: 7 states asked Dec 28; build New York first once its data access arrives
-- Arizona I-17 and I-40 pages live Dec 28: check ADOT's data and camera images in the next collects; Nevada still waiting
+- Arizona pages show ADOT sensor temperatures now; Nevada still waiting
 - Colorado pages (built, hidden) go live when CDOT says yes
 - Owner labels batch 2 (200 photos), then retrain the model with all 400
 
 ## Waiting on
+- Owner: ads question D63 (fine for CA, OH, WA, OR, MO, NWS; ask AZ, ID, MT, UT, IA, MN, IL, KS)
 - CDOT (Colorado), case CDOTSR0006192; follow up ~Dec 30
 - Idaho: ITD asked its vendor about the camera block (reply Dec 28)
 - New York, Pennsylvania, North Carolina, Maryland, Virginia, Connecticut, West Virginia (asked Dec 28)

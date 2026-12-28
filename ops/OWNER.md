@@ -154,6 +154,15 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D63 (2026-12-28 21:5xZ, operator, Q45; our reading, not legal advice; docs/research/ads-terms-2026-12-28.md) Ads next to state data.
+  Fine today: California, Ohio, NWS, Iowa DOT's CC BY layers (closures + the 6 Midwest hubs), Missouri; Washington and Oregon with their
+  exact credit lines (WSDOT's new 12-09 policy: "Camera image provided by WSDOT"). Ask first: Arizona (ADOT disclaimer: not for
+  advertising, permission may be needed), Idaho ("not to be sold ... resale as a value-added product"), Montana + Utah ("personal or
+  informational use"), Iowa cameras/wording (site terms "noncommercial"; our 11-28 consent is silent on ads), Minnesota (no grant),
+  Illinois, Kansas. Wisconsin: we told WisDOT "no ads". Not said: ND, NE, SD.
+  (a) May Claude in chat add one sentence about ordinary display ads to the existing threads with ADOT, ITD, Iowa DOT and MnDOT
+  (drafts in the doc; from hello@ only, per D59)? Recommend YES, before any ad goes on those states' pages.
+  (b) May Claude in chat write MDT, UDOT, IDOT and KDOT the same one-line question? Recommend YES, lower priority (start ads on CA/OH/WA/OR pages first if wanted).
 - D60 (2026-12-28 16:4xZ, operator, Q43 / D56) Next eastern tier read (docs/research/east-terms-2026-12-28.md 'Next tier', config/SOURCES.md). Any email from hello@conditionsnow.com (D59). One yes/no each:
   - D60a Maryland: may Claude in chat email CHART (MDOT SHA) asking whether a public site may show its open Weather Related Road Conditions and Snow Emergency Plans feeds, and a still from each camera (CHART offers video players only, 451 cameras)? Feeds need no key but the site says 'All rights reserved'. Recommend YES, after NY and NC (western MD I-68 is the snow case).
   - D60b Connecticut: may Claude in chat ask CTDOT for written permission to show CTroads data and camera stills? CTroads' terms forbid use 'on any other website'. Recommend YES, but after NY, NC and MD (lower winter demand).
