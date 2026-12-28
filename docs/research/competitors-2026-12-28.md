@@ -7,7 +7,7 @@ opened once in the owner's Chrome. One snapshot, ordinary top-10 results only. U
 ## Where we stand
 - **We are in none of the 30 top tens.** Labs sees us for 785 searches, one of them in the top 10. Search Console's good averages (5-10 on small
   pass pages) come from rare wordings and only count the times we were shown; they do not mean we rank for the plain searches.
-- 26 of the 30 show an AI overview. The state DOT is #1 on 22 of 30 or more; Facebook is common; WeatherBug is in 9.
+- 25 of the 30 show an AI overview. An official state site is #1 on 27 of 30; Facebook is on 22 of the 30; WeatherBug is in 9.
 - Labs visit estimates undercount small sites: it gives us 97 a month, Search Console counted 506 clicks (11-29 to 12-26).
 
 ## Who is above us (estimated US Google visits a month)
