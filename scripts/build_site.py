@@ -3711,11 +3711,13 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
         else:
             lines.append(f"Above freezing: {lo_f}°F to {hi_f}°F.")
     else:
+        # already at or below freezing: wet roads can ice now, not only from a later crossing (Snoqualmie 2026-12-28: WSDOT
+        # 'wet in places' at 31-32 F all night said nothing about ice, while Echo Summit, crossing at 7 PM, said it)
         cross = next((a for a, _, v in temp if v > 0), None)
         if cross:
-            lines.append(f"32°F or colder until around {hm(cross)}, then above freezing (up to {hi_f}°F).")
+            lines.append(f"32°F or colder until around {hm(cross)}: wet roads can ice. Then above freezing (up to {hi_f}°F).")
         else:
-            lines.append(f"32°F or colder all {OUTLOOK_HOURS} hours ({lo_f}°F to {hi_f}°F).")
+            lines.append(f"32°F or colder all {OUTLOOK_HOURS} hours ({lo_f}°F to {hi_f}°F): wet roads can ice.")
     if label or p_max < 30:
         lines.insert(pop_at, pop_line)
         label = label or ("Little or no new snow forecast" if snows else "No new snow forecast")
