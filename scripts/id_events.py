@@ -47,29 +47,52 @@ def _wall(s):
 
 
 def _clock(s):
-    h, m, sec = re.match(r"(\d\d):(\d\d):(\d\d)", s).groups()
-    return int(h) * 3600 + int(m) * 60 + int(sec)
+    """'21:00:00' or '21:00' -> seconds after midnight; anything else raises ValueError (the schedule is then unreadable)."""
+    m = re.fullmatch(r"\s*(\d{1,2}):(\d\d)(?::(\d\d))?\s*", s)
+    if not m or int(m.group(1)) > 24:
+        raise ValueError(s)
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3) or 0)
 
 
-def running(r, now, tz):
+def _day_on(names, day):
+    """Is weekday `day` (0 = Monday) among the schedule's day names ('Monday' or 'Mon')? Unknown names raise ValueError."""
+    keys = {str(x).strip()[:3].lower() for x in names}
+    if not keys <= {d[:3].lower() for d in DAYS}:
+        raise ValueError(names)
+    return DAYS[day][:3].lower() in keys
+
+
+def running(r, now, tz, named_zone=True):
     """Is the event on at `now` by its own schedule? True, False, or None when the schedule can't be read.
-    The hours are in the zone its sentence names ("8:00 PM PT"), else the pass's."""
+    The hours are in the zone its sentence names ("8:00 PM PT"), else the pass's (named_zone=False: always `tz`; Arizona keeps
+    MST all year, so an 'MT' in ADOT's words is not Boise's time). A window that ends before it starts runs past midnight."""
     start, end = _epoch(r.get("StartDate")), _epoch(r.get("PlannedEndDate"))
     if (start and now < start) or (end and now >= end):
         return False
     plans = [x for x in r.get("RecurrenceSchedules") or [] if isinstance(x, dict)]
     if not plans:
         return True
-    zone = re.search(r"\b[AP]M ([PM])T\b", r.get("Description") or "")
+    zone = named_zone and re.search(r"\b[AP]M ([PM])T\b", r.get("Description") or "")
     here = now.astimezone({"P": ZoneInfo("America/Los_Angeles"), "M": FEED_TZ}[zone.group(1)] if zone else tz)
     sec = here.hour * 3600 + here.minute * 60 + here.second
     try:
         for x in plans:
             a, b = _wall(x.get("StartDate")), _wall(x.get("EndDate"))
-            if (a and now < a) or (b and now >= b) or (x.get("DaysOfWeek") and DAYS[here.weekday()] not in x["DaysOfWeek"]):
+            if (a and now < a) or (b and now >= b):
                 continue
-            if not x.get("Times") or any(_clock(t["StartTime"]) <= sec <= _clock(t["EndTime"]) for t in x["Times"]):
-                return True
+            days = x.get("DaysOfWeek")
+            today = _day_on(days, here.weekday()) if days else None
+            yday = _day_on(days, (here.weekday() - 1) % 7) if days else None
+            if not x.get("Times"):
+                if today is not False:
+                    return True
+                continue
+            for t in x["Times"]:
+                lo, hi = _clock(t["StartTime"]), _clock(t["EndTime"])
+                if lo <= hi and today is not False and lo <= sec <= hi:
+                    return True
+                if lo > hi and ((sec >= lo and today is not False) or (sec <= hi and yday is not False)):  # past midnight (21:00 to 05:00)
+                    return True
     except (AttributeError, KeyError, TypeError, ValueError):
         return None
     return False

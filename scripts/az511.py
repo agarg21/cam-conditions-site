@@ -112,7 +112,7 @@ SHAPE = {EV_FILE: lambda d: not d.get("error") and d["n"] > 100,
 _RAMP = re.compile(r"ramp|exit\b|\bentrance\b", re.I)
 _CRASH = re.compile(r"crash|accident|collision|rollover", re.I)
 # 'I-40 between ...', 'I-40 both directions' are I-40; 'I-40 BL' / 'I-40 Business' (Flagstaff's loop) is not (review 2026-12-28)
-_ROUTE_WORD = {r: re.compile(rf"\b[Ii][- ]?{r[2:]}\b(?![- ]?(?:BL|Bus(?:iness)?|bus(?:iness)?)\b)") for r in ROUTES}
+_ROUTE_WORD = {r: re.compile(rf"\b(?:I|Interstate)[- ]?{r[2:]}\b(?![- ]?(?:BL|Bus(?:iness)?|Loop)\b)", re.I) for r in ROUTES}
 _WAY = {"north": "northbound", "south": "southbound", "east": "eastbound", "west": "westbound",
         "both": "both directions", "both directions": "both directions", "nb": "northbound", "sb": "southbound",
         "eb": "eastbound", "wb": "westbound", **{f"{w}bound": f"{w}bound" for w in ("north", "south", "east", "west")}}
@@ -134,13 +134,33 @@ def kind(r):
     """'closed' (the road shut in one direction or both), 'ramp' (a ramp or exit shut), 'crash', 'incident', 'work'."""
     text, msg = f'{r.get("sub") or ""} {r.get("desc") or ""}', r.get("desc") or ""
     if r.get("full"):
-        # as id_events: a full closure of the road that names a ramp as its end stays a road closure (review 2026-12-28)
-        ramp = re.search(r"ramp", r.get("sub") or "", re.I) or re.search(r"\bramps?\b", msg, re.I) and (
-            re.search(r"\bon (?:the )?(?:\w+[- ])?ramps?\b", msg, re.I) or wa_alerts.ramp_only(msg))
+        # A full closure of the road that names a ramp as its end or place stays a road closure (review 2026-12-28): 'Road closed
+        # on I-40 Eastbound from Exit 190 on ramp to Exit 195 off ramp.' Only a sentence that closes a ramp, or ADOT's ramp
+        # subtype without words that shut the road, is a ramp.
+        # ADOT's template adds 'All lanes closed.' to ramp closures too ('Off ramp closed on I-40 Westbound at Exit 195 . All
+        # lanes closed.'): a sentence that starts with a ramp closure is a ramp first.
+        if re.match(r"\s*(?:exit \w+ )?(?:(?:on|off|entrance|exit)[- ])?ramps?\b[^.]{0,40}?\bclosed\b", msg, re.I):
+            return "ramp"
+        if re.match(r"\s*(?:the\s+)?road\s+(?:is\s+)?closed\b", msg, re.I):
+            return "closed"
+        ramp = (re.search(r"ramp", r.get("sub") or "", re.I) and not re.search(r"\broad\s+(?:is\s+)?closed\b", msg, re.I)
+                or not re.search(r"\ball lanes (?:are )?closed\b", msg, re.I) and wa_alerts.ramp_only(msg))
         return "ramp" if ramp else "closed"
     if r.get("type") == "accidentsAndIncidents":
         return "crash" if _CRASH.search(text) else "incident"
     return "work"
+
+
+def alert_shut(msg):
+    """An ADOT notice whose words close the road, not only a ramp, a lane, a shoulder or a rest area. ADOT writes
+    'I-17 northbound closed near Camp Verde' (no 'is'), which wa_alerts.says_shut() does not take (review 2026-12-29)."""
+    if wa_alerts.says_shut(msg):
+        return True
+    if wa_alerts.amenity_only(msg) or wa_alerts.ramp_only(msg):
+        return False
+    return any(re.search(r"\bclos(?:ed|ures?)\b", x, re.I) and not re.search(r"\breopen", x, re.I)
+               and not re.search(r"\b(?:ramps?|lanes?|shoulders?|rest areas?|exits?)\b[^.;]{0,30}?\bclos", x, re.I)
+               for x in re.split(r"(?<=[.;])\s+", msg))
 
 
 def road(ev, wx, al, now, c):
@@ -148,19 +168,24 @@ def road(ev, wx, al, now, c):
     week, its stations' current readings, ADOT's alerts that name the route. None when no file is there."""
     if not ev and not wx and not al:
         return None
-    rows = {"closed": [], "ramp": [], "crash": [], "incident": [], "work": [], "later": []}
+    rows = {"closed": [], "ramp": [], "crash": [], "incident": [], "work": [], "later": [], "hours": []}
     for r in (ev or {}).get("events") or []:
         if not on_page(r, c):
             continue
         start, end = _t(r.get("start")), _t(r.get("end"))
         if end and end <= now or wa_alerts.amenity_only(r.get("desc")):  # a closed rest area is not the road (Sunset Point)
             continue
-        if (not start or start <= now) and id_events.running({"StartDate": r.get("start"), "PlannedEndDate": r.get("end"),
-                                                               "RecurrenceSchedules": r.get("sched"), "Description": r.get("desc")},
-                                                              now, AZ_TZ) is False:
-            continue  # off now by ADOT's own schedule (a nights-only closure at noon); unreadable schedule: on
         k = kind(r)
+        off = (not start or start <= now) and id_events.running({"StartDate": r.get("start"), "PlannedEndDate": r.get("end"),
+                                                                "RecurrenceSchedules": r.get("sched"), "Description": r.get("desc")},
+                                                               now, AZ_TZ, named_zone=False) is False
         row = dict(r, kind=k, way_words=way_word(r.get("way")), t_start=start, t_end=end, t_upd=_t(r.get("updated")))
+        if off:
+            # off now by ADOT's own schedule (a nights-only closure at noon). A full closure is never dropped for it: our reading
+            # of the hours could be wrong, so it is listed as a closure at set hours (review 2026-12-29). Unreadable schedule: on.
+            if k == "closed":
+                rows["hours"].append(row)
+            continue
         if start and start > now + EARLY:
             if k == "closed" and start <= now + LATER:
                 rows["later"].append(row)
@@ -182,7 +207,7 @@ def road(ev, wx, al, now, c):
                              odd=bool(s.get("grip")) and s["grip"].lower() != "good"))
     stations.sort(key=lambda s: s["order"])
     word = _ROUTE_WORD.get(c["route"])
-    alerts = [a for a in (al or {}).get("alerts") or [] if a.get("msg") and word and word.search(a["msg"])
+    alerts = [dict(a, shut=alert_shut(a["msg"])) for a in (al or {}).get("alerts") or [] if a.get("msg") and word and word.search(a["msg"])
               and (not _t(a.get("end")) or _t(a["end"]) > now) and (not _t(a.get("start")) or _t(a["start"]) <= now + EARLY)]
     return {"rows": rows, "stations": stations, "none": none, "of": len(places), "alerts": alerts,
             "ev": bool(ev) and not (ev or {}).get("error"), "wx": bool(wx) and not (wx or {}).get("error"),
@@ -195,16 +220,29 @@ def headline(sw, route):
         return "unknown", "ADOT closure list not loaded", ""
     rows = sw["rows"]
     closed, crash, inc = rows["closed"], rows["crash"], rows["incident"]
-    ways = list(dict.fromkeys(r["way_words"] for r in closed if r["way_words"]))
+    # a direction only when every closure names the same one (review 2026-12-29: 'northbound' + ADOT's 'All Directions')
+    ways = list(dict.fromkeys(r["way_words"] for r in closed))
+    way = ways[0] if len(ways) == 1 and ways[0] else ""
+    way = "in both directions" if way == "both directions" else way
+    hours = rows.get("hours") or []
+    shut = [a for a in sw.get("alerts") or [] if a.get("shut")]
     if closed:
         n = len(closed)
         lv = "closed"
-        label = (f"Closed {ways[0]} in 1 place" if n == 1 and ways else f"Closed in 1 place" if n == 1 else
-                 f"Closed {ways[0]} in {n} places" if len(ways) == 1 else f"Closed in {n} places")
+        label = f"Closed{' ' + way if way else ''}" + (" in 1 place" if n == 1 and way != "in both directions" else
+                                                       "" if n == 1 else f" in {n} places")
     elif crash:
         lv, label = "caution", f"{len(crash)} crash{'es' if len(crash) != 1 else ''} on ADOT’s list"
+    elif hours:
+        lv, label = "caution", "Closure at set hours on ADOT’s list (see its times below)"
+    elif shut:
+        lv, label = "caution", "An ADOT notice speaks of a closure: check where (see below)"
     else:
         lv, label = "unknown", "No road closure or crash on ADOT’s list"
+    if crash and hours and not closed:
+        label += "; closure at set hours"
+    if shut and not closed and (crash or hours):
+        label += "; ADOT notice speaks of a closure"
     cold = [s for s in sw["stations"] if s["cold"]]
     odd = [s for s in sw["stations"] if s["odd"]]
     if odd:

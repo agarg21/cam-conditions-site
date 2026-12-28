@@ -620,6 +620,7 @@ def copy_why(m):
         why = f"{who}’s camera server had an error this check."
     else:
         who = next((v for h, v in STALE_HOSTS.items() if h in (m.get("url") or "")), "The agency")
+        who = {"Arizona": "AZ511"}.get(who, who)  # the server's own name, as no_cams_html says it
         why = f"{who}’s camera server is refusing our newer requests."
     return f'<span class="cam__stale">{"Our last copy. " if m.get("lm") else ""}{why}</span>'  # without an image time the line above says 'Our copy from'
 
@@ -2359,7 +2360,8 @@ AZ_LINK, AZ_SITE = "https://az511.com/", "az511.com"
 def az_event_li(r, tz, now):
     """One ADOT event in ADOT's own sentence, with its direction when the sentence lacks it, and ADOT's update time."""
     said = r.get("desc") or " ".join(x for x in (r.get("sub"), r.get("way_words")) if x) or "ADOT event"
-    tag = {"closed": "Closed", "ramp": "Ramp closed", "crash": "Crash", "incident": "Incident", "work": "Road work"}.get(r["kind"], "")
+    tag = {"closed": "Closed", "ramp": "Ramp closed", "crash": "Crash", "incident": "Incident", "work": "Road work",
+           "hours": "Closure at set hours"}.get(r["kind"], "")
     when = []
     if r.get("t_start") and r["t_start"] > now:
         when.append(f"starts {old_time(r['t_start'], now, tz)}")
@@ -2367,7 +2369,7 @@ def az_event_li(r, tz, now):
         when.append(f"ADOT’s planned end {old_time(r['t_end'], now, tz)}")
     if r.get("t_upd"):
         when.append(f"updated {old_time(r['t_upd'], now, tz)}")
-    cls = LEVELS["closed" if r["kind"] == "closed" else "caution" if r["kind"] in ("crash", "ramp", "incident") else "unknown"][0]
+    cls = LEVELS["closed" if r["kind"] == "closed" else "caution" if r["kind"] in ("crash", "ramp", "incident", "hours") else "unknown"][0]
     meta = "; ".join(when)
     return (f'<li class="{cls}"><span class="status-mark">{e(tag)}</span>'
             f'<span class="segments__where">{e(said)}</span>'
@@ -2399,10 +2401,13 @@ def az_road_page(c, sw, cams, fetched, manifest):
     ev_html = ""
     if sw and sw["ev"]:
         later = "".join(az_event_li(r, tz, fetched) for r in rows.get("later", []))
+        hours = "".join(az_event_li(dict(r, kind="hours"), tz, fetched) for r in rows.get("hours", []))
         work = rows.get("work", [])
         ev_html = (f'<h2 id="alerts">ADOT closures and crashes on {e(short)}</h2>'
                    + (f'<ul class="segments">{"".join(az_event_li(r, tz, fetched) for r in top_rows)}</ul>' if top_rows else
-                      f'<p class="note">No closure, crash or other incident on ADOT’s list for {e(short)} now.</p>')
+                      f'<p class="note">No {"other closure" if hours else "closure"}, crash or other incident on ADOT’s list for {e(short)} now.</p>')
+                   + (f'<p class="note">Closures at set hours (ADOT’s schedule, which we read as off at our check; ADOT’s own times '
+                      f'are in its sentence):</p><ul class="segments">{hours}</ul>' if hours else "")
                    + (f'<p class="note">Closures ADOT has planned in the next 7 days:</p><ul class="segments">{later}</ul>' if later else "")
                    + (f'<details class="segments-more"><summary>{len(work)} road work notice{"s" if len(work) != 1 else ""}</summary>'
                       f'<ul class="segments">{"".join(az_event_li(r, tz, fetched) for r in work)}</ul></details>' if work else "")

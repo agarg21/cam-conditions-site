@@ -123,6 +123,51 @@ EXTRA = a.slim_events(RAW + [ev(20, "I-17", "Road closed on I-17 Northbound from
 sx = a.road(EXTRA, None, None, NOW, I17)
 ids = [x["id"] for x in sx["rows"]["closed"]]
 check(20 in ids and 21 not in ids, f"ramp named as an end stays a road closure; rest area is not the road: {ids}")
+# review 2026-12-29: a nights-only closure (21:00 to 05:00, 'Mon' or 'Monday', 'HH:MM' or 'HH:MM:SS') is never dropped:
+# off at 12:30 PM Arizona = listed at set hours and the headline says so; at 2 AM (past midnight) = closed
+check(22 not in ids and 22 in [x["id"] for x in sx["rows"]["hours"]], f"nights-only closure at noon: at set hours, kept: {sx['rows']['hours']}")
+sx2 = a.road(EXTRA, None, None, NOW + timedelta(hours=13, minutes=30), I17)  # 09:00Z = 2:00 AM Arizona
+check(22 in [x["id"] for x in sx2["rows"]["closed"]], "nights-only closure at 2 AM (past midnight): closed")
+sx3 = a.road(EXTRA, None, None, NOW + timedelta(hours=10), I17)  # 05:30Z = 10:30 PM Arizona
+check(22 in [x["id"] for x in sx3["rows"]["closed"]], "nights-only closure at 10:30 PM: closed")
+import id_events  # noqa: E402
+night = lambda days, t0, t1: {"StartDate": None, "PlannedEndDate": None, "Description": "x",
+                              "RecurrenceSchedules": [{"DaysOfWeek": days, "Times": [{"StartTime": t0, "EndTime": t1}]}]}
+two_am_tue = datetime(2026, 12, 29, 9, 0, tzinfo=timezone.utc)  # Tuesday 2:00 AM Arizona
+check(id_events.running(night(["Monday"], "21:00:00", "05:00:00"), two_am_tue, a.AZ_TZ) is True, "Monday night window still on at 2 AM Tuesday")
+check(id_events.running(night(["Tuesday"], "21:00:00", "05:00:00"), two_am_tue, a.AZ_TZ) is False, "Tuesday night window not on at 2 AM Tuesday")
+check(id_events.running(night(["Tue"], "01:00", "03:00"), two_am_tue, a.AZ_TZ) is True, "3-letter days and HH:MM")
+check(id_events.running(night(["Weekdays"], "01:00", "03:00"), two_am_tue, a.AZ_TZ) is None, "unknown day name: unreadable, never off")
+check(id_events.running(night(["Tue"], "1am", "3am"), two_am_tue, a.AZ_TZ) is None, "unknown time shape: unreadable, never off")
+lvh, labh, _ = a.headline({"ev": True, "rows": {"closed": [], "crash": [], "incident": [], "hours": [{"id": 1}]}, "stations": [], "alerts": []}, "I-17")
+check(lvh == "caution" and "set hours" in labh, f"headline names a closure at set hours: {labh}")
+# a mainline closure that names an on ramp as its end or place is the road; a closed ramp is a ramp
+for t, want in (("Road closed on I-40 Eastbound from Exit 190 on ramp to Exit 195 off ramp.", "closed"),
+                ("Road closed on I-40 Westbound at the Exit 195 on ramp.", "closed"),
+                ("On ramp closed on I-40 Eastbound at Exit 195.", "ramp"),
+                ("Off ramp closed on I-40 Westbound at Exit 195.", "ramp"),
+                ("Off ramp closed on I-40 Westbound at Exit 195 . All lanes closed.", "ramp"),
+                ("On ramp closed on I-40 Eastbound at Exit 190 . All lanes closed.", "ramp"),
+                ("Ramp closed on I-17 Northbound at Exit 262 . All lanes closed.", "ramp"),
+                ("Exit 195 off ramp closed on I-40 Westbound. All lanes closed.", "ramp"),
+                ("Road closed on I-40 Eastbound from MP 252 to MP 253 . All lanes closed.", "closed")):
+    check(a.kind({"full": True, "desc": t, "sub": "roadClosed"}) == want, f"{want}: {t}")
+# a direction only when every closure names the same one
+hd = lambda ways: a.headline({"ev": True, "rows": {"closed": [{"way_words": w} for w in ways], "crash": [], "incident": []},
+                              "stations": [], "alerts": []}, "I-40")[1]
+check(hd(["northbound", ""]) == "Closed in 2 places" and hd(["eastbound", "eastbound"]) == "Closed eastbound in 2 places"
+      and hd(["both directions"]) == "Closed in both directions" and hd(["westbound"]) == "Closed westbound in 1 place", "closure directions")
+# an ADOT notice that says the road is closed, with no closure in the event list, is never 'no road closure'
+sa = a.road(None, None, {"alerts": [{"msg": "I-17 northbound is closed near Camp Verde."}]}, NOW, I17)
+sa["ev"] = True
+lva, laba, _ = a.headline(sa, "I-17")
+check(lva == "caution" and "notice" in laba, f"closed notice: {laba}")
+check(a.alert_shut("I-17 northbound closed near Camp Verde") and a.alert_shut("I-40 closed in both directions at Flagstaff.")
+      and not a.alert_shut("I-40 right lane closed near Winslow.") and not a.alert_shut("I-17 off ramp closed at Exit 262.")
+      and not a.alert_shut("I-17 northbound has reopened after an earlier closure near Camp Verde.")
+      and not a.alert_shut("The Sunset Point rest area on I-17 is closed."), "ADOT notice words that close the road")
+check(a._ROUTE_WORD["I-40"].search("Interstate 40 closed at Flagstaff") and not a._ROUTE_WORD["I-40"].search("I-40 BUSINESS closed"),
+      "Interstate 40; I-40 BUSINESS is not I-40")
 check(a.way_word("SB") == "southbound" and a.way_word("Northbound") == "northbound", "NB/SB and Northbound")
 check(a._num("51.8") == 51.8 and a._num("28 °F") == 28.0 and a._num("") is None and a._num("n/a") is None, "temperatures sent as text")
 print(f"az511: {bad} wrong" if bad else "az511: all right")
