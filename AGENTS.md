@@ -81,6 +81,10 @@ with "unknown" rather than a guess. Details: `docs/research/` and `docs/bakeoff/
 6. Final message (owner's phone): ≤4 short lines: what shipped (URL), what was learned (one number), any owner question.
 
 ## Rules that never relax
+- Email sender (owner 2026-12-28, OWNER D59): Conditions Now email goes ONLY from @conditionsnow.com (hello@ or apoorva@), sent from the
+  owner's Google Workspace. Never from a personal Gmail or another domain, also not with hello@ in cc. The Gmail connector is signed in to
+  the personal account, so it cannot send Conditions Now email; older drafts and rows that say 'from apoorv20@gmail.com' are replaced by this.
+  Replies to hello@ arrive in the Workspace inbox, which the connector does not see. Sending still needs its own yes.
 - Email (Claude in chat only): the Gmail connector rewrites EVERY link or bare domain into a google.com/url redirect, in plain
   text and in <a href> alike (re-tested 2026-12-01: 'conditionsnow.com' without a scheme was rewritten too). So send htmlBody, where
   the reader sees only the link text (the domain), and write domains in the plain-text part as 'conditionsnow[.]com'. Check the
