@@ -372,6 +372,9 @@
   - Arizona: ADOT approved the az511.com developer key 18:26Z. Waits on the owner adding repo secret AZ511_KEY; then build Arizona (terms page first, D54 order).
   - Idaho (Barton Phelps, Idaho 511, 14:10Z): knows no other image address for key holders; has asked the platform vendor to check for an image endpoint, extra authentication, and whether CloudFront wrongly blocks legitimate requests; thanked us for polling gently and for crediting. Write to idaho511@itd.idaho.gov from now on (not the web form). Nothing to change on our side; keep the 3-refusal stop.
   - Mail to hello@ sent before 2026-12-28 ~15:45Z is in the personal Gmail, later mail in the Workspace inbox (label 'Conditions Now'); check both.
+- D57d Pennsylvania SUBMITTED by the owner 2026-12-28 ~20:08Z (RCRS road feed only, no cameras; the form took 100 characters: 'Free public road
+  conditions website. Shows RCRS data, credits PennDOT. May add ads later.'). Credentials come by email to hello@; if nothing in five business days,
+  write penndotdata@pa.gov (needs a yes). North Carolina form (D57b): owner has not confirmed it yet.
 - SENT 2026-12-28 19:58-20:02Z by Claude in chat, all from hello@conditionsnow.com (Sent folder checked): Idaho 511 (idaho511@itd.idaho.gov, D62b);
   Maryland CHART (chartmaster@sha.state.md.us, D60a); Virginia (VDOTinfo@vdot.virginia.gov, 'for the SmarterRoads team', no SmarterRoads address is
   published, D57c); Connecticut (DOT.CustomerCare@ct.gov, D60b); West Virginia (dot.info@wv.gov, D60c). New York data-feed form SUBMITTED ~19:57Z

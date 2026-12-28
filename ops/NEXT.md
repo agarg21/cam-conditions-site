@@ -10,6 +10,6 @@
 ## Waiting on
 - CDOT (Colorado), case CDOTSR0006192; follow up ~Dec 30
 - Idaho: ITD asked its vendor about the camera block (reply Dec 28)
-- Owner: finish the Pennsylvania and North Carolina forms (open in Chrome)
-- New York, Maryland, Virginia, Connecticut, West Virginia (asked Dec 28)
+- Owner: finish the North Carolina form
+- New York, Pennsylvania, Maryland, Virginia, Connecticut, West Virginia (asked Dec 28)
 - Alaska, WYDOT, MnDOT, WisDOT replies; Nevada 511 key approval
