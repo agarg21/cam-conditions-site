@@ -372,6 +372,11 @@
   - Arizona: ADOT approved the az511.com developer key 18:26Z. Waits on the owner adding repo secret AZ511_KEY; then build Arizona (terms page first, D54 order).
   - Idaho (Barton Phelps, Idaho 511, 14:10Z): knows no other image address for key holders; has asked the platform vendor to check for an image endpoint, extra authentication, and whether CloudFront wrongly blocks legitimate requests; thanked us for polling gently and for crediting. Write to idaho511@itd.idaho.gov from now on (not the web form). Nothing to change on our side; keep the 3-refusal stop.
   - Mail to hello@ sent before 2026-12-28 ~15:45Z is in the personal Gmail, later mail in the Workspace inbox (label 'Conditions Now'); check both.
+- D62a, D62b, D57a-d, D60a-c ANSWERED YES (owner in chat 2026-12-28 19:54Z, 'Yes to all 3'; 'be careful sending emails').
+  D62a operator: publish /roads/i-17-arizona/ and /roads/i-40-arizona/ (closures, sensors, alerts, NWS, ADOT camera links; our copies only
+  when az511 serves them; no workaround for the 403). The rest is Claude in chat, from hello@ only, sender checked before each send: Idaho/az511
+  question (D62b), NY and PA data-feed forms, and NC, VA, MD, CT, WV requests. Nothing is built for those states before their yes or access.
+  NOT asked or answered: D57e (New England account), D60d/e (NJ, MA).
 - D62 (2026-12-28 19:4xZ, operator) Arizona: the AZ511_KEY secret works (644 cameras, 17 road weather stations, 2,234 events, ADOT alerts;
   docs/discovery/arizona-2026-12-28.md), but az511 has NO road-conditions feed and every camera image request from GitHub runners got
   CloudFront 403 (10 of 10; 200 from the 12-24 probe and from the operator sandbox), the Idaho block again.
