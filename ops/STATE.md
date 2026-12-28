@@ -15,4 +15,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-28T14:17Z read all 115 live pages: Fredonyer said 'No chain controls now'/'None reported' over Caltrans's text 'Chains or snow tires are required ...' on SR 36; fixed a779eb7 (hw_chain_rule). NV/AZ keys and D57 answers still pending.
+last_run: 2026-12-28T14:17Z read 115 pages; Fredonyer 'None reported' under Caltrans's text chain rule fixed a779eb7. NV/AZ keys, D57 pending.
