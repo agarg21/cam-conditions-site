@@ -13,6 +13,7 @@ One request per check for every highway we need (roadscell.php?roadnumber=80,50,
   parse(html, tz) -> {"t": epoch of Caltrans's "as of" time, "n": highways in the answer, "roads": {"I 80": [statement, ...]}}
   statement: {"area": "IN THE NORTHERN CALIFORNIA AREA & SIERRA NEVADA", "way": "eastbound" | "", "said": "Chains are required ..."}
   on_pass(d, spec, now) -> {"t", "said": [statements on this pass's stretch], "shut": [those that close the road],
+                            "chains": [those with a chain rule for every vehicle (CHAINS)],
                             "elsewhere": [closing statements on the same highway that name none of the pass's places]} or None
   on_road(d, specs, now) -> the same over the highways of a California road page (config corridors.json "ca_roads"), with
                             "winter": its closures "for the winter" (the lane closure list names those gates already),
@@ -45,6 +46,13 @@ SOME_ALL = re.compile(r"traffic|motorists?|public|travel|vehicular|motor vehicle
                       r"\bbut\b|including|\bevery|\bany\b|users|drivers|both directions|bound and|except|non-|local|residents|pedestrians", re.I)
 # "vehicles" counts as a class only with a class word before it ("commercial vehicles") or "towing"/"pulling" after it
 SOME_VEH = re.compile(r"\b(?:commercial|oversized?|high[- ]profile|recreational|heavy|large) vehicles?\b|\bvehicles? (?:towing|pulling)\b", re.I)
+# A chain rule for every vehicle in Caltrans's highway text: "Chains or snow tires are required from ..." (R-1), "Chains are required on
+# all vehicles except 4-wheel-drive vehicles with snow tires on all 4 wheels from ..." (R-2), "Chains are required on all vehicles ..."
+# (R-3). Fredonyer, 2026-12-28 6:02 AM: "Chains or snow tires are required from 5.1 mi west of Susanville to 3 mi west of the Jct of
+# US 395" while the chain-control checkpoints said "No chain controls are in effect at this time" and the page "None reported".
+# Strict: a rule for trucks or trailers only, or any other wording, is still quoted on the page but never answers "Do I need chains?".
+CHAINS = re.compile(r"^(?:(?:I|US|SR) \d+ )?(?:(?:north|south|east|west)bound (?:traffic )?)?(?:chains or snow tires are required|"
+                    r"chains are required on all vehicles\b(?! (?:over|rated|towing|pulling|weighing|with)\b))", re.I)
 NOT_NOW = re.compile(r"\b(?!24 hrs)\d{4} hrs\b|\beach (?:night|morning|day|evening)\b|\bnightly\b|\bconnector\b|\bramps?\b|\brest area\b|\bvista point\b",
                      re.I)
 
@@ -125,6 +133,11 @@ def winter(x):
     return bool(WINTER.search(x["said"]))
 
 
+def chains(x):
+    """A chain rule for every vehicle (CHAINS), not a rule at set hours."""
+    return bool(CHAINS.search(x["said"])) and not NOT_NOW.search(x["said"])
+
+
 def names(x, words):
     """Does the statement name one of the pass's places? '*' = every statement on this highway is on the pass's stretch."""
     return "*" in words or any(re.search(r"\b" + re.escape(w) + r"\b", x["said"], re.I) for w in words)
@@ -142,7 +155,7 @@ def on_pass(d, spec, now):
     said = [x for x in rows if names(x, spec["words"])]
     # a closure elsewhere on the highway: the page then never says the report "names none", since our place names could miss one.
     # A gate shut for the winter elsewhere (Monitor Pass on SR 89, read on Snowmans Hill's page all December) is not news there.
-    return {"t": t, "said": said, "shut": [x for x in said if shut(x)], "hwy": spec["hwy"],
+    return {"t": t, "said": said, "shut": [x for x in said if shut(x)], "hwy": spec["hwy"], "chains": [x for x in said if chains(x)],
             "elsewhere": [x for x in rows if shut(x) and not winter(x) and x not in said]}
 
 

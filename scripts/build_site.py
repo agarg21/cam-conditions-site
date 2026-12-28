@@ -4569,6 +4569,21 @@ def hw_time(hw):
     return f'as of {hm(hw["t"], TZ)}'
 
 
+def hw_chain_rule(st, route):
+    """Caltrans's checkpoints near the pass say none while its highway text (st["hw"]) has a chain rule for every vehicle on the
+    pass's stretch (Fredonyer, 2026-12-28 6:02 AM: "Chains or snow tires are required from 5.1 mi west of Susanville to 3 mi west of
+    the Jct of US 395"; the page said "No chain controls now" and "Do I need chains? None reported"). The text names no checkpoint, so
+    never "at the pass": st["hw_chains"], "Chains on part of SR 36" in the colour of a chain notice. A checkpoint's own rule, a hold,
+    an escort or a closure keeps its label. True when it applies."""
+    hw = (st or {}).get("hw")
+    if not hw or not hw.get("chains") or st.get("cc_top") or st.get("cc_stops") or st.get("level") == "closed":
+        return False
+    st["hw_chains"] = hw["chains"]
+    if st.get("level") in ("clear", "unknown", None) or (st.get("cc_watch") and not st.get("chain_points")):
+        st.update(level="caution", label=f"Chains on part of {route}")  # a checkpoint's "watch for snow" stays in "Snow on the road?"
+    return True
+
+
 HW_MAX = 5
 
 
@@ -5001,7 +5016,9 @@ def answers(st, level, state):
 
     ctext = " ".join(t for _, t in chains) + (" " + road if chain_feed else "")
     none_said = re.search(r"no restrictions?|no chain controls?|\br-0\b|^none$", ctext.strip(), re.I)  # UDOT: Restriction "None"
-    if chain_feed and not st.get("chain_points"):
+    if chain_feed and st.get("hw_chains"):  # Caltrans's highway text, its checkpoints near the pass have none (Fredonyer, 12-28)
+        ans = f"On part of {st['hw'].get('route') or ca_roads.route(st['hw']['hwy'])}"
+    elif chain_feed and not st.get("chain_points"):
         ans = "None reported" if level != "unknown" and not st.get("cc_lost") else "Unknown"
     elif chain_feed and st.get("cc_top") in CC_ANSWERS:
         ans = CC_ANSWERS[st["cc_top"]]
@@ -5011,7 +5028,11 @@ def answers(st, level, state):
         ans = "None reported"
     else:
         ans = "Not reported"
-    if chains:
+    if chain_feed and st.get("hw_chains"):
+        detail = (f"Caltrans\u2019s highway report, {hw_time(st['hw'])}: " + ". ".join(hw_said(x, 160) for x in st["hw_chains"][:2])
+                  + (f". Its chain-control checkpoints near this pass: \u201c{road.rstrip('.')}\u201d" if road else
+                     ". Its chain-control list did not load at this check." if st.get("cc_lost") else ""))
+    elif chains:
         detail = same_dirs(chains)
         if ans == "Not reported" and level == "closed" and all(SHUT_ONLY.fullmatch(t.strip()) for _, t in chains):
             detail = f"{dot} lists no chain rule while the pass is closed: {detail}"
@@ -6165,6 +6186,9 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
             when += up.strftime(", %b %-d")
     old = " (old report)" if st and st.get("stale_h") else ""
     ch = (": no chain rules reported" if chains == "None reported" else f": {e(chain_words(chains))}") if st and chains and not (level == "closed" and chains in NO_CHAIN_RULE) else ""
+    hwc = (st or {}).get("hw_chains") if state == "CA" else None
+    if hwc:  # the rule is in Caltrans's highway text, not at a QuickMap checkpoint: say whose words, right under the label
+        ch = ": no chain controls at its checkpoints near the pass" if st.get("cc_none") else ""
     asof = f", as of our {hm(late['t'], tz)} check (not loaded since)" if late and late["shown"] else ""
     src = st["no_report"] + " at this check" if st and st.get("no_report") else f"Official {e(dot)} report{when}{old}{asof}{ch}" if st else (
         f"We don\u2019t carry {e(dot)}\u2019s official report here" if state in NOT_CARRIED else
@@ -6179,6 +6203,7 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
             + (f'<span class="statusline__next">{e(rule)}</span>' if (rule := next_rule_words(nxt, st, level, chains)) else "")
             + (f'<span class="statusline__next">{"Caltrans lane closure list" if shut_src(st) == "lcs" else "Caltrans highway report"}: {e(shut_words(st, True))}</span>'
                if state == "CA" and shut_words(st) else "")
+            + (f'<span class="statusline__next">Caltrans highway report, {e(hw_time(st["hw"]))}: {e(hw_said(hwc[0], 160))}</span>' if hwc else "")
             + "".join(f'<span class="statusline__next">{e(top)}</span>' for top in [*water_lines(st, nxt, dot), report_top(st, dot), *alerts_top(st), *ends_of(st)] if top)
             + "</p>")
 
@@ -8139,6 +8164,8 @@ def build():
                 st.update(level="closed", label=shut)
             if st:
                 st["hw"] = dict(hw, route=p["route"])
+                if hw_chain_rule(st, p["route"]):
+                    print(f"caltrans highways: {p['slug']}: chains on part of {p['route']}: {hw['chains'][0]['said'][:160]}")
         if (p.get("wsdot_road") or p.get("odot_road") or p.get("idaho_road") or p.get("udot_events")) and run_dir:
             dot = AGENCY[p["state"]]
             try:

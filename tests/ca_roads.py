@@ -269,5 +269,73 @@ top, rest = b.road_closures_html(C89, {**LCS, "ok": False}, True, None)
 check("road page: closed checkpoint, part of the list missing, text not loaded", ("<strong>Yes, see the closed checkpoints above</strong>" in rest,
       "covers in the part that loaded. Part of the list did not load" in rest, "may not be on it" in rest), (True, True, True))
 
+# a chain rule in the highway text while the checkpoints near the pass say none (Fredonyer 2026-12-28 6:02 AM: the page said
+# 'No chain controls now' and 'Do I need chains? None reported' over Caltrans's "Chains or snow tires are required from 5.1 mi west
+# of Susanville ...")
+SR36 = """<h3>SR 36</h3>
+<p>
+<strong>[IN THE NORTHERN CALIFORNIA AREA]</strong><br />
+Chains or snow tires are required from 5.1 mi west of Susanville to 3 mi west of the Jct of US 395 (Lassen Co)
+</p>
+<p>
+Chains are required on all trucks towing trailers from Westwood to Susanville (Lassen Co)
+</p>
+<p>
+Chains or snow tires are required from 2300 hrs to 0500 hrs from Westwood to Susanville (Lassen Co)
+</p>
+"""
+d4 = c.parse(page(SR36 + I80 + SR267), TZ)
+FRED = {"hwy": "SR 36", "words": ["Westwood", "Susanville", "Fredonyer"]}
+f = c.on_pass(d4, FRED, NOW)
+check("chains: every-vehicle rule only (not trucks, not set hours)", [x["said"][:30] for x in f["chains"]], ["Chains or snow tires are requir"[:30]])
+for said, want in [("Chains are required on all vehicles except 4-wheel-drive vehicles with snow tires on all 4 wheels from A to B", True),
+                   ("Chains are required on all vehicles from A to B", True), ("Chains or snow tires are required from A to B", True),
+                   ("No chain controls are in effect", False), ("Chains are required on all trucks from A to B", False),
+                   ("Please research chain control locations", False),
+                   ("Chains are required on all vehicles towing trailers from A to B", False),
+                   ("Chains are required on all vehicles over 10,000 lbs from A to B", False)]:
+    check(f"chains? {said[:40]}", c.chains({"said": said}), want)
+check("donner: the R-2 rule in the text is a chain rule", [x["way"] for x in c.on_pass(d, DONNER, NOW)["chains"]], ["westbound"])
+
+
+def fred(**kw):
+    st = {"road": "No chain controls are in effect at this time.", "weather": "", "temp": "", "restrictions": [], "updated": None,
+          "chain_points": 0, "label": "No chain controls now", "cc_top": "", "cc_watch": "", "cc_rule": "", "cc_places": "", "cc_none":
+          "No chain controls are in effect at this time.", "cc_stops": [], "level": "clear", "lcs": dict(LCS, road="SR 36"),
+          "hw": dict(f, route="SR 36")}
+    st.update(kw)
+    return st
+
+
+st = fred()
+check("hw_chain_rule applies", (b.hw_chain_rule(st, "SR 36"), st["label"], st["level"]), (True, "Chains on part of SR 36", "caution"))
+rows = {q: (a, dd) for q, a, dd in b.answers(st, st["level"], "CA")[0]}
+check("answer: on part of SR 36, never 'None reported'", rows["Chains?"][0], "On part of SR 36")
+check("detail: Caltrans's words and its checkpoints'", rows["Chains?"][1],
+      "Caltrans\u2019s highway report, as of 10:17 PM: \u201cChains or snow tires are required from 5.1 mi west of Susanville to 3 mi west "
+      "of the Jct of US 395 (Lassen Co)\u201d. Its chain-control checkpoints near this pass: \u201cNo chain controls are in effect at this time\u201d")
+line = b.status_line(st, st["level"], "CA", TZ, rows["Chains?"][0])
+check("status line: whose words, the quote under the label",
+      ("Chains on part of SR 36" in line, "no chain controls at its checkpoints near the pass" in line, "chains on part of" in line,
+       "Caltrans highway report, as of 10:17 PM: \u201cChains or snow tires" in line), (True, True, False, True))
+check("board/home: not 'chains required at' the pass", b.chain_line([({"name": "Fredonyer Pass", "state": "CA"}, st, st["level"])]),
+      '<p class="board-intro__chains">Chain or traction-tire rules or advice at 1 pass.</p>')
+for kw, want in [({"cc_top": "R-1", "level": "snowice", "label": "Chain controls R-1"}, ("Chain controls R-1", "snowice")),
+                 ({"cc_stops": [("All traffic held", "x", ["Kingvale"])], "level": "snowice", "label": "All traffic held"}, ("All traffic held", "snowice")),
+                 ({"level": "closed", "label": "SR 36 closed"}, ("SR 36 closed", "closed"))]:
+    st = fred(**kw)
+    check(f"a checkpoint's own answer stands: {want[0]}", (b.hw_chain_rule(st, "SR 36"), st["label"], st["level"], "hw_chains" in st),
+          (False, *want, False))
+st = fred(level="caution", label="No restrictions, watch for snow", cc_watch="Watch for snow")
+check("watch for snow: the text's chain rule is the label, the watch stays under snow", (b.hw_chain_rule(st, "SR 36"), st["label"],
+      b.answers(st, "caution", "CA")[0][1][1], b.answers(st, "caution", "CA")[0][2][1]), (True, "Chains on part of SR 36", "On part of SR 36", "Possible"))
+st = fred(level="unknown", label=None, cc_none="")
+b.hw_chain_rule(st, "SR 36")
+check("no R-0 row: never 'no chain controls at its checkpoints'", "at its checkpoints" in b.status_line(st, st["level"], "CA", TZ, "On part of SR 36"), False)
+check("history key keeps the exact answer, not 'Required'", b.chain_key("On part of SR 36"), "On part of SR 36")
+st = fred(hw=dict(c.on_pass(d4, {"hwy": "SR 36", "words": ["Nowhere"]}, NOW), route="SR 36"))
+check("no chain statement on the stretch: unchanged", (b.hw_chain_rule(st, "SR 36"), st["label"], b.answers(st, "clear", "CA")[0][1][1]),
+      (False, "No chain controls now", "None reported"))
+
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)
