@@ -15,7 +15,7 @@
    view Url one shape https://511.idaho.gov/map/Cctv/{Id} (our 54: all 'Enabled'); no other image URL in the API or its docs (help/endpoint/cameras,
    help/subendpoint/cameras); runner probe still 403. SHIPPED (see run log): a collect stops asking Idaho images after 3 refusals in a row (51 fewer
    refused requests per refused run; ITD asked us to poll less); pages unchanged. NEXT: OWNER D49 (ask ITD which image endpoint they meant).
-0. **Q44 Sample bare pictures at save time (OWNER D60, 2026-12-28).** open, do next (storage: free 100 GB, ~2.9 GB/day saved now).
+0. **Q44 Sample bare pictures at save time (OWNER D61, 2026-12-28).** open, do next (storage: free 100 GB, ~2.9 GB/day saved now).
    Why (archive-measure 2026-12-27): 42,427 frames a day, 24,622 of them (58%) at night; 9% are exact repeats of the previous picture; bare road looks the same all day.
    Rule, in `scripts/hf_push.py` before the commit (needs only what the run already has: this run's readings, status, storm windows, sun height):
    a) keep EVERY daylight/twilight frame of a pass or road page with any snow hint: official snow/ice/chains/closure, an NWS snow storm window, a reading of snow or falling, or the student not sure (no confident answer), and for 3 h after the last hint;
