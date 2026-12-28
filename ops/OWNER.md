@@ -372,6 +372,12 @@
   - Arizona: ADOT approved the az511.com developer key 18:26Z. Waits on the owner adding repo secret AZ511_KEY; then build Arizona (terms page first, D54 order).
   - Idaho (Barton Phelps, Idaho 511, 14:10Z): knows no other image address for key holders; has asked the platform vendor to check for an image endpoint, extra authentication, and whether CloudFront wrongly blocks legitimate requests; thanked us for polling gently and for crediting. Write to idaho511@itd.idaho.gov from now on (not the web form). Nothing to change on our side; keep the 3-refusal stop.
   - Mail to hello@ sent before 2026-12-28 ~15:45Z is in the personal Gmail, later mail in the Workspace inbox (label 'Conditions Now'); check both.
+- SENT 2026-12-28 19:58-20:02Z by Claude in chat, all from hello@conditionsnow.com (Sent folder checked): Idaho 511 (idaho511@itd.idaho.gov, D62b);
+  Maryland CHART (chartmaster@sha.state.md.us, D60a); Virginia (VDOTinfo@vdot.virginia.gov, 'for the SmarterRoads team', no SmarterRoads address is
+  published, D57c); Connecticut (DOT.CustomerCare@ct.gov, D60b); West Virginia (dot.info@wv.gov, D60c). New York data-feed form SUBMITTED ~19:57Z
+  (D57a: 'manual process and can take several days'; asked about camera stills and Thruway cameras). WAITING ON OWNER, forms filled in his Chrome:
+  Pennsylvania (D57d; phone, terms tick, picture code) and North Carolina (D57b; NCDOT Communications Office has a web form only; phone).
+  Each asked about stills, our own labelled reading beside an image, and later ads. Replies go to hello@ (Workspace inbox). One follow-up after 7 days (needs a yes).
 - D62a, D62b, D57a-d, D60a-c ANSWERED YES (owner in chat 2026-12-28 19:54Z, 'Yes to all 3'; 'be careful sending emails').
   D62a operator: publish /roads/i-17-arizona/ and /roads/i-40-arizona/ (closures, sensors, alerts, NWS, ADOT camera links; our copies only
   when az511 serves them; no workaround for the 403). The rest is Claude in chat, from hello@ only, sender checked before each send: Idaho/az511
