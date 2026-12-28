@@ -374,7 +374,8 @@
   - Mail to hello@ sent before 2026-12-28 ~15:45Z is in the personal Gmail, later mail in the Workspace inbox (label 'Conditions Now'); check both.
 - D57d Pennsylvania SUBMITTED by the owner 2026-12-28 ~20:08Z (RCRS road feed only, no cameras; the form took 100 characters: 'Free public road
   conditions website. Shows RCRS data, credits PennDOT. May add ads later.'). Credentials come by email to hello@; if nothing in five business days,
-  write penndotdata@pa.gov (needs a yes). North Carolina form (D57b): owner has not confirmed it yet.
+  write penndotdata@pa.gov (needs a yes). North Carolina form (D57b) SUBMITTED by the owner
+  2026-12-28 ~20:09Z, NCDOT tracking number W05VR36831 (reply to hello@). All D57a-d and D60a-c requests are now out; build nothing for these states before a yes or access.
 - SENT 2026-12-28 19:58-20:02Z by Claude in chat, all from hello@conditionsnow.com (Sent folder checked): Idaho 511 (idaho511@itd.idaho.gov, D62b);
   Maryland CHART (chartmaster@sha.state.md.us, D60a); Virginia (VDOTinfo@vdot.virginia.gov, 'for the SmarterRoads team', no SmarterRoads address is
   published, D57c); Connecticut (DOT.CustomerCare@ct.gov, D60b); West Virginia (dot.info@wv.gov, D60c). New York data-feed form SUBMITTED ~19:57Z
