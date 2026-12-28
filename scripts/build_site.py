@@ -68,6 +68,31 @@ DOT_NAMES = {"WA": ("WSDOT", "https://wsdot.com/travel/real-time/mountainpasses"
              "MO": ("MoDOT", "https://traveler.modot.org/map/"),
              "OH": ("ODOT (OHGO)", "https://www.ohgo.com/"),
              "AZ": ("ADOT (AZ511)", "https://az511.com/")}  # D13: credit "Iowa DOT", direct link to 511ia.org, no redirects
+# Credit lines in an agency's own words, where its terms name them (WSDOT "Use of travel information" policy, 2026-12-09:
+# third parties credit "Camera image provided by WSDOT" or "Data provided by WSDOT"; docs/research/ads-terms-2026-12-28.md).
+OWN_CREDIT = {"WSDOT": ("Camera image provided by WSDOT", "Data provided by WSDOT")}
+
+
+def cam_credit(credit: str, copied: bool = False) -> str:
+    """The camera credit sentence under a grid: the agency's own words where it names them ('Camera image provided by WSDOT.'),
+    else 'Camera images from <agency>.'; copied adds how often we copy them. Escaped."""
+    if credit in OWN_CREDIT:
+        return f"{e(OWN_CREDIT[credit][0])}.{' We copy each camera about every 15 minutes.' if copied else ''}"
+    return f"Camera images from {e(credit)}{', copied about every 15 minutes' if copied else ''}."
+
+
+def road_cam_credit(cams: str, link: str, site: str) -> str:
+    """Start of a road page's camera note, up to its order words: 'Camera image provided by WSDOT (wsdot.com). In road order, '."""
+    if cams in OWN_CREDIT:
+        return f'{e(OWN_CREDIT[cams][0])} (<a href="{link}">{site}</a>). In road order, '
+    return f'Camera images from {cams} (<a href="{link}">{site}</a>), '
+
+
+def data_credit(dot: str) -> str:
+    """' Data provided by WSDOT.' after the agency's report, where its terms name the words; else ''."""
+    return f" {e(OWN_CREDIT[dot][1])}." if dot in OWN_CREDIT else ""
+
+
 # Who publishes the camera images, for the credit line under each camera grid.
 CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltrans-cwwp2-d3": "Caltrans", "caltrans-cwwp2-d7": "Caltrans", "caltrans-cwwp2-d9": "Caltrans",
               "odot-tripcheck": "Oregon Department of Transportation (TripCheck)",
@@ -5265,7 +5290,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
             f'<h2 class="verdict__label">{label}</h2>{up}{late_html(late, AGENCY[state], link, dot, tz, "chain-control report" if state == "CA" else "report")}{stale}'
             f'<dl class="answers">{qa}{"".join(extra)}</dl>'
             f'<p class="verdict__meta">Answers repeat {dot}\'s wording; anything it doesn\'t cover says \u201cnot reported\u201d. '
-            f'Full report: <a href="{link}">{dot}</a>.'
+            f'Full report: <a href="{link}">{dot}</a>.{data_credit(dot)}'
             f'{" ODOT marks this report as past its expiry time, so trust the cameras more." if st.get("expired") else ""}</p></section>')
 
 
@@ -7337,10 +7362,10 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
 {road_alerts_html(c, f'{c["short"]} in {stname}', fetched, tz)}
 <h2 id="sections">{e(short)} road {"conditions" if noun == "segments" else "reports"} by section</h2>
 <ul class="segments">{seg_html}</ul>
-<p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
+<p class="note">{direction}. Every {ag["reports"]} on {e(c['route'])}, wording from <a href="{link}">{dot}</a>, checked {asked}.{data_credit(dot)}{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>
 {alerts_html}<h2>{e(short)} {stname} webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from {ag["cams"]} (<a href="{link}">{ag["site"]}</a>), {c.get("order_words") or ("south to north" if c.get("order") == "south-north" else "west to east")}. {e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], agency)}</p>
+<p class="note">{road_cam_credit(ag["cams"], link, ag["site"])}{c.get("order_words") or ("south to north" if c.get("order") == "south-north" else "west to east")}. {e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], agency)}</p>
 {related_html}
 <!--ROADS-->
 <h2>Before you go</h2>
@@ -7930,7 +7955,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {sections}
 <h2>Where this comes from</h2>
-<p>Camera images from {e(sc.get("credit_full") or credit)}, copied about every 15 minutes; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
+<p>{f"{e(OWN_CREDIT[credit][0])}. We copy each camera about every 15 minutes" if credit in OWN_CREDIT else f"Camera images from {e(sc.get('credit_full') or credit)}, copied about every 15 minutes"}; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
 {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
 A reading under an image is our own, not {e(credit)}’s; it comes from our image model alone, which says “can’t tell” unless it is sure.
 Conditions change fast: check the official report right before you drive.</p>
@@ -8542,7 +8567,7 @@ def build():
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}Camera images from {e(credit)}, copied about every 15 minutes.{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
+{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}{cam_credit(credit, copied=True)}{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt)}</div>
 <h2>{e(name)} weather</h2>
 {weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
@@ -8570,7 +8595,7 @@ def build():
 {outlook_html(nws, p, now_utc, tz)}
 <h2>{e(name)} webcams</h2>
 <div class="cams">{cam_html}</div>
-<p class="note">Camera images from {e(credit)}.{" The line under each image is our own reading, not " + e(credit) + "’s." if p.get("read", True) else " Soon each camera will get its own reading: snow on the road, visibility and traffic."}</p>
+<p class="note">{cam_credit(credit)}{" The line under each image is our own reading, not " + e(credit) + "’s." if p.get("read", True) else " Soon each camera will get its own reading: snow on the road, visibility and traffic."}</p>
 <h2>{e(name)} weather</h2>
 {weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
 {history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None, thumb_maker(p, name), p["state"] not in NOT_CARRIED, h_now)}
@@ -8719,7 +8744,8 @@ def build():
         if state not in cam_pages:
             return ""
         path, n, agency = cam_pages[state]
-        return f'<p class="board__cams"><a href="{path}">All {n} of our {e(agency)} cameras, by highway</a></p>'
+        own = f' {data_credit(agency).strip()} {cam_credit(agency)}' if agency in OWN_CREDIT else ""
+        return f'<p class="board__cams"><a href="{path}">All {n} of our {e(agency)} cameras, by highway</a>{own}</p>'
 
     groups = ""
     for state in sorted(dict.fromkeys(p["state"] for p, *_ in summary), key=STATE_ORDER.index):
@@ -8832,7 +8858,7 @@ if state in cam_pages else ""}{nws_line}</div>{nws_card}
 {mt_statewide_html(msw, dot_link) if msw else ""}
 <h2>Where this comes from</h2>
 <p>Road reports{" and camera images" if credits == [dot_name] else ""} from <a href="{dot_link}">{e(dot_name)}</a>{"" if credits == [dot_name] else "; camera images from " + e(" and ".join(credits))}; forecasts on each pass page from the
-<a href="https://www.weather.gov/">National Weather Service</a>. Conditions change fast: check the official report right before you drive.</p>
+<a href="https://www.weather.gov/">National Weather Service</a>. Conditions change fast: check the official report right before you drive.{data_credit(dot_name)}{"".join(" " + cam_credit(c) for c in credits if c in OWN_CREDIT)}</p>
 {disclaimer}
 """
         os.makedirs(os.path.join(SITE, "states", hub_slug(state)), exist_ok=True)
@@ -9012,7 +9038,7 @@ Conditions change fast: check the official map right before you drive.</p>
 <p>Conditions Now brings together information that state transportation departments and the National Weather Service publish.
 We download camera images about every 15 minutes and serve our own copies, credited to the agency that took them.</p>
 <ul class="checklist">
-<li><strong>Washington:</strong> cameras, mountain pass reports, and alerts on crashes and closures from <a href="https://wsdot.com/travel/real-time/mountainpasses">WSDOT</a>.</li>
+<li><strong>Washington:</strong> cameras, mountain pass reports, and alerts on crashes and closures from <a href="https://wsdot.com/travel/real-time/mountainpasses">WSDOT</a>. Camera image provided by WSDOT. Data provided by WSDOT.</li>
 <li><strong>Oregon:</strong> cameras, road and weather reports, and incidents (crashes, closures, road work) from the Oregon Department of Transportation, via the <a href="https://www.tripcheck.com/">TripCheck</a> API.</li>
 <li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>, and Caltrans\u2019s <a href="https://roads.dot.ca.gov/">highway conditions</a> text, quoted with its time.</li>
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras, road conditions, and events (crashes, closures, road work) on the Idaho passes and on the Idaho side of Teton Pass and Raynolds Pass, from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
