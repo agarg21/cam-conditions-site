@@ -458,11 +458,31 @@ def daylight_folder_order(folders, p, fetched, sun=None):
                    and sun(p["lat"], p["lon"], f[0]) >= DAYLIGHT_SUN), reverse=True)
 
 
-def last_daylight(passes, fetched):
+DAYLIGHT_SCAN, NOPHOTO_SCAN = 4, 24  # daylight run folders read per pass: a refused camera's last copy can be hours back
+
+
+def no_photo_slugs(passes, manifest):
+    """Webcam passes whose summit (lead) camera has no image this run, not even our D37b copy (< 3 h), because the agency's
+    server refused us (Idaho 511 403s) or did not answer. Their pages had no photo at all, day or night (Q46, Lolo, Lost
+    Trail, Fourth of July while ITD refuses): last_daylight() then also looks for them in daylight, further back."""
+    by = {(m.get("pass"), m.get("cam")): m for m in (manifest or {}).get("cams", [])}
+    out = set()
+    for p in passes:
+        if not p.get("webcam") or not p.get("cams"):
+            continue
+        m = by.get((p["slug"], p["webcam"].get("lead", 0)))
+        if m and not m.get("saved") and (refused_host(m) or unanswered(m)):
+            out.add(p["slug"])
+    return out
+
+
+def last_daylight(passes, fetched, nophoto=()):
     """Q38 (docs/plan/webcam-pages.md item 2): after dark at a webcam-first pass, its lead camera's last image taken
     in daylight (sun >= DAYLIGHT_SUN at the agency's image time) within DAYLIGHT_BACK, from our own HF archive; no
     request goes to any agency. Written as a DAYLIGHT_W-px JPEG into the site. Returns {slug: (url, w, h, t, has_lm)};
-    {} without HF_TOKEN or on any failure (pages then show only the live image, as before)."""
+    {} without HF_TOKEN or on any failure (pages then show only the live image, as before).
+    nophoto (no_photo_slugs): passes whose summit camera has no image this run; looked up in daylight too, NOPHOTO_SCAN
+    daylight runs back instead of DAYLIGHT_SCAN, so a refused page shows our last copy with its time (labelled old)."""
     if not os.environ.get("HF_TOKEN"):
         return {}
     import time as _time
@@ -471,7 +491,8 @@ def last_daylight(passes, fetched):
     import hfraw
     t0 = _time.monotonic()
     try:
-        want = [p for p in passes if p.get("webcam") and p.get("cams") and not sun_up(p, fetched)]
+        want = [p for p in passes if p.get("webcam") and p.get("cams") and (not sun_up(p, fetched) or p["slug"] in nophoto)]
+        want.sort(key=lambda p: p["slug"] in nophoto)  # their longer scan last, so it never eats the others' time budget
         if not want:
             return {}
         from huggingface_hub import HfApi
@@ -501,7 +522,7 @@ def last_daylight(passes, fetched):
         def find(p):
             lead_i = p["webcam"].get("lead", 0)
             url = p["cams"][lead_i].get("image")
-            for ft, folder in daylight_folder_order(folders, p, fetched)[:4]:
+            for ft, folder in daylight_folder_order(folders, p, fetched)[:NOPHOTO_SCAN if p["slug"] in nophoto else DAYLIGHT_SCAN]:
                 if _time.monotonic() - t0 > DAYLIGHT_BUDGET_S / 2:
                     return None
                 m = manifest(folder)
@@ -538,7 +559,7 @@ def last_daylight(passes, fetched):
                 except Exception:  # noqa: BLE001
                     continue
                 out[slug] = item
-        print(f"daylight: last daylight view for {len(out)} of {len(want)} dark webcam passes "
+        print(f"daylight: last daylight view for {len(out)} of {len(want)} dark or no-photo webcam passes "
               f"({len(manifests)} runs read, {_time.monotonic() - t0:.0f} s)")
         return out
     except Exception as ex:  # anything odd: pages build without it
@@ -546,9 +567,19 @@ def last_daylight(passes, fetched):
         return {}
 
 
-def daylight_html(item, name, credit, tz, fetched, where="summit"):
+def daylight_ago(item, tz, fetched):
+    """'8:25 AM PST yesterday (17 h ago)' for a last_daylight item: its time, a day word when not today, and its age."""
+    url, w, h, t, lm = item
+    lt, ln = t.astimezone(tz), fetched.astimezone(tz)
+    day = "" if lt.date() == ln.date() else " yesterday" if (ln.date() - lt.date()).days == 1 else f" {lt:%a}"
+    mins = max(0, int((fetched - t).total_seconds() // 60))
+    return f'{lt.strftime("%-I:%M %p %Z")}{day} ({f"{mins} min ago" if mins < 60 else f"{mins // 60} h ago"})'
+
+
+def daylight_html(item, name, credit, tz, fetched, where="summit", dark=True):
     """'Dark now: last daylight view' under the lead camera at night (Q38): our saved copy, its agency image time,
-    day word when it is from yesterday, and how old it is."""
+    day word when it is from yesterday, and how old it is. dark=False (daytime, no image from the camera this run, Q46):
+    'Our last photo' with the same caption facts."""
     if not item:
         return ""
     url, w, h, t, lm = item
@@ -557,11 +588,11 @@ def daylight_html(item, name, credit, tz, fetched, where="summit"):
     mins = max(0, int((fetched - t).total_seconds() // 60))
     ago = f"{mins} min ago" if mins < 60 else f"{mins // 60} h ago"
     return (f'<section class="daylight" aria-labelledby="daylight-h" data-nosnippet>'
-            f'<h2 id="daylight-h">Dark now: last daylight view</h2>'
+            f'<h2 id="daylight-h">{"Dark now: last daylight view" if dark else f"Our last photo from this {e(where)} camera"}</h2>'
             f'<figure class="cam"><img src="{url}" alt="{e(name)} {e(where)} webcam in daylight at {lt.strftime("%-I:%M %p")}{e(day)}" '
             f'width="{w or DAYLIGHT_W}" height="{h or 360}" {LAZY}decoding="async">'
             f'<figcaption><time datetime="{t.isoformat()}">{"Copied " if not lm else "Image "}{lt.strftime("%-I:%M %p %Z")}{e(day)} ({ago})</time>'
-            f'<span>Our saved copy of {e(credit)}’s {e(where)} camera before dark. It shows the road then, not now.</span>'
+            f'<span>Our saved copy of {e(credit)}’s {e(where)} camera{" before dark" if dark else ""}. It shows the road then, not now.</span>'
             f'</figcaption></figure></section>')
 
 
@@ -6509,7 +6540,7 @@ def report_more(st, level, state):
 
 def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt, lead, rest, stuck, stuck_cam, lead_html,
                      none_html, miss, fetched, checked, caps, short_credit, credit, ref_mp, sides, anchor, lead_word, daylight, strip,
-                     nws, now_utc, camread, summit, dot_name, dot_link, hist, rules, ski_part, place, site, one_place, span):
+                     nws, now_utc, camread, summit, dot_name, dot_link, hist, rules, ski_part, place, site, one_place, span, dark=True):
     """Q46 layout: name + road; status box; newest photo with its time and our reading; up to 3 more small photos; weather
     (alert first, next 12 hours, next two periods); then closed folds; nearby passes. Every fact is the old page's own."""
     cur = lambda c: not c.get("stale_t") and not old_image(c, fetched)
@@ -6549,9 +6580,14 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     # so its own daylight copy is not offered again as 'the last daylight photo'
     frozen = stuck or (image_time(big) if big is not None and big is lead and old_cls(big, fetched) and not big.get("stale_t") else None)
     dl = None if same_stuck_photo(frozen, daylight) else daylight
-    photos = (daylight_html(dl, name, short_credit, tz, fetched, lead_word)
+    if dl and not dark and big is not None:  # by day only a page with no photo on top gets our last copy (no_photo_slugs)
+        dl = None
+    photos = (daylight_html(dl, name, short_credit, tz, fetched, lead_word, dark)
               + strip_html(strip, name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word))
-    night = (f'<p class="note"><a href="#photos">See the last daylight photo</a></p>' if dl and big else "")
+    # no photo on top (Idaho 511 refusing us and our copy over 3 h old, Lolo/Lost Trail/Fourth of July): point to our last one
+    night = (f'<p class="note"><a href="#photos">See the last daylight photo</a></p>' if dl and big else
+             f'<p class="note"><a href="#photos">See our last {"daylight " if dark else ""}photo from the {e(lead_word)} camera</a>, '
+             f'{e(daylight_ago(dl, tz, fetched))}. It shows the road then, not now.</p>' if dl else "")
     grid = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, anchor=anchor)
                    for i, c in enumerate(others))
     cams_inner = ""
@@ -6596,7 +6632,7 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
 <div class="folds">
 {fold("report", "Official road report in full", verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt))}
 {fold("cams", f"All {n_all} cameras", cams_inner)}
-{fold("photos", "Photos from the last 3 hours", photos)}
+{fold("photos", "Our last photo" if dl and big is None and photos.count("<figure") == 1 else "Photos from the last 3 hours", photos)}
 {fold("forecast", "7-day forecast", fc)}
 {fold("history", "Last 24 hours", drop_h2(hist))}
 {fold("rules", "Chain rules", drop_h2(rules), chains_on)}
@@ -8819,7 +8855,7 @@ def build():
     step("history pictures")
     strips = summit_strips(passes, fetched)
     step("strips")
-    daylights = last_daylight(passes, fetched)
+    daylights = last_daylight(passes, fetched, no_photo_slugs(passes, manifest))
     step("daylight views")
     road_fc, road_pts = [], {}  # Q15: NWS text, gridpoint and alerts for every pass and for the road pages' own points
     if os.path.exists(path_cor):
@@ -9142,7 +9178,7 @@ def build():
 {status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt, name if ask_open(p) else "")}
 {lead_html}
 {grid_sec if stuck else ""}
-{"" if same_stuck_photo(stuck, daylights.get(p['slug'])) else daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word)}
+{"" if same_stuck_photo(stuck, daylights.get(p['slug'])) else daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word, not sun_up(p, fetched))}
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
@@ -9171,7 +9207,7 @@ def build():
                     p=p, name=name, one=one, trail=trail, st=st, level=level, tz=tz, ans=ans, last=last, late=late, nxt=nxt,
                     lead=lead, rest=rest, stuck=stuck, stuck_cam=stuck_cam, lead_html=lead_html, none_html=none_html, miss=miss,
                     fetched=fetched, checked=checked, caps=caps, short_credit=short_credit, credit=credit, ref_mp=ref_mp, sides=sides,
-                    anchor=anchor, lead_word=lead_word, daylight=daylights.get(p['slug']), strip=strips.get(p["slug"], []),
+                    anchor=anchor, lead_word=lead_word, daylight=daylights.get(p['slug']), dark=not sun_up(p, fetched), strip=strips.get(p["slug"], []),
                     nws=nws, now_utc=now_utc, camread=camread, summit=summit, dot_name=dot_name, dot_link=dot_link,
                     hist=history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None,
                                       thumb_maker(p, name), p["state"] not in NOT_CARRIED, h_now),
