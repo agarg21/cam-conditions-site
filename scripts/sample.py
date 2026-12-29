@@ -7,7 +7,8 @@ feeds), readings, thumbs and status are never dropped.
 
 Keep (first rule that holds wins; the reason is counted):
   nosignal  a signal this run needs is missing or failed (readings or status pull, the pass's official row, sun height,
-            the sampler's own state): save the frame (rule f)
+            the sampler's own state): save the frame (rule f). Not missing: Arizona's 'unknown' with ADOT's list loaded,
+            and at night a Utah pass whose UDOT rows loaded but are past UDOT_MAX_AGE (UDOT's off hours)
   read      a readings row for this camera at this run (Claude or the student): the row points at this raw frame
   dup       DROPPED: same bytes (sha1) as the camera's last stored frame (rule e)
   change    within 1 h after the pass's official status changed (rule b)
@@ -136,9 +137,15 @@ def decide(frames, now, sig, state, detail=None):
             # answered = the agency's list loaded but it publishes no road-conditions report (Arizona: 'unknown' with
             # nothing on ADOT's list), so 'unknown' is its answer, not a missing signal; NWS storms and readings still hint
             known, s, hint = level != "unknown" or answered is True, f"{level}", road_hint(level, label)
+        elif p in (sig.get("stale") or ()):
+            # UDOT's rows loaded but are past UDOT_MAX_AGE: UDOT restamps only on weekdays 7 am-6 pm, so every evening
+            # the Utah passes say 'No current report' (live 12-29 01:51Z: 18 frames a run as 'nosignal'). That counts as
+            # an answer at night only; in daylight (weekends, holidays) the frame is still kept as nosignal. No new
+            # signature, so going stale and UDOT's next stamp open no 'change' window by themselves.
+            known, s, hint = "night", None, False
         else:
             known, s, hint = False, None, False
-        if known and s != ps.get("sig"):
+        if known and s is not None and s != ps.get("sig"):
             if ps.get("sig") is not None and not str(ps["sig"]).startswith(f"{s}|"):  # level|label (before 12-29) = same level
                 ps["chg"], ps["was"] = iso(now), ps["sig"]
             ps["sig"] = s
@@ -164,10 +171,11 @@ def decide(frames, now, sig, state, detail=None):
         except Exception:  # noqa: BLE001
             sun = None
         dup = bool(f.get("sha1")) and f.get("sha1") == cs.get("h")
-        if not sig.get("ok") or not good_state or not pass_known.get(p) or sun is None or storm is None:
+        known = pass_known.get(p) is True or (pass_known.get(p) == "night" and sun is not None and sun < NIGHT_SUN)
+        if not sig.get("ok") or not good_state or not known or sun is None or storm is None:
             why = "nosignal"
             sub = ("pulls" if not sig.get("ok") else "state" if not good_state else "storm" if storm is None
-                   else "no level" if not pass_known.get(p) else "no sun")
+                   else "no sun" if sun is None else "stale (day)" if pass_known.get(p) == "night" else "no level")
         elif kk in read_now or kk in (sig.get("pending") or set()):
             why = "read"  # incl. a batch still pending: its rows (and the Opus second look) come later, for this frame
         elif kk in (sig.get("lead") or set()) and (not last or now - last >= STRIP_GAP):
@@ -243,9 +251,11 @@ def load_signals(manifest, now):
     try:
         d = json.load(open(SIGNALS))
         t = parse(d.get("t"))
-        sig["roads"] = (d.get("roads") or {}) if t and abs(t - now) <= READ_MATCH else {}  # another run's copy: unknown
-    except (OSError, ValueError, AttributeError):
-        sig["roads"] = {}
+        fresh = t and abs(t - now) <= READ_MATCH
+        sig["roads"] = (d.get("roads") or {}) if fresh else {}  # another run's copy: unknown
+        sig["stale"] = set(d.get("stale") or []) if fresh else set()
+    except (OSError, ValueError, AttributeError, TypeError):
+        sig["roads"], sig["stale"] = {}, set()
     passes, coords = {}, {}
     for fn in ("passes.json", "corridors.json"):
         try:

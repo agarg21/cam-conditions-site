@@ -248,5 +248,27 @@ x["roads"] = {"road-x": ["caution", "1 crash on ADOT’s list", True]}
 k, _ = s.decide(frames(1, passes=("road-x",))(3), T0 + timedelta(minutes=15), x, st)
 check("AZ unknown -> caution: change", k[("road-x", 0)] == "change")
 
+# 24. Utah: UDOT's rows loaded but past UDOT_MAX_AGE (UDOT restamps weekdays 7 am-6 pm; live 12-29 01:51Z every Utah
+# pass 'no level', 18 frames a run). At night that is an answer (sampled; NWS storm still hourly); in daylight still
+# nosignal; going stale and coming back with the same level open no 'change' window; not in 'stale' = nosignal
+def ut(now, day, stale=True, lv="unknown", storm=()):
+    x = sig(now, official={"ut": dict(bare_row("ut"), lv=lv)}, day=day, storm=storm)
+    x["stale"] = {"ut"} if stale else set()
+    return x
+k, st = s.decide(frames(1, passes=("ut",))(0), T0, ut(T0, day=False), {"cams": {"ut/0": {"t": T0.isoformat()}}})
+check("UT stale at night, calm: sampled, not nosignal", k[("ut", 0)] is None)
+k, _ = s.decide(frames(1, passes=("ut",))(1), T0, ut(T0, day=True), {"cams": {"ut/0": {"t": T0.isoformat()}}})
+check("UT stale in daylight: nosignal", k[("ut", 0)] == "nosignal")
+k, _ = s.decide(frames(1, passes=("ut",))(2), T0, ut(T0, day=False, stale=False), {"cams": {"ut/0": {"t": T0.isoformat()}}})
+check("UT unknown, not stale (feed failed): nosignal", k[("ut", 0)] == "nosignal")
+kept, _, _ = run_day(frames(2, passes=("ut",)), lambda now, i: ut(now, day=False, storm={"ut"}), runs=8)
+check("UT stale at night, NWS storm: one an hour", len(kept) == 4)
+st = {"passes": {"ut": {"sig": s.official_sig(dict(bare_row("ut"), lv="clear"))}}, "cams": {"ut/0": {"t": T0.isoformat()}}}
+k, st = s.decide(frames(1, passes=("ut",))(3), T0 + timedelta(minutes=15), ut(T0, day=False), st)
+k, st = s.decide(frames(1, passes=("ut",))(4), T0 + timedelta(hours=13), dict(ut(T0, day=True, stale=False, lv="clear")), st)
+check("UT stale -> same level next morning: no 'change'", k[("ut", 0)] != "change")
+k, _ = s.decide(frames(1, passes=("ut",))(5), T0 + timedelta(hours=13, minutes=15), ut(T0, day=True, stale=False, lv="snowice"), st)
+check("UT clear -> snowice: change", k[("ut", 0)] == "change")
+
 print(f"{len(BAD)} failed" if BAD else "all right")
 sys.exit(1 if BAD else 0)

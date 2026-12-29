@@ -2609,6 +2609,20 @@ def udot_rwis(run_dir, p, now=None):
     return ""
 
 
+def udot_stale(run_dir, p, now=None):
+    """Q44 sampler: UDOT's rows for this pass are in this run's feed but older than UDOT_MAX_AGE (UDOT restamps only on
+    weekdays 7 am-6 pm, so every evening the Utah passes say 'No current report'). That is UDOT's routine answer, not a
+    missing signal; a failed feed, a missing segment or a blank row are not this."""
+    data = load_run_json(run_dir, "udot_roadconditions.json")
+    if not data:
+        return False
+    segs = {str(x) for x in p["udot_road"]["segs"]}
+    rows = [r for r in data if str(r.get("Id")) in segs]
+    stamps = [r["LastUpdated"] for r in rows if isinstance(r.get("LastUpdated"), (int, float))]
+    return bool(rows) and len(stamps) == len(rows) and (now or datetime.now(timezone.utc)) - datetime.fromtimestamp(
+        min(stamps), timezone.utc) > UDOT_MAX_AGE
+
+
 def udot_status(run_dir, p, now=None):
     """UDOT's road-condition report for the segment over the pass (udot_road.segs: UDOT segment Ids, both directions), its
     restriction, and UDOT's road sensor there. None when UDOT says nothing about the road (an empty or 'No Report' row)."""
@@ -7716,6 +7730,7 @@ shown with Iowa DOT's permission. Closures and incidents on this page and the I-
 # road page; read by the camera pages and the lists of road pages (road_li). Until 2026-12-17 only Caltrans pages were in it, so the MDT camera page
 # called I-90 a green "Clear road, worst of 3 reports" while MDT had five snowy sections on our own I-90 page.
 ROAD_STATUS = {}
+PASS_STALE = set()  # Q44 sampler: Utah passes whose UDOT rows loaded this run but are past UDOT_MAX_AGE (UDOT's off hours)
 ROAD_ANSWERED = set()  # Q44 sampler: road pages whose agency answered but publishes no conditions report (Arizona), so 'unknown' is its answer
 LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]
 
@@ -8319,6 +8334,11 @@ def build():
         except Exception as ex:  # a feed changing shape must never stop the deploy
             print(f"status failed for {p['slug']}: {type(ex).__name__}: {ex}")
         late = lates[p["slug"]] = feed_late(pass_feeds(p))
+        try:
+            if src == "udot-api" and not late and not st and udot_stale(run_dir, p):
+                PASS_STALE.add(p["slug"])
+        except Exception as ex:  # noqa: BLE001 (the sampler then keeps every frame of the pass)
+            print(f"UDOT stale check failed for {p['slug']}: {type(ex).__name__}")
         if late and not late["shown"]:
             st = NotLoaded()
         elif late and st:
@@ -8691,7 +8711,8 @@ def build():
     try:  # Q44: road pages' official level for scripts/sample.py (hf_push.py), which has no other copy of it
         with open(os.path.join(ROOT, ".sample-signals.json"), "w") as f:
             json.dump({"t": fetched.isoformat(), "roads": {k: [v[0], v[1]] + ([True] if k in ROAD_ANSWERED else [])
-                                                           for k, v in ROAD_STATUS.items()}}, f)
+                                                           for k, v in ROAD_STATUS.items()},
+                       "stale": sorted(PASS_STALE)}, f)
     except Exception as ex:  # noqa: BLE001 (sample.py then keeps every road frame)
         print("sample signals not written:", type(ex).__name__)
     try:
