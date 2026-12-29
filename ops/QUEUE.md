@@ -1,5 +1,8 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
+000. **Q46 Simpler pass pages (OWNER D64, owner 2026-12-28 21:46 ET: 'pick the best layout for our users / persona and release that soon').** open, NEXT, before Q44, Q45 and new states; only live defects go first.
+   Spec: docs/plan/pass-page-simpler.md (order, limits, made-up cases to check, release to all pass pages at once, then road pages, then the four Montana/Idaho webcam pages). No A/B test, no visitor question.
+   If one run is not enough, commit the flagged template (not live) and finish next run. Do not start other queue work in between.
 00. **Q34 LIVE DEFECT: Idaho cameras offline on every Idaho page since 2026-12-06 ~18:20Z.** blocked (OWNER D37). Collect logs
    'saved 189/243' (all 54 misses Idaho); discovery probe from a runner (2e25dcb): 511.idaho.gov/map/Cctv/460 and /388 -> HTTP 403
    CloudFront HTML; same URLs 200 JPEG from the operator sandbox; keyed API still 200. Pages honestly say 'cameras are offline'. Do
