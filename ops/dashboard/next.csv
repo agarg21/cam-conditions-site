@@ -1,11 +1,12 @@
 list,item
-Next up,"Simpler pass pages live, and 22 of 29 road pages (Dec 29); Iowa, Ohio, Arizona road pages next"
-Next up,"Store only a sample of bare-road photos, keep all snowy ones: running in test mode, switch on after a day of logs"
-Next up,East: 7 states asked Dec 28; build New York first once its data access arrives
-Next up,"Colorado pages (built, hidden) go live when CDOT says yes"
+Next up,"Weather card now says when snow is possible after the next 12 hours, e.g. 'from around 4 AM Wednesday' (Dec 29). Next: compare section reach with the plan table (Jan 5)"
+Next up,"Store only a sample of bare-road photos, keep all snowy ones: test mode keeps ~20% at night, ~50-70% on a stormy day; switch on after the full-day count (Dec 30)"
+Next up,"Reports section with the December report: built and hidden (Dec 29); full-month numbers after Jan 1, then the owner's OK"
+Next up,"East: 7 states asked Dec 28; Virginia said yes in principle, camera agreement to sign; build whichever state gives access first"
 Next up,"Owner labels batch 2 (200 photos), then retrain the model with all 400"
 Waiting on,"Owner: ads question D63 (fine for CA, OH, WA, OR, MO, NWS; ask AZ, ID, MT, UT, IA, MN, IL, KS)"
 Waiting on,"CDOT (Colorado), case CDOTSR0006192; follow up ~Dec 30"
 Waiting on,Idaho: ITD asked its vendor about the camera block (reply Dec 28)
-Waiting on,"New York, Pennsylvania, North Carolina, Maryland, Virginia, Connecticut, West Virginia (asked Dec 28)"
+Waiting on,Owner: read and sign Virginia's camera agreement (arrived Dec 29)
+Waiting on,"New York, Pennsylvania, North Carolina, Maryland, Connecticut, West Virginia (asked Dec 28)"
 Waiting on,"Alaska, WYDOT, MnDOT, WisDOT replies; Nevada 511 key approval"
