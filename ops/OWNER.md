@@ -157,6 +157,7 @@
 - D64 OPEN (2026-12-28 22:3xZ, Claude in chat; docs/research/competitors-2026-12-28.md) Rank check: we are in 0 of 30 plain-search top tens; MileCheck is in 13. Work a) and b) of
   that note (Lookout, Lolo, Lost Trail, Fourth of July webcam pages; "open?" and "snowy or icy now?" first on every pass page) next, ahead of new states? Recommend YES. Asked in chat.
   UPDATE 2026-12-29 00:5xZ: owner 'I like the idea of improving existing pages', but questioned b). See the note's correction; do not build b) until he answers.
+  UPDATE 2026-12-29 02:4xZ: owner agrees weather moves up and pages are too dense. Draft + sketch: docs/plan/pass-page-simpler.md. Build after his OK on the sketch (asked in chat).
 - D63 (2026-12-28 21:5xZ, operator, Q45; our reading, not legal advice; docs/research/ads-terms-2026-12-28.md) Ads next to state data.
   Fine today: California, Ohio, NWS, Iowa DOT's CC BY layers (closures + the 6 Midwest hubs), Missouri; Washington and Oregon with their
   exact credit lines (WSDOT's new 12-09 policy: "Camera image provided by WSDOT"). Ask first: Arizona (ADOT disclaimer: not for
