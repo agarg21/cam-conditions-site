@@ -1,7 +1,7 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- Pass pages' top box: an old report no longer hides a worse newer one; NWS warnings and 'no closure reported' now in the box (Dec 29); Lookout daylight photo pick next
+- Pass pages' top box: an old report no longer hides a worse newer one; NWS warnings and 'no closure reported' now in the box (Dec 29); Lookout's big photo now the view with the most road
 - Store only a sample of bare-road photos, keep all snowy ones: running in test mode, switch on after a day of logs
 - East: 7 states asked Dec 28; build New York first once its data access arrives
 - Colorado pages (built, hidden) go live when CDOT says yes

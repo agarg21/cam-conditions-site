@@ -1666,11 +1666,11 @@
      "title": "I-90 at Lookout Pass, second view",
      "image": "https://511.idaho.gov/map/Cctv/519"
     },
-    {"title": "I-90 at Lookout Pass, looking west", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150004-00-05.jpg", "by": "mdt-rwis"},
-    {"title": "I-90 at Lookout Pass, roadway", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150003-00-04.jpg", "by": "mdt-rwis"},
-    {"title": "I-90 at Lookout Pass, looking east", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150000-00-01.jpg", "by": "mdt-rwis"},
-    {"title": "I-90 at Lookout Pass, east corner", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150001-00-02.jpg", "by": "mdt-rwis"},
-    {"title": "I-90 at Lookout Pass, overpass", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150002-00-03.jpg", "by": "mdt-rwis"}
+    {"title": "I-90 at Lookout Pass, looking west", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150004-00-05.jpg", "by": "mdt-rwis", "pick": 1},
+    {"title": "I-90 at Lookout Pass, roadway", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150003-00-04.jpg", "by": "mdt-rwis", "pick": 3},
+    {"title": "I-90 at Lookout Pass, looking east", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150000-00-01.jpg", "by": "mdt-rwis", "pick": 4},
+    {"title": "I-90 at Lookout Pass, east corner", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150001-00-02.jpg", "by": "mdt-rwis", "pick": 5},
+    {"title": "I-90 at Lookout Pass, overpass", "image": "https://mt.cdn.iteris-atis.com/rwis_images/150002-00-03.jpg", "by": "mdt-rwis", "pick": 2}
    ],
    "webcam": {"sides": ["west", "east"]}
   },

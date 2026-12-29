@@ -123,6 +123,20 @@ lf = lead_fig(back)
 check("Idaho current: its summit camera leads, links Idaho 511", "Newest image from Idaho 511" in lf and "second view" not in lf)
 check("Idaho current: 'summit camera above' in the fold note", "summit camera above" in back.split('id="cams"')[1])
 
+# config "pick" (owner check 2026-12-29 d: Lookout's big photo was MDT's 'roadway' close-up because it was newest): among equally
+# near current cameras the lowest pick leads and fills the strip first; an old picked view never beats a current one
+P_saved = P
+P = dict(P, cams=P["cams"][:2] + [dict(q, pick=k) for q, k in zip(P["cams"][2:], [1, 9, 3, 9, 2])])
+pk = page(copies)  # roadway newest (3 min), looking west 20 min old: looking west still current (< 30 min) and picked first
+check("pick: looking west (pick 1, 20 min) leads over the newer roadway close-up (3 min)", "looking west" in lead_fig(pk))
+pk_strip = pk.split('class="camstrip"')[1].split("</section>")[0]
+check("pick: strip shows overpass (2) and looking east (3) before the unpicked views",
+      "overpass" in pk_strip and "looking east" in pk_strip and "east corner" not in pk_strip and pk_strip.count("cam--small") == 3)
+old_w = page([rec(0, copy=True), rec(1, copy=True), rec(2, mins=50)] + [rec(i, mins=3) for i in range(3, 7)])
+check("pick: an old picked view (50 min) never leads over a current one", "looking west" not in lead_fig(old_w) and "overpass" in lead_fig(old_w))
+P = P_saved
+check("no pick: unchanged (newest leads)", "roadway" in lead_fig(page(copies)))
+
 # a missed camera is named with its own agency (reviewer P2: an MDT camera credited to Idaho 511)
 place = lambda q: q["title"].replace("I-90 at ", "")
 mb = b.missed_by(P, [P["cams"][1], P["cams"][3]], "Idaho 511", place, set())
@@ -161,6 +175,10 @@ check("config: MDT cameras are rwis_images only (MDT's own, never its copies of 
 check("config: a 'by' camera is never a lead or a read camera (camread credits the pass's own agency)",
       all(not p["cams"][(p.get("webcam") or {}).get("lead", 0)].get("by") and not any(p["cams"][i].get("by") for i in p.get("read_cams", [0, 1]) if i < len(p["cams"]))
           for p in json.load(open(os.path.join(ROOT, "config", "passes.json")))["ready"] if p.get("cams")))
+check("config: every pick is a whole number", all(type(c["pick"]) is int for p in json.load(open(os.path.join(ROOT, "config", "passes.json")))["ready"]
+                                                for c in p.get("cams") or [] if "pick" in c))
+check("config: Lookout's picks are distinct numbers on MDT views only", sorted(c["pick"] for c in cfg["cams"] if "pick" in c) ==
+      sorted(set(c["pick"] for c in cfg["cams"] if "pick" in c)) and all(c.get("by") for c in cfg["cams"] if "pick" in c))
 check("config: every 'by' is a known publisher", all(c["by"] in b.CAM_CREDIT for p in json.load(open(os.path.join(ROOT, "config", "passes.json")))["ready"]
                                                      for c in p["cams"] if c.get("by")))
 

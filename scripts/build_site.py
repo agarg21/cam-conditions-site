@@ -6635,7 +6635,10 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     cur = lambda c: not c.get("stale_t") and not old_image(c, fetched)
     dist = lambda c: abs(c["mp"] - ref_mp) if c.get("mp") is not None and ref_mp is not None else 1e9
     newest = lambda c: -((image_time(c)[0] or datetime.min.replace(tzinfo=timezone.utc)).timestamp())
-    pool = sorted(rest, key=lambda c: (not cur(c), dist(c), newest(c)))  # equally near (one weather station's views): newest first
+    # equally near (one weather station's views): the config's "pick" order (lower first: the view showing the most road; Lookout's
+    # MDT close-up 'roadway' led by being newest, owner check 2026-12-29), then newest first
+    pick = lambda c: (int(p["cams"][c["cam"]].get("pick", 99)) if isinstance(c.get("cam"), int) and c["cam"] < len(p["cams"]) else 99)
+    pool = sorted(rest, key=lambda c: (not cur(c), dist(c), pick(c), newest(c)))
     big_html, big = lead_html, lead
     # an old copy of the summit camera (D37b: Idaho 511 refusing us) gives up the top to a current camera of the same pass and
     # joins the small photos (Lookout Pass: MDT's Montana-side cameras, 2026-12-29); a missing one keeps its note above it
@@ -6656,7 +6659,7 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     else:
         copy = False
     others = [c for c in ([lead] if copy else []) + rest if c is not big]
-    near = sorted(sorted(others, key=lambda c: (not cur(c), dist(c), newest(c)))[:STRIP_CAMS],
+    near = sorted(sorted(others, key=lambda c: (not cur(c), dist(c), pick(c), newest(c)))[:STRIP_CAMS],
                   key=lambda c: (c.get("mp") is None, c.get("mp") or 0))
     n_all = len(p["cams"])
     names = [site(c) for c in near] + ([site(big)] if big else [])
