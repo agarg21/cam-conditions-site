@@ -304,3 +304,22 @@ p, li { max-width: var(--w-read); }
 .strip__list img { display: block; width: 100%; height: auto; border: 1px solid var(--c-line); border-radius: var(--r-photo); background: var(--c-line); }
 .strip__list figcaption { font-size: var(--t-xs); color: var(--c-asphalt-muted); padding-top: var(--s-1); }
 @media (min-width: 480px) { .strip__list { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Q46 simpler pass page (docs/plan/pass-page-simpler.md): small camera strip, weather in short, closed folds */
+.camstrip { max-width: 40rem; margin: 0 0 var(--s-5); }
+.camstrip__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.camstrip__list li { max-width: none; }
+.cam--small figcaption { padding: var(--s-1) var(--s-2); font-size: var(--t-xs); gap: 0; color: var(--c-asphalt-muted); }
+.cam--small .cam__title { color: var(--c-asphalt); overflow-wrap: anywhere; }
+.cam--small a { display: block; line-height: 0; }
+.camstrip__all { margin: var(--s-2) 0 0; font-weight: 600; }
+.weather-now { max-width: 40rem; margin: 0 0 var(--s-5); }
+.weather-now h2 { margin-top: var(--s-5); }
+.weather-now .outlook { margin-bottom: var(--s-3); }
+.forecast.forecast--two { grid-template-columns: repeat(2, 1fr); }
+.folds { max-width: 48rem; margin: var(--s-6) 0 0; border-top: 1px solid var(--c-line); }
+.fold { border-bottom: 1px solid var(--c-line); }
+.fold__title { cursor: pointer; padding: var(--s-3) 0; font: 700 var(--t-lg)/1.3 var(--f-display); color: var(--c-sign-dark); }
+.fold__body { padding: 0 0 var(--s-5); }
+.fold__body > :first-child { margin-top: 0; }
+.fold__body h3 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-base); }

@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Q46 / OWNER D64 simpler pass page (docs/plan/pass-page-simpler.md), made-up cases, no network: the order (status, newest photo,
+small camera strip, weather, closed folds), and the cases the spec names: closed, chains, snow storm with an NWS warning, stale
+official report, night, Idaho images refused, no image, one camera, 20+ cameras. Run after touching simple_pass_body(),
+weather_now_html(), cam_strip_html(), small_when() or fold()."""
+import json
+import os
+import re
+import sys
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import build_site as b  # noqa: E402
+import nws as weather  # noqa: E402
+
+TZ = ZoneInfo("America/Los_Angeles")
+NOW = datetime(2026, 12, 29, 19, 0, tzinfo=timezone.utc)
+RULES = json.load(open(os.path.join(ROOT, "config", "chain-rules.json")))
+fails = 0
+
+
+def check(what, ok):
+    global fails
+    fails += not ok
+    print(("ok  " if ok else "FAIL") + f" {what}")
+
+
+def cam(i, mp, mins=5, **kw):
+    return dict({"pass": "test-pass", "cam": i, "title": f"I-90 at MP {mp}: Place {i}", "url": f"https://example.org/{i}.jpg",
+                 "site_url": f"/cams/test-pass/{i}.jpg", "lm": (NOW - timedelta(minutes=mins)).isoformat(), "mp": mp, "saved": True}, **kw)
+
+
+def period(name, temp, short, detail=""):
+    return {"name": name, "temperature": temp, "temperatureUnit": "F", "shortForecast": short, "detailedForecast": detail,
+            "isDaytime": True, "startTime": NOW.isoformat(), "endTime": (NOW + timedelta(hours=12)).isoformat()}
+
+
+def warning():
+    t = NOW - timedelta(hours=1)
+    return {"properties": weather.trimmed({"event": "Winter Storm Warning", "status": "Actual", "messageType": "Alert", "severity": "Severe",
+                                           "onset": t.isoformat(), "sent": t.isoformat(), "ends": (NOW + timedelta(hours=20)).isoformat(),
+                                           "expires": (NOW + timedelta(hours=20)).isoformat(),
+                                           "description": "* WHAT...Heavy snow. Total snow accumulations 1 to 2 feet.\n\n* WHERE...Cascades."})}
+
+
+def nws(alerts=()):
+    return {"alerts": list(alerts), "periods": [period("Tonight", 28, "Snow"), period("Wednesday", 33, "Snow Likely"),
+                                                 period("Wednesday Night", 25, "Cloudy")], "grid": None, "old": {}}
+
+
+def report(road, restrictions=(), age_h=0.3):
+    st = {"road": road, "weather": "", "temp": "", "restrictions": list(restrictions), "updated": NOW - timedelta(hours=age_h), "age_h": age_h}
+    if age_h >= b.STALE_HOURS:
+        st["stale_h"] = age_h
+    return st
+
+
+def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=False, one=False, stuck=False):
+    p = {"slug": "test-pass", "name": "Test Pass", "route": "I-90", "state": "WA", "elev_ft": 3022, "between": "North Bend and Ellensburg",
+         "lat": 47.42, "lon": -121.41, "webcam": {"lead": 0}, "official_url": "https://wsdot.wa.gov/travel/passes/snoqualmie"}
+    p["cams"] = [{"title": f"I-90 at MP {50 + i}: Place {i}", "mp": 50 + i, "image": f"https://example.org/{i}.jpg"} for i in range(1 if one else n_cams)]
+    cams = [] if refused or no_image else [cam(i, 50 + i) for i in range(len(p["cams"]))]
+    if stuck and cams:
+        cams[0]["lm"] = (NOW - timedelta(hours=9)).isoformat()
+    st = report("Bare and wet") if st == "ok" else st
+    level = b.classify(st)
+    ans = {q: a for q, a, _ in b.answers(st, level, "WA")[0]}
+    lead = cams[0] if cams else None
+    rest = cams[1:]
+    stuck_t = b.stuck_lead(lead, rest, NOW)
+    lead_word, credit = "summit", "WSDOT"
+    none_html = ('<p class="note">Idaho 511 is refusing our requests for its camera images. <a href="https://example.org/0.jpg">Camera 0</a></p>'
+                 if refused else "")
+    if stuck_t:
+        lead_html, lead = b.stuck_note(stuck_t, lead_word, credit, p["cams"][0]["image"], TZ, NOW, len(rest)), None
+    elif lead:
+        lead_html = b.webcam_fig(lead, 0, "Test Pass", "I-90", NOW, "11:00 AM PST", TZ, {}, credit, 50, ("west", "east"), True)
+    else:
+        lead_html = '<p class="note">We got no usable image from the summit camera this check.</p>'
+    if refused:
+        lead_html = none_html
+    site = lambda c: c["title"].split(": ", 1)[-1]
+    dl = (f"/daylight/test-pass.jpg", 640, 360, NOW - timedelta(hours=3), True) if night else None
+    return b.simple_pass_body(
+        p=p, name="Test Pass", one=one, trail=[("All passes", "/"), ("Test Pass", None)], st=st, level=level, tz=TZ, ans=ans, last=None,
+        late=None, nxt=[], lead=lead, rest=rest, stuck=stuck_t, stuck_cam=cams[0] if stuck_t else None, lead_html=lead_html, none_html=none_html,
+        miss="", fetched=NOW, checked="11:00 AM PST", caps={}, short_credit=credit, credit=credit, ref_mp=50, sides=("west", "east"),
+        anchor="the summit", lead_word=lead_word, daylight=dl, strip=[], nws=nws(alerts), now_utc=NOW, camread="", summit=True,
+        dot_name="WSDOT", dot_link="https://wsdot.wa.gov/", hist="<h2>Last 24 hours</h2><section class=\"history\">x</section>",
+        rules=b.rules_html("WA", RULES, "test-pass"), ski_part="", place=site, site=site, one_place=False,
+        span=f"from {site(rest[0])} to {site(rest[-1])}" if len(rest) >= 2 else "")
+
+
+def status(h):
+    return re.search(r'<p class="statusline .*?</p>', h, re.S).group(0)
+
+
+def at(h, needle):
+    return h.find(needle)
+
+
+def outside_folds(h):
+    return re.sub(r"<details.*?</details>", "", h, flags=re.S)
+
+
+def words(h):
+    return len(re.sub(r"<[^>]+>", " ", outside_folds(h)).split())
+
+
+h = page()
+order = [at(h, x) for x in ('class="statusline', 'cam--lead', 'class="camstrip"', 'class="weather-now"', 'class="folds"')]
+check("order: status, newest photo, strip, weather, folds", -1 not in order and order == sorted(order))
+check("h1 keeps 'webcams and road conditions'", "Test Pass webcams and road conditions</h1>" in h)
+check("route line: road and state, no 'between' sentence on top", "I-90, Washington</span>" in outside_folds(h).split('class="statusline')[0])
+check("every fold closed on a calm day", ' open>' not in h and 'open"' not in h.split('class="folds"')[1])
+check("'details' link has its fold (#report)", 'id="report"' in h and 'href="#report"' in h)
+check("strip: 3 small photos, then 'See all 6 cameras'", h.count('cam--small') == 3 and "See all 6 cameras" in h)
+check("strip photos in road order", [int(x) for x in re.findall(r'cam--small.*?alt="[^"]*milepost (\d+)', h)] == [51, 52, 53])
+check("all cameras fold holds the other 5", h.split('id="cams"')[1].split("</details>")[0].count('<figure class="cam') == 5)
+check("weather: two NWS periods, not the third", "Tonight" in h and "Wednesday</div>" in h and "Wednesday Night" not in outside_folds(h))
+check("weather says it is a forecast", "A forecast, not a road report." in h)
+check("About holds the 'between' fact and credit", "North Bend and Ellensburg" in h.split('id="about"')[1])
+check("no 'open' word for a road without closure", "is open" not in outside_folds(h).lower())
+check(f"visible words with folds closed <= 350 ({words(h)})", words(h) <= 350)
+
+big = page(n_cams=22)
+check("20+ cameras: still 3 small photos, 'See all 22 cameras'", big.count('cam--small') == 3 and "See all 22 cameras" in big)
+check("20+ cameras: fold holds 21", big.split('id="cams"')[1].split("</details>")[0].count('<figure class="cam') == 21)
+check(f"20+ cameras: visible words <= 350 ({words(big)})", words(big) <= 350)
+
+shut = page(st=report("Closed. Pass closed due to spinouts"))
+check("closed: status box says closed before the photo", 0 <= at(shut, "Closed") < at(shut, "cam--lead"))
+
+chains = page(st=report("Snow and ice", [("Eastbound", "Chains required on all vehicles except all wheel drive")]))
+check("chains: chain rules fold open", 'id="rules" open' in chains)
+check("chains: the rule is in the status box", "hains" in status(chains))
+
+storm = page(alerts=[warning()])
+vis = outside_folds(storm)
+check("storm: the warning is on top of the weather, not folded", "NWS Winter Storm Warning" in vis.split('class="weather-now"')[1])
+check("storm: NWS's own words quoted", "1 to 2 feet" in vis)
+
+stale = page(st=report("Bare and dry", age_h=14))
+check("stale report: the status box says so", "(old report)" in status(stale))
+
+night = page(night=True)
+check("night: one line links the last daylight photo", 'href="#photos">See the last daylight photo' in night)
+check("night: the daylight photo is in the fold, not on top", "Dark now: last daylight view" in night.split('id="photos"')[1]
+      and "Dark now" not in outside_folds(night))
+
+refused = page(refused=True)
+check("Idaho refused: the note leads, no strip, no camera fold", "refusing our requests" in refused and "camstrip" not in refused and 'id="cams"' not in refused)
+
+none = page(no_image=True)
+check("no image: the note, no strip", "no usable image" in none and "camstrip" not in none)
+
+one = page(one=True)
+check("one camera: no strip, no camera fold", "camstrip" not in one and 'id="cams"' not in one and "webcam and road conditions" in one)
+
+stuck = page(stuck=True)
+check("stuck summit camera: note, then the nearest current camera large",
+      "so we don’t show it" in stuck and 0 <= at(stuck, "so we don’t show it") < at(stuck, "cam--lead") < at(stuck, "camstrip"))
+check("stuck: that camera is not repeated in the strip", "Place 1" not in stuck.split('class="camstrip"')[1].split("</section>")[0])
+
+# reviewer P0 (2026-12-29): a second module-level def of the same name silently replaced history_html's cam_strip_html
+src = open(os.path.join(ROOT, "scripts", "build_site.py")).read()
+defs = re.findall(r"^def (\w+)\(", src, re.M)
+check("build_site: no function defined twice", len(defs) == len(set(defs)))
+check("history_html's camera strip keeps its signature", list(b.inspect.signature(b.cam_strip_html).parameters)[:1] == ["reads"]
+      if hasattr(b, "inspect") else "reads" in __import__("inspect").signature(b.cam_strip_html).parameters)
+
+hrows = [dict(t=(NOW - timedelta(minutes=m)).isoformat(), _t=NOW - timedelta(minutes=m), p="x", lv="clear", lb="Clear", op="No closure reported",
+              ch="None reported", cx="None reported", sn="None reported", up=None) for m in (60, 45, 30, 15, 0)]
+hreads = [dict(_t=NOW - timedelta(minutes=20), t=(NOW - timedelta(minutes=20)).isoformat(), s="bare", c=0)]
+check("history_html with 5 rows and a reading builds", "Last 24 hours" in b.history_html(hrows, TZ, "WSDOT", hreads, None, True, None))
+
+# reviewer P2: the agency's credit words stay next to the images on top
+check("credit under the strip", "Camera image provided by WSDOT." in h.split('class="camstrip"')[1].split("</section>")[0])
+check("one camera: credit under the photo", "Camera image provided by WSDOT." in outside_folds(one).split('class="weather-now"')[0])
+
+# reviewer P2: what only the full report shows is named in the status box
+exp = page(st=dict(report("Bare and dry"), expired=True))
+check("expired ODOT report: said in the status box", "past its expiry time" in status(exp) and 'href="#report">See details' in status(exp))
+rest = page(st=report("Bare and wet", [("Trucks", "Oversize loads prohibited")]))
+check("other restrictions: pointed to from the status box", "more from WSDOT: trucks" in status(rest))
+check("calm report: no extra lines", "See details" not in status(h))
+
+check("fold(): empty body = no fold", b.fold("x", "X", "") == "")
+check("drop_h2 keeps the rest", b.drop_h2("<h2>Last 24 hours</h2><p>a</p>") == "<p>a</p>")
+check("small_when: agency time", "min old" in b.small_when(cam(1, 51, mins=12), NOW, TZ))
+
+print("all right" if not fails else f"{fails} wrong")
+sys.exit(1 if fails else 0)

@@ -4555,8 +4555,8 @@ addEventListener("hashchange",o);o();
 document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a)setTimeout(o,0);});})();</script>
 <script>/* D44 section tracker: seconds each part of the page is at least half on screen (at most 600 s per section per page view; time stops 60 s after the last scroll, touch, key or pointer move), sent when the page is hidden, with a time bucket; one page_time per page view (visible, active seconds); taps on a camera picture (camera_open), on its "Newest image from" link (camera_source) and on any outbound link. Totals only. */
 (function(){if(!window.gtag||!("IntersectionObserver" in window))return;
-var S=[["status",".verdict,.statusline"],["our_reading",".camread"],["summit_camera","figure.cam--lead,.daylight"],["cameras",".cams"],["last_hours",".strip"],
-["forecast_alerts",".outlook"],["history",".history"],["board",".board"]];
+var S=[["status",".verdict,.statusline"],["our_reading",".camread"],["summit_camera","figure.cam--lead,.daylight"],["cameras",".cams"],["last_hours",".strip"],["camera_strip",".camstrip"],["weather_now",".weather-now"],
+["forecast_alerts",".outlook:not(.outlook--now)"],["history",".history"],["board",".board"]];
 var acc={},on={},sent={},els=[],CAP=600,IDLE=6e4,last=Date.now(),pt=0,ptSent=0,vis=new Map();
 function B(s){return s<2?"0-2":s<5?"2-5":s<10?"5-10":s<20?"10-20":s<40?"20-40":s<90?"40-90":s<180?"90-180":s<600?"180-600":"600+";}
 function key(el){for(var i=0;i<S.length;i++)if(el.matches(S[i][1]))return S[i][0];return null;}
@@ -4575,6 +4575,7 @@ Object.keys(acc).forEach(function(k){if(k==="_page")return;var s=Math.min(Math.r
 pt+=acc._page||0;acc={};if(!ptSent){ptSent=1;var s=Math.round(pt/1e3);gtag("event","page_time",{seconds:s,time_bucket:B(s),page_type:window.CN_PT,transport_type:"beacon"});}}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")flush();else last=Date.now();sync();});
 addEventListener("pagehide",flush);
+var ld=0;addEventListener("load",function(){setTimeout(function(){ld=1;},0);});document.addEventListener("toggle",function(ev){var d=ev.target;if(ld&&d&&d.classList&&d.classList.contains("fold")&&d.open)gtag("event","fold_open",{fold:d.id||"other",page_type:window.CN_PT});},true);
 document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)return;var host=null;
 for(var el=t;el&&el!==document.body;el=el.parentElement){var k=key(el);if(k){host=k;break;}}
 var a=t.closest("a[href]"),f=t.closest("figure.cam");
@@ -6238,6 +6239,193 @@ def stuck_note(stuck, lead_word, credit, url, tz, fetched, k=2):
             f" has sent us the same picture since {at.strftime('%-I:%M %p %Z')}{day}")
     return (f'<p class="note">{e(credit)}’s {e(lead_word)} camera{when}, so we don’t show it; {"the camera below is newer" if k == 1 else "a newer camera is below"}. '
             f'<a href="{e(url)}" rel="noopener">See {e(credit)}’s newest {e(lead_word)} image</a></p>')
+
+
+# Q46 / OWNER D64 (docs/plan/pass-page-simpler.md): the simpler pass page, on every webcam pass page.
+SIMPLE = os.environ.get("CN_SIMPLE", "1") == "1"  # released 2026-12-29 (CN_SIMPLE=0 builds the old layout)
+STRIP_CAMS = 3  # small photos beside the newest summit photo; the rest are in the 'All cameras' fold
+
+
+def fold(fid, title, inner, is_open=False):
+    """One closed-by-default section (native <details>: text and links stay in the HTML, keyboard and no-JS work)."""
+    if not inner:
+        return ""
+    return (f'<details class="fold" id="{fid}"{" open" if is_open else ""}><summary class="fold__title">{title}</summary>'
+            f'<div class="fold__body">{inner}</div></details>')
+
+
+def drop_h2(h):
+    """A block's own leading <h2> (the fold's summary names it)."""
+    return re.sub(r"^\s*<h2[^>]*>.*?</h2>", "", h or "", count=1, flags=re.S)
+
+
+def small_when(c, fetched, tz):
+    """The short age line under a small strip photo: '12 min old' (agency's image time), 'copy 3:05 PM' (our D37b copy) or ''."""
+    t, exact = image_time(c)
+    if c.get("stale_t") and not c.get("lm"):
+        return f'<span>our copy, {c["stale_t"].astimezone(tz).strftime("%-I:%M %p") if hasattr(c["stale_t"], "astimezone") else ""}</span>'
+    if not t or not (exact or old_image(c, fetched)):
+        return ""
+    mins = max(0, int((fetched - t).total_seconds() // 60))
+    ago = f"{mins} min old" if mins < 60 else f"{mins // 60} h {mins % 60} min old"
+    return f'<span data-img="{t.isoformat()}">{ago}</span>'
+
+
+def small_cams_html(near, n_all, name, route, fetched, tz, label, credit_line):
+    """Up to STRIP_CAMS small photos under the newest one, then 'See all N cameras' (opens the fold)."""
+    if not near:
+        return ""
+    figs = "".join(
+        f'<li><figure class="cam cam--small{old_cls(c, fetched)}"><a href="#cams"><img src="{c["site_url"]}" alt="{e(cam_alt(name, route, c))}" '
+        f'width="640" height="480" {LAZY}decoding="async"></a>'
+        f'<figcaption data-nosnippet><span class="cam__title">{e(label(c))}</span>{small_when(c, fetched, tz)}</figcaption></figure></li>'
+        for c in near)
+    return (f'<section class="camstrip" aria-label="More {e(name)} cameras"><ul class="camstrip__list">{figs}</ul>'
+            f'<p class="camstrip__all"><a href="#cams">See all {n_all} cameras</a> <span class="note">{credit_line}</span></p></section>')
+
+
+def weather_now_html(nws, p, now, tz, name):
+    """Weather in short (Q46): the alert or biggest hazard of the next 12 hours (outlook()'s own label, an alert first), the
+    other alerts in effect and the snow or ice sentence under an alert, then the next two NWS periods. The rest of the card
+    is in the forecast fold."""
+    o = outlook(nws, p["elev_ft"], now, tz)
+    periods = (nws.get("periods") or [])[:2]
+    cells = "".join(
+        f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
+        f'<div class="forecast__text">{e(x["shortForecast"])}</div>{snow_note(x)}</div>' for x in periods)
+    two = f'<div class="forecast forecast--two">{cells}</div>' if cells else ""
+    head = f'<section data-nosnippet class="weather-now" aria-labelledby="weather-h"><h2 id="weather-h">{e(name)} weather</h2>'
+    if not o:  # the 'did not load' note with the NWS link, and the periods when they came
+        return (head + outlook_html(nws, p, now, tz) + two
+                + (f'<p class="note">National Weather Service forecast. A forecast, not a road report. <a href="#forecast">Full forecast</a></p>' if two else "")
+                + "</section>")
+    label, lines, updated = o
+    words, _ = alert_words(nws, now, tz, p["elev_ft"])
+    alerts = {w + "." for w in words[1:]}
+    key = [x for x in lines if x in alerts]
+    if words and label == words[0]:  # an alert heads it: the new snow or ice sentence follows
+        key += [x for x in lines if x not in alerts and re.search(r"new snow|can ice|[Ff]reezing rain", x)][:1]
+    key += [x for x in lines if x.startswith((LATER, AHEAD))][:1]
+    said = {}
+    for w, text in [x for part in alerts_at(nws, now, tz, p["elev_ft"]) for x in part]:
+        said.setdefault(w, text)
+    q = said.get(label)
+    when = f', updated {old_time(updated, now, tz)}' if updated else ""
+    return (head + f'<div class="outlook outlook--now"><p class="outlook__ask">Next {OUTLOOK_HOURS} hours</p><p class="outlook__label">{e(label)}</p>'
+            + (f'<p class="outlook__said">NWS, for the whole alert area: “{e(q)}”</p>' if q else "")
+            + (f'<ul class="outlook__lines">{"".join(f"<li>{e(x)}</li>" for x in key)}</ul>' if key else "")
+            + '</div>'
+            + two
+            + f'<p class="note">National Weather Service forecast{e(when)}. A forecast, not a road report. '
+              f'<a href="#forecast">Full forecast</a></p></section>')
+
+
+def report_more(st, level, state):
+    """Q46: one line each for what only the full report (now a closed fold) shows: Caltrans's planned full closures and lane
+    closures now, the agency's other alerts on the road, other restrictions, an ODOT report past its expiry. Never a closure
+    the status line already names (alerts_top)."""
+    if not st:
+        return []
+    out = []
+    lcs = st.get("lcs") or {}
+    if planned := lcs.get("planned"):
+        x = planned[0]
+        out.append(f"Full closure planned from {hm(x['start'], TZ)}{'' if x['start'] > REPORTS.fetched else ' (not marked as started)'}: {closure_line(x, lcs, False)}"
+                   + (f" ({len(planned) - 1} more)" if len(planned) > 1 else "") + ".")
+    if (now := [x for x in lcs.get("now") or [] if x["rank"]]) and not shut_words(st):
+        out.append(f"Caltrans lists {count_of(len(now), 'lane closure')} on this stretch now.")
+    if alerts_html(st):
+        found = alerts_of(st)
+        out.append(f"{'More ' if alerts_top(st) else ''}{found['dot']} alerts on this road (crashes, closures or work).")
+    try:
+        other = answers(st, level, state)[1]
+    except Exception:
+        other = []
+    if other:
+        out.append(f"The full report has more from {DOT_NAMES[state][0]}: {', '.join(dict.fromkeys((d or 'restrictions').lower() for d, _ in other))}.")
+    if st.get("expired"):
+        out.append("ODOT marks this report as past its expiry time, so trust the cameras more.")
+    return out
+
+
+def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt, lead, rest, stuck, stuck_cam, lead_html,
+                     none_html, miss, fetched, checked, caps, short_credit, credit, ref_mp, sides, anchor, lead_word, daylight, strip,
+                     nws, now_utc, camread, summit, dot_name, dot_link, hist, rules, ski_part, place, site, one_place, span):
+    """Q46 layout: name + road; status box; newest photo with its time and our reading; up to 3 more small photos; weather
+    (alert first, next 12 hours, next two periods); then closed folds; nearby passes. Every fact is the old page's own."""
+    cur = lambda c: not c.get("stale_t") and not old_image(c, fetched)
+    dist = lambda c: abs(c["mp"] - ref_mp) if c.get("mp") is not None and ref_mp is not None else 1e9
+    pool = sorted(rest, key=lambda c: (not cur(c), dist(c)))
+    big_html, big = lead_html, lead
+    if stuck and pool and cur(pool[0]):  # the stuck summit picture gives up the top: its note, then the nearest current camera large
+        big = pool[0]
+        big_html = lead_html + webcam_fig(big, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
+    others = [c for c in rest if c is not big]
+    near = sorted(sorted(others, key=lambda c: (not cur(c), dist(c)))[:STRIP_CAMS],
+                  key=lambda c: (c.get("mp") is None, c.get("mp") or 0))
+    n_all = len(p["cams"])
+    names = [site(c) for c in near] + ([site(big)] if big else [])
+    label = site if len(set(names)) == len(names) else place
+    if len({label(c) for c in near}) < len(near):
+        label = lambda c: c["title"]
+    credit_line = cam_credit(credit, copied=True)
+    strip_sec = "" if none_html or one else small_cams_html(near, n_all, name, p["route"], fetched, tz, label, credit_line)
+    dl = None if same_stuck_photo(stuck, daylight) else daylight
+    photos = (daylight_html(dl, name, short_credit, tz, fetched, lead_word)
+              + strip_html(strip, name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word))
+    night = (f'<p class="note"><a href="#photos">See the last daylight photo</a></p>' if dl and big else "")
+    own_t = any(c.get("lm") for c in [lead, *rest] if c)
+    grid = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, anchor=anchor)
+                   for i, c in enumerate(others))
+    cams_inner = ""
+    if not none_html and not one:
+        k = len(others)
+        cams_inner = (f'<p class="note">{k} more {e(short_credit)} camera{"" if k == 1 else "s"} on {e(p["route"])}'
+                      f'{" in road order" if span.startswith("from") else ""}{" " + e(span) if span and not stuck else ""}'
+                      f'{f"; {e(lead_word)} camera above" if lead else ""}. '
+                      f'{f"Each image shows {e(short_credit)}’s own time" if own_t else f"{e(short_credit)} gives no image time, so each image shows when we got it"}'
+                      f'; images more than {OLD_IMG_MIN} minutes old are greyed.{" " + miss if miss else ""}</p>'
+                      + (f'<div class="cams">{grid}</div>' if grid else "")) if (grid or miss) else ""
+    chains_on = chain_key(ans.get("Chains?")) in ("Required", "Required for some vehicles", "Advised", "Traction tires required")
+    owners = "".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site."
+                     for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))
+    about = (f'<p>{e(pass_fact(p, name))}</p>'
+             f'<dl class="facts"><dt>{"Summit elevation" if summit else "Elevation"}</dt><dd>{p["elev_ft"]:,} ft</dd>'
+             f'<dt>Highway</dt><dd>{e(p["route"])}, {STATE_NAMES[p["state"]]}</dd>'
+             f'<dt>Between</dt><dd>{e(p["between"])}</dd>'
+             f'<dt>Official reports</dt><dd><a href="{dot_link}">{dot_name}</a></dd></dl>'
+             f'<p class="note">{f"We show one {e(short_credit)} camera for this pass. " if one else ""}{cam_credit(credit, copied=True)}{owners}'
+             + (f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure."
+                if p.get("read", True) else "") + '</p>'
+             + camread + ski_part.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
+             + f'<h3>Before you go</h3><ul class="checklist"><li>Check the official report on <a href="{dot_link}">{dot_name}</a> right before you leave.</li>'
+               f'<li>Carry chains from November to April. Rules can change within the hour.</li>'
+               f'<li>Fill up before the climb; services near the top are limited.</li></ul>')
+    fc = outlook_html(nws, p, now_utc, tz) + weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)
+    sl = status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt, name if ask_open(p) else "")
+    if more := report_more(st, level, p['state']):  # what the old page showed open in the report box and the status line does not
+        sl = sl[:-len("</p>")] + "".join(f'<span class="statusline__next">{e(x)} <a href="#report">See details</a></span>' for x in more) + "</p>"
+    return f"""
+{crumbs_html(trail)}<h1 class="page-title">{e(name)} webcam{"" if one else "s"} and road conditions</h1>
+<p class="route-line">{shield(p['route'])}<span>{e(p['route'])}, {STATE_NAMES[p['state']]}</span></p>
+{sl}
+{big_html}
+{night}
+{strip_sec or (f'<p class="note">{credit_line}</p>' if big else "")}
+
+{weather_now_html(nws, p, now_utc, tz, name)}
+<div class="folds">
+{fold("report", "Official road report in full", verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt))}
+{fold("cams", f"All {n_all} cameras", cams_inner)}
+{fold("photos", "Photos from the last 3 hours", photos)}
+{fold("forecast", "7-day forecast", fc)}
+{fold("history", "Last 24 hours", drop_h2(hist))}
+{fold("rules", "Chain rules", drop_h2(rules), chains_on)}
+{fold("about", f"About {e(name)} and how we read photos", about)}
+</div>
+<!--RELATED-->
+<!--ODOT-->
+"""
 
 
 def live_words(c, credit):
@@ -8614,6 +8802,20 @@ def build():
 <li>Fill up before the climb; services near the top are limited.</li></ul>
 <!--ODOT-->
 """
+            if SIMPLE:  # Q46 / OWNER D64: docs/plan/pass-page-simpler.md; a failure keeps the old layout for that page, never stops the build
+              try:
+                body = simple_pass_body(
+                    p=p, name=name, one=one, trail=trail, st=st, level=level, tz=tz, ans=ans, last=last, late=late, nxt=nxt,
+                    lead=lead, rest=rest, stuck=stuck, stuck_cam=stuck_cam, lead_html=lead_html, none_html=none_html, miss=miss,
+                    fetched=fetched, checked=checked, caps=caps, short_credit=short_credit, credit=credit, ref_mp=ref_mp, sides=sides,
+                    anchor=anchor, lead_word=lead_word, daylight=daylights.get(p['slug']), strip=strips.get(p["slug"], []),
+                    nws=nws, now_utc=now_utc, camread=camread, summit=summit, dot_name=dot_name, dot_link=dot_link,
+                    hist=history_html(hist_rows, tz, DOT_NAMES[p['state']][0], reads.get(p["slug"], []) if p.get("read", True) else None,
+                                      thumb_maker(p, name), p["state"] not in NOT_CARRIED, h_now),
+                    rules=rules_html(p["state"], chain_rules, p["slug"]), ski_part=ski_html(p["slug"], name, ski), place=place, site=site,
+                    one_place=one_place, span=span)
+              except Exception as ex:
+                print(f"simple layout failed for {p['slug']}, old layout kept: {type(ex).__name__}: {ex}")
         else:
             body = f"""
 {sign}
