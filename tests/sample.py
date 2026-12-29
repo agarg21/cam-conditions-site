@@ -191,5 +191,26 @@ x["roads"] = {"road-x": ["unknown", "Report not loaded"]}
 k, _ = s.decide(frames(1, passes=("road-x",))(0), T0, x, {"cams": {"road-x/0": {"t": T0.isoformat()}}})
 check("road report not loaded: kept", k[("road-x", 0)] == "nosignal")
 
+# 21. the log line names the pages behind 'change' and 'nosignal' and what kept 'snow' (Q44 check before "on")
+st = {}
+_, st = s.decide(frames(2)(0), T0, sig(T0), st)
+d = {}
+x = sig(T0 + timedelta(minutes=15), official={"calm": dict(bare_row(), lv="snowice", lb="Snow"), "snowy": bare_row("snowy")})
+x["roads"] = {"road-x": ["unknown", "Report not loaded"]}
+fr = frames(2, passes=("calm", "road-x"))(1)
+k, st = s.decide(fr, T0 + timedelta(minutes=15), x, st, d)
+line = s.why_line(k, d)
+check("why line: change names the page and old -> new", k[("calm", 0)] == "change" and "change: calm 2 (clear|Dry|" in line and "-> snowice|Snow|" in line)
+check("why line: nosignal names the page and why", "nosignal: road-x 2 (no level)" in line)
+d = {}
+snow = {"calm": dict(bare_row(), lv="snowice", lb="Snow")}
+k, st = s.decide(frames(1)(2), T0 + timedelta(hours=2), sig(T0 + timedelta(hours=2), official=snow), st, d)
+check("why line: snow by its hint (official)", k[("calm", 0)] == "snow" and s.why_line(k, d) == "snow by hint: official 1")
+d = {}
+k, _ = s.decide(frames(1, passes=("snowy",))(2), T0 + timedelta(hours=2), sig(T0 + timedelta(hours=2), storm=("snowy",)), {"cams": {"snowy/0": {"t": T0.isoformat()}}}, d)
+check("why line: snow by its hint (NWS storm)", k[("snowy", 0)] == "snow" and s.why_line(k, d) == "snow by hint: storm 1")
+k2, _ = s.decide(frames(1)(3), T0 + timedelta(hours=2), sig(T0 + timedelta(hours=2)), st)
+check("detail is optional (old callers)", ("calm", 0) in k2)
+
 print(f"{len(BAD)} failed" if BAD else "all right")
 sys.exit(1 if BAD else 0)

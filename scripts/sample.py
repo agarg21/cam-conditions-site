@@ -100,10 +100,11 @@ def slot_due(key, now, last, every, margin=timedelta(minutes=30)):
     return now >= start + timedelta(seconds=off)
 
 
-def decide(frames, now, sig, state):
+def decide(frames, now, sig, state, detail=None):
     """frames: manifest rows saved this run ({"pass", "cam", "sha1"}). sig: {"ok": bool (pulls worked), "official":
     {pass: history row}, "roads": {slug: [level, label]}, "storm": set, "rows": readings rows of the last 3 h,
     "captions": webcam caption rows (same shape), "pending": {(pass, cam)} of a readings batch still pending from this run, "lead": {(pass, cam)}, "sun": f(pass, cam) -> degrees or None}. state: as loaded (or None if it could not be read).
+    detail: a dict filled with why each frame was kept, for the log (see why_line()): {(pass, cam): sub-reason}.
     Returns ({(pass, cam): reason or None}, new state)."""
     good_state = state is not None
     state = json.loads(json.dumps(state or {}))
@@ -122,7 +123,7 @@ def decide(frames, now, sig, state):
             snow_pass[r["p"]] = t  # the hint lasts 3 h from the reading's own time
     official, roads, storm = sig.get("official"), sig.get("roads"), sig.get("storm")
     # pass-level hints and official changes, once per pass
-    pass_hint, pass_known = {}, {}
+    pass_hint, pass_known, pass_src = {}, {}, {}
     for p in {f["pass"] for f in frames}:
         ps = passes.setdefault(p, {})
         if official is not None and p in official and official[p].get("lv") != "unknown":
@@ -135,14 +136,16 @@ def decide(frames, now, sig, state):
             known, s, hint = False, None, False
         if known and s != ps.get("sig"):
             if ps.get("sig") is not None:
-                ps["chg"] = iso(now)
+                ps["chg"], ps["was"] = iso(now), ps["sig"]
             ps["sig"] = s
+        src = "official" if hint else "storm" if (storm is not None and p in storm) else "reading" if p in snow_pass else "earlier"
         hint = hint or (storm is not None and p in storm)
         hint_t = now if hint else snow_pass.get(p)
         if hint_t and (parse(ps.get("hint")) is None or hint_t > parse(ps["hint"])):
             ps["hint"] = iso(hint_t)
         pass_hint[p] = hint or (parse(ps.get("hint")) is not None and now - parse(ps["hint"]) <= HINT_AFTER)
         pass_known[p] = known
+        pass_src[p] = src
     out = {}
     for f in frames:
         p, c = f["pass"], f["cam"]
@@ -159,6 +162,8 @@ def decide(frames, now, sig, state):
         dup = bool(f.get("sha1")) and f.get("sha1") == cs.get("h")
         if not sig.get("ok") or not good_state or not pass_known.get(p) or sun is None or storm is None:
             why = "nosignal"
+            sub = ("pulls" if not sig.get("ok") else "state" if not good_state else "storm" if storm is None
+                   else "no level" if not pass_known.get(p) else "no sun")
         elif kk in read_now or kk in (sig.get("pending") or set()):
             why = "read"  # incl. a batch still pending: its rows (and the Opus second look) come later, for this frame
         elif kk in (sig.get("lead") or set()) and (not last or now - last >= STRIP_GAP):
@@ -173,6 +178,9 @@ def decide(frames, now, sig, state):
             why = "sample"
         else:
             why = None
+        if detail is not None and why in ("nosignal", "change", "snow"):
+            detail[kk] = (sub if why == "nosignal" else f"{ps.get('was')} -> {ps.get('sig')}" if why == "change"
+                          else pass_src.get(p) if pass_hint.get(p) else "camera unsure")
         out[kk] = why
         if why:
             cs["t"], cs["h"] = iso(now), f.get("sha1")
@@ -182,6 +190,22 @@ def decide(frames, now, sig, state):
             del cams[k]
     state["at"] = iso(now)
     return out, state
+
+
+def why_line(keep, detail, width=70):
+    """One log line naming the pages behind 'change' and 'nosignal' and what kept the 'snow' frames, so a day of
+    shadow logs shows where storage goes (Q44: check before mode "on"). Official words are public; no readings."""
+    from collections import Counter
+    parts = []
+    for why in ("change", "nosignal"):
+        c = Counter((p, detail.get((p, cam), "?")) for (p, cam), v in keep.items() if v == why)
+        if c:
+            parts.append(f"{why}: " + "; ".join(f"{p} {n}" + (f" ({d[:width]})" if d else "")
+                                               for (p, d), n in sorted(c.items(), key=lambda x: (-x[1], x[0]))))
+    c = Counter(detail.get(k, "?") for k, v in keep.items() if v == "snow")
+    if c:
+        parts.append("snow by hint: " + ", ".join(f"{d} {n}" for d, n in sorted(c.items(), key=lambda x: (-x[1], x[0]))))
+    return " | ".join(parts)
 
 
 def load_signals(manifest, now):
@@ -274,12 +298,19 @@ def apply(api, repo, raw, tmpdir, how):
             print("sample: state not read, keeping every frame:", type(ex).__name__, str(ex)[:120])
     sig = load_signals(manifest, now)
     frames = [c for c in manifest.get("cams", []) if c.get("saved")]
-    keep, new_state = decide(frames, now, sig, state)
+    detail = {}
+    keep, new_state = decide(frames, now, sig, state, detail)
     sizes = {f"{folder}/{c['pass']}/{c['cam']}.jpg": c.get("bytes") or 0 for c in frames}
     why = Counter(v or "dropped" for v in keep.values())
     kb = sum(sizes[f"{folder}/{p}/{c}.jpg"] for (p, c), v in keep.items() if v)
     print(f"sample ({how}): keep {sum(1 for v in keep.values() if v)}/{len(keep)} frames, "
           f"{kb / 1e6:.1f} of {sum(sizes.values()) / 1e6:.1f} MB; " + ", ".join(f"{k} {n}" for k, n in sorted(why.items())))
+    try:
+        line = why_line(keep, detail)
+        if line:
+            print(f"sample why: {line}")
+    except Exception as ex:  # noqa: BLE001 (a log line never stops the push)
+        print("sample why failed:", type(ex).__name__)
     day = now.strftime("%Y-%m-%d")
     log = new_state.setdefault("log", {})
     d = log.setdefault(day, {"runs": 0, "frames": 0, "kept": 0, "mb": 0.0, "kept_mb": 0.0, "why": {}})
