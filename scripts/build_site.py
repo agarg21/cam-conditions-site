@@ -99,6 +99,52 @@ CAM_CREDIT = {"wsdot-arcgis": "WSDOT", "caltrans-cwwp2-d2": "Caltrans", "caltran
               "idaho-511": "Idaho Transportation Department (Idaho 511)",
               "mdt-rwis": "Montana Department of Transportation (MDT)",
               "udot-api": "Utah Department of Transportation (UDOT Traffic)"}
+SHORT_CREDIT = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT", "udot-api": "UDOT"}
+
+
+def publishers(p, cams=None):
+    """Who publishes a pass's cameras, the pass's own source first: [(credit, short name)]. A camera with "by" in config is
+    another agency's (Lookout Pass: MDT's weather-station cameras on the Montana side of the summit, next to Idaho 511's
+    two; Q46 webcam pages 2026-12-29). cams: only the publishers of these manifest records (what the page shows)."""
+    src, cfg = p.get("source", ""), p.get("cams", [])
+    shown = None if cams is None else {c["cam"] for c in cams}  # nothing shown: the pass's own agency, as before
+    bys = ([src] if not shown or any(i < len(cfg) and not cfg[i].get("by") for i in shown) else []) + [
+        q["by"] for i, q in enumerate(cfg) if q.get("by") and (shown is None or i in shown)]
+    return [(CAM_CREDIT.get(b, DOT_NAMES[p["state"]][0]), SHORT_CREDIT.get(b, CAM_CREDIT.get(b, DOT_NAMES[p["state"]][0])))
+            for b in dict.fromkeys(bys)]
+
+
+def shown_pubs(short_credit, shown):
+    """Short names of the agencies whose images these records are, the pass's own agency first (only if one is its own)."""
+    return list(dict.fromkeys(([short_credit] if not shown or any(not c.get("by_short") for c in shown) else [])
+                              + [c["by_short"] for c in shown if c.get("by_short")]))
+
+
+def theirs(credit):
+    """'not <agency>’s' for one agency; several (Lookout: Idaho 511 and MDT) are 'the agencies’'."""
+    return "the agencies’" if " and " in credit else f"{e(credit)}’s"
+
+
+def missed_by(p, missed, short_credit, place, cards):
+    """missed_cams() per agency: a camera with "by" (Lookout's MDT views) links and names its own agency."""
+    groups = {}
+    for q in missed:
+        groups.setdefault(q.get("by"), []).append(q)
+    return " ".join(x for by, qs in groups.items()
+                    if (x := missed_cams(qs, SHORT_CREDIT.get(by, CAM_CREDIT.get(by, by)) if by else short_credit, place, cards)))
+
+
+def image_time_words(pubs, cams):
+    """The image-time sentence for a camera list: one publisher as before; several: each its own clause."""
+    if len(pubs) == 1:
+        s = pubs[0]
+        return (f"Each image shows {e(s)}’s own time" if any(c.get("lm") for c in cams) else
+                f"{e(s)} gives no image time, so each image shows when we got it")
+    own = lambda s: any(c.get("lm") for c in cams if (c.get("by_short") or pubs[0]) == s)
+    return "; ".join(f"{e(s)}’s images show {e(s)}’s own time" if own(s) else f"{e(s)} gives no image time, so its images show when we got them"
+                     for s in pubs)
+
+
 # UDOT Traffic's disclaimer (udottraffic.utah.gov/about/disclaimer, read 2026-12-25): its only terms text, shown on every Utah
 # page and /sources/ (OWNER D54; docs/discovery/utah-alaska-2026-12-25.md).
 UDOT_DISCLAIMER = [
@@ -6295,7 +6341,7 @@ def webcam_fig(c, i, name, route, fetched, checked, tz, caps, credit, ref_mp=Non
             f'width="640" height="480" {LAZY if i and not lead else ""}decoding="async">'
             f'<figcaption data-nosnippet><span class="cam__title">{e(c["title"])}</span>'
             f'{f"<span>{e(where)}</span>" if where else ""}{when}'
-            f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">{e(live_words(c, credit))}</a>'
+            f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">{e(live_words(c, c.get("by_short") or credit))}</a>'
             f'</figcaption></figure>')
 
 
@@ -6453,13 +6499,29 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     (alert first, next 12 hours, next two periods); then closed folds; nearby passes. Every fact is the old page's own."""
     cur = lambda c: not c.get("stale_t") and not old_image(c, fetched)
     dist = lambda c: abs(c["mp"] - ref_mp) if c.get("mp") is not None and ref_mp is not None else 1e9
-    pool = sorted(rest, key=lambda c: (not cur(c), dist(c)))
+    newest = lambda c: -((image_time(c)[0] or datetime.min.replace(tzinfo=timezone.utc)).timestamp())
+    pool = sorted(rest, key=lambda c: (not cur(c), dist(c), newest(c)))  # equally near (one weather station's views): newest first
     big_html, big = lead_html, lead
-    if stuck and pool and cur(pool[0]):  # the stuck summit picture gives up the top: its note, then the nearest current camera large
+    # an old copy of the summit camera (D37b: Idaho 511 refusing us) gives up the top to a current camera of the same pass and
+    # joins the small photos (Lookout Pass: MDT's Montana-side cameras, 2026-12-29); a missing one keeps its note above it
+    copy = lead is not None and bool(lead.get("stale_t")) and not stuck
+    if (stuck or lead is None or copy) and pool and cur(pool[0]):  # the nearest current camera large
         big = pool[0]
-        big_html = lead_html + webcam_fig(big, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
-    others = [c for c in rest if c is not big]
-    near = sorted(sorted(others, key=lambda c: (not cur(c), dist(c)))[:STRIP_CAMS],
+        fig = webcam_fig(big, 0, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, True, anchor)
+        # 'no usable image from the summit camera' right above a summit photo read as a contradiction; the agency's own
+        # 'unavailable' card keeps its words. Where the big camera is: by milepost, the same place as the summit camera, or its title.
+        if lead is None and not stuck and "currently unavailable" not in lead_html:
+            q0 = p["cams"][(p.get("webcam") or {}).get("lead", 0)]
+            by = f"{e(big['by_short'])}’s" if big.get("by_short") else "another"
+            at = (e(mp_words(big, ref_mp, sides, anchor)) if mp_words(big, ref_mp, sides, anchor) else
+                  f"at {e(anchor)}" if site(big).lower() == site(q0).lower() else f"elsewhere on the road: {e(big['title'])}")
+            lead_html = (f'<p class="note">No image from {e(short_credit)}’s {e(lead_word)} camera this check '
+                         f'(<a href="{e(q0["image"])}" rel="noopener">its newest image</a>). Below: {by} camera {at}.</p>')
+        big_html = fig if copy else lead_html + fig
+    else:
+        copy = False
+    others = [c for c in ([lead] if copy else []) + rest if c is not big]
+    near = sorted(sorted(others, key=lambda c: (not cur(c), dist(c), newest(c)))[:STRIP_CAMS],
                   key=lambda c: (c.get("mp") is None, c.get("mp") or 0))
     n_all = len(p["cams"])
     names = [site(c) for c in near] + ([site(big)] if big else [])
@@ -6472,16 +6534,17 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     photos = (daylight_html(dl, name, short_credit, tz, fetched, lead_word)
               + strip_html(strip, name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word))
     night = (f'<p class="note"><a href="#photos">See the last daylight photo</a></p>' if dl and big else "")
-    own_t = any(c.get("lm") for c in [lead, *rest] if c)
     grid = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, anchor=anchor)
                    for i, c in enumerate(others))
     cams_inner = ""
     if not none_html and not one:
         k = len(others)
-        cams_inner = (f'<p class="note">{k} more {e(short_credit)} camera{"" if k == 1 else "s"} on {e(p["route"])}'
+        shown = [c for c in [lead, *rest] if c]  # whose images the fold shows: the pass's own agency only if one of its own is there
+        pubs = shown_pubs(short_credit, shown)
+        cams_inner = (f'<p class="note">{k} more {e(pubs[0]) + " " if len(pubs) == 1 else ""}camera{"" if k == 1 else "s"} on {e(p["route"])}'
                       f'{" in road order" if span.startswith("from") else ""}{" " + e(span) if span and not stuck else ""}'
-                      f'{f"; {e(lead_word)} camera above" if lead else ""}. '
-                      f'{f"Each image shows {e(short_credit)}’s own time" if own_t else f"{e(short_credit)} gives no image time, so each image shows when we got it"}'
+                      f'{f"; {e(lead_word)} camera above" if lead and not copy else ""}. '
+                      f'{image_time_words(pubs, shown)}'
                       f'; images more than {OLD_IMG_MIN} minutes old are greyed.{" " + miss if miss else ""}</p>'
                       + (f'<div class="cams">{grid}</div>' if grid else "")) if (grid or miss) else ""
     chains_on = chain_key(ans.get("Chains?")) in ("Required", "Required for some vehicles", "Advised", "Traction tires required")
@@ -6493,7 +6556,7 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
              f'<dt>Between</dt><dd>{e(p["between"])}</dd>'
              f'<dt>Official reports</dt><dd><a href="{dot_link}">{dot_name}</a></dd></dl>'
              f'<p class="note">{f"We show one {e(short_credit)} camera for this pass. " if one else ""}{cam_credit(credit, copied=True)}{owners}'
-             + (f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure."
+             + (f" A reading under an image is our own, not {theirs(credit)}; most come from our image model alone, which says “can’t tell” unless it is sure."
                 if p.get("read", True) else "") + '</p>'
              + camread + ski_part.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
              + f'<h3>Before you go</h3><ul class="checklist"><li>Check the official report on <a href="{dot_link}">{dot_name}</a> right before you leave.</li>'
@@ -8928,6 +8991,8 @@ def build():
         cams = [c for c in manifest.get("cams", []) if c["pass"] == p["slug"] and c.get("saved")]
         for c in cams:
             c["site_url"] = mirror(c)
+            if by := p["cams"][c["cam"]].get("by"):  # another agency's camera on this page: its own link words and image time
+                c["by_short"] = SHORT_CREDIT.get(by, CAM_CREDIT.get(by, by))
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
         nws = weather.bundle(p["lat"], p["lon"])
         now_utc = datetime.now(timezone.utc)
@@ -8943,7 +9008,7 @@ def build():
         # the span names places, not views: 'Cape Horn, southbound' -> 'Cape Horn'; one place at both ends -> 'at Cape Horn'
         # (MDT weather-station views too: 'Homestake Pass, roadway' / ', overpass' / ', pullout' / ', north curve';
         # Idaho 511's 'Lookout Pass, second view' / 'Malad Summit, pavement view')
-        site = lambda c: re.sub(r",\s*(looking \w+|(north|south|east|west)(bound)?|roadway|overpass|pullout|\w+ curve|(second|pavement) view)$",
+        site = lambda c: re.sub(r",\s*(looking \w+|(north|south|east|west)(bound)?|roadway|overpass|pullout|\w+ (curve|corner)|(second|pavement) view)$",
                                 "", place(c), flags=re.I)
         # D39: every camera at one spot (Idaho 511's two views of each summit; Sherman, MacDonald, Big Hole): no 'road order', no 'west to east'
         one_place = bool(web) and len(p["cams"]) > 1 and len({site(c).lower() for c in p["cams"]}) == 1
@@ -8960,12 +9025,13 @@ def build():
             desc = (f"{name}: live webcam analysis, the pass forecast and a link to {dot_short}\u2019s official road report. "
                     f"Updated about every 15 minutes; open for the latest.")
         short_credit = {"odot-tripcheck": "ODOT", "idaho-511": "Idaho 511", "mdt-rwis": "MDT", "udot-api": "UDOT"}.get(src, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0]))  # whose cameras (Teton Pass: Idaho 511's, not WYDOT's)
+        short_all = " and ".join(s for _, s in publishers(p))  # Lookout Pass: Idaho 511 and MDT
         if web:
             n_cams = len(p["cams"])
             # no chain status to promise where we do not carry the official report (Teton Pass, WYDOT)
             tail = (f"{official}chains and the forecast" if p["state"] not in NOT_CARRIED else
                     f"the forecast and a link to {dot_short}\u2019s official report")
-            desc = (f"{name} webcams: {'both' if n_cams == 2 else 'all ' + str(n_cams)} {short_credit} cameras on {p['route']}{'' if one_place else ' in road order'}, each with its "
+            desc = (f"{name} webcams: {'both' if n_cams == 2 else 'all ' + str(n_cams)} {short_all} cameras on {p['route']}{'' if one_place else ' in road order'}, each with its "
                     f"age, our reading of the road, {tail}. Updated about every 15 minutes.")
             if one:
                 desc = (f"{name} webcam: the {short_credit} camera on {p['route']} with its image time, our reading of the road, "
@@ -8973,7 +9039,7 @@ def build():
             if ask_open(p):  # D54 low-CTR: its searchers ask 'is it open?' (GSC 12-26: 169 impr at pos 9.2, 0 clicks)
                 title = f"Is {name} Open? Live {p['route']} Webcams & Road Report | Conditions Now"
                 desc = (f"Is {name} open? {dot_short}\u2019s {p['route']} road report, checked about every 15 minutes, with "
-                        f"{'both' if n_cams == 2 else 'all ' + str(n_cams)} {short_credit} cameras, our reading of the road, chains and the forecast.")
+                        f"{'both' if n_cams == 2 else 'all ' + str(n_cams)} {short_all} cameras, our reading of the road, chains and the forecast.")
         camread, caps = camread_html(p, reads.get(p["slug"], []), cams, fetched, tz, CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])) if p.get("read", True) else ("", {})
         cam_html = "".join(
             f'<figure class="cam{old_cls(c, fetched)}"><img src="{c["site_url"]}" alt="{e(name)} webcam: {e(c["title"])}" '
@@ -8982,7 +9048,7 @@ def build():
             f'{cap_line(caps, c)}<a class="cam__live" href="{e(c["url"])}" rel="noopener">Newest image from {e(short_credit)}</a>'
             f'</figcaption></figure>'
             for i, c in enumerate(cams)) or no_cams_html(manifest, p["slug"])
-        credit = CAM_CREDIT.get(src, DOT_NAMES[p["state"]][0])
+        credit = " and ".join(dict.fromkeys(cr for cr, _ in publishers(p, cams)))  # every agency whose image the page shows
         if web and p.get("read", True):
             caps = webcam_caps(p, wreads.get(p["slug"], []), cams, fetched, tz, dict(caps))
         stuck = None
@@ -9035,7 +9101,7 @@ def build():
             span = (f"from {site(rest[0])} to {site(rest[-1])}" if len(rest) >= 2 and site(rest[0]) != site(rest[-1]) else
                     f"at {site(rest[0])}" if rest else "")
             cards = {m.get("url") for m in manifest.get("cams", []) if m["pass"] == p["slug"] and m.get("problem") == "placeholder"}
-            miss = missed_cams(missed, short_credit, place, cards)
+            miss = missed_by(p, missed, short_credit, place, cards)
             if one:
                 grid_sec = ""
             elif not rest:
@@ -9046,10 +9112,9 @@ def build():
                          f'Other {e(name)} camera{"" if k == 1 else "s"}' if one_place or (k == 1 and not lead) else
                          f'{"All" if lead else "Other"} {e(name)} cameras, {e(sides[0])} to {e(sides[1])}')
                 # Idaho 511 sends no image time (no Last-Modified): its cards show our check time, so say that
-                own_t = any(c.get("lm") for c in cams)
                 grid_sec = f"""<h2>{head2}</h2>
-<p class="note">{len(rest)} {"more " if lead else ""}{e(short_credit)} camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if span.startswith("from") else ""}{" " + e(span) if span else ""}{f"; {e(lead_word)} camera above" if lead else ""}.
-{f"Each image shows {e(short_credit)}’s own time" if own_t else f"{e(short_credit)} gives no image time, so each image shows when we got it"}; images more than {OLD_IMG_MIN} minutes old are greyed.{" " + miss if miss else ""}</p>
+<p class="note">{len(rest)} {"more " if lead else ""}{e(pubs[0]) + " " if len(pubs := shown_pubs(short_credit, [c for c in [lead, *rest] if c])) == 1 else ""}camera{"" if len(rest) == 1 else "s"} on {e(p['route'])}{" in road order" if span.startswith("from") else ""}{" " + e(span) if span else ""}{f"; {e(lead_word)} camera above" if lead else ""}.
+{image_time_words(pubs, [c for c in [lead, *rest] if c])}; images more than {OLD_IMG_MIN} minutes old are greyed.{" " + miss if miss else ""}</p>
 <div class="cams">{grid_html}</div>"""
             if none_html:  # the note above already links every camera
                 grid_sec = ""
@@ -9063,7 +9128,7 @@ def build():
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}{cam_credit(credit, copied=True)}{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {e(credit)}’s; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
+{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}{cam_credit(credit, copied=True)}{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {theirs(credit)}; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt)}</div>
 <h2>{e(name)} weather</h2>
 {weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
@@ -9310,7 +9375,8 @@ def build():
         desc = (f"{sname} {phrase} for {len(names)} mountain passes ({lead}): official {dot_name} reports, chain rules "
                 f"and live webcams. Updated about every 15 minutes; open for the latest.")
         tz = board_zone(items)
-        credits = sorted({CAM_CREDIT.get(q.get("source", ""), dot_name) for q, *_ in items})
+        credits = sorted({CAM_CREDIT.get(q.get("source", ""), dot_name) for q, *_ in items}
+                         | {cr for q, *_ in items if q.get("cams") for cr, _ in publishers(q)[1:]})  # Lookout's MDT cameras
         first = next((c for q, *_ in items for c in manifest.get("cams", []) if c["pass"] == q["slug"] and c.get("saved")), None)
         img = f'{BASE}/cams/{first["pass"]}/{first["cam"]}.jpg' if first else None
         alt = f'{first["title"]} webcam' if first else ""
@@ -9554,7 +9620,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>Oregon:</strong> cameras, road and weather reports, and incidents (crashes, closures, road work) from the Oregon Department of Transportation, via the <a href="https://www.tripcheck.com/">TripCheck</a> API.</li>
 <li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>, and Caltrans\u2019s <a href="https://roads.dot.ca.gov/">highway conditions</a> text, quoted with its time.</li>
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras, road conditions, and events (crashes, closures, road work) on the Idaho passes and on the Idaho side of Teton Pass and Raynolds Pass, from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
-<li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>.</li>
+<li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>; also MDT's weather-station cameras on the Montana side of the summit on the Lookout Pass page.</li>
 <li><strong>Utah:</strong> camera images, road conditions, road-weather sensor readings and the list of crashes, closures and road work from the Utah Department of Transportation, via the <a href="https://www.udottraffic.utah.gov/">UDOT Traffic</a> developer API. Conditions Now is not affiliated with or endorsed by UDOT.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission. Closures and incidents on the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (<a href="https://data.iowadot.gov/">data.iowadot.gov</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
