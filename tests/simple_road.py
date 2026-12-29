@@ -199,5 +199,125 @@ check("alerts: open_n off -> no fold (other road pages unchanged)", "<details" n
 b.road_alerts = _ra
 del b.ROAD_NWS["cc-test"]
 
+# Q46 step 2b: Ohio (ohgo_road_page), Arizona (az_road_page) and Iowa (build_corridors' Iowa branch) in the same order
+import json  # noqa: E402
+import oh_ohgo  # noqa: E402
+import az511  # noqa: E402
+
+CORR = json.load(open(os.path.join(ROOT, "config", "corridors.json")))["ready"]
+OH70 = next(c for c in CORR if c["slug"] == "i-70-ohio")
+T_OH = (NOW.astimezone(oh_ohgo.OH_TZ) - timedelta(minutes=15)).strftime("%Y-%m-%dT%H:%M:%S")
+b.REPORTS.late = getattr(b.REPORTS, "late", None) or (lambda names: None)
+b.REPORTS.run_dir = getattr(b.REPORTS, "run_dir", None)
+OWX = {"sites": [{"id": str(i), "location": f"D01 X FRA IR70 {i}.00 - IR70 @ Place {i}", "surface": [{"name": "A", "status": st, "t": T_OH}]}
+                 for i, st in enumerate(["Dry", "Wet", "Ice Watch", "Dry"])]}
+
+
+def oh_page(inc, n_cams=8, sw=True):
+    cs = [dict(cam(i, slug="i-70-ohio"), title=f"I-70 at Place {i}") for i in range(n_cams)]
+    s = oh_ohgo.statewide(OWX, {"lastUpdated": "x", "incidents": inc}, NOW, route="I-70") if sw else None
+    h, lv, label, _ = b.ohgo_road_page(OH70, s, cs, NOW, {"cams": cs})
+    return h, lv, label
+
+
+ho, lvo, labo = oh_page([])
+oo = outside_folds(ho)
+order = [at(ho, x) for x in ('class="page-title"', 'class="verdict ', 'class="camstrip"', 'class="folds"', 'id="closures"', 'id="sensors"',
+                             'id="cams"', 'id="about"')]
+check(f"Ohio: order title, status, photos, folds (closures, sensors, cameras, before you go) {order}", order == sorted(order) and order[-1] < 10 ** 9)
+check("Ohio: 6 of 8 small photos with ODOT's credit", oo.count("cam--small") == 6 and "See all 8 cameras" in oo
+      and re.search(r"camstrip__all.*?Ohio Department of Transportation", oo, re.S) is not None)
+check("Ohio: no road report said in the status box, never 'clear'", "ODOT publishes no road-conditions report for I-70" in oo and lvo != "clear")
+check("Ohio: sensor and closure lists only in the folds", 'id="sensors"' in ho and '<ul class="segments">' not in oo)
+check("Ohio: every sensor site in the sensors fold", all(f"Place {i}" in ho.split('id="sensors"')[1].split("</details>")[0] for i in range(4)))
+check("Ohio: no closure -> closures fold closed and says none", 'id="closures" open' not in ho and "No road closures on I-70" in ho)
+check("Ohio: ODOT's credit and NWS outside the folds", "OHGO public API" in oo.split("<!--ROADS-->")[-1] if "<!--ROADS-->" in oo else "OHGO public API" in oo)
+check("Ohio: one h1, no full camera grid outside the folds", ho.count("<h1") == 1 and '<div class="cams">' not in oo)
+hc_, lvc_, labc_ = oh_page([{"routeName": "IR-70 East", "direction": "East", "category": "Crash", "roadStatus": "Closed",
+                             "location": "x", "description": "I-70 EB closed at SR-256 for a crash."}])
+check("Ohio closure: headline closed, closures fold (closed: the box quotes it) with ODOT's sentence", lvc_ == "closed" and 'id="closures"' in hc_
+      and "I-70 EB closed at SR-256 for a crash." in hc_.split('id="closures"')[1].split("</details>")[0] and "Closures on I-70 (1)" in hc_)
+_owx = OWX
+OWX = {"sites": [dict(x, surface=[dict(x["surface"][0], status="Dry")]) for x in _owx["sites"]]}
+hd_, lvd_, labd_ = oh_page([])
+OWX = _owx
+check("Ohio all dry (no sensor wording line): still the new layout", 'class="camstrip"' in hd_ and 'id="sensors"' in hd_ and lvd_ == "clear")
+check("Ohio calm: the box says no closures on ODOT's list", "No road closures on I-70 in ODOT’s incident list" in ho.split('class="verdict ')[1].split("</section>")[0])
+check("Ohio 1 closure: fold closed (the box quotes it), no double colon", 'id="closures" open' not in hc_ and "Closed: ODOT" not in hc_)
+check("Ohio closure: where (ODOT's sentence) in the status box", "I-70 EB closed at SR-256 for a crash." in hc_.split('class="verdict ')[1].split("</section>")[0])
+OWX = {"sites": [dict(x, surface=[dict(x["surface"][0], status="Ice")]) if i == 1 else x for i, x in enumerate(_owx["sites"])]}
+hi_, lvi_, _ = oh_page([])
+OWX = _owx
+check("Ohio ice at a sensor: sensors fold open (where the ice is)", lvi_ == "snowice" and 'id="sensors" open' in hi_)
+check("Ohio all dry: sensors fold closed", 'id="sensors" open' not in hd_)
+hn_, lvn_, labn_ = oh_page([], sw=False)
+check("Ohio no data: says not loaded in the box, page builds with folds", labn_ == "ODOT data not loaded" and "did not load" in outside_folds(hn_)
+      and 'class="folds"' in hn_ and 'id="sensors"' not in hn_)
+check("Ohio no data: says there is no ODOT road report, and 'did not load' once", "ODOT has no road report" in hn_ and outside_folds(hn_).count("did not load") == 1)
+h0o, _, _ = oh_page([], n_cams=0)
+check("Ohio no image: no strip, no camera fold", 'class="camstrip"' not in h0o and 'id="cams"' not in h0o)
+
+AZ17 = next(c for c in CORR if c["slug"] == "i-17-arizona")
+ats = lambda d: int((NOW + d).timestamp())
+
+
+def aev(i, desc, typ, sub, full=False, lat=34.6):
+    return {"ID": i, "RoadwayName": "I-17", "DirectionOfTravel": "North", "Description": desc, "EventType": typ, "EventSubType": sub,
+            "IsFullClosure": full, "Severity": "Major", "LanesAffected": "No Data", "StartDate": ats(timedelta(hours=-1)), "PlannedEndDate": None,
+            "LastUpdated": ats(timedelta(minutes=-5)), "Latitude": lat, "Longitude": -111.9}
+
+
+def az_page(raw, n_cams=5, alerts=()):
+    cs = [dict(cam(i, slug="i-17-arizona"), title=f"I-17 at Place {i}") for i in range(n_cams)]
+    s = az511.road(az511.slim_events(raw), None, az511.slim_alerts(list(alerts)), NOW, AZ17)
+    h, lv, label, _ = b.az_road_page(AZ17, s, cs, NOW, {"cams": cs})
+    return h, lv, label
+
+
+ha, lva, laba = az_page([])
+oa = outside_folds(ha)
+order = [at(ha, x) for x in ('class="page-title"', 'class="verdict ', 'class="camstrip"', 'class="folds"', 'id="alerts"', 'id="cams"', 'id="about"')]
+check(f"Arizona: order title, status, photos, folds (ADOT list, cameras, before you go) {order}", order == sorted(order) and order[-1] < 10 ** 9)
+check("Arizona: ADOT has no road report, said in the box; never clear", "ADOT publishes no road-conditions report for I-17" in oa and lva != "clear")
+check("Arizona: all 5 small photos, ADOT credit", oa.count("cam--small") == 5 and re.search(r"camstrip__all.*?Arizona Department of Transportation", oa, re.S))
+check("Arizona: nothing listed -> ADOT list fold closed", 'id="alerts" open' not in ha)
+hx, lvx, labx = az_page([aev(1, "Road closed due to fire on I-17 Northbound Near Gen Crook TR (MP 285).", "closures", "Road closed due to wildfire", True)],
+                        alerts=[{"Id": 4135, "Message": "I-17 northbound closed near Camp Verde", "StartTime": ats(timedelta(hours=-1)), "EndTime": ats(timedelta(hours=20))}])
+check("Arizona closure: headline closed, ADOT list fold OPEN with ADOT's sentence, notice fold open",
+      lvx == "closed" and "Road closed due to fire" in hx.split('id="alerts" open')[1].split("</details>")[0] if 'id="alerts" open' in hx else False)
+check("Arizona closure: ADOT's sentence (where) in the status box", "Gen Crook TR (MP 285)" in hx.split('class="verdict ')[1].split("</section>")[0])
+hz, _, _, _ = b.az_road_page(AZ17, az511.road(az511.slim_events({"x": 1}), None, None, NOW, AZ17), [], NOW, {"cams": []})
+check("Arizona list not loaded: no road report said, 'did not load' once in view",
+      "ADOT publishes no road-conditions report for I-17, and its closure and crash list did not load" in hz and outside_folds(hz).count("did not load") == 1)
+check("Arizona closure: ADOT's notice naming I-17 in an open fold", 'id="notices" open' in hx and "closed near Camp Verde" in hx.split('id="notices" open')[1])
+h0a, _, _ = az_page([], n_cams=0)
+check("Arizona no image: no strip, no camera fold, page builds", 'class="camstrip"' not in h0a and 'id="cams"' not in h0a and 'class="folds"' in h0a)
+
+# Iowa: build_corridors with a made-up Iowa DOT winter report in a temp run folder
+import tempfile  # noqa: E402
+
+IA80 = next(c for c in CORR if c["slug"] == "i-80-iowa")
+tmp = tempfile.mkdtemp()
+feats = [{"title": f"I-80: {k}", "bbox": [-96 + i, 41.6, -95.5 + i, 41.7],
+          "description": f"<p>Between Town {i} and Town {i + 1}. <span data-test-desc-phrase>{k}</span></p>"}
+         for i, k in enumerate(["Seasonal", "Seasonal", "Partially Covered", "Seasonal", "Seasonal"])]
+json.dump({"data": {"mapFeaturesQuery": {"mapFeatures": feats}}}, open(os.path.join(tmp, "iowa_winter_driving.json"), "w"))
+site_ = tempfile.mkdtemp()
+_site, b.SITE = b.SITE, site_
+ia_cams = [dict(cam(i, slug="i-80-iowa"), title=f"I-80 at Town {i}") for i in range(10)]
+try:
+    b.build_corridors(tmp, {"cams": ia_cams}, NOW, lambda m, w=None: m["site_url"], [])
+    hi = open(os.path.join(site_, "roads", "i-80-iowa", "index.html")).read()
+finally:
+    b.SITE = _site
+oi = outside_folds(hi)
+order = [at(hi, x) for x in ('class="page-title"', 'class="verdict ', 'class="camstrip"', 'class="folds"', 'id="sections"', 'id="cams"', 'id="about"')]
+check(f"Iowa: order title, status, photos, folds (segments, cameras, before you go) {order}", order == sorted(order) and order[-1] < 10 ** 9)
+check("Iowa: worst segment in the box, every segment in the fold", "Town 2" in oi.split('class="camstrip"')[0]
+      and all(f"Town {i}" in hi.split('id="sections"')[1].split("</details>")[0] for i in range(5)))
+check("Iowa: 6 of 10 small photos with Iowa DOT's credit", oi.count("cam--small") == 6 and re.search(r"camstrip__all.*?Iowa DOT", oi, re.S))
+check("Iowa: other roads list filled in", "<!--ROADS-->" not in hi)
+check("Iowa: 'Wording as published' in the segments fold", "Wording as published by Iowa DOT" in hi.split('id="sections"')[1].split("</details>")[0])
+
 print(f"\n{'all ok' if not fails else f'{fails} FAILED'}")
 sys.exit(1 if fails else 0)

@@ -2128,12 +2128,12 @@ OH_WORDS = {"snowice": "reading snow or ice", "watch": "with an ice or snow watc
             "clear": "reading dry"}  # our words for the tally chips; each row quotes ODOT's own sensor word
 
 
-def ohio_hub_html(sw, fetched, nws_card="", road=None, roads_html="", road_pages=None):
+def ohio_hub_html(sw, fetched, nws_card="", road=None, roads_html="", road_pages=None, split=False):
     """/states/ohio/ (OWNER D54, Ohio build 1b): ODOT publishes no statewide road-conditions report, so the page says so and
     shows what ODOT does publish through OHGO: road closures in ODOT's own sentences, then its road-weather (RWIS) sensor
     readings, worst first, as point readings with ODOT's time ('Unknown' or older than 3 h = no current reading, never dry).
     road ('I-70', Ohio build 1c): the same for one road page, from oh_ohgo.statewide(..., route=road). roads_html: the hub's
-    list of our Ohio road pages, right under the alerts.
+    list of our Ohio road pages, right under the alerts. split (Q46 road page): html is (status box, closures, sensors).
     Returns (html, label, level)."""
     tz, sites, cls = oh_ohgo.OH_TZ, sw["sites"], sw["cls"]
     late = feed_late(list(oh_ohgo.FILES))
@@ -2256,6 +2256,29 @@ def ohio_hub_html(sw, fetched, nws_card="", road=None, roads_html="", road_pages
                + ohio_by_route(sites, li, road_pages or {}))
     if road and not sw["total"] and sw["wx"]:
         seg = f'<h2>Road sensors{e(scope)}</h2><p class="note">ODOT lists no road-weather sensor{e(scope)}.</p>'
+    if split:  # Q46 road page: a short box (where a closure is, first; review 2026-12-29), the long sensor caveat in its fold
+        inc_s = (f'No road closures on {e(road)} in ODOT’s incident list, checked {checked}.' if sw["inc"] and not (closed or partial) else
+                 f'Closures from ODOT’s incident list, checked {checked}.' if sw["inc"] else
+                 f'ODOT’s incident list did not load at our {checked} check.')
+        sens_s = ("its road-sensor list did not load" if not sw["wx"] else f"it lists no road-weather sensor on {e(road)}" if not sw["total"] else
+                  f'its road sensors: {n_cur} of {sw["total"]} site{"s" if sw["total"] != 1 else ""} gave a surface reading in the last 3 hours'
+                  + (f' (newest {old_time(newest, fetched, tz)}, ODOT’s time)' if newest else "")
+                  + (f'; {sw["none"]} more gave none or “Unknown”, which is not the same as dry' if sw["none"] else ""))
+        shut = closed + partial
+        box_list = ('<ul class="checklist">' + "".join(
+            f'<li><strong>{e(r["roadStatus"] or r["category"] or "Closure")}</strong>'
+            + (f', {e(w.lower())}' if "bound" in (w := r.get("direction") or "").lower() or "both" in w.lower() else "")
+            + (f'. ODOT: “{e(r["description"])}”' if r.get("description") else "") + "</li>" for r in shut[:2])
+            + (f'<li><a href="#closures">{len(shut) - 2} more</a> in the closures list below</li>' if len(shut) > 2 else "") + "</ul>") if shut else ""
+        verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="{e(road)} in Ohio road status now">'
+                   f'<p class="verdict__source">{right_now(late, tz)} on {e(road)} in Ohio, from ODOT’s closures and road sensors (ODOT has no road report)</p>'
+                   f'<h2 class="verdict__label">{e(label)}</h2>{box_list}<ul class="tally">{tally}</ul>'
+                   f'<p class="verdict__meta">ODOT publishes no road-conditions report for {e(road)}; {sens_s}. {inc_s} '
+                   f'See <a href="{OH_LINK}">{OH_SITE}</a> right before you drive.</p></section>')
+        if sites:
+            seg += ('<p class="note">Each sensor reads one spot of pavement, often a bridge deck; it is not a report on the whole road. '
+                    'ODOT’s words and times.</p>')
+        return (verdict, inc_html, seg), label, lv
     return verdict + nws_card + roads_html + inc_html + seg, label, lv
 
 
@@ -2312,10 +2335,11 @@ def ohgo_road_page(c, sw, cams, fetched, manifest):
     else:
         lv, label, said = "unknown", "ODOT data not loaded", ""
         top = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="{e(short)} in Ohio road status now">'
-               f'<p class="verdict__source">On {e(short)} in Ohio, from ODOT’s closures and road sensors</p>'
+               f'<p class="verdict__source">On {e(short)} in Ohio, from ODOT’s closures and road sensors (ODOT has no road report)</p>'
                f'<h2 class="verdict__label">{e(label)}</h2><p class="verdict__meta">ODOT’s closures and road-sensor readings did not load '
                f'at our {checked} check, so we can’t say what they are now. See <a href="{OH_LINK}">{OH_SITE}</a> right before you drive.</p>'
-               f'</section>') + nws
+               f'</section>')
+        none_box, top = top, top + nws
     path = f"/roads/{c['slug']}/"
     title = f"{short} Ohio Road Conditions & Webcams | Conditions Now"
     desc = (f"{short} road conditions across Ohio, {c['between']}: ODOT's closures and road-weather sensor readings on {route} "
@@ -2344,6 +2368,36 @@ def ohgo_road_page(c, sw, cams, fetched, manifest):
 <a href="https://publicapi.ohgo.com/">OHGO public API</a>, as published (ODOT: public domain). Forecasts and alerts from the
 <a href="https://www.weather.gov/">National Weather Service</a>.</p>
 """
+    if SIMPLE:  # Q46 road pages step 2b (OWNER D64): same facts, pass-page order; a failure keeps the old layout
+        try:
+            if sw:
+                (box, inc, seg), _, _ = ohio_hub_html(sw, fetched, road=route, split=True)
+            else:
+                box, inc, seg = none_box, "", ""
+            n_inc, n_site = len(sw["closed"]) + len(sw["partial"]) if sw else 0, (sw or {}).get("total", 0)
+            body = simple_road_body(
+                trail=trail, h1=f"{e(short)} Ohio road conditions",
+                route_line=f'<p class="route-line">{shield(route)}<span>{e(route)} across Ohio, {e(c["between"])}</span></p>',
+                status=(late_html(late, "ODOT’s OHGO", OH_LINK, OH_SITE, tz, what="data") if sw else "") + box, cams=cams,  # no data: the box says so once
+                none_html="" if cams else cam_html + (f'<p class="note">{e(c["cam_note"])}</p>' if c.get("cam_note") else ""), name=f"{short} Ohio", route=route, order=along, fetched=fetched, tz=tz,
+                credit_line=cam_credit("the Ohio Department of Transportation", copied=True), weather=nws,
+                folds=[("closures", f"Closures on {e(route)}" + (f" ({n_inc})" if n_inc else "" if sw and sw["inc"] else ": list not loaded"),
+                        drop_h2(inc), n_inc > 2),  # the box quotes up to 2; open when it lists more
+                       ("sensors", f"ODOT road sensors on {e(route)}, worst first" + (f" ({n_site} sites)" if n_site > 1 else ""), drop_h2(seg),
+                        bool(sw and (sw["cls"].get("snowice") or sw["cls"].get("watch")))),  # review: where the ice is, open
+                       ("cams", (f"All {len(cams)} cameras" if len(cams) > 1 else "The camera") if cams else "", (
+                           f'<div class="cams">{cam_html}</div><p class="note">Camera images from the Ohio Department of Transportation '
+                           f'(<a href="{OH_LINK}">{OH_SITE}</a>), {along}. {e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], "ODOT")}</p>') if cams else ""),
+                       ("about", "Before you go",
+                        f'<ul class="checklist"><li>Check crashes, closures and road work on <a href="{OH_LINK}">{OH_SITE}</a> right before you leave.</li>'
+                        f'<li>ODOT publishes no road-conditions report: its sensors read single spots, often bridge decks, so look at the cameras too. '
+                        f'Open interstate can ice over within the hour.</li></ul>')],
+                related="",
+                tail='<p class="note">Road closures, sensor readings and camera images from the Ohio Department of Transportation via the '
+                     '<a href="https://publicapi.ohgo.com/">OHGO public API</a>, as published (ODOT: public domain). Forecasts and alerts from the '
+                     '<a href="https://www.weather.gov/">National Weather Service</a>.</p>')
+        except Exception as ex:
+            print(f"simple road layout failed for {c['slug']}: {type(ex).__name__}: {ex}")
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",
@@ -2393,7 +2447,8 @@ def az_road_page(c, sw, cams, fetched, manifest):
         meta = (f'ADOT publishes no road-conditions report for {e(route)} (no snow, ice or chain wording). This is ADOT’s list of '
                 f'closures and crashes on {e(short)} in Arizona, checked {when}.')
     else:
-        meta = f'ADOT’s closure and crash list did not load at our {checked} check, so we can’t say what it is now.'
+        meta = (f'ADOT publishes no road-conditions report for {e(route)}, and its closure and crash list did not load at our {checked} check, '
+                f'so we can’t say what it is now.')
     meta += f' See <a href="{AZ_LINK}">{AZ_SITE}</a> right before you drive.'
     verdict = (f'<section data-nosnippet class="verdict {LEVELS[lv][0]}" aria-label="{e(short)} in Arizona road status now">'
                f'<p class="verdict__source">On {e(short)} in Arizona, from ADOT’s closure list{" and road sensors" if c.get("wx") else ""}</p>'
@@ -2468,6 +2523,35 @@ def az_road_page(c, sw, cams, fetched, manifest):
 <a href="https://az511.com/developers/doc">AZ511 developer API</a>, as published. Forecasts and alerts from the
 <a href="https://www.weather.gov/">National Weather Service</a>.</p>
 """
+    if SIMPLE:  # Q46 road pages step 2b (OWNER D64): same facts, pass-page order; a failure keeps the old layout
+        try:
+            n_top, n_st = len(top_rows), len((sw or {}).get("stations") or [])
+            if top_rows:  # review 2026-12-29: where the closure or crash is, in ADOT's sentence, in the box
+                box_list = ('<ul class="checklist">' + "".join(f'<li>ADOT: “{e(r.get("desc") or " ".join(x for x in (r.get("sub"), r.get("way_words")) if x) or "ADOT event")}”</li>' for r in top_rows[:2])
+                            + (f'<li><a href="#alerts">{n_top - 2} more</a> in ADOT’s list below</li>' if n_top > 2 else "") + "</ul>")
+                verdict = verdict.replace('<p class="verdict__meta">', box_list + '<p class="verdict__meta">', 1)
+            body = simple_road_body(
+                trail=trail, h1=f"{e(short)} Arizona road conditions",
+                route_line=f'<p class="route-line">{shield(route)}<span>{e(route)} in Arizona, {e(c["between"])}</span></p>',
+                status=(late_html(late, "ADOT’s AZ511", AZ_LINK, AZ_SITE, tz, what="closure list") if sw and sw["ev"] else "") + verdict, cams=cams,
+                none_html="" if cams else cam_html + (f'<p class="note">{e(c["cam_note"])}</p>' if c.get("cam_note") else ""), name=f"{short} Arizona", route=route, order=along, fetched=fetched, tz=tz,
+                credit_line=cam_credit("the Arizona Department of Transportation", copied=True), weather=nws,
+                folds=[("alerts", f"ADOT closures and crashes on {e(short)}" + (f" ({n_top})" if n_top else ""), drop_h2(ev_html), bool(n_top)),
+                       ("notices", f"ADOT notices naming {e(short)}" + (f" ({len(al)})" if len(al) > 1 else ""), drop_h2(al_html), bool(al)),
+                       ("sensors", f"ADOT road sensors on {e(short)}" + (f" ({n_st})" if n_st > 1 else ""), drop_h2(st_html)),
+                       ("cams", (f"All {len(cams)} cameras" if len(cams) > 1 else "The camera") if cams else "", (
+                           f'<div class="cams">{cam_html}</div><p class="note">Camera images from the Arizona Department of Transportation '
+                           f'(<a href="{AZ_LINK}">{AZ_SITE}</a>), {along}. {e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], "ADOT")}</p>') if cams else ""),
+                       ("about", "Before you go",
+                        f'<ul class="checklist"><li>Check closures, crashes and road work on <a href="{AZ_LINK}">{AZ_SITE}</a> right before you leave.</li>'
+                        f'<li>ADOT publishes no road-conditions report, so this page can’t tell you whether {e(short)} is snowy or icy: look at the '
+                        f'cameras and the weather alerts too.</li></ul>')],
+                related="",
+                tail='<p class="note">Closures, crashes, road-weather readings and camera images from the Arizona Department of Transportation via the '
+                     '<a href="https://az511.com/developers/doc">AZ511 developer API</a>, as published. Forecasts and alerts from the '
+                     '<a href="https://www.weather.gov/">National Weather Service</a>.</p>')
+        except Exception as ex:
+            print(f"simple road layout failed for {c['slug']}: {type(ex).__name__}: {ex}")
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",
@@ -8006,6 +8090,37 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
 <ul class="checklist"><li>Check closures, crashes and road work on <a href="{link}">511ia.org</a> right before you leave: Iowa DOT updates the list we copy every 10 minutes and we check every 15, so it can be 25 minutes behind.</li>
 <li>Conditions on open interstate can change within the hour in snow and wind.</li></ul>
 """
+        if SIMPLE:  # Q46 road pages step 2b (OWNER D64): same facts, pass-page order; a failure keeps the old layout
+            try:
+                along = "west to east" if c.get("order") == "lon" else "south to north"
+                # review 2026-12-29: the box keeps the answer and the closure list; the list's open-data credit (CC BY) goes to the
+                # page foot, 'Wording as published' to the segments fold, 'check 511ia.org' to Before you go
+                ev_box, cut, ev_credit = ev_html.partition(f'<p class="verdict__meta">Closure and incident list: {ia_events.CREDIT_HTML}.')
+                if cut:  # the count of lane, shoulder and ramp closures stays in the box (review: else the box reads 'no closures')
+                    rest = ev_credit.rsplit("</p>", 1)[0].strip()
+                    ev_box += f'<p class="verdict__meta">{rest[:1].upper() + rest[1:]}</p>' if rest else ""
+                    ev_credit = f'<p class="note">Closure and incident list: {ia_events.CREDIT_HTML}.</p>'
+                simple_box = verdict_html.replace(ev_html, ev_box, 1).replace(
+                    f'<p class="verdict__meta">Wording as published by {dot}. Check <a href="{link}">511ia.org</a> right before you drive.</p>', "", 1)
+                body = simple_road_body(
+                    trail=trail, h1=f"{e(c['short'])} Iowa road conditions",
+                    route_line=f'<p class="route-line">{shield(c["route"])}<span>{e(c["route"])} across Iowa, between {e(c["between"])}</span></p>',
+                    status=simple_box, cams=cams, none_html="" if cams else cam_html, name=f"{c['short']} Iowa", route=c["route"],
+                    order=along, fetched=fetched, tz=tz, credit_line=cam_credit(dot, copied=True),
+                    weather=road_alerts_html(c, f'{c["short"]} in Iowa', fetched, tz),
+                    folds=[("sections", f'{e(c["short"])} road conditions by segment{f" ({len(segs)})" if segs else ""}',
+                            f'<ul class="segments">{seg_html}</ul><p class="note">{along[:1].upper() + along[1:]}. Segments and wording from '
+                            f'<a href="{link}">{dot}</a>, checked {report_time(late, checked, tz)}. Wording as published by {dot}.</p>'),
+                           ("cams", (f"All {len(cams)} cameras" if len(cams) > 1 else "The camera") if cams else "", (
+                               f'<div class="cams">{cam_html}</div><p class="note">Camera images from {dot} (<a href="{link}">511ia.org</a>), '
+                               f'{along}.{road_cards(manifest, c["slug"], "Iowa DOT")}</p>') if cams else ""),
+                           ("about", "Before you go",
+                            f'<ul class="checklist"><li>Check closures, crashes and road work on <a href="{link}">511ia.org</a> right before you leave: '
+                            f'Iowa DOT updates the list we copy every 10 minutes and we check every 15, so it can be 25 minutes behind.</li>'
+                            f'<li>Conditions on open interstate can change within the hour in snow and wind.</li></ul>')],
+                    related="", tail=ev_credit)
+            except Exception as ex:
+                print(f"simple road layout failed for {c['slug']}: {type(ex).__name__}: {ex}")
         first = cams[0] if cams else None
         img = f'{BASE}/cams/{first["pass"]}/{first["cam"]}.jpg' if first else None
         ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
