@@ -37,3 +37,11 @@ opened once in the owner's Chrome. One snapshot, ordinary top-10 results only. U
 a) Make Lookout, Lolo, Lost Trail and Fourth of July the best webcam pages on the web (own words; do not copy anyone's text or layout).
 b) First screen of every pass page answers "Is it open?" and "Is it snowy or icy now?", with our camera reading and its time when the official report is old.
 c) Get linked: no plan yet; a young site with few links is a likely reason we sit below page one (our guess, not measured).
+
+## Correction to b), same day (owner asked "how do we know these are the 2 most important questions?")
+We did not know; it was a judgement. Checked against the volumes in our DataForSEO receipts, largest known term per wording (monthly US), five passes where all are known
+(Snoqualmie, Stevens, Donner, White, Blewett): weather ~222,000; pass name alone ~214,000; cameras ~78,000; road conditions ~35,000. "Is it open / closed": 260-880 per pass where known.
+Limits: our own keyword list, not a full sample; wording is not the same as the question; part of "weather" and "webcam" is skiers.
+The live pages (Lookout, Snoqualmie, phone width, 2026-12-28) already open with the official road state, then the newest photo with our reading. Current temperature and the
+next hours come after about two screens; "open / closed" is not said when there is no closure.
+Revised b): status line (closure state as reported, road, chains) -> newest photo + our reading -> temperature now and next hours, all near the top; photo history and long notes lower.
