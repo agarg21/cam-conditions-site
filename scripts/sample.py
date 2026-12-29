@@ -131,11 +131,13 @@ def decide(frames, now, sig, state, detail=None):
             s, hint = official_sig(row), official_hint(row)
         elif roads is not None and p in roads:
             level, label = (roads[p] + [None, None])[:2] if isinstance(roads[p], list) else (roads[p], "")
-            known, s, hint = level != "unknown", f"{level}|{label}", road_hint(level, label)  # no report = no signal
+            # no report = no signal; a road page's change is its level only: its label names sensor counts and places
+            # that move every run (live 12-29: Ohio sensors, MnDOT segments kept ~70 frames an hour as 'change')
+            known, s, hint = level != "unknown", f"{level}", road_hint(level, label)
         else:
             known, s, hint = False, None, False
         if known and s != ps.get("sig"):
-            if ps.get("sig") is not None:
+            if ps.get("sig") is not None and not str(ps["sig"]).startswith(f"{s}|"):  # level|label (before 12-29) = same level
                 ps["chg"], ps["was"] = iso(now), ps["sig"]
             ps["sig"] = s
         src = "official" if hint else "storm" if (storm is not None and p in storm) else "reading" if p in snow_pass else "earlier"

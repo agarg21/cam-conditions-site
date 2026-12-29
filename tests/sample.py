@@ -212,5 +212,22 @@ check("why line: snow by its hint (NWS storm)", k[("snowy", 0)] == "snow" and s.
 k2, _ = s.decide(frames(1)(3), T0 + timedelta(hours=2), sig(T0 + timedelta(hours=2)), st)
 check("detail is optional (old callers)", ("calm", 0) in k2)
 
+# 22. a road page's label moving at the same level is no change; its level moving is
+st = {}
+x = sig(T0)
+x["roads"] = {"road-x": ["caution", "Road sensors read wet roads in places (3 of 9)"]}
+_, st = s.decide(frames(1, passes=("road-x",))(0), T0, x, st)
+x = sig(T0 + timedelta(minutes=15))
+x["roads"] = {"road-x": ["caution", "Road sensors read wet roads in places (4 of 9)"]}
+k, st = s.decide(frames(1, passes=("road-x",))(1), T0 + timedelta(minutes=15), x, st)
+check("road label moved, same level: not 'change'", k[("road-x", 0)] != "change")
+x = sig(T0 + timedelta(minutes=30))
+x["roads"] = {"road-x": ["clear", "Dry at every road sensor reporting now"]}
+k, st = s.decide(frames(1, passes=("road-x",))(2), T0 + timedelta(minutes=30), x, st)
+check("road level moved: 'change'", k[("road-x", 0)] == "change")
+k, _ = s.decide(frames(1, passes=("road-x",))(3), T0 + timedelta(hours=3), dict(sig(T0 + timedelta(hours=3)), roads={"road-x": ["clear", "Dry"]}),
+               {"passes": {"road-x": {"sig": "clear|Dry at every road sensor"}}, "cams": {"road-x/0": {"t": (T0 + timedelta(hours=3)).isoformat()}}})
+check("old level|label state, same level: not 'change'", k[("road-x", 0)] != "change")
+
 print(f"{len(BAD)} failed" if BAD else "all right")
 sys.exit(1 if BAD else 0)
