@@ -158,5 +158,37 @@ check("board: no report stays", b.board_status(LOLO, None, "unknown", icy), (LOL
 near = b.related_html(dict(LOLO, slug="lost-trail-pass", name="Lost Trail Pass", lat=45.69, lon=-113.94), [(q, bst, blv)])
 check("nearby list: icy label, own old words in the note", ("Icy Patches on the road up" in near, "At the pass: Wet" in near, "is-snow" in near or b.LEVELS["snowice"][0] in near), (True, True, True))
 
+# e) daylight rescore 12-29: the box gives a fresh report's age beside the photo's; the page JS keeps it true (data-ago)
+aged = b.status_line(idaho("Wet", 4.5), lv, "ID", TZ, "Not reported", closure=True)
+check("age: fresh report's age in the box", ' (<span data-ago="' in aged and ">4 hours ago</span>)" in aged, True)
+check("age: under an hour", ">under an hour ago</span>" in b.status_line(idaho("Wet", 0.3), lv, "ID", TZ, "Not reported"), True)
+check("age: 1 hour, singular", ">1 hour ago</span>" in b.status_line(idaho("Wet", 1.2), lv, "ID", TZ, "Not reported"), True)
+check("age: an old report keeps '(old report)', no 'hours ago'", ("data-ago" in line, "(old report)" in line), (False, True))
+check("age: no report, no age", "data-ago" in b.status_line(None, "unknown", "ID", TZ, None), False)
+check("age: the fold's words are the box's", b.ago_text(4.5), "4 hours ago")
+
+# f) a reading the model is unsure of gets no caption ('can't tell' under every clear daylight photo read as broken)
+PASS = {"slug": "lookout-pass", "lat": 47.457, "lon": -115.697}
+DAY = datetime(2026, 12, 29, 18, 5, tzinfo=timezone.utc)
+cams = [{"cam": 2, "title": "looking west"}, {"cam": 3, "title": "roadway"}]
+rows = [{"c": 2, "_t": DAY - timedelta(minutes=2), "s": "bare", "k": 0.1, "u": "ok"},
+        {"c": 3, "_t": DAY - timedelta(minutes=2), "s": "bare", "k": 0.99, "u": "ok"}]
+caps = b.webcam_caps(dict(PASS, read_cams=[0, 1]), rows, cams, DAY, TZ, {})
+check("caption: unsure reading says nothing", 2 in caps, False)
+check("caption: sure reading kept", caps.get(3), "Our reading at 10:03 AM: bare lanes")
+rows = [dict(r, t=r["_t"].isoformat()) for r in rows]
+_, rc = b.camread_html(dict(PASS, read_cams=[2, 3]), rows, cams, DAY, TZ, "")
+NIGHT = datetime(2026, 12, 29, 2, 0, tzinfo=timezone.utc)
+dusk = [dict(r, _t=NIGHT - timedelta(minutes=20), t=(NIGHT - timedelta(minutes=20)).isoformat()) for r in rows]
+check("dark: an unsure reading still gives 'Too dark'", b.webcam_caps(dict(PASS, read_cams=[0, 1]), dusk, cams, NIGHT, TZ, {}).get(2),
+      "Too dark for our reading")
+check("dark: read camera, unsure reading, 'Too dark'", b.camread_html(dict(PASS, read_cams=[2, 3]), dusk, cams, NIGHT, TZ, "")[1].get(2),
+      "Too dark for our reading")
+y = idaho("Wet", 11)
+y["updated"] = datetime(2026, 12, 29, 5, 58, tzinfo=timezone.utc)  # 9:58 PM PST Dec 28, read 11 h later
+check("age: a fresh report from yesterday keeps its day and age", ", Dec 28 (<span data-ago=" in b.status_line(y, lv, "ID", TZ, None), True)
+check("notes no longer promise a 'can't tell' caption", "can’t tell” unless" in open(b.__file__).read(), False)
+check("read camera: unsure reading says nothing", (2 in rc, rc.get(3)), (False, "Our reading at 10:03 AM: bare lanes"))
+
 print("FAIL" if fails else "all ok", f"({fails} failed)" if fails else "")
 sys.exit(1 if fails else 0)

@@ -4517,6 +4517,11 @@ def status_label(st, level, state):
     return (st or {}).get("label") or LEVELS[level][1]
 
 
+def ago_text(h):
+    """A fresh report's age as the page JS words it ([data-ago]): 'under an hour ago', '1 hour ago', '4 hours ago'."""
+    return "under an hour ago" if h < 1 else f"{int(h)} hour{'s' if int(h) != 1 else ''} ago"
+
+
 def age_words(h):
     """Report age in plain words: 13 hours, 30 hours, 3 days."""
     return f"{int(h)} hours" if h < 48 else f"{int(h // 24)} days"
@@ -5564,9 +5569,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
         extra.append(f"<dt>{e(d or 'Restrictions')}</dt><dd>{e(t)}</dd>")
     when = f", updated {local(st['updated'], tz)}" if st.get("updated") else ""
     if st.get("updated") and st.get("age_h") is not None and not st.get("stale_h"):
-        h = st["age_h"]
-        ago = "under an hour ago" if h < 1 else f"{int(h)} hour{'s' if int(h) != 1 else ''} ago"
-        when += f' (<span data-ago="{st["updated"].isoformat()}">{ago}</span>)'
+        when += f' (<span data-ago="{st["updated"].isoformat()}">{ago_text(st["age_h"])}</span>)'
     stale = (f'<p class="verdict__stale">Old report: {dot} last updated it {age_words(st["stale_h"])} ago. '
              f'Conditions may have changed; check the camera images on this page and <a href="{link}">{dot}</a>.</p>'
              if st.get("stale_h") else "")
@@ -6206,8 +6209,8 @@ def camread_html(p, rows, cams, fetched, tz, credit):
     caps = {}
     for c in cams:
         r = latest.get(c["cam"])
-        if r and (fetched - r["_t"]).total_seconds() <= CALM:
-            caps[c["cam"]] = (f"Our reading at {hm(r['_t'])}: " + (LANE_WORDS[r["s"]] if confident(r) else "can't tell"))
+        if r and (fetched - r["_t"]).total_seconds() <= CALM and confident(r):  # an unsure reading gets no caption: 'can't tell'
+            caps[c["cam"]] = f"Our reading at {hm(r['_t'])}: {LANE_WORDS[r['s']]}"  # under a clear daylight photo read as broken (12-29)
         elif dark and c["cam"] in p.get("read_cams", read_cams.READ_CAMS) and not old_cls(c, fetched):  # Q38: cameras we never read get no caption
             caps[c["cam"]] = "Too dark for our reading"  # an old image is not read because it is old: its age line says so
             # (Lolo Pass 2026-12-29: a photo stuck since 8:25 AM, daylight, captioned 'Too dark' at midnight)
@@ -6427,8 +6430,8 @@ def webcam_caps(p, rows, cams, fetched, tz, caps):
         if c["cam"] in caps or c["cam"] in p.get("read_cams", read_cams.READ_CAMS):
             continue
         r = latest.get(c["cam"])
-        if r and 0 <= (fetched - r["_t"]).total_seconds() <= WEBCAM_FRESH:
-            caps[c["cam"]] = f"Our reading at {hm(r['_t'])}: " + (LANE_WORDS[r["s"]] if confident(r) else "can't tell")
+        if r and 0 <= (fetched - r["_t"]).total_seconds() <= WEBCAM_FRESH and confident(r):  # an unsure reading gets no caption ('can't
+            caps[c["cam"]] = f"Our reading at {hm(r['_t'])}: {LANE_WORDS[r['s']]}"  # tell' under every clear daylight photo read as broken, 12-29)
         elif dark and not old_cls(c, fetched):  # an old image: its age line says why there is no reading
             caps[c["cam"]] = "Too dark for our reading"
     return caps
@@ -6711,7 +6714,7 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
              f'<dt>Between</dt><dd>{e(p["between"])}</dd>'
              f'<dt>Official reports</dt><dd><a href="{dot_link}">{dot_name}</a></dd></dl>'
              f'<p class="note">{f"We show one {e(short_credit)} camera for this pass. " if one else ""}{cam_credit(credit, copied=True)}{owners}'
-             + (f" A reading under an image is our own, not {theirs(credit)}; most come from our image model alone, which says “can’t tell” unless it is sure."
+             + (f" A reading under an image is our own, not {theirs(credit)}; most come from our image model alone, which shows no reading unless it is sure."
                 if p.get("read", True) else "") + '</p>'
              + camread + ski_part.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
              + f'<h3>Before you go</h3><ul class="checklist"><li>Check the official report on <a href="{dot_link}">{dot_name}</a> right before you leave.</li>'
@@ -6967,6 +6970,8 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
         # A report from before today needs its day: at 10 AM, "updated 9:58 PM" alone hides that it is 12 hours old.
         if st.get("age_h") is not None and (up + timedelta(hours=st["age_h"])).date() != up.date():
             when += up.strftime(", %b %-d")
+        if st.get("age_h") is not None and not st.get("stale_h"):  # its age beside the photo's (daylight rescore 12-29); the page JS keeps it true
+            when += f' (<span data-ago="{st["updated"].isoformat()}">{ago_text(st["age_h"])}</span>)'
     old = " (old report)" if st and st.get("stale_h") else ""
     ch = (": no chain rules reported" if chains == "None reported" else f": {e(chain_words(chains))}") if st and chains and not (level == "closed" and chains in NO_CHAIN_RULE) else ""
     if closure and not ask and st and not isinstance(st, NotLoaded) and level != "closed" and not st.get("no_report") and not st.get("dropped") and not ends_of(st) and closure_sure(
@@ -8735,7 +8740,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 <h2>Where this comes from</h2>
 <p>{f"{e(OWN_CREDIT[credit][0])}. We copy each camera about every 15 minutes" if credit in OWN_CREDIT else f"Camera images from {e(sc.get('credit_full') or credit)}, copied about every 15 minutes"}; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
 {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
-A reading under an image is our own, not {e(credit)}’s; it comes from our image model alone, which says “can’t tell” unless it is sure.
+A reading under an image is our own, not {e(credit)}’s; it comes from our image model alone, which shows no reading unless it is sure.
 Conditions change fast: check the official report right before you drive.</p>
 {odot_disclaimer() if odot else ""}
 """
@@ -9352,7 +9357,7 @@ def build():
 {camread}
 {strip_html(strips.get(p["slug"], []), name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word)}
 {outlook_html(nws, p, now_utc, tz)}
-{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}{cam_credit(credit, copied=True)}{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {theirs(credit)}; most come from our image model alone, which says “can’t tell” unless it is sure." if p.get("read", True) else ""}</p>
+{"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}{cam_credit(credit, copied=True)}{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {theirs(credit)}; most come from our image model alone, which shows no reading unless it is sure." if p.get("read", True) else ""}</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt)}</div>
 <h2>{e(name)} weather</h2>
 {weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)}
