@@ -42,3 +42,15 @@ North Carolina and Tennessee (DriveNC, D57b; NPS for Newfound Gap):
 | MA (MassDOT) | mass.gov "Highway data for developers" + "MassDOT developers data sources": "Any use of the data provided acknowledges acceptance of MassDOT's Developer's License Agreement. (11/13/2009)"; that agreement: "non-exclusive, limited, and revocable rights to use, reproduce, and redistribute the Data"; "Clearly acknowledge MassDOT as the provider"; no MassDOT logos; may end at any time | YES for the listed feeds (credit MassDOT, no logo) | "Data provided by MassDOT"; no logo; no claim of ownership | Through TrafficLand only ("email sales@trafficland.com"): a commercial vendor, cost unknown | GoTime travel times: sign-up form; work zones: free account + key; events: open | Not now (D60e): no road-conditions feed listed; cameras through a sales contact (D24) |
 
 Also seen: CTroads and DriveNC show the same IBI developer page (key, 10 calls/60 s), so a build for either reuses the Wisconsin/Utah client.
+
+## Virginia cameras: the Iteris agreement, read 2026-12-29 (our reading, not legal advice)
+"Video and Traffic Data Sharing/Information Use Agreement, Commercial Entity - End User" (8 pages) and "Attachment A - Attribution Guide v2" (12 pages), emailed by Iteris. NOT SIGNED.
+- Money: no fee named; user pays for own equipment.
+- Allowed: showing data and images free to the public on a website or app, and traffic or travel alerts. Any other purpose needs Iteris's written OK. No sale or passing on to third parties.
+- Ads: expected; the guide requires a "No Endorsement Statement" (8 pt or larger).
+- On every page with a camera: the banner on the image uncovered and readable, the VDOT/511 logo at least 60 px wide linked to 511.VDOT.Virginia.gov, the line "Free Traffic Info at 511.VDOT.Virginia.gov" (10 pt or larger). Data keeps its "data courtesy VDOT 511" tag. No modification except physical format: check small photos keep the banner readable.
+- Not mentioned: saving images, reading them with a model, training on them. "VDOT Traffic Information" includes "any derivative thereof" and VDOT keeps exclusive ownership of it (cl. 16), so our own readings may fall under it.
+- Duties: answer Iteris's concerns within 48 hours; usage reports on request; list of uses kept for the term plus 3 years, open to audit; each side may comment on announcements about the relationship.
+- Risk: user indemnifies Virginia, VDOT and Iteris, legal fees included, no cap (cl. 21, 25); Virginia courts.
+- Term: 1 year, renews itself; user leaves by notice 30 days before renewal; Iteris may end it with 60 days' notice, or suspend a camera any time.
+To ask before signing: keep images and train on them; our reading beside the image and who owns it; who can sign.
