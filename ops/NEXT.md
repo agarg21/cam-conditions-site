@@ -2,7 +2,7 @@
 
 ## Next up
 - Pass pages' top box: an old report no longer hides a worse newer one; NWS warnings and 'no closure reported' now in the box (Dec 29); Lookout's big photo now the view with the most road
-- Store only a sample of bare-road photos, keep all snowy ones: running in test mode, switch on after a day of logs
+- Store only a sample of bare-road photos, keep all snowy ones: test mode keeps ~20% at night, ~50-70% on a stormy day; switch on after the full-day count (Dec 30)
 - East: 7 states asked Dec 28; build New York first once its data access arrives
 - Colorado pages (built, hidden) go live when CDOT says yes
 - Owner labels batch 2 (200 photos), then retrain the model with all 400

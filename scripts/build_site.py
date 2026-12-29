@@ -3725,11 +3725,11 @@ SEVERITY = ("Extreme", "Severe", "Moderate", "Minor")  # NWS's own scale, worst 
 SUDDEN = ("Snow Squall Warning", "Dust Storm Warning", "Flash Flood Warning", "Tornado Warning", "Severe Thunderstorm Warning")
 
 
-def alert_words(nws, now, tz, elev=None):
-    """The alerts at the point, as NWS names them: (in effect now or starting within OUTLOOK_HOURS, starting later), 3 of
-    each at most, worst first, then by start: (["NWS Winter Weather Advisory until 10 PM"], ["NWS High Wind Watch from 4 AM
-    Sun to 4 AM Mon"])."""
-    return tuple([w for w, _ in x] for x in alerts_at(nws, now, tz, elev))
+def alert_words(nws, now, tz, elev=None, cap=3):
+    """The alerts at the point, as NWS names them: (in effect now or starting within OUTLOOK_HOURS, starting later), `cap` of
+    each at most (None = all), worst first, then by start: (["NWS Winter Weather Advisory until 10 PM"], ["NWS High Wind Watch
+    from 4 AM Sun to 4 AM Mon"])."""
+    return tuple([w for w, _ in x] for x in alerts_at(nws, now, tz, elev, cap))
 
 
 HEIGHT_EDGE = 300  # ft: NWS's height is round and its warnings name passes just under it (Sexton Summit, 1,960 ft, "above 2000")
@@ -3788,7 +3788,7 @@ def alert_span(pr, now, tz, elev=None):
     return (bool(start) and start > now + timedelta(hours=OUTLOOK_HOURS), sev, start or now, f"NWS {ev}{alert_height(pr, elev)}{span}", pr.get("what") or "")
 
 
-def alerts_at(nws, now, tz, elev=None):
+def alerts_at(nws, now, tz, elev=None, cap=3):
     """alert_words() with what NWS says about each: ([(words, NWS's "WHAT" paragraph or ""), ...], [...]). A watch is often issued days ahead: "High Wind Watch until 4 AM Mon" under "Next 12 hours" read as
     if it were on now (2026-12-17: all 16 alerts at our points were watches still 24 to 90 hours away)."""
     found, out = ([], []), []
@@ -3799,7 +3799,7 @@ def alerts_at(nws, now, tz, elev=None):
         one = {}
         for *_, words, said in sorted(x):
             one[words] = one.get(words) or said
-        out.append(list(one.items())[:3])
+        out.append(list(one.items())[:cap])
     return tuple(out)
 
 
@@ -6592,7 +6592,9 @@ def warn_line(nws, p, now, tz):
     starting within OUTLOOK_HOURS that cover the pass itself, name and time as the weather part says them, linked to it. Not a
     watch, advisory or statement; not one NWS limits to heights the pass is not at; not a backcountry (avalanche) one. HTML or ''."""
     try:
-        words = alert_words(nws, now, tz, p["elev_ft"])[0]
+        # every alert, not the weather part's 3: NWS ranks watches and backcountry avalanche warnings as high as a warning, and
+        # they sort first by name ("Avalanche", "High Wind Watch"), so a 4th, the Winter Storm Warning, fell off (Q46 P3)
+        words = alert_words(nws, now, tz, p["elev_ft"], cap=None)[0]
     except Exception:
         return ""
     warn = [w for w in words if re.match(r"NWS .*\bWarning\b", w) and "(backcountry)" not in w

@@ -130,6 +130,12 @@ check("backcountry avalanche warning: none", b.warn_line({"alerts": [alert("Aval
 check("warning starting in two days: none", b.warn_line({"alerts": [alert("Winter Storm Warning", hours=60,
                                                                                onset=(NOW + timedelta(hours=40)).isoformat())]}, P, NOW, TZ), "")
 check("two warnings in one line", b.warn_line({"alerts": [alert("Blizzard Warning"), alert("High Wind Warning", hours=4)]}, P, NOW, TZ).count("Warning"), 2)
+# the weather part names 3 alerts; NWS ranks watches and backcountry avalanche warnings as high as a warning and they sort
+# first by name, so a Winter Storm Warning 4th in line was dropped from the box (Q46 P3)
+crowd = [alert("Avalanche Warning", backcountry=True), alert("High Wind Watch"), alert("Wind Chill Watch"), alert("Winter Storm Warning")]
+check("warning 4th behind watches and a backcountry warning: named", b.warn_line({"alerts": crowd}, P, NOW, TZ),
+      '<a href="#weather-h">NWS Winter Storm Warning until 4 PM</a>')
+check("the weather part still names 3", len(b.alert_words({"alerts": crowd}, NOW, TZ, P["elev_ft"])[0]), 3)
 check("no alerts loaded: none", b.warn_line({"alerts": None}, P, NOW, TZ), "")
 check("broken bundle: none", b.warn_line({}, {}, NOW, TZ), "")
 

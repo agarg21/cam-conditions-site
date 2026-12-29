@@ -109,7 +109,7 @@ check("card: alerts kept when the road's alert card is missing", all(n["alerts"]
 
 b.ROAD_NWS["i-90-test"] = {"alerts": [], "n": 5, "of": 5, "old": None}
 _aw = b.alert_words
-b.alert_words = lambda nws, now, tz, elev: (["NWS Winter Storm Warning until 5 AM Wed", "NWS Wind Advisory until 2 PM"], [])
+b.alert_words = lambda nws, now, tz, elev, cap=3: (["NWS Winter Storm Warning until 5 AM Wed", "NWS Wind Advisory until 2 PM"], [])
 h2 = page(CFG)
 check("covered: alerts left to the road's card", seen and all(n["alerts"] == [] for _, n in seen))
 check("covered, alerts at every pass: one pointer under the heading, none per row",
@@ -146,7 +146,7 @@ check("same headline everywhere: said once on top", c6.lower().count("no new sno
 h4 = page(dict(CFG, related=[]))
 b.ROAD_NWS["i-90-test"] = {"alerts": [], "n": 5, "of": 5, "old": None}
 _aw = b.alert_words
-b.alert_words = lambda nws, now, tz, elev: (["NWS Winter Weather Advisory until 4 AM Fri"], [])
+b.alert_words = lambda nws, now, tz, elev, cap=3: (["NWS Winter Weather Advisory until 4 AM Fri"], [])
 h8 = page(dict(CFG, related=[{"slug": "pass-b", "name": "Pass B"}]))
 c8 = h8[at(h8, "Next 12 hours at the pass on"):].split("</section>")[0]
 check("one pass with an alert: the pointer above its headline", at(c8, "Winter Weather Advisory until 4 AM Fri: see the weather alerts above")
