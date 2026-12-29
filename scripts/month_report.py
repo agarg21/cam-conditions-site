@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Month in review: what the official pass reports said at our checks, and where our camera readings differed.
+
+Aggregates only (docs/research/month-<YYYY-MM>.md + .json). Official status rows come from status/<UTC date>.jsonl and
+readings from readings/<UTC date>.jsonl in the private dataset (see drift.py, history.py). Nothing per image is written.
+Time in a state = time from one check to the next, capped at GAP, so outages of ours are not counted.
+A difference between a camera reading and a report is NOT proof the report was wrong: one camera sees one spot and our
+model makes mistakes. The counts say how often a person should look.
+
+Trigger: push ops/month-request.json {"month": "2026-12", "requested": "..."}. Env: HF_TOKEN.
+"""
+import json
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drift  # noqa: E402
+import bakeoff as b  # noqa: E402
+
+GAP = timedelta(minutes=45)
+CHAIN = re.compile(r"chain|traction|\bR-?[123]\b", re.I)
+NOCHAIN = re.compile(r"no chain|not reported|none reported|no restriction|unknown|not in this feed", re.I)
+
+
+def hrs(td):
+    return td.total_seconds() / 3600
+
+
+def main():
+    req = json.load(open(os.path.join(drift.ROOT, "ops", "month-request.json")))
+    y, m = map(int, req["month"].split("-"))
+    a = date(y, m, 1)
+    z = min(date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1), datetime.now(timezone.utc).date())
+    ds = [(a + timedelta(days=i)).isoformat() for i in range((z - a).days + 1)]
+    drift.pull(ds)
+    cfg = json.load(open(os.path.join(drift.ROOT, "config", "passes.json")))
+    plist = cfg if isinstance(cfg, list) else next(v for v in cfg.values() if isinstance(v, list) and v and "slug" in v[0])
+    P = {p["slug"]: p for p in plist}
+    st, seen = defaultdict(list), set()
+    for d in ds:
+        for r in drift.rows(os.path.join(drift.HDIR, f"{d}.jsonl")):
+            if (r["t"], r.get("p")) not in seen:
+                seen.add((r["t"], r.get("p")))
+                st[r.get("p")].append(r)
+    span = hrs(datetime.combine(z + timedelta(days=1), datetime.min.time(), timezone.utc) - datetime.combine(a, datetime.min.time(), timezone.utc))
+    out, lbs, cxs = {}, Counter(), Counter()
+    age_by_state = defaultdict(list)
+    for p, v in st.items():
+        v.sort(key=lambda r: r["_t"])
+        h, ep, prev = Counter(), Counter(), {}
+        for i, r in enumerate(v):
+            dt = min(GAP, v[i + 1]["_t"] - r["_t"]) if i + 1 < len(v) else timedelta(minutes=15)
+            lv, txt = r.get("lv") or "unknown", " ".join(str(r.get(k) or "") for k in ("lb", "cx", "ch"))
+            lbs[(P.get(p, {}).get("state"), r.get("lb"))] += 1
+            cxs[(P.get(p, {}).get("state"), str(r.get("cx") or r.get("ch"))[:60])] += 1
+            fl = {"seen": True, lv: True, "chains": bool(CHAIN.search(txt) and not NOCHAIN.search(str(r.get("cx") or r.get("ch") or "")))}
+            for k, on in fl.items():
+                if on:
+                    h[k] += hrs(dt)
+                    if not prev.get(k):
+                        ep[k] += 1
+                prev[k] = on
+            for k in ("closed", "snowice", "clear", "caution", "unknown"):
+                if k != lv:
+                    prev[k] = False
+            up = drift.up_time(r)
+            if up:
+                age_by_state[P.get(p, {}).get("state")].append(max(0, hrs(r["_t"] - up)))
+        out[p] = {"state": P.get(p, {}).get("state"), "name": P.get(p, {}).get("name"), "route": P.get(p, {}).get("route"), "checks": len(v),
+                  "first": v[0]["t"], "hours": {k: round(x, 1) for k, x in h.items()}, "episodes": {k: ep[k] for k in ("closed", "chains", "snowice")}}
+    # camera v report
+    cam = {"by_state": defaultdict(Counter), "by_pass": defaultdict(Counter), "runs": Counter()}
+    streak = defaultdict(list)
+    reads = [r for d in ds for r in drift.rows(os.path.join(drift.RDIR, f"{d}.jsonl"))]
+    reads.sort(key=lambda r: r["_t"])
+    for r in reads:
+        we, k = b.collapse_v2(r.get("s")), float(r.get("k") or 0)
+        if we not in ("bare", "snow") or k < drift.SHOW_K:
+            continue
+        c = [s for s in st.get(r.get("p"), []) if abs(s["_t"] - r["_t"]) <= drift.PAIR_GAP]
+        if not c:
+            continue
+        s = min(c, key=lambda s: abs(s["_t"] - r["_t"]))
+        off = drift.official(s.get("road"))
+        up = drift.up_time(s)
+        age = hrs(r["_t"] - up) if up else None
+        band = "no time" if age is None else "<=2h" if age <= 2 else "2-6h" if age <= 6 else "6-12h" if age <= 12 else ">12h"
+        key = f"cam {we} / report {off}"
+        cam["by_state"][P.get(r["p"], {}).get("state")][(key, band)] += 1
+        cam["by_pass"][r["p"]][key] += 1
+        g = streak[(r["p"], r.get("c"))]
+        if g and g[-1]["k"] == key and r["_t"] - g[-1]["z"] <= timedelta(hours=5):
+            g[-1]["z"] = r["_t"]; g[-1]["n"] += 1
+        else:
+            g.append({"k": key, "a": r["_t"], "z": r["_t"], "n": 1})
+    ev = Counter()
+    for g in streak.values():
+        for x in g:
+            if x["k"] in ("cam snow / report bare", "cam bare / report snow"):
+                ev[(x["k"], "1 reading" if x["n"] == 1 else "2" if x["n"] == 2 else "3+")] += 1
+    L = [f"# {req['month']}: official pass reports at our checks, and our cameras", "",
+         f"Made {datetime.now(timezone.utc):%Y-%m-%d %H:%MZ} by scripts/month_report.py, {ds[0]} to {ds[-1]} (UTC days). Aggregates only. {__doc__.split('per image is written.')[1].split('Trigger')[0].strip()}", "",
+         "## Per pass (hours at our checks; episodes = times it began)", "", "| pass | state | from | hours seen | closed h (times) | chains h (times) | snow/ice h | caution h | clear h | no report h |", "|---|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for p, x in sorted(out.items(), key=lambda q: -(q[1]["hours"].get("closed", 0) * 100 + q[1]["hours"].get("chains", 0) + q[1]["hours"].get("snowice", 0))):
+        h = x["hours"]
+        L.append(f"| {p} | {x['state']} | {x['first'][:10]} | {h.get('seen', 0):.0f} | {h.get('closed', 0):.1f} ({x['episodes']['closed']}) | {h.get('chains', 0):.1f} ({x['episodes']['chains']}) | {h.get('snowice', 0):.0f} | {h.get('caution', 0):.0f} | {h.get('clear', 0):.0f} | {h.get('unknown', 0):.0f} |")
+    L += ["", f"Calendar hours in the window: {span:.0f}.", "", "## Age of the official report at each check (hours since its own update time)", "", "| state | checks with a time | median | 75% | 90% | over 6 h | over 12 h |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for s, v in sorted(age_by_state.items(), key=lambda q: str(q[0])):
+        v.sort(); n = len(v)
+        L.append(f"| {s} | {n} | {v[n//2]:.1f} | {v[n*3//4]:.1f} | {v[n*9//10]:.1f} | {sum(x > 6 for x in v)/n:.0%} | {sum(x > 12 for x in v)/n:.0%} |")
+    L += ["", "## Confident camera readings (k >= 0.7) against the report at the same check", "", "| state | pair | report age | readings |", "|---|---|---|---:|"]
+    for s, c in sorted(cam["by_state"].items(), key=lambda q: str(q[0])):
+        for (k, bnd), n in sorted(c.items()):
+            L.append(f"| {s} | {k} | {bnd} | {n} |")
+    L += ["", "Stretches on one camera where readings and report differ (readings in a row):", ""] + [f"- {k}, {n}: {c}" for (k, n), c in sorted(ev.items())]
+    L += ["", "| pass | cam snow / report bare | cam bare / report snow | same |", "|---|---:|---:|---:|"]
+    for p, c in sorted(cam["by_pass"].items(), key=lambda q: -(q[1]["cam snow / report bare"])):
+        L.append(f"| {p} | {c['cam snow / report bare']} | {c['cam bare / report snow']} | {c['cam snow / report snow'] + c['cam bare / report bare']} |")
+    L += ["", "## Wording seen (to check the rules above)", ""] + [f"- {s}: {t} ({n})" for (s, t), n in lbs.most_common(70)] + ["", "Chain answers:", ""] + [f"- {s}: {t} ({n})" for (s, t), n in cxs.most_common(45)]
+    od = os.path.join(drift.ROOT, "docs", "research")
+    open(os.path.join(od, f"month-{req['month']}.md"), "w").write("\n".join(L) + "\n")
+    json.dump(out, open(os.path.join(od, f"month-{req['month']}.json"), "w"), indent=1)
+    print("\n".join(L[:12]))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,31 @@
+name: Month in review
+
+on:
+  push:
+    branches: [main]
+    paths: ['ops/month-request.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: month
+  cancel-in-progress: false
+
+jobs:
+  month:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet huggingface_hub
+      - name: Report (aggregates only)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python3 scripts/month_report.py
+      - name: Commit
+        run: |
+          git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
+          git add docs/research/
+          git commit -m "Month in review" || exit 0
+          git pull --no-rebase -q && git push
