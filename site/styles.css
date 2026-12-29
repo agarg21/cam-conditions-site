@@ -163,6 +163,14 @@ p, li { max-width: var(--w-read); }
 .outlook__said { display: block; margin: var(--s-1) 0 0; overflow-wrap: anywhere; }
 .outlook__lines { margin: var(--s-2) 0 0; padding-left: var(--s-5); }
 .outlook__lines li { margin: var(--s-1) 0; }
+/* road pages: one row per pass (road_fc_html) */
+.outlook__rows { list-style: none; margin: var(--s-2) 0 0; padding: 0; }
+.outlook__rows li { padding: var(--s-2) 0; border-top: 1px solid var(--c-line); }
+.outlook__rows li:first-child { border-top: 0; padding-top: 0; }
+.outlook__pass, .outlook__row-label, .outlook__row-line, .outlook__row-aside { display: block; }
+.outlook__row-label { font-weight: 700; }
+.outlook__pass a { white-space: nowrap; }
+.outlook__row-aside { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
 .outlook__meta { margin: var(--s-2) 0 0; font-size: var(--t-xs); color: var(--c-asphalt-muted); }
 .cam__reading { font-weight: 600; }
 /* Webcam-first pass pages (Q38): official status in one line, the summit camera large, then every camera in road order */

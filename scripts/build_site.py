@@ -4303,6 +4303,82 @@ def road_alerts_html(c, road, now, tz, spots="our cameras and pass pages", above
             f'doesn’t change the {above} above.</p></section>')
 
 
+ROAD_FC_MAX = 4  # pass forecasts on one road page (I-5 Oregon has 4)
+ROAD_FC_SKIP = ("Snow level ", "Above freezing: ", "Chance of rain or snow: ", "Dry: ")  # the pass page has them; never a hazard
+
+
+def road_fc_html(c, now, tz, road):
+    """Q46 follow-up (persona 'leaving tomorrow', road steps 1 and 2b): a report-list road page had no forecast at all. One row
+    per pass page on the road (config "related", road order, up to ROAD_FC_MAX) from the same outlook() as the pass page: its
+    headline (one shared headline when every pass has the same), every line that names a hazard (alerts, new snow, freezing rain,
+    ice, fog), then what comes after the window, the height NWS's numbers are for, and a link to the pass page's 7-day forecast.
+    Only the snow level, 'above freezing' and chance-of-precipitation lines stay on the pass page. When road_alerts_html() covered
+    every place, the alerts are said there once and a row only points to them, as on the Caltrans pages. '' without a pass page."""
+    same = re.compile(rf" \({re.escape(c.get('route', ''))}\)$")  # 'Lookout Pass (I-90)' under 'the passes on I-90'
+    rel = [dict(PASS_BY_SLUG[x["slug"]], short=same.sub("", x.get("name") or PASS_BY_SLUG[x["slug"]]["name"]))  # the road page's name
+           for x in c.get("related") or [] if x.get("slug") in PASS_BY_SLUG][:ROAD_FC_MAX]
+    if not rel:
+        return ""
+    got = ROAD_NWS.get(c["slug"])
+    along = bool(got) and got["alerts"] is not None and got["n"] == got["of"]
+    rows, ups, old = [], [], []
+    for p in rel:
+        nws = weather.bundle(p["lat"], p["lon"], now)
+        here = []
+        if along:
+            if nws.get("alerts"):  # current alerts at this pass: named in the card above, pointed to here
+                now_w, _ = alert_words(nws, now, tz, p["elev_ft"])
+                here = [f"{now_w[0]}{f' and {len(now_w) - 1} more' if len(now_w) > 1 else ''}: see the weather alerts above."] if now_w else []
+            nws = {**nws, "alerts": [], "old": {k: v for k, v in nws["old"].items() if k != "alerts"}}
+        o = outlook(nws, p["elev_ft"], now, tz)
+        link = f'<a href="/passes/{e(p["slug"])}/#forecast" aria-label="{e(p["short"])} 7-day forecast">7-day forecast</a>'
+        head = f'<span class="outlook__pass"><strong>{e(p["short"])}</strong>, {p["elev_ft"]:,} ft \u00b7 {link}</span>'
+        if not o:
+            nws_link = f"https://forecast.weather.gov/MapClick.php?lat={p['lat']:.4f}&lon={p['lon']:.4f}"
+            rows.append((None, head, here, ["The NWS forecast for these hours did not load at our last check."], [], nws_link))
+            continue
+        label, lines, updated = o
+        if updated:
+            ups.append(updated)
+            old += [t for k, t in nws["old"].items() if k != "periods"]
+        later = [x for x in lines if x.startswith((LATER, AHEAD, AFTER))]
+        now_l = [x for x in lines if x not in later and not x.startswith(ROAD_FC_SKIP)]
+        high = height_words(nws, p["elev_ft"], "the pass") if updated else ""
+        rows.append((label.rstrip("."), head, here, now_l, later + ([f"These numbers are for {high}."] if high else []), None))
+    labels = {r[0] for r in rows}
+    one = len(rel) == 1
+    shared = len(labels) == 1 and None not in labels  # one headline for every pass: said once, large, as on the pass page
+    all_here = not one and all(r[2] for r in rows)  # every pass has an alert the card above lists: one pointer, not one per row
+    one_here = one and shared and rows[0][2]  # one pass with an alert: the pointer above its headline, as the pass page leads with it
+    if one_here:
+        rows[0] = rows[0][:2] + ([],) + rows[0][3:]
+    body = ""
+    for label, head, here, now_l, aside, nws_link in rows:
+        top = "" if shared or label is None else f'<span class="outlook__row-label">{e(label)}.</span>'
+        lines_h = "".join(f'<span class="outlook__row-line">{e(x)}</span>' for x in ([] if all_here else here))  # an alert first
+        lines_h += top + "".join(f'<span class="outlook__row-line">{e(x)}</span>' for x in now_l)
+        if nws_link:
+            lines_h += f'<span class="outlook__row-line"><a href="{nws_link}">See NWS</a>.</span>'
+        aside_h = "".join(f'<span class="outlook__row-aside">{e(x)}</span>' for x in aside)
+        body += f"<li>{head}{lines_h}{aside_h}</li>"
+    many = "" if one else ("At both passes: " if len(rows) == 2 else f"At all {len(rows)} passes: ")
+    lab = next(iter(labels)) if shared else ""
+    lab = lab[:1].lower() + lab[1:] if many and not lab.startswith("NWS") else lab
+    lead = "".join(f'<p class="outlook__row-line">{e(x)}</p>' for x in (one_here or [])) + (
+        f'<p class="outlook__label">{many}{e(lab)}</p>' if shared else "") + (
+        f'<p class="outlook__row-line">NWS alerts at every pass: see the weather alerts above.</p>' if all_here else "")
+    lo, hi = (old_time(min(ups), now, tz), old_time(max(ups), now, tz)) if ups else ("", "")
+    when = (f", updated {lo}" if lo == hi else f", updated {lo} to {hi}") if ups else ""
+    copy = f" NWS did not answer at this check: some of this is what it gave us at {old_time(min(old), now, tz)}." if old else ""
+    where = "the pass" if one else "the passes"
+    return (f'<section data-nosnippet class="outlook" aria-label="Next {OUTLOOK_HOURS} hours, NWS forecast at {where} on {e(road)}">'
+            f'<h2 class="outlook__ask">Next {OUTLOOK_HOURS} hours at {where} on {e(road)}</h2>{lead}'
+            f'<ul class="outlook__rows">{body}</ul>'
+            f'<p class="outlook__meta">National Weather Service forecast for {"the pass" if one else "each pass"}{when}'
+            f'. Times are {now.astimezone(tz).strftime("%Z")}.{copy} '
+            f'A forecast, not a road report: it doesn’t change the road report above.</p></section>')
+
+
 # state code -> weather.statewide() for the hubs that carry a statewide road report (HUB_STATES), set by build(). Until 2026-12-17
 # /states/montana/ listed 459 road sections and said nothing of the Winter Storm Warning for its western passes.
 STATE_NWS = {}
@@ -7930,7 +8006,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
                 route_line=f'<p class="route-line">{shield(c["route"])}<span>{e(c["route"])} across {stname}, {e(c["between"])}</span></p>',
                 status=simple_box, cams=cams, none_html="" if cams else cam_html, name=f"{short} {stname}", route=c["route"],
                 order=order_w, fetched=fetched, tz=tz, credit_line=cam_credit(ag["cams"], copied=True),
-                weather=road_alerts_html(c, f'{c["short"]} in {stname}', fetched, tz),
+                weather=road_alerts_html(c, f'{c["short"]} in {stname}', fetched, tz) + road_fc_html(c, datetime.now(timezone.utc), tz, short),
                 folds=[("sections", f'{e(short)} road {"conditions" if noun == "segments" else "reports"} by section{f" ({len(segs)})" if segs else ""}',
                         f'<ul class="segments">{seg_html}</ul><p class="note">{direction}. Every {ag["reports"]} on {e(c["route"])}, wording from '
                         f'<a href="{link}">{dot}</a>, checked {asked}.{data_credit(dot)}{" " + e(c["scope_note"]) if c.get("scope_note") else ""} Wording as published by {ag["agency"]}.</p>'),
