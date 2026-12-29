@@ -1,0 +1,23 @@
+# Reports section (draft plan; owner 2026-12-29 11:14 ET: "We can draft the report. Where will we put it in our website? ... I think we can report on tech things as well")
+
+## Where
+`/reports/` ("Reports"), linked from the home page and every footer, plus one line on the pass pages a report names. One page per report, no posting schedule, not a blog: publish only when there is a finding.
+First: /reports/mountain-passes-december-2026/ with a CSV of the per-pass figures. Draft doc: https://claude.ai/artifact/EKMqcZP7YqscGAEXjHs468 (private to the owner). Figures: docs/research/month-2026-12.{md,json} by scripts/month_report.py.
+Publish after 2027-01-01 with the whole month (a Sierra blizzard runs to Jan 2). Nothing is published or sent before the owner's OK.
+
+## Report 1: December on the passes
+Checked against local news on 12-29: Donner 12-26, I-84 12-21 and 12-26, US 26 12-21. Open: where on US 26 the 12-21 closure was; which closures "on the same highway" to leave out.
+
+## Report 2: How a small model learned to read road cameras (teacher v student)
+Teacher labels came from Claude; the student copies them on a small image model. Known so far: 96% agreement with the teacher on unseen passes, but on 200 hand-picked hard photos the owner agreed with the site 58%;
+no photo he called snowy was shown as bare (0 of 62), 37 of 106 bare ones were shown as snow or partly. So agreement with a teacher is not accuracy: that is the story.
+Needs 1,000 human labels, most of them a RANDOM draw (batches 1 and 2 were picked to be hard, so they can't give an accuracy figure). Plan: batch 2 (200, waiting) -> batch 3 (report v camera cases, below) -> batches 4-5 random.
+Then score teacher models, the student and the pages' rules on the same photos, per class, with ranges. Costs API credit (last time about $2.60 per 1,000 photos for one model); ask the owner first.
+Prior work to cite: University at Albany + NYSDOT, 81.5% on unseen cameras (arXiv 2510.06440); Clear Roads synthesis 24-S1 on automating road reports; Iowa DOT TPF-4(435).
+
+## Report 3: When cameras and road reports differ
+December, confident readings, firm wording only (bare v snow; "in places" left out), WA+OR+ID+MT: 3,086 pairs, 2,923 the same (95%), 163 differ: 139 camera snow / report bare, 24 camera bare / report snow. By state same: WA 99%, OR 96%, ID 94%, MT 92%.
+This does NOT say the reports were wrong 163 times: (1) our model over-calls snow; (2) one camera sees one spot; (3) the site holds back some lone snow calls when a fresh report says dry (D36), so the pairs are not a fair sample.
+Do: a person looks at the 163 (batch 3) without seeing either answer, plus as many random matching cases, using readings before the hold-back rule. Publish only what that supports.
+Tone: we ask 11 agencies for access now. Write it as "how cameras can help crews between reports", show states the result first, no ranking of states by error.
+Report age at our checks (median hours): OR 2.4, WA 2.5, ID 5.8, UT 1.4 (from 12-25); MT and CA give no time. Age is not error.
