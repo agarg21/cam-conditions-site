@@ -1,7 +1,7 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- Pass pages' top box now says how old the official report is; photos no longer say 'can't tell' (Dec 29). Next: weather card should say when tonight's snow starts
+- Weather card now says when snow is possible after the next 12 hours, e.g. 'from around 4 AM Wednesday' (Dec 29). Next: compare section reach with the plan table (Jan 5)
 - Store only a sample of bare-road photos, keep all snowy ones: test mode keeps ~20% at night, ~50-70% on a stormy day; switch on after the full-day count (Dec 30)
 - East: 7 states asked Dec 28; build New York first once its data access arrives
 - Colorado pages (built, hidden) go live when CDOT says yes
