@@ -6084,8 +6084,9 @@ def camread_html(p, rows, cams, fetched, tz, credit):
         r = latest.get(c["cam"])
         if r and (fetched - r["_t"]).total_seconds() <= CALM:
             caps[c["cam"]] = (f"Our reading at {hm(r['_t'])}: " + (LANE_WORDS[r["s"]] if confident(r) else "can't tell"))
-        elif dark and c["cam"] in p.get("read_cams", read_cams.READ_CAMS):  # Q38: cameras we never read get no caption
-            caps[c["cam"]] = "Too dark for our reading"
+        elif dark and c["cam"] in p.get("read_cams", read_cams.READ_CAMS) and not old_cls(c, fetched):  # Q38: cameras we never read get no caption
+            caps[c["cam"]] = "Too dark for our reading"  # an old image is not read because it is old: its age line says so
+            # (Lolo Pass 2026-12-29: a photo stuck since 8:25 AM, daylight, captioned 'Too dark' at midnight)
     sure = [r for r in now_rows if confident(r)]
     lines = []
     if sure:
@@ -6110,10 +6111,10 @@ def camread_html(p, rows, cams, fetched, tz, credit):
     else:
         read_at = ""
         cls = "is-unknown"
-        head = ("No camera image to read right now" if not cams else
-                "Too dark for a camera reading" if dark else "Can’t tell from cameras right now")
         read_set = [c for c in cams if c["cam"] in p.get("read_cams", read_cams.READ_CAMS)]
-        stuck = not dark and bool(read_set) and all(old_cls(c, fetched) for c in read_set)
+        stuck = bool(read_set) and all(old_cls(c, fetched) for c in read_set)  # day or night: old images are why we don't read
+        head = ("No camera image to read right now" if not cams else
+                "Too dark for a camera reading" if dark and not stuck else "Can’t tell from cameras right now")
         clear = [r for r in rows if confident(r)]
         recent = [r for r in latest.values() if confident(r) and (fetched - r["_t"]).total_seconds() <= CALM]
         if recent and not dark:
@@ -6138,7 +6139,7 @@ def camread_html(p, rows, cams, fetched, tz, credit):
             lines.append(f"The newest image we get is more than {OLD_IMG_MIN} minutes old, so we don’t read it."
                          if len(read_set) == 1 else
                          f"The newest images we get are more than {OLD_IMG_MIN} minutes old, so we don’t read them.")
-        if dark and cams:
+        if dark and cams and not stuck:  # old images: no promise of a reading at first light (reviewer P3 2026-12-29)
             lines.append("Next reading after first light.")
     # trend, for drivers arriving later
     groups = {}
@@ -6304,7 +6305,7 @@ def webcam_caps(p, rows, cams, fetched, tz, caps):
         r = latest.get(c["cam"])
         if r and 0 <= (fetched - r["_t"]).total_seconds() <= WEBCAM_FRESH:
             caps[c["cam"]] = f"Our reading at {hm(r['_t'])}: " + (LANE_WORDS[r["s"]] if confident(r) else "can't tell")
-        elif dark:
+        elif dark and not old_cls(c, fetched):  # an old image: its age line says why there is no reading
             caps[c["cam"]] = "Too dark for our reading"
     return caps
 
@@ -6530,7 +6531,10 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
         label = lambda c: c["title"]
     credit_line = cam_credit(credit, copied=True)
     strip_sec = "" if none_html or one else small_cams_html(near, n_all, name, p["route"], fetched, tz, label, credit_line)
-    dl = None if same_stuck_photo(stuck, daylight) else daylight
+    # every camera old (Lolo Pass 2026-12-29: both Idaho 511 views the same daylight photo for 16 h): the summit photo still leads,
+    # so its own daylight copy is not offered again as 'the last daylight photo'
+    frozen = stuck or (image_time(big) if big is not None and big is lead and old_cls(big, fetched) and not big.get("stale_t") else None)
+    dl = None if same_stuck_photo(frozen, daylight) else daylight
     photos = (daylight_html(dl, name, short_credit, tz, fetched, lead_word)
               + strip_html(strip, name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word))
     night = (f'<p class="note"><a href="#photos">See the last daylight photo</a></p>' if dl and big else "")

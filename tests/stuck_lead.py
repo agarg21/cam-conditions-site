@@ -65,5 +65,24 @@ check("daylight copied before the photo froze: shown", b.same_stuck_photo((t, Fa
 check("not stuck: daylight shown", b.same_stuck_photo(None, ("/d.jpg", 640, 360, NOW, True)), False)
 check("stuck, no daylight copy: nothing to leave out", b.same_stuck_photo(lm_stuck, None), False)
 
+# an old image is not read because it is old, day or night: never captioned 'Too dark' (Lolo Pass 2026-12-29 ~08:15Z: a daylight
+# photo stuck since 8:25 AM PST, at midnight, said 'Too dark for our reading'); a current image at night still is
+lolo = {"slug": "lolo-pass", "lat": 46.63496, "lon": -114.57963, "read_cams": [0, 1]}
+MID = datetime(2026, 12, 29, 8, 16, tzinfo=timezone.utc)  # 00:16 PST
+old0 = {"cam": 0, "title": "US 12 at Lolo Pass", "since": (MID - timedelta(hours=15, minutes=51)).isoformat()}
+old1 = {"cam": 1, "title": "Lolo Pass, second view", "since": (MID - timedelta(hours=15, minutes=51)).isoformat()}
+html, caps = b.camread_html(lolo, [], [old0, old1], MID, ZoneInfo("America/Los_Angeles"), "Idaho 511")
+check("old images at night: no 'Too dark' caption", caps, {})
+check("old images at night: block says why, not 'too dark'", "Too dark" not in html and "more than 30 minutes old" in html, True)
+check("old images at night: no 'after first light' promise", "first light" in html, False)
+now0 = {"cam": 0, "title": "US 12 at Lolo Pass", "lm": (MID - timedelta(minutes=5)).isoformat()}
+html, caps = b.camread_html(lolo, [], [now0, old1], MID, ZoneInfo("America/Los_Angeles"), "Idaho 511")
+check("current image at night: 'Too dark' kept; old one none", caps, {0: "Too dark for our reading"})
+check("one current image at night: block 'Too dark'", "Too dark for a camera reading" in html, True)
+check("webcam_caps: current never-read camera at night keeps 'Too dark'", b.webcam_caps(dict(lolo, read_cams=[1]), [], [now0, old1], MID,
+                                                                  ZoneInfo("America/Los_Angeles"), {}), {0: "Too dark for our reading"})
+check("webcam_caps: old image at night, no caption", b.webcam_caps(dict(lolo, read_cams=[0]), [], [now0, old1], MID,
+                                                                  ZoneInfo("America/Los_Angeles"), {}), {})
+
 print("all right" if not fails else f"{fails} wrong")
 sys.exit(1 if fails else 0)

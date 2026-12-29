@@ -57,13 +57,17 @@ def report(road, restrictions=(), age_h=0.3):
     return st
 
 
-def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=False, one=False, stuck=False):
+def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=False, one=False, stuck=False, all_old_h=None, dl_h=3):
     p = {"slug": "test-pass", "name": "Test Pass", "route": "I-90", "state": "WA", "elev_ft": 3022, "between": "North Bend and Ellensburg",
          "lat": 47.42, "lon": -121.41, "webcam": {"lead": 0}, "official_url": "https://wsdot.wa.gov/travel/passes/snoqualmie"}
     p["cams"] = [{"title": f"I-90 at MP {50 + i}: Place {i}", "mp": 50 + i, "image": f"https://example.org/{i}.jpg"} for i in range(1 if one else n_cams)]
     cams = [] if refused or no_image else [cam(i, 50 + i) for i in range(len(p["cams"]))]
     if stuck and cams:
         cams[0]["lm"] = (NOW - timedelta(hours=9)).isoformat()
+    if all_old_h and cams:  # every camera the same photo for hours (Lolo Pass 2026-12-29): first copy `all_old_h` ago, no agency time
+        for c in cams:
+            c.pop("lm")
+            c["since"] = (NOW - timedelta(hours=all_old_h)).isoformat()
     st = report("Bare and wet") if st == "ok" else st
     level = b.classify(st)
     ans = {q: a for q, a, _ in b.answers(st, level, "WA")[0]}
@@ -82,7 +86,7 @@ def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=Fals
     if refused:
         lead_html = none_html
     site = lambda c: c["title"].split(": ", 1)[-1]
-    dl = (f"/daylight/test-pass.jpg", 640, 360, NOW - timedelta(hours=3), True) if night else None
+    dl = (f"/daylight/test-pass.jpg", 640, 360, NOW - timedelta(hours=dl_h), True) if night else None
     return b.simple_pass_body(
         p=p, name="Test Pass", one=one, trail=[("All passes", "/"), ("Test Pass", None)], st=st, level=level, tz=TZ, ans=ans, last=None,
         late=None, nxt=[], lead=lead, rest=rest, stuck=stuck_t, stuck_cam=cams[0] if stuck_t else None, lead_html=lead_html, none_html=none_html,
@@ -163,6 +167,15 @@ stuck = page(stuck=True)
 check("stuck summit camera: note, then the nearest current camera large",
       "so we don’t show it" in stuck and 0 <= at(stuck, "so we don’t show it") < at(stuck, "cam--lead") < at(stuck, "camstrip"))
 check("stuck: that camera is not repeated in the strip", "Place 1" not in stuck.split('class="camstrip"')[1].split("</section>")[0])
+
+# every camera old (Lolo Pass 2026-12-29: both Idaho 511 views one daylight photo for 16 h, no camera current): the summit photo
+# still leads, and its own daylight copy is not offered again as 'the last daylight photo'
+frozen = page(night=True, all_old_h=16, dl_h=8)
+check("all cameras old: the old summit photo still leads", "cam--lead" in frozen and "so we don’t show it" not in frozen)
+check("all cameras old: no 'See the last daylight photo' for the same photo", "See the last daylight photo" not in frozen
+      and "Dark now: last daylight view" not in frozen)
+earlier = page(night=True, all_old_h=16, dl_h=17)
+check("all cameras old: a different, earlier daylight photo is still offered", 'href="#photos">See the last daylight photo' in earlier)
 
 # reviewer P0 (2026-12-29): a second module-level def of the same name silently replaced history_html's cam_strip_html
 src = open(os.path.join(ROOT, "scripts", "build_site.py")).read()
