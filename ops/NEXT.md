@@ -1,7 +1,7 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- Pass pages' top box: an old report no longer hides a worse newer one; NWS warnings and 'no closure reported' now in the box (Dec 29); Lookout's big photo now the view with the most road
+- Pass pages' top box now says how old the official report is; photos no longer say 'can't tell' (Dec 29). Next: weather card should say when tonight's snow starts
 - Store only a sample of bare-road photos, keep all snowy ones: test mode keeps ~20% at night, ~50-70% on a stormy day; switch on after the full-day count (Dec 30)
 - East: 7 states asked Dec 28; build New York first once its data access arrives
 - Colorado pages (built, hidden) go live when CDOT says yes
