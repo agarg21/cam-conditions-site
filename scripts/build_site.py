@@ -6507,6 +6507,7 @@ def stuck_note(stuck, lead_word, credit, url, tz, fetched, k=2):
 
 # Q46 / OWNER D64 (docs/plan/pass-page-simpler.md): the simpler pass page, on every webcam pass page.
 SIMPLE = os.environ.get("CN_SIMPLE", "1") == "1"  # released 2026-12-29 (CN_SIMPLE=0 builds the old layout)
+PICK_FRESH_MIN = 15  # a config "pick" ranks views only this fresh (one 15-minute build later still under OLD_IMG_MIN)
 STRIP_CAMS = 3  # small photos beside the newest summit photo; the rest are in the 'All cameras' fold
 
 
@@ -6638,7 +6639,10 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     # equally near (one weather station's views): the config's "pick" order (lower first: the view showing the most road; Lookout's
     # MDT close-up 'roadway' led by being newest, owner check 2026-12-29), then newest first
     pick = lambda c: (int(p["cams"][c["cam"]].get("pick", 99)) if isinstance(c.get("cam"), int) and c["cam"] < len(p["cams"]) else 99)
-    pool = sorted(rest, key=lambda c: (not cur(c), dist(c), pick(c), newest(c)))
+    # the pick only among views at most PICK_FRESH_MIN old: an older picked view turned 'Old image' on top before the next build
+    # (live 2026-12-29 15:5xZ: MDT's 'looking west' 29 min old at the build, 38 min when read)
+    fresh = lambda c: bool(image_time(c)[0]) and fetched - image_time(c)[0] <= timedelta(minutes=PICK_FRESH_MIN)
+    pool = sorted(rest, key=lambda c: (not cur(c), dist(c), not fresh(c), pick(c), newest(c)))
     big_html, big = lead_html, lead
     # an old copy of the summit camera (D37b: Idaho 511 refusing us) gives up the top to a current camera of the same pass and
     # joins the small photos (Lookout Pass: MDT's Montana-side cameras, 2026-12-29); a missing one keeps its note above it
@@ -6659,7 +6663,7 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     else:
         copy = False
     others = [c for c in ([lead] if copy else []) + rest if c is not big]
-    near = sorted(sorted(others, key=lambda c: (not cur(c), dist(c), pick(c), newest(c)))[:STRIP_CAMS],
+    near = sorted(sorted(others, key=lambda c: (not cur(c), dist(c), not fresh(c), pick(c), newest(c)))[:STRIP_CAMS],
                   key=lambda c: (c.get("mp") is None, c.get("mp") or 0))
     n_all = len(p["cams"])
     names = [site(c) for c in near] + ([site(big)] if big else [])

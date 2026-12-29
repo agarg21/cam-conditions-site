@@ -127,13 +127,18 @@ check("Idaho current: 'summit camera above' in the fold note", "summit camera ab
 # near current cameras the lowest pick leads and fills the strip first; an old picked view never beats a current one
 P_saved = P
 P = dict(P, cams=P["cams"][:2] + [dict(q, pick=k) for q, k in zip(P["cams"][2:], [1, 9, 3, 9, 2])])
-pk = page(copies)  # roadway newest (3 min), looking west 20 min old: looking west still current (< 30 min) and picked first
-check("pick: looking west (pick 1, 20 min) leads over the newer roadway close-up (3 min)", "looking west" in lead_fig(pk))
+pk = page([rec(0, copy=True), rec(1, copy=True), rec(2, mins=10)] + [rec(i, mins=3) for i in range(3, 7)])
+check("pick: looking west (pick 1, 10 min) leads over the newer roadway close-up (3 min)", "looking west" in lead_fig(pk))
 pk_strip = pk.split('class="camstrip"')[1].split("</section>")[0]
 check("pick: strip shows overpass (2) and looking east (3) before the unpicked views",
       "overpass" in pk_strip and "looking east" in pk_strip and "east corner" not in pk_strip and pk_strip.count("cam--small") == 3)
 old_w = page([rec(0, copy=True), rec(1, copy=True), rec(2, mins=50)] + [rec(i, mins=3) for i in range(3, 7)])
 check("pick: an old picked view (50 min) never leads over a current one", "looking west" not in lead_fig(old_w) and "overpass" in lead_fig(old_w))
+# reviewer-free live catch 2026-12-29: a picked view 29 min old at the build read 'Old image' on top; only views <= 15 min are ranked
+stale_w = page([rec(0, copy=True), rec(1, copy=True), rec(2, mins=29)] + [rec(i, mins=12) for i in range(3, 7)])
+check("pick: a 29-min picked view gives the top to a fresh one (overpass, pick 2, 12 min)", "overpass" in lead_fig(stale_w))
+fresh_w = page([rec(0, copy=True), rec(1, copy=True), rec(2, mins=14)] + [rec(i, mins=1) for i in range(3, 7)])
+check("pick: a 14-min picked view still leads over 1-min ones", "looking west" in lead_fig(fresh_w))
 P = P_saved
 check("no pick: unchanged (newest leads)", "roadway" in lead_fig(page(copies)))
 
