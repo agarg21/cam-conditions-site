@@ -23,11 +23,57 @@ import bakeoff as b  # noqa: E402
 GAP = timedelta(minutes=45)
 CHAIN = re.compile(r"chain|traction|\bR-?[123]\b", re.I)
 MUST = re.compile(r"required|\bR-?[123]\b|held for chains", re.I)
+MILES_AWAY = re.compile(r"\b\d+ mi (north|south|east|west) of\b")  # the same pattern as reports_page.MILES_AWAY
+LEVELS = ("closed", "closed_away", "snowice", "clear", "caution", "unknown")
 NOCHAIN = re.compile(r"no chain|not reported|none reported|no restriction|unknown|not in this feed", re.I)
 
 
 def hrs(td):
     return td.total_seconds() / 3600
+
+
+def away(r):
+    """A 'closed' check whose words put the closure miles from the pass on the same highway ('I-5 closed southbound 17 mi south of
+    Stage Road Pass', wa_alerts.label() past SUMMIT_MI): the road was closed elsewhere, not at the pass."""
+    return (r.get("lv") or "") == "closed" and bool(MILES_AWAY.search(str(r.get("lb") or "")))
+
+
+def tally(v):
+    """One pass's checks (sorted by time) -> hours per state, episodes (times each began) and closures.
+    A closure miles away counts as 'closed_away', never 'closed': the pass's own closed hours are only closures at the pass."""
+    h, ep, prev = Counter(), Counter(), {}
+    for i, r in enumerate(v):
+        dt = min(GAP, v[i + 1]["_t"] - r["_t"]) if i + 1 < len(v) else timedelta(minutes=15)
+        lv, txt = r.get("lv") or "unknown", " ".join(str(r.get(k) or "") for k in ("lb", "cx", "ch"))
+        if away(r):
+            lv = "closed_away"
+        fl = {"seen": True, lv: True, "chains": bool(CHAIN.search(txt) and not NOCHAIN.search(str(r.get("cx") or r.get("ch") or "")))}
+        cw = str(r.get("cx") or r.get("ch") or "")
+        fl["must"] = bool(MUST.search(cw) and not cw.lower().startswith("on part"))
+        for k, on in fl.items():
+            if on:
+                h[k] += hrs(dt)
+                if not prev.get(k):
+                    ep[k] += 1
+            prev[k] = on
+        for k in LEVELS:
+            if k != lv:
+                prev[k] = False
+    shut, cur = [], None
+    for i, r in enumerate(v):  # each closure: first and last check, longest gap between checks inside, wordings
+        if (r.get("lv") or "") == "closed":
+            far = away(r)
+            if cur and cur["away"] == far and r["_t"] - cur["z"] <= timedelta(hours=2) and i and v[i - 1].get("lv") == "closed" \
+                    and away(v[i - 1]) == far:
+                cur["z"] = r["_t"]
+            else:
+                cur = {"a": r["_t"], "z": r["_t"], "w": [], "away": far}
+                shut.append(cur)
+            if r.get("lb") not in cur["w"]:
+                cur["w"].append(r.get("lb"))
+        else:
+            cur = None
+    return h, ep, shut
 
 
 def main():
@@ -51,43 +97,18 @@ def main():
     age_by_state = defaultdict(list)
     for p, v in st.items():
         v.sort(key=lambda r: r["_t"])
-        h, ep, prev = Counter(), Counter(), {}
-        for i, r in enumerate(v):
-            dt = min(GAP, v[i + 1]["_t"] - r["_t"]) if i + 1 < len(v) else timedelta(minutes=15)
-            lv, txt = r.get("lv") or "unknown", " ".join(str(r.get(k) or "") for k in ("lb", "cx", "ch"))
+        for r in v:
             lbs[(P.get(p, {}).get("state"), r.get("lb"))] += 1
             cxs[(P.get(p, {}).get("state"), str(r.get("cx") or r.get("ch"))[:60])] += 1
-            fl = {"seen": True, lv: True, "chains": bool(CHAIN.search(txt) and not NOCHAIN.search(str(r.get("cx") or r.get("ch") or "")))}
-            cw = str(r.get("cx") or r.get("ch") or "")
-            fl["must"] = bool(MUST.search(cw) and not cw.lower().startswith("on part"))
-            for k, on in fl.items():
-                if on:
-                    h[k] += hrs(dt)
-                    if not prev.get(k):
-                        ep[k] += 1
-                prev[k] = on
-            for k in ("closed", "snowice", "clear", "caution", "unknown"):
-                if k != lv:
-                    prev[k] = False
             up = drift.up_time(r)
             if up:
                 age_by_state[P.get(p, {}).get("state")].append(max(0, hrs(r["_t"] - up)))
-        shut, cur = [], None
-        for i, r in enumerate(v):  # each closure: first and last check, longest gap between checks inside, wordings
-            if (r.get("lv") or "") == "closed":
-                if cur and r["_t"] - cur["z"] <= timedelta(hours=2) and i and v[i - 1].get("lv") == "closed":
-                    cur["z"] = r["_t"]
-                else:
-                    cur = {"a": r["_t"], "z": r["_t"], "w": []}
-                    shut.append(cur)
-                if r.get("lb") not in cur["w"]:
-                    cur["w"].append(r.get("lb"))
-            else:
-                cur = None
+        h, ep, shut = tally(v)
         closures[p] = shut
         out[p] = {"state": P.get(p, {}).get("state"), "name": P.get(p, {}).get("name"), "route": P.get(p, {}).get("route"), "checks": len(v),
-                  "first": v[0]["t"], "hours": {k: round(x, 1) for k, x in h.items()}, "episodes": {k: ep[k] for k in ("closed", "chains", "must", "snowice")},
-                  "closures": [{"from": x["a"].isoformat(), "last_seen": x["z"].isoformat(), "hours": round(hrs(x["z"] - x["a"]), 1), "said": x["w"]} for x in shut]}
+                  "first": v[0]["t"], "hours": {k: round(x, 1) for k, x in h.items()}, "episodes": {k: ep[k] for k in ("closed", "closed_away", "chains", "must", "snowice")},
+                  "closures": [{"from": x["a"].isoformat(), "last_seen": x["z"].isoformat(), "hours": round(hrs(x["z"] - x["a"]), 1), "said": x["w"],
+                                "away": x["away"]} for x in shut]}
     # camera v report
     cam = {"by_state": defaultdict(Counter), "by_pass": defaultdict(Counter), "runs": Counter()}
     streak = defaultdict(list)
@@ -120,11 +141,11 @@ def main():
                 ev[(x["k"], "1 reading" if x["n"] == 1 else "2" if x["n"] == 2 else "3+")] += 1
     L = [f"# {req['month']}: official pass reports at our checks, and our cameras", "",
          f"Made {datetime.now(timezone.utc):%Y-%m-%d %H:%MZ} by scripts/month_report.py, {ds[0]} to {ds[-1]} (UTC days). Aggregates only. {__doc__.split('per image is written.')[1].split('Trigger')[0].strip()}", "",
-         "## Per pass (hours at our checks; episodes = times it began)", "", "| pass | state | from | hours seen | closed h (times) | any chain word h | chains or traction tires required h (times) | snow/ice h | caution h | clear h | no report h |", "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+         "## Per pass (hours at our checks; episodes = times it began)", "", "| pass | state | from | hours seen | closed at the pass h (times) | closed miles away on the same road h (times) | any chain word h | chains or traction tires required h (times) | snow/ice h | caution h | clear h | no report h |", "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for p, x in sorted(out.items(), key=lambda q: -(q[1]["hours"].get("closed", 0) * 100 + q[1]["hours"].get("chains", 0) + q[1]["hours"].get("snowice", 0))):
         h = x["hours"]
-        L.append(f"| {p} | {x['state']} | {x['first'][:10]} | {h.get('seen', 0):.0f} | {h.get('closed', 0):.1f} ({x['episodes']['closed']}) | {h.get('chains', 0):.0f} | {h.get('must', 0):.1f} ({x['episodes']['must']}) | {h.get('snowice', 0):.0f} | {h.get('caution', 0):.0f} | {h.get('clear', 0):.0f} | {h.get('unknown', 0):.0f} |")
-    L += ["", "## Closures seen (UTC; first to last check that said it)", ""] + [f"- {p}: {x['a']:%m-%d %H:%M} to {x['z']:%m-%d %H:%M} ({hrs(x['z'] - x['a']):.1f} h): {'; '.join(map(str, x['w']))}" for p, s in closures.items() for x in s]
+        L.append(f"| {p} | {x['state']} | {x['first'][:10]} | {h.get('seen', 0):.0f} | {h.get('closed', 0):.1f} ({x['episodes']['closed']}) | {h.get('closed_away', 0):.1f} ({x['episodes']['closed_away']}) | {h.get('chains', 0):.0f} | {h.get('must', 0):.1f} ({x['episodes']['must']}) | {h.get('snowice', 0):.0f} | {h.get('caution', 0):.0f} | {h.get('clear', 0):.0f} | {h.get('unknown', 0):.0f} |")
+    L += ["", "## Closures seen (UTC; first to last check that said it)", ""] + [f"- {p}: {x['a']:%m-%d %H:%M} to {x['z']:%m-%d %H:%M} ({hrs(x['z'] - x['a']):.1f} h{', miles from the pass: not counted as closed' if x['away'] else ''}): {'; '.join(map(str, x['w']))}" for p, s in closures.items() for x in s]
     L += ["", f"Calendar hours in the window: {span:.0f}.", "", "## Age of the official report at each check (hours since its own update time)", "", "| state | checks with a time | median | 75% | 90% | over 6 h | over 12 h |", "|---|---:|---:|---:|---:|---:|---:|"]
     for s, v in sorted(age_by_state.items(), key=lambda q: str(q[0])):
         v.sort(); n = len(v)

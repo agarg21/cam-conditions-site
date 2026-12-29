@@ -1,9 +1,25 @@
 {
- "_note": "Q47 Reports section (OWNER D65). Built only with CN_REPORTS=1 (scripts/reports_page.py). Figures come from 'data' and the .md beside it; leave_out = closures not shown, each with its reason (matched by pass and the start of 'from').",
+ "_note": "Q47 Reports section (OWNER D65). Built only with CN_REPORTS=1 (scripts/reports_page.py). Figures come from 'data' and the .md beside it; leave_out = closures not shown, each with its reason (matched by pass and the start of 'from'). settled = closures once listed in leave_out whose place is now settled from the agency's own words (kept, counted).",
  "month": "2026-12",
  "slug": "mountain-passes-december-2026",
  "data": "docs/research/month-2026-12.json",
  "leave_out": [
-  {"pass": "government-camp", "from": "2026-12-21T07:44", "why": "where on US 26 it was (at Government Camp or near Warm Springs) is not settled yet"}
+  {
+   "pass": "tollgate",
+   "from": "2026-12-21T11:54",
+   "why": "ODOT’s alert was a conditional closure that let local traffic through, not a full closure"
+  },
+  {
+   "pass": "bennett-pass",
+   "from": "2026-12-21T08:24",
+   "why": "our page misread a US 26 closure as Bennett Pass’s own for a few minutes"
+  }
+ ],
+ "settled": [
+  {
+   "pass": "government-camp",
+   "from": "2026-12-21T07:44",
+   "place": "ODOT's own rows, read on our pages at the time (ops/runs/2026-12.md 12-21 08:16Z-12:34Z; QUEUE notes edab4ae, 5c3c153, 01a3d79): US 26 closed for downed trees and wind from MP 58, about 4 mi east of Government Camp (MP 54), at 11:34 PM PST Dec 20 (MP 58 to 85, widened to MP 102.5 near Warm Springs by about 2:28 AM PST); a second ODOT row on the Portland side at MP 44 (10 mi west), widened at 12:24 AM PST to MP 44 to 62 through Government Camp itself, later MP 56. Both within the pages' 10-mile 'at the pass' rule (wa_alerts.SUMMIT_MI)."
+  }
  ]
 }

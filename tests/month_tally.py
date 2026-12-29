@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""month_report.tally() (Q47 step 2 prep): a closure miles from the pass on the same highway ('I-5 closed southbound 17 mi south
+of Stage Road Pass', wa_alerts.label() past SUMMIT_MI) counts as 'closed_away', never as the pass's own closed hours; a run of
+checks that switches between a closure at the pass and one miles away is two closures, each marked. Made-up rows, no network.
+Run it after touching tally(), away() or the closure lines of scripts/month_report.py."""
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import month_report as m  # noqa: E402
+
+bad = 0
+
+
+def check(ok, what):
+    global bad
+    if not ok:
+        bad += 1
+        print("WRONG:", what)
+
+
+T0 = datetime(2026, 12, 21, 10, 0, tzinfo=timezone.utc)
+
+
+def rows(*spec):
+    """spec: (minutes from T0, level, label) per check."""
+    return [{"_t": T0 + timedelta(minutes=a), "t": (T0 + timedelta(minutes=a)).isoformat(), "lv": lv, "lb": lb} for a, lv, lb in spec]
+
+
+# 1. Only miles-away closures: no 'closed' hours, no closed episode; the closure is kept, marked away.
+v = rows((0, "clear", "Open"), (15, "closed", "I-5 closed southbound 17 mi south of Stage Road Pass"),
+         (30, "closed", "I-5 closed southbound 17 mi south of Stage Road Pass"), (45, "clear", "Open"))
+h, ep, shut = m.tally(v)
+check(h.get("closed", 0) == 0 and abs(h["closed_away"] - 0.5) < 1e-9, f"away hours {dict(h)}")
+check(ep["closed"] == 0 and ep["closed_away"] == 1, f"episodes {dict(ep)}")
+check(len(shut) == 1 and shut[0]["away"] is True and shut[0]["w"] == ["I-5 closed southbound 17 mi south of Stage Road Pass"],
+      f"one away closure {shut}")
+check(abs(h["seen"] - 1.0) < 1e-9 and abs(h["clear"] - 0.5) < 1e-9, "seen and clear hours unchanged")
+
+# 2. At the pass: 'Closed', 'Closed eastbound' count as closed (unchanged).
+h, ep, shut = m.tally(rows((0, "closed", "Closed"), (15, "closed", "Closed eastbound"), (30, "snowice", "Snow")))
+check(abs(h["closed"] - 0.5) < 1e-9 and h.get("closed_away", 0) == 0 and ep["closed"] == 1, f"at pass {dict(h)}")
+check(len(shut) == 1 and shut[0]["away"] is False and shut[0]["w"] == ["Closed", "Closed eastbound"], f"one closure {shut}")
+
+# 3. Miles away, then at the pass, then miles away again (Bennett 2026-12-21): three closures, hours split.
+h, ep, shut = m.tally(rows((0, "closed", "OR 35 closed 11 mi north of Bennett Pass"), (15, "closed", "Closed"),
+                           (30, "closed", "Closed"), (45, "closed", "OR 35 closed 19 mi north of Bennett Pass"), (60, "clear", "Open")))
+check([x["away"] for x in shut] == [True, False, True], f"split closures {[(x['away'], x['w']) for x in shut]}")
+check(abs(h["closed"] - 0.5) < 1e-9 and abs(h["closed_away"] - 0.5) < 1e-9, f"split hours {dict(h)}")
+check(ep["closed"] == 1 and ep["closed_away"] == 2, f"split episodes {dict(ep)}")
+
+# 4. A range ('4 to 17 mi east of Government Camp') and 'to past' wording are miles away; a 'Closed' with no place is not.
+check(m.away({"lv": "closed", "lb": "US 26 closed 4 to 17 mi east of Government Camp"}), "range is away")
+check(m.away({"lv": "closed", "lb": "US 12 closed 59 mi west of Lolo Pass to past Kooskia"}), "'to past' is away")
+check(not m.away({"lv": "closed", "lb": "Closed westbound"}) and not m.away({"lv": "snowice", "lb": "3 mi east of X"}),
+      "plain closed and non-closed rows are not away")
+
+# 5. A gap over 2 h between closed checks starts a new closure (unchanged rule).
+h, ep, shut = m.tally(rows((0, "closed", "Closed"), (180, "closed", "Closed")))
+check(len(shut) == 2, f"gap splits {len(shut)}")
+
+# 6. The same pattern as the report page (one rule for both).
+import reports_page  # noqa: E402
+check(m.MILES_AWAY.pattern == reports_page.MILES_AWAY.pattern, "one MILES_AWAY pattern")
+
+print("month_tally:", "all right" if not bad else f"{bad} wrong")
+sys.exit(1 if bad else 0)

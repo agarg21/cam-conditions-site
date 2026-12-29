@@ -86,13 +86,24 @@ def full_month(data, month):
     return keep
 
 
+def is_away(c):
+    """A closure miles from the pass on the same highway. month_report.py marks it ("away") since 2026-12-29; older files only
+    by its words."""
+    return c["away"] if "away" in c else any(MILES_AWAY.search(x or "") for x in c.get("said", []))
+
+
 def at_pass_closed(cfg, slug, r):
-    """Closed hours of a pass whose every closure was at the pass (none miles away on the same highway, none left out);
-    None when the report's closed hours mix in other places (shown as such, never as the pass's own)."""
+    """Closed hours of the pass itself; None when the report's closed hours mix in other places (shown as such, never as the
+    pass's own): a closure left out by config/reports.json, or, in a file older than the "away" mark, one miles away."""
     for c in r.get("closures", []):
-        if left_out(cfg, slug, c) or any(MILES_AWAY.search(x) for x in c.get("said", [])):
+        if left_out(cfg, slug, c) or ("away" not in c and is_away(c)):
             return None
     return r["hours"].get("closed", 0)
+
+
+def closed_all(r):
+    """Closed hours including closures miles away on the same highway ('closed_away' since the "away" mark)."""
+    return r["hours"].get("closed", 0) + r["hours"].get("closed_away", 0)
 
 
 def left_out(cfg, slug, c):
@@ -112,7 +123,7 @@ def closures(data, cfg):
             why = left_out(cfg, slug, c)
             if why:
                 held.append(dict(row, why=why))
-            elif any(MILES_AWAY.search(s) for s in c.get("said", [])):
+            elif is_away(c):
                 away.append(row)
             else:
                 kept.append(row)
@@ -191,7 +202,7 @@ def csv_text(data, cfg):
         w.writerow([short(r["name"]), r["state"], r["route"], r["first"][:10], round(h.get("seen", 0), 1),
                     round(h.get("unknown", 0), 1), "" if s is None else round(s, 3), round(h.get("snowice", 0), 1),
                     round(h.get("caution", 0), 1), round(h.get("clear", 0), 1),
-                    "" if at_pass_closed(cfg, slug, r) is None else round(h.get("closed", 0), 1), round(h.get("closed", 0), 1),
+                    "" if at_pass_closed(cfg, slug, r) is None else round(h.get("closed", 0), 1), round(closed_all(r), 1),
                     ep.get("closed", 0), round(h.get("must", 0), 1), ep.get("must", 0), round(h.get("chains", 0), 1)])
     return out.getvalue()
 
@@ -266,8 +277,8 @@ def page_body(cfg, f, state_names, crumbs_html):
                          + table(["Pass and road", "When (Pacific)", "Hours"], rows, nums=(2,)))
         notes = []
         if f["away"]:
-            notes.append(f'{len(f["away"])} closures that were miles from a pass on the same highway are left out of '
-                         f'this table.')
+            notes.append(f'A closure counts for a pass when the closed stretch came within 10 miles of it, as on our pass pages; '
+                         f'{len(f["away"])} closures further away on the same highway are left out of this table.')
         for h in f["held"]:
             notes.append(f'Left out: {link(h["slug"])} on {e(pt_time(h["from"]))}, {e(h["why"])}.')
         closures_html += f'<p class="note">{" ".join(notes)}</p>' if notes else ""
@@ -315,6 +326,11 @@ def page_body(cfg, f, state_names, crumbs_html):
                  "elsewhere too" if at_pass_closed(cfg, s, r) is None else hrs(r["hours"].get("closed", 0)),
                  f'{r["hours"].get("must", 0):.0f}']
                 for s, r in sorted(full.items(), key=lambda q: (q[1]["state"], q[1]["name"]))]
+    elsewhere_note = ('<p class="note">“Elsewhere too”: the report’s closed hours for that pass include a closure more than 10 miles '
+                      'away on the same highway or one left out above, so we give no figure for the pass itself. The CSV gives the total '
+                      'including them.</p>' if any(x[3] == "elsewhere too" for x in all_rows) else
+                      '<p class="note">Hours closed count closures within 10 miles of the pass only; the CSV also gives the total '
+                      'including closures further away on the same highway.</p>')
     return f"""
 {crumbs_html([("All passes", "/"), ("Reports", "/reports/"), (f"{mon} {y}", None)])}
 <div class="board-intro"><h1>{e(month_title(cfg, f))}</h1>
@@ -338,8 +354,7 @@ minutes can be missed.</li>
 </ul>
 <details class="fold" id="all-passes"><summary class="fold__title">All {len(full)} passes</summary><div class="fold__body">
 {table(["Pass", "State", "Snow or ice", "Hours closed", "Chains required (h)"], all_rows, nums=(2, 3, 4))}
-<p class="note">“Elsewhere too”: the report’s closed hours for that pass include a closure miles away on the same highway
-or one left out above, so we give no figure for the pass itself. The CSV gives the total including them.</p>
+{elsewhere_note}
 </div></details>
 <p><a href="/reports/{cfg["slug"]}/{csv_name}" download>Download the pass-by-pass figures (CSV)</a>. Free to use with credit
 to Conditions Now.</p>

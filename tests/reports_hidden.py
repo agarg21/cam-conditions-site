@@ -75,7 +75,8 @@ with tempfile.TemporaryDirectory() as td:
     mc = f["most_closed"]
     check(f"about {round(data[mc]['hours']['closed'])} hours over" in html, "lead hours = the JSON's closed hours")
     check(all(r.MILES_AWAY.search(" ".join(c["said"])) is None for c in f["kept"]), "no miles-away closure in the table")
-    check("Left out:" in html and "not settled yet" in html, "the config's left-out closure is named with its reason")
+    check(all(f"Left out: " in html and x["why"] in html for x in cfg.get("leave_out", [])) and
+          ("Left out:" in html) == bool(cfg.get("leave_out")), "the config's left-out closures are named with their reasons")
     check("teton-pass" not in f["full"] and "logan-canyon" not in f["full"], "no-report and late-start passes left out")
     check("<script" not in html.split("</main>")[0].split("<main", 1)[1], "no script in the report body")
 
@@ -126,6 +127,22 @@ check(got["WA Pass"] == "3" and got["OR Pass"] == "", f"CSV at-pass hours {got}"
 check("elsewhere too" in body, "full table says 'elsewhere too' for mixed passes")
 check("Not counted:" in body and "checked only from Dec 25" in body and "no official report most of the time" in body,
       "passes left out are named with the reason")
+# month_report.py marks closures "away" (2026-12-29): the pass's 'closed' hours are then its own, 'closed_away' the rest.
+new = dict(fake, b=dict(fake["b"], name="B Pass (X-1)", hours={"seen": 100, "snowice": 20, "closed": 2, "closed_away": 1}, closures=[
+    dict(cl("2026-12-06T10:00:00+00:00", "2026-12-06T11:00:00+00:00", 1.0, ["X-1 closed southbound 17 mi south of B Pass"]), away=True),
+    dict(cl("2026-12-08T10:00:00+00:00", "2026-12-08T12:00:00+00:00", 2.0, ["Closed"]), away=False)]))
+f2 = r.figures(new, cfg, "", names)
+check(r.at_pass_closed(cfg, "b", new["b"]) == 2, "marked file: the pass's own closed hours stand")
+check([c["slug"] for c in f2["away"]] == ["b"] and sorted(c["slug"] for c in f2["kept"]) == ["a", "b"], "marked: away v kept")
+check(f2["most_closed"] == "a", "most closed among at-pass hours (a 3 h > b 2 h)")
+rows2 = {x.split(",")[0]: x.split(",") for x in r.csv_text(new, cfg).splitlines()[1:]}
+c_at, c_all = r.CSV_COLS.index("closed_h_at_pass"), r.CSV_COLS.index("closed_h_incl_elsewhere")
+check(rows2["B Pass"][c_at] == "2" and rows2["B Pass"][c_all] == "3", f"CSV b: at pass 2, incl elsewhere 2 + 1 {rows2['B Pass']}")
+check(not r.is_away({"said": ["X-1 closed 17 mi south of B Pass"], "away": False}) and r.is_away({"said": ["Closed"], "away": True}),
+      "the mark wins over the words")
+cfg0 = dict(cfg, leave_out=[])
+body2 = r.page_body(cfg0, r.figures(new, cfg0, "", names), names, lambda x: "")
+check("elsewhere too" not in body2 and "closures within 10 miles of the pass only" in body2, "no 'elsewhere too' when every pass has its own figure")
 ca = dict(fake, a=dict(fake["a"], state="CA"))
 body_ca = r.page_body(cfg, r.figures(ca, cfg, "", dict(names, CA="California")), dict(names, CA="California"), lambda x: "")
 check("chain controls on 50%" in body_ca and "snow or ice reported 50%" not in body_ca, "California lead line says chain controls")
