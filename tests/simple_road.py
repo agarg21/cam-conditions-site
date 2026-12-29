@@ -290,6 +290,13 @@ hz, _, _, _ = b.az_road_page(AZ17, az511.road(az511.slim_events({"x": 1}), None,
 check("Arizona list not loaded: no road report said, 'did not load' once in view",
       "ADOT publishes no road-conditions report for I-17, and its closure and crash list did not load" in hz and outside_folds(hz).count("did not load") == 1)
 check("Arizona closure: ADOT's notice naming I-17 in an open fold", 'id="notices" open' in hx and "closed near Camp Verde" in hx.split('id="notices" open')[1])
+_road = az511.road
+az511.road = lambda *a_: dict(_road(*a_), stations=[{"where": "Milepost 190.8", "surface": 30.0, "air": 25.0, "grip": None, "cold": True, "odd": False, "t": NOW}], of=1, none=0, wx=True)
+AZ40 = next(c for c in CORR if c["slug"] == "i-40-arizona")
+hcold = b.az_road_page(AZ40, az511.road(az511.slim_events([]), None, None, NOW, AZ40), [], NOW, {"cams": []})[0]
+az511.road = _road
+check("Arizona cold pavement at a sensor: sensors fold open", 'id="sensors" open' in hcold and "Milepost 190.8" in hcold)
+check("Arizona no cold sensor: sensors fold not open", 'id="sensors" open' not in ha)
 h0a, _, _ = az_page([], n_cams=0)
 check("Arizona no image: no strip, no camera fold, page builds", 'class="camstrip"' not in h0a and 'id="cams"' not in h0a and 'class="folds"' in h0a)
 

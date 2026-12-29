@@ -2538,7 +2538,8 @@ def az_road_page(c, sw, cams, fetched, manifest):
                 credit_line=cam_credit("the Arizona Department of Transportation", copied=True), weather=nws,
                 folds=[("alerts", f"ADOT closures and crashes on {e(short)}" + (f" ({n_top})" if n_top else ""), drop_h2(ev_html), bool(n_top)),
                        ("notices", f"ADOT notices naming {e(short)}" + (f" ({len(al)})" if len(al) > 1 else ""), drop_h2(al_html), bool(al)),
-                       ("sensors", f"ADOT road sensors on {e(short)}" + (f" ({n_st})" if n_st > 1 else ""), drop_h2(st_html)),
+                       ("sensors", f"ADOT road sensors on {e(short)}" + (f" ({n_st})" if n_st > 1 else ""), drop_h2(st_html),
+                        any(x["cold"] or x["odd"] for x in (sw or {}).get("stations") or [])),  # as Ohio's ice: where the cold pavement is, open
                        ("cams", (f"All {len(cams)} cameras" if len(cams) > 1 else "The camera") if cams else "", (
                            f'<div class="cams">{cam_html}</div><p class="note">Camera images from the Arizona Department of Transportation '
                            f'(<a href="{AZ_LINK}">{AZ_SITE}</a>), {along}. {e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], "ADOT")}</p>') if cams else ""),
