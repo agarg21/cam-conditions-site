@@ -229,5 +229,24 @@ k, _ = s.decide(frames(1, passes=("road-x",))(3), T0 + timedelta(hours=3), dict(
                {"passes": {"road-x": {"sig": "clear|Dry at every road sensor"}}, "cams": {"road-x/0": {"t": (T0 + timedelta(hours=3)).isoformat()}}})
 check("old level|label state, same level: not 'change'", k[("road-x", 0)] != "change")
 
+# 23. Arizona: ADOT publishes no road-conditions report, so 'unknown' with ADOT's list loaded (3rd element True) is its
+# answer, not a missing signal: bare frames are sampled, an NWS storm still keeps them; not loaded is still nosignal
+x = sig(T0)
+x["roads"] = {"road-x": ["unknown", "No road closure or crash on ADOT’s list", True]}
+k, st = s.decide(frames(1, passes=("road-x",))(0), T0, x, {"cams": {"road-x/0": {"t": T0.isoformat()}}})
+check("AZ answered 'unknown', calm: sampled, not nosignal", k[("road-x", 0)] is None)
+x = sig(T0, storm=("road-x",))
+x["roads"] = {"road-x": ["unknown", "No road closure or crash on ADOT’s list", True]}
+k, _ = s.decide(frames(1, passes=("road-x",))(1), T0, x, {"cams": {"road-x/0": {"t": T0.isoformat()}}})
+check("AZ answered 'unknown', NWS storm: snow", k[("road-x", 0)] == "snow")
+x = sig(T0)
+x["roads"] = {"road-x": ["unknown", "ADOT closure list not loaded"]}
+k, _ = s.decide(frames(1, passes=("road-x",))(2), T0, x, {"cams": {"road-x/0": {"t": T0.isoformat()}}})
+check("AZ list not loaded (no 3rd element): nosignal", k[("road-x", 0)] == "nosignal")
+x = sig(T0 + timedelta(minutes=15))
+x["roads"] = {"road-x": ["caution", "1 crash on ADOT’s list", True]}
+k, _ = s.decide(frames(1, passes=("road-x",))(3), T0 + timedelta(minutes=15), x, st)
+check("AZ unknown -> caution: change", k[("road-x", 0)] == "change")
+
 print(f"{len(BAD)} failed" if BAD else "all right")
 sys.exit(1 if BAD else 0)

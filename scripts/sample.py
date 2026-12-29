@@ -130,10 +130,12 @@ def decide(frames, now, sig, state, detail=None):
             row, known = official[p], True
             s, hint = official_sig(row), official_hint(row)
         elif roads is not None and p in roads:
-            level, label = (roads[p] + [None, None])[:2] if isinstance(roads[p], list) else (roads[p], "")
+            level, label, answered = (roads[p] + [None, None, False])[:3] if isinstance(roads[p], list) else (roads[p], "", False)
             # no report = no signal; a road page's change is its level only: its label names sensor counts and places
-            # that move every run (live 12-29: Ohio sensors, MnDOT segments kept ~70 frames an hour as 'change')
-            known, s, hint = level != "unknown", f"{level}", road_hint(level, label)
+            # that move every run (live 12-29: Ohio sensors, MnDOT segments kept ~70 frames an hour as 'change').
+            # answered = the agency's list loaded but it publishes no road-conditions report (Arizona: 'unknown' with
+            # nothing on ADOT's list), so 'unknown' is its answer, not a missing signal; NWS storms and readings still hint
+            known, s, hint = level != "unknown" or answered is True, f"{level}", road_hint(level, label)
         else:
             known, s, hint = False, None, False
         if known and s != ps.get("sig"):

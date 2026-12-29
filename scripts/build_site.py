@@ -7450,6 +7450,8 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 print(f"Arizona road page failed for {c['slug']}: {type(ex).__name__}: {ex}")
                 page, worst, label, said = az_road_page(c, None, cams, fetched, manifest)
             rtz, late = az511.AZ_TZ, feed_late([az511.EV_FILE])
+            if sw and sw.get("ev") and not late:  # this run's own ADOT list, not an older copy
+                ROAD_ANSWERED.add(c["slug"])
             ROAD_STATUS[c["slug"]] = (worst, label, f"as of {hm(late['t'], rtz, True)}" if late and late["shown"] else "", said)
             path = f"/roads/{c['slug']}/"
             os.makedirs(os.path.join(SITE, "roads", c["slug"]), exist_ok=True)
@@ -7714,6 +7716,7 @@ shown with Iowa DOT's permission. Closures and incidents on this page and the I-
 # road page; read by the camera pages and the lists of road pages (road_li). Until 2026-12-17 only Caltrans pages were in it, so the MDT camera page
 # called I-90 a green "Clear road, worst of 3 reports" while MDT had five snowy sections on our own I-90 page.
 ROAD_STATUS = {}
+ROAD_ANSWERED = set()  # Q44 sampler: road pages whose agency answered but publishes no conditions report (Arizona), so 'unknown' is its answer
 LEVEL_ORDER = ["closed", "snowice", "caution", "clear", "unknown"]
 
 
@@ -8687,7 +8690,8 @@ def build():
     corridor_rows, road_items = build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows, chain_rules, shut_lists, highways)
     try:  # Q44: road pages' official level for scripts/sample.py (hf_push.py), which has no other copy of it
         with open(os.path.join(ROOT, ".sample-signals.json"), "w") as f:
-            json.dump({"t": fetched.isoformat(), "roads": {k: [v[0], v[1]] for k, v in ROAD_STATUS.items()}}, f)
+            json.dump({"t": fetched.isoformat(), "roads": {k: [v[0], v[1]] + ([True] if k in ROAD_ANSWERED else [])
+                                                           for k, v in ROAD_STATUS.items()}}, f)
     except Exception as ex:  # noqa: BLE001 (sample.py then keeps every road frame)
         print("sample signals not written:", type(ex).__name__)
     try:
