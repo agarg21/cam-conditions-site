@@ -4004,7 +4004,25 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
     dry = not (sn_in >= 0.1 or said) and any(WINTER.search(w) for w in words)
     snow_at = len(lines)  # "no new snow in these hours" under a winter alert goes here
     if after := snow_after(nws, snow, t0, t1):
-        lines.append(f"{AFTER}{after}.")
+        start = ""
+        if not (sn_in >= 0.1 or said):
+            # Q46 P2 (persona, Lookout 2026-12-29 11 AM: "No new snow forecast" over "Tonight: ... Light Snow Likely", the
+            # snow due at 4 AM): when nothing falls in the window, say when snow is possible. The amount blocks are often 6 h and
+            # start late (Little Cottonwood: amounts from 11 AM, NWS 'a chance of snow after 11pm'), so the earlier of the first
+            # amount and the first hour NWS's weather layer has any snow; none when that is inside the window
+            # (it would contradict 'After these 12 hours') or the weather layer is missing (no way to check the amounts' start)
+            end = t0 + timedelta(hours=AFTER_HOURS)
+            soon = [max(a, t0) for a, b, v in snow if v > 0 and b > t0 and a < end]
+            wx = hourly_weather(grid, t0, end)
+            if wx is not None:
+                # any coverage, 'slight chance' too: NWS's own text says 'A chance of snow after 11pm' from that layer's
+                # slight_chance hour (Little Cottonwood and Daniels, 12-29), and earlier is the safe side
+                soon += [a for k in ("snow", "snow_showers") for a, _, _, _ in wx.get(k, [])]
+            if wx is not None and soon and min(soon) >= t1:
+                first = min(soon)
+                day = "" if first.astimezone(tz).date() == now.astimezone(tz).date() else first.astimezone(tz).strftime(" %A")
+                start = f"snow possible from around {hm(first)}{day}; "
+        lines.append(f"{AFTER}{start}{after}.")
     ice_in = total(ice, t0, t1) / 25.4
     if ice_in >= 0.01:
         if label:
@@ -6579,6 +6597,9 @@ def weather_now_html(nws, p, now, tz, name, place="the pass", there="at the top"
     if words and label == words[0]:  # an alert heads it: the new snow or ice sentence follows
         key += [x for x in lines if x not in alerts and re.search(r"new snow|can ice|[Ff]reezing rain", x)][:1]
     key += [x for x in lines if x.startswith((LATER, AHEAD))][:1]
+    if not any("of new snow" in x for x in [label] + key):
+        # Q46 P2: no amount for these hours, snow just after them: the card says when, before NWS's 'Tonight: ... Snow Likely'
+        key += [x for x in lines if x.startswith(AFTER)][:1]
     said = {}
     for w, text in [x for part in alerts_at(nws, now, tz, p["elev_ft"]) for x in part]:
         said.setdefault(w, text)
