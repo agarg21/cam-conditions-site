@@ -22,6 +22,7 @@ import bakeoff as b  # noqa: E402
 
 GAP = timedelta(minutes=45)
 CHAIN = re.compile(r"chain|traction|\bR-?[123]\b", re.I)
+MUST = re.compile(r"required|\bR-?[123]\b|held for chains", re.I)
 NOCHAIN = re.compile(r"no chain|not reported|none reported|no restriction|unknown|not in this feed", re.I)
 
 
@@ -46,7 +47,7 @@ def main():
                 seen.add((r["t"], r.get("p")))
                 st[r.get("p")].append(r)
     span = hrs(datetime.combine(z + timedelta(days=1), datetime.min.time(), timezone.utc) - datetime.combine(a, datetime.min.time(), timezone.utc))
-    out, lbs, cxs = {}, Counter(), Counter()
+    out, lbs, cxs, closures = {}, Counter(), Counter(), {}
     age_by_state = defaultdict(list)
     for p, v in st.items():
         v.sort(key=lambda r: r["_t"])
@@ -57,6 +58,8 @@ def main():
             lbs[(P.get(p, {}).get("state"), r.get("lb"))] += 1
             cxs[(P.get(p, {}).get("state"), str(r.get("cx") or r.get("ch"))[:60])] += 1
             fl = {"seen": True, lv: True, "chains": bool(CHAIN.search(txt) and not NOCHAIN.search(str(r.get("cx") or r.get("ch") or "")))}
+            cw = str(r.get("cx") or r.get("ch") or "")
+            fl["must"] = bool(MUST.search(cw) and not cw.lower().startswith("on part"))
             for k, on in fl.items():
                 if on:
                     h[k] += hrs(dt)
@@ -69,8 +72,22 @@ def main():
             up = drift.up_time(r)
             if up:
                 age_by_state[P.get(p, {}).get("state")].append(max(0, hrs(r["_t"] - up)))
+        shut, cur = [], None
+        for i, r in enumerate(v):  # each closure: first and last check, longest gap between checks inside, wordings
+            if (r.get("lv") or "") == "closed":
+                if cur and r["_t"] - cur["z"] <= timedelta(hours=2) and i and v[i - 1].get("lv") == "closed":
+                    cur["z"] = r["_t"]
+                else:
+                    cur = {"a": r["_t"], "z": r["_t"], "w": []}
+                    shut.append(cur)
+                if r.get("lb") not in cur["w"]:
+                    cur["w"].append(r.get("lb"))
+            else:
+                cur = None
+        closures[p] = shut
         out[p] = {"state": P.get(p, {}).get("state"), "name": P.get(p, {}).get("name"), "route": P.get(p, {}).get("route"), "checks": len(v),
-                  "first": v[0]["t"], "hours": {k: round(x, 1) for k, x in h.items()}, "episodes": {k: ep[k] for k in ("closed", "chains", "snowice")}}
+                  "first": v[0]["t"], "hours": {k: round(x, 1) for k, x in h.items()}, "episodes": {k: ep[k] for k in ("closed", "chains", "must", "snowice")},
+                  "closures": [{"from": x["a"].isoformat(), "last_seen": x["z"].isoformat(), "hours": round(hrs(x["z"] - x["a"]), 1), "said": x["w"]} for x in shut]}
     # camera v report
     cam = {"by_state": defaultdict(Counter), "by_pass": defaultdict(Counter), "runs": Counter()}
     streak = defaultdict(list)
@@ -103,10 +120,11 @@ def main():
                 ev[(x["k"], "1 reading" if x["n"] == 1 else "2" if x["n"] == 2 else "3+")] += 1
     L = [f"# {req['month']}: official pass reports at our checks, and our cameras", "",
          f"Made {datetime.now(timezone.utc):%Y-%m-%d %H:%MZ} by scripts/month_report.py, {ds[0]} to {ds[-1]} (UTC days). Aggregates only. {__doc__.split('per image is written.')[1].split('Trigger')[0].strip()}", "",
-         "## Per pass (hours at our checks; episodes = times it began)", "", "| pass | state | from | hours seen | closed h (times) | chains h (times) | snow/ice h | caution h | clear h | no report h |", "|---|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+         "## Per pass (hours at our checks; episodes = times it began)", "", "| pass | state | from | hours seen | closed h (times) | any chain word h | chains or traction tires required h (times) | snow/ice h | caution h | clear h | no report h |", "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for p, x in sorted(out.items(), key=lambda q: -(q[1]["hours"].get("closed", 0) * 100 + q[1]["hours"].get("chains", 0) + q[1]["hours"].get("snowice", 0))):
         h = x["hours"]
-        L.append(f"| {p} | {x['state']} | {x['first'][:10]} | {h.get('seen', 0):.0f} | {h.get('closed', 0):.1f} ({x['episodes']['closed']}) | {h.get('chains', 0):.1f} ({x['episodes']['chains']}) | {h.get('snowice', 0):.0f} | {h.get('caution', 0):.0f} | {h.get('clear', 0):.0f} | {h.get('unknown', 0):.0f} |")
+        L.append(f"| {p} | {x['state']} | {x['first'][:10]} | {h.get('seen', 0):.0f} | {h.get('closed', 0):.1f} ({x['episodes']['closed']}) | {h.get('chains', 0):.0f} | {h.get('must', 0):.1f} ({x['episodes']['must']}) | {h.get('snowice', 0):.0f} | {h.get('caution', 0):.0f} | {h.get('clear', 0):.0f} | {h.get('unknown', 0):.0f} |")
+    L += ["", "## Closures seen (UTC; first to last check that said it)", ""] + [f"- {p}: {x['a']:%m-%d %H:%M} to {x['z']:%m-%d %H:%M} ({hrs(x['z'] - x['a']):.1f} h): {'; '.join(map(str, x['w']))}" for p, s in closures.items() for x in s]
     L += ["", f"Calendar hours in the window: {span:.0f}.", "", "## Age of the official report at each check (hours since its own update time)", "", "| state | checks with a time | median | 75% | 90% | over 6 h | over 12 h |", "|---|---:|---:|---:|---:|---:|---:|"]
     for s, v in sorted(age_by_state.items(), key=lambda q: str(q[0])):
         v.sort(); n = len(v)
