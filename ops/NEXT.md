@@ -1,7 +1,7 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- Simpler pass pages and all 29 road pages live (Dec 29); the 4 Montana/Idaho webcam pages next
+- Lookout Pass now also shows Montana DOT's 5 summit cameras (Dec 29); Lolo, Lost Trail, Fourth of July next
 - Store only a sample of bare-road photos, keep all snowy ones: running in test mode, switch on after a day of logs
 - East: 7 states asked Dec 28; build New York first once its data access arrives
 - Colorado pages (built, hidden) go live when CDOT says yes
