@@ -3,7 +3,7 @@
 ## Next up
 - Weather card now says when snow is possible after the next 12 hours, e.g. 'from around 4 AM Wednesday' (Dec 29). Next: compare section reach with the plan table (Jan 5)
 - Store only a sample of bare-road photos, keep all snowy ones: test mode keeps ~20% at night, ~50-70% on a stormy day; switch on after the full-day count (Dec 30)
-- Reports section with the December report: being built now, hidden until the owner approves the final numbers (after Jan 1)
+- Reports section with the December report: built and hidden (Dec 29); full-month numbers after Jan 1, then the owner's OK
 - East: 7 states asked Dec 28; Virginia said yes in principle, camera agreement to sign; build whichever state gives access first
 - Owner labels batch 2 (200 photos), then retrain the model with all 400
 

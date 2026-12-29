@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""Reports section (Q47, OWNER D65; docs/plan/reports-section.md): /reports/ and one page per report, plus its CSV.
+
+Built ONLY when CN_REPORTS=1 (off by default). While off, build_site.py writes no page, no CSV, no sitemap entry and no
+footer or home link (tests/reports_hidden.py proves it). Turning it on needs the owner's yes on the final numbers.
+
+Every figure comes from the month report files written by scripts/month_report.py (docs/research/month-<YYYY-MM>.json and
+the window, calendar hours and report-age table of the .md beside it). Nothing here is typed by hand: config/reports.json
+only names the report and lists closures left out, each with its reason.
+"""
+import csv
+import io
+import json
+import os
+import re
+from datetime import datetime, timedelta
+from html import escape as e
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+PT = ZoneInfo("America/Los_Angeles")
+MILES_AWAY = re.compile(r"\b\d+ mi (north|south|east|west) of\b")  # 'I-5 closed southbound 17 mi south of Stage Road Pass'
+SNOWY = 0.80  # 'more than 80% of the time'
+TOP = 6       # rows in the closure and chain tables
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+
+
+def on():
+    """The section's flag: off unless CN_REPORTS=1."""
+    return os.environ.get("CN_REPORTS") == "1"
+
+
+def load_config():
+    with open(os.path.join(ROOT, "config", "reports.json")) as f:
+        return json.load(f)
+
+
+def md_meta(md_text):
+    """Window, calendar hours and report age by state from month_report.py's .md (its own output, not typed)."""
+    out = {"days": None, "calendar_h": None, "made": None, "age": {}}
+    m = re.search(r"Made (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})Z by scripts/month_report", md_text)
+    if m:
+        out["made"] = f"{m.group(1)}T{m.group(2)}:00+00:00"
+    m = re.search(r"by scripts/month_report\.py, (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2}) \(UTC days\)", md_text)
+    if m:
+        out["days"] = (m.group(1), m.group(2))
+    m = re.search(r"Calendar hours in the window: (\d+)", md_text)
+    if m:
+        out["calendar_h"] = int(m.group(1))
+    sect = md_text.split("## Age of the official report", 1)
+    if len(sect) == 2:
+        for line in sect[1].split("\n## ", 1)[0].splitlines():
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if len(c) >= 3 and re.fullmatch(r"[A-Z]{2}", c[0] or "") and re.fullmatch(r"[\d.]+", c[2] or ""):
+                out["age"][c[0]] = float(c[2])
+    return out
+
+
+def window_end(meta):
+    """The window ends when the .md was made, or at the end of its last UTC day if made later (the final whole-month run).
+    month_report.py's 'Calendar hours' count the whole last day, which overstates what a mid-day run could see."""
+    d1 = datetime.fromisoformat(meta["days"][1] + "T00:00:00+00:00") + timedelta(days=1)
+    made = datetime.fromisoformat(meta["made"]) if meta.get("made") else d1
+    return min(made, d1)
+
+
+def short(name):
+    return name.split(" (")[0]
+
+
+def share(r):
+    """Share of reported time with snow or ice: hours with no report are not counted either way."""
+    h = r["hours"]
+    base = h.get("seen", 0) - h.get("unknown", 0)
+    return h.get("snowice", 0) / base if base > 0 else None
+
+
+def full_month(data, month):
+    """Passes checked from the month's first day that had a report most of the time (Teton: WYDOT's report not carried)."""
+    keep = {}
+    for slug, r in data.items():
+        h = r["hours"]
+        if r["first"][:10] == f"{month}-01" and h.get("seen") and h.get("unknown", 0) < 0.5 * h["seen"]:
+            keep[slug] = r
+    return keep
+
+
+def at_pass_closed(cfg, slug, r):
+    """Closed hours of a pass whose every closure was at the pass (none miles away on the same highway, none left out);
+    None when the report's closed hours mix in other places (shown as such, never as the pass's own)."""
+    for c in r.get("closures", []):
+        if left_out(cfg, slug, c) or any(MILES_AWAY.search(x) for x in c.get("said", [])):
+            return None
+    return r["hours"].get("closed", 0)
+
+
+def left_out(cfg, slug, c):
+    for x in cfg.get("leave_out", []):
+        if x["pass"] == slug and c["from"].startswith(x["from"]):
+            return x["why"]
+    return None
+
+
+def closures(data, cfg):
+    """(kept, miles_away, held): kept = closures at the pass; miles_away = the same highway miles from it (not the pass);
+    held = left out by config/reports.json with its reason."""
+    kept, away, held = [], [], []
+    for slug, r in data.items():
+        for c in r.get("closures", []):
+            row = dict(c, slug=slug, r=r)
+            why = left_out(cfg, slug, c)
+            if why:
+                held.append(dict(row, why=why))
+            elif any(MILES_AWAY.search(s) for s in c.get("said", [])):
+                away.append(row)
+            else:
+                kept.append(row)
+    kept.sort(key=lambda c: -c["hours"])
+    return kept, away, held
+
+
+def direction(said):
+    ways = {m.group(1) for s in said for m in [re.search(r"\b(northbound|southbound|eastbound|westbound)\b", s)] if m}
+    plain = any(not re.search(r"bound\b", s) for s in said)
+    return f" {ways.pop()}" if len(ways) == 1 and not plain else ""
+
+
+def pt_time(iso, day=True):
+    t = datetime.fromisoformat(iso).astimezone(PT)
+    clock = t.strftime("%I:%M %p").lstrip("0")
+    return f"{MONTHS[t.month - 1][:3]} {t.day}, {clock}" if day else clock
+
+
+def span(c):
+    a, b = datetime.fromisoformat(c["from"]).astimezone(PT), datetime.fromisoformat(c["last_seen"]).astimezone(PT)
+    return f"{pt_time(c['from'])} to {pt_time(c['last_seen'], day=a.date() != b.date())}"
+
+
+def pct(x):
+    return f"{round(100 * x)}%"
+
+
+def hrs(x):
+    return f"{x:.1f}"
+
+
+def names_join(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def figures(data, cfg, md_text, state_names):
+    """Everything the page says, as numbers and names (tests read this too)."""
+    month = cfg["month"]
+    full = full_month(data, month)
+    kept, away, held = closures(full, cfg)
+    shares = {s: share(r) for s, r in full.items() if share(r) is not None}
+    top = max(round(100 * v) for v in shares.values())
+    snowiest = sorted([s for s, v in shares.items() if round(100 * v) == top], key=lambda s: full[s]["name"])
+    over = [s for s, v in shares.items() if v > SNOWY]
+    at_pass = {s: at_pass_closed(cfg, s, r) for s, r in full.items() if r.get("closures")}
+    at_pass = {s: h for s, h in at_pass.items() if h is not None}
+    most_closed = max(at_pass, key=at_pass.get) if at_pass else None
+    by_state = {}
+    for s, v in shares.items():
+        by_state.setdefault(full[s]["state"], []).append((round(100 * v), s))
+    state_top = []
+    for st, xs in by_state.items():
+        best = max(p for p, _ in xs)
+        state_top.append((best, st, sorted([full[s]["name"] for p, s in xs if p == best])))
+    state_top.sort(key=lambda q: (-q[0], q[1]))
+    must = sorted([(r["hours"].get("must", 0), s) for s, r in full.items() if r["hours"].get("must", 0) > 0], reverse=True)
+    meta = md_meta(md_text)
+    states = sorted({r["state"] for r in full.values()}, key=lambda st: list(state_names).index(st))
+    return {"month": month, "data": data, "full": full, "kept": kept, "away": away, "held": held, "shares": shares, "top": top,
+            "snowiest": snowiest, "over": over, "most_closed": most_closed, "state_top": state_top, "must": must,
+            "meta": meta, "states": states, "seen": max(r["hours"]["seen"] for r in full.values())}
+
+
+CSV_COLS = ["pass", "state", "route", "checked_from", "hours_checked", "hours_without_report", "snow_or_ice_share",
+            "snow_or_ice_h", "caution_h", "clear_h", "closed_h_at_pass", "closed_h_incl_elsewhere", "closures", "chains_or_traction_required_h",
+            "times_required", "any_chain_word_h"]
+
+
+def csv_text(data, cfg):
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(CSV_COLS)
+    for slug, r in sorted(data.items(), key=lambda q: (q[1]["state"], q[1]["name"])):
+        h, ep, s = r["hours"], r.get("episodes", {}), share(r)
+        w.writerow([short(r["name"]), r["state"], r["route"], r["first"][:10], round(h.get("seen", 0), 1),
+                    round(h.get("unknown", 0), 1), "" if s is None else round(s, 3), round(h.get("snowice", 0), 1),
+                    round(h.get("caution", 0), 1), round(h.get("clear", 0), 1),
+                    "" if at_pass_closed(cfg, slug, r) is None else round(h.get("closed", 0), 1), round(h.get("closed", 0), 1),
+                    ep.get("closed", 0), round(h.get("must", 0), 1), ep.get("must", 0), round(h.get("chains", 0), 1)])
+    return out.getvalue()
+
+
+STYLE = """<style>
+.rpt-table { width: 100%; max-width: 48rem; border-collapse: collapse; background: var(--c-surface); font-size: var(--t-sm); }
+.rpt-table th, .rpt-table td { text-align: left; padding: var(--s-2); border-bottom: 1px solid var(--c-line); vertical-align: top; }
+.rpt-table th { font: 700 var(--t-sm)/1.3 var(--f-display); }
+.rpt-table .num { text-align: right; white-space: nowrap; }
+.rpt-wide { overflow-x: auto; max-width: 100%; }
+.rpt-lead { padding-left: 1.1em; }
+.rpt-lead li { margin: var(--s-2) 0; font-size: var(--t-lg); }
+</style>"""
+
+
+def table(head, rows, nums=()):
+    num = ' class="num"'
+    th = "".join(f'<th scope="col"{num if i in nums else ""}>{e(h)}</th>' for i, h in enumerate(head))
+    tr = "".join("<tr>" + "".join(f'<td{num if i in nums else ""}>{c}</td>' for i, c in enumerate(r)) + "</tr>"
+                 for r in rows)
+    return f'<div class="rpt-wide"><table class="rpt-table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
+
+
+def month_title(cfg, f):
+    y, m = cfg["month"].split("-")
+    return f"What {len(f['full'])} mountain passes went through in {MONTHS[int(m) - 1]} {y}"
+
+
+def page_body(cfg, f, state_names, crumbs_html):
+    """The report page's <main> content."""
+    full, link = f["full"], (lambda s: f'<a href="/passes/{s}/">{e(short(f["full"][s]["name"]))}</a>')
+    y, m = cfg["month"].split("-")
+    mon = MONTHS[int(m) - 1]
+    st_words = names_join([state_names[s] for s in f["states"]])
+    days, cal = f["meta"]["days"], None
+    if days:
+        d0 = datetime.fromisoformat(days[0] + "T00:00:00+00:00")
+        end = window_end(f["meta"])
+        cal = round((end - d0).total_seconds() / 3600)
+        last = datetime.fromisoformat(days[1] + "T00:00:00+00:00") + timedelta(days=1)
+        window = (f"{mon} {d0.day} to {end.astimezone(PT).day}" if end == last
+                  else f"{mon} {d0.day} to {mon} {end.astimezone(PT).day}, {pt_time(end.isoformat(), day=False)} Pacific")
+    else:
+        window = f"{mon} 1 onward"
+    lead = []
+    mc = f["most_closed"]
+    if mc:
+        n = len([c for c in f["kept"] if c["slug"] == mc])
+        lead_line = (f'{link(mc)} was closed the longest in {mon}: about {round(full[mc]["hours"]["closed"])} hours over '
+                     f'{n} closure{"s" if n != 1 else ""}.')
+    else:
+        lead_line = f"No pass we follow was reported closed in {mon}."
+    sn = f["snowiest"]
+    lead.append(f'<li><strong>{names_join([link(s) for s in sn])}, '
+                f'{e(names_join(sorted({state_names[full[s]["state"]] for s in sn})))}:</strong> '
+                f'snow or ice reported {f["top"]}% of the time</li>')
+    lead.append(f'<li><strong>{len(f["over"])} of the {len(full)} passes</strong> had snow or ice reported more than '
+                f'{round(100 * SNOWY)}% of the time</li>')
+    if mc:
+        what = "chain controls on" if full[mc]["state"] == "CA" else "snow or ice reported"  # CA: see the note below
+        lead.append(f'<li><strong>{link(mc)}, {e(state_names[full[mc]["state"]])}:</strong> {what} '
+                    f'{pct(f["shares"][mc])} of the time, yet the most hours closed</li>')
+    kept = f["kept"][:TOP]
+    rows = [[f'{link(c["slug"])}, {e(c["r"]["state"])}<br><span class="note">{e(c["r"]["route"] + direction(c.get("said", [])))}</span>',
+             e(span(c)), hrs(c["hours"])] for c in kept]
+    closures_html = ""
+    if kept:
+        k0 = kept[0]
+        closures_html = (f'<h2>The longest closures</h2><p>The longest single closure was {e(k0["r"]["route"])} at '
+                         f'{link(k0["slug"])}, about {round(k0["hours"])} hours from {e(pt_time(k0["from"]))}. Times are '
+                         f'Pacific, from the first to the last check that showed the road closed.</p>'
+                         + table(["Pass and road", "When (Pacific)", "Hours"], rows, nums=(2,)))
+        notes = []
+        if f["away"]:
+            notes.append(f'{len(f["away"])} closures that were miles from a pass on the same highway are left out of '
+                         f'this table.')
+        for h in f["held"]:
+            notes.append(f'Left out: {link(h["slug"])} on {e(pt_time(h["from"]))}, {e(h["why"])}.')
+        closures_html += f'<p class="note">{" ".join(notes)}</p>' if notes else ""
+    st_rows = [[e(state_names[st]), e(names_join([short(n) for n in ns])), f"{p}%"] for p, st, ns in f["state_top"]]
+    ca = "CA" in f["states"]
+    st_html = ('<h2>The snowiest pass in each state</h2><p>Share of the time the official report said snow or ice was on '
+               'the road.</p>' + table(["State", "Pass", "Snow or ice"], st_rows, nums=(2,))
+               + ('<p class="note">California is not directly comparable: its feed reports chain controls rather than '
+                  'the road surface, so we count snow or ice only while chain controls are on.</p>' if ca else ""))
+    must = f["must"][:TOP]
+    must_html = ""
+    if must:
+        no_rules = [state_names[s] for s in f["states"] if not any(full[p]["state"] == s for _, p in f["must"])]
+        must_html = (f'<h2>Where chains or traction tires were required most</h2><p>{link(must[0][1])} had the most hours '
+                     f'with chains or traction tires required for at least some vehicles.</p>'
+                     + table(["Pass", "Hours required"], [[f'{link(s)}, {e(full[s]["state"])}', f"{h:.0f}"] for h, s in must],
+                             nums=(1,))
+                     + (f'<p class="note">{e(names_join(no_rules))} {"is" if len(no_rules) == 1 else "are"} left out: '
+                        f'their reports, as we read them, give no chain rule.</p>' if no_rules else ""))
+    age = {s: v for s, v in f["meta"]["age"].items() if s in f["states"]}
+    age_html = ""
+    if age:
+        no_time = [state_names[s] for s in f["states"] if s not in age]
+        age_html = ('<h2>Between official updates, cameras fill the gap</h2><p>Typical age of the official report when we '
+                    'checked (median): ' + e(", ".join(f"{state_names[s]} {v:.1f} hours" for s, v in sorted(age.items(), key=lambda q: q[1])))
+                    + (f'. {e(names_join(no_time))} give no update time' if no_time else "") + '.</p>'
+                    '<p>That is normal: crews report on their rounds. Each pass page shows the newest camera photo, with its '
+                    'time, beside the report.</p>')
+    missed = (f'{round(f["seen"])} of the {cal} hours from {window}' if cal else f'{round(f["seen"])} hours from {window}')
+    other = [s for s in f["data"] if s not in full]
+    late = [s for s in other if f["data"][s]["first"][:10] != f"{cfg['month']}-01"]
+    dark = [s for s in other if s not in late]
+    outside = ""
+    if late:
+        firsts = sorted({f["data"][s]["first"][:10] for s in late})
+        outside += (f'<li><strong>Not counted:</strong> {e(names_join([short(f["data"][s]["name"]) for s in late]))} '
+                    f'(checked only from {e(", ".join(f"{mon[:3]} {int(d[8:])}" for d in firsts))})')
+        outside += (f'; {e(names_join([short(f["data"][s]["name"]) for s in dark]))} (no official report most of the time)'
+                    if dark else "") + '.</li>'
+    elif dark:
+        outside += (f'<li><strong>Not counted:</strong> {e(names_join([short(f["data"][s]["name"]) for s in dark]))} '
+                    f'(no official report most of the time).</li>')
+    csv_name = f'{cfg["slug"]}.csv'
+    all_rows = [[link(s), e(r["state"]), pct(f["shares"][s]) if s in f["shares"] else "unknown",
+                 "elsewhere too" if at_pass_closed(cfg, s, r) is None else hrs(r["hours"].get("closed", 0)),
+                 f'{r["hours"].get("must", 0):.0f}']
+                for s, r in sorted(full.items(), key=lambda q: (q[1]["state"], q[1]["name"]))]
+    return f"""
+{crumbs_html([("All passes", "/"), ("Reports", "/reports/"), (f"{mon} {y}", None)])}
+<div class="board-intro"><h1>{e(month_title(cfg, f))}</h1>
+<p>{lead_line}</p></div>
+<ul class="rpt-lead">{"".join(lead)}</ul>
+<p>Conditions Now copied the official road reports for these {len(full)} passes in {e(st_words)} about every 15 minutes, day
+and night, {e(window)}.</p>
+{closures_html}
+{st_html}
+{must_html}
+{age_html}
+<h2>How we counted</h2>
+<ul class="checklist">
+<li><strong>Source:</strong> each state transportation department’s public road report, copied about every 15 minutes:
+{e(missed)}.</li>
+<li><strong>Hours are approximate.</strong> Each check counts until the next one, up to 45 minutes. A closure shorter than 15
+minutes can be missed.</li>
+<li><strong>States word things differently.</strong> Compare passes within a state first.</li>
+{outside}
+<li><strong>These are not official totals.</strong> Transportation departments keep their own records.</li>
+</ul>
+<details class="fold" id="all-passes"><summary class="fold__title">All {len(full)} passes</summary><div class="fold__body">
+{table(["Pass", "State", "Snow or ice", "Hours closed", "Chains required (h)"], all_rows, nums=(2, 3, 4))}
+<p class="note">“Elsewhere too”: the report’s closed hours for that pass include a closure miles away on the same highway
+or one left out above, so we give no figure for the pass itself. The CSV gives the total including them.</p>
+</div></details>
+<p><a href="/reports/{cfg["slug"]}/{csv_name}" download>Download the pass-by-pass figures (CSV)</a>. Free to use with credit
+to Conditions Now.</p>
+"""
+
+
+def index_body(cfg, f, crumbs_html):
+    y, m = cfg["month"].split("-")
+    return f"""
+{crumbs_html([("All passes", "/"), ("Reports", None)])}
+<div class="board-intro"><h1>Reports</h1>
+<p>What our checks of official road reports and cameras add up to. Published only when there is a finding.</p></div>
+<ul class="related"><li><a href="/reports/{cfg["slug"]}/">{e(month_title(cfg, f))}</a></li></ul>
+"""
+
+
+def write(site, head, foot, crumbs_html, state_names):
+    """Write /reports/, the report page and its CSV into site; return the new URL paths. Only when on()."""
+    if not on():
+        return []
+    cfg = load_config()
+    with open(os.path.join(ROOT, cfg["data"])) as fh:
+        data = json.load(fh)
+    md_path = os.path.join(ROOT, cfg["data"][:-5] + ".md")
+    md_text = open(md_path).read() if os.path.exists(md_path) else ""
+    f = figures(data, cfg, md_text, state_names)
+    title = month_title(cfg, f)
+    desc = (f"Closures, snow and ice, and chain rules on {len(f['full'])} mountain passes, counted from official road "
+            f"reports checked about every 15 minutes.")
+    page = f"/reports/{cfg['slug']}/"
+    os.makedirs(os.path.join(site, "reports", cfg["slug"]), exist_ok=True)
+    with open(os.path.join(site, "reports", cfg["slug"], "index.html"), "w") as fh:
+        fh.write(head(f"{title} | Conditions Now", desc, page) + STYLE + page_body(cfg, f, state_names, crumbs_html) + foot)
+    with open(os.path.join(site, "reports", cfg["slug"], f"{cfg['slug']}.csv"), "w") as fh:
+        fh.write(csv_text(data, cfg))
+    with open(os.path.join(site, "reports", "index.html"), "w") as fh:
+        fh.write(head("Reports | Conditions Now", "Findings from our checks of official road reports and cameras.", "/reports/")
+                 + index_body(cfg, f, crumbs_html) + foot)
+    return ["/reports/", page]

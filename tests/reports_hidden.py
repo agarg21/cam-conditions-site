@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Q47 Reports section (OWNER D65): hidden unless CN_REPORTS=1, and every figure from the month report files (no network).
+
+Off (the normal build): reports_page.write() writes nothing and returns no URL, and the footer has no Reports link.
+On: /reports/, the December page and its CSV; the figures are the JSON's (made-up data checks the counting rules: a closure
+miles from the pass on the same highway is left out, a config leave_out is named with its reason, hours without a report count
+neither way). Run it after touching scripts/reports_page.py, config/reports.json or the reports lines in build_site.py.
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.path.join(HERE, "..", "scripts")
+sys.path.insert(0, SCRIPTS)
+os.environ.pop("CN_REPORTS", None)
+import reports_page as r  # noqa: E402
+
+bad = 0
+
+
+def check(ok, what):
+    global bad
+    if not ok:
+        bad += 1
+        print("WRONG", what)
+
+
+def run(code, flag):
+    env = dict(os.environ)
+    env.pop("CN_REPORTS", None)
+    if flag:
+        env["CN_REPORTS"] = "1"
+    return subprocess.run([sys.executable, "-c", code], cwd=SCRIPTS, env=env, capture_output=True, text=True)
+
+
+PROBE = """
+import sys, os, json
+import build_site as b, reports_page as r
+d = sys.argv[1] if len(sys.argv) > 1 else None
+"""
+
+# 1. Off: nothing written, no URL, no footer link, and page_type knows nothing to send.
+with tempfile.TemporaryDirectory() as td:
+    check(r.on() is False, "flag is off by default")
+    check(r.write(td, lambda *a: "", "", lambda x: "", {}) == [], "off: write() returns no URL")
+    check(os.listdir(td) == [], "off: write() creates no file")
+    p = run("import build_site as b; print('/reports/' in b.FOOT)", False)
+    check(p.stdout.strip() == "False", f"off: footer has no Reports link ({p.stdout.strip()} {p.stderr[-300:]})")
+
+# 2. On: the real December files.
+with tempfile.TemporaryDirectory() as td:
+    code = ("import build_site as b, reports_page as r, json; "
+            f"print(json.dumps([r.write({td!r}, b.head, b.FOOT, b.crumbs_html, b.STATE_NAMES), '/reports/' in b.FOOT]))")
+    p = run(code, True)
+    try:
+        urls, foot = json.loads(p.stdout.strip().splitlines()[-1])
+    except Exception:
+        urls, foot = [], False
+        print(p.stderr[-800:])
+    cfg = r.load_config()
+    check(urls == ["/reports/", f"/reports/{cfg['slug']}/"], f"on: urls {urls}")
+    check(foot, "on: footer links Reports")
+    page = os.path.join(td, "reports", cfg["slug"], "index.html")
+    check(os.path.exists(page) and os.path.exists(os.path.join(td, "reports", "index.html")), "on: both pages")
+    csv_p = os.path.join(td, "reports", cfg["slug"], f"{cfg['slug']}.csv")
+    data = json.load(open(os.path.join(r.ROOT, cfg["data"])))
+    check(os.path.exists(csv_p) and len(open(csv_p).read().strip().splitlines()) == len(data) + 1, "on: CSV has every pass")
+    html = open(page).read() if os.path.exists(page) else ""
+    f = r.figures(data, cfg, open(os.path.join(r.ROOT, cfg["data"][:-5] + ".md")).read(), {
+        "WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming", "UT": "Utah"})
+    check(f"What {len(f['full'])} mountain passes" in html, "title counts the full-month passes")
+    mc = f["most_closed"]
+    check(f"about {round(data[mc]['hours']['closed'])} hours over" in html, "lead hours = the JSON's closed hours")
+    check(all(r.MILES_AWAY.search(" ".join(c["said"])) is None for c in f["kept"]), "no miles-away closure in the table")
+    check("Left out:" in html and "not settled yet" in html, "the config's left-out closure is named with its reason")
+    check("teton-pass" not in f["full"] and "logan-canyon" not in f["full"], "no-report and late-start passes left out")
+    check("<script" not in html.split("</main>")[0].split("<main", 1)[1], "no script in the report body")
+
+# 3. Made-up data: the counting rules.
+mk = lambda st, h, closures=(), first="2026-12-01T00:15:00+00:00": {  # noqa: E731
+    "name": f"{st} Pass (X-1)", "route": "X-1", "state": st, "first": first, "checks": 100, "episodes": {},
+    "hours": h, "closures": list(closures)}
+cl = lambda a, b, hours, said: {"from": a, "last_seen": b, "hours": hours, "said": said}  # noqa: E731
+fake = {
+    "a": mk("WA", {"seen": 100, "snowice": 45, "unknown": 10, "closed": 3}, [
+        cl("2026-12-05T10:00:00+00:00", "2026-12-05T13:00:00+00:00", 3.0, ["Closed eastbound"])]),
+    "b": mk("OR", {"seen": 100, "snowice": 20, "closed": 1}, [
+        cl("2026-12-06T10:00:00+00:00", "2026-12-06T11:00:00+00:00", 1.0, ["X-1 closed southbound 17 mi south of B Pass"])]),
+    "c": mk("OR", {"seen": 100, "snowice": 90, "must": 40}, [
+        cl("2026-12-07T10:00:00+00:00", "2026-12-07T15:00:00+00:00", 5.0, ["Closed"])]),
+    "late": mk("UT", {"seen": 20, "snowice": 20}, first="2026-12-25T00:00:00+00:00"),
+    "dark": mk("WY", {"seen": 100, "unknown": 100}),
+}
+cfg = {"month": "2026-12", "slug": "x", "leave_out": [{"pass": "c", "from": "2026-12-07T10", "why": "place unsure"}]}
+names = {"WA": "Washington", "OR": "Oregon", "UT": "Utah", "WY": "Wyoming"}
+f = r.figures(fake, cfg, "", names)
+check(sorted(f["full"]) == ["a", "b", "c"], f"full month: {sorted(f['full'])}")
+check(abs(f["shares"]["a"] - 0.5) < 1e-9, "hours without a report count neither way (45 of 90)")
+check([c["slug"] for c in f["kept"]] == ["a"], "kept: only the closure at the pass")
+check([c["slug"] for c in f["away"]] == ["b"], "miles away: b")
+check([c["slug"] for c in f["held"]] == ["c"] and f["held"][0]["why"] == "place unsure", "held: c with its reason")
+check(f["most_closed"] == "a", "most closed = a pass whose every closure was at the pass")
+check(r.direction(["Closed eastbound"]) == " eastbound" and r.direction(["Closed", "Closed eastbound"]) == "", "direction")
+check(f["over"] == ["c"], "over 80%")
+body = r.page_body(cfg, f, names, lambda x: "")
+check("Washington" in body and "Utah" not in body.split("How we counted")[0], "states named are the full-month ones")
+check("Oregon 2" not in body and "cameras fill the gap" not in body, "no age section without the .md table")
+check(r.md_meta("Made x by scripts/month_report.py, 2026-12-01 to 2026-12-29 (UTC days).\nCalendar hours in the window: 696.\n"
+                "## Age of the official report\n\n| state | n | median |\n|---|---:|---:|\n| OR | 5 | 2.4 |\n\n## Next")
+      == {"days": ("2026-12-01", "2026-12-29"), "calendar_h": 696, "made": None, "age": {"OR": 2.4}}, "md_meta")
+# The window ends when the .md was made (a mid-day run), else at the end of its last UTC day.
+m = r.md_meta("Made 2026-12-29 16:17Z by scripts/month_report.py, 2026-12-01 to 2026-12-29 (UTC days).")
+check(r.window_end(m).isoformat() == "2026-12-29T16:17:00+00:00", "window ends at the made time")
+m = r.md_meta("Made 2027-01-01 09:00Z by scripts/month_report.py, 2026-12-01 to 2026-12-31 (UTC days).")
+check(r.window_end(m).isoformat() == "2027-01-01T00:00:00+00:00", "a later run ends the window at the month's end")
+# Passes whose closed hours mix in other places get no figure of their own, on the page and in the CSV.
+check(r.at_pass_closed(cfg, "b", fake["b"]) is None and r.at_pass_closed(cfg, "c", fake["c"]) is None
+      and r.at_pass_closed(cfg, "a", fake["a"]) == 3, "at_pass_closed")
+rows = r.csv_text(fake, cfg).splitlines()
+col = r.CSV_COLS.index("closed_h_at_pass")
+got = {x.split(",")[0]: x.split(",")[col] for x in rows[1:]}
+check(got["WA Pass"] == "3" and got["OR Pass"] == "", f"CSV at-pass hours {got}")
+check("elsewhere too" in body, "full table says 'elsewhere too' for mixed passes")
+check("Not counted:" in body and "checked only from Dec 25" in body and "no official report most of the time" in body,
+      "passes left out are named with the reason")
+ca = dict(fake, a=dict(fake["a"], state="CA"))
+body_ca = r.page_body(cfg, r.figures(ca, cfg, "", dict(names, CA="California")), dict(names, CA="California"), lambda x: "")
+check("chain controls on 50%" in body_ca and "snow or ice reported 50%" not in body_ca, "California lead line says chain controls")
+
+print("reports_hidden:", "all right" if not bad else f"{bad} wrong")
+sys.exit(1 if bad else 0)

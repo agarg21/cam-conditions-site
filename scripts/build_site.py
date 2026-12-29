@@ -27,6 +27,7 @@ import ia_events
 import midwest
 import mn_events
 import oh_ohgo
+import reports_page  # Q47: /reports/ only with CN_REPORTS=1
 import az511
 import or_incidents
 import ut_events
@@ -4802,7 +4803,7 @@ def page_type(path):
     """Coarse page kind sent with every analytics hit, so reports can compare passes, roads, states and camera pages."""
     if path == "/":
         return "home"
-    for prefix, kind in (("/passes/", "pass"), ("/roads/", "road"), ("/sources/", "sources"), ("/privacy/", "privacy")):
+    for prefix, kind in (("/passes/", "pass"), ("/roads/", "road"), ("/sources/", "sources"), ("/privacy/", "privacy"), ("/reports/", "report")):
         if path.startswith(prefix):
             return kind
     if path.startswith("/states/"):
@@ -4894,6 +4895,8 @@ if(f&&a&&a.classList.contains("cam__live"))gtag("event","camera_source",{section
 else if(f&&t.closest("img"))gtag("event","camera_open",{section:host||"other",page_type:window.CN_PT});if(a&&a.hostname&&a.hostname!==location.hostname)gtag("event","outbound_link",{section:host||"other",link_domain:a.hostname,page_type:window.CN_PT,transport_type:"beacon"});});
 })();</script></body></html>
 """
+if reports_page.on():  # Q47: the footer names Reports only while the section is on (never while hidden)
+    FOOT = FOOT.replace('<a href="/privacy/">Privacy</a>', '<a href="/reports/">Reports</a> · <a href="/privacy/">Privacy</a>', 1)
 
 
 CHAIN_KEYS = {"", "Chains and tires", "Restrictions", "Special conditions", "Eastbound", "Westbound",
@@ -9928,6 +9931,10 @@ or block cookies in your browser. The site works the same without them.</p>
     os.makedirs(os.path.join(SITE, "privacy"), exist_ok=True)
     with open(os.path.join(SITE, "privacy", "index.html"), "w") as f:
         f.write(head("Privacy | Conditions Now", "How Conditions Now counts visits with Google Analytics.", "/privacy/") + privacy + FOOT)
+    try:  # Q47 (OWNER D65): nothing at all unless CN_REPORTS=1; a report failing must never stop the deploy
+        urls += reports_page.write(SITE, head, FOOT, crumbs_html, STATE_NAMES)
+    except Exception as ex:
+        print(f"reports section failed: {type(ex).__name__}: {ex}")
     changed = page_dates(urls, summary, new_rows, roads, cam_pages, fetched)
     with open(os.path.join(SITE, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
