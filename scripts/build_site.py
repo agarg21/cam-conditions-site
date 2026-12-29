@@ -6271,16 +6271,17 @@ def small_when(c, fetched, tz):
     return f'<span data-img="{t.isoformat()}">{ago}</span>'
 
 
-def small_cams_html(near, n_all, name, route, fetched, tz, label, credit_line):
-    """Up to STRIP_CAMS small photos under the newest one, then 'See all N cameras' (opens the fold)."""
+def small_cams_html(near, n_all, name, route, fetched, tz, label, credit_line, aria="", eager=0):
+    """Up to STRIP_CAMS small photos under the newest one, then 'See all N cameras' (opens the fold). eager: how many of the
+    first photos load at once (a road page's strip is its first image)."""
     if not near:
         return ""
     figs = "".join(
         f'<li><figure class="cam cam--small{old_cls(c, fetched)}"><a href="#cams"><img src="{c["site_url"]}" alt="{e(cam_alt(name, route, c))}" '
-        f'width="640" height="480" {LAZY}decoding="async"></a>'
+        f'width="640" height="480" {"" if i < eager else LAZY}decoding="async"></a>'
         f'<figcaption data-nosnippet><span class="cam__title">{e(label(c))}</span>{small_when(c, fetched, tz)}</figcaption></figure></li>'
-        for c in near)
-    return (f'<section class="camstrip" aria-label="More {e(name)} cameras"><ul class="camstrip__list">{figs}</ul>'
+        for i, c in enumerate(near))
+    return (f'<section class="camstrip" aria-label="{e(aria or f"More {name} cameras")}"><ul class="camstrip__list">{figs}</ul>'
             f'<p class="camstrip__all"><a href="#cams">See all {n_all} cameras</a> <span class="note">{credit_line}</span></p></section>')
 
 
@@ -6425,6 +6426,66 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
 </div>
 <!--RELATED-->
 <!--ODOT-->
+"""
+
+
+ROAD_STRIP = 6  # Q46 road pages: small photos spread along the road (two rows of the 3-column strip); the rest in the 'All cameras' fold
+
+
+def road_strip_pick(cams, fetched, k=ROAD_STRIP):
+    """Up to k cameras spread evenly along the road (both ends included), in road order: current images first, greyed ones
+    only to fill the rest."""
+    def spread(pool, n):
+        if n <= 0 or not pool:
+            return []
+        if len(pool) <= n:
+            return list(pool)
+        if n == 1:
+            return [pool[len(pool) // 2]]
+        return [pool[round(i * (len(pool) - 1) / (n - 1))] for i in range(n)]
+    cur = [m for m in cams if not m.get("stale_t") and not old_image(m, fetched)]
+    picked = spread(cur, k)
+    picked += spread([m for m in cams if not any(m is x for x in cur)], k - len(picked))
+    return sorted(picked, key=lambda m: next(i for i, x in enumerate(cams) if x is m))
+
+
+def short_place(title):
+    """A small strip caption: the camera's place without its '(between ...)' or direction tail (Idaho 511: 'Smokey Boulder
+    (between New Meadows and Pinehurst), northbound, milepost 171' -> 'Smokey Boulder'); the full title stays in the fold."""
+    t = re.split(r"\s*\(|,\s", title, maxsplit=1)[0].strip()
+    return t if len(t) >= 3 else title
+
+
+def simple_road_body(*, trail, h1, route_line, status, cams, none_html, name, route, order, fetched, tz, credit_line,
+                     weather, folds, related, tail):
+    """Q46 road pages (docs/plan/pass-page-simpler.md, same order as a pass page): name + road; the status box; up to 6 small
+    photos spread along the road + 'See all N cameras'; NWS alerts (never folded); closed folds (sections, alerts, all cameras,
+    before you go); pass pages on the road; other roads; the agency's disclaimer. Every fact is the old page's own."""
+    if none_html:  # no image at all (Idaho 511 refusing): say so where the photos would be, not in a fold
+        photos = none_html
+    elif len(cams) == 1:
+        photos = small_cams_html(cams, 1, name, route, fetched, tz, lambda m: m["title"], credit_line).replace(
+            "See all 1 cameras", "See the camera larger")
+    else:
+        near = road_strip_pick(cams, fetched)
+        lab = (lambda m: short_place(m["title"])) if len({short_place(m["title"]) for m in near}) == len(near) else (lambda m: m["title"])
+        many = f"All {len(cams)}" if len(near) == len(cams) else f"{len(near)} of {len(cams)}"
+        photos = (f'<p class="note">{many} cameras along {e(route)}, {e(order)}:</p>'
+                  + small_cams_html(near, len(cams), name, route, fetched, tz, lab, credit_line,
+                                    aria=f"{name} cameras along the road", eager=1))
+    return f"""
+{crumbs_html(trail)}
+<h1 class="page-title">{h1}</h1>
+{route_line}
+{status}
+{photos}
+{weather}
+<div class="folds">
+{"".join(fold(fid, title, inner) for fid, title, inner in folds)}
+</div>
+{related}
+<!--ROADS-->
+{tail}
 """
 
 
@@ -7507,16 +7568,20 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
             f'A new crash or storm closure may not be on it yet: {look}</span>') + "</dd></dl>"
     head_line = (f"{right_now(late_alerts, tz)} on {e(short)} in {stname}" if shut else
                  f'{right_now(late, tz)}, {"the only" if len(segs) == 1 and not late_note else "worst"} {noun[:-1]} on {e(short)} in {stname}')
-    verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
-                    f'<p class="verdict__source">{head_line}, from {dot}</p>'
-                    f'<h2 class="verdict__label">{e(label)}</h2>{late_note}{old_note}'
-                    f'{alerts_now if shut else ""}<ul class="tally">{tally}</ul>{"" if shut else alerts_now}{where_now}{closed_html}'
-                    f'<p class="verdict__meta">{both_note}Wording as published by {ag["agency"]}. {ag["meta"]}'
-                    f'{f"; {e(old_words)}, so {trust}" if old_words and not old_loud else ""}. '
-                    + (f'<a href="#alerts">{len(alerts)} {agency} alert{"s" if len(alerts) > 1 else ""} on {e(c["route"])}</a> below.</p></section>' if alerts else
-                       "</p></section>" if c["source"] in ALERTS else
-                       f'Crashes, closures and construction are not included here: check <a href="{link}">{ag["site"]}</a> right '
-                       f'before you drive.</p></section>'))
+    box_top = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
+               f'<p class="verdict__source">{head_line}, from {dot}</p>'
+               f'<h2 class="verdict__label">{e(label)}</h2>{late_note}{old_note}'
+               f'{alerts_now if shut else ""}<ul class="tally">{tally}</ul>{"" if shut else alerts_now}{where_now}{closed_html}')
+    meta_words = (f'{both_note}Wording as published by {ag["agency"]}. {ag["meta"]}'
+                  f'{f"; {e(old_words)}, so {trust}" if old_words and not old_loud else ""}. ')
+    box_end = (f'<a href="#alerts">{len(alerts)} {agency} alert{"s" if len(alerts) > 1 else ""} on {e(c["route"])}</a> below.</p></section>' if alerts else
+               "</p></section>" if c["source"] in ALERTS else
+               f'Crashes, closures and construction are not included here: check <a href="{link}">{ag["site"]}</a> right '
+               f'before you drive.</p></section>')
+    verdict_html = box_top + f'<p class="verdict__meta">{meta_words}' + box_end
+    # Q46: the simpler page keeps the box to its answer and the agency's caveat (coverage, update time, old reports);
+    # 'Wording as published by' moves to the sections fold
+    simple_box = box_top + f'<p class="verdict__meta">{both_note}{ag["meta"]}{f"; {e(old_words)}, so {trust}" if old_words and not old_loud else ""}. ' + box_end
     seg_html = "".join(
         f'<li class="{LEVELS[s["lv"]][0]}"><span class="status-mark">{e(s["cond"])}</span>'
         f'<span class="segments__where">{e(where(s))}</span>'
@@ -7580,6 +7645,31 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
 <li>{ag["wording"]}</li></ul>
 {odot_disclaimer() if c["source"] == "odot-rw" else ""}{f'<p class="note">{ND_ASIS}</p>' if c["source"] == "nd-rcrs" else ""}{f'<p class="note">{MN_ASIS}</p>' if c["source"] == "mn-511" else ""}
 """
+    if SIMPLE:  # Q46 road pages (OWNER D64): same facts, pass-page order; a failure keeps the old layout
+        try:
+            order_w = c.get("order_words") or ("south to north" if c.get("order") == "south-north" else "west to east")
+            n_alerts = f" ({len(alerts)})" if alerts else ""
+            body = simple_road_body(
+                trail=trail, h1=f"{e(short)} {stname} road conditions",
+                route_line=f'<p class="route-line">{shield(c["route"])}<span>{e(c["route"])} across {stname}, {e(c["between"])}</span></p>',
+                status=simple_box, cams=cams, none_html="" if cams else cam_html, name=f"{short} {stname}", route=c["route"],
+                order=order_w, fetched=fetched, tz=tz, credit_line=cam_credit(ag["cams"], copied=True),
+                weather=road_alerts_html(c, f'{c["short"]} in {stname}', fetched, tz),
+                folds=[("sections", f'{e(short)} road {"conditions" if noun == "segments" else "reports"} by section{f" ({len(segs)})" if segs else ""}',
+                        f'<ul class="segments">{seg_html}</ul><p class="note">{direction}. Every {ag["reports"]} on {e(c["route"])}, wording from '
+                        f'<a href="{link}">{dot}</a>, checked {asked}.{data_credit(dot)}{" " + e(c["scope_note"]) if c.get("scope_note") else ""} Wording as published by {ag["agency"]}.</p>'),
+                       ("alerts", f"{agency} alerts on {e(short)}{n_alerts}", drop_h2(alerts_html)),
+                       ("cams", (f"All {len(cams)} cameras" if len(cams) > 1 else "The camera") if cams else "", (
+                           f'<div class="cams">{cam_html}</div><p class="note">{road_cam_credit(ag["cams"], link, ag["site"])}{order_w}. '
+                           f'{e(c.get("cam_note", ""))}{road_cards(manifest, c["slug"], agency)}</p>') if cams else ""),
+                       ("about", "Before you go",
+                        f'<ul class="checklist"><li>Check closures{" and crashes" if c["source"] in ("nd-rcrs", "mdt-rwis", "mn-511") else ", crashes and chain requirements"} '
+                        f'on <a href="{link}">{ag["site"]}</a> right before you leave.</li><li>{ag["wording"]}</li></ul>')],
+                related=related_html,
+                tail=(odot_disclaimer() if c["source"] == "odot-rw" else "")
+                     + {"nd-rcrs": f'<p class="note">{ND_ASIS}</p>', "mn-511": f'<p class="note">{MN_ASIS}</p>'}.get(c["source"], ""))
+        except Exception as ex:
+            print(f"simple road layout failed for {c['slug']}: {type(ex).__name__}: {ex}")
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",

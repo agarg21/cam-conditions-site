@@ -313,6 +313,8 @@ p, li { max-width: var(--w-read); }
 .cam--small .cam__title { color: var(--c-asphalt); overflow-wrap: anywhere; }
 .cam--small a { display: block; line-height: 0; }
 .camstrip__all { margin: var(--s-2) 0 0; font-weight: 600; }
+.cam--small img { aspect-ratio: 4 / 3; object-fit: cover; }  /* one tile shape whatever the agency's image size (Q46 review) */
+.camstrip__all .note { display: block; font-weight: 400; margin-top: var(--s-1); }
 .weather-now { max-width: 40rem; margin: 0 0 var(--s-5); }
 .weather-now h2 { margin-top: var(--s-5); }
 .weather-now .outlook { margin-bottom: var(--s-3); }
