@@ -316,6 +316,21 @@ STRIP_W, STRIP_BUDGET_S = 240, 45
 UNMODIFIED_SOURCES = {"mdt-rwis"}
 
 
+def strip_time(c, run_t):
+    """(time, exact) for an archived frame (strip, last daylight view): the agency's image time, else the run that first got
+    this same photo (keep.py 'since': collect.image_time), else the run that copied it. Before 2026-12-29 a camera without
+    an image time that kept sending one photo (Lolo Pass, both Idaho 511 views, one 8:54 AM photo for 16 h) showed it as
+    'copied 11:18 PM' and 'copied 12:12 AM' in the 3-hour strip and as a 'last daylight view' copied 3:32 PM.
+    The first run of a photo has no 'since': its own 'got' is the time later runs carry (reviewer P2)."""
+    t, exact = image_time(c)
+    if t:
+        return t, exact
+    try:  # the time this camera's image came in: what keep.py gives the later runs as 'since', so the copies match
+        return datetime.fromisoformat(c["got"]), False
+    except (KeyError, TypeError, ValueError):
+        return run_t, False
+
+
 def pick_strip_folders(folders, fetched):
     """For each of the STRIP_N targets (30, 60, ... 180 min before this run) the raw folder whose time is closest,
     within STRIP_SLACK; folders = [(t, path)]. Returns [(t, path)] oldest first, without repeats."""
@@ -333,8 +348,8 @@ def summit_strips(passes, fetched):
     """Q38 run 3b (docs/plan/webcam-pages.md item 5): for each webcam-first pass, up to STRIP_N small copies of its summit
     camera about every 30 min over the last 3 h, from our own HF archive (raw/<date>/<HHMM>/<pass>/<cam>.jpg); no
     request goes to any agency. Written as STRIP_W-px JPEGs into the site. Image time = the agency's Last-Modified
-    recorded by collect ('lm'), else that run's fetch time. A frame whose image time repeats (camera not updating) is
-    dropped. Returns {slug: [(url, w, h, t, has_lm)]} oldest first; {} without HF_TOKEN or on any failure."""
+    recorded by collect ('lm'), else the run that first got the same photo (strip_time). A frame whose image time or photo
+    repeats (camera not updating) is dropped, and so is one older than the window. Returns {slug: [(url, w, h, t, has_lm)]} oldest first; {} without HF_TOKEN or on any failure."""
     if not os.environ.get("HF_TOKEN"):
         return {}
     import time as _time
@@ -369,6 +384,7 @@ def summit_strips(passes, fetched):
             with open(hfraw.local(f"{f[1]}/manifest.json")) as fh:
                 return f, json.load(fh)
         seen_in = {}  # slug -> {folder: (folder time, job)}
+        photo_of = {}  # strip file -> collect's photo hash: one photo copied twice is one frame (an agency re-stamping it too)
         with cf.ThreadPoolExecutor(6) as ex:
             for fut in cf.as_completed([ex.submit(manifest, f) for f in window], timeout=STRIP_BUDGET_S / 2):
                 try:
@@ -379,12 +395,13 @@ def summit_strips(passes, fetched):
                 for c in m.get("cams", []):
                     w = want.get(c.get("pass"))
                     if w and c.get("cam") == w[0] and c.get("saved") and c.get("url") == w[1]:
-                        try:
-                            t = datetime.fromisoformat(c["lm"]) if c.get("lm") else run_t
-                        except ValueError:
-                            t = run_t
+                        t, exact = strip_time(c, run_t)
+                        if t < fetched - back:  # the same photo since before the window (Lolo 2026-12-29): not one of the last 3 h
+                            continue
                         seen_in.setdefault(c["pass"], {})[folder] = (
-                            ft, (c["pass"], f'{folder}/{c["pass"]}/{c["cam"]}.jpg', t, bool(c.get("lm")), run_t, w[1]))
+                            ft, (c["pass"], f'{folder}/{c["pass"]}/{c["cam"]}.jpg', t, exact, run_t, w[1]))
+                        if c.get("photo"):
+                            photo_of[f'/cams/{c["pass"]}/strip/{run_t:%Y%m%d-%H%M}.jpg'] = c["photo"]
         jobs, used = [], set()
         for slug, have in seen_in.items():
             for ft, folder in pick_strip_folders([(v[0], k) for k, v in have.items()], fetched):
@@ -416,8 +433,8 @@ def summit_strips(passes, fetched):
         for slug in out:
             seen, keep = set(), []
             for it in sorted(out[slug], key=lambda x: x[3]):
-                if it[3] not in seen:
-                    seen.add(it[3])
+                if it[3] not in seen and photo_of.get(it[0], it[0]) not in seen:
+                    seen.update({it[3], photo_of.get(it[0], it[0])})
                     keep.append(it)
             out[slug] = keep
         print(f"strip: {sum(len(v) for v in out.values())} summit frames for {len(out)} of {len(want)} webcam passes "
@@ -493,12 +510,9 @@ def last_daylight(passes, fetched):
                 run_t = datetime.fromisoformat(m["fetched_at"])
                 for c in m.get("cams", []):
                     if c.get("pass") == p["slug"] and c.get("cam") == lead_i and c.get("saved") and c.get("url") == url:
-                        try:
-                            t = datetime.fromisoformat(c["lm"]) if c.get("lm") else run_t
-                        except ValueError:
-                            t = run_t
+                        t, exact = strip_time(c, run_t)
                         if bakeoff.sun_elevation(p["lat"], p["lon"], t) >= DAYLIGHT_SUN and t >= fetched - DAYLIGHT_BACK:
-                            return p["slug"], f'{folder}/{p["slug"]}/{lead_i}.jpg', t, bool(c.get("lm")), run_t, url
+                            return p["slug"], f'{folder}/{p["slug"]}/{lead_i}.jpg', t, exact, run_t, url
             return None
         jobs = [j for j in (find(p) for p in want) if j]
         as_is = {p["slug"] for p in want if p.get("source") in UNMODIFIED_SOURCES}
