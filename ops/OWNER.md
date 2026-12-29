@@ -154,6 +154,8 @@
   get no Opus (replaces 'Opus re-reads every storm reading'); routine 10% audits stay only while under pace.
 
 ## Open questions
+- D65 ANSWERED YES 2026-12-29 20:43Z (Claude in chat asked: build the Reports section now but keep it hidden until he approves the final December numbers?). Q47. Publishing and sending still need his yes.
+- VIRGINIA replied 2026-12-29 19:49Z (Iteris, which runs VDOT's video accounts and SmarterRoads): our use "appears consistent" with SmarterRoads' published agreement; camera stills need a separate signed agreement (owner signs), then an account. Main condition: show the video in full with its attribution bar. BUILD NOTHING for Virginia until the owner has signed and has access.
 - D64 ANSWERED YES 2026-12-29 02:46Z (improve existing pages first: Q46) (2026-12-28 22:3xZ, Claude in chat; docs/research/competitors-2026-12-28.md) Rank check: we are in 0 of 30 plain-search top tens; MileCheck is in 13. Work a) and b) of
   that note (Lookout, Lolo, Lost Trail, Fourth of July webcam pages; "open?" and "snowy or icy now?" first on every pass page) next, ahead of new states? Recommend YES. Asked in chat.
   UPDATE 2026-12-29 00:5xZ: owner 'I like the idea of improving existing pages', but questioned b). See the note's correction; do not build b) until he answers.
