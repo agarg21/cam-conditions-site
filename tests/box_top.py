@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Q46 owner check 2026-12-29, the pass-page status box (no network):
+a) an old report for the pass (stale_h) must not set a milder headline than a newer, worse report on the road up (Lolo Pass: 'Wet road,
+   take care' from Idaho 511's ~25 h old report while MDT had 'Icy Patches' on the way up);
+b) an NWS warning over the pass is one line in the box (name and time, linked to the weather part), not a watch, an advisory, one
+   for heights the pass is not at, or a backcountry one;
+c) 'no closure reported' in the box only where the 'Open?' answer below says exactly that.
+Run after touching stale_worse(), status_line(), warn_line() or simple_pass_body()."""
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+import build_site as b  # noqa: E402
+
+TZ = ZoneInfo("America/Los_Angeles")
+NOW = datetime(2026, 12, 29, 14, 0, tzinfo=timezone.utc)
+fails = 0
+
+
+def check(what, got, want):
+    global fails
+    ok = got == want
+    fails += not ok
+    print(("ok  " if ok else "FAIL") + f" {what}: {got!r}" + ("" if ok else f" (want {want!r})"))
+
+
+def idaho(road, age_h):
+    st = {"road": road, "weather": "", "temp": "", "restrictions": [], "where": "Lolo Pass", "updated": NOW - timedelta(hours=age_h),
+          "age_h": age_h}
+    if age_h >= b.STALE_HOURS:
+        st["stale_h"] = age_h
+    return st
+
+
+def up(word, lv, **kw):
+    return dict({"where": "Lolo Pass to Chain Up Area", "dot": "MDT", "own": False, "lv": lv, "word": word, "words": [word], "also": "",
+                 "surface": word, "old_h": None, "late_t": None}, **kw)
+
+
+old_wet, new_wet = idaho("Wet", 25), idaho("Wet", 1)
+icy = [up("Icy Patches", "snowice")]
+lv = b.classify(old_wet)
+check("Lolo's report is 'caution'", lv, "caution")
+
+# a) the headline
+check("old report + newer icy road up: icy heads", b.stale_worse(old_wet, lv, icy), ("snowice", "Icy Patches on the road up"))
+check("fresh report: the pass's own heads", b.stale_worse(new_wet, lv, icy), None)
+check("road-up report old too: the pass's own heads", b.stale_worse(old_wet, lv, [up("Icy Patches", "snowice", old_h=30)]), None)
+check("road-up report older than the pass's: the pass's own heads",
+      b.stale_worse(old_wet, lv, [up("Icy Patches", "snowice", updated=NOW - timedelta(hours=26))]), None)
+check("road-up report newer, with a time: icy heads",
+      b.stale_worse(old_wet, lv, [up("Icy Patches", "snowice", updated=NOW - timedelta(hours=2))]), ("snowice", "Icy Patches on the road up"))
+check("road up only wet: no change", b.stale_worse(old_wet, lv, [up("Wet", "caution")]), None)
+check("road up closed beats icy", b.stale_worse(old_wet, lv, icy + [up("Road Closed", "closed")]), ("closed", "Closed on the road up"))
+check("a new crash (hot) is not a road state", b.stale_worse(old_wet, lv, [up("Crash", "unknown", hot=True)]), None)
+check("road-up feed not loaded this check (late): the pass's own heads",
+      b.stale_worse(old_wet, lv, [up("Icy Patches", "snowice", late_t=NOW - timedelta(hours=30))]), None)
+check("one-way closure keeps its direction", b.stale_worse(old_wet, lv, [up("Closed westbound", "closed")]),
+      ("closed", "Closed westbound on the road up"))
+check("pass already closed: its own closure heads", b.stale_worse(idaho("Closed", 25), "closed", [up("Road Closed", "closed")]), None)
+check("old snowy pass, road up icy: no milder, no change", b.stale_worse(idaho("Snow", 25), "snowice", icy), None)
+check("long words: plain words", b.stale_worse(old_wet, lv, [up("Snow and ice on the roadway, use extra caution near the summit", "snowice")]),
+      ("snowice", "Snow or ice on the road up"))
+check("no report at all: nothing to override", b.stale_worse(None, "unknown", icy), None)
+
+line = b.status_line(old_wet, lv, "ID", TZ, "Not reported", nxt=icy, closure=True)
+check("box headline", '<span class="status-mark">Icy Patches on the road up</span>' in line, True)
+check("box colour follows the headline", 'class="statusline is-snowice"' in line, True)
+check("the pass's own old words stay, said as the pass's", "At the pass: Wet road, take care. Official Idaho 511 report" in line, True)
+check("still marked old", "(old report)" in line, True)
+check("road-up line names where, not 'worse'", "On the road up to the pass: Icy Patches, Lolo Pass to Chain Up Area, MDT" in line, True)
+check("no 'Worse on' under its own headline", "Worse on the road up" in line, False)
+fresh = b.status_line(new_wet, lv, "ID", TZ, "Not reported", nxt=icy, closure=True)
+check("fresh report: unchanged headline", '<span class="status-mark">Wet road, take care</span>' in fresh, True)
+check("fresh report: 'Worse on' line kept", "Worse on the road up to the pass: Icy Patches" in fresh, True)
+check("fresh report: no 'At the pass' prefix", "At the pass:" in fresh, False)
+
+# c) no closure reported
+check("closure: said with the chain words", ": no closure reported; chains not reported" in fresh, True)
+check("closure: not without the flag (old layout)", "no closure reported" in b.status_line(new_wet, lv, "ID", TZ, "Not reported", nxt=icy), False)
+shut_up = [up("Road Closed", "closed")]
+check("closure: not when the road up is closed", "no closure reported" in b.status_line(new_wet, lv, "ID", TZ, "Not reported", nxt=shut_up, closure=True), False)
+check("closure: not on a closed pass", "no closure reported" in b.status_line(idaho("Closed", 1), "closed", "ID", TZ, "Not reported", closure=True), False)
+check("closure: not with no report", "no closure reported" in b.status_line(None, "unknown", "ID", TZ, None, closure=True), False)
+check("closure: not on an 'ask' page (its own line says it)",
+      b.status_line(new_wet, lv, "MT", TZ, "Not reported", nxt=icy, ask="Bozeman Pass", closure=True).count("o closure reported"), 1)
+check("closure: without chain words", ": no closure reported ·" in b.status_line(new_wet, lv, "ID", TZ, None, closure=True), True)
+row = {q: a for q, a, _ in b.next_answers(icy, b.answers(new_wet, lv, "ID")[0])}
+check("closure: same as the Open? row", row["Open?"], "No closure reported")
+utah = b.status_line({"road": "Dry", "weather": "", "temp": "", "restrictions": [], "where": "x", "updated": NOW}, "clear", "UT", TZ,
+                     "Not reported", closure=True)
+check("closure: a caveated answer (Utah) is not shortened", "no closure reported" in utah, False)
+
+
+D = "Idaho 511's road report doesn't mention a closure"
+check("closure_sure: report only", b.closure_sure(("Open?", "No closure reported", "MDT's report doesn't mention a closure.")), True)
+check("closure_sure: report and a clean list", b.closure_sure(("Open?", "No closure reported",
+      f"{D}, and its event list, checked 6:00 AM PST, has no closure on US 12 between Kooskia and the Montana line.")), True)
+check("closure_sure: WSDOT 'has none'", b.closure_sure(("Open?", "No closure reported",
+      "WSDOT's pass report doesn't mention a closure, and its alert list, checked 6:00 AM PST, has none on I-90.")), True)
+check("closure_sure: list did not load", b.closure_sure(("Open?", "No closure reported",
+      "WSDOT's pass report doesn't mention a closure. Its list of crashes and closures did not load at this check.")), False)
+check("closure_sure: one listed for later", b.closure_sure(("Open?", "No closure reported",
+      f"{D}, and its event list, checked 6:00 AM PST, has none on US 12 right now. One is listed for other hours or days, below.")), False)
+check("closure_sure: a notice in the agency's words", b.closure_sure(("Open?", "No closure reported",
+      "WSDOT\u2019s pass report: \u201cClosure planned Thursday night\u201d.")), False)
+check("closure_sure: other answers", b.closure_sure(("Open?", "No closure listed", "x doesn't mention a closure.")), False)
+check("closure_sure: none", b.closure_sure(None), False)
+
+ends = dict(new_wet, ends=["US 95 at the end of this road is closed at Lapwai (Idaho 511 event)."])
+check("closure: not beside a closure where the road ends", "no closure reported" in b.status_line(ends, lv, "ID", TZ, "Not reported", closure=True), False)
+
+# b) the warning line
+def alert(event, hours=10, **kw):
+    return {"properties": dict({"event": event, "status": "Actual", "messageType": "Alert", "severity": "Severe",
+                                "ends": (NOW + timedelta(hours=hours)).isoformat()}, **kw)}
+
+
+P = {"elev_ft": 7056}
+check("blizzard warning: named, timed, linked", b.warn_line({"alerts": [alert("Blizzard Warning")]}, P, NOW, TZ),
+      '<a href="#weather-h">NWS Blizzard Warning until 4 PM</a>')
+check("watch: none", b.warn_line({"alerts": [alert("Winter Storm Watch")]}, P, NOW, TZ), "")
+check("advisory: none", b.warn_line({"alerts": [alert("Winter Weather Advisory", severity="Moderate")]}, P, NOW, TZ), "")
+check("warning above the pass's height: none", b.warn_line({"alerts": [alert("Winter Storm Warning", height=[8000, None])]}, P, NOW, TZ), "")
+check("warning down to the pass's height: named", b.warn_line({"alerts": [alert("Winter Storm Warning", height=[7000, None])]}, P, NOW, TZ),
+      '<a href="#weather-h">NWS Winter Storm Warning until 4 PM</a>')
+check("backcountry avalanche warning: none", b.warn_line({"alerts": [alert("Avalanche Warning", backcountry=True)]}, P, NOW, TZ), "")
+check("warning starting in two days: none", b.warn_line({"alerts": [alert("Winter Storm Warning", hours=60,
+                                                                               onset=(NOW + timedelta(hours=40)).isoformat())]}, P, NOW, TZ), "")
+check("two warnings in one line", b.warn_line({"alerts": [alert("Blizzard Warning"), alert("High Wind Warning", hours=4)]}, P, NOW, TZ).count("Warning"), 2)
+check("no alerts loaded: none", b.warn_line({"alerts": None}, P, NOW, TZ), "")
+check("broken bundle: none", b.warn_line({}, {}, NOW, TZ), "")
+
+print("FAIL" if fails else "all ok", f"({fails} failed)" if fails else "")
+sys.exit(1 if fails else 0)

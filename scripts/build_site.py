@@ -6586,6 +6586,19 @@ def weather_now_html(nws, p, now, tz, name, place="the pass", there="at the top"
               f'<a href="#forecast">Full forecast</a></p></section>')
 
 
+def warn_line(nws, p, now, tz):
+    """Q46 (owner check 2026-12-29: Donner under a Blizzard Warning showed it first ~1,160 px down): the NWS warnings in effect or
+    starting within OUTLOOK_HOURS that cover the pass itself, name and time as the weather part says them, linked to it. Not a
+    watch, advisory or statement; not one NWS limits to heights the pass is not at; not a backcountry (avalanche) one. HTML or ''."""
+    try:
+        words = alert_words(nws, now, tz, p["elev_ft"])[0]
+    except Exception:
+        return ""
+    warn = [w for w in words if re.match(r"NWS .*\bWarning\b", w) and "(backcountry)" not in w
+            and not re.search(r"\bWarning (?:above|below|between) [\d,]+ ", w)]
+    return f'<a href="#weather-h">{e("; ".join(warn))}</a>' if warn else ""
+
+
 def report_more(st, level, state):
     """Q46: one line each for what only the full report (now a closed fold) shows: Caltrans's planned full closures and lane
     closures now, the agency's other alerts on the road, other restrictions, an ODOT report past its expiry. Never a closure
@@ -6693,7 +6706,9 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
                f'<li>Carry chains from November to April. Rules can change within the hour.</li>'
                f'<li>Fill up before the climb; services near the top are limited.</li></ul>')
     fc = outlook_html(nws, p, now_utc, tz) + weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National Weather Service', now_utc, tz)
-    sl = status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt, name if ask_open(p) else "")
+    sl = status_line(st, level, p['state'], tz, ans.get("Chains?"), last, late, nxt, name if ask_open(p) else "", closure=True)
+    if warn := warn_line(nws, p, now_utc, tz):  # an NWS warning over the pass: one line in the box, the full text in the weather part
+        sl = sl[:-len("</p>")] + f'<span class="statusline__next">{warn}</span></p>'
     if more := report_more(st, level, p['state']):  # what the old page showed open in the report box and the status line does not
         sl = sl[:-len("</p>")] + "".join(f'<span class="statusline__next">{e(x)} <a href="#report">See details</a></span>' for x in more) + "</p>"
     return f"""
@@ -6885,11 +6900,45 @@ def open_line(st, level, state, name, nxt=None):
     return f"Is {name} open? {a}" + ("." if sure else f": {d.rstrip('.')}.")
 
 
-def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=None, ask=""):
+def stale_worse(st, level, nxt):
+    """(level, headline) when the pass's own report is old (stale_h) and a newer report on the road up to it is worse, else None.
+    An old report must not set a milder headline than a newer worse one: Lolo Pass's top said 'Wet road, take care' from Idaho 511's
+    report of 5:16 AM PST Dec 28 (~25 h old) while MDT had 'Icy Patches' on the way up at this check (owner check 2026-12-29)."""
+    if not st or isinstance(st, NotLoaded) or not st.get("stale_h") or level == "closed":
+        return None
+    # not a crash (hot), not an old report, not one from a feed that did not load this check (late_t: MDT gives no report time)
+    fresh = [x for x in nxt or [] if not x.get("hot") and not x.get("old_h") and not x.get("late_t") and x.get("lv") in ("closed", "snowice")
+             and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level)
+             and not (x.get("updated") and st.get("updated") and x["updated"] <= st["updated"])]
+    if not fresh:
+        return None
+    lv = min((x["lv"] for x in fresh), key=LEVEL_ORDER.index)
+    word = next(x["word"] for x in fresh if x["lv"] == lv)
+    if lv == "closed":  # the agency's own direction stays ('Closed westbound', Idaho 511 events)
+        return lv, f"{word} on the road up" if re.match(r"Closed\b", word or "") and len(word) <= 40 else "Closed on the road up"
+    return lv, f"{word} on the road up" if word and len(word) <= 40 else "Snow or ice on the road up"
+
+
+def closure_sure(row):
+    """The 'Open?' row says a plain 'No closure reported' with no caveat: the report doesn't mention one and, where the agency's
+    list is read, that list has none on the road. Not when the list did not load, one is listed for other hours or days, or the
+    report gives a notice in its own words: then the box says nothing and the row below keeps the caveat (reviewer 2026-12-29)."""
+    if not row or row[1] != "No closure reported":
+        return False
+    d = row[2] or ""
+    return (not re.search(r"did not load|other hours or days|right now|\u201c|below", d)
+            and bool(re.search(r"doesn't mention a closure(?:\.$|, and its \w+ list, checked .+, has (?:none|no closure) on .+\.$)", d)))
+
+
+def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=None, ask="", closure=False):
     """Q38: the official report in one line at the top of a webcam page; the full answers follow further down.
-    ask: the pass name when the page's title asks 'is it open?' (ask_open): the answer goes right under the label."""
+    ask: the pass name when the page's title asks 'is it open?' (ask_open): the answer goes right under the label.
+    closure (Q46 pass pages): say 'no closure reported' in the source line where the 'Open?' answer below says exactly that."""
     cls, label = LEVELS[level][0], status_label(st, level, state)
     dot = DOT_NAMES[state][0]
+    sw = stale_worse(st, level, nxt)
+    if sw:  # the newer, worse report on the road up heads the box; the pass's own old words follow, said as the pass's
+        cls, label, own = LEVELS[sw[0]][0], sw[1], label
     when = ""
     if st and st.get("updated"):
         up = st["updated"].astimezone(tz)
@@ -6899,6 +6948,9 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
             when += up.strftime(", %b %-d")
     old = " (old report)" if st and st.get("stale_h") else ""
     ch = (": no chain rules reported" if chains == "None reported" else f": {e(chain_words(chains))}") if st and chains and not (level == "closed" and chains in NO_CHAIN_RULE) else ""
+    if closure and not ask and st and not isinstance(st, NotLoaded) and level != "closed" and not st.get("no_report") and not st.get("dropped") and not ends_of(st) and closure_sure(
+            next((r for r in next_answers(nxt, answers(st, level, state)[0]) if r[0] == "Open?"), None)):
+        ch = ": no closure reported" + (f"; {ch[2:]}" if ch else "")
     hwc = (st or {}).get("hw_chains") if state == "CA" else None
     if hwc:  # the rule is in Caltrans's highway text, not at a QuickMap checkpoint: say whose words, right under the label
         ch = ": no chain controls at its checkpoints near the pass" if st.get("cc_none") else ""
@@ -6909,10 +6961,12 @@ def status_line(st, level, state, tz, chains=None, last=None, late=None, nxt=Non
         f"No official {e(dot)} report this check{asof}")
     if not st and last:
         src += f". Last one, seen {last_seen(*last, tz)}: {e(last_report_words(last[0]))}"
+    if sw:
+        src = f"At the pass: {e(own)}. {src}"
     return (f'<p class="statusline {cls}" data-nosnippet><span class="status-mark">{e(label)}</span>'
             f'<span class="statusline__src">{src} · <a href="#report">details</a></span>'
             + (f'<span class="statusline__next">{e(opened)}</span>' if (opened := open_line(st, level, state, ask, nxt)) else "")
-            + (f'<span class="statusline__next">{next_head(level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
+            + (f'<span class="statusline__next">{next_head("unknown" if sw else level)}: {e(next_words(worse))}</span>' if (worse := next_worse(nxt, st, level)) else "")
             + (f'<span class="statusline__next">{e(rule)}</span>' if (rule := next_rule_words(nxt, st, level, chains)) else "")
             + (f'<span class="statusline__next">{"Caltrans lane closure list" if shut_src(st) == "lcs" else "Caltrans highway report"}: {e(shut_words(st, True))}</span>'
                if state == "CA" and shut_words(st) else "")
