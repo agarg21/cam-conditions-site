@@ -100,5 +100,35 @@ for segs, now, level, want, head in [
     if lv != level or (want and (label, top) != (want, head)) or (want is None and "losed" not in label):
         bad += 1
         print(f"WRONG {(lv, label, top)}\n  not {(level, want, head)}")
+# A closure on a page over several highways names the highway (Lake Tahoe 2026-12-29 read "Closed at Emerald Bay and Bliss State Park"
+# over I-80, US 50, SR 89, SR 28 and SR 267); one highway's page keeps "Closed at <place>".
+def shut(route, where):
+    return dict(point("closed", where, (39.0, -120.0), route))
+
+
+TAHOE_C = dict(C, slug="test-tahoe", name="Test Tahoe", short="Test Tahoe", on=None, lcs=[],
+               cc_routes=[{"route": r.replace(" ", "-"), "name": r, "via": "A", "district": 3} for r in ("I-80", "US 50", "SR 89")])
+OPEN80, OPEN50 = point("R-0", "Nyack", (39.2, -120.8), "I-80"), point("R-0", "Echo Summit", (38.8, -120.0), "US 50")
+for closed, segs, want in [
+        ([shut("SR 89", "EMERALD BAY"), shut("SR 89", "Bliss State Park")], [OPEN80, OPEN50], "SR 89 closed at Emerald Bay and Bliss State Park"),
+        ([shut("SR 89", "Emerald Bay"), shut("US 50", "Echo Summit")], [OPEN80], "SR 89 closed at Emerald Bay; US 50 closed at Echo Summit"),
+        ([shut("SR 89", "A"), shut("SR 89", "B"), shut("US 50", "C")], [OPEN80], "Closed at 3 checkpoints on SR 89 and US 50"),
+        ([shut("SR 89", "A"), shut("SR 89", "B"), shut("SR 89", "C")], [OPEN80], "Closed at 3 checkpoints on SR 89"),
+        ([shut("SR 89 Luther Pass", "Emerald Bay")], [CALM], "Closed at Emerald Bay"),  # Highway 89's own page: one highway
+        ([shut("SR 89 Luther Pass", "A"), shut("SR 89 Luther Pass", "B"), shut("SR 89 Luther Pass", "C")], [CALM], "Closed at 3 checkpoints"),
+        ([shut("Somewhere", "Emerald Bay")], [OPEN80], "Closed at Emerald Bay"),  # a route we can't name a highway for: as before
+        ([shut("SR 89", "A"), shut("Somewhere", "B")], [OPEN80], "Closed at A and B"),  # one closure we can't place on a highway: none named
+        ([shut(r, w) for r, w in (("SR 89", "A"), ("US 50", "B"), ("SR 28", "C"), ("SR 267", "D"))], [OPEN80], "Closed at 4 checkpoints")]:  # 4 highways: count only
+    CASES.append(None)
+    if (got := b.cc_shut_label(closed, closed + segs)) != want:
+        bad += 1
+        print(f"WRONG {got!r}\n  not {want!r}")
+CASES.append(None)
+page, lv, label, _ = b.build_caltrans_area(TAHOE_C, [OPEN80, OPEN50, shut("SR 89", "Emerald Bay"), shut("SR 89", "Bliss State Park")], [], NOW, {},
+                                         found={"ok": True, "t": NOW, "now": [], "planned": []})
+top = re.search(r'<h2 class="verdict__label">(.*?)</h2>', page)[1]
+if (lv, label, top) != ("closed", "SR 89 closed at Emerald Bay and Bliss State Park", "SR 89 closed at Emerald Bay and Bliss State Park"):
+    bad += 1
+    print(f"WRONG Tahoe page {(lv, label, top)}")
 print(f"{len(CASES) - bad} of {len(CASES)} right")
 sys.exit(bool(bad))
