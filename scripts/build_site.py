@@ -7233,6 +7233,28 @@ def cc_highway(s):
     return m[0] if m else ""
 
 
+def cc_shut_label(closed, segs):
+    """The headline of a Caltrans area page with some checkpoints closed and others open: where, not "Closed" for every road in the area
+    (Q20 Highway 89: one seasonal closure, Monitor Pass, on a 240-mile route). A page over several highways also names the highway: the
+    Lake Tahoe page and its board row said "Closed at Emerald Bay and Bliss State Park" (SR 89, 2026-12-29) over I-80, US 50, SR 28 and
+    SR 267, which read as if the way to Tahoe was shut. "SR 89 closed at Emerald Bay and Bliss State Park"; "Closed at 3 checkpoints on
+    SR 89 and US 50"; one highway's page keeps "Closed at Monitor Pass"."""
+    def place(w):
+        return w.title() if w.isupper() else w
+    many = len({cc_highway(s) for s in segs}) > 1 and all(cc_highway(s) for s in closed)
+    by_road = {}
+    for s in closed:
+        by_road.setdefault(cc_highway(s) if many else "", []).append(place(s["where"]))
+    spots = [list(dict.fromkeys(v)) for v in by_road.values()]
+    if sum(len(v) for v in spots) <= 2:
+        if not many:
+            return "Closed at " + " and ".join(spots[0])
+        return "; ".join(f"{road} closed at {' and '.join(v)}" for road, v in zip(by_road, spots))
+    roads = list(by_road) if many and len(by_road) <= 3 else []
+    on = (" on " + (", ".join(roads[:-1]) + " and " + roads[-1] if len(roads) > 1 else roads[0])) if roads else ""
+    return f"Closed at {len(closed)} checkpoints{on}"
+
+
 def cc_one_highway(some, segs):
     """The highway all of `some` checkpoints are on, when `segs` has others too; else ""."""
     roads = {cc_highway(s) for s in some}
@@ -7535,11 +7557,8 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
         held = [s for s in segs if s["kind"] == first]
         label = cc_held(first, cc_way(s["dir"] for s in held), cc_one_highway(held, segs)) + cc_at([s["where"] for s in held])
     shut = list(dict.fromkeys(s["where"] for s in live if s["lv"] == "closed"))
-    if worst == "closed" and len(shut) <= 2 and any(s["lv"] != "closed" for s in segs):
-        # Q20 Highway 89: one seasonal closure (Monitor Pass) on a 240-mile route; say where, not "Closed" for all of it
-        label = "Closed at " + " and ".join(w.title() if w.isupper() else w for w in shut)
-    elif worst == "closed" and any(s["lv"] != "closed" for s in segs):
-        label = f'Closed at {sum(1 for s in live if s["lv"] == "closed")} checkpoints'  # not "Closed" for every road in the area
+    if worst == "closed" and any(s["lv"] != "closed" for s in segs):
+        label = cc_shut_label([s for s in live if s["lv"] == "closed"], segs)
     late_note, asked = late_html(late, "Caltrans", link, dot, tz, "chain-control list"), report_time(late, checked, tz)
     if late and label.endswith(" now"):
         label = label[:-4]
