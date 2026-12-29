@@ -112,5 +112,45 @@ g["grid"]["snowfallAmount"]["values"] = [{"validTime": f"{(t + timedelta(hours=1
 o12 = b.outlook(g, P["elev_ft"], NOW, TZ)
 check("straddling block: no start", not any("possible from around" in x for x in o12[1]), o12)
 
+# Q46 P3 (Willow Creek Summit, live 2026-12-29 1 PM MST): a 6-hour amount block from 11 PM, NWS's weather layer and text
+# 'Snow likely after 4am', window to 1 AM: the card said '2 to 4 in of new snow possible tonight, starting around 11 PM' over
+# 'Dry: chance of rain or snow under 10%'. The block now counts from the layer's first snow hour (layer_timed()).
+def blocks(*bs):
+    g = nws([0] * 40)
+    t = NOW.replace(minute=0)
+    g["grid"]["snowfallAmount"]["values"] = [{"validTime": f"{(t + timedelta(hours=h)).isoformat()}/PT{n}H", "value": v}
+                                             for h, n, v in bs]
+    return g
+
+
+def wx_of(g, wx):
+    t = NOW.replace(minute=0)
+    g["grid"]["weather"] = [(f"{(t + timedelta(hours=h)).isoformat()}/PT{n}H", [(k, c, None)]) for h, n, k, c in wx]
+    return g
+
+
+willow = wx_of(blocks((10, 6, 10.16), (16, 6, 63.5)), [(15, 1, "snow", "slight_chance"), (16, 6, "snow", "likely")])
+willow["periods"][1]["detailedForecast"] = "Snow likely after 4am. Mostly cloudy. New snow accumulation of 2 to 4 inches possible."
+o13 = b.outlook(willow, P["elev_ft"], NOW, TZ)
+check("block's snow after the window: no snow in the 12 hours", o13[0] == "No new snow forecast", o13)
+check("block's snow after the window: start from the layer", any(x.startswith(b.AFTER + "snow possible from around 2 AM Wednesday; 2 to 4 in")
+                                                                  for x in o13[1]), o13[1])
+o14 = b.outlook(wx_of(blocks((4, 6, 10.16)), [(7, 3, "snow", "chance")]), P["elev_ft"], NOW, TZ)
+check("inside the window: 'starting around' the layer's hour", "starting around 6 PM" in o14[0], o14[0])
+o15 = b.outlook(wx_of(blocks((4, 6, 10.16)), [(12, 3, "snow", "chance")]), P["elev_ft"], NOW, TZ)
+check("layer without snow in the block: the block keeps its start (Kings Hill)", "starting around 3 PM" in o15[0], o15[0])
+o16 = b.outlook(wx_of(blocks((4, 6, 10.16)), [(4, 6, "snow", "likely")]), P["elev_ft"], NOW, TZ)
+check("snow from the block's first hour: unchanged", "starting around 3 PM" in o16[0], o16[0])
+g17 = blocks((4, 6, 10.16))
+g17["grid"]["weather"] = None
+o17 = b.outlook(g17, P["elev_ft"], NOW, TZ)
+check("no weather layer: the block keeps its start", "starting around 3 PM" in o17[0], o17[0])
+o18 = b.outlook(wx_of(blocks((-2, 6, 10.16)), [(2, 2, "snow", "likely")]), P["elev_ft"], NOW, TZ)
+check("block begun before now: starts at the layer's later hour", "starting around 1 PM" in o18[0], o18[0])
+o19 = b.outlook(wx_of(blocks((4, 6, 10.16)), [(4, 3, "rain", "likely"), (7, 3, "snow", "likely")]), P["elev_ft"], NOW, TZ)
+check("rain first, then snow: from the snow hour", "starting around 6 PM" in o19[0], o19[0])
+check("layer_timed: no layer, same series", b.layer_timed([(NOW, NOW + timedelta(hours=6), 5.0)], {"weather": None})
+      == [(NOW, NOW + timedelta(hours=6), 5.0)])
+
 print("FAILED" if fails else "all ok", f"({fails} failing)")
 sys.exit(1 if fails else 0)

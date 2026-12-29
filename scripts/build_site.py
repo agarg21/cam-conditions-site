@@ -3933,6 +3933,28 @@ def snow_said(nws, snow, t0, t1):
     return words[0].upper() + words[1:]
 
 
+def layer_timed(snow, grid):
+    """NWS's snow amounts with each block starting at the first hour its weather layer puts snow in it.
+
+    The amounts come in blocks of up to 6 hours, spread evenly by total(); NWS's hourly weather layer says when inside a block the
+    snow starts (Willow Creek Summit, 2026-12-29 1 PM MST: 10 mm for 11 PM-5 AM, layer and text 'Snow likely after 4am', and
+    the card said '2 to 4 in of new snow possible tonight, starting around 11 PM' over 'Dry: chance of rain or snow under 10%'
+    for a window ending 1 AM). A block the layer has no snow in keeps its start (Kings Hill: 'less than half an inch'
+    Wednesday by NWS's text, none in the layer); so does every block when the layer is missing (a saved copy without it).
+    The block's whole amount is kept, so a short tail of snow hours can put more of it inside a window than the even spread did."""
+    if not isinstance(grid, dict) or grid.get("weather") is None:
+        return snow
+    out = []
+    for a, b, v in snow:
+        if v > 0 and b - a > timedelta(hours=1):
+            wx = hourly_weather(grid, a, b) or {}
+            hrs = [x[0] for k in ("snow", "snow_showers") for x in wx.get(k, [])]
+            if hrs and a < min(hrs) < b:
+                a = min(hrs)
+        out.append((a, b, v))
+    return out
+
+
 def snow_after(nws, snow, t0, t1):
     """NWS's own words for an inch or more of new snow in the forecast periods after the window and within AFTER_HOURS: "3 to 7 in
     of new snow possible Sunday and 16 to 22 in on Sunday night", or "". On 2026-12-19, the day before a Sierra storm, the card
@@ -3981,7 +4003,7 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
     words, _ = alert_words(nws, now, tz, elev_ft)  # alerts that start later are added by outlook()
     label, lines = (words[0] if words else None), [w + "." for w in words[1:]]
     try:
-        snow = grid_series(grid, "snowfallAmount")
+        snow = layer_timed(grid_series(grid, "snowfallAmount"), grid)
         temp = window(grid_series(grid, "temperature"), t0, t1)
         lvl = window(grid_series(grid, "snowLevel"), t0, t1)
         pop = window(grid_series(grid, "probabilityOfPrecipitation"), t0, t1)
