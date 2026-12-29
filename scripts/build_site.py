@@ -4081,8 +4081,10 @@ def some_places(at, n):
     return " and ".join(x for x in (", ".join(at[:-1]), at[-1]) if x)
 
 
-def road_alerts_html(c, road, now, tz, spots="our cameras and pass pages", above="road report", roads="this road"):
-    """The NWS alerts card of a road page: each alert, where on this road it holds, what NWS expects."""
+def road_alerts_html(c, road, now, tz, spots="our cameras and pass pages", above="road report", roads="this road", open_n=None):
+    """The NWS alerts card of a road page: each alert, where on this road it holds, what NWS expects. open_n (Q46 Caltrans
+    pages): the first open_n alerts and every warning in view (D64: never folded); 2 or more other alerts (watches, advisories,
+    statements) go in one closed 'N more NWS alerts' fold."""
     got, found = ROAD_NWS.get(c["slug"]), road_alerts(c["slug"], now, tz)
     if not got:
         return ""
@@ -4107,6 +4109,15 @@ def road_alerts_html(c, road, now, tz, spots="our cameras and pass pages", above
         texts.add(what)
         where = f"all {len(places)} places we check" if len(places) == got["of"] > 2 else some_places(places, ROAD_PLACES_MAX)
         body += (f'<li><strong>{e(words)}</strong> at {e(where)}.{quote}</li>')
+    n_in = min(len(found), ROAD_ALERTS_MAX)
+    if open_n and n_in > open_n + 1:  # every warning stays in view (D64: never folded); only watches, advisories and statements fold
+        parts = body.split("<li>")[1:]
+        warn = [" Warning" in words for _, words, _, _ in found[:ROAD_ALERTS_MAX]]
+        shown = [x for i, x in enumerate(parts) if i < open_n or warn[i]]
+        rest = [x for i, x in enumerate(parts) if not (i < open_n or warn[i])]
+        if len(rest) > 1:
+            body = ("".join("<li>" + x for x in shown) + f'<li><details class="segments-more"><summary>{len(rest)} more NWS alerts on {road} '
+                    f'(watches, advisories or statements)</summary><ul class="outlook__lines">{"".join("<li>" + x for x in rest)}</ul></details></li>')
     more = len(found) - ROAD_ALERTS_MAX
     return (f'<section data-nosnippet class="outlook" aria-label="NWS weather alerts on {e(c["short"])}">'
             f'<h2 class="outlook__ask">Weather alerts on {road}</h2>'
@@ -6285,11 +6296,11 @@ def small_cams_html(near, n_all, name, route, fetched, tz, label, credit_line, a
             f'<p class="camstrip__all"><a href="#cams">See all {n_all} cameras</a> <span class="note">{credit_line}</span></p></section>')
 
 
-def weather_now_html(nws, p, now, tz, name):
+def weather_now_html(nws, p, now, tz, name, place="the pass", there="at the top", spot="for this spot"):
     """Weather in short (Q46): the alert or biggest hazard of the next 12 hours (outlook()'s own label, an alert first), the
     other alerts in effect and the snow or ice sentence under an alert, then the next two NWS periods. The rest of the card
-    is in the forecast fold."""
-    o = outlook(nws, p["elev_ft"], now, tz)
+    is in the forecast fold. place/there/spot: a Caltrans area page's forecast point (its spot, 'there'), as its outlook card."""
+    o = outlook(nws, p["elev_ft"], now, tz, place, there)
     periods = (nws.get("periods") or [])[:2]
     cells = "".join(
         f'<div class="forecast__period"><div class="forecast__name">{e(x["name"])}</div>{fc_temp(x)}'
@@ -6297,8 +6308,9 @@ def weather_now_html(nws, p, now, tz, name):
     two = f'<div class="forecast forecast--two">{cells}</div>' if cells else ""
     head = f'<section data-nosnippet class="weather-now" aria-labelledby="weather-h"><h2 id="weather-h">{e(name)} weather</h2>'
     if not o:  # the 'did not load' note with the NWS link, and the periods when they came
-        return (head + outlook_html(nws, p, now, tz) + two
-                + (f'<p class="note">National Weather Service forecast. A forecast, not a road report. <a href="#forecast">Full forecast</a></p>' if two else "")
+        return (head + outlook_html(nws, p, now, tz, place, there, spot=spot) + two
+                + (f'<p class="note">National Weather Service forecast{"" if spot == "for this spot" else " " + e(spot)}. A forecast, not a road report. '
+                   f'<a href="#forecast">Full forecast</a></p>' if two else "")
                 + "</section>")
     label, lines, updated = o
     words, _ = alert_words(nws, now, tz, p["elev_ft"])
@@ -6317,7 +6329,7 @@ def weather_now_html(nws, p, now, tz, name):
             + (f'<ul class="outlook__lines">{"".join(f"<li>{e(x)}</li>" for x in key)}</ul>' if key else "")
             + '</div>'
             + two
-            + f'<p class="note">National Weather Service forecast{e(when)}. A forecast, not a road report. '
+            + f'<p class="note">National Weather Service forecast{"" if spot == "for this spot" else " " + e(spot)}{e(when)}. A forecast, not a road report. '
               f'<a href="#forecast">Full forecast</a></p></section>')
 
 
@@ -6429,6 +6441,7 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
 """
 
 
+SIMPLE_HOT_MAX = 3  # Q46 Caltrans pages: checkpoints named one by one in the status box; more are grouped by route
 ROAD_STRIP = 6  # Q46 road pages: small photos spread along the road (two rows of the 3-column strip); the rest in the 'All cameras' fold
 
 
@@ -6457,20 +6470,26 @@ def short_place(title):
 
 
 def simple_road_body(*, trail, h1, route_line, status, cams, none_html, name, route, order, fetched, tz, credit_line,
-                     weather, folds, related, tail):
+                     weather, folds, related, tail, strip_note=None, one_html=None):
     """Q46 road pages (docs/plan/pass-page-simpler.md, same order as a pass page): name + road; the status box; up to 6 small
     photos spread along the road + 'See all N cameras'; NWS alerts (never folded); closed folds (sections, alerts, all cameras,
-    before you go); pass pages on the road; other roads; the agency's disclaimer. Every fact is the old page's own."""
+    before you go); pass pages on the road; other roads; the agency's disclaimer. Every fact is the old page's own.
+    folds: (id, title, html) or (id, title, html, open). strip_note(many): the line over the photos, given 'All 4' / '6 of 9' /
+    'Both' / 'The only' (Caltrans areas: the config's own words on where the cameras are); default 'N cameras along <route>, <order>:'.
+    one_html: a page's only camera as a full-width figure (its fold then left out), instead of one small photo."""
     if none_html:  # no image at all (Idaho 511 refusing): say so where the photos would be, not in a fold
         photos = none_html
+    elif len(cams) == 1 and one_html:
+        photos = (f'<p class="note">{strip_note("The only")}</p>' if strip_note else "") + one_html
     elif len(cams) == 1:
-        photos = small_cams_html(cams, 1, name, route, fetched, tz, lambda m: m["title"], credit_line).replace(
-            "See all 1 cameras", "See the camera larger")
+        photos = ((f'<p class="note">{strip_note("The only")}</p>' if strip_note else "")
+                  + small_cams_html(cams, 1, name, route, fetched, tz, lambda m: m["title"], credit_line).replace(
+                      "See all 1 cameras", "See the camera larger"))
     else:
         near = road_strip_pick(cams, fetched)
         lab = (lambda m: short_place(m["title"])) if len({short_place(m["title"]) for m in near}) == len(near) else (lambda m: m["title"])
-        many = f"All {len(cams)}" if len(near) == len(cams) else f"{len(near)} of {len(cams)}"
-        photos = (f'<p class="note">{many} cameras along {e(route)}, {e(order)}:</p>'
+        many = ("Both" if len(cams) == 2 else f"All {len(cams)}") if len(near) == len(cams) else f"{len(near)} of {len(cams)}"
+        photos = (f'<p class="note">{strip_note(many) if strip_note else f"{many} cameras along {e(route)}, {e(order)}:"}</p>'
                   + small_cams_html(near, len(cams), name, route, fetched, tz, lab, credit_line,
                                     aria=f"{name} cameras along the road", eager=1))
     return f"""
@@ -6481,7 +6500,7 @@ def simple_road_body(*, trail, h1, route_line, status, cams, none_html, name, ro
 {photos}
 {weather}
 <div class="folds">
-{"".join(fold(fid, title, inner) for fid, title, inner in folds)}
+{"".join(fold(*f) for f in folds)}
 </div>
 {related}
 <!--ROADS-->
@@ -7276,8 +7295,14 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     shared = cc_shared(segs)
     rule_now = "".join(f'<li><strong>{e(k.replace("Chain controls ", ""))}</strong>: \u201c{e(v)}\u201d</li>' for k, v in shared.items())
     rule_now = f'<ul class="checklist">{rule_now}</ul>' if rule_now else ""
-    if len(active) > HOT_MAX and len({s["route"] for s in active}) > 1:
-        # a storm: one line per route, so a long first route (I-80, 36 checkpoints) can't push the others off the list
+    # Q46 box: Caltrans's own words, first sentence (who needs chains); the whole wording opens the checkpoints fold
+    rule_first = "".join(f'<li><strong>{e(k.replace("Chain controls ", ""))}</strong>: \u201c{e(f)}{"" if f == v.strip() else " \u2026"}\u201d</li>'
+                         for k, v in shared.items() for f in [re.split(r"(?<=\.)\s", v.strip(), maxsplit=1)[0]])
+    if rule_first and rule_first != rule_now[len('<ul class="checklist">'):-len("</ul>")]:  # cut: say where the rest is (carry chains, trailers)
+        rule_first += '<li><a href="#sections">The rest of Caltrans\u2019s wording</a> and every checkpoint</li>'
+    rule_first = f'<ul class="checklist">{rule_first}</ul>' if rule_first else ""
+    def by_route():
+        """A storm: one line per route, so a long first route (I-80, 36 checkpoints) can't push the others off the list."""
         lines = []
         for rt in names:
             rs = [s for s in segs if s["route"] == rt]
@@ -7293,7 +7318,11 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
                 k = f"{k} {way}" if way and k.startswith("Chain controls") else cc_held(k, way)
                 at.append(k[:1].lower() + k[1:] + (cc_at(spots) if named else f" at {len(pts)}"))
             lines.append(f'<li><strong>{e(rt)}</strong>: {e("; ".join(at))} ({len(rs)} checkpoint{"s" if len(rs) > 1 else ""} in all)</li>')
-        where_now = f'<ul class="checklist">{"".join(lines)}</ul>'
+        return f'<ul class="checklist">{"".join(lines)}</ul>'
+    # Q46: the simpler page's box groups by route from 4 active checkpoints (Highway 89 2026-12-29: 6 rows, two the same, 2.2 phone screens)
+    simple_where = by_route() if len(active) > SIMPLE_HOT_MAX else None
+    if len(active) > HOT_MAX and len({s["route"] for s in active}) > 1:
+        where_now = by_route()
     else:
         where_now = hot_list(segs, lambda s: (
             f'<li><strong>{e(s["route"])}</strong> {e(s["where"])}{", " + e(s["dir"]) if s["dir"] else ""}: {e(s["cond"] if len(active) <= HOT_MAX and s["kind"] not in shared else s["kind"])}</li>'),
@@ -7327,6 +7356,16 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     if worst != "unknown" and not road_shut:
         ans, label = ans + gated, label + gated
     shut_first, shut_rest = road_closures_html(c, found, bool(shut), hw)
+    # Q46 box: one line for trucks (Caltrans's wording for each screening point is in the checkpoints fold, truck_html)
+    truck_line = (f'<ul class="checklist"><li><strong>Trucks</strong>: Caltrans truck rules at {count_of(len(trucks), "checkpoint")}. '
+                  f'<a href="#sections">See Caltrans\u2019s words</a></li></ul>') if trucks else ""
+    simple_box = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
+                  f'<p class="verdict__source">Is chain control in effect on {e(on)}? {dot}, checked {asked}</p>'
+                  f'<h2 class="verdict__label">{e(re.sub(r" [(]chain controls at [0-9]+ checkpoints?[)]", "", ans) if n_cc and len(by_kind) > 1 else ans)}</h2>'
+                  f'{late_note}{shut_first}{sign_now}'
+                  f'<ul class="tally">{tally}</ul>{rule_first}{simple_where or where_now}{truck_line}'
+                  f'{shut_rest}'
+                  f'<p class="verdict__meta">Crashes are not included here: check <a href="{link}">QuickMap</a> right before you drive.</p></section>')
     verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current chain controls">'
                     f'<p class="verdict__source">Is chain control in effect on {e(on)}? {dot}, checked {asked}</p>'
                     f'<h2 class="verdict__label">{e(ans)}</h2>{late_note}{shut_first}{sign_now}'
@@ -7405,6 +7444,41 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
 <ul class="checklist"><li>Check chain controls and closures on <a href="{link}">{dot}</a> right before you leave.</li>
 <li>Carry chains from November to April. Controls can start within the hour once snow falls.</li></ul>
 """
+    if SIMPLE:  # Q46 road pages step 2 (OWNER D64): same facts, pass-page order; a failure keeps the old layout
+        try:
+            first_note = re.split(r"(?<=\.)\s", c.get("cam_note", "").strip(), maxsplit=1)[0]  # where the cameras are, in the config's words
+            rules = rules_html("CA", chain_rules)
+            body = simple_road_body(
+                trail=trail, h1=f"{e(short)} road conditions and chain control",
+                route_line=f'<p class="route-line">{shield(c["route"])}<span>{e(route_words)} between {e(c["between"])}</span></p>',
+                status=simple_box, cams=cams, name=short, route=route_words, order="",
+                none_html="" if cams else cam_html + (f'<p class="note">{e(c["cam_note"])}</p>' if c.get("cam_note") else ""),
+                one_html=(f'<div class="cams">{cam_html.replace(LAZY, "")}</div><p class="note">{cam_credit("Caltrans", copied=True)}'
+                          f'{road_cards(manifest, c["slug"], "Caltrans")}</p>') if len(cams) == 1 else None,
+                fetched=fetched, tz=tz, credit_line=cam_credit("Caltrans", copied=True),
+                strip_note=lambda many: (e(c.get("cam_note", "").strip()) or "Caltrans camera on these roads:") if many == "The only" else
+                                        f'{many} Caltrans cameras. {e(first_note)}'.strip(),
+                weather=road_alerts_html(c, on, fetched, tz, "Caltrans chain-control points and cameras", "chain controls",
+                                         "these roads" if many else "this road", open_n=2) + (weather_now_html(nws, fcp, now_utc, tz, fcp.get("name", short), place=fcp["spot"], there="there",
+                                                      spot=fcp.get("note") or "for this spot") if has_fc else ""),
+                folds=[("sections", f'Chain controls on {e(on)}{f" ({len(segs)} checkpoints)" if len(segs) > 1 else ""}',
+                        f'{f"<p>Caltrans\u2019s words for the chain controls in effect:</p>{rule_now}" if rule_now != rule_first else ""}'
+                        f'{seg_html}{truck_html}<p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each '
+                        f'route; signs that only hold traffic or say \u201cwatch for snow\u201d are listed when in use. Chain-control wording as published by '
+                        f'<a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>'),
+                       ("cams", f"All {len(cams)} cameras" if len(cams) > 1 else "", (
+                           f'<div class="cams">{cam_html}</div><p class="note">Camera images from Caltrans. {e(c.get("cam_note", ""))}'
+                           f'{road_cards(manifest, c["slug"], "Caltrans")}</p>') if len(cams) > 1 else ""),
+                       ("forecast", f'{e(fcp.get("name", short))} forecast', (out_html + weather_html(
+                           nws, fcp, f'Forecast from the National Weather Service, {e(fcp.get("note", ""))}', now_utc, tz,
+                           fcp.get("spot") or "this place")) if fcp else ""),
+                       ("rules", "Chain rules", drop_h2(rules)),  # closed: Caltrans's own words for the rule in effect are in the box
+                       ("about", "Before you go",
+                        f'<ul class="checklist"><li>Check chain controls and closures on <a href="{link}">{dot}</a> right before you leave.</li>'
+                        f'<li>Carry chains from November to April. Controls can start within the hour once snow falls.</li></ul>')],
+                related=related_html, tail="")
+        except Exception as ex:
+            print(f"simple road layout failed for {c['slug']}: {type(ex).__name__}: {ex}")
     img = f'{BASE}/cams/{cams[0]["pass"]}/{cams[0]["cam"]}.jpg' if cams else None
     ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",

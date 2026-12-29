@@ -95,6 +95,8 @@ for segs, now, level, want, head in [
     found = None if now is None else {"ok": True, "t": NOW, "now": now, "planned": []}
     page, lv, label, _ = b.build_caltrans_area(C, segs, [], NOW, {}, found=found)
     top = re.search(r'<h2 class="verdict__label">(.*?)</h2>', page)[1]
+    if b.SIMPLE and head:  # Q46 page: the count of chain-control checkpoints is in the tally under the headline, not in it
+        head = re.sub(r" \(chain controls at \d+ checkpoints?\)", "", head)
     if lv != level or (want and (label, top) != (want, head)) or (want is None and "losed" not in label):
         bad += 1
         print(f"WRONG {(lv, label, top)}\n  not {(level, want, head)}")
