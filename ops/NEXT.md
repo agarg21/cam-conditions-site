@@ -1,7 +1,7 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- Simpler pass pages are live (Dec 29); road pages get the same layout next
+- Simpler pass pages live, and 14 of 29 road pages (Dec 29); the other 15 road pages next
 - Store only a sample of bare-road photos, keep all snowy ones: running in test mode, switch on after a day of logs
 - East: 7 states asked Dec 28; build New York first once its data access arrives
 - Colorado pages (built, hidden) go live when CDOT says yes
