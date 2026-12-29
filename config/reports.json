@@ -13,6 +13,11 @@
    "pass": "bennett-pass",
    "from": "2026-12-21T08:24",
    "why": "our page misread a US 26 closure as Bennett Pass’s own for a few minutes"
+  },
+  {
+   "pass": "sexton-summit",
+   "from": "2026-12-21T22:45",
+   "why": "our page read ODOT’s closed Manzanita rest area on I-5 as the road closed (fixed the same day)"
   }
  ],
  "settled": [
