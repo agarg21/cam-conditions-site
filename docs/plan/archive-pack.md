@@ -1,6 +1,6 @@
 # Archive packing (Q12, OWNER D16a)
 
-Updated 2026-12-28 16:22Z by scripts/archive_pack.py. Aggregates only. Each day's raw/ folder becomes 24 hourly tar shards under raw-packed/<date>/ plus index.json; jobs read frames through scripts/hfraw.py.
+Updated 2026-12-29 13:05Z by scripts/archive_pack.py. Aggregates only. Each day's raw/ folder becomes 24 hourly tar shards under raw-packed/<date>/ plus index.json; jobs read frames through scripts/hfraw.py.
 
 | day | files | shards | size | loose files deleted | sample re-read | packed at |
 |---|---:|---:|---:|---|---|---|
@@ -35,3 +35,4 @@ Updated 2026-12-28 16:22Z by scripts/archive_pack.py. Aggregates only. Each day'
 | 2026-12-24 | 40,238 | 24 | 2,334 MB | yes | 25/25 | 2026-12-26 11:16Z |
 | 2026-12-25 | 41,212 | 24 | 2,479 MB | yes | 25/25 | 2026-12-27 11:27Z |
 | 2026-12-26 | 44,657 | 24 | 2,936 MB | yes | 25/25 | 2026-12-28 16:22Z |
+| 2026-12-27 | 43,683 | 24 | 2,905 MB | yes | 25/25 | 2026-12-29 13:05Z |
