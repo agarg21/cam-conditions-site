@@ -5,7 +5,8 @@ a) an old report for the pass (stale_h) must not set a milder headline than a ne
 b) an NWS warning over the pass is one line in the box (name and time, linked to the weather part), not a watch, an advisory, one
    for heights the pass is not at, or a backcountry one;
 c) 'no closure reported' in the box only where the 'Open?' answer below says exactly that.
-Run after touching stale_worse(), status_line(), warn_line() or simple_pass_body()."""
+d) boards, hubs, nearby lists and camera pages say what the box says (board_status(), stale_tag(), status_note()).
+Run after touching stale_worse(), board_status(), stale_tag(), status_note(), status_line(), warn_line() or simple_pass_body()."""
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -138,6 +139,24 @@ check("warning 4th behind watches and a backcountry warning: named", b.warn_line
 check("the weather part still names 3", len(b.alert_words({"alerts": crowd}, NOW, TZ, P["elev_ft"])[0]), 3)
 check("no alerts loaded: none", b.warn_line({"alerts": None}, P, NOW, TZ), "")
 check("broken bundle: none", b.warn_line({}, {}, NOW, TZ), "")
+
+# d) boards, hubs, nearby lists and camera pages say what the box says (board_status; Q46 P3 2026-12-29)
+LOLO = {"slug": "lolo-pass", "name": "Lolo Pass", "route": "US 12", "state": "ID", "lat": 46.63, "lon": -114.58, "tz": "America/Los_Angeles"}
+q, bst, blv = b.board_status(LOLO, old_wet, lv, icy)
+check("board: icy road up heads the row", (blv, b.status_label(bst, blv, "ID")), ("snowice", "Icy Patches on the road up"))
+check("board: the pass's own report is untouched", "up_own" in old_wet or old_wet.get("label"), None)
+check("board: old-report tag names the pass's own words", b.stale_tag(bst),
+      '<span class="pass-row__stale">At the pass: Wet road, take care (old report: 25 hours old)</span>')
+check("board: own words in the tag", "At the pass: " + b.e(b.status_label(old_wet, lv, "ID")) in b.stale_tag(bst), True)
+check("nearby/camera note names the pass's own words", b.status_note(bst, TZ).startswith("at the pass: " + b.status_label(old_wet, lv, "ID") + " (old report: 25"), True)
+check("board: road-up tag not repeated under the same words", b.next_tag(icy, bst, blv, "ID"), "")
+check("board: fresh report unchanged", b.board_status(LOLO, new_wet, lv, icy), (LOLO, new_wet, lv))
+check("board: old report, nothing worse up: unchanged (old tag as before)",
+      b.stale_tag(b.board_status(LOLO, old_wet, lv, [up("Wet", "caution")])[1]), '<span class="pass-row__stale">Old report: 25 hours old</span>')
+check("board: not loaded stays not loaded", b.board_status(LOLO, b.NotLoaded(), "unknown", icy)[2], "unknown")
+check("board: no report stays", b.board_status(LOLO, None, "unknown", icy), (LOLO, None, "unknown"))
+near = b.related_html(dict(LOLO, slug="lost-trail-pass", name="Lost Trail Pass", lat=45.69, lon=-113.94), [(q, bst, blv)])
+check("nearby list: icy label, own old words in the note", ("Icy Patches on the road up" in near, "At the pass: Wet" in near, "is-snow" in near or b.LEVELS["snowice"][0] in near), (True, True, True))
 
 print("FAIL" if fails else "all ok", f"({fails} failed)" if fails else "")
 sys.exit(1 if fails else 0)

@@ -4526,6 +4526,8 @@ def stale_tag(st):
     """Board-row note for an old official report; empty when the report is fresh."""
     if not (st or {}).get("stale_h"):
         return ""
+    if st.get("up_own"):  # the label above is the newer report on the road up; the old one is the pass's own
+        return f'<span class="pass-row__stale">At the pass: {e(st["up_own"])} (old report: {age_words(st["stale_h"])} old)</span>'
     return f'<span class="pass-row__stale">Old report: {age_words(st["stale_h"])} old</span>'
 
 
@@ -4534,7 +4536,8 @@ def status_note(st, tz):
     from an earlier check because the feed did not load. Plain text, empty when the report is fresh."""
     st = st or {}
     return "; ".join(x for x in (f"as of {hm(st['late_t'], tz, True)}" if st.get("late_t") else "",
-                                 f'old report: {age_words(st["stale_h"])} old' if st.get("stale_h") else "") if x)
+                                 (f'at the pass: {st["up_own"]} (old report: {age_words(st["stale_h"])} old)' if st.get("up_own") else
+                                  f'old report: {age_words(st["stale_h"])} old') if st.get("stale_h") else "") if x)
 
 
 def udot_time_tag(p, st):
@@ -6926,6 +6929,15 @@ def stale_worse(st, level, nxt):
     if lv == "closed":  # the agency's own direction stays ('Closed westbound', Idaho 511 events)
         return lv, f"{word} on the road up" if re.match(r"Closed\b", word or "") and len(word) <= 40 else "Closed on the road up"
     return lv, f"{word} on the road up" if word and len(word) <= 40 else "Snow or ice on the road up"
+
+
+def board_status(p, st, level, nxt):
+    """(p, st, level) as boards, hubs, nearby lists and camera pages show the pass: what its page's box says. A newer, worse report
+    on the road up heads them too when the pass's own report is old (stale_worse; Q46 P3 2026-12-29: the home board kept Lolo's old
+    'Wet' while its page led with 'Icy Patches on the road up'). up_own keeps the pass's own old label (the agency's, else the level's words, as the page's box says it) for the row's note; the
+    pass's own st is not changed (history and the page itself use it)."""
+    sw = stale_worse(st, level, nxt)
+    return (p, dict(st, label=sw[1], up_own=status_label(st, level, p["state"])), sw[0]) if sw else (p, st, level)
 
 
 def closure_sure(row):
@@ -9404,7 +9416,7 @@ def build():
         ld_trail = [(n, f"{BASE}{u or path}") for n, u in trail]
         pages.append((p, path, head(title, desc, path, pass_meta(p, name, title, desc, path, [c for c in cams if not stuck or c["cam"] != lead_i], fetched, ld_trail)) + body + FOOT))
         urls.append(path)
-        summary.append((p, st, level))
+        summary.append(board_status(p, st, level, nxt))
         ch = last_change(hist_rows)
         if ch or (gone and not late):
             moved.add(p["slug"])
@@ -9448,7 +9460,7 @@ def build():
 
     def changed_html(items):
         n = sum(1 for q, *_ in items if q["slug"] in moved)
-        old = sum(1 for _, st, _ in items if (st or {}).get("stale_h"))  # the tally above counts these by what they last said
+        old = sum(1 for _, st, _ in items if (st or {}).get("stale_h"))  # the tally above counts these by what they last said (or by a newer, worse road up: board_status)
         text = (f'{n} pass{"es" if n > 1 else ""} changed {"their" if n > 1 else "its"} official report in the last 24 hours.' if n else "")
         text += (" " if n and old else "") + (f'{old} pass{"es have" if old > 1 else " has"} an official report {STALE_HOURS} or more hours old.' if old else "")
         return f'<p class="board-intro__changed">{text}</p>' if text else ""
@@ -9521,7 +9533,7 @@ def build():
         return "".join(
             f'<li><a class="pass-row" href="/passes/{p["slug"]}/">{shield(p["route"])}'
             f'<span class="pass-row__name">{e(p["name"].split(" (")[0])}</span>'
-            f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{status_label(st, lv, p["state"])}</span>'
+            f'<span class="pass-row__status {LEVELS[lv][0]}"><span class="status-mark">{e(status_label(st, lv, p["state"]))}</span>'
             f'<span class="pass-row__road">{e(shut_words(st, True)) if shut_words(st) else "" if (st or {}).get("label") and not (st or {}).get("chain_points") and not udot_one_way(st) else e(report_words(st))}</span>'
             f'{blocked_tag(st)}{notice_tag(st)}{water_tag(st, nexts.get(p["slug"]))}{chain_tag(st, lv, state)}{next_tag(nexts.get(p["slug"]), st, lv, state)}{stale_tag(st)}{udot_time_tag(p, st)}'
             f'{zoned(changes.get(p["slug"], "") + fc_tag(p["slug"]), ZoneInfo(p.get("tz", "America/Los_Angeles")), btz, fetched)}</span>'
