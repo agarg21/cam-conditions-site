@@ -254,6 +254,24 @@ hn_, lvn_, labn_ = oh_page([], sw=False)
 check("Ohio no data: says not loaded in the box, page builds with folds", labn_ == "ODOT data not loaded" and "did not load" in outside_folds(hn_)
       and 'class="folds"' in hn_ and 'id="sensors"' not in hn_)
 check("Ohio no data: says there is no ODOT road report, and 'did not load' once", "ODOT has no road report" in hn_ and outside_folds(hn_).count("did not load") == 1)
+_owx = OWX
+OWX = None  # Q46 P3: only the sensor list failed (incidents loaded, no closure): never 'No current road-sensor readings'
+hw_, lvw_, labw_ = oh_page([])
+hwc_, lvwc_, labwc_ = oh_page([{"routeName": "IR-70 East", "direction": "East", "category": "Crash", "roadStatus": "Closed",
+                                "location": "x", "description": "I-70 EB closed at SR-256 for a crash."}])
+hwp_, lvwp_, labwp_ = oh_page([{"routeName": "IR-70 East", "direction": "East", "category": "Construction", "roadStatus": "Lane Closure",
+                                "location": "x", "description": "Right lane closed at SR-256."}])
+OWX = _owx
+check(f"Ohio sensor list not loaded: box says so, never 'no current readings' ({labw_})", labw_ == "ODOT road-sensor list not loaded"
+      and lvw_ == "unknown" and "No current road-sensor readings" not in hw_ and "road-sensor list did not load" in outside_folds(hw_))
+check(f"Ohio sensor list not loaded + closure: the closure still heads ({labwc_})", lvwc_ == "closed" and "not loaded" not in labwc_)
+check(f"Ohio sensor list not loaded + lane closure: partial count kept, caution ({labwp_})",
+      labwp_ == "ODOT road-sensor list not loaded; 1 partial closure" and lvwp_ == "caution")
+check("Ohio sensors loaded, none current: still 'No current road-sensor readings'",
+      b.ohio_hub_html(oh_ohgo.statewide({"sites": []}, {"lastUpdated": "x", "incidents": []}, NOW, route="I-70"), NOW, road="I-70")[1]
+      == "No current road-sensor readings from ODOT")
+check("Ohio hub, sensor list not loaded: says so",
+      b.ohio_hub_html(oh_ohgo.statewide(None, {"lastUpdated": "x", "incidents": []}, NOW), NOW)[1] == "ODOT road-sensor list not loaded")
 h0o, _, _ = oh_page([], n_cams=0)
 check("Ohio no image: no strip, no camera fold", 'class="camstrip"' not in h0o and 'id="cams"' not in h0o)
 

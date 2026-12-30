@@ -2261,6 +2261,8 @@ def ohio_hub_html(sw, fetched, nws_card="", road=None, roads_html="", road_pages
         lv, label = "unknown", "No current road-sensor readings from ODOT"
     if not sw["wx"] and not sw["inc"]:
         label = "ODOT data not loaded"  # never 'no readings' when nothing came
+    elif not sw["wx"] and lv == "unknown":  # Q46 P3: the sensor list failed, not the sensors: never 'no current readings'
+        label = "ODOT road-sensor list not loaded"
     if road and partial and not closed:  # review: a lane or ramp closure under 'Dry' was only in the list below
         label += f"; {len(partial)} partial closure{'s' if len(partial) != 1 else ''}"
         lv = "caution" if lv in ("clear", "unknown") else lv
