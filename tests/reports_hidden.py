@@ -75,8 +75,8 @@ with tempfile.TemporaryDirectory() as td:
     mc = f["most_closed"]
     check(f"about {round(data[mc]['hours']['closed'])} hours over" in html, "lead hours = the JSON's closed hours")
     check(all(r.MILES_AWAY.search(" ".join(c["said"])) is None for c in f["kept"]), "no miles-away closure in the table")
-    check(all(f"Left out: " in html and x["why"] in html for x in cfg.get("leave_out", [])) and
-          ("Left out:" in html) == bool(cfg.get("leave_out")), "the config's left-out closures are named with their reasons")
+    check(all(x["why"] in html for x in cfg.get("leave_out", [])) and
+          ("closures left out" in html) == (len(cfg.get("leave_out", [])) > 1), "the config's left-out closures are named with their reasons")
     check("teton-pass" not in f["full"] and "logan-canyon" not in f["full"], "no-report and late-start passes left out")
     check("<script" not in html.split("</main>")[0].split("<main", 1)[1], "no script in the report body")
 
@@ -136,16 +136,48 @@ check(r.at_pass_closed(cfg, "b", new["b"]) == 2, "marked file: the pass's own cl
 check([c["slug"] for c in f2["away"]] == ["b"] and sorted(c["slug"] for c in f2["kept"]) == ["a", "b"], "marked: away v kept")
 check(f2["most_closed"] == "a", "most closed among at-pass hours (a 3 h > b 2 h)")
 rows2 = {x.split(",")[0]: x.split(",") for x in r.csv_text(new, cfg).splitlines()[1:]}
-c_at, c_all = r.CSV_COLS.index("closed_h_at_pass"), r.CSV_COLS.index("closed_h_incl_elsewhere")
-check(rows2["B Pass"][c_at] == "2" and rows2["B Pass"][c_all] == "3", f"CSV b: at pass 2, incl elsewhere 2 + 1 {rows2['B Pass']}")
+c_at, c_away = r.CSV_COLS.index("closed_h_at_pass"), r.CSV_COLS.index("closed_h_miles_away")
+check(rows2["B Pass"][c_at] == "2" and rows2["B Pass"][c_away] == "1", f"CSV b: at pass 2, miles away 1 {rows2['B Pass']}")
 check(not r.is_away({"said": ["X-1 closed 17 mi south of B Pass"], "away": False}) and r.is_away({"said": ["Closed"], "away": True}),
       "the mark wins over the words")
 cfg0 = dict(cfg, leave_out=[])
 body2 = r.page_body(cfg0, r.figures(new, cfg0, "", names), names, lambda x: "")
-check("elsewhere too" not in body2 and "closures within 10 miles of the pass only" in body2, "no 'elsewhere too' when every pass has its own figure")
+check("elsewhere too" not in body2 and "closures within 10 miles of the pass, without" in body2, "no 'elsewhere too' when every pass has its own figure")
 ca = dict(fake, a=dict(fake["a"], state="CA"))
 body_ca = r.page_body(cfg, r.figures(ca, cfg, "", dict(names, CA="California")), dict(names, CA="California"), lambda x: "")
-check("chain controls on 50%" in body_ca and "snow or ice reported 50%" not in body_ca, "California lead line says chain controls")
+check("snow or ice reported 50%" not in body_ca and "chains required" not in body_ca.split("<h2")[0],
+      "California lead line never gives the chain-control share as snow or ice (no 'must' hours: no chain figure)")
+ca2 = dict(fake, a=dict(fake["a"], state="CA", hours=dict(fake["a"]["hours"], must=18)))
+body_ca2 = r.page_body(cfg, r.figures(ca2, cfg, "", dict(names, CA="California")), dict(names, CA="California"), lambda x: "")
+check("chains required 20% of the time (18 hours)" in body_ca2, "California lead: chains-required share of reported hours (Donner 19%, not 17%)")
+
+# Reviewer 2026-12-30: the window in Pacific time from the UTC start; '(to Dec 29)' while the month is not over.
+md = ("Made 2026-12-29 22:30Z by scripts/month_report.py, 2026-12-01 to 2026-12-29 (UTC days).\nCalendar hours in the window: 696.\n")
+fw = r.figures(fake, cfg, md, names)
+bw = r.page_body(cfg, fw, names, lambda x: "")
+check("from Nov 30, 4:00 PM to Dec 29, 2:30 PM Pacific" in bw and "of the 694 hours" in bw, "window said in Pacific from its UTC start")
+check("in December (to Dec 29):" in bw, "lead says the month is not over")
+fe = r.figures(fake, cfg, md.replace("2026-12-29 22:30Z", "2027-01-01 09:00Z").replace("to 2026-12-29", "to 2026-12-31"), names)
+be = r.page_body(cfg, fe, names, lambda x: "")
+check("to Dec 31, 4:00 PM Pacific" in be and "(to Dec" not in be, "whole month: no '(to ...)'")
+# States with no chain rule: '–' on the page, blank in the CSV, never 0.
+nc = dict(fake, d=mk("ID", {"seen": 100, "snowice": 50}))
+bn = r.page_body(cfg, r.figures(nc, cfg, "", dict(names, ID="Idaho")), dict(names, ID="Idaho"), lambda x: "")
+check(">–<" in bn and "Idaho reports give no chain rule" in bn, "no-chain state: dash and note")
+rn = {x.split(",")[1]: x.split(",") for x in r.csv_text(nc, cfg).splitlines()[1:]}
+ci = r.CSV_COLS.index("chains_or_traction_required_h")
+rno = [x.split(",") for x in r.csv_text(nc, cfg).splitlines()[1:] if x.split(",")[1] == "OR"]
+check(rn["ID"][ci] == "" and sorted(x[ci] for x in rno) == ["0", "40"], f"CSV chains blank for ID, a number for OR {rn['ID'][ci]!r}")
+# month_report.py marks left-out closures (2026-12-30): 'closed' is the pass's own, the left-out hours have their own column.
+mk_c = dict(fake, c=dict(fake["c"], hours={"seen": 100, "snowice": 90, "must": 40, "closed": 1, "closed_out": 5}, closures=[
+    dict(cl("2026-12-07T10:00:00+00:00", "2026-12-07T15:00:00+00:00", 5.0, ["Closed"]), away=False, left_out=True),
+    dict(cl("2026-12-09T10:00:00+00:00", "2026-12-09T11:00:00+00:00", 1.0, ["Closed"]), away=False, left_out=False)]))
+check(r.at_pass_closed(cfg, "c", mk_c["c"]) == 1, "marked left-out: the pass's own closed hours stand")
+rc = {x.split(",")[0]: x.split(",") for x in r.csv_text(mk_c, cfg).splitlines()[1:]}
+check(rc["OR Pass"][c_at] in ("", "1") and "5" in [x.split(",")[r.CSV_COLS.index("closed_h_left_out")] for x in r.csv_text(mk_c, cfg).splitlines()[1:]],
+      "CSV: left-out hours in their own column")
+bm = r.page_body(cfg, r.figures(mk_c, cfg, "", names), names, lambda x: "")
+check("1 closure left out" in bm and "place unsure" in bm, "left-out closures in a fold with their reasons")
 
 print("reports_hidden:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)

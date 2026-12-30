@@ -60,6 +60,17 @@ check(not m.away({"lv": "closed", "lb": "Closed westbound"}) and not m.away({"lv
 h, ep, shut = m.tally(rows((0, "closed", "Closed"), (180, "closed", "Closed")))
 check(len(shut) == 2, f"gap splits {len(shut)}")
 
+# 5b. A closure config/reports.json leaves out (Sexton 12-21 rest-area misread) counts as 'closed_out', never 'closed'; another
+# closure the same day still counts; a start that matches nothing changes nothing; a miles-away closure is never 'out'.
+v = rows((0, "closed", "Closed"), (15, "closed", "Closed"), (30, "clear", "Open"), (60, "closed", "Closed"), (75, "clear", "Open"))
+h, ep, shut = m.tally(v, ["2026-12-21T10:00"])
+check(abs(h["closed_out"] - 0.5) < 1e-9 and abs(h["closed"] - 0.25) < 1e-9, f"left-out hours {dict(h)}")
+check([x["out"] for x in shut] == [True, False] and ep["closed"] == 1 and ep["closed_out"] == 1, f"left-out marks {dict(ep)}")
+h2, _, shut2 = m.tally(v, ["2026-12-22T10:00"])
+check(abs(h2["closed"] - 0.75) < 1e-9 and not h2.get("closed_out") and not any(x["out"] for x in shut2), "no match: unchanged")
+h3, _, shut3 = m.tally(rows((0, "closed", "OR 35 closed 11 mi north of Bennett Pass"), (15, "clear", "Open")), ["2026-12-21T10:00"])
+check(not shut3[0]["out"] and abs(h3["closed_away"] - 0.25) < 1e-9, "away closure never left out")
+
 # 6. The same pattern as the report page (one rule for both).
 import reports_page  # noqa: E402
 check(m.MILES_AWAY.pattern == reports_page.MILES_AWAY.pattern, "one MILES_AWAY pattern")

@@ -94,7 +94,11 @@ def is_away(c):
 
 def at_pass_closed(cfg, slug, r):
     """Closed hours of the pass itself; None when the report's closed hours mix in other places (shown as such, never as the
-    pass's own): a closure left out by config/reports.json, or, in a file older than the "away" mark, one miles away."""
+    pass's own): a closure left out by config/reports.json, or, in a file older than the "away" mark, one miles away.
+    Since 2026-12-30 month_report.py marks left-out closures ("left_out") and counts them apart ('closed_out'), so a marked
+    file's 'closed' is always the pass's own."""
+    if any("left_out" in c for c in r.get("closures", [])):
+        return r["hours"].get("closed", 0)
     for c in r.get("closures", []):
         if left_out(cfg, slug, c) or ("away" not in c and is_away(c)):
             return None
@@ -111,6 +115,15 @@ def left_out(cfg, slug, c):
         if x["pass"] == slug and c["from"].startswith(x["from"]):
             return x["why"]
     return None
+
+
+def no_chain_states(data):
+    """States whose reports, as month_report.py reads them, never gave a chain rule (Idaho, Montana): their chain hours are
+    'not reported', never 0."""
+    seen = {}
+    for r in data.values():
+        seen[r["state"]] = seen.get(r["state"], False) or r["hours"].get("must", 0) > 0
+    return {st for st, any_must in seen.items() if not any_must}
 
 
 def closures(data, cfg):
@@ -189,21 +202,26 @@ def figures(data, cfg, md_text, state_names):
 
 
 CSV_COLS = ["pass", "state", "route", "checked_from", "hours_checked", "hours_without_report", "snow_or_ice_share",
-            "snow_or_ice_h", "caution_h", "clear_h", "closed_h_at_pass", "closed_h_incl_elsewhere", "closures", "chains_or_traction_required_h",
-            "times_required", "any_chain_word_h"]
+            "snow_or_ice_h", "caution_h", "clear_h", "closed_h_at_pass", "closed_h_miles_away", "closed_h_left_out", "closures",
+            "chains_or_traction_required_h", "times_required", "any_chain_word_h"]
 
 
 def csv_text(data, cfg):
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
     w.writerow(CSV_COLS)
+    nochain = no_chain_states(data)
     for slug, r in sorted(data.items(), key=lambda q: (q[1]["state"], q[1]["name"])):
         h, ep, s = r["hours"], r.get("episodes", {}), share(r)
+        marked = any("left_out" in c for c in r.get("closures", []))  # month_report.py counts left-out closures apart
+        chain = r["state"] not in nochain
         w.writerow([short(r["name"]), r["state"], r["route"], r["first"][:10], round(h.get("seen", 0), 1),
                     round(h.get("unknown", 0), 1), "" if s is None else round(s, 3), round(h.get("snowice", 0), 1),
                     round(h.get("caution", 0), 1), round(h.get("clear", 0), 1),
-                    "" if at_pass_closed(cfg, slug, r) is None else round(h.get("closed", 0), 1), round(closed_all(r), 1),
-                    ep.get("closed", 0), round(h.get("must", 0), 1), ep.get("must", 0), round(h.get("chains", 0), 1)])
+                    "" if at_pass_closed(cfg, slug, r) is None else round(h.get("closed", 0), 1), round(h.get("closed_away", 0), 1),
+                    round(h.get("closed_out", 0), 1) if marked else "", ep.get("closed", 0),
+                    round(h.get("must", 0), 1) if chain else "", ep.get("must", 0) if chain else "",
+                    round(h.get("chains", 0), 1) if chain else ""])
     return out.getvalue()
 
 
@@ -212,8 +230,9 @@ STYLE = """<style>
 .rpt-table th, .rpt-table td { text-align: left; padding: var(--s-2); border-bottom: 1px solid var(--c-line); vertical-align: top; }
 .rpt-table th { font: 700 var(--t-sm)/1.3 var(--f-display); }
 .rpt-table .num { text-align: right; white-space: nowrap; }
+.rpt-table th.num { white-space: normal; }
 .rpt-wide { overflow-x: auto; max-width: 100%; }
-.rpt-lead { padding-left: 1.1em; }
+.rpt-lead { padding-left: var(--s-5); }
 .rpt-lead li { margin: var(--s-2) 0; font-size: var(--t-lg); }
 </style>"""
 
@@ -243,15 +262,16 @@ def page_body(cfg, f, state_names, crumbs_html):
         end = window_end(f["meta"])
         cal = round((end - d0).total_seconds() / 3600)
         last = datetime.fromisoformat(days[1] + "T00:00:00+00:00") + timedelta(days=1)
-        window = (f"{mon} {d0.day} to {end.astimezone(PT).day}" if end == last
-                  else f"{mon} {d0.day} to {mon} {end.astimezone(PT).day}, {pt_time(end.isoformat(), day=False)} Pacific")
+        # UTC days, said in Pacific time: December 1 UTC starts Nov 30, 4:00 PM Pacific (reviewer 2026-12-30)
+        window = f"from {pt_time(d0.isoformat())} to {pt_time(end.isoformat())} Pacific"
+        upto = "" if end == last else f" (to {pt_time(end.isoformat()).split(',')[0]})"
     else:
-        window = f"{mon} 1 onward"
+        window, upto = f"from {mon} 1 onward", ""
     lead = []
     mc = f["most_closed"]
     if mc:
         n = len([c for c in f["kept"] if c["slug"] == mc])
-        lead_line = (f'{link(mc)} was closed the longest in {mon}: about {round(full[mc]["hours"]["closed"])} hours over '
+        lead_line = (f'{link(mc)} was closed the longest in {mon}{e(upto)}: about {round(full[mc]["hours"]["closed"])} hours over '
                      f'{n} closure{"s" if n != 1 else ""}.')
     else:
         lead_line = f"No pass we follow was reported closed in {mon}."
@@ -262,9 +282,15 @@ def page_body(cfg, f, state_names, crumbs_html):
     lead.append(f'<li><strong>{len(f["over"])} of the {len(full)} passes</strong> had snow or ice reported more than '
                 f'{round(100 * SNOWY)}% of the time</li>')
     if mc:
-        what = "chain controls on" if full[mc]["state"] == "CA" else "snow or ice reported"  # CA: see the note below
-        lead.append(f'<li><strong>{link(mc)}, {e(state_names[full[mc]["state"]])}:</strong> {what} '
-                    f'{pct(f["shares"][mc])} of the time, yet the most hours closed</li>')
+        hm = full[mc]["hours"]
+        base = hm.get("seen", 0) - hm.get("unknown", 0)
+        if full[mc]["state"] == "CA" and hm.get("must", 0) > 0 and base > 0:  # CA reports chain controls, not the surface
+            what = f'chains required {pct(hm["must"] / base)} of the time ({round(hm["must"])} hours)'
+        else:
+            what = (f'chain controls on {pct(f["shares"][mc])} of the time' if full[mc]["state"] == "CA"
+                    else f'snow or ice reported {pct(f["shares"][mc])} of the time')
+        lead.append(f'<li><strong>{link(mc)}, {e(state_names[full[mc]["state"]])}:</strong> {what}, '
+                    f'yet the most hours closed</li>')
     kept = f["kept"][:TOP]
     rows = [[f'{link(c["slug"])}, {e(c["r"]["state"])}<br><span class="note">{e(c["r"]["route"] + direction(c.get("said", [])))}</span>',
              e(span(c)), hrs(c["hours"])] for c in kept]
@@ -275,14 +301,17 @@ def page_body(cfg, f, state_names, crumbs_html):
                          f'{link(k0["slug"])}, about {round(k0["hours"])} hours from {e(pt_time(k0["from"]))}. Times are '
                          f'Pacific, from the first to the last check that showed the road closed.</p>'
                          + table(["Pass and road", "When (Pacific)", "Hours"], rows, nums=(2,)))
-        notes = []
         if f["away"]:
-            notes.append(f'A closure counts for a pass when the closed stretch came within 10 miles of it, as on our pass pages; '
-                         f'{len(f["away"])} closures further away on the same highway are left out of this table.')
-        for h in f["held"]:
-            notes.append(f'Left out: {link(h["slug"])} on {e(pt_time(h["from"]))}, {e(h["why"])}.')
-        closures_html += f'<p class="note">{" ".join(notes)}</p>' if notes else ""
-    st_rows = [[e(state_names[st]), e(names_join([short(n) for n in ns])), f"{p}%"] for p, st, ns in f["state_top"]]
+            closures_html += (f'<p class="note">A closure counts when the closed stretch came within 10 miles of the pass, as on '
+                              f'our pass pages. {len(f["away"])} closures further away on the same highway are not counted.</p>')
+        if f["held"]:
+            n = len(f["held"])
+            closures_html += (f'<details class="fold"><summary class="fold__title">{n} closure{"s" if n != 1 else ""} left out'
+                              f'</summary><div class="fold__body"><ul class="checklist">'
+                              + "".join(f'<li>{link(h["slug"])}, {e(pt_time(h["from"]))}: {e(h["why"])}.</li>' for h in f["held"])
+                              + '</ul></div></details>')
+    slug_of = {r["name"]: s for s, r in full.items()}
+    st_rows = [[e(state_names[st]), names_join([link(slug_of[n]) for n in ns]), f"{p}%"] for p, st, ns in f["state_top"]]
     ca = "CA" in f["states"]
     st_html = ('<h2>The snowiest pass in each state</h2><p>Share of the time the official report said snow or ice was on '
                'the road.</p>' + table(["State", "Pass", "Snow or ice"], st_rows, nums=(2,))
@@ -294,7 +323,7 @@ def page_body(cfg, f, state_names, crumbs_html):
         no_rules = [state_names[s] for s in f["states"] if not any(full[p]["state"] == s for _, p in f["must"])]
         must_html = (f'<h2>Where chains or traction tires were required most</h2><p>{link(must[0][1])} had the most hours '
                      f'with chains or traction tires required for at least some vehicles.</p>'
-                     + table(["Pass", "Hours required"], [[f'{link(s)}, {e(full[s]["state"])}', f"{h:.0f}"] for h, s in must],
+                     + table(["Pass", "Hours"], [[f'{link(s)}, {e(full[s]["state"])}', f"{h:.0f}"] for h, s in must],
                              nums=(1,))
                      + (f'<p class="note">{e(names_join(no_rules))} {"is" if len(no_rules) == 1 else "are"} left out: '
                         f'their reports, as we read them, give no chain rule.</p>' if no_rules else ""))
@@ -322,15 +351,20 @@ def page_body(cfg, f, state_names, crumbs_html):
         outside += (f'<li><strong>Not counted:</strong> {e(names_join([short(f["data"][s]["name"]) for s in dark]))} '
                     f'(no official report most of the time).</li>')
     csv_name = f'{cfg["slug"]}.csv'
-    all_rows = [[link(s), e(r["state"]), pct(f["shares"][s]) if s in f["shares"] else "unknown",
+    nochain = no_chain_states(f["data"])
+    all_rows = [[f'{link(s)}, {e(r["state"])}', pct(f["shares"][s]) if s in f["shares"] else "unknown",
                  "elsewhere too" if at_pass_closed(cfg, s, r) is None else hrs(r["hours"].get("closed", 0)),
-                 f'{r["hours"].get("must", 0):.0f}']
+                 "–" if r["state"] in nochain else f'{r["hours"].get("must", 0):.0f}']
                 for s, r in sorted(full.items(), key=lambda q: (q[1]["state"], q[1]["name"]))]
+    nc = [state_names[st] for st in f["states"] if st in nochain]
     elsewhere_note = ('<p class="note">“Elsewhere too”: the report’s closed hours for that pass include a closure more than 10 miles '
-                      'away on the same highway or one left out above, so we give no figure for the pass itself. The CSV gives the total '
-                      'including them.</p>' if any(x[3] == "elsewhere too" for x in all_rows) else
-                      '<p class="note">Hours closed count closures within 10 miles of the pass only; the CSV also gives the total '
-                      'including closures further away on the same highway.</p>')
+                      'away on the same highway or one left out above, so we give no figure for the pass itself.</p>'
+                      if any(x[2] == "elsewhere too" for x in all_rows) else
+                      '<p class="note">Closed (h): closures within 10 miles of the pass, without the ones left out above. '
+                      'The CSV also gives hours closed further away on the same highway.</p>')
+    if nc:
+        elsewhere_note += (f'<p class="note">Chains (h): hours with chains or traction tires required. “–”: '
+                           f'{e(names_join(nc))} reports give no chain rule.</p>')
     return f"""
 {crumbs_html([("All passes", "/"), ("Reports", "/reports/"), (f"{mon} {y}", None)])}
 <div class="board-intro"><h1>{e(month_title(cfg, f))}</h1>
@@ -346,14 +380,15 @@ and night, {e(window)}.</p>
 <ul class="checklist">
 <li><strong>Source:</strong> each state transportation department’s public road report, copied about every 15 minutes:
 {e(missed)}.</li>
-<li><strong>Hours are approximate.</strong> Each check counts until the next one, up to 45 minutes. A closure shorter than 15
-minutes can be missed.</li>
+<li><strong>Hours are approximate.</strong> Each check counts until the next one, up to 45 minutes, so a pass’s total runs a
+little past its closures’ last checks. A closure shorter than 15 minutes can be missed.</li>
+<li><strong>Shares are of the hours with a report.</strong> Hours without one count neither way.</li>
 <li><strong>States word things differently.</strong> Compare passes within a state first.</li>
 {outside}
 <li><strong>These are not official totals.</strong> Transportation departments keep their own records.</li>
 </ul>
 <details class="fold" id="all-passes"><summary class="fold__title">All {len(full)} passes</summary><div class="fold__body">
-{table(["Pass", "State", "Snow or ice", "Hours closed", "Chains required (h)"], all_rows, nums=(2, 3, 4))}
+{table(["Pass", "Snow/ice", "Closed (h)", "Chains (h)"], all_rows, nums=(1, 2, 3))}
 {elsewhere_note}
 </div></details>
 <p><a href="/reports/{cfg["slug"]}/{csv_name}" download>Download the pass-by-pass figures (CSV)</a>. Free to use with credit
@@ -363,11 +398,15 @@ to Conditions Now.</p>
 
 def index_body(cfg, f, crumbs_html):
     y, m = cfg["month"].split("-")
+    mc = f["most_closed"]
+    summary = (f'<br><span class="note">{e(short(f["full"][mc]["name"]))} was closed the longest; '
+               f'{len(f["over"])} of {len(f["full"])} passes had snow or ice more than {round(100 * SNOWY)}% of the time.</span>'
+               if mc else "")
     return f"""
 {crumbs_html([("All passes", "/"), ("Reports", None)])}
 <div class="board-intro"><h1>Reports</h1>
 <p>What our checks of official road reports and cameras add up to. Published only when there is a finding.</p></div>
-<ul class="related"><li><a href="/reports/{cfg["slug"]}/">{e(month_title(cfg, f))}</a></li></ul>
+<ul class="related"><li><a href="/reports/{cfg["slug"]}/">{e(month_title(cfg, f))}</a>{summary}</li></ul>
 """
 
 
