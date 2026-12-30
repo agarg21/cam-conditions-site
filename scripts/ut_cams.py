@@ -13,7 +13,9 @@ referrer with 'Access-Control-Allow-Origin: *' (read 2026-12-30), so a visitor's
 tap a row, as on the Caltrans, Ohio and Washington pages. We copy no image here and read none.
 
 UDOT renumbered its camera views between 2026-12-25 and 12-30 (Alta: 178136 -> 183003); the old numbers still answer with
-the same image for now. `same()` matches the cameras our pass pages copy to the list by route and milepost, not by number.
+the same image for now. Our pass pages moved to the new numbers (config/passes.json, 2026-12-30), so a list row names our
+page only when its image URL is exactly one we copy: never matched by route and milepost (a reused or nearby view would
+name our page unchecked).
 
 UDOT's `Location` reads '<road> [direction] @ <cross street or place> [/ MP <n>], <city or county code>'
 ('Little Cottonwood Rd / SR-210 WB @ Alta / MP 12.16, ALT'). The route is the first I-, US- or SR- number before the '@';
@@ -351,21 +353,3 @@ def by_route(cams):
         out.append((r, _way(cs), sorted(cs, key=key)))
     return out
 
-
-def same(c, route, mp, tol=0.02):
-    """True when list camera c is the camera our pass page copies at this route and milepost (UDOT renumbered its views)."""
-    return c.get("r") == route and c.get("mp") is not None and mp is not None and abs(c["mp"] - float(mp)) <= tol
-
-
-def alias(ours, configured, cams):
-    """ours {image url: [(page name, path)]} plus each list camera that is one of ours by route and milepost (configured:
-    [(image url, route, mp)]): a pass page's old view number then still names our page on the list row. A milepost two list
-    cameras share (both directions at one place) matches neither: we never guess which one."""
-    out = dict(ours)
-    for img, route, mp in configured:
-        if img not in ours or mp is None:
-            continue
-        hits = [c for c in cams if same(c, route, mp)]
-        if len(hits) == 1 and hits[0]["i"] not in out:
-            out[hits[0]["i"]] = ours[img]
-    return out

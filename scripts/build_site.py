@@ -8712,15 +8712,19 @@ if(!box||!q||!said||!res)return;box.hidden=false;var MAX=30,idx=null,t;
 function norm(x){return x.toLowerCase().replace(/[-\u2013.,:]/g,' ').replace(/\s+/g,' ').trim()}
 function build(){idx=[];[].forEach.call(document.querySelectorAll('.allcams__route'),function(d){var r=d.getAttribute('data-r'),nr=norm(r);
 [].forEach.call(d.querySelectorAll('.allcams__list > li'),function(li){var a=li.querySelector('a.allcams__cam'),w=li.querySelector('.allcams__where'),o=li.querySelector('.allcams__ours');
-idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:'')+' '+(o?o.textContent:'')),
+idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:'')+' '+(o?[].map.call(o.querySelectorAll('a'),function(x){return x.textContent}).join(' '):'')),
 lt:norm((a.textContent+' '+(w?w.textContent:'')).replace(/([0-9])\.(?=[0-9])/g,'$1_'))})})})}
 var K={interstate:'i',ir:'i',ca:'sr',oh:'sr',ut:'sr'},PRE=/^(i|ir|us|sr|ca|oh|ut|hwy|highway|route|interstate)$/;
 function onRoad(x,k,n){k=K[k]||k;return x.num===n&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)}
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
 function word(w){return new RegExp((/^[0-9]/.test(w)?'(^|[^0-9])':'')+esc(w)+(/[0-9]$/.test(w)?'(?![0-9])':''))}
-function multi(w,loose){var ws=w.split(' '),tk=[],i,g;for(i=0;i<ws.length;i++){g=ws[i].match(/^(i|ir|us|sr|ca|oh|ut)(\d+)$/);
+function parse(w){var ws=w.split(' '),tk=[],i,g;for(i=0;i<ws.length;i++){g=ws[i].match(/^(i|ir|us|sr|ca|oh|ut)(\d+)$/);
 if(PRE.test(ws[i])&&/^\d+$/.test(ws[i+1]||'')){tk.push({k:ws[i],n:ws[i+1]});i++}else if(g)tk.push({k:g[1],n:g[2]});else if(/^\d+$/.test(ws[i]))tk.push({n:ws[i],re:new RegExp('(^|[^0-9_])'+ws[i]+'(?![0-9_])')});else tk.push({t:ws[i]})}
-return idx.filter(function(x){return tk.every(function(o){if(!o.n)return x.t.indexOf(o.t)>=0;if(onRoad(x,loose?null:o.k,o.n))return true;return !!(loose&&o.re&&o.re.test(x.lt))})})}
+return tk}
+function multi(tk,loose){return idx.filter(function(x){return tk.every(function(o){if(!o.n)return x.t.indexOf(o.t)>=0;if(onRoad(x,loose?null:o.k,o.n))return true;return !!(loose&&o.re&&o.re.test(x.lt))})})}
+function kindNote(tk,hits){return tk.filter(function(o){var k=K[o.k]||o.k;return o.k&&!/^(hwy|highway|route)$/.test(k)&&!idx.some(function(x){return onRoad(x,k,o.n)})}).map(function(o){
+var rs=hits.filter(function(x){return x.num===o.n}).map(function(x){return x.r}).filter(function(r,i,l){return l.indexOf(r)===i});
+return rs.length?'No '+((K[o.k]||o.k)==='i'?'I-':o.k.toUpperCase()+' ')+o.n+' on this list; showing '+rs.join(', ')+'. ':''}).filter(function(n,i,l){return l.indexOf(n)===i}).join('')}
 function add(list,at){list.forEach(function(x){var li=x.li.cloneNode(true),f=li.querySelector('figure');if(f)li.removeChild(f);
 var a=li.querySelector('a.allcams__cam');a.setAttribute('aria-expanded','false');var r=document.createElement('span');r.className='allcams__road';r.textContent=x.r;li.insertBefore(r,li.firstChild);li.setAttribute('data-r',x.r);res.insertBefore(li,at||null)})}
 function run(){var w=norm(q.value);res.innerHTML='';said.textContent='';if(!w)return;if(!idx)build();
@@ -8730,7 +8734,7 @@ if(!hits.length&&k&&!/^(hwy|highway|route)$/.test(k)){hits=idx.filter(function(x
 if(hits.length)alt='No '+(k==='i'?'I-':m[1].toUpperCase()+' ')+m[2]+' on this list; showing '+hits.map(function(x){return x.r}).filter(function(r,i,l){return l.indexOf(r)===i}).join(', ')+'. '}
 var ds=hits.map(function(x){return x.d}).filter(function(d,i,l){return l.indexOf(d)===i});if(ds.length===1)route=ds[0]}
 var wre=word(w);if(!hits||!hits.length)hits=idx.filter(function(x){return wre.test(x.t)});
-if(!hits.length&&w.indexOf(' ')>0){hits=multi(w,false);if(!hits.length)hits=multi(w,true)}
+if(!hits.length&&w.indexOf(' ')>0){var tk=parse(w);hits=multi(tk,false);if(!hits.length){hits=multi(tk,true);alt=kindNote(tk,hits)}}
 hits=hits.filter(function(x){return x.li.querySelector('.allcams__ours')}).concat(hits.filter(function(x){return !x.li.querySelector('.allcams__ours')}));
 var pl=document.getElementById('allcams-pages'),pg=[];if(pl&&!m&&w.length>2)[].forEach.call(pl.querySelectorAll('a'),function(a){if(norm(a.textContent).indexOf(w)>=0)pg.push(a)});
 pg.slice(0,3).forEach(function(a){var li=document.createElement('li'),r=document.createElement('span'),l=a.cloneNode(true);r.className='allcams__road';r.textContent='Our page';li.appendChild(r);l.textContent=a.textContent+': report, forecast and the photos we check';li.appendChild(l);res.appendChild(li)});
@@ -9098,11 +9102,6 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                         if pg not in ours.setdefault(cam["image"], []):
                             ours[cam["image"]].append(pg)
                 copy = {"ohgo": REPORTS.oh_cameras, "wsdot": REPORTS.wa_cameras, "udot": REPORTS.ut_cameras}.get(sc["all"], REPORTS.ca_cameras)()
-                if sc["all"] == "udot" and copy:  # UDOT renumbered its views (12-30): our pass cameras found by route + milepost
-                    ours = ut_cams.alias(ours, [(cam["image"], cam.get("route") or (passes[slug][0] if slug in passes else roads[slug])["route"],
-                                                 cam.get("mp")) for slug in page_of
-                                                for cam in (passes[slug][0] if slug in passes else roads[slug])["cams"]],
-                                         ut_cams.cameras(copy))
                 find_html, all_html, n_all = allcams_html(copy, ours, fetched, tz, kind=sc["all"],
                                                           our_pages=list(dict.fromkeys(v[:2] for v in page_of.values())))
             except Exception as ex:  # the list failing keeps the page as it was

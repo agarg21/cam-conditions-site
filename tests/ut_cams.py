@@ -14,6 +14,7 @@ import json
 import os
 import sys
 import tempfile
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -123,15 +124,10 @@ ties = [dict(c, r="I-15") for c in st] + [{"n": "I-15 @ MP 300", "r": "I-15", "m
 g15 = ut_cams.by_route(ties)[0][2]
 check([round(c["lat"], 2) for c in g15], sorted(round(c["lat"], 2) for c in g15), "milepost order with ties along the road (south to north)")
 
-# our pass cameras by route + milepost (UDOT renumbered its views 12-25 -> 12-30)
-ours = {f"{U}178136": [("Little Cottonwood Canyon", "/passes/little-cottonwood-canyon/")],
-        f"{U}999": [("Parleys Canyon", "/passes/parleys-canyon/")]}
-al = ut_cams.alias(ours, [(f"{U}178136", "SR 210", 12.16), (f"{U}999", "I-80", 139.24), (f"{U}998", "I-80", 1.0)], rows)
-check(al.get(f"{U}1"), ours[f"{U}178136"], "Alta found by route and milepost")
-check(al.get(f"{U}5"), ours[f"{U}999"], "Parleys EB found")
-check(len(al), 4, "nothing else matched")
-two = rows + [dict(rows[0], i=f"{U}77")]  # a second camera at the same milepost: no guess
-check(f"{U}1" in ut_cams.alias(ours, [(f"{U}178136", "SR 210", 12.16)], two), False, "two at one milepost: neither")
+# our pass cameras are named on a list row by exact image URL only (the route + milepost guess was dropped 12-30)
+src = (Path(__file__).resolve().parent.parent / "scripts" / "build_site.py").read_text()
+check("ut_cams.alias" in src or hasattr(ut_cams, "alias"), False, "no route + milepost guess naming our page")
+al = {f"{U}1": [("Little Cottonwood Canyon", "/passes/little-cottonwood-canyon/")]}  # Alta at its new view number
 
 # Reports.ut_cameras: key only in the URL, never printed; no redirect; 6-hour rule; copy kept 7 days
 now = datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc)
@@ -203,6 +199,8 @@ check(html.count('class="allcams__cam"'), 16, "one link per camera")
 check(">City streets and other roads (2 cameras)<" in html, True, "city streets heading")
 check(html.count('class="shield"'), 8, "shields only on the eight routes")
 check("Little Cottonwood Rd at Alta, WB (MP 12.16)" in html, True, "row name")
+_, html_old, _ = b.allcams_html(copy, {f"{U}178136": al[f"{U}1"]}, now, ZoneInfo("America/Denver"), kind="udot")
+check('href="/passes/little-cottonwood-canyon/"' in html_old, False, "an old view number not on the list names no row (no milepost guess)")
 check(", SLC" in html or ", ALT" in html, False, "UDOT codes never shown")
 check("ut:'sr'" in b.ALLCAMS_JS, True, "'ut 210' searches SR 210")
 old = {"t": now.isoformat(), "cams": [{"n": "Main St / US-89/91 @ 100 S, LGN", "r": "US 89", "mp": 9.9, "lat": 41.73, "lon": -111.83, "i": f"{U}5"}]}
@@ -210,7 +208,7 @@ check([(c["r"], c["mp"]) for c in ut_cams.cameras(old)], [("US 91", None)], "a c
 check(ut_cams.where({"n": "Deer Valley Dr / SR-224 @ Bonanza Dr, PKC", "r": "SR 224", "lat": 40.65, "lon": -111.50}), "near Park City",
       "Park City streets keep their city")
 check(ut_cams.by_mp([{"mp": 1.0}, {"mp": None}, {"mp": None}]), False, "one milepost in three: position order")
-check("querySelector('.allcams__ours')" in b.ALLCAMS_JS and "(o?o.textContent:'')" in b.ALLCAMS_JS, True, "our page name is searchable")
+check("querySelector('.allcams__ours')" in b.ALLCAMS_JS and "o.querySelectorAll('a')" in b.ALLCAMS_JS, True, "our page name is searchable (link text only)")
 check("querySelector('.allcams__ours')}).concat(" in b.ALLCAMS_JS, True, "search lists the cameras we copy first")
 
 print("ut_cams: all right" if not bad else f"ut_cams: {bad} wrong")
