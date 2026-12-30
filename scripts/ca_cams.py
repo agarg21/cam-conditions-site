@@ -67,6 +67,39 @@ def _num_of(route):
     return m.group(0) if m else None
 
 
+D4_WAY = re.compile(r"^(?:At\s+|AT\s+)?([NSEW])(\d{1,3})\b\s*")
+
+
+def d4_codes(t, n, d):
+    """District 4 writes the direction of travel and a route as one code: 'N101' = northbound 101, 'E80' = eastbound 80
+    (Q48 1b P3, live 2026-12-30: 'S101 just south of Jct-84', 'At N17 At Jct 35', 'E237 Lawrence Expwy OR'). The row's own
+    route's code at the start becomes the direction: 'NB just south of ...', 'NB at Jct 35', 'Lawrence Expwy on-ramp, EB';
+    a named other route keeps its name ('US-101 : S101 at Jct 880' -> 'US-101 SB at Jct 880'); in District 4 a code inside
+    the name gets a space ('Jct N160' -> 'Jct NB 160', 'EB80' -> 'EB 80') and its 'OR' at the end of a name is the on-ramp
+    ('Loop OR' beside 'Diagonal OR'). Words in between stay as Caltrans wrote them; nothing added."""
+    m = re.match(r"^((?:I|US|SR)-?(\d+))\s*:\s*([NSEW])(\d+)\b", t)
+    if m and m.group(2) == m.group(4):  # another route named first, then its own code
+        t = f"{m.group(1)} {m.group(3)}B" + t[m.end():]
+    m = D4_WAY.match(t)
+    if m and m.group(2) == n and d in (4, None):  # outside District 4 a leading 'N5' is not sure to be a direction
+        way, rest = f"{m.group(1)}B", t[m.end():]
+        if d == 4:
+            rest = re.sub(r"\s+(?:OR|Or)$", " on-ramp", rest)
+        if re.match(r"(?:at|AT|At)\b|(?:just |Just |JUST )?(?:north|south|east|west|North|South|East|West|NORTH|SOUTH|EAST|WEST) "
+                    r"(?:of|Of|OF)\b|(?:J?[NSEW]O|J?[NSEWnsew](?:of|OF|Of)|[NSEWnsew]/[Oo]|J[NSEWnsew][Oo])\b", rest):
+            t = f"{way} {re.sub(r'^(?:AT|At)\b', 'at', rest)}"  # 'NB just south of Anza Blvd', 'NB at Jct 35'
+        elif re.search(r"\b[NSEW]B\b", rest):
+            t = f"{way} at {rest}"  # 'N280 Hickey BD NB Loop OnRamp' -> 'NB at Hickey BD NB loop on-ramp'
+        elif rest:
+            t = f"{rest} {way}"  # 'E12 Before County Line' -> 'Before County Line, EB' (the comma comes at the end of plain())
+        else:
+            t = way
+    if d == 4:
+        t = re.sub(r"\b([NSEW])B?(\d{1,3})\b(?!\.)", lambda x: f"{x.group(1)}B {x.group(2)}", t)
+        t = re.sub(r"\s+(?:OR|Or)$", " on-ramp", t)
+    return t
+
+
 def plain(t, route, d=None, cut=False):
     """Caltrans's shorthand in a camera name in plain words (Q48 step 1b): 'N/O', 'Nof', 'N of' -> 'north of', 'JSO' -> 'just
     south of', 'At Wof X' -> 'West of X'; district codes for the row's own route and county gone ('FRE-5-AT Manning Ave',
@@ -83,6 +116,9 @@ def plain(t, route, d=None, cut=False):
     t = re.sub(r"\(CXXX\)", "", t)
     t = re.sub(r"\b(?:SAC|YOL|ED|BUT|PLA|NEV|SUT|YUB|COL|GLE)\d+\b", "", t)  # District 3's county+route codes ('SAC50')
     t = re.sub(r"\bJCT(\d+)\b", r"Jct \1", t)
+    t = re.sub(r"\bRTE(\d+)\b", r"Rte \1", t)  # 'At RTE505 Jct'
+    t = re.sub(r"\bOnRamp\b", "on-ramp", t, flags=re.I)  # 'Powell Street Onramp' (every district, as 'Onr')
+    t = re.sub(r"\bUc$", "undercrossing", t)  # 'At Grapevine Uc' (only last: 'Uc Berkeley' is not one)
     t = re.sub(r"\s+", " ", t).strip(" -:")
     r = rf"(?:I|US|SR|Hwy|Rte|RTE)?\s*-?\s*{n}\b"
     t0 = t
@@ -98,6 +134,8 @@ def plain(t, route, d=None, cut=False):
     elif cut and ROUTE_AT.match(t) and not re.search(r"\bat\b", t, re.I):  # 'I-905 : SR-11 1' -> 'At SR-11 1'
         t = "At " + t  # 'SB I-5 S/O ...', 'NB 15 : JNO ...'; 'SB 405 / WB 105' stays
     t = re.sub(rf"^([NSEW]){n}\s+(?:at|AT|At)\b", r"\1B at", t)       # District 4's 'E80 at ...'
+    t = d4_codes(t, n, d)
+    t = re.sub(r"^(?:At\s+)?(\d{1,3}\.\d{3})\s*:\s*", r"Postmile \1, ", t)  # District 1's '0.280: Looking South' (its URL: lak1750280)
     # 'X JEO EB 1' (District 3: the camera is just east of X) -> 'Just east of X, EB 1'
     # 'X EO EB 2' -> 'East of X, EB 2'; a bare 'X WO 1' stays (no direction of travel: its meaning is not sure)
     m = re.fullmatch(r"(?:[Aa]t\s+)?(.+?)\s+(J?)([NSEW])O((?:\s+(?:NB|SB|EB|WB))?(?:\s*\d)?)", t)

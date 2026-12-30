@@ -114,6 +114,41 @@ for raw, route, want in [
         ("I-15 : (382) Next To CMS In Baker", "I-15", "Next To message sign In Baker"),
         ("Hwy 5 At Metro Air Pkwy 2", "I-5", "At Metro Air Pkwy 2")]:
     check(ca_cams.place(raw, route, 11 if re.search(r"[\W_][TB]$", raw) else None), want, f"plain words: {raw}")
+# District 4's direction+route codes, its 'OR' on-ramps, District 1's postmiles (Q48 1b P3s; every case seen live 2026-12-30)
+for raw, route, d, want in [
+        ("TVB33 -- SR-17 : AT N17 AT JCT 35", "SR 17", 4, "NB at Jct 35"),
+        ("TV415 -- US-101 : N101 JSO ANZA BLVD", "US 101", 4, "NB just south of Anza Blvd"),
+        ("S101 just south of Jct-84", "US 101", 4, "SB just south of Jct-84"),
+        ("N101 north of Rengstorff Ave", "US 101", 4, "NB north of Rengstorff Ave"),
+        ("W24 just east of Jct 980", "SR 24", 4, "WB just east of Jct 980"),
+        ("E12 Before County Line", "SR 12", 4, "Before County Line, EB"),
+        ("E80 Manuel Campos Pkwy", "I-80", 4, "Manuel Campos Pkwy, EB"),
+        ("E237 Lawrence Expwy OR", "SR 237", 4, "Lawrence Expwy on-ramp, EB"),
+        ("TVB83 -- I-280 : N280 HICKEY BD NB LOOP ONRAMP", "I-280", 4, "NB at Hickey Bd NB Loop on-ramp"),
+        ("At S680 at 237", "I-680", 4, "SB at 237"),
+        ("US-101 : S101 at Jct 880", "I-880", 4, "US-101 SB at Jct 880"),
+        ("I-80 : E80 at EB80 to EB 4 CR", "SR 4", 4, "I-80 EB at EB 80 to EB 4 CR"),
+        ("At Davis St E112 Diagonal OR", "I-880", 4, "At Davis St EB 112 Diagonal on-ramp"),
+        ("East of Jct N160", "SR 4", 4, "East of Jct NB 160"),
+        ("At Fremont Blvd Loop Or", "I-880", 4, "At Fremont Blvd Loop on-ramp"),
+        ("Powell Street Onramp", "I-80", 4, "Powell Street on-ramp"),
+        ("At RTE505 Jct", "I-80", 4, "At Rte 505 Jct"),
+        ("At Koopman Rd Uc", "I-680", 4, "At Koopman Rd undercrossing"),
+        ("LAK 175: 0.280: Looking South", "SR 175", 1, "Postmile 0.280, Looking South"),
+        ("8.465: H St (SE)", "SR 255", 1, "Postmile 8.465, H St (SE)"),
+        # outside District 4 an 'OR' and a letter+number stay as written; another route's code at the start stays
+        ("Lake Or", "SR 1", 5, "Lake Or"),
+        ("Exit N5 Ramp", "I-5", 7, "Exit N5 Ramp"),
+        ("N17 at Jct 35", "SR 17", None, "NB at Jct 35"),
+        ("TV174 -- US-101 : S101 NOF Kastania Rd", "US 101", 4, "SB north of Kastania Rd"),
+        ("TV486 -- SR-12 : E12 EOF MINERS TRAIL", "SR 12", 4, "EB east of Miners Trail"),
+        ("N5 Ramp", "I-5", 7, "N5 Ramp"),
+        ("E8 Exit 2", "I-8", 11, "E8 Exit 2"),
+        ("AT UC BERKELEY", "I-80", 4, "At Uc Berkeley"),
+        ("At Grapevine Uc", "I-5", 6, "At Grapevine undercrossing"),
+        ("Sixth St Onramp", "US 101", 5, "Sixth St on-ramp"),
+        ("N9 at Jct 35", "SR 17", 4, "NB 9 at Jct 35")]:
+    check(ca_cams.place(raw, route, d), want, f"District codes: {raw}")
 check(ca_cams.place("SR-73 : (337) Laguna Canyon Road Undercross B", "SR 73", 12), "Laguna Canyon Road Undercross B",
       "District 12's camera letters are not Top/Bottom")
 check(ca_cams.place("SB 5 Jso SR-78_T", "I-5"), "SB just south of SR-78 T", "Top/Bottom only for District 11")
