@@ -851,12 +851,13 @@
    "caution": 647.0,
    "chains": 649.8,
    "snowice": 46.2,
-   "closed_away": 1.9
+   "closed_out": 1.7,
+   "closed_away": 0.2
   },
   "episodes": {
    "closed": 0,
-   "closed_away": 2,
-   "closed_out": 0,
+   "closed_away": 1,
+   "closed_out": 1,
    "chains": 5,
    "must": 0,
    "snowice": 5
@@ -870,7 +871,7 @@
      "I-5 closed southbound 17 mi south of Stage Road Pass"
     ],
     "away": true,
-    "left_out": false
+    "left_out": true
    },
    {
     "from": "2026-12-24T04:11:14.892701+00:00",
@@ -895,13 +896,13 @@
    "caution": 640.4,
    "chains": 662.8,
    "snowice": 52.7,
-   "closed_away": 1.7,
+   "closed_out": 1.7,
    "closed": 0.2
   },
   "episodes": {
    "closed": 1,
-   "closed_away": 1,
-   "closed_out": 0,
+   "closed_away": 0,
+   "closed_out": 1,
    "chains": 5,
    "must": 0,
    "snowice": 6
@@ -915,7 +916,7 @@
      "I-5 closed southbound 27 mi south of Canyon Creek Pass"
     ],
     "away": true,
-    "left_out": false
+    "left_out": true
    },
    {
     "from": "2026-12-24T04:11:14.892701+00:00",
