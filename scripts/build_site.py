@@ -4055,6 +4055,8 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
                 start = f"snow possible from around {hm(first)}{day}; "
         lines.append(f"{AFTER}{start}{after}.")
     ice_in = total(ice, t0, t1) / 25.4
+    # before the hazard loop below reuses the name 'said': which amounts the card names ('snow', 'ice', 'snow and ice' or '')
+    amounts = " and ".join(w for w, on in (("snow", sn_in >= 0.1 or bool(said)), ("ice", ice_in >= 0.01)) if on)
     if ice_in >= 0.01:
         if label:
             lines.append(f"Freezing rain: about {ice_in:.2f} in of ice.")
@@ -4081,7 +4083,14 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
     falls = "rain and snow" if rains and snows else "snow" if snows else "rain"
     p_max = round(max(v for _, _, v in pop))
     lvl_above = bool(lvl) and min(v for _, _, v in lvl) * 3.28084 > elev_ft
-    pop_line = f"Chance of rain or snow: up to {p_max}%." if p_max >= 10 else "Dry: chance of rain or snow under 10%."
+    # Q46 P3 (Raynolds, 2026-12-29: '... new snow possible tonight, starting around 11 PM' over 'Dry: chance of rain or snow
+    # under 10%'): NWS's amounts and its hourly chance can disagree. Never 'Dry' on a card that names snow, ice or freezing
+    # rain, drizzle or sleet in these hours; both NWS numbers stay, the mismatch said once.
+    falling = bool(amounts) or bool({"freezing_rain", "freezing_drizzle", "sleet"} & set(kinds or ()))
+    pop_line = (f"Chance of rain or snow: up to {p_max}%." if p_max >= 10 else
+                "Dry: chance of rain or snow under 10%." if not falling else
+                f"Chance of rain or snow: under 10%, though NWS’s amounts show {amounts}." if amounts else
+                "Chance of rain or snow: under 10%.")
     if dry:
         # A winter alert heads the card and these hours have no amount (Loup Loup, 2026-12-19: "Winter Storm Warning until 4 PM
         # Sun", "Heavy snow expected" and a 10% chance): say so, as the card does when there is no alert

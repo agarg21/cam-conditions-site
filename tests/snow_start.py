@@ -152,5 +152,38 @@ check("rain first, then snow: from the snow hour", "starting around 6 PM" in o19
 check("layer_timed: no layer, same series", b.layer_timed([(NOW, NOW + timedelta(hours=6), 5.0)], {"weather": None})
       == [(NOW, NOW + timedelta(hours=6), 5.0)])
 
+# Q46 P3 (Raynolds, live 2026-12-29: '... starting around 11 PM' over 'Dry: chance of rain or snow under 10%'): NWS's amounts and
+# its hourly chance disagree; the card never says 'Dry' while it names snow, ice or freezing rain/drizzle/sleet in these hours.
+def low_pop(g, pct=5):
+    for x in g["grid"]["probabilityOfPrecipitation"]["values"]:
+        x["value"] = pct
+    return g
+
+
+def pop_lines(o):
+    return [x for x in o[1] if x.startswith(("Dry", "Chance of rain or snow"))]
+
+
+o20 = b.outlook(low_pop(wx_of(blocks((4, 6, 10.16)), [(12, 3, "snow", "chance")])), P["elev_ft"], NOW, TZ)
+check("amount in the window, chance under 10%: no 'Dry'", "starting around 3 PM" in o20[0]
+      and pop_lines(o20) == ["Chance of rain or snow: under 10%, though NWS\u2019s amounts show snow."], o20)
+o21 = b.outlook(low_pop(nws([0] * 40, wx=[])), P["elev_ft"], NOW, TZ)
+check("nothing falling, chance under 10%: 'Dry' as before", pop_lines(o21) == ["Dry: chance of rain or snow under 10%."], o21)
+o22 = b.outlook(low_pop(nws([0] * 40, wx=[(3, 4, "fog", "areas")])), P["elev_ft"], NOW, TZ)
+check("fog only (not falling; hazard loop reuses 'said'): 'Dry' as before", pop_lines(o22) == ["Dry: chance of rain or snow under 10%."], o22)
+o23 = b.outlook(low_pop(nws([0] * 40, wx=[(3, 4, "freezing_drizzle", "patchy")])), P["elev_ft"], NOW, TZ)
+check("freezing drizzle named, no amount: no 'Dry'", pop_lines(o23) == ["Chance of rain or snow: under 10%."], o23)
+g24 = low_pop(nws([0] * 40, wx=[]))
+g24["grid"]["iceAccumulation"]["values"][3]["value"] = 1.0
+o24 = b.outlook(g24, P["elev_ft"], NOW, TZ)
+check("ice amount, chance under 10%: no 'Dry'", pop_lines(o24) == ["Chance of rain or snow: under 10%, though NWS\u2019s amounts show ice."], o24)
+o25 = b.outlook(wx_of(blocks((4, 6, 10.16)), [(12, 3, "snow", "chance")]), P["elev_ft"], NOW, TZ)
+check("chance 10% or more: unchanged", pop_lines(o25) == ["Chance of rain or snow: up to 20%."], o25)
+
+g26 = low_pop(wx_of(blocks((4, 6, 10.16)), [(12, 3, "snow", "chance")]))
+g26["grid"]["iceAccumulation"]["values"][3]["value"] = 1.0
+o26 = b.outlook(g26, P["elev_ft"], NOW, TZ)
+check("snow and ice amounts: both named", pop_lines(o26) == ["Chance of rain or snow: under 10%, though NWS\u2019s amounts show snow and ice."], o26)
+
 print("FAILED" if fails else "all ok", f"({fails} failing)")
 sys.exit(1 if fails else 0)
