@@ -27,3 +27,8 @@ Report age at our checks (median hours): OR 2.4, WA 2.5, ID 5.8, UT 1.4 (from 12
 A plain retrain got 146 of 236 bare photos right (today's model 110), but caught 34 of 80 Teton storm photos as snow (today 50) and showed 3 as bare (today 0). So the shortage is SNOW labels: only 29 of 400 are full snow.
 Next batch: storm photos (the Sierra storm of late December) + the 163 camera-v-report cases + random photos, answers hidden.
 Labelling rule (told to the owner 12-30): label what is in the driving lanes, never lean to the safe side; any snow, slush or ice in the lanes = partly; snow only on shoulders = bare; can't make it out = can't tell. The caution belongs in the model's thresholds, and leaning would spoil the accuracy figures.
+
+Batch 3 loaded 2026-12-30 (review/swipe-2026-12-30, ids b3-): 54 photos where camera and report differ (76 separate daylight stretches behind the 163 pairs), 30 random where they agree, 116 storm photos; 60 passes. Why each was picked is kept from the labeller (private dataset labels/swipe-why/). Some storm photos come from the late-December storms.
+
+## Idea to test next (owner asked 12-30: do we find the road first?)
+No: the model sees the whole photo shrunk to 224 x 224 pixels, so lanes can be a few pixels and roadside snow counts as much as road snow. Cameras mostly don't move, so: mark each camera's road once on its clear-day photo (a ready-made street-scene model, checked by eye), cut that area out, and give the model road crop + whole photo. Test on the owner's labels with passes held out, same accept rule. Cameras that turn need a check that the view matches first.
