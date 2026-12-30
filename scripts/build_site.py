@@ -19,6 +19,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import ca_cams
 import ca_roads
 import closures
 import id_events
@@ -8615,6 +8616,94 @@ def statecam_fig(m, route, mp, links, cap, fetched, tz, credit, owner=None):
             f'</figcaption></figure>')
 
 
+ALLCAMS_JS = r"""<script>/* Q48: find a camera by highway, town or county (results under the box); a tapped camera's newest image loads from the agency (one image, on tap only) */
+(function(){var box=document.querySelector('.allcams__find'),q=document.getElementById('allcams-q'),said=document.getElementById('allcams-said'),res=document.getElementById('allcams-res');
+if(!box||!q||!said||!res)return;box.hidden=false;var MAX=30,idx=null,t;
+[].forEach.call(document.querySelectorAll('a.allcams__cam'),function(a){a.setAttribute('aria-expanded','false')});
+function norm(x){return x.toLowerCase().replace(/[-\u2013.,:]/g,' ').replace(/\s+/g,' ').trim()}
+function build(){idx=[];[].forEach.call(document.querySelectorAll('.allcams__route'),function(d){var r=d.getAttribute('data-r'),nr=norm(r);
+[].forEach.call(d.querySelectorAll('.allcams__list > li'),function(li){var a=li.querySelector('a.allcams__cam'),w=li.querySelector('.allcams__where');
+idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:''))})})})}
+function run(){var w=norm(q.value);res.innerHTML='';said.textContent='';if(!w)return;if(!idx)build();
+var m=w.replace(/ /g,'').match(/^(i|us|sr|ca|hwy|highway|route|interstate)?(\d+)$/),hits,route=null;
+if(m){var k={interstate:'i',ca:'sr'}[m[1]]||m[1];hits=idx.filter(function(x){return x.num===m[2]&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)});
+var ds=hits.map(function(x){return x.d}).filter(function(d,i,l){return l.indexOf(d)===i});if(ds.length===1)route=ds[0]}
+if(!hits||!hits.length)hits=idx.filter(function(x){return x.t.indexOf(w)>=0});
+var pl=document.getElementById('allcams-pages'),pg=[];if(pl&&!m&&w.length>2)[].forEach.call(pl.querySelectorAll('a'),function(a){if(norm(a.textContent).indexOf(w)>=0)pg.push(a)});
+pg.slice(0,3).forEach(function(a){var li=document.createElement('li'),r=document.createElement('span'),l=a.cloneNode(true);r.className='allcams__road';r.textContent='Our page';li.appendChild(r);l.textContent=a.textContent+': report, forecast and the photos we check';li.appendChild(l);res.appendChild(li)});
+if(!hits.length&&pg.length){said.textContent='No Caltrans camera name matches; our page:';return}
+if(!hits.length){said.textContent='No camera matches. Try a highway number (405), a town or a county.';return}
+said.textContent=hits.length+(hits.length===1?' camera matches':' cameras match')+(hits.length>MAX?'; the first '+MAX+' are below'+(route?'.':'. Add a town to narrow it.'):'.');
+hits.slice(0,MAX).forEach(function(x){var li=x.li.cloneNode(true),f=li.querySelector('figure');if(f)li.removeChild(f);
+var a=li.querySelector('a.allcams__cam');a.setAttribute('aria-expanded','false');var r=document.createElement('span');r.className='allcams__road';r.textContent=x.r;li.insertBefore(r,li.firstChild);li.setAttribute('data-r',x.r);res.appendChild(li)});
+if(route&&hits.length>MAX){var li=document.createElement('li'),l=document.createElement('a');l.href='#'+route.id;l.textContent='All '+hits.length+' cameras on '+route.getAttribute('data-r')+', in order along the road';
+l.addEventListener('click',function(){route.open=true});li.appendChild(l);res.appendChild(li)}}
+q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(run,150)});
+document.addEventListener('click',function(ev){var a=ev.target.closest?ev.target.closest('a.allcams__cam'):null;if(!a||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;
+var src=document.querySelector('[data-credit]');if(!src)return;ev.preventDefault();var ag=src.getAttribute('data-agency'),li=a.parentNode,f=li.querySelector('figure'),d=a.closest('[data-r]');
+if(f){li.removeChild(f);a.setAttribute('aria-expanded','false');return}
+f=document.createElement('figure');f.className='allcams__shot';var img=document.createElement('img');img.alt=ag+' camera on '+(d?d.getAttribute('data-r'):'')+': '+a.textContent;
+img.width=320;img.height=260;img.decoding='async';var cap=document.createElement('figcaption');
+cap.appendChild(document.createTextNode(src.getAttribute('data-credit')+' '));var l=document.createElement('a');l.href=a.href;l.rel='noopener';l.textContent='Open the image at '+ag;cap.appendChild(l);
+img.onerror=function(){if(img.parentNode)f.removeChild(img);cap.insertBefore(document.createTextNode(ag+' sent no image for this camera just now. '),cap.firstChild)};
+img.src=a.href;f.appendChild(img);f.appendChild(cap);li.appendChild(f);a.setAttribute('aria-expanded','true')});})();
+</script>"""
+
+ALLCAMS_CREDIT = ("Newest image from Caltrans, loaded when you tapped. Not copied or read by us. It can be old: check the time "
+                  "printed on it, if there is one.")
+
+
+def allcams_html(copy, ours, fetched, tz, our_pages=()):
+    """Q48 step 1 (OWNER D66, docs/plan/full-camera-pages.md): every Caltrans camera in service as one text row, grouped by
+    highway (interstates, US highways, state routes; each in order along the road), in closed folds, and a search box for
+    the top of the page (JS only; hidden without it) that lists up to 30 matching rows under itself; a highway number
+    ('405', 'I 405', 'us 50') gives that highway's cameras. A row is a plain link to the camera's newest image at Caltrans;
+    with JS a tap shows that one image under the row, loaded by the visitor's browser from Caltrans, credited and never read
+    or copied by us. A camera we already copy names our pages. ours: {image url: [(page name, path)]}.
+    Returns (find box html, list html, cameras)."""
+    cams = ca_cams.cameras(copy)
+    if not cams:
+        return "", "", 0
+    groups = ca_cams.by_route(cams)
+    t = ca_cams.oldest(copy)
+    read = t.astimezone(tz).strftime("%b %-d, %-I:%M %p %Z") if t else ""
+    kinds = {0: "Interstates", 1: "US highways", 2: "State routes"}
+    out, last = "", None
+    for r, way, cs in groups:
+        kind = ca_cams.route_key(r)[0]
+        if kind != last:
+            n_kind = sum(len(x[2]) for x in groups if ca_cams.route_key(x[0])[0] == kind)
+            out += f'<h3 class="allcams__kind">{kinds.get(kind, "Other roads")} ({n_kind:,} camera{"" if n_kind == 1 else "s"})</h3>'
+            last = kind
+        rows = ""
+        for c in cs:
+            where = ", ".join(x for x in (c["p"], f'{c["c"]} County' if c["c"] else "") if x and x != c["n"])
+            pages = ours.get(c["i"])
+            on = (f'<span class="allcams__ours">Copied every 15 minutes on '
+                  + ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in pages) + '</span>') if pages else ""
+            name = ca_cams.place(c["n"], r) or f"{r} camera"
+            rows += (f'<li><a class="allcams__cam" href="{e(c["i"])}">{e(name)}</a>'
+                     f'{f"""<span class="allcams__where">{e(where)}</span>""" if where else ""}{on}</li>')
+        slug = re.sub(r"[^a-z0-9]+", "-", r.lower()).strip("-")
+        note = f'<p class="note">Roughly {way}.</p>' if way and len(cs) > 1 else ""
+        out += (f'<details class="fold allcams__route" id="all-{slug}" data-r="{e(r)}"><summary class="fold__title">{shield(r)}'
+                f'<span>{e(r)}</span><span class="allcams__n">{count_of(len(cs), "camera")}</span></summary>'
+                f'<div class="fold__body">{note}<ul class="allcams__list">{rows}</ul></div></details>')
+    n = len(cams)
+    page_list = "".join(f'<li><a href="{u}">{e(nm)}</a></li>' for nm, u in our_pages)
+    find = (f'<div class="allcams__find" hidden data-agency="Caltrans" data-credit="{e(ALLCAMS_CREDIT)}">'
+            f'{f"""<ul hidden id="allcams-pages">{page_list}</ul>""" if page_list else ""}'
+            f'<label for="allcams-q">Find any of the {n:,} Caltrans cameras: highway, town or county</label>'
+            f'<input id="allcams-q" type="search" autocomplete="off" placeholder="405, Sacramento, Kern">'
+            f'<p class="note" id="allcams-said" aria-live="polite"></p><ul class="allcams__list allcams__results" id="allcams-res"></ul></div>')
+    html = (f'<section class="allcams" id="all" aria-labelledby="all-h"><h2 id="all-h">Every Caltrans camera, by highway</h2>'
+            f'<p class="note">{n:,} cameras Caltrans lists as in service{f" (its lists as of {read})" if read else ""}. Open a highway, then '
+            f'tap a camera: its newest image loads straight from Caltrans. We do not copy or read these images; the mountain cameras '
+            f'we do copy and check are listed above, with their photos below.</p>'
+            f'<div class="folds allcams__folds">{out}</div></section>{ALLCAMS_JS}')
+    return find, html, n
+
+
 def build_camera_pages(manifest, fetched, summary, page_caps, urls):
     """Q39: one page per state agency, /states/<state>/cameras/, for '<DOT> cameras' searches: every camera we already
     copy for that state's pass and road pages (one card per image, even when two pages share it), grouped by highway in
@@ -8764,9 +8853,26 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                          f'{order_words}.{restart_note} {note}</p>'
                          f'<div class="cams">{cards}</div>')
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
+        find_html, all_html, n_all = "", "", 0
+        if sc.get("all") == "caltrans" and REPORTS:  # Q48 step 1: every Caltrans camera, as text rows (ca_cams.py)
+            try:
+                ours = {}
+                for slug in page_of:
+                    for cam in (passes[slug][0] if slug in passes else roads[slug])["cams"]:
+                        pg = page_of[slug][:2]
+                        if pg not in ours.setdefault(cam["image"], []):
+                            ours[cam["image"]].append(pg)
+                find_html, all_html, n_all = allcams_html(REPORTS.ca_cameras(), ours, fetched, tz,
+                                                          our_pages=list(dict.fromkeys(v[:2] for v in page_of.values())))
+            except Exception as ex:  # the list failing keeps the page as it was
+                print(f"all cameras list failed for {state}: {type(ex).__name__}: {ex}")
+                find_html, all_html, n_all = "", "", 0
         title = f'{sc["title"]} | Conditions Now'
         desc = (f"{n} live {credit} cameras on {sname} mountain passes and highways ({', '.join(order[:4])} and more), "
                 f"in order along each highway, each with its image time. Updated about every 15 minutes.")
+        if n_all:
+            desc = (f"All {n_all:,} {credit} cameras in service, by highway, with a search by road, town or county; mountain pass "
+                    f"cameras ({', '.join(order[:3])} and more) checked every 15 minutes with the official report.")
         hub = f"/states/{hub_slug(state)}/"
         trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
         first = seen[next(iter(seen))]["m"]
@@ -8779,10 +8885,11 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         body = f"""
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
-<p>{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked about every 15 minutes; last check {checked}.</p></div>
-<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.{(f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""}</p>
+<p>{f"Every {e(credit)} camera in service, {n_all:,} of them: <a href='#all'>listed by highway below</a>. We also copy and check {count_of(n, "camera")} on mountain passes and highways, worst official report first; last check {checked}." if n_all else f"{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked about every 15 minutes; last check {checked}."}</p></div>
+{find_html}{f'<h2>Mountain passes and highways we check</h2>' if n_all else ""}{(lambda t: f'<p class="note">{t.strip()}</p>' if t.strip() else "")(("" if n_all else f'These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.') + ((f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""))}
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
-{sections}
+{all_html}
+{f'<h2 class="allcams__photos">Photos from the cameras we check</h2>' if n_all else ""}{sections}
 <h2>Where this comes from</h2>
 <p>{f"{e(OWN_CREDIT[credit][0])}. We copy each camera about every 15 minutes" if credit in OWN_CREDIT else f"Camera images from {e(sc.get('credit_full') or credit)}, copied about every 15 minutes"}; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
 {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.

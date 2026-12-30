@@ -333,3 +333,27 @@ p, li { max-width: var(--w-read); }
 .fold__body { padding: 0 0 var(--s-5); }
 .fold__body > :first-child { margin-top: 0; }
 .fold__body h3 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-base); }
+
+/* Q48 full state camera page: every agency camera as a text row, by highway, in folds; one image on tap */
+.allcams { max-width: 48rem; }
+.allcams__find { margin: var(--s-4) 0 0; }
+.allcams__find label { display: block; font-weight: 700; margin: 0 0 var(--s-1); }
+.allcams__find input { width: 100%; max-width: 24rem; box-sizing: border-box; padding: var(--s-2) var(--s-3); font: inherit;
+  border: 1px solid var(--c-asphalt-muted); border-radius: var(--r-photo); background: var(--c-surface); color: var(--c-asphalt); }
+.allcams__folds { margin-top: var(--s-4); }
+.allcams__kind { margin: var(--s-5) 0 var(--s-1); font-size: var(--t-base); }
+.allcams__route .fold__title { padding: var(--s-2) 0; font-size: var(--t-base); }
+.allcams__route .fold__title .shield { width: 28px; height: 28px; vertical-align: middle; margin: 0 var(--s-2) 0 var(--s-1); }
+.allcams__n { margin-left: var(--s-2); font: 400 var(--t-sm)/1.3 var(--f-body); color: var(--c-asphalt-muted); }
+.allcams__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line); }
+.allcams__list li { max-width: none; padding: var(--s-2) 0; border-bottom: 1px solid var(--c-line); display: flex; flex-wrap: wrap; gap: 0 var(--s-3); align-items: baseline; }
+.allcams__cam { font-weight: 600; overflow-wrap: anywhere; }
+.allcams__where, .allcams__ours { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
+.allcams__ours { flex-basis: 100%; }
+.allcams__shot { flex-basis: 100%; margin: var(--s-2) 0 0; }
+.allcams__shot img { display: block; width: 100%; max-width: 320px; height: auto; border: 1px solid var(--c-line); border-radius: var(--r-photo); background: var(--c-line); }
+.allcams__shot figcaption { font-size: var(--t-sm); color: var(--c-asphalt-muted); margin-top: var(--s-1); max-width: 32rem; }
+.allcams__list li[hidden], .allcams__route[hidden] { display: none; }
+.allcams__results { margin-top: var(--s-2); }
+.allcams__results:empty { display: none; }
+.allcams__road { font: 700 var(--t-sm)/1.3 var(--f-display); color: var(--c-asphalt); }

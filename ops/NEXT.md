@@ -1,7 +1,7 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- Full state camera pages: every Caltrans camera first (3,458 in service; our page has about 79), then Ohio, Washington, Utah
+- Full state camera pages: California built Dec 30 (every Caltrans camera, search, tap to see); tidy names next, then Ohio, Washington, Utah
 - Store only a sample of bare-road photos, keep all snowy ones: test mode keeps ~20% at night, ~50-70% on a stormy day; switch on after the full-day count (Dec 30)
 - Reports section with the December report: built, hidden, design and reader checks passed (Dec 30); full-month numbers after Jan 1, then the owner's OK
 - East: 7 states asked Dec 28; Virginia said yes in principle, camera agreement to sign; build whichever state gives access first

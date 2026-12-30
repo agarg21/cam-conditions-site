@@ -3,6 +3,7 @@
  "CA": {
   "slug": "california",
   "agency": "Caltrans",
+  "all": "caltrans",
   "all_url": "https://quickmap.dot.ca.gov/",
   "title": "Caltrans Cameras: Live California Road & Pass Webcams",
   "routes": {

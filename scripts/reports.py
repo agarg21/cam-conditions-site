@@ -20,6 +20,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
 
+import ca_cams
 import ca_roads
 import closures
 import midwest
@@ -165,6 +166,29 @@ class Reports:
         """Caltrans's roadside signs that name a cause for stopped traffic (signs.py), asked for only while it holds traffic there."""
         got = self._districts(signs.URL, districts, fetch or (lambda url: _get(url, lambda b: signs.parse(json.loads(b), self.fetched))))
         return [s for d in sorted(got) for s in got[d] or []]
+
+    def ca_cameras(self, fetch=None):
+        """Every Caltrans camera in service (ca_cams.py, Q48): our copy while its oldest district list is younger than
+        ca_cams.EVERY, else the 12 district lists again (a district that does not answer keeps our copy up to ca_cams.KEEP_MAX).
+        Returns the copy {"d": {district: {"t", "cams"}}, "n"} or None."""
+        name = ca_cams.NAME
+        old = _json(os.path.join(self.dir, name))
+        t = ca_cams.oldest(old)
+        last = ca_cams.asked(old)  # one district failing for days must not bring all 12 files again every 15 minutes
+        if old and old.get("n") and last and self.fetched - last < ca_cams.EVERY:  # a copy newer than the run's own time counts too
+            old = ca_cams.merge({}, old, max(self.fetched, last))  # drops a district list past KEEP_MAX
+            if old["n"]:
+                self.mem[name], self.state[name] = old, (ca_cams.oldest(old), "copy")
+                return old
+        got = self._districts(ca_cams.URL, ca_cams.DISTRICTS, fetch or (lambda url: _get(url, ca_cams.read)))
+        new = ca_cams.merge(got, old, self.fetched)
+        if not new["n"]:
+            self.mem[name], self.state[name] = None, (t, "none")
+            return None
+        self.mem[name], self.state[name] = new, ((self.fetched, "new") if any(got.values()) else (t, "copy"))
+        print(f"reports: Caltrans camera lists: {sum(1 for v in got.values() if v)} of {len(ca_cams.DISTRICTS)} districts answered; "
+              f"{new['n']} cameras")
+        return new
 
     def late(self, names):
         """None when every named feed arrived this run, else {"t": time of the oldest copy shown, or of the last answer we had
