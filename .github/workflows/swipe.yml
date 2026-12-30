@@ -17,12 +17,12 @@ concurrency:
 jobs:
   swipe:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - run: |
           pip install --quiet huggingface_hub pillow numpy
-          if grep -q '"uncertain"' ops/swipe-request.json; then
+          if grep -qE '"(uncertain|storm)"' ops/swipe-request.json; then
             pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
             pip install --quiet "transformers>=4.44"
           fi

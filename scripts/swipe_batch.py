@@ -270,6 +270,199 @@ def export_uncertain(set_name, n, prefix, days=14, n_embed=1400):
           f"unsure {sum(x['unsure'] for x in chosen)}, model-snow {sum(x['snow'] for x in chosen)}")
 
 
+def storm_cases(ps, days, rnd):
+    """Batch 3 (owner 2026-12-30): photos where a firm camera reading and the official report at the same check disagree
+    (one per stretch on one camera), and as many random ones where they agree. Same pairing as month_report.py."""
+    import bakeoff as b
+    import drift
+    drift.pull(days)
+    st = defaultdict(list)
+    for d in days:
+        for r in drift.rows(os.path.join(drift.HDIR, f"{d}.jsonl")):
+            st[r.get("p")].append(r)
+    reads = [r for d in days for r in drift.rows(os.path.join(drift.RDIR, f"{d}.jsonl"))]
+    reads.sort(key=lambda r: r["_t"])
+    seen, differ, same, last = seen_paths(), [], [], {}
+    for r in reads:
+        p, we = r.get("p"), b.collapse_v2(r.get("s"))
+        if p not in ps or r.get("c") is None or we not in ("bare", "snow") or float(r.get("k") or 0) < drift.SHOW_K:
+            continue
+        near = [s for s in st.get(p, []) if abs(s["_t"] - r["_t"]) <= drift.PAIR_GAP]
+        off = drift.official(min(near, key=lambda s: abs(s["_t"] - r["_t"])).get("road")) if near else None
+        when = r["_t"].astimezone(timezone.utc)
+        path = f"raw/{when:%Y-%m-%d}/{when:%H%M}/{p}/{r['c']}.jpg"
+        if off not in ("bare", "snow") or path in seen or sun(ps[p], when) < MIN_SUN:
+            continue
+        x = {"path": path, "pass": p, "state": ps[p].get("state", ""), "cam": r["c"], "when": when, "day": f"{when:%Y-%m-%d}",
+             "why": f"camera {we}, report {off}", "unsure": False, "snow": we == "snow"}
+        if we == off:
+            same.append(x)
+            continue
+        key = (p, r["c"], we)
+        if key not in last or when - last[key] > timedelta(hours=5):
+            differ.append(x)
+        last[key] = when
+    rnd.shuffle(differ)
+    rnd.shuffle(same)
+    return differ, same, st
+
+
+def day_folders(api, d):
+    """{HHMM: [raw paths]} of one day, packed or still loose."""
+    out = defaultdict(list)
+    idx = hfraw.packed_index(d)
+    if idx:
+        for path in idx:
+            q = path.split("/")
+            if len(q) == 5 and q[4].endswith(".jpg"):
+                out[q[2]].append(path)
+        return out
+    try:
+        for f in api.list_repo_tree(REPO, f"raw/{d}", repo_type="dataset"):
+            out[f.path.split("/")[-1]] = []
+    except Exception as ex:
+        print("no loose day", d, str(ex)[:60])
+    return out
+
+
+def folder_paths(api, d, hhmm, folders):
+    if not folders[hhmm]:
+        folders[hhmm] = [f.path for f in api.list_repo_tree(REPO, f"raw/{d}/{hhmm}", repo_type="dataset", recursive=True)
+                         if f.path.endswith(".jpg") and f.path.count("/") == 4]
+    return folders[hhmm]
+
+
+def storm_photos(ps, api, st, days, n_embed, rnd):
+    """Daylight photos from passes whose official report said snow, ice, closed or chains required at that hour."""
+    seen, by_pass = seen_paths(), defaultdict(list)
+    for d in days:
+        F = day_folders(api, d)
+        hours = defaultdict(list)
+        for hhmm in F:
+            if hhmm.isdigit() and 16 <= int(hhmm[:2]) <= 23:
+                hours[hhmm[:2]].append(hhmm)
+        for hh in rnd.sample(sorted(hours), k=min(3, len(hours))):
+            hhmm = rnd.choice(hours[hh])
+            when = datetime.strptime(d + hhmm, "%Y-%m-%d%H%M").replace(tzinfo=timezone.utc)
+            bad = set()
+            for p in ps:
+                near = [s for s in st.get(p, []) if abs(s["_t"] - when) <= timedelta(hours=1)]
+                if near:
+                    s = min(near, key=lambda s: abs(s["_t"] - when))
+                    if s.get("lv") in ("closed", "snowice") or "required" in str(s.get("cx") or s.get("ch") or "").lower():
+                        bad.add(p)
+            for path in folder_paths(api, d, hhmm, F):
+                _, _, _, p, cf = path.split("/")
+                if p in bad and path not in seen and sun(ps[p], when) >= MIN_SUN:
+                    c = cf[:-4]
+                    by_pass[p].append({"path": path, "pass": p, "state": ps[p].get("state", ""), "cam": int(c) if c.isdigit() else c,
+                                       "when": when, "day": d, "why": "storm"})
+    for v in by_pass.values():
+        rnd.shuffle(v)
+    out = []
+    while len(out) < n_embed and any(by_pass.values()):
+        for p in list(by_pass):
+            if by_pass[p] and len(out) < n_embed:
+                out.append(by_pass[p].pop())
+    print(f"storm: {len(out)} photos to score from {len({x['pass'] for x in out})} passes")
+    return out
+
+
+def clear_refs(ps, api, cams, days, rnd, per_cam=6):
+    """Clearest recent photo of each camera: {(pass, cam): scored photo}, best P(bare) x P(usable)."""
+    cand, n = [], Counter()
+    for d in rnd.sample(days, k=len(days)):
+        F = day_folders(api, d)
+        mid = [h for h in F if h.isdigit() and 19 <= int(h[:2]) <= 21]
+        if not mid or all(n[c] >= per_cam for c in cams):
+            continue
+        hhmm = rnd.choice(sorted(mid))
+        when = datetime.strptime(d + hhmm, "%Y-%m-%d%H%M").replace(tzinfo=timezone.utc)
+        for path in folder_paths(api, d, hhmm, F):
+            _, _, _, p, cf = path.split("/")
+            key = (p, cf[:-4])
+            if key in cams and n[key] < per_cam:
+                n[key] += 1
+                cand.append({"path": path, "pass": p, "cam": cf[:-4], "when": when})
+    print(f"clear-day search: {len(cand)} photos of {len(n)} cameras")
+    best = {}
+    for x in score_student(cand):
+        x["q"] = x["pb"] * x["pu"]
+        key = (x["pass"], x["cam"])
+        if key not in best or x["q"] > best[key]["q"]:
+            best[key] = x
+    return best
+
+
+def export_storm(set_name, n, prefix, n_embed=900):
+    """n photos: up to 45% camera-v-report disagreements, 15% random agreements, the rest storm photos. Each comes with the
+    clearest recent photo of the same camera; cameras whose best photo is still hard to judge are left out. Why a photo was
+    picked is NOT in items.json (this repo is public and the labeller must not see it): it goes to the private dataset."""
+    from huggingface_hub import HfApi
+    from PIL import Image
+    ps, now, rnd = passes(), datetime.now(timezone.utc), random.Random(set_name)
+    api = HfApi(token=os.environ["HF_TOKEN"])
+    days = [(now - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(29, -1, -1)]
+    differ, same, st = storm_cases(ps, days, rnd)
+    print(f"{len(differ)} disagreements (one per stretch), {len(same)} agreements")
+    storm = score_student(storm_photos(ps, api, st, days[-10:], n_embed, rnd))
+    # more than needed of each kind: the clear-day check and missing files drop some
+    pool = {"differ": differ[:int(n * .75)], "same": same[:int(n * .3)], "storm": pick(storm, int(n * .8), rnd, set())}
+    for k in ("differ", "same"):
+        ok = []
+        for x in pool[k]:
+            try:
+                x["local"] = hfraw.local(x["path"])
+                Image.open(x["local"]).convert("RGB")
+                ok.append(x)
+            except Exception as ex:
+                print("skip", x["path"], str(ex)[:60])
+        pool[k] = ok
+    cams = {(x["pass"], str(x["cam"])) for v in pool.values() for x in v}
+    ref = clear_refs(ps, api, cams, days[-18:], rnd)
+    chosen, per_cam = [], Counter()
+
+    def take(k, m):
+        got = 0
+        for x in pool[k]:
+            key = (x["pass"], str(x["cam"]))
+            r = ref.get(key)
+            if got >= m or not r or r["pu"] < 0.6 or per_cam[key] >= 3 or any(x["path"] == y["path"] for y in chosen):
+                continue
+            chosen.append(x)
+            per_cam[key] += 1
+            got += 1
+        print(f"{k}: {got} taken of {len(pool[k])}")
+    take("differ", int(n * .45))
+    take("same", int(n * .15))
+    take("storm", n - len(chosen))
+    rnd.shuffle(chosen)
+    out = os.path.join(ROOT, "review", set_name)
+    os.makedirs(os.path.join(out, "img"), exist_ok=True)
+    os.makedirs(os.path.join(out, "ref"), exist_ok=True)
+    items, why, refs = [], [], {}
+
+    def save(src, dest):
+        im = Image.open(src).convert("RGB")
+        im.thumbnail((800, 800))
+        im.save(dest, quality=80)
+    for x in chosen:
+        iid, key = f"{prefix}{len(items) + 1:03d}", (x["pass"], str(x["cam"]))
+        save(x["local"], os.path.join(out, "img", f"{iid}.jpg"))
+        r = ref[key]
+        if key not in refs:
+            refs[key] = f"r{len(refs) + 1:03d}"
+            save(r["local"], os.path.join(out, "ref", f"{refs[key]}.jpg"))
+        items.append({"id": iid, "path": x["path"], "pass": x["pass"], "name": ps[x["pass"]].get("name", x["pass"]), "state": x["state"],
+                      "cam": x["cam"], "when": x["when"].isoformat(), "ref": refs[key], "ref_when": r["when"].isoformat()})
+        why.append({"id": iid, "why": x["why"], "pb": x.get("pb"), "pu": x.get("pu"), "ref_q": round(r["q"], 3)})
+    json.dump(items, open(os.path.join(out, "items.json"), "w"), indent=1)
+    api.upload_file(path_or_fileobj=json.dumps(why).encode(), path_in_repo=f"labels/swipe-why/{set_name}.json", repo_id=REPO,
+                    repo_type="dataset", commit_message=f"swipe {set_name}: why each photo was picked")
+    print(f"exported {len(items)}: passes {len({i['pass'] for i in items})}, states {dict(Counter(i['state'] for i in items))}, "
+          f"clear-day photos {len(refs)}, ref quality under 0.5: {sum(w['ref_q'] < .5 for w in why)}")
+
+
 if __name__ == "__main__":
     req = json.load(open(os.path.join(ROOT, "ops", "swipe-request.json")))
     if req["mode"] == "export":
@@ -277,3 +470,5 @@ if __name__ == "__main__":
     elif req["mode"] == "uncertain":
         export_uncertain(req["set"], int(req.get("n", 200)), req.get("prefix", ""), int(req.get("days", 14)),
                          int(req.get("n_embed", 1400)))
+    elif req["mode"] == "storm":
+        export_storm(req["set"], int(req.get("n", 200)), req.get("prefix", ""), int(req.get("n_embed", 900)))
