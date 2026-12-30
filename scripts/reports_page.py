@@ -217,14 +217,16 @@ def csv_text(data, cfg):
     w = csv.writer(out, lineterminator="\n")
     w.writerow(CSV_COLS)
     nochain = no_chain_states(data)
+    cls = [c for x in data.values() for c in x.get("closures", [])]
+    marked = any("left_out" in c for c in cls)  # month_report.py counts left-out closures apart (once per file)
+    away_marked = any("away" in c for c in cls)  # older files: miles-away hours sit inside 'closed', so no figure
     for slug, r in sorted(data.items(), key=lambda q: (q[1]["state"], q[1]["name"])):
         h, ep, s = r["hours"], r.get("episodes", {}), share(r)
-        marked = any("left_out" in c for c in r.get("closures", []))  # month_report.py counts left-out closures apart
         chain = r["state"] not in nochain
         w.writerow([short(r["name"]), r["state"], r["route"], r["first"][:10], round(h.get("seen", 0), 1),
                     round(h.get("unknown", 0), 1), "" if s is None else round(s, 3), round(h.get("snowice", 0), 1),
                     round(h.get("caution", 0), 1), round(h.get("clear", 0), 1),
-                    "" if at_pass_closed(cfg, slug, r) is None else round(h.get("closed", 0), 1), round(h.get("closed_away", 0), 1),
+                    "" if at_pass_closed(cfg, slug, r) is None else round(h.get("closed", 0), 1), round(h.get("closed_away", 0), 1) if away_marked else "",
                     round(h.get("closed_out", 0), 1) if marked else "", ep.get("closed", 0),
                     round(h.get("must", 0), 1) if chain else "", ep.get("must", 0) if chain else "",
                     round(h.get("chains", 0), 1) if chain else ""])
@@ -325,7 +327,7 @@ def page_body(cfg, f, state_names, crumbs_html):
     st_html = ('<h2>The snowiest pass in each state</h2><p>Share of the time the official report said snow or ice was on '
                'the road.</p>' + table(["State", "Pass", "Snow or ice"], st_rows, nums=(2,))
                + ('<p class="note">California is not directly comparable: its feed reports chain controls rather than '
-                  'the road surface, so we count snow or ice only while chain controls are on.</p>' if ca else ""))
+                  'the road surface, so we count snow or ice only while chain controls are on and the road is open (chain hours also count closed hours).</p>' if ca else ""))
     must = f["must"][:TOP]
     must_html = ""
     if must:
