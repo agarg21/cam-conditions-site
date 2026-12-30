@@ -21,3 +21,9 @@ This does NOT say the reports were wrong 163 times: (1) our model over-calls sno
 Do: a person looks at the 163 (batch 3) without seeing either answer, plus as many random matching cases, using readings before the hold-back rule. Publish only what that supports.
 Tone: we ask 11 agencies for access now. Write it as "how cameras can help crews between reports", show states the result first, no ranking of states by error.
 Report age at our checks (median hours): OR 2.4, WA 2.5, ID 5.8, UT 1.4 (from 12-25); MT and CA give no time. Age is not error.
+
+## Update 2026-12-30: batch 2 labelled, retrain not used
+400 owner labels (236 bare, 84 partly, 29 snow, 51 can't tell). Engine report student-2026-12-30-swipe2.md: 90 mixes of old and new parts, accept rule fixed before the run (no more snow shown bare than today's model, storm snow still caught). None passed.
+A plain retrain got 146 of 236 bare photos right (today's model 110), but caught 34 of 80 Teton storm photos as snow (today 50) and showed 3 as bare (today 0). So the shortage is SNOW labels: only 29 of 400 are full snow.
+Next batch: storm photos (the Sierra storm of late December) + the 163 camera-v-report cases + random photos, answers hidden.
+Labelling rule (told to the owner 12-30): label what is in the driving lanes, never lean to the safe side; any snow, slush or ice in the lanes = partly; snow only on shoulders = bare; can't make it out = can't tell. The caution belongs in the model's thresholds, and leaning would spoil the accuracy figures.
