@@ -1,6 +1,6 @@
 # Archive measurement (Q12b)
 
-Made 2026-12-29 13:04Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
+Made 2026-12-30 12:17Z by scripts/archive_index.py from the private dataset's file tree (sizes as stored) and status/ files. Aggregates only. Complete UTC days; frames = saved camera JPEGs.
 Dup = the same picture as that camera's previous run (the DOT had not refreshed it). Kept after 20 days = what docs/plan/archive.md's policy would keep (frame nearest :00 per camera-hour, plus frames within 1 h of an official-status change); labelled, reviewed, read and snow-hinted frames are also kept (archive_thin.py) and not counted here.
 
 | day | runs | cameras | frames | images | mean | JSON files | JSON | dup frames | kept after 20 d | kept size |
@@ -38,23 +38,25 @@ Dup = the same picture as that camera's previous run (the DOT had not refreshed 
 | 2026-12-26 | 107 | 466 | 43,396 | 2.86 GB | 66 KB | 1,261 | 76 MB | 4,478 (10%) | 13,083 (30%) | 846 MB |
 | 2026-12-27 | 104 | 472 | 42,427 | 2.83 GB | 67 KB | 1,256 | 74 MB | 3,785 (9%) | 13,111 (31%) | 843 MB |
 | 2026-12-28 | 112 | 489 | 47,209 | 3.07 GB | 65 KB | 1,322 | 77 MB | 5,021 (11%) | 12,783 (27%) | 876 MB |
+| 2026-12-29 | 116 | 495 | 49,440 | 3.24 GB | 66 KB | 1,412 | 80 MB | 5,803 (12%) | 13,557 (27%) | 911 MB |
 
-## Latest complete day: 2026-12-28
+## Latest complete day: 2026-12-29
 
-- Light: day 15,038, twilight 5,643, night 26,528 frames; official-status changes that day: 256.
-- Per camera per day: 6.3 MB of images; whole day 3.15 GB in 48,531 files.
-- JSON by feed: manifest.json 22 MB, idaho_winterroads.json 14 MB, iowa_winter_driving.json 11 MB, mn_winter_driving.json 5 MB, ia_events.json 4 MB, wsdot_road_alerts.json 3 MB.
-- Duplicates: 5,021 frames (11%, 529 MB) repeat the previous run's picture.
-- Unthinned, 100 GB lasts ~32 days at this rate (ignores growth and what is already stored).
-- With the policy, a day older than 20 days shrinks to ~892 MB (27% of frames): 20 days full ≈ 63.02 GB, then +892 MB/day ≈ ~1 months more to 100 GB.
+- Light: day 15,534, twilight 6,040, night 27,866 frames; official-status changes that day: 240.
+- Per camera per day: 6.5 MB of images; whole day 3.32 GB in 50,852 files.
+- JSON by feed: manifest.json 23 MB, idaho_winterroads.json 14 MB, iowa_winter_driving.json 10 MB, ia_events.json 5 MB, mn_winter_driving.json 5 MB, wsdot_road_alerts.json 3 MB.
+- Duplicates: 5,803 frames (12%, 583 MB) repeat the previous run's picture.
+- Unthinned, 100 GB lasts ~30 days at this rate (ignores growth and what is already stored).
+- With the policy, a day older than 20 days shrinks to ~928 MB (27% of frames): 20 days full ≈ 66.41 GB, then +928 MB/day ≈ ~1 months more to 100 GB.
 
-## Sampling at save time (Q44, OWNER D61; config/sample.json mode now: shadow)
+## Sampling at save time (Q44, OWNER D61; config/sample.json mode now: on)
 
 Counted by scripts/sample.py in each collect run. Shadow = it decided and logged but still stored every frame, so 'kept' is what mode on would store. Why: first rule that kept the frame (snow hint, strip, read, change, sample, nosignal); dropped = not stored (in shadow: would not be). Camera images only: JSON, readings, status and thumbs are always stored.
 
 | day | mode | runs | frames | kept | images | kept size | why kept |
 |---|---|---:|---:|---:|---:|---:|---|
 | 2026-12-28 | shadow | 30 | 12,572 | 8,636 (69%) | 917 MB | 510 MB (56%) | snow 6,428, change 1,286, sample 343, nosignal 278, strip 205, read 96 |
-| 2026-12-29 (so far) | shadow | 63 | 26,650 | 8,041 (30%) | 1.61 GB | 415 MB (26%) | sample 3,089, change 2,382, snow 1,291, strip 1,139, nosignal 130, read 10 |
+| 2026-12-29 | shadow | 116 | 49,440 | 21,341 (43%) | 3.24 GB | 1.15 GB (36%) | snow 10,912, change 4,198, sample 3,921, strip 1,577, nosignal 521, read 212 |
+| 2026-12-30 (so far) | mixed | 59 | 25,564 | 7,679 (30%) | 1.53 GB | 357 MB (23%) | sample 2,997, change 2,563, strip 1,080, snow 989, nosignal 39, read 11 |
 
-- Latest day 2026-12-28 (30 runs): 510 MB of 917 MB camera images kept, 8,636 of 12,572 frames.
+- Latest full day 2026-12-29 (116 runs): 1.15 GB of 3.24 GB camera images kept, 21,341 of 49,440 frames.

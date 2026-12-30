@@ -8,3 +8,4 @@ Written by scripts/archive_squash.py (archive.yml). Aggregates only. 'used' = Hu
 | 2026-12-28 16:22Z | 85.6 GB | 43.7 GB | 1.96 | none | squashed | |
 | 2026-12-28 16:22Z | 85.6 GB | 43.7 GB | 1.96 | none | checked after the squash (used can take a while to settle) | 25/25 |
 | 2026-12-29 13:05Z | 47.0 GB | 46.5 GB | 1.01 | none | measure only | |
+| 2026-12-30 12:17Z | 53.3 GB | 48.2 GB | 1.11 | none | measure only | |
