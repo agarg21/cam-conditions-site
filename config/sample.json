@@ -1,1 +1,1 @@
-{"mode": "shadow", "why": "Q44 (OWNER D61): shadow = decide and log what would be stored, drop nothing; on = store only the sample (scripts/sample.py)"}
+{"mode": "on", "why": "Q44 (OWNER D61): shadow = decide and log what would be stored, drop nothing; on = store only the sample (scripts/sample.py)"}

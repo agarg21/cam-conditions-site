@@ -270,5 +270,58 @@ check("UT stale -> same level next morning: no 'change'", k[("ut", 0)] != "chang
 k, _ = s.decide(frames(1, passes=("ut",))(5), T0 + timedelta(hours=13, minutes=15), ut(T0, day=True, stale=False, lv="snowice"), st)
 check("UT clear -> snowice: change", k[("ut", 0)] == "change")
 
+# 25. apply() end to end in "on" mode (Q44 before switching on): dropped frames leave the commit list, the manifest copy
+# marks them saved/stored False, kept frames, JSON and thumbs stay, the state rides along; shadow drops nothing; a state
+# that could not be read keeps every frame and is not overwritten
+import json as _json  # noqa: E402
+import tempfile  # noqa: E402
+import types  # noqa: E402
+
+
+def apply_case(how, state_mode="ok"):
+    d = tempfile.mkdtemp(prefix="sample-test-")
+    fold = "raw/2026-12-28/1200"
+    cams = [{"pass": "calm", "cam": c, "saved": True, "sha1": f"h{c}", "bytes": 1000} for c in range(3)]
+    cams.append({"pass": "calm", "cam": 9, "saved": False})  # offline this run: never in keep
+    man = os.path.join(d, "m.json")
+    _json.dump({"fetched_at": "2026-12-28T12:00:00Z", "cams": cams}, open(man, "w"))
+    raw = [(f"{fold}/manifest.json", man)] + [(f"{fold}/calm/{c}.jpg", f"j{c}") for c in range(3)] + \
+          [(f"{fold}/calm/thumbs/0.jpg", "t0"), (f"{fold}/status.json", "st")]
+    st_path = os.path.join(d, "state.json")
+    t = "2026-12-28T11:45:00+00:00"
+    _json.dump({"cams": {"calm/0": {"t": t}, "calm/1": {"t": t}, "calm/2": {"t": "2026-12-28T11:00:00+00:00"}}}, open(st_path, "w"))
+
+    def dl(repo, path, repo_type=None, token=None, local_dir=None):
+        if state_mode == "error":
+            raise RuntimeError("503 server error")
+        return st_path
+    sys.modules["huggingface_hub"] = types.SimpleNamespace(hf_hub_download=dl)
+    real = s.load_signals
+    s.load_signals = lambda manifest, now: sig(now, lead={("calm", 2)})
+    try:
+        return s.apply(types.SimpleNamespace(token="x"), "r", raw, d, how), raw, fold
+    finally:
+        s.load_signals = real
+        del sys.modules["huggingface_hub"]
+
+
+(out, extra), raw, fold = apply_case("on")
+paths = [r for r, _ in out]
+check("on: calm frames 0/1 (sampled 15 min ago) not committed", f"{fold}/calm/0.jpg" not in paths and f"{fold}/calm/1.jpg" not in paths)
+check("on: strip camera 2 (last stored 1 h ago) committed", f"{fold}/calm/2.jpg" in paths)
+check("on: thumbs and status JSON always committed", f"{fold}/calm/thumbs/0.jpg" in paths and f"{fold}/status.json" in paths)
+mrow = [l for r, l in out if r == f"{fold}/manifest.json"]
+mm = _json.load(open(mrow[0])) if mrow else {"cams": []}
+by = {c["cam"]: c for c in mm["cams"]}
+check("on: manifest copy marks dropped frames saved/stored False",
+      len(mrow) == 1 and by[0]["saved"] is False and by[0]["stored"] is False and by[1]["stored"] is False)
+check("on: kept and offline rows untouched", by[2]["saved"] is True and "stored" not in by[2] and by[9]["saved"] is False and "stored" not in by[9])
+check("on: state file rides along", [r for r, _ in extra] == [s.STATE_PATH])
+check("on: the run's own manifest (live pages) unchanged", all(c.get("saved") is not False or c["cam"] == 9 for c in _json.load(open(raw[0][1]))["cams"]))
+(out, extra), raw, _ = apply_case("shadow")
+check("shadow: every file committed, manifest unchanged", out == raw and len(extra) == 1)
+(out, extra), raw, _ = apply_case("on", state_mode="error")
+check("on, state unreadable: every frame committed, state not overwritten", [r for r, _ in out] == [r for r, _ in raw] and extra == [])
+
 print(f"{len(BAD)} failed" if BAD else "all right")
 sys.exit(1 if BAD else 0)
