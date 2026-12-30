@@ -52,7 +52,63 @@ CITIES = (
     ("McArthur", 39.25, -82.48), ("Pomeroy", 39.03, -82.03), ("Georgetown", 38.86, -83.90), ("West Union", 38.79, -83.55),
     ("Waverly", 39.13, -82.99), ("Caldwell", 39.75, -81.52), ("Woodsfield", 39.76, -81.12), ("Cadiz", 40.27, -80.99),
     ("Carrollton", 40.57, -81.09), ("Lisbon", 40.77, -80.77), ("Millersburg", 40.55, -81.92), ("Mount Gilead", 40.55, -82.83),
+    ("Elyria", 41.37, -82.11),
 )
+
+# Q48 P3 (2026-12-30): suburbs, so a camera in Mason reads 'near Mason, Cincinnati area' (was 'near Lebanon', a county seat
+# 14 km off) and a search for the big city still finds it. Positions: the US Census 2023 Gazetteer place file's internal
+# points (www2.census.gov, read 2026-12-30), rounded; the area is the metro by county, said only for these.
+SUBURBS = (
+    ("Mason", 39.35, -84.30, "Cincinnati"), ("Fairfield", 39.33, -84.54, "Cincinnati"),
+    ("Sharonville", 39.28, -84.41, "Cincinnati"), ("Blue Ash", 39.25, -84.39, "Cincinnati"),
+    ("Springdale", 39.29, -84.48, "Cincinnati"), ("Forest Park", 39.29, -84.53, "Cincinnati"),
+    ("Loveland", 39.27, -84.27, "Cincinnati"), ("Milford", 39.17, -84.28, "Cincinnati"),
+    ("Norwood", 39.16, -84.45, "Cincinnati"), ("Montgomery", 39.25, -84.35, "Cincinnati"),
+    ("Reading", 39.22, -84.43, "Cincinnati"), ("Monroe", 39.45, -84.37, "Cincinnati"),
+    ("Harrison", 39.26, -84.79, "Cincinnati"),
+    ("Dublin", 40.11, -83.15, "Columbus"), ("Westerville", 40.12, -82.91, "Columbus"),
+    ("Grove City", 39.89, -83.10, "Columbus"), ("Hilliard", 40.03, -83.16, "Columbus"), ("Gahanna", 40.04, -82.88, "Columbus"),
+    ("Reynoldsburg", 39.96, -82.79, "Columbus"), ("Upper Arlington", 40.03, -83.07, "Columbus"),
+    ("Worthington", 40.10, -83.02, "Columbus"), ("Pickerington", 39.89, -82.76, "Columbus"),
+    ("Groveport", 39.86, -82.89, "Columbus"), ("Whitehall", 39.97, -82.88, "Columbus"),
+    ("Canal Winchester", 39.85, -82.82, "Columbus"), ("Powell", 40.17, -83.08, "Columbus"),
+    ("New Albany", 40.09, -82.78, "Columbus"), ("Pataskala", 40.02, -82.72, "Columbus"), ("Bexley", 39.97, -82.93, "Columbus"),
+    ("Parma", 41.38, -81.73, "Cleveland"), ("Strongsville", 41.31, -81.83, "Cleveland"),
+    ("Lakewood", 41.48, -81.80, "Cleveland"), ("Euclid", 41.59, -81.52, "Cleveland"), ("Westlake", 41.45, -81.93, "Cleveland"),
+    ("North Olmsted", 41.41, -81.92, "Cleveland"), ("Brook Park", 41.40, -81.82, "Cleveland"),
+    ("Independence", 41.38, -81.63, "Cleveland"), ("Beachwood", 41.48, -81.50, "Cleveland"),
+    ("Mayfield Heights", 41.52, -81.45, "Cleveland"), ("Solon", 41.39, -81.44, "Cleveland"),
+    ("Brunswick", 41.25, -81.82, "Cleveland"), ("Avon", 41.45, -82.01, "Cleveland"),
+    ("North Royalton", 41.32, -81.75, "Cleveland"), ("Berea", 41.37, -81.86, "Cleveland"),
+    ("Middleburg Heights", 41.37, -81.81, "Cleveland"), ("Seven Hills", 41.38, -81.68, "Cleveland"),
+    ("Broadview Heights", 41.32, -81.68, "Cleveland"), ("Willoughby", 41.65, -81.41, "Cleveland"),
+    ("Wickliffe", 41.61, -81.47, "Cleveland"), ("Bedford", 41.39, -81.53, "Cleveland"),
+    ("Garfield Heights", 41.42, -81.61, "Cleveland"), ("Maple Heights", 41.41, -81.56, "Cleveland"),
+    ("Shaker Heights", 41.48, -81.55, "Cleveland"), ("Cleveland Heights", 41.51, -81.56, "Cleveland"),
+    ("Rocky River", 41.47, -81.85, "Cleveland"), ("Bay Village", 41.49, -81.93, "Cleveland"),
+    ("Avon Lake", 41.49, -82.02, "Cleveland"), ("North Ridgeville", 41.39, -82.02, "Cleveland"),
+    ("Valley View", 41.38, -81.61, "Cleveland"),
+    ("Cuyahoga Falls", 41.18, -81.55, "Akron"), ("Stow", 41.18, -81.44, "Akron"), ("Kent", 41.15, -81.36, "Akron"),
+    ("Hudson", 41.24, -81.44, "Akron"), ("Barberton", 41.01, -81.60, "Akron"), ("Tallmadge", 41.11, -81.42, "Akron"),
+    ("Fairlawn", 41.13, -81.62, "Akron"), ("Norton", 41.03, -81.65, "Akron"), ("Macedonia", 41.31, -81.50, "Akron"),
+    ("Twinsburg", 41.32, -81.44, "Akron"), ("Richfield", 41.23, -81.64, "Akron"), ("Streetsboro", 41.24, -81.35, "Akron"),
+    ("Aurora", 41.31, -81.34, "Akron"),
+    ("Kettering", 39.70, -84.15, "Dayton"), ("Huber Heights", 39.86, -84.11, "Dayton"), ("Fairborn", 39.80, -84.01, "Dayton"),
+    ("Beavercreek", 39.73, -84.06, "Dayton"), ("Miamisburg", 39.63, -84.27, "Dayton"),
+    ("Centerville", 39.63, -84.15, "Dayton"), ("Vandalia", 39.88, -84.19, "Dayton"), ("Englewood", 39.87, -84.31, "Dayton"),
+    ("Moraine", 39.70, -84.24, "Dayton"), ("West Carrollton", 39.67, -84.26, "Dayton"),
+    ("Perrysburg", 41.54, -83.64, "Toledo"), ("Maumee", 41.57, -83.67, "Toledo"), ("Sylvania", 41.71, -83.71, "Toledo"),
+    ("Oregon", 41.66, -83.44, "Toledo"), ("Rossford", 41.58, -83.57, "Toledo"), ("Northwood", 41.61, -83.48, "Toledo"),
+    ("Massillon", 40.78, -81.53, "Canton"), ("North Canton", 40.87, -81.40, "Canton"),
+    ("Niles", 41.19, -80.75, "Youngstown"), ("Austintown", 41.09, -80.74, "Youngstown"),
+    ("Girard", 41.17, -80.70, "Youngstown"), ("Struthers", 41.05, -80.59, "Youngstown"),
+)
+AREA = {nm: metro for nm, _la, _lo, metro in SUBURBS}
+CORE = {nm: (la, lo) for nm, la, lo in CITIES if nm in AREA.values()}
+SUBURB_KM = 10  # review 12-30: past this a suburb's 'X area' reached cameras outside that metro (Enon, Wayne County)
+CORE_KM = 8  # a camera this close to the big city's centre is named for the big city, not the suburb
+# ODOT tags some city and county cameras with their owner in front of the name: '(City of Columbus) 4th St at Long St'.
+OWNER = re.compile(r"\(\s*((?:City of [^()]+)|(?:[^()]+ County))\s*\)\s*", re.I)
 
 WAYS = {"N": "north", "S": "south", "E": "east", "W": "west"}
 
@@ -69,14 +125,15 @@ def route_name(t):
 
 def _clean(name):
     """ODOT's camera name without its trailing camera number ('I-270 at SR-315, 2081' -> 'I-270 at SR-315')."""
-    t = re.sub(r"(?:,\s*(?:D\d{2}-\d+|\d+(?:\.\d+)?))+\s*$", "", (name or "").strip())  # ', 2081', ', D03-010', ', 1028.5'
+    t = re.sub(r"(?:,\s*(?:D\d{2}-\d+(?:\.\d+)?|\d+(?:\.\d+)?))+\s*$", "", (name or "").strip())  # ', 2081', ', D03-010', ', D05-027.1'
     return re.sub(r"\s+", " ", t).strip(" ,")
 
 
 def place(name, route):
     """The camera's place under its route heading: the route it is listed under is cut ('I-270 at SR-315' -> 'At SR-315'),
     'W of' / 'N/O' spelled out ('US-33 at W of Avery Rd' -> 'West of Avery Rd'). Other words stay as ODOT wrote them."""
-    t = _clean(name)
+    t = owner(_clean(name))[1].strip()  # the owner tag goes to the place line (where())
+    t = re.sub(r"^@\s*", "At ", re.sub(r"\s@\s", " at ", t))  # '@ MM 210.5 Belmont EB Rest Area'
     if route != LOCAL:
         m = re.match(r"\s*(?:I|IR|US|SR)[\s-]?\d+\b\s*", t, re.I)
         if m and route_name(t) == route:
@@ -91,16 +148,24 @@ def place(name, route):
     return (t[:1].upper() + t[1:]) if t else _clean(name)
 
 
+def _km(la, lo, cla, clo):
+    return 6371 * math.hypot(math.radians(lo - clo) * math.cos(math.radians((la + cla) / 2)), math.radians(la - cla))
+
+
 def town(c):
-    """'near <city>' source: the nearest CITIES entry within NEAR_KM of the camera, or ''."""
+    """'near <city>' source: the nearest CITIES or SUBURBS entry within NEAR_KM of the camera, or ''. A camera within CORE_KM
+    of its suburb's big city names the big city (I-70 at Kelton Ave is Columbus to a reader, not Bexley)."""
     la, lo = c.get("lat"), c.get("lon")
     if la is None or lo is None:
         return ""
     best, bd = "", NEAR_KM
-    for nm, cla, clo in CITIES:
-        d = 6371 * math.hypot(math.radians(lo - clo) * math.cos(math.radians((la + cla) / 2)), math.radians(la - cla))
-        if d < bd:
+    for nm, cla, clo, *_ in CITIES + SUBURBS:
+        d = _km(la, lo, cla, clo)
+        if d < bd and (nm not in AREA or d <= SUBURB_KM):  # a suburb (and its 'area') only close by
             best, bd = nm, d
+    core = AREA.get(best)
+    if core and _km(la, lo, *CORE[core]) <= CORE_KM:
+        return core
     return best
 
 
@@ -109,10 +174,22 @@ def county(_c):
     return ""
 
 
+def owner(name):
+    """ODOT's owner tag in front of a name -> ('City of Columbus', '4th St at Long St'); ('', name) when there is none."""
+    m = OWNER.match((name or "").strip())
+    return (re.sub(r"\s+", " ", m.group(1)).strip(), (name or "").strip()[m.end():]) if m else ("", name or "")
+
+
 def where(c):
-    """The grey place line under a row: 'near Columbus', or ''."""
+    """The grey place line under a row: 'near Columbus', 'near Mason, Cincinnati area' for a suburb on our list, or ''.
+    A camera ODOT tags 'City of X' says so instead ('City of Columbus camera': the city is ODOT's word, so no guess
+    beside it); a county tag goes in front of our 'near' ('Franklin County camera, near Columbus')."""
+    tag = owner(c.get("n"))[0]
+    if tag.lower().startswith("city of "):
+        return f"{tag} camera"
     t = town(c)
-    return f"near {t}" if t else ""
+    near = (f"near {t}" + (f", {AREA[t]} area" if t in AREA else "")) if t else ""
+    return ", ".join(x for x in (f"{tag} camera" if tag else "", near) if x)
 
 
 def _num(v):
@@ -217,5 +294,5 @@ def by_route(cams):
             placed = [c for c in cs if c["lat"] is not None and c["lon"] is not None]
             out[i] = (r, "south to north", placed[::-1] + [c for c in cs if c not in placed])  # no position: still last
     if local:
-        out.append((LOCAL, "", sorted(local, key=lambda c: (town(c) or "~", c["n"]))))
+        out.append((LOCAL, "", sorted(local, key=lambda c: (where(c) or "~", place(c["n"], LOCAL)))))
     return out

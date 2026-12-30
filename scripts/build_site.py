@@ -8850,7 +8850,7 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
     if kind == "ohgo":  # design review 12-30: two short lines, the 'near' note in small print
         intro = (f'<p class="note">ODOT’s OHGO list{" as of " + read if read else ""}: {n:,} cameras. ODOT does not say which are '
                  f'working. Open a highway and tap a camera to load its newest image straight from ODOT; we do not copy these.</p>'
-                 f'<p class="note allcams__fine">“Near” is the nearest city or county seat on our own list, not ODOT’s.</p>')
+                 f'<p class="note allcams__fine">“Near” names a city, suburb or county seat close to the camera, from our own list, not ODOT’s. “City of …” and “… County” cameras are ODOT’s own labels.</p>')
     elif kind == "wsdot":
         intro = (f'<p class="note">WSDOT’s camera list{" as of " + read if read else ""}: {n:,} cameras. WSDOT does not say which are '
                  f'working. Open a highway and tap a camera to load its newest image straight from WSDOT; we do not copy these. '
