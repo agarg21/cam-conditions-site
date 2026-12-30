@@ -8598,6 +8598,90 @@ def mp_tenth(mp):
     return None if mp is None else Decimal(str(mp)).quantize(Decimal("0.1"), rounding=ROUND_DOWN)
 
 
+SNOWNOW_MAX = 3  # rows in the 'snow or ice now' box before the rest fold away (a phone screen holds the box and the search)
+SNOWNOW_WORDS = {"partly": "Some snow or slush", "snow": "Snow", "covered": "Snow-covered", "ice": "Ice"}  # LANE_WORDS, short
+
+
+def snow_now_html(cams, fetched, tz, credit, every=False):
+    """Q48 plan item 2: what a state camera page has that the agency's own page does not: the cameras we read as snow or
+    ice on the lanes, worst first, each with its reading time and pass page. cams: [(route, place, (pass name, path),
+    that camera's readings oldest first, dark at that pass now[, image stuck])]. Same rules as the pass page
+    (camread_html): a camera's newest reading only, only when sure (confident()); up to CALM old in daylight, only
+    CURRENT old once it is dark there; 'now' only when every listed reading is CURRENT. Cameras with no such reading are
+    counted as 'can't tell', never as bare. No snow read = one line, never 'clear' or 'open'. In the dark, snow read at
+    last light (within CALM) is said with its time. every: the page also lists cameras we never read (Q48)."""
+    def when(t):
+        lt = t.astimezone(tz)
+        s = lt.strftime("%a %-I:%M %p") if lt.date() != fetched.astimezone(tz).date() else lt.strftime("%-I:%M %p")
+        mins = int((fetched - t).total_seconds() // 60)
+        return s + (f" ({mins // 60} h ago)" if mins >= 120 else f" ({mins} min ago)" if mins > CURRENT // 60 else "")
+    snowy, bare, earlier, dark, stuck = [], [], [], bool(cams), bool(cams)
+    for x in cams:
+        route, place, page, rows, cdark = x[:5]
+        dark, stuck = dark and cdark, stuck and len(x) > 5 and bool(x[5])
+        r = rows[-1] if rows else None  # the newest reading: an unsure one after a snowy one means 'can't tell' now
+        if not r or (fetched - r["_t"]).total_seconds() > CALM or not confident(r):
+            continue
+        if cdark and (fetched - r["_t"]).total_seconds() > CURRENT:  # camread: in the dark an older reading is not shown
+            if SEV[r["s"]]:
+                earlier.append((route, place, page, r))
+            continue
+        (snowy if SEV[r["s"]] else bare).append((route, place, page, r))
+    total = len(cams)
+    unk = total - len(snowy) - len(bare) - len(earlier)  # snow read before dark is said with its time, never 'can't tell'
+    ours = f"some of the {e(credit)} cameras we copy for our pass pages"
+    cant = f" We can’t tell on {count_of(unk, 'more camera')} (unsure, old image or dark)." if unk and (snowy or bare) else ""
+    lead = '<strong>Snow or ice on the lanes, our camera reading:</strong> '
+    order = lambda xs: sorted(xs, key=lambda x: (-SEV[x[3]["s"]], -x[3]["_t"].timestamp(), x[0], x[1]))
+
+    def link(x):
+        route, place, (pname, ppath), r = x
+        first = (pname.split() or [""])[0].lower()
+        named = "" if not first or first in re.findall(r"[a-z0-9]+", place.lower()) else f" ({e(pname)})"
+        return f'<a href="{ppath}">{e(place)}</a>{named}'
+    if not snowy and not earlier:
+        if bare:
+            t0, t1 = min(x[3]["_t"] for x in bare), max(x[3]["_t"] for x in bare)
+            span = f"at {when(t1)}" if when(t0) == when(t1) else f"from {when(t0)} to {when(t1)}"
+            said = (f'none seen. We read {count_of(len(bare), "camera")} {span}: '
+                    f'{"bare lanes on all" if len(bare) > 1 else "bare lanes"}.{cant}')
+        elif dark:
+            said = ("too dark to read the cameras now" + ("; our next readings come after first light." if not stuck else "."))
+        else:
+            said = "no current reading."
+        intro = "Our reading of" if bare else "We read only"
+        return (f'<p class="note snownow" data-nosnippet>{lead}{said} {intro} {ours}'
+                f'{", not every camera listed here" if every else ""}; not {e(credit)}’s report.</p>')
+    last_light = not snowy  # every snowy reading was made before dark at its pass (review 2026-12-30)
+    snowy = order(snowy + earlier)
+    now_all = all((fetched - x[3]["_t"]).total_seconds() <= CURRENT for x in snowy)
+
+    def row(x):
+        r = x[3]
+        alone = " (our model alone)" if r.get("ms") else " (two readers agree)" if r.get("_two") else ""
+        at = when(r["_t"])
+        at = at[:-1] + ", " + alone[2:] if alone and at.endswith(")") else at + alone  # '(2 h ago, our model alone)'
+        return f'<li><strong>{SNOWNOW_WORDS[r["s"]]}</strong>: {link(x)}, {e(x[0])}, {at}</li>'
+    rows = "".join(row(x) for x in snowy[:SNOWNOW_MAX])
+    more = snowy[SNOWNOW_MAX:]
+    more_html = (f'<details class="fold"><summary class="fold__title">{count_of(len(more), "more camera")}</summary>'
+                 f'<ul class="camread__lines">{"".join(row(x) for x in more)}</ul></details>' if more else "")
+    k = len(snowy)
+    model = ('<p class="camread__meta">“Our model alone” = no second reader checked it; it is right about 4 times in 5 '
+             'when it says snow.</p>' if any(x[3].get("ms") for x in snowy) else "")
+    rest = (f'{count_of(len(bare), "more camera")} we read show{"s" if len(bare) == 1 else ""} bare lanes.' if bare else "") + cant
+    if earlier and dark:
+        rest = ("Too dark to read the cameras now" + ("; our next readings come after first light. " if not stuck else ". ")) + rest
+    head = ("Snow or ice on the lanes now" if now_all else "Snow or ice at our last daylight readings" if last_light
+            else "Snow or ice on the lanes: our latest readings")
+    return (f'<section data-nosnippet class="camread is-snowice snownow" aria-label="{head}">'
+            f'<h2 class="camread__ask">{head}</h2>'
+            f'<p class="camread__label">{k} camera{"" if k == 1 else "s"} {"showed" if not now_all else "shows" if k == 1 else "show"} snow or ice{", worst first" if k > 1 else ""}</p>'
+            f'{model}<ul class="camread__lines">{rows}</ul>{more_html}'
+            f'<p class="camread__meta">{f"{rest.strip()} " if rest else ""}Our reading of {ours}, '
+            f'not {e(credit)}’s report: check the pass page before you drive.</p></section>')
+
+
 def statecam_fig(m, route, mp, links, cap, fetched, tz, credit, owner=None):
     """One camera card on a state camera page (Q39): image (lazy), place, milepost, agency image time and age, our
     reading when the pass page has one, the pages it belongs to and the agency's newest image. A camera the agency
@@ -8756,7 +8840,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                 urls.append(path)
                 out[state] = (path, len(configured), credit)
             continue
-        groups = {}
+        groups, read_cams_on = {}, []
         for url, rec in seen.items():
             m = rec["m"]
             info = sc["cams"].get(url, {})
@@ -8764,6 +8848,11 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             route = info.get("route") or home["route"]
             cap = page_caps.get(m["pass"], ("", {}))[1].get(m["cam"]) if m["pass"] in passes else None
             groups.setdefault(route, []).append((info.get("mp"), m, list(dict.fromkeys(rec["slugs"])), cap, info))
+            if m["pass"] in passes and m["pass"] in page_caps and len(page_caps[m["pass"]]) > 2:  # Q48 item 2: our readings
+                rows = [r for r in page_caps[m["pass"]][2] if r["c"] == m["cam"]]
+                if home.get("read", True) and (rows or m["cam"] in home.get("read_cams", read_cams.READ_CAMS)):
+                    read_cams_on.append((route, statecam_place(m["title"]), page_of[m["pass"]][:2], rows,
+                                         not sun_up(home, fetched), bool(old_cls(m, fetched))))
         tz = ZoneInfo(next((p.get("tz") for p, *_ in summary if p["state"] == state), None) or "America/Los_Angeles")
 
         rname = lambda r: r.replace("-", " ") if not r.startswith("I-") else r  # Caltrans 'US-50' -> 'US 50'
@@ -8868,6 +8957,11 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             except Exception as ex:  # the list failing keeps the page as it was
                 print(f"all cameras list failed for {state}: {type(ex).__name__}: {ex}")
                 find_html, all_html, n_all = "", "", 0
+        snow_html = ""
+        try:
+            snow_html = snow_now_html(read_cams_on, fetched, tz, credit, every=bool(n_all)) if read_cams_on else ""
+        except Exception as ex:  # the box failing keeps the page as it was
+            print(f"snow now box failed for {state}: {type(ex).__name__}: {ex}")
         title = f'{sc["title"]} | Conditions Now'
         desc = (f"{n} live {credit} cameras on {sname} mountain passes and highways ({', '.join(order[:4])} and more), "
                 f"in order along each highway, each with its image time. Updated about every 15 minutes.")
@@ -8887,7 +8981,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
 <p>{f"Every {e(credit)} camera in service, {n_all:,} of them: <a href='#all'>listed by highway below</a>. We also copy and check {count_of(n, "camera")} on mountain passes and highways, worst official report first; last check {checked}." if n_all else f"{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked about every 15 minutes; last check {checked}."}</p></div>
-{find_html}{f'<h2>Mountain passes and highways we check</h2>' if n_all else ""}{(lambda t: f'<p class="note">{t.strip()}</p>' if t.strip() else "")(("" if n_all else f'These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.') + ((f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""))}
+{snow_html}{find_html}{f'<h2>Mountain passes and highways we check</h2>' if n_all else ""}{(lambda t: f'<p class="note">{t.strip()}</p>' if t.strip() else "")(("" if n_all else f'These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.') + ((f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""))}
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {all_html}
 {f'<h2 class="allcams__photos">Photos from the cameras we check</h2>' if n_all else ""}{sections}
@@ -9571,7 +9665,7 @@ def build():
 <li>Fill up before the climb; services near the top are limited.</li></ul>
 <!--ODOT-->
 """
-        page_caps[p["slug"]] = (name, caps)  # Q39: the state camera page reuses each pass camera's reading caption
+        page_caps[p["slug"]] = (name, caps, reads.get(p["slug"], []) if p.get("read", True) else [])  # Q39: caption; Q48: readings
         ld_trail = [(n, f"{BASE}{u or path}") for n, u in trail]
         pages.append((p, path, head(title, desc, path, pass_meta(p, name, title, desc, path, [c for c in cams if not stuck or c["cam"] != lead_i], fetched, ld_trail)) + body + FOOT))
         urls.append(path)
