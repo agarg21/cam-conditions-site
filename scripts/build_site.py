@@ -8710,29 +8710,34 @@ if(!box||!q||!said||!res)return;box.hidden=false;var MAX=30,idx=null,t;
 function norm(x){return x.toLowerCase().replace(/[-\u2013.,:]/g,' ').replace(/\s+/g,' ').trim()}
 function build(){idx=[];[].forEach.call(document.querySelectorAll('.allcams__route'),function(d){var r=d.getAttribute('data-r'),nr=norm(r);
 [].forEach.call(d.querySelectorAll('.allcams__list > li'),function(li){var a=li.querySelector('a.allcams__cam'),w=li.querySelector('.allcams__where'),o=li.querySelector('.allcams__ours');
-idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:'')+' '+(o?o.textContent:''))})})})}
+idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:'')+' '+(o?o.textContent:'')),
+lt:norm((a.textContent+' '+(w?w.textContent:'')).replace(/([0-9])\.(?=[0-9])/g,'$1_'))})})})}
 var K={interstate:'i',ir:'i',ca:'sr',oh:'sr',ut:'sr'},PRE=/^(i|ir|us|sr|ca|oh|ut|hwy|highway|route|interstate)$/;
 function onRoad(x,k,n){k=K[k]||k;return x.num===n&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)}
-function multi(w){var ws=w.split(' '),tk=[],i,g;for(i=0;i<ws.length;i++){g=ws[i].match(/^(i|ir|us|sr|ca|oh|ut)(\d+)$/);
-if(PRE.test(ws[i])&&/^\d+$/.test(ws[i+1]||'')){tk.push({k:ws[i],n:ws[i+1]});i++}else if(g)tk.push({k:g[1],n:g[2]});else if(/^\d+$/.test(ws[i]))tk.push({n:ws[i]});else tk.push({t:ws[i]})}
-return idx.filter(function(x){return tk.every(function(o){return o.n?onRoad(x,o.k,o.n):x.t.indexOf(o.t)>=0})})}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function word(w){return new RegExp((/^[0-9]/.test(w)?'(^|[^0-9])':'')+esc(w)+(/[0-9]$/.test(w)?'(?![0-9])':''))}
+function multi(w,loose){var ws=w.split(' '),tk=[],i,g;for(i=0;i<ws.length;i++){g=ws[i].match(/^(i|ir|us|sr|ca|oh|ut)(\d+)$/);
+if(PRE.test(ws[i])&&/^\d+$/.test(ws[i+1]||'')){tk.push({k:ws[i],n:ws[i+1]});i++}else if(g)tk.push({k:g[1],n:g[2]});else if(/^\d+$/.test(ws[i]))tk.push({n:ws[i],re:new RegExp('(^|[^0-9_])'+ws[i]+'(?![0-9_])')});else tk.push({t:ws[i]})}
+return idx.filter(function(x){return tk.every(function(o){if(!o.n)return x.t.indexOf(o.t)>=0;if(onRoad(x,loose?null:o.k,o.n))return true;return !!(loose&&o.re&&o.re.test(x.lt))})})}
 function add(list,at){list.forEach(function(x){var li=x.li.cloneNode(true),f=li.querySelector('figure');if(f)li.removeChild(f);
 var a=li.querySelector('a.allcams__cam');a.setAttribute('aria-expanded','false');var r=document.createElement('span');r.className='allcams__road';r.textContent=x.r;li.insertBefore(r,li.firstChild);li.setAttribute('data-r',x.r);res.insertBefore(li,at||null)})}
 function run(){var w=norm(q.value);res.innerHTML='';said.textContent='';if(!w)return;if(!idx)build();
-var m=w.replace(/ /g,'').match(/^(i|ir|us|sr|ca|oh|ut|hwy|highway|route|interstate)?(\d+)$/),hits,route=null;
-if(m){var k={interstate:'i',ir:'i',ca:'sr',oh:'sr',ut:'sr'}[m[1]]||m[1];hits=idx.filter(function(x){return x.num===m[2]&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)});
+var m=w.replace(/ /g,'').match(/^(i|ir|us|sr|ca|oh|ut|hwy|highway|route|interstate)?(\d+)$/),hits,route=null,alt='';
+if(m){var k=K[m[1]]||m[1];hits=idx.filter(function(x){return onRoad(x,k,m[2])});
+if(!hits.length&&k&&!/^(hwy|highway|route)$/.test(k)){hits=idx.filter(function(x){return x.num===m[2]});
+if(hits.length)alt='No '+(k==='i'?'I-':m[1].toUpperCase()+' ')+m[2]+' on this list; showing '+hits.map(function(x){return x.r}).filter(function(r,i,l){return l.indexOf(r)===i}).join(', ')+'. '}
 var ds=hits.map(function(x){return x.d}).filter(function(d,i,l){return l.indexOf(d)===i});if(ds.length===1)route=ds[0]}
-if(!hits||!hits.length)hits=idx.filter(function(x){return x.t.indexOf(w)>=0});
-if(!hits.length&&w.indexOf(' ')>0)hits=multi(w);
+var wre=word(w);if(!hits||!hits.length)hits=idx.filter(function(x){return wre.test(x.t)});
+if(!hits.length&&w.indexOf(' ')>0){hits=multi(w,false);if(!hits.length)hits=multi(w,true)}
 hits=hits.filter(function(x){return x.li.querySelector('.allcams__ours')}).concat(hits.filter(function(x){return !x.li.querySelector('.allcams__ours')}));
 var pl=document.getElementById('allcams-pages'),pg=[];if(pl&&!m&&w.length>2)[].forEach.call(pl.querySelectorAll('a'),function(a){if(norm(a.textContent).indexOf(w)>=0)pg.push(a)});
 pg.slice(0,3).forEach(function(a){var li=document.createElement('li'),r=document.createElement('span'),l=a.cloneNode(true);r.className='allcams__road';r.textContent='Our page';li.appendChild(r);l.textContent=a.textContent+': report, forecast and the photos we check';li.appendChild(l);res.appendChild(li)});
 if(!hits.length&&pg.length){said.textContent='No '+box.getAttribute('data-agency')+' camera name matches; our page:';return}
 if(!hits.length){said.textContent=box.getAttribute('data-nomatch');return}
-said.textContent=hits.length+(hits.length===1?' camera matches':' cameras match')+(hits.length>MAX?'; the first '+MAX+' are below'+(route?'.':'. '+box.getAttribute('data-narrow')):'.');
+said.textContent=alt+hits.length+(hits.length===1?' camera matches':' cameras match')+(hits.length>MAX?'; the first '+MAX+' are below'+(route?'.':'. '+box.getAttribute('data-narrow')):'.');
 add(hits.slice(0,MAX));
 if(hits.length>MAX){var mi=document.createElement('li'),bt=document.createElement('button');bt.type='button';bt.className='allcams__more';bt.textContent='Show all '+hits.length+' here';
-bt.addEventListener('click',function(){var first=res.children[MAX];add(hits.slice(MAX),first);res.removeChild(mi);said.textContent=hits.length+' cameras match.';
+bt.addEventListener('click',function(){var first=res.children[MAX];add(hits.slice(MAX),first);res.removeChild(mi);said.textContent=alt+hits.length+' cameras match.';
 var fa=res.children[MAX]&&res.children[MAX].querySelector('a.allcams__cam');if(fa)fa.focus()});mi.appendChild(bt);res.appendChild(mi)}
 if(route&&hits.length>MAX){var li=document.createElement('li'),l=document.createElement('a');l.href='#'+route.id;l.textContent='All '+hits.length+' cameras on '+route.getAttribute('data-r')+', in order along the road';
 l.addEventListener('click',function(){route.open=true});li.appendChild(l);res.appendChild(li)}}
