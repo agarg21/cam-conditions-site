@@ -16,4 +16,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2026-12-30T20:0xZ Q48 count claims: CA 'in service', WA title/H1/lede 'every WSDOT camera' (other owners' webcams left out).
+last_run: 2026-12-30T20:0xZ Q48 camera-page counts (CA in service; WA WSDOT's own).
