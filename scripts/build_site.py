@@ -4567,6 +4567,19 @@ LEVELS = {
     "unknown": ("is-unknown", "No current report"),
 }
 
+# The headline when the report puts snow or ice on only part of the road ("Icy Patches", "Spots of ice", "snow and ice in places"):
+# "Snow or ice on the road" read as the whole road while the answer below it said "In places" (Lost Trail, Idaho 511, 2026-12-30).
+SNOW_IN_PLACES = "Snow or ice in places"
+
+
+def in_places(st, level, ans):
+    """The headline (st["in_places"], own_label()) is SNOW_IN_PLACES: snow or ice is what sets the colour, the "Snow or ice on the road?" answer is "In places"
+    ("Icy Patches", "Spots of ice"), nothing else names the road (a label of its own: a closure, a chain rule, words we don't
+    know), no Idaho 511 special condition names snow ("Drifting Snow" is no patch), no harsh words ("travel not advised") and the
+    report is not old (stale_worse() swaps only for a worse colour, so an old "Icy Patches" must not head a newer "Snow Covered" milder)."""
+    return bool(level == "snowice" and st and not st.get("label") and ans.get("Snow on the road?") == "In places"
+                and not special_snow(st) and not HARSH_WORDS.search(surface_of(st)) and not st.get("stale_h"))
+
 # States whose official road report we do not carry at all (Teton Pass: WYDOT publishes no feed and no reuse terms, OWNER D25).
 # "No current report" would blame the agency for our gap: on 2026-12-16 the page said it while WYDOT had chain law on WY 22.
 NOT_CARRIED = {"WY"}
@@ -4578,7 +4591,12 @@ def status_label(st, level, state):
         return f"See {DOT_NAMES[state][0]}\u2019s report"
     if isinstance(st, NotLoaded):
         return "Report not loaded"
-    return (st or {}).get("label") or LEVELS[level][1]
+    return (st or {}).get("label") or own_label(st, level)
+
+
+def own_label(st, level):
+    """The level's headline, or SNOW_IN_PLACES for a report with snow or ice on part of the road (in_places())."""
+    return SNOW_IN_PLACES if level == "snowice" and (st or {}).get("in_places") else LEVELS[level][1]
 
 
 def ago_text(h):
@@ -5776,6 +5794,7 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
     items = []  # (time, html), newest first after sorting: official report spans and our camera reading runs together
     for i, (key, a, b, gaps) in enumerate(reversed(told if official else [])):
         lv, lb, op, ch, sn, wa = key
+        lb = b["lb"] if b.get("lb") == SNOW_IN_PLACES else lb  # hist_key() files it with "Snow or ice on the road": show its own words
         when = f"Since {at(a['_t'])}" if i == 0 and not now else (
             at(a["_t"]) if hm(a["_t"]) == hm(b["_t"]) and r30(a["_t"]).date() == r30(b["_t"]).date()
             else f"{at(a['_t'])} to {hm(b['_t'])}")
@@ -5844,7 +5863,8 @@ def hist_key(r):
     reported" instead of when it closed (2026-12-19)."""
     if r["lv"] == "closed" and r["lb"] == LEVELS["closed"][1]:
         return (r["lv"], r["lb"], r.get("op"), None, None, None)
-    return (r["lv"], r["lb"], r.get("op"), r.get("ch"), r.get("sn"), row_water(r))
+    lb = LEVELS["snowice"][1] if r["lb"] == SNOW_IN_PLACES else r["lb"]  # its own "sn" ("In places") carries the change
+    return (r["lv"], lb, r.get("op"), r.get("ch"), r.get("sn"), row_water(r))
 
 
 def row_water(r):
@@ -5895,7 +5915,7 @@ def last_change(rows):
     for i in range(len(rows) - 1, 0, -1):
         (a, _), (b, gap) = rows[i - 1], rows[i]
         if differs(a, b):
-            if a["lb"] != b["lb"]:
+            if hist_key(a)[1] != hist_key(b)[1] or (a["lb"] != b["lb"] and a.get("sn") != b.get("sn")):  # SNOW_IN_PLACES: see hist_key()
                 return b["_t"], None, a["lb"], b["lb"], gap
             for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow or ice on the road", "sn")):
                 if a.get(k) != b.get(k) and not (k != "op" and {a.get(k), b.get(k)} <= NO_CHAIN_RULE):
@@ -9635,8 +9655,10 @@ def build():
         if (level == "snowice" and not st.get("label") and st.get("road") and ans.get("Snow on the road?") == "None reported"
                 and chain_key(ans.get("Chains?")) in ("Required", "Required for some vehicles", "Traction tires required")):
             st["label"] = chain_words(ans["Chains?"])[:1].upper() + chain_words(ans["Chains?"])[1:]  # the report says bare or wet: the chain rule sets the colour
+        if in_places(st, level, ans):
+            st["in_places"] = True  # not a label: the board row keeps the agency's words beside it ("Icy Patches")
         row = {"t": fetched.isoformat(), "p": p["slug"], "lv": level,
-               "lb": (st or {}).get("label") or LEVELS[level][1],
+               "lb": (st or {}).get("label") or own_label(st, level),
                # the rows keep the words they always had, so the lane closure list (2026-12-18) does not read as a change of the report
                "op": ("Unknown" if alerts_of(st) else ans.get("Open?")) if not st else ans.get("Open?") if p["state"] not in ("CA", "WA", "OR", "ID") else "Closed" if level == "closed" else "Not in this feed" if p["state"] == "CA" else "No closure reported", "ch": chain_key(ans.get("Chains?")), "cx": ans.get("Chains?"),
                "sn": ans.get("Snow on the road?"), "wa": water_said(st)[:200], "road": ((st or {}).get("road") or "")[:200],
