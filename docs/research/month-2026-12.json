@@ -3,11 +3,11 @@
   "state": "WA",
   "name": "Snoqualmie Pass (I-90)",
   "route": "I-90",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 333.0,
+   "seen": 695.1,
+   "caution": 335.0,
    "unknown": 0.9,
    "clear": 75.7,
    "snowice": 282.5,
@@ -18,6 +18,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 2,
+   "closed_out": 0,
    "chains": 14,
    "must": 12,
    "snowice": 15
@@ -30,7 +31,8 @@
     "said": [
      "I-90 closed eastbound 41 mi east of Snoqualmie Pass"
     ],
-    "away": true
+    "away": true,
+    "left_out": false
    },
    {
     "from": "2026-12-21T19:53:08.292257+00:00",
@@ -39,7 +41,8 @@
     "said": [
      "I-90 closed westbound 22 mi east of Snoqualmie Pass"
     ],
-    "away": true
+    "away": true,
+    "left_out": false
    }
   ]
  },
@@ -47,11 +50,11 @@
   "state": "WA",
   "name": "Stevens Pass (US 2)",
   "route": "US 2",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 586.4,
+   "seen": 695.1,
+   "snowice": 588.4,
    "caution": 98.6,
    "unknown": 0.9,
    "clear": 7.0,
@@ -62,6 +65,7 @@
   "episodes": {
    "closed": 1,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 7,
    "must": 8,
    "snowice": 13
@@ -74,7 +78,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -82,24 +87,25 @@
   "state": "WA",
   "name": "White Pass (US 12)",
   "route": "US 12",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 377.6,
+   "seen": 695.1,
+   "snowice": 379.5,
    "caution": 303.7,
    "unknown": 0.9,
    "must": 167.4,
    "clear": 6.2,
-   "chains": 222.8,
+   "chains": 224.7,
    "closed": 4.8
   },
   "episodes": {
    "closed": 1,
    "closed_away": 0,
-   "chains": 5,
+   "closed_out": 0,
+   "chains": 6,
    "must": 14,
-   "snowice": 13
+   "snowice": 14
   },
   "closures": [
    {
@@ -109,7 +115,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -117,12 +124,12 @@
   "state": "WA",
   "name": "Blewett Pass (US 97)",
   "route": "US 97",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 524.0,
-   "caution": 151.8,
+   "seen": 695.1,
+   "snowice": 524.9,
+   "caution": 152.8,
    "unknown": 0.9,
    "clear": 16.5,
    "chains": 211.7,
@@ -131,6 +138,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 8,
    "must": 6,
    "snowice": 19
@@ -141,11 +149,11 @@
   "state": "WA",
   "name": "Sherman Pass (SR 20)",
   "route": "SR 20",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 685.3,
+   "seen": 695.1,
+   "snowice": 687.2,
    "unknown": 0.9,
    "caution": 7.0,
    "chains": 59.1
@@ -153,6 +161,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 3,
    "must": 0,
    "snowice": 5
@@ -163,11 +172,11 @@
   "state": "WA",
   "name": "Loup Loup Pass (SR 20)",
   "route": "SR 20",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 682.3,
+   "seen": 695.1,
+   "snowice": 684.3,
    "unknown": 0.9,
    "clear": 9.7,
    "caution": 0.3
@@ -175,6 +184,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 6
@@ -185,13 +195,13 @@
   "state": "WA",
   "name": "Satus Pass (US 97)",
   "route": "US 97",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 525.2,
+   "seen": 695.1,
+   "caution": 526.4,
    "unknown": 0.9,
-   "clear": 116.1,
+   "clear": 116.8,
    "chains": 66.1,
    "snowice": 51.0,
    "must": 29.4
@@ -199,6 +209,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 4,
    "must": 3,
    "snowice": 2
@@ -209,11 +220,11 @@
   "state": "WA",
   "name": "Manastash Ridge (I-82)",
   "route": "I-82",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 310.2,
+   "seen": 695.1,
+   "caution": 312.1,
    "clear": 325.0,
    "unknown": 0.9,
    "snowice": 57.1,
@@ -223,6 +234,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 6,
    "must": 4,
    "snowice": 3
@@ -233,18 +245,19 @@
   "state": "WA",
   "name": "Wauconda Pass (SR 20)",
   "route": "SR 20",
-  "checks": 2572,
+  "checks": 2581,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "snowice": 591.1,
-   "caution": 84.1,
+   "caution": 86.0,
    "unknown": 0.9,
    "clear": 17.0
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 14
@@ -255,21 +268,22 @@
   "state": "CA",
   "name": "Donner Pass (I-80)",
   "route": "I-80",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 558.7,
-   "snowice": 117.7,
-   "must": 133.5,
+   "snowice": 119.6,
+   "must": 135.4,
    "closed": 16.3,
    "unknown": 0.2,
-   "chains": 81.6,
+   "chains": 83.5,
    "caution": 0.2
   },
   "episodes": {
    "closed": 4,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 9,
    "must": 7,
    "snowice": 10
@@ -282,7 +296,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    },
    {
     "from": "2026-12-04T09:36:39.164301+00:00",
@@ -291,7 +306,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    },
    {
     "from": "2026-12-24T07:15:40.524644+00:00",
@@ -300,7 +316,8 @@
     "said": [
      "Closed westbound"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    },
    {
     "from": "2026-12-26T22:44:52.808662+00:00",
@@ -311,7 +328,8 @@
      "I-80 closed eastbound",
      "I-80 closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -319,21 +337,22 @@
   "state": "CA",
   "name": "Echo Summit (US 50)",
   "route": "US 50",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 569.6,
-   "snowice": 119.2,
-   "must": 122.3,
+   "snowice": 121.1,
+   "must": 124.2,
    "unknown": 0.2,
-   "chains": 89.1,
+   "chains": 90.9,
    "closed": 4.2
   },
   "episodes": {
    "closed": 3,
    "closed_away": 0,
-   "chains": 6,
+   "closed_out": 0,
+   "chains": 7,
    "must": 6,
    "snowice": 8
   },
@@ -345,7 +364,8 @@
     "said": [
      "US 50 closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    },
    {
     "from": "2026-12-27T02:09:00.200073+00:00",
@@ -355,7 +375,8 @@
      "US 50 closed",
      "US 50 closed westbound"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    },
    {
     "from": "2026-12-28T21:30:46.007493+00:00",
@@ -364,7 +385,8 @@
     "said": [
      "US 50 closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -372,16 +394,17 @@
   "state": "CA",
   "name": "Tejon Pass (I-5 Grapevine)",
   "route": "I-5",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "clear": 692.9,
+   "seen": 695.1,
+   "clear": 694.8,
    "unknown": 0.2
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 0
@@ -392,19 +415,20 @@
   "state": "CA",
   "name": "Deadman Summit (US 395)",
   "route": "US 395",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 475.7,
-   "snowice": 217.2,
-   "must": 217.2,
+   "snowice": 219.1,
+   "must": 219.1,
    "unknown": 0.2,
-   "chains": 184.9
+   "chains": 186.8
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 4,
    "must": 6,
    "snowice": 6
@@ -415,11 +439,11 @@
   "state": "CA",
   "name": "Conway Summit (US 395)",
   "route": "US 395",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "clear": 618.3,
+   "seen": 695.1,
+   "clear": 620.2,
    "unknown": 0.2,
    "snowice": 54.7,
    "chains": 74.6,
@@ -429,6 +453,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 5,
    "must": 4,
    "snowice": 4
@@ -439,20 +464,22 @@
   "state": "CA",
   "name": "Black Butte Summit (I-5)",
   "route": "I-5",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "clear": 674.5,
+   "seen": 695.1,
+   "clear": 675.6,
    "unknown": 0.2,
    "snowice": 18.4,
-   "chains": 18.4,
-   "must": 18.4
+   "chains": 19.2,
+   "must": 18.4,
+   "caution": 0.7
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
-   "chains": 2,
+   "closed_out": 0,
+   "chains": 3,
    "must": 2,
    "snowice": 2
   },
@@ -462,19 +489,20 @@
   "state": "CA",
   "name": "Snowmans Hill Summit (SR 89)",
   "route": "SR 89",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 637.1,
    "unknown": 0.2,
-   "snowice": 55.8,
-   "chains": 55.8,
-   "must": 55.8
+   "snowice": 57.7,
+   "chains": 57.7,
+   "must": 57.7
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 3,
    "must": 3,
    "snowice": 3
@@ -485,22 +513,23 @@
   "state": "CA",
   "name": "Hatchet Mountain Pass (SR 299)",
   "route": "SR 299",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "clear": 662.0,
+   "seen": 695.1,
+   "clear": 663.1,
    "unknown": 0.2,
-   "snowice": 30.9,
-   "chains": 30.9,
-   "must": 30.9
+   "snowice": 31.7,
+   "chains": 31.7,
+   "must": 31.7
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
-   "chains": 3,
-   "must": 3,
-   "snowice": 3
+   "closed_out": 0,
+   "chains": 4,
+   "must": 4,
+   "snowice": 4
   },
   "closures": []
  },
@@ -508,20 +537,21 @@
   "state": "CA",
   "name": "Fredonyer Pass (SR 36)",
   "route": "SR 36",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 599.9,
-   "snowice": 83.3,
-   "must": 83.3,
+   "snowice": 85.2,
+   "must": 85.2,
    "unknown": 0.2,
-   "chains": 88.5,
+   "chains": 90.4,
    "caution": 9.7
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 6,
    "must": 6,
    "snowice": 6
@@ -532,19 +562,20 @@
   "state": "CA",
   "name": "Brockway Summit (SR 267)",
   "route": "SR 267",
-  "checks": 2551,
+  "checks": 2560,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 606.5,
-   "snowice": 86.4,
-   "must": 86.4,
+   "snowice": 88.3,
+   "must": 88.3,
    "unknown": 0.2,
-   "chains": 66.4
+   "chains": 68.3
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 8,
    "must": 7,
    "snowice": 7
@@ -555,19 +586,20 @@
   "state": "OR",
   "name": "Santiam Pass (US 20)",
   "route": "US 20",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 156.5,
-   "chains": 424.7,
-   "snowice": 533.4,
+   "chains": 426.7,
+   "snowice": 535.3,
    "must": 98.1,
    "unknown": 3.3
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 11,
    "must": 4,
    "snowice": 18
@@ -578,19 +610,20 @@
   "state": "OR",
   "name": "Willamette Pass (OR 58)",
   "route": "OR 58",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 147.4,
-   "chains": 390.4,
+   "chains": 392.3,
    "unknown": 12.5,
-   "snowice": 533.3,
-   "must": 261.2
+   "snowice": 535.2,
+   "must": 263.1
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 15,
    "must": 6,
    "snowice": 20
@@ -601,19 +634,20 @@
   "state": "OR",
   "name": "Government Camp (US 26, Mt Hood)",
   "route": "US 26",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 210.5,
-   "chains": 483.2,
-   "snowice": 475.2,
+   "chains": 485.1,
+   "snowice": 477.2,
    "must": 207.8,
    "closed": 7.4
   },
   "episodes": {
    "closed": 1,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 6,
    "must": 9,
    "snowice": 9
@@ -626,7 +660,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -634,21 +669,22 @@
   "state": "OR",
   "name": "Siskiyou Summit (I-5)",
   "route": "I-5",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 353.3,
-   "chains": 516.5,
-   "snowice": 334.5,
-   "must": 6.2,
+   "chains": 518.2,
+   "snowice": 336.4,
+   "must": 6.4,
    "closed": 5.4
   },
   "episodes": {
    "closed": 1,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 13,
-   "must": 1,
+   "must": 2,
    "snowice": 18
   },
   "closures": [
@@ -659,7 +695,8 @@
     "said": [
      "Closed southbound"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -667,12 +704,12 @@
   "state": "OR",
   "name": "Deadman Pass (I-84, Cabbage Hill)",
   "route": "I-84",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 268.9,
-   "chains": 474.0,
+   "seen": 695.1,
+   "caution": 270.9,
+   "chains": 475.9,
    "snowice": 414.0,
    "must": 33.6,
    "closed": 10.0,
@@ -681,6 +718,7 @@
   "episodes": {
    "closed": 2,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 14,
    "must": 4,
    "snowice": 23
@@ -693,7 +731,8 @@
     "said": [
      "Closed westbound"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    },
    {
     "from": "2026-12-26T17:10:47.538118+00:00",
@@ -704,7 +743,8 @@
      "Closed",
      "Closed eastbound"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -712,20 +752,22 @@
   "state": "OR",
   "name": "Tollgate (OR 204)",
   "route": "OR 204",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 645.0,
+   "seen": 695.1,
+   "snowice": 646.9,
    "caution": 39.8,
-   "chains": 159.2,
+   "chains": 161.1,
    "must": 325.8,
-   "closed": 5.3,
+   "closed_out": 0.6,
+   "closed": 4.8,
    "unknown": 3.0
   },
   "episodes": {
-   "closed": 2,
+   "closed": 1,
    "closed_away": 0,
+   "closed_out": 1,
    "chains": 12,
    "must": 11,
    "snowice": 10
@@ -738,7 +780,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": true
    },
    {
     "from": "2026-12-26T15:55:35.928437+00:00",
@@ -747,7 +790,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -755,19 +799,20 @@
   "state": "OR",
   "name": "Sexton Summit (I-5)",
   "route": "I-5",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 645.0,
-   "chains": 647.8,
+   "seen": 695.1,
+   "caution": 647.0,
+   "chains": 649.8,
    "snowice": 46.2,
-   "closed": 1.7,
+   "closed_out": 1.7,
    "closed_away": 0.2
   },
   "episodes": {
-   "closed": 1,
+   "closed": 0,
    "closed_away": 1,
+   "closed_out": 1,
    "chains": 5,
    "must": 0,
    "snowice": 5
@@ -780,7 +825,8 @@
     "said": [
      "Closed southbound"
     ],
-    "away": false
+    "away": false,
+    "left_out": true
    },
    {
     "from": "2026-12-24T04:11:14.892701+00:00",
@@ -789,7 +835,8 @@
     "said": [
      "I-5 closed northbound 23 mi north of Sexton Summit"
     ],
-    "away": true
+    "away": true,
+    "left_out": false
    }
   ]
  },
@@ -797,18 +844,19 @@
   "state": "OR",
   "name": "Stage Road Pass (I-5)",
   "route": "I-5",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 645.0,
-   "chains": 647.8,
+   "seen": 695.1,
+   "caution": 647.0,
+   "chains": 649.8,
    "snowice": 46.2,
    "closed_away": 1.9
   },
   "episodes": {
    "closed": 0,
    "closed_away": 2,
+   "closed_out": 0,
    "chains": 5,
    "must": 0,
    "snowice": 5
@@ -821,7 +869,8 @@
     "said": [
      "I-5 closed southbound 17 mi south of Stage Road Pass"
     ],
-    "away": true
+    "away": true,
+    "left_out": false
    },
    {
     "from": "2026-12-24T04:11:14.892701+00:00",
@@ -830,7 +879,8 @@
     "said": [
      "I-5 closed northbound 12 mi north of Stage Road Pass"
     ],
-    "away": true
+    "away": true,
+    "left_out": false
    }
   ]
  },
@@ -838,12 +888,12 @@
   "state": "OR",
   "name": "Canyon Creek Pass (I-5)",
   "route": "I-5",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 638.5,
-   "chains": 660.8,
+   "seen": 695.1,
+   "caution": 640.4,
+   "chains": 662.8,
    "snowice": 52.7,
    "closed_away": 1.7,
    "closed": 0.2
@@ -851,6 +901,7 @@
   "episodes": {
    "closed": 1,
    "closed_away": 1,
+   "closed_out": 0,
    "chains": 5,
    "must": 0,
    "snowice": 6
@@ -863,7 +914,8 @@
     "said": [
      "I-5 closed southbound 27 mi south of Canyon Creek Pass"
     ],
-    "away": true
+    "away": true,
+    "left_out": false
    },
    {
     "from": "2026-12-24T04:11:14.892701+00:00",
@@ -872,7 +924,8 @@
     "said": [
      "Closed northbound"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -880,20 +933,22 @@
   "state": "OR",
   "name": "Bennett Pass (OR 35)",
   "route": "OR 35",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 128.3,
-   "chains": 431.1,
-   "snowice": 563.5,
-   "must": 311.6,
-   "closed": 0.4,
-   "closed_away": 1.0
+   "chains": 433.0,
+   "snowice": 565.4,
+   "must": 313.5,
+   "closed_out": 0.1,
+   "closed_away": 1.0,
+   "closed": 0.3
   },
   "episodes": {
-   "closed": 2,
+   "closed": 1,
    "closed_away": 2,
+   "closed_out": 1,
    "chains": 8,
    "must": 5,
    "snowice": 11
@@ -906,7 +961,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": true
    },
    {
     "from": "2026-12-21T09:07:27.080047+00:00",
@@ -915,7 +971,8 @@
     "said": [
      "OR 35 closed 19 mi north of Bennett Pass"
     ],
-    "away": true
+    "away": true,
+    "left_out": false
    },
    {
     "from": "2026-12-21T10:39:42.373079+00:00",
@@ -924,7 +981,8 @@
     "said": [
      "OR 35 closed 11 mi north of Bennett Pass"
     ],
-    "away": true
+    "away": true,
+    "left_out": false
    },
    {
     "from": "2026-12-21T11:24:42.830194+00:00",
@@ -933,7 +991,8 @@
     "said": [
      "Closed"
     ],
-    "away": false
+    "away": false,
+    "left_out": false
    }
   ]
  },
@@ -941,21 +1000,22 @@
   "state": "OR",
   "name": "Ochoco Pass (US 26)",
   "route": "US 26",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 142.1,
-   "chains": 365.6,
+   "seen": 695.1,
+   "caution": 142.8,
+   "chains": 367.5,
    "unknown": 72.8,
-   "snowice": 478.3
+   "snowice": 479.5
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 32,
    "must": 0,
-   "snowice": 33
+   "snowice": 34
   },
   "closures": []
  },
@@ -963,22 +1023,23 @@
   "state": "OR",
   "name": "Battle Mountain Summit (US 395)",
   "route": "US 395",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 150.4,
-   "chains": 419.5,
-   "unknown": 5.4,
-   "snowice": 537.4,
+   "chains": 420.9,
+   "unknown": 5.9,
+   "snowice": 538.8,
    "must": 9.5
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
-   "chains": 13,
+   "closed_out": 0,
+   "chains": 14,
    "must": 1,
-   "snowice": 13
+   "snowice": 14
   },
   "closures": []
  },
@@ -986,19 +1047,20 @@
   "state": "OR",
   "name": "Tombstone Pass (US 20)",
   "route": "US 20",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 122.9,
-   "chains": 405.6,
-   "snowice": 567.1,
+   "chains": 407.6,
+   "snowice": 569.1,
    "must": 103.1,
    "unknown": 3.2
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 9,
    "must": 3,
    "snowice": 10
@@ -1009,19 +1071,20 @@
   "state": "OR",
   "name": "Stinkingwater Pass (US 20)",
   "route": "US 20",
-  "checks": 2559,
+  "checks": 2568,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 264.3,
-   "chains": 408.3,
+   "chains": 410.2,
    "unknown": 104.1,
-   "snowice": 324.8,
+   "snowice": 326.7,
    "must": 13.4
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 42,
    "must": 2,
    "snowice": 34
@@ -1032,11 +1095,11 @@
   "state": "ID",
   "name": "Lookout Pass (I-90)",
   "route": "I-90",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 597.2,
+   "seen": 695.1,
+   "snowice": 599.1,
    "caution": 54.9,
    "clear": 40.2,
    "unknown": 0.8
@@ -1044,6 +1107,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 6
@@ -1054,18 +1118,19 @@
   "state": "ID",
   "name": "Fourth of July Pass (I-90)",
   "route": "I-90",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 97.3,
    "clear": 2.9,
-   "snowice": 590.7,
+   "snowice": 592.6,
    "unknown": 2.2
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 10
@@ -1076,11 +1141,11 @@
   "state": "ID",
   "name": "Lolo Pass (US 12)",
   "route": "US 12",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 320.2,
+   "seen": 695.1,
+   "caution": 322.1,
    "clear": 94.8,
    "unknown": 24.6,
    "snowice": 253.6
@@ -1088,6 +1153,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 9
@@ -1098,18 +1164,19 @@
   "state": "ID",
   "name": "Lost Trail Pass (US 93)",
   "route": "US 93",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 82.4,
-   "snowice": 544.8,
+   "snowice": 546.8,
    "clear": 60.3,
    "unknown": 5.6
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 12
@@ -1120,18 +1187,19 @@
   "state": "ID",
   "name": "Monida Pass (I-15)",
   "route": "I-15",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 207.1,
    "snowice": 259.4,
-   "clear": 187.6,
+   "clear": 189.5,
    "unknown": 39.0
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 13
@@ -1142,18 +1210,19 @@
   "state": "ID",
   "name": "Lewiston Hill (US 95)",
   "route": "US 95",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 273.7,
-   "clear": 264.5,
+   "clear": 266.4,
    "unknown": 120.4,
    "snowice": 34.6
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 3
@@ -1164,18 +1233,19 @@
   "state": "ID",
   "name": "Horseshoe Bend Hill (ID 55)",
   "route": "ID 55",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 68.4,
-   "clear": 609.8,
+   "clear": 611.7,
    "unknown": 0.3,
    "snowice": 14.6
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 2
@@ -1186,18 +1256,19 @@
   "state": "ID",
   "name": "Malad Summit (I-15)",
   "route": "I-15",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 143.6,
-   "clear": 380.2,
+   "clear": 382.1,
    "unknown": 0.3,
    "snowice": 169.1
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 9
@@ -1208,11 +1279,11 @@
   "state": "ID",
   "name": "Sweetzer Summit (I-84)",
   "route": "I-84",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "clear": 492.3,
+   "seen": 695.1,
+   "clear": 494.2,
    "caution": 133.9,
    "unknown": 34.5,
    "snowice": 32.5
@@ -1220,6 +1291,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 3
@@ -1230,18 +1302,19 @@
   "state": "ID",
   "name": "Pine Creek Pass (ID 31)",
   "route": "ID 31",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "snowice": 373.9,
    "caution": 135.2,
-   "clear": 181.5,
+   "clear": 183.4,
    "unknown": 2.5
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 8
@@ -1252,11 +1325,11 @@
   "state": "ID",
   "name": "Fish Creek Summit (US 30)",
   "route": "US 30",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 132.2,
+   "seen": 695.1,
+   "caution": 134.2,
    "clear": 373.4,
    "unknown": 2.1,
    "snowice": 185.4
@@ -1264,6 +1337,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 7
@@ -1274,11 +1348,11 @@
   "state": "ID",
   "name": "Georgetown Summit (US 30)",
   "route": "US 30",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "caution": 129.3,
+   "seen": 695.1,
+   "caution": 131.2,
    "clear": 387.9,
    "unknown": 2.1,
    "snowice": 173.9
@@ -1286,6 +1360,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 8
@@ -1296,18 +1371,19 @@
   "state": "ID",
   "name": "Geneva Summit (US 89)",
   "route": "US 89",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 135.4,
    "unknown": 2.0,
-   "clear": 333.8,
+   "clear": 335.7,
    "snowice": 221.9
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 10
@@ -1318,18 +1394,19 @@
   "state": "ID",
   "name": "Border Summit (US 30)",
   "route": "US 30",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 163.9,
    "unknown": 2.0,
-   "clear": 369.9,
+   "clear": 371.8,
    "snowice": 157.4
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 9
@@ -1340,18 +1417,19 @@
   "state": "ID",
   "name": "Willow Creek Summit (US 93)",
   "route": "US 93",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 174.1,
-   "clear": 342.3,
+   "clear": 344.2,
    "snowice": 176.2,
    "unknown": 0.6
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 10
@@ -1362,18 +1440,19 @@
   "state": "ID",
   "name": "Highland Valley Summit (ID 21)",
   "route": "ID 21",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 201.6,
-   "clear": 316.4,
+   "clear": 318.3,
    "unknown": 30.9,
    "snowice": 144.2
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 8
@@ -1384,18 +1463,19 @@
   "state": "ID",
   "name": "Midvale Hill (US 95)",
   "route": "US 95",
-  "checks": 2571,
+  "checks": 2580,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 304.9,
-   "clear": 306.1,
+   "clear": 308.0,
    "unknown": 0.3,
    "snowice": 81.8
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 5
@@ -1406,11 +1486,11 @@
   "state": "MT",
   "name": "Bozeman Pass (I-90)",
   "route": "I-90",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "clear": 383.5,
+   "seen": 695.1,
+   "clear": 385.4,
    "snowice": 134.8,
    "caution": 173.9,
    "unknown": 1.0
@@ -1418,6 +1498,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 12
@@ -1428,17 +1509,18 @@
   "state": "MT",
   "name": "Homestake Pass (I-90)",
   "route": "I-90",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 242.8,
-   "snowice": 390.7,
+   "snowice": 392.7,
    "caution": 59.6
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 8
@@ -1449,17 +1531,18 @@
   "state": "MT",
   "name": "MacDonald Pass (US 12)",
   "route": "US 12",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "clear": 114.1,
+   "seen": 695.1,
+   "clear": 116.1,
    "snowice": 495.8,
    "caution": 83.2
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 10
@@ -1470,17 +1553,18 @@
   "state": "MT",
   "name": "Rogers Pass (MT 200)",
   "route": "MT 200",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 67.5,
    "caution": 32.0,
-   "snowice": 593.7
+   "snowice": 595.6
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 2
@@ -1491,17 +1575,18 @@
   "state": "MT",
   "name": "Kings Hill Pass (US 89)",
   "route": "US 89",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 651.8,
+   "seen": 695.1,
+   "snowice": 653.8,
    "caution": 33.4,
    "clear": 7.9
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 2
@@ -1512,17 +1597,18 @@
   "state": "MT",
   "name": "Raynolds Pass (MT 87)",
   "route": "MT 87",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "snowice": 539.0,
+   "seen": 695.1,
+   "snowice": 540.9,
    "caution": 80.6,
    "clear": 73.5
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 6
@@ -1533,17 +1619,18 @@
   "state": "MT",
   "name": "Big Hole Pass (S-278)",
   "route": "S-278",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "caution": 45.6,
-   "snowice": 542.5,
+   "snowice": 544.4,
    "clear": 105.1
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 8
@@ -1554,17 +1641,18 @@
   "state": "MT",
   "name": "Flesher Pass (S-279)",
   "route": "S-279",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
+   "seen": 695.1,
    "clear": 96.1,
    "caution": 29.5,
-   "snowice": 567.6
+   "snowice": 569.5
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 5
@@ -1575,15 +1663,16 @@
   "state": "WY",
   "name": "Teton Pass (WY 22)",
   "route": "WY 22",
-  "checks": 2573,
+  "checks": 2582,
   "first": "2026-12-01T00:15:13.304973+00:00",
   "hours": {
-   "seen": 693.2,
-   "unknown": 693.2
+   "seen": 695.1,
+   "unknown": 695.1
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 0
@@ -1594,11 +1683,11 @@
   "state": "UT",
   "name": "Little Cottonwood Canyon (SR 210)",
   "route": "SR 210",
-  "checks": 475,
+  "checks": 484,
   "first": "2026-12-25T14:32:18.719735+00:00",
   "hours": {
-   "seen": 103.9,
-   "clear": 28.8,
+   "seen": 105.8,
+   "clear": 30.8,
    "unknown": 52.1,
    "snowice": 12.1,
    "caution": 10.9
@@ -1606,6 +1695,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 4
@@ -1616,11 +1706,11 @@
   "state": "UT",
   "name": "Big Cottonwood Canyon (SR 190)",
   "route": "SR 190",
-  "checks": 475,
+  "checks": 484,
   "first": "2026-12-25T14:32:18.719735+00:00",
   "hours": {
-   "seen": 103.9,
-   "clear": 28.8,
+   "seen": 105.8,
+   "clear": 30.8,
    "unknown": 52.4,
    "snowice": 11.8,
    "caution": 10.9
@@ -1628,6 +1718,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 4
@@ -1638,11 +1729,11 @@
   "state": "UT",
   "name": "Parleys Canyon (I-80)",
   "route": "I-80",
-  "checks": 475,
+  "checks": 484,
   "first": "2026-12-25T14:32:18.719735+00:00",
   "hours": {
-   "seen": 103.9,
-   "clear": 42.2,
+   "seen": 105.8,
+   "clear": 44.1,
    "unknown": 52.6,
    "snowice": 6.0,
    "caution": 3.1
@@ -1650,6 +1741,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 2
@@ -1660,16 +1752,17 @@
   "state": "UT",
   "name": "Provo Canyon (US 189)",
   "route": "US 189",
-  "checks": 475,
+  "checks": 484,
   "first": "2026-12-25T14:32:18.719735+00:00",
   "hours": {
-   "seen": 103.9,
-   "clear": 48.1,
+   "seen": 105.8,
+   "clear": 50.0,
    "unknown": 55.8
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 0
@@ -1680,17 +1773,18 @@
   "state": "UT",
   "name": "Daniels Summit (US 40)",
   "route": "US 40",
-  "checks": 475,
+  "checks": 484,
   "first": "2026-12-25T14:32:18.719735+00:00",
   "hours": {
-   "seen": 103.9,
-   "clear": 42.3,
+   "seen": 105.8,
+   "clear": 44.2,
    "unknown": 55.8,
    "snowice": 5.8
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 2
@@ -1701,16 +1795,17 @@
   "state": "UT",
   "name": "Soldier Summit (US 6)",
   "route": "US 6",
-  "checks": 475,
+  "checks": 484,
   "first": "2026-12-25T14:32:18.719735+00:00",
   "hours": {
-   "seen": 103.9,
-   "clear": 50.4,
+   "seen": 105.8,
+   "clear": 52.3,
    "unknown": 53.5
   },
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 0
@@ -1721,11 +1816,11 @@
   "state": "UT",
   "name": "Logan Canyon (US 89)",
   "route": "US 89",
-  "checks": 475,
+  "checks": 484,
   "first": "2026-12-25T14:32:18.719735+00:00",
   "hours": {
-   "seen": 103.9,
-   "clear": 34.4,
+   "seen": 105.8,
+   "clear": 36.4,
    "unknown": 50.2,
    "snowice": 16.5,
    "caution": 2.8
@@ -1733,6 +1828,7 @@
   "episodes": {
    "closed": 0,
    "closed_away": 0,
+   "closed_out": 0,
    "chains": 0,
    "must": 0,
    "snowice": 6
