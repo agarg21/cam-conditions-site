@@ -21,6 +21,7 @@ import urllib.request
 from datetime import datetime, timedelta
 
 import ca_cams
+import oh_cams
 import ca_roads
 import closures
 import midwest
@@ -190,6 +191,34 @@ class Reports:
               f"{new['n']} cameras")
         return new
 
+    def oh_cameras(self, fetch=None):
+        """Every ODOT (Ohio) camera (oh_cams.py, Q48 step 2): our copy while ODOT answered with a list less than oh_cams.EVERY
+        ago, else one keyed OHGO call (OHGO_KEY in the Authorization header only; without a key, our copy only). A failed call
+        keeps our copy up to oh_cams.KEEP_MAX. Returns the copy {"t", "cams", "n"} or None."""
+        name = oh_cams.NAME
+        old = _json(os.path.join(self.dir, name))
+        last = oh_cams.asked(old)
+        key = os.environ.get("OHGO_KEY", "").strip()
+        if old and old.get("cams") and ((last and self.fetched - last < oh_cams.EVERY) or (not key and not fetch)):
+            old = oh_cams.merge(None, old, max(self.fetched, last or self.fetched))
+            if old["n"]:
+                self.mem[name], self.state[name] = old, (oh_cams.oldest(old), "copy")
+                return old
+        rows = None
+        if fetch:
+            rows = fetch(oh_cams.URL)
+        elif key:
+            rows = _get(oh_cams.URL, oh_cams.read, {"Authorization": "APIKEY " + key})[0]
+        tried = bool(fetch or key)
+        new = oh_cams.merge(rows, old, self.fetched, tried=tried)
+        if not new["n"]:
+            self.mem[name], self.state[name] = None, (None, "none")
+            return None
+        # a failed call still saves our copy with its new 'asked' time (save() writes only "new"), so the next build waits 6 h
+        self.mem[name], self.state[name] = new, ((self.fetched, "new") if rows else (oh_cams.oldest(new), "new" if tried else "copy"))
+        print(f"reports: ODOT Ohio camera list: {'answered' if rows else 'no answer, our copy'}; {new['n']} cameras")
+        return new
+
     def late(self, names):
         """None when every named feed arrived this run, else {"t": time of the oldest copy shown, or of the last answer we had
         (None: unknown), "shown": True when all of them are shown from a copy, "none": [names we have nothing to show for]}."""
@@ -232,12 +261,20 @@ def lcs_name(district):
     return f"lcs_d{int(district):02d}.json"
 
 
-def _get(url, read=json.loads):
-    """(the answer read as JSON (or with `read`) or None, did the server answer?). CC_TIMEOUT holds for the whole answer, not per packet."""
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, hdrs, newurl):
+        return None  # urllib then raises HTTPError: no answer, our copy stays
+
+
+def _get(url, read=json.loads, headers=None):
+    """(the answer read as JSON (or with `read`) or None, did the server answer?). CC_TIMEOUT holds for the whole answer, not per packet.
+    headers: extra request headers (a key goes only here, never in the URL)."""
     end, buf = time.monotonic() + CC_TIMEOUT, []
+    # with extra headers (a key) never follow a redirect: urllib would send the key on to wherever it points
+    opener = urllib.request.build_opener(_NoRedirect) if headers else urllib.request.build_opener()
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, text/csv"}),
-                                    timeout=CC_TIMEOUT) as r:
+        with opener.open(urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, text/csv", **(headers or {})}),
+                         timeout=CC_TIMEOUT) as r:
             while chunk := r.read1(65536):
                 buf.append(chunk)
                 if time.monotonic() > end:

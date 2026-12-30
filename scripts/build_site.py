@@ -28,6 +28,7 @@ import ia_events
 import midwest
 import mn_events
 import oh_ohgo
+import oh_cams
 import reports_page  # Q47: /reports/ only with CN_REPORTS=1
 import az511
 import or_incidents
@@ -8569,10 +8570,10 @@ def statecam_down(state, sname, sc, credit, page_of, manifest, fetched, tz):
     if not rows:
         return ""
     checked = fetched.astimezone(ZoneInfo(tz or "America/Los_Angeles")).strftime("%-I:%M %p %Z")
-    title, path = f'{sc["title"]} | Conditions Now', f"/states/{hub_slug(state)}/cameras/"
+    title, path = f'{sc.get("title_few", sc["title"])} | Conditions Now', f"/states/{hub_slug(state)}/cameras/"
     hub = f"/states/{hub_slug(state)}/"
-    desc = (f"{len(done)} {credit} cameras on {sname} mountain passes and highways, with the official road report for each "
-            f"pass. Checked about every 15 minutes.")
+    desc = (f"{len(done)} {credit} cameras on {sc.get('where') or sname + ' mountain passes and highways'}, with the official "
+            f"road report for each {'road' if sc.get('where') else 'pass'}. Checked about every 15 minutes.")
     trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",
@@ -8580,14 +8581,14 @@ def statecam_down(state, sname, sc, credit, page_of, manifest, fetched, tz):
           "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{hub}"), ("Cameras", f"{BASE}{path}")])}
     body = f"""
 {crumbs_html(trail)}
-<div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
+<div class="board-intro"><h1>{e(sc.get("h1_few") or f"{credit} cameras: live {sname} road and pass webcams")}</h1>
 <p>We got no images from {e(credit)}’s camera server at our last check, {checked}. The cameras may still be working: each link below opens {e(credit)}’s newest image. We check again about every 15 minutes.</p></div>
-<p class="note">These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.</p>
+<p class="note">These are the cameras on our {e(sname)} {'road' if sc.get('where') else 'pass and road'} pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.</p>
 {rows}
 <h2>Where this comes from</h2>
-<p>Cameras by {e(sc.get("credit_full") or credit)}. {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
+<p>Cameras by {e(sc.get("credit_full") or credit)}. {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, {e(sc.get("reports_where", "on each pass and road page"))}.
 Conditions change fast: check the official report right before you drive.</p>
-{odot_disclaimer() if credit == "ODOT" else ""}
+{odot_disclaimer() if state == "OR" else ""}
 """
     return head(title, desc, path, social(title, desc, path, None, None) + json_ld(ld)) + body + FOOT
 
@@ -8708,18 +8709,28 @@ function norm(x){return x.toLowerCase().replace(/[-\u2013.,:]/g,' ').replace(/\s
 function build(){idx=[];[].forEach.call(document.querySelectorAll('.allcams__route'),function(d){var r=d.getAttribute('data-r'),nr=norm(r);
 [].forEach.call(d.querySelectorAll('.allcams__list > li'),function(li){var a=li.querySelector('a.allcams__cam'),w=li.querySelector('.allcams__where');
 idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:''))})})})}
+var K={interstate:'i',ir:'i',ca:'sr',oh:'sr'},PRE=/^(i|ir|us|sr|ca|oh|hwy|highway|route|interstate)$/;
+function onRoad(x,k,n){k=K[k]||k;return x.num===n&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)}
+function multi(w){var ws=w.split(' '),tk=[],i,g;for(i=0;i<ws.length;i++){g=ws[i].match(/^(i|ir|us|sr|ca|oh)(\d+)$/);
+if(PRE.test(ws[i])&&/^\d+$/.test(ws[i+1]||'')){tk.push({k:ws[i],n:ws[i+1]});i++}else if(g)tk.push({k:g[1],n:g[2]});else if(/^\d+$/.test(ws[i]))tk.push({n:ws[i]});else tk.push({t:ws[i]})}
+return idx.filter(function(x){return tk.every(function(o){return o.n?onRoad(x,o.k,o.n):x.t.indexOf(o.t)>=0})})}
+function add(list,at){list.forEach(function(x){var li=x.li.cloneNode(true),f=li.querySelector('figure');if(f)li.removeChild(f);
+var a=li.querySelector('a.allcams__cam');a.setAttribute('aria-expanded','false');var r=document.createElement('span');r.className='allcams__road';r.textContent=x.r;li.insertBefore(r,li.firstChild);li.setAttribute('data-r',x.r);res.insertBefore(li,at||null)})}
 function run(){var w=norm(q.value);res.innerHTML='';said.textContent='';if(!w)return;if(!idx)build();
-var m=w.replace(/ /g,'').match(/^(i|us|sr|ca|hwy|highway|route|interstate)?(\d+)$/),hits,route=null;
-if(m){var k={interstate:'i',ca:'sr'}[m[1]]||m[1];hits=idx.filter(function(x){return x.num===m[2]&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)});
+var m=w.replace(/ /g,'').match(/^(i|ir|us|sr|ca|oh|hwy|highway|route|interstate)?(\d+)$/),hits,route=null;
+if(m){var k={interstate:'i',ir:'i',ca:'sr',oh:'sr'}[m[1]]||m[1];hits=idx.filter(function(x){return x.num===m[2]&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)});
 var ds=hits.map(function(x){return x.d}).filter(function(d,i,l){return l.indexOf(d)===i});if(ds.length===1)route=ds[0]}
 if(!hits||!hits.length)hits=idx.filter(function(x){return x.t.indexOf(w)>=0});
+if(!hits.length&&w.indexOf(' ')>0)hits=multi(w);
 var pl=document.getElementById('allcams-pages'),pg=[];if(pl&&!m&&w.length>2)[].forEach.call(pl.querySelectorAll('a'),function(a){if(norm(a.textContent).indexOf(w)>=0)pg.push(a)});
 pg.slice(0,3).forEach(function(a){var li=document.createElement('li'),r=document.createElement('span'),l=a.cloneNode(true);r.className='allcams__road';r.textContent='Our page';li.appendChild(r);l.textContent=a.textContent+': report, forecast and the photos we check';li.appendChild(l);res.appendChild(li)});
-if(!hits.length&&pg.length){said.textContent='No Caltrans camera name matches; our page:';return}
-if(!hits.length){said.textContent='No camera matches. Try a highway number (405), a town or a county.';return}
-said.textContent=hits.length+(hits.length===1?' camera matches':' cameras match')+(hits.length>MAX?'; the first '+MAX+' are below'+(route?'.':'. Add a town to narrow it.'):'.');
-hits.slice(0,MAX).forEach(function(x){var li=x.li.cloneNode(true),f=li.querySelector('figure');if(f)li.removeChild(f);
-var a=li.querySelector('a.allcams__cam');a.setAttribute('aria-expanded','false');var r=document.createElement('span');r.className='allcams__road';r.textContent=x.r;li.insertBefore(r,li.firstChild);li.setAttribute('data-r',x.r);res.appendChild(li)});
+if(!hits.length&&pg.length){said.textContent='No '+box.getAttribute('data-agency')+' camera name matches; our page:';return}
+if(!hits.length){said.textContent=box.getAttribute('data-nomatch');return}
+said.textContent=hits.length+(hits.length===1?' camera matches':' cameras match')+(hits.length>MAX?'; the first '+MAX+' are below'+(route?'.':'. '+box.getAttribute('data-narrow')):'.');
+add(hits.slice(0,MAX));
+if(hits.length>MAX){var mi=document.createElement('li'),bt=document.createElement('button');bt.type='button';bt.className='allcams__more';bt.textContent='Show all '+hits.length+' here';
+bt.addEventListener('click',function(){var first=res.children[MAX];add(hits.slice(MAX),first);res.removeChild(mi);said.textContent=hits.length+' cameras match.';
+var fa=res.children[MAX]&&res.children[MAX].querySelector('a.allcams__cam');if(fa)fa.focus()});mi.appendChild(bt);res.appendChild(mi)}
 if(route&&hits.length>MAX){var li=document.createElement('li'),l=document.createElement('a');l.href='#'+route.id;l.textContent='All '+hits.length+' cameras on '+route.getAttribute('data-r')+', in order along the road';
 l.addEventListener('click',function(){route.open=true});li.appendChild(l);res.appendChild(li)}}
 q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(run,150)});
@@ -8737,7 +8748,21 @@ ALLCAMS_CREDIT = ("Newest image from Caltrans, loaded when you tapped. Not copie
                   "printed on it, if there is one.")
 
 
-def allcams_html(copy, ours, fetched, tz, our_pages=()):
+ALLCAMS_N = {}  # state -> cameras in the full list on its camera page this build (0: list missing; links then never say 'every')
+ALLCAMS_SPEC = {  # Q48: per agency, what the full list says (module with cameras/by_route/route_key/place/where)
+    "caltrans": {"agency": "Caltrans", "find": "highway, town or county", "eg": "405, Sacramento, Kern", "eg_num": "405",
+                 "nomatch": "No camera matches. Try a highway number (405), a town or a county.",
+                 "narrow": "Add a town to narrow it (405 Irvine).",
+                 "listed": "cameras Caltrans lists as in service", "lists": "its lists", "ours": "the mountain cameras"},
+    "ohgo": {"agency": "ODOT", "find": "highway, nearby city or street", "eg": "71 Columbus, Cleveland, Broad St", "eg_num": "71",
+             "nomatch": "No camera matches. Try a highway number (71), a nearby city or a street.",
+             "narrow": "Add a highway or street to narrow it (71 Cleveland).",
+             "listed": "cameras ODOT lists in OHGO (it does not say which work right now)", "lists": "its list",
+             "ours": "the highway cameras"},
+}
+
+
+def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
     """Q48 step 1 (OWNER D66, docs/plan/full-camera-pages.md): every Caltrans camera in service as one text row, grouped by
     highway (interstates, US highways, state routes; each in order along the road), in closed folds, and a search box for
     the top of the page (JS only; hidden without it) that lists up to 30 matching rows under itself; a highway number
@@ -8745,48 +8770,66 @@ def allcams_html(copy, ours, fetched, tz, our_pages=()):
     with JS a tap shows that one image under the row, loaded by the visitor's browser from Caltrans, credited and never read
     or copied by us. A camera we already copy names our pages. ours: {image url: [(page name, path)]}.
     Returns (find box html, list html, cameras)."""
-    cams = ca_cams.cameras(copy)
+    mod, sp = (oh_cams if kind == "ohgo" else ca_cams), ALLCAMS_SPEC[kind]
+    ag = sp["agency"]
+    cams = mod.cameras(copy)
     if not cams:
         return "", "", 0
-    groups = ca_cams.by_route(cams)
-    t = ca_cams.oldest(copy)
+    groups = mod.by_route(cams)
+    t = mod.oldest(copy)
     read = t.astimezone(tz).strftime("%b %-d, %-I:%M %p %Z") if t else ""
     kinds = {0: "Interstates", 1: "US highways", 2: "State routes"}
     out, last = "", None
     for r, way, cs in groups:
-        kind = ca_cams.route_key(r)[0]
-        if kind != last:
-            n_kind = sum(len(x[2]) for x in groups if ca_cams.route_key(x[0])[0] == kind)
-            out += f'<h3 class="allcams__kind">{kinds.get(kind, "Other roads")} ({n_kind:,} camera{"" if n_kind == 1 else "s"})</h3>'
-            last = kind
+        rk = mod.route_key(r)[0]
+        if rk != last:
+            n_kind = sum(len(x[2]) for x in groups if mod.route_key(x[0])[0] == rk)
+            out += f'<h3 class="allcams__kind">{kinds.get(rk, "Other roads")} ({n_kind:,} camera{"" if n_kind == 1 else "s"})</h3>'
+            last = rk
         rows = ""
         for c in cs:
-            k = ca_cams.county(c)  # Q48 1b: a county outside the camera's district is a wrong field, not shown
-            where = ", ".join(x for x in (ca_cams.town(c), f'{k} County' if k else "") if x and x != c["n"])
+            if kind == "ohgo":  # OHGO gives no town or county: the nearest city or county seat on our list, said as 'near'
+                where = oh_cams.where(c)
+            else:
+                k = ca_cams.county(c)  # Q48 1b: a county outside the camera's district is a wrong field, not shown
+                where = ", ".join(x for x in (ca_cams.town(c), f'{k} County' if k else "") if x and x != c["n"])
             pages = ours.get(c["i"])
             on = (f'<span class="allcams__ours">Copied every 15 minutes on '
                   + ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in pages) + '</span>') if pages else ""
-            name = ca_cams.place(c["n"], r, c.get("d")) or f"{r} camera"
+            name = (oh_cams.place(c["n"], r) if kind == "ohgo" else ca_cams.place(c["n"], r, c.get("d"))) or f"{r} camera"
             rows += (f'<li><a class="allcams__cam" href="{e(c["i"])}">{e(name)}</a>'
                      f'{f"""<span class="allcams__where">{e(where)}</span>""" if where else ""}{on}</li>')
         slug = re.sub(r"[^a-z0-9]+", "-", r.lower()).strip("-")
         note = f'<p class="note">Roughly {way}.</p>' if way and len(cs) > 1 else ""
-        out += (f'<details class="fold allcams__route" id="all-{slug}" data-r="{e(r)}"><summary class="fold__title">{shield(r)}'
+        out += (f'<details class="fold allcams__route" id="all-{slug}" data-r="{e(r)}"><summary class="fold__title">{shield(r) if r != oh_cams.LOCAL else ""}'
                 f'<span>{e(r)}</span><span class="allcams__n">{count_of(len(cs), "camera")}</span></summary>'
                 f'<div class="fold__body">{note}<ul class="allcams__list">{rows}</ul></div></details>')
     n = len(cams)
     page_list = "".join(f'<li><a href="{u}">{e(nm)}</a></li>' for nm, u in our_pages)
-    find = (f'<div class="allcams__find" hidden data-agency="Caltrans" data-credit="{e(ALLCAMS_CREDIT)}">'
+    find = (f'<div class="allcams__find" hidden data-agency="{e(ag)}" data-credit="{e(ALLCAMS_CREDIT.replace("Caltrans", ag))}" '
+            f'data-nomatch="{e(sp["nomatch"])}" data-narrow="{e(sp["narrow"])}">'
             f'{f"""<ul hidden id="allcams-pages">{page_list}</ul>""" if page_list else ""}'
-            f'<label for="allcams-q">Find any of the {n:,} Caltrans cameras: highway, town or county</label>'
-            f'<input id="allcams-q" type="search" autocomplete="off" placeholder="405, Sacramento, Kern">'
+            f'<label for="allcams-q">Find any of the {n:,} {e(ag)} cameras: {e(sp["find"])}</label>'
+            f'<input id="allcams-q" type="search" autocomplete="off" placeholder="{e(sp["eg"])}">'
             f'<p class="note" id="allcams-said" aria-live="polite"></p><ul class="allcams__list allcams__results" id="allcams-res"></ul></div>')
-    html = (f'<section class="allcams" id="all" aria-labelledby="all-h"><h2 id="all-h">Every Caltrans camera, by highway</h2>'
-            f'<p class="note">{n:,} cameras Caltrans lists as in service{f" (its lists as of {read})" if read else ""}. Open a highway, then '
-            f'tap a camera: its newest image loads straight from Caltrans. We do not copy or read these images; the mountain cameras '
-            f'we do copy and check are listed above, with their photos below.</p>'
+    if kind == "ohgo":  # design review 12-30: two short lines, the 'near' note in small print
+        intro = (f'<p class="note">ODOT’s OHGO list{" as of " + read if read else ""}: {n:,} cameras. ODOT does not say which are '
+                 f'working. Open a highway and tap a camera to load its newest image straight from ODOT; we do not copy these.</p>'
+                 f'<p class="note allcams__fine">“Near” is the nearest city or county seat on our own list, not ODOT’s.</p>')
+    else:
+        intro = (f'<p class="note">{n:,} {e(sp["listed"])}{" (" + e(sp["lists"]) + " as of " + read + ")" if read else ""}. Open a highway, then '
+                 f'tap a camera: its newest image loads straight from {e(ag)}. We do not copy or read these images; {e(sp["ours"])} '
+                 f'we do copy and check are listed above, with their photos below.</p>')
+    html = (f'<section class="allcams" id="all" aria-labelledby="all-h"><h2 id="all-h">Every {e(ag)} camera, by highway</h2>{intro}'
             f'<div class="folds allcams__folds">{out}</div></section>{ALLCAMS_JS}')
     return find, html, n
+
+
+def oh_cams_words(cam_pages):
+    """The link text to the Ohio camera page: 'every' only when its full ODOT list was built (Q48 review 12-30)."""
+    n_all = ALLCAMS_N.get("OH")
+    return (f"Every ODOT traffic camera in Ohio ({n_all:,}), by highway" if n_all
+            else f"Our {cam_pages['OH'][1]} ODOT interstate cameras, by highway")
 
 
 def build_camera_pages(manifest, fetched, summary, page_caps, urls):
@@ -8830,7 +8873,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                 rec["m"] = m  # a pass page's copy carries its reading caption
             rec["slugs"].append(m["pass"])
         if not seen:  # the agency's camera server failed this run: keep the URL (a 404 would drop it from Google), say so
-            page = statecam_down(state, sname, sc, credit, page_of, manifest, fetched, next(
+            page = statecam_down(state, sname, sc, credit, page_of, manifest, fetched, sc.get("tz") or next(
                 (p.get("tz") for p, *_ in summary if p["state"] == state), None))
             if page:
                 path = f"/states/{hub_slug(state)}/cameras/"
@@ -8853,7 +8896,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                 if home.get("read", True) and (rows or m["cam"] in home.get("read_cams", read_cams.READ_CAMS)):
                     read_cams_on.append((route, statecam_place(m["title"]), page_of[m["pass"]][:2], rows,
                                          not sun_up(home, fetched), bool(old_cls(m, fetched))))
-        tz = ZoneInfo(next((p.get("tz") for p, *_ in summary if p["state"] == state), None) or "America/Los_Angeles")
+        tz = ZoneInfo(sc.get("tz") or next((p.get("tz") for p, *_ in summary if p["state"] == state), None) or "America/Los_Angeles")
 
         rname = lambda r: r.replace("-", " ") if not r.startswith("I-") else r  # Caltrans 'US-50' -> 'US 50'
 
@@ -8938,13 +8981,14 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             order_words = (" in order along the road" if by_pos else " in milepost order") if k > 1 else ""
             restart_note = (f" {e(credit)} restarts mileposts where its highway names change, so they are not in order here."
                             if restart else "")
-            sections += (f'<h2 id="{anchor}">{e(route)} camera{"" if k == 1 else "s"}{", " + e(way) if way and k > 1 else ""}</h2>'
+            hx = "h3" if sc.get("all") in ALLCAMS_SPEC else "h2"  # under 'Photos from the cameras we check' (design review 12-30)
+            sections += (f'<{hx} id="{anchor}">{e(route)} camera{"" if k == 1 else "s"}{", " + e(way) if way and k > 1 else ""}</{hx}>'
                          f'<p class="note">{k} {e(credit)} camera{"" if k == 1 else "s"}'
                          f'{order_words}.{restart_note} {note}</p>'
                          f'<div class="cams">{cards}</div>')
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
         find_html, all_html, n_all = "", "", 0
-        if sc.get("all") == "caltrans" and REPORTS:  # Q48 step 1: every Caltrans camera, as text rows (ca_cams.py)
+        if sc.get("all") in ALLCAMS_SPEC and REPORTS:  # Q48 steps 1-2: every Caltrans / ODOT Ohio camera, as text rows
             try:
                 ours = {}
                 for slug in page_of:
@@ -8952,7 +8996,8 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                         pg = page_of[slug][:2]
                         if pg not in ours.setdefault(cam["image"], []):
                             ours[cam["image"]].append(pg)
-                find_html, all_html, n_all = allcams_html(REPORTS.ca_cameras(), ours, fetched, tz,
+                copy = REPORTS.oh_cameras() if sc["all"] == "ohgo" else REPORTS.ca_cameras()
+                find_html, all_html, n_all = allcams_html(copy, ours, fetched, tz, kind=sc["all"],
                                                           our_pages=list(dict.fromkeys(v[:2] for v in page_of.values())))
             except Exception as ex:  # the list failing keeps the page as it was
                 print(f"all cameras list failed for {state}: {type(ex).__name__}: {ex}")
@@ -8962,12 +9007,18 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             snow_html = snow_now_html(read_cams_on, fetched, tz, credit, every=bool(n_all)) if read_cams_on else ""
         except Exception as ex:  # the box failing keeps the page as it was
             print(f"snow now box failed for {state}: {type(ex).__name__}: {ex}")
-        title = f'{sc["title"]} | Conditions Now'
-        desc = (f"{n} live {credit} cameras on {sname} mountain passes and highways ({', '.join(order[:4])} and more), "
+        ALLCAMS_N[state] = n_all
+        if not n_all:  # no full list above them: the route photo headings stay h2
+            sections = re.sub(r'<h3 id="([^"]+)">(.*?)</h3>', r'<h2 id="\1">\2</h2>', sections)
+        title = f'{sc["title"] if n_all else sc.get("title_few", sc["title"])} | Conditions Now'  # no full list: never 'every'
+        wh = sc.get("where", "mountain passes and highways")  # Ohio: 'Ohio interstates' (no passes)
+        on_wh = wh if "where" in sc else f"{sname} {wh}"
+        desc = (f"{n} live {credit} cameras on {on_wh} ({', '.join(order[:4])}{' and more' if len(order) > 4 else ''}), "
                 f"in order along each highway, each with its image time. Updated about every 15 minutes.")
         if n_all:
-            desc = (f"All {n_all:,} {credit} cameras in service, by highway, with a search by road, town or county; mountain pass "
-                    f"cameras ({', '.join(order[:3])} and more) checked every 15 minutes with the official report.")
+            desc = sc.get("desc_all", "").format(n=f"{n_all:,}", roads=", ".join(order[:3]) + (" and more" if len(order) > 3 else "")) or (
+                f"All {n_all:,} {credit} cameras in service, by highway, with a search by road, town or county; mountain pass "
+                f"cameras ({', '.join(order[:3])} and more) checked every 15 minutes with the official report.")
         hub = f"/states/{hub_slug(state)}/"
         trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
         first = seen[next(iter(seen))]["m"]
@@ -8979,15 +9030,15 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         odot = any(passes[s][0].get("source") == "odot-tripcheck" for s in page_of if s in passes)
         body = f"""
 {crumbs_html(trail)}
-<div class="board-intro"><h1>{e(credit)} cameras: live {e(sname)} road and pass webcams</h1>
-<p>{f"Every {e(credit)} camera in service, {n_all:,} of them: <a href='#all'>listed by highway below</a>. We also copy and check {count_of(n, "camera")} on mountain passes and highways, worst official report first; last check {checked}." if n_all else f"{n} {e(credit)} cameras on {e(sname)}’s mountain passes and highways, by road, worst official report first. Images checked about every 15 minutes; last check {checked}."}</p></div>
-{snow_html}{find_html}{f'<h2>Mountain passes and highways we check</h2>' if n_all else ""}{(lambda t: f'<p class="note">{t.strip()}</p>' if t.strip() else "")(("" if n_all else f'These are the cameras on our {e(sname)} pass and road pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.') + ((f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""))}
+<div class="board-intro"><h1>{e((sc.get("h1") if n_all else sc.get("h1_few")) or f"{credit} cameras: live {sname} road and pass webcams")}</h1>
+<p>{(sc["lede_all"].format(n=f"{n_all:,}", k=n, checked=checked) if n_all and sc.get("lede_all") else f"Every {e(credit)} camera {e(sc.get('every_words', 'in service'))}, {n_all:,} of them: <a href='#all'>listed by highway below</a>. We also copy and check {count_of(n, "camera")} on {e(wh)}, worst official report first; last check {checked}.") if n_all else f"{n} {e(credit)} cameras on {e(on_wh if 'where' in sc else sname + '’s ' + wh)}, by road, worst official report first. Images checked about every 15 minutes; last check {checked}."}</p></div>
+{snow_html}{find_html}{f'<h2>{e(sc.get("checked_h", "Mountain passes and highways we check"))}</h2>' if n_all else ""}{(lambda t: f'<p class="note">{t.strip()}</p>' if t.strip() else "")(("" if n_all else f'These are the cameras on our {e(sname)} {"road" if sc.get("where") else "pass and road"} pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.') + ((f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""))}
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {all_html}
 {f'<h2 class="allcams__photos">Photos from the cameras we check</h2>' if n_all else ""}{sections}
 <h2>Where this comes from</h2>
 <p>{f"{e(OWN_CREDIT[credit][0])}. We copy each camera about every 15 minutes" if credit in OWN_CREDIT else f"Camera images from {e(sc.get('credit_full') or credit)}, copied about every 15 minutes"}; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
-{e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, on each pass and road page.
+{e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, {e(sc.get("reports_where", "on each pass and road page"))}.
 A reading under an image is our own, not {e(credit)}’s; it comes from our image model alone, which shows no reading unless it is sure.
 Conditions change fast: check the official report right before you drive.</p>
 {odot_disclaimer() if odot else ""}
@@ -9818,6 +9869,8 @@ def build():
                 if corridor_rows.get("OH") or run_dir and (load_run_json(run_dir, oh_ohgo.WX_FILE) or load_run_json(run_dir, oh_ohgo.INC_FILE)):
                     groups += ('<h2><a href="/states/ohio/">Ohio</a></h2><p class="board__cams">'
                                '<a href="/states/ohio/">Statewide closures and road sensors from ODOT</a></p>'
+                               + (f'<p class="board__cams"><a href="{cam_pages["OH"][0]}">{oh_cams_words(cam_pages)}</a></p>'
+                                  if "OH" in cam_pages else "")
                                + (f'<ul>{corridor_rows["OH"]}</ul>' if corridor_rows.get("OH") else ""))
             elif midwest_sw(run_dir, st, fetched):
                 groups += (f'<h2><a href="/states/{hub_slug(st)}/">{STATE_NAMES[st]}</a></h2><p class="board__cams">'
@@ -10073,7 +10126,7 @@ Conditions change fast: check the official map right before you drive.</p>
             body = f"""
 {crumbs_html([("All passes", "/"), ("Ohio", None)])}
 <div class="board-intro"><h1>Ohio road conditions</h1>
-<p>ODOT’s road closures and road-weather sensors across Ohio, checked about every 15 minutes.</p>{late_html(feed_late(list(oh_ohgo.FILES)), "ODOT’s OHGO", OH_LINK, OH_SITE, oh_ohgo.OH_TZ, what="data", cls="board-intro__fc")}{nws_line}</div>
+<p>ODOT’s road closures and road-weather sensors across Ohio, checked about every 15 minutes.</p>{f'<p class="board-intro__cams"><a href="{cam_pages["OH"][0]}">{oh_cams_words(cam_pages)}</a></p>' if "OH" in cam_pages else ""}{late_html(feed_late(list(oh_ohgo.FILES)), "ODOT’s OHGO", OH_LINK, OH_SITE, oh_ohgo.OH_TZ, what="data", cls="board-intro__fc")}{nws_line}</div>
 {top_html}
 <h2>Where this comes from</h2>
 <p>Road closures and road-weather sensor readings from the Ohio Department of Transportation, via the

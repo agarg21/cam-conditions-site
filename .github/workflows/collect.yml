@@ -120,6 +120,7 @@ jobs:
       - name: Build site
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}   # only to download the camera pictures shown in "Last 24 hours" (Q17)
+          OHGO_KEY: ${{ secrets.OHGO_KEY }}   # Q48: ODOT's camera list, at most every 6 h (reports.oh_cameras; header only)
         run: python3 scripts/build_site.py
       # Q12a: one HF commit per run (raw images + readings + thumbs + status), even if the build failed.
       - name: Save to Hugging Face (one commit)

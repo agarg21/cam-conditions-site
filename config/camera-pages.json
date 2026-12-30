@@ -1,5 +1,5 @@
 {
- "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12). Montana (2026-12-12): route, milepost ('mrm'), latitude and longitude from MDT's public RWIS station layer (mt.cdn.iteris-atis.com/geojson/icons/metadata/icons.rwis.geojson, what 511mt.net reads; 41/41 matched by image URL, read 2026-12-12).",
+ "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12). Montana (2026-12-12): route, milepost ('mrm'), latitude and longitude from MDT's public RWIS station layer (mt.cdn.iteris-atis.com/geojson/icons/metadata/icons.rwis.geojson, what 511mt.net reads; 41/41 matched by image URL, read 2026-12-12). Ohio (2026-12-30, Q48 step 2): route, latitude and longitude of the 30 cameras we copy from config/corridors.json (OHGO's camera list); every other ODOT camera comes from OHGO's list at build time (scripts/oh_cams.py).",
  "CA": {
   "slug": "california",
   "agency": "Caltrans",
@@ -1544,5 +1544,187 @@
     "lon": -110.82309
    }
   }
+ },
+ "OH": {
+  "slug": "ohio",
+  "agency": "ODOT",
+  "all": "ohgo",
+  "all_url": "https://www.ohgo.com/",
+  "all_name": "ODOT’s OHGO map",
+  "credit_full": "the Ohio Department of Transportation (ODOT), via OHGO",
+  "reports_words": "Closures and road-weather sensor readings",
+  "title": "Ohio Traffic Cameras (OHGO): Every ODOT Camera by Highway",
+  "h1": "Ohio traffic cameras: every ODOT camera, by highway",
+  "where": "Ohio interstates",
+  "checked_h": "Interstates we check",
+  "every_words": "listed in OHGO",
+  "desc_all": "All {n} ODOT traffic cameras in Ohio (OHGO), by highway, with a search by road or nearby city; tap one for its live image. Interstate cameras ({roads}) refreshed every 15 minutes.",
+  "routes": {
+   "I-70": "west to east",
+   "I-71": "south to north",
+   "I-75": "south to north"
+  },
+  "cams": {
+   "https://itscameras.dot.state.oh.us/images/dayton/I-70_at_OHio-Indiana_Line.jpg": {
+    "route": "I-70",
+    "lat": 39.8284,
+    "lon": -84.8004
+   },
+   "https://itscameras.dot.state.oh.us/images/dayton/CCTV1071.jpg": {
+    "route": "I-70",
+    "lat": 39.8552,
+    "lon": -84.372
+   },
+   "https://itscameras.dot.state.oh.us/images/dayton/I-70_at_US-68.jpg": {
+    "route": "I-70",
+    "lat": 39.8957,
+    "lon": -83.854
+   },
+   "https://itscameras.dot.state.oh.us/images/CMH/CMH2117.jpg": {
+    "route": "I-70",
+    "lat": 39.9564,
+    "lon": -83.3752
+   },
+   "https://itscameras.dot.state.oh.us/images/CMH/CMH054.jpg": {
+    "route": "I-70",
+    "lat": 39.9764,
+    "lon": -83.1185
+   },
+   "https://itscameras.dot.state.oh.us/images/D05/D05-005.jpg": {
+    "route": "I-70",
+    "lat": 39.9421,
+    "lon": -82.5358
+   },
+   "https://itscameras.dot.state.oh.us/images/D05/D05-030.jpg": {
+    "route": "I-70",
+    "lat": 39.9469,
+    "lon": -81.9815
+   },
+   "https://itscameras.dot.state.oh.us/images/D05/I-70_at_I-77.jpg": {
+    "route": "I-70",
+    "lat": 39.9975,
+    "lon": -81.5613
+   },
+   "https://itscameras.dot.state.oh.us/images/rest_area/I-70_Belmont_Eb-1.jpg": {
+    "route": "I-70",
+    "lat": 40.0637,
+    "lon": -81.0128
+   },
+   "https://itscameras.dot.state.oh.us/images/D11/D11-004.jpg": {
+    "route": "I-70",
+    "lat": 40.0719,
+    "lon": -80.7477
+   },
+   "https://itscameras.dot.state.oh.us/images/artimis/CCTV041a-L.jpg": {
+    "route": "I-71",
+    "lat": 39.2711,
+    "lon": -84.3518
+   },
+   "https://itscameras.dot.state.oh.us/images/cincinnati/I-71_at_Jeremiah_Morrow_Bridge.jpg": {
+    "route": "I-71",
+    "lat": 39.4156,
+    "lon": -84.1157
+   },
+   "https://itscameras.dot.state.oh.us/images/artimis/CCTV4154.jpg": {
+    "route": "I-71",
+    "lat": 39.4855,
+    "lon": -83.9419
+   },
+   "https://itscameras.dot.state.oh.us/images/CMH/I-71_at_SR-38.jpg": {
+    "route": "I-71",
+    "lat": 39.6964,
+    "lon": -83.4572
+   },
+   "https://itscameras.dot.state.oh.us/images/CMH/CMH050-L.jpg": {
+    "route": "I-71",
+    "lat": 39.8924,
+    "lon": -83.0381
+   },
+   "https://itscameras.dot.state.oh.us/images/CMH/I-71_at_US-36.jpg": {
+    "route": "I-71",
+    "lat": 40.2667,
+    "lon": -82.9279
+   },
+   "https://itscameras.dot.state.oh.us/images/CMH/CCTV2138.jpg": {
+    "route": "I-71",
+    "lat": 40.3732,
+    "lon": -82.8298
+   },
+   "https://itscameras.dot.state.oh.us/images/D03/d03-001.jpg": {
+    "route": "I-71",
+    "lat": 40.7825,
+    "lon": -82.4128
+   },
+   "https://itscameras.dot.state.oh.us/images/CLE/CLE064.jpg": {
+    "route": "I-71",
+    "lat": 41.026,
+    "lon": -81.9015
+   },
+   "https://itscameras.dot.state.oh.us/images/CLE/CLE029.jpg": {
+    "route": "I-71",
+    "lat": 41.3389,
+    "lon": -81.8177
+   },
+   "https://itscameras.dot.state.oh.us/images/artimis/CCTV4002.jpg": {
+    "route": "I-75",
+    "lat": 39.2902,
+    "lon": -84.4416
+   },
+   "https://itscameras.dot.state.oh.us/images/Dayton/I-75_at_SR-73.jpg": {
+    "route": "I-75",
+    "lat": 39.563,
+    "lon": -84.2699
+   },
+   "https://itscameras.dot.state.oh.us/images/dayton/I-75_at_US-35.jpg": {
+    "route": "I-75",
+    "lat": 39.7474,
+    "lon": -84.206
+   },
+   "https://itscameras.dot.state.oh.us/images/dayton/I-75_at_SR-41.jpg": {
+    "route": "I-75",
+    "lat": 40.0518,
+    "lon": -84.232
+   },
+   "https://itscameras.dot.state.oh.us/images/Dayton/CCTV1073.jpg": {
+    "route": "I-75",
+    "lat": 40.4385,
+    "lon": -84.169
+   },
+   "https://itscameras.dot.state.oh.us/images/D01/D01-023.jpg": {
+    "route": "I-75",
+    "lat": 40.5548,
+    "lon": -84.1699
+   },
+   "https://itscameras.dot.state.oh.us/images/D01/I-75_at_US-30.jpg": {
+    "route": "I-75",
+    "lat": 40.8294,
+    "lon": -83.962
+   },
+   "https://itscameras.dot.state.oh.us/images/D01/I-75_at_US-224.jpg": {
+    "route": "I-75",
+    "lat": 41.0591,
+    "lon": -83.6687
+   },
+   "https://itscameras.dot.state.oh.us/images/toledo/I-75_at_US-6.jpg": {
+    "route": "I-75",
+    "lat": 41.3453,
+    "lon": -83.6237
+   },
+   "https://itscameras.dot.state.oh.us/images/toledo/I-75_at_Ohio-Michigan_Line.jpg": {
+    "route": "I-75",
+    "lat": 41.7293,
+    "lon": -83.4898
+   }
+  },
+  "position_routes": [
+   "I-70",
+   "I-71",
+   "I-75"
+  ],
+  "tz": "America/New_York",
+  "reports_where": "on each road page",
+  "title_few": "ODOT Cameras: Live Ohio Interstate Webcams",
+  "h1_few": "ODOT cameras: live Ohio interstate webcams",
+  "lede_all": "Every ODOT camera listed in OHGO, {n} of them: <a href='#all'>search or open a highway below</a>. We also show {k} interstate cameras on I-70, I-71 and I-75, refreshed every 15 minutes with ODOT’s closures, worst road first; last check {checked}."
  }
 }
