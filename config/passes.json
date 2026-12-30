@@ -2489,17 +2489,26 @@
    "cams": [
     {
      "title": "SR 210 at Alta, MP 12.16",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/178136",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183003",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/178136"
+     ],
      "mp": 12.16
     },
     {
      "title": "SR 210 at Alta Bypass, MP 10.95",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/178421",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/182790",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/178421"
+     ],
      "mp": 10.95
     },
     {
      "title": "SR 210 at Upper White Pine, MP 9.7",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/178864",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183041",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/178864"
+     ],
      "mp": 9.7
     }
    ],
@@ -2534,12 +2543,18 @@
    "cams": [
     {
      "title": "SR 190 at Solitude, MP 14.53",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/179390",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183630",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/179390"
+     ],
      "mp": 14.53
     },
     {
      "title": "SR 190 at Silver Fork, MP 12.54",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/179316",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183666",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/179316"
+     ],
      "mp": 12.54
     }
    ],
@@ -2573,22 +2588,34 @@
    "cams": [
     {
      "title": "I-80 westbound at Parleys Summit, MP 138.9",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/180169",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183231",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/180169"
+     ],
      "mp": 138.9
     },
     {
      "title": "I-80 eastbound at Parleys Summit, MP 139.24",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/179362",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/181396",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/179362"
+     ],
      "mp": 139.24
     },
     {
      "title": "I-80 eastbound at Summit Park, MP 140.13",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/180174",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183806",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/180174"
+     ],
      "mp": 140.13
     },
     {
      "title": "I-80 eastbound in Parleys Canyon, MP 138",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/171859",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/181330",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/171859"
+     ],
      "mp": 138.0
     }
    ],
@@ -2628,12 +2655,18 @@
     },
     {
      "title": "US 189 at Deer Creek Dam, MP 17.87",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/177619",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183890",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/177619"
+     ],
      "mp": 17.87
     },
     {
      "title": "US 189 at MP 21.57",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/172358",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183845",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/172358"
+     ],
      "mp": 21.57
     }
    ],
@@ -2668,7 +2701,10 @@
    "cams": [
     {
      "title": "US 40 at Daniels Summit, MP 34.21",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/177863",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/182648",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/177863"
+     ],
      "mp": 34.21
     }
    ],
@@ -2703,17 +2739,26 @@
    "cams": [
     {
      "title": "US 6 westbound at Soldier Summit, MP 210.36",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/179837",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183920",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/179837"
+     ],
      "mp": 210.36
     },
     {
      "title": "US 6 at MP 212.15",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/179736",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/180666",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/179736"
+     ],
      "mp": 212.15
     },
     {
      "title": "US 6 at Gilluly Switchback, MP 206.46",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/179545",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183470",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/179545"
+     ],
      "mp": 206.46
     }
    ],
@@ -2748,12 +2793,18 @@
    "cams": [
     {
      "title": "US 89 at Logan Summit, MP 489.68",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/179561",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/183830",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/179561"
+     ],
      "mp": 489.68
     },
     {
      "title": "US 89 at MP 496.3",
-     "image": "https://www.udottraffic.utah.gov/map/Cctv/177497",
+     "image": "https://www.udottraffic.utah.gov/map/Cctv/182052",
+     "was": [
+      "https://www.udottraffic.utah.gov/map/Cctv/177497"
+     ],
      "mp": 496.3
     }
    ],

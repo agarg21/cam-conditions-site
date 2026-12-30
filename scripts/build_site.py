@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 import ca_cams
 import ca_roads
+import camalias
 import closures
 import id_events
 import lastmod
@@ -280,7 +281,7 @@ def stale_fill_hf(run_dir, need, fetched):
                 continue
             for m in old.get("cams", []):
                 k = (m.get("pass"), m.get("cam"))
-                if k in need and k not in found and m.get("saved") and m.get("url") == need[k].get("url"):
+                if k in need and k not in found and m.get("saved") and camalias.same(m.get("url"), need[k].get("url")):
                     try:  # the run that first got this photo: a camera stuck for over 3 h is not "under 3 h old"
                         first = datetime.fromisoformat(m["since"])
                     except (KeyError, TypeError, ValueError):
@@ -399,7 +400,7 @@ def summit_strips(passes, fetched):
                     continue
                 for c in m.get("cams", []):
                     w = want.get(c.get("pass"))
-                    if w and c.get("cam") == w[0] and c.get("saved") and c.get("url") == w[1]:
+                    if w and c.get("cam") == w[0] and c.get("saved") and camalias.same(c.get("url"), w[1]):
                         t, exact = strip_time(c, run_t)
                         if t < fetched - back:  # the same photo since before the window (Lolo 2026-12-29): not one of the last 3 h
                             continue
@@ -535,7 +536,7 @@ def last_daylight(passes, fetched, nophoto=()):
                     continue
                 run_t = datetime.fromisoformat(m["fetched_at"])
                 for c in m.get("cams", []):
-                    if c.get("pass") == p["slug"] and c.get("cam") == lead_i and c.get("saved") and c.get("url") == url:
+                    if c.get("pass") == p["slug"] and c.get("cam") == lead_i and c.get("saved") and camalias.same(c.get("url"), url):
                         t, exact = strip_time(c, run_t)
                         if bakeoff.sun_elevation(p["lat"], p["lon"], t) >= DAYLIGHT_SUN and t >= fetched - DAYLIGHT_BACK:
                             return p["slug"], f'{folder}/{p["slug"]}/{lead_i}.jpg', t, exact, run_t, url

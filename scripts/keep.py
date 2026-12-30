@@ -30,6 +30,7 @@ import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 
+import camalias
 import nws
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,7 +63,7 @@ def cam_copies(need, fetched):
             t = datetime.fromisoformat(x["t"])
         except (TypeError, KeyError, ValueError):
             continue
-        if x.get("url") == m.get("url") and fetched - MAX_AGE < t <= fetched and os.path.isfile(path):
+        if camalias.same(x.get("url"), m.get("url")) and fetched - MAX_AGE < t <= fetched and os.path.isfile(path):
             out[k] = (path, t, {a: x[a] for a in ("lm", "since") if x.get(a)} if x.get("lm") else {})
     return out, bool(saved_at and timedelta(0) <= fetched - saved_at <= FRESH)
 
@@ -98,7 +99,7 @@ def seen():
         u, h = m.get("url"), m.get("photo")
         if not (m.get("saved") and u and h):
             continue
-        x = prev.get(u)
+        x = prev.get(u) or next((prev[o] for o in camalias.olds(u) if o in prev), None)  # renumbered camera: its old address
         if x and x.get("photo") == h:
             n += 1
             m["since"] = x["t"]

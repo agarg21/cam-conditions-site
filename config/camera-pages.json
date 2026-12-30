@@ -1761,39 +1761,39 @@
    "US 40": "north to south"
   },
   "cams": {
-   "https://www.udottraffic.utah.gov/map/Cctv/178136": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183003": {
     "route": "SR 210",
     "mp": 12.16
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/178421": {
+   "https://www.udottraffic.utah.gov/map/Cctv/182790": {
     "route": "SR 210",
     "mp": 10.95
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/178864": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183041": {
     "route": "SR 210",
     "mp": 9.7
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/179390": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183630": {
     "route": "SR 190",
     "mp": 14.53
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/179316": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183666": {
     "route": "SR 190",
     "mp": 12.54
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/180169": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183231": {
     "route": "I-80",
     "mp": 138.9
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/179362": {
+   "https://www.udottraffic.utah.gov/map/Cctv/181396": {
     "route": "I-80",
     "mp": 139.24
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/180174": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183806": {
     "route": "I-80",
     "mp": 140.13
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/171859": {
+   "https://www.udottraffic.utah.gov/map/Cctv/181330": {
     "route": "I-80",
     "mp": 138.0
    },
@@ -1801,35 +1801,35 @@
     "route": "US 189",
     "mp": 19.13
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/177619": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183890": {
     "route": "US 189",
     "mp": 17.87
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/172358": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183845": {
     "route": "US 189",
     "mp": 21.57
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/177863": {
+   "https://www.udottraffic.utah.gov/map/Cctv/182648": {
     "route": "US 40",
     "mp": 34.21
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/179837": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183920": {
     "route": "US 6",
     "mp": 210.36
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/179736": {
+   "https://www.udottraffic.utah.gov/map/Cctv/180666": {
     "route": "US 6",
     "mp": 212.15
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/179545": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183470": {
     "route": "US 6",
     "mp": 206.46
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/179561": {
+   "https://www.udottraffic.utah.gov/map/Cctv/183830": {
     "route": "US 89",
     "mp": 489.68
    },
-   "https://www.udottraffic.utah.gov/map/Cctv/177497": {
+   "https://www.udottraffic.utah.gov/map/Cctv/182052": {
     "route": "US 89",
     "mp": 496.3
    }
