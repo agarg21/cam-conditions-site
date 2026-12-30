@@ -127,6 +127,16 @@ check("<img" in html or "<img" in find, False, "no image loads with the page")
 check(("Caltrans" in html + find, "ODOT" in html + find), (False, False), "no other agency's words")
 check("Every WSDOT camera, by highway" in html, True, "heading")
 check("Camera image provided by WSDOT, loaded when you tapped" in find, True, "WSDOT's own credit words on tap")
+check(("WSDOT’s own cameras on its list" in html, "Webcams of other owners on WSDOT’s list (Oregon’s TripCheck cameras and a few others) are left out." in html),
+      (True, True), "intro counts WSDOT's own cameras, names the left-out webcams (list held 1,710, 75 not WSDOT's, 12-30)")
+faq = b.allcams_faq_html("wsdot", "WA", {"all_url": "https://wsdot.com/travel/real-time/map/"}, 13, 2, copy, ZoneInfo("America/Los_Angeles"))
+check("From WSDOT’s own camera list: its 13 cameras" in faq, True, "FAQ count says whose cameras (other owners' webcams left out)")
+pages_txt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "camera-pages.json"), encoding="utf-8").read()
+check(("Every WSDOT camera on its public camera list, {n} of them" in pages_txt, "Every camera on WSDOT’s public camera list" in pages_txt),
+      (True, False), "lede says WSDOT's own cameras, not every camera on the list")
+check(("Every WSDOT Highway & Pass Camera in Washington" in pages_txt, "All Washington Highway & Pass Cameras" in pages_txt,
+       "all Washington highway and pass cameras" in pages_txt), (True, False, False),
+      "title and H1 claim WSDOT's own cameras only (ODOT's I-5 bridge cameras and city webcams are left out)")
 check("Camera image provided by WSDOT." in html, True, "WSDOT's credit words under the intro")
 check('href="/passes/snoqualmie-pass/"' in html, True, "our page named on a copied camera (case ignored)")
 check("In milepost order, roughly west to east." in html, True, "milepost order note")

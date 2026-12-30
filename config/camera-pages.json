@@ -931,7 +931,7 @@
   "all_url": "https://wsdot.com/travel/real-time/map/",
   "all": "wsdot",
   "all_name": "WSDOT’s travel map",
-  "title": "WSDOT Cameras: All Washington Highway & Pass Cameras",
+  "title": "WSDOT Cameras: Every WSDOT Highway & Pass Camera in Washington",
   "routes": {
    "I-90": "west to east",
    "US 2": "west to east",
@@ -1285,10 +1285,10 @@
    }
   },
   "title_few": "WSDOT Cameras: Live Washington Road & Pass Webcams",
-  "h1": "WSDOT cameras: all Washington highway and pass cameras, by road",
+  "h1": "WSDOT cameras: every WSDOT highway and pass camera in Washington, by road",
   "h1_few": "WSDOT cameras: live Washington road and pass webcams",
-  "desc_all": "All {n} WSDOT traffic cameras in Washington, by highway in milepost order, with a search by road, nearby city or place; tap one for its newest image. Pass cameras ({roads}) checked every 15 minutes with WSDOT’s pass reports.",
-  "lede_all": "Every camera on WSDOT’s public camera list, {n} of them: <a href='#all'>search or open a highway below</a>. We also copy and check {k} cameras on passes and highways, worst official report first; last check {checked}."
+  "desc_all": "All {n} cameras on WSDOT’s public list (its own, not other owners’), by highway in milepost order, with a search by road, nearby city or place; tap one for its newest image. Pass cameras ({roads}) checked every 15 minutes with WSDOT’s pass reports.",
+  "lede_all": "Every WSDOT camera on its public camera list, {n} of them: <a href='#all'>search or open a highway below</a>. We also copy and check {k} cameras on passes and highways, worst official report first; last check {checked}."
  },
  "MT": {
   "slug": "montana",

@@ -40,7 +40,8 @@ for st, sc in CFG.items():
     h = b.allcams_faq_html(kind, st, sc, 1234, 57, COPIES[kind], tz)
     check(h.count("<h3>"), 6, f"{st} six questions")
     check(f"Questions about {ag} cameras" in h, True, f"{st} heading names the agency")
-    check(("1,234 in-service cameras" if kind == "caltrans" else "1,234 cameras") in h, True, f"{st} list size from the list")
+    check(({"caltrans": "1,234 in-service cameras", "wsdot": "its 1,234 cameras"}.get(kind, "1,234 cameras")) in h, True,
+          f"{st} list size from the list (WSDOT: its own cameras, other owners' webcams left out)")
     check("57 cameras on our own pages" in h, True, f"{st} our cameras count")
     check("every 6 hours" in h, True, f"{st} how often we ask, from the module")
     check(("chain" in h), kind in ("caltrans", "wsdot"), f"{st} chains only where our pages show chain rules (CA, WA)")

@@ -146,7 +146,7 @@ check("APIKEY" in html + find, False, "no key in the page")
 ca = {"d": {"3": {"t": now.isoformat(), "cams": [{"n": "Hwy 80 at Kingvale", "p": "Truckee", "c": "Nevada", "r": "I-80", "lat": 39.3, "lon": -120.4,
                                                "i": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/k/k.jpg"}]}}, "n": 1}
 f2, h2, n2 = b.allcams_html(ca, {}, now, ZoneInfo("America/Los_Angeles"))
-check(("Every Caltrans camera, by highway" in h2, 'placeholder="405, Sacramento, Kern"' in f2, "highway, town or county" in f2), (True, True, True),
+check(("Every Caltrans camera in service, by highway" in h2, 'placeholder="405, Sacramento, Kern"' in f2, "highway, town or county" in f2), (True, True, True),
       "Caltrans page words")
 
 print("oh_cams: all right" if not bad else f"oh_cams: {bad} wrong")

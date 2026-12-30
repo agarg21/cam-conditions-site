@@ -8844,7 +8844,7 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
     find = (f'<div class="allcams__find" hidden data-agency="{e(ag)}" data-credit="{e(credit)}" '
             f'data-nomatch="{e(sp["nomatch"])}" data-narrow="{e(sp["narrow"])}">'
             f'{f"""<ul hidden id="allcams-pages">{page_list}</ul>""" if page_list else ""}'
-            f'<label for="allcams-q">Find any of the {n:,} {e(ag)} cameras: {e(sp["find"])}</label>'
+            f'<label for="allcams-q">Find any of the {n:,} {e(ag)} cameras{" in service" if kind == "caltrans" else ""}: {e(sp["find"])}</label>'
             f'<input id="allcams-q" type="search" autocomplete="off" placeholder="{e(sp["eg"])}">'
             f'<p class="note" id="allcams-said" aria-live="polite"></p><ul class="allcams__list allcams__results" id="allcams-res"></ul></div>')
     if kind == "ohgo":  # design review 12-30: two short lines, the 'near' note in small print
@@ -8852,10 +8852,11 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
                  f'working. Open a highway and tap a camera to load its newest image straight from ODOT; we do not copy these.</p>'
                  f'<p class="note allcams__fine">“Near” names a city, suburb or county seat close to the camera; “… area” names the big city whose metro that town is in. Both come from our own list, not ODOT’s. “City of …” and “… County” cameras are ODOT’s own labels.</p>')
     elif kind == "wsdot":
-        intro = (f'<p class="note">WSDOT’s camera list{" as of " + read if read else ""}: {n:,} cameras. WSDOT does not say which are '
+        intro = (f'<p class="note">WSDOT’s own cameras on its list{" as of " + read if read else ""}: {n:,}. WSDOT does not say which are '
                  f'working. Open a highway and tap a camera to load its newest image straight from WSDOT; we do not copy these. '
                  f'Ferry terminal and airport cameras are at the end.</p>'
-                 f'<p class="note allcams__fine">“Near” is the nearest city on our own list, not WSDOT’s. Camera image provided by WSDOT.</p>')
+                 f'<p class="note allcams__fine">“Near” is the nearest city on our own list, not WSDOT’s. Webcams of other owners on '
+                 f'WSDOT’s list (Oregon’s TripCheck cameras and a few others) are left out. Camera image provided by WSDOT.</p>')
     elif kind == "udot":
         intro = (f'<p class="note">UDOT’s camera list{" as of " + read if read else ""}: {n:,} cameras. UDOT does not say which are '
                  f'working. Open a highway and tap a camera to load its newest image straight from UDOT; we do not copy these. '
@@ -8865,7 +8866,8 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
         intro = (f'<p class="note">{n:,} {e(sp["listed"])}{" (" + e(sp["lists"]) + " as of " + read + ")" if read else ""}. Open a highway, then '
                  f'tap a camera: its newest image loads straight from {e(ag)}. We do not copy or read these images; {e(sp["ours"])} '
                  f'we do copy and check are listed above, with their photos below.</p>')
-    html = (f'<section class="allcams" id="all" aria-labelledby="all-h"><h2 id="all-h">Every {e(ag)} camera, by highway</h2>{intro}'
+    head = f"Every {ag} camera in service" if kind == "caltrans" else f"Every {ag} camera"  # Caltrans: in-service list only
+    html = (f'<section class="allcams" id="all" aria-labelledby="all-h"><h2 id="all-h">{e(head)}, by highway</h2>{intro}'
             f'<div class="folds allcams__folds">{out}</div></section>{ALLCAMS_JS}')
     return find, html, n
 
@@ -8906,8 +8908,9 @@ def allcams_faq_html(kind, state, sc, n_all, k, copy, tz):
          f"No. A tapped picture goes straight from {e(ag)} to your browser; we neither copy nor read it. We copy only the "
          f"{count_of(k, 'camera')} on our own pages, about every 15 minutes, and show each one’s age."),
         ("How current is this list?",
-         f"It is {e(ag)}’s own camera list: {n_all:,} {'in-service ' if kind == 'caltrans' else ''}cameras"
-         f"{' as of ' + read if read else ''}. We ask {e(ag)} for it about every {every} hours, so a camera it adds or removes "
+         (f"From WSDOT’s own camera list: its {n_all:,} cameras" if kind == "wsdot"  # the list also holds other owners' webcams
+          else f"It is {e(ag)}’s own camera list: {n_all:,} {'in-service ' if kind == 'caltrans' else ''}cameras")
+         + f"{' as of ' + read if read else ''}. We ask {e(ag)} for it about every {every} hours, so a camera it adds or removes "
          f"can take {every} hours or more to show up here."),
         ("How do I find the cameras on my drive?",
          f"Type a highway number and a place in the search box at the top{' (for example ' + e(eg) + ')' if eg else ''}, or open a highway "
@@ -8929,7 +8932,8 @@ def cams_words(state, cam_pages):
     list was built this build (Q48), else 'All 57 of our WSDOT cameras ...' (never 'every' without the list)."""
     path, n, agency = cam_pages[state]
     n_all = ALLCAMS_N.get(state)
-    return (f"Every {e(agency)} camera in {e(STATE_NAMES[state])} ({n_all:,}), by highway" if n_all
+    service = " in service" if state == "CA" else ""  # Caltrans: its in-service cameras only (3,458 of 3,644 on 12-30)
+    return (f"Every {e(agency)} camera{service} in {e(STATE_NAMES[state])} ({n_all:,}), by highway" if n_all
             else f"All {n} of our {e(agency)} cameras, by highway")
 
 

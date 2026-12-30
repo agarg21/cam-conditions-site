@@ -265,6 +265,19 @@ check('allcams__where' not in h.split("<script")[0] and "Alameda" not in h and "
 check(b.allcams_html({"d": {}, "n": 0}, {}, now, ZoneInfo("America/Los_Angeles")), ("", "", 0), "no list: nothing")
 check(b.allcams_html(None, {}, now, ZoneInfo("America/Los_Angeles")), ("", "", 0), "no copy: nothing")
 check("Roughly west to east." in html and "Roughly north to south." in html, True, "order note per highway")
+check("Every Caltrans camera in service, by highway" in html, True, "heading says the list is Caltrans's in-service cameras")
+
+# Hub and home link: Caltrans's list is its in-service cameras only (3,458 of 3,644 on 2026-12-30), so the link says so
+cp = {"CA": ("/states/california/cameras/", 79, "Caltrans"), "WA": ("/states/washington/cameras/", 57, "WSDOT")}
+was = dict(b.ALLCAMS_N)
+b.ALLCAMS_N.update({"CA": 3458, "WA": 1634})
+check((b.cams_words("CA", cp), b.cams_words("WA", cp)),
+      ("Every Caltrans camera in service in California (3,458), by highway", "Every WSDOT camera in Washington (1,634), by highway"),
+      "link words: in service for Caltrans only")
+b.ALLCAMS_N["CA"] = 0
+check(b.cams_words("CA", cp), "All 79 of our Caltrans cameras, by highway", "no full list: never 'every'")
+b.ALLCAMS_N.clear(); b.ALLCAMS_N.update(was)
+check("Caltrans cameras in service:" in find, True, "find box says in service too")
 
 print("ca_cams:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)
