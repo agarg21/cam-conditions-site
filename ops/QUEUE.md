@@ -1,5 +1,9 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
+000. **Q48 Full state camera pages: every camera in the state, found by road (OWNER D66, owner 2026-12-29 20:44 ET: understand what works for MileCheck, 'and then we should replicate that very quickly').** open, FIRST; only live defects and Q47's dated January 1 step go before it.
+   Plan: docs/plan/full-camera-pages.md. Step 1 California (Caltrans lists 3,644 cameras, 3,458 in service on 2026-12-30; our page has about 79), step 2 Ohio (new page), step 3 Washington, step 4 Utah (terms first). One state per run or two; release each as it passes. Cameras we do not collect load one at a time on tap from the agency, only where its terms allow; never Oregon. Nothing added to the archive, no new running cost.
+   Our own words and design; never copy MileCheck's text, layout, code or images.
+
 000. **Q46 Simpler pass pages (OWNER D64, owner 2026-12-28 21:46 ET: 'pick the best layout for our users / persona and release that soon').** open (pass pages live; road pages next), NEXT, before Q44, Q45 and new states; only live defects go first.
    Spec: docs/plan/pass-page-simpler.md (order, limits, made-up cases to check, release to all pass pages at once, then road pages, then the four Montana/Idaho webcam pages). No A/B test, no visitor question.
    If one run is not enough, commit the flagged template (not live) and finish next run. Do not start other queue work in between.
