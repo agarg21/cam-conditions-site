@@ -1,7 +1,7 @@
 # Next (feeds the owner's dashboard: one short plain line each, <= 5 per list; the operator keeps it current every run)
 
 ## Next up
-- Full state camera pages: California, Ohio and Washington (1,634 WSDOT cameras) built Dec 30; Utah next (terms first)
+- Full state camera pages: California, Ohio, Washington and Utah (2,097 UDOT cameras) built Dec 30; next: measure Google position for 'caltrans/ohgo/wsdot/udot cameras' 14 days after each crawl
 - Store only a sample of bare-road photos, keep all snowy ones: test mode keeps ~20% at night, ~50-70% on a stormy day; switch on after the full-day count (Dec 30)
 - Reports section with the December report: built, hidden, design and reader checks passed (Dec 30); full-month numbers after Jan 1, then the owner's OK
 - East: 7 states asked Dec 28; Virginia said yes in principle, camera agreement to sign; build whichever state gives access first

@@ -30,6 +30,7 @@ import mn_events
 import oh_ohgo
 import oh_cams
 import wa_cams
+import ut_cams
 import reports_page  # Q47: /reports/ only with CN_REPORTS=1
 import az511
 import or_incidents
@@ -8708,21 +8709,22 @@ if(!box||!q||!said||!res)return;box.hidden=false;var MAX=30,idx=null,t;
 [].forEach.call(document.querySelectorAll('a.allcams__cam'),function(a){a.setAttribute('aria-expanded','false')});
 function norm(x){return x.toLowerCase().replace(/[-\u2013.,:]/g,' ').replace(/\s+/g,' ').trim()}
 function build(){idx=[];[].forEach.call(document.querySelectorAll('.allcams__route'),function(d){var r=d.getAttribute('data-r'),nr=norm(r);
-[].forEach.call(d.querySelectorAll('.allcams__list > li'),function(li){var a=li.querySelector('a.allcams__cam'),w=li.querySelector('.allcams__where');
-idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:''))})})})}
-var K={interstate:'i',ir:'i',ca:'sr',oh:'sr'},PRE=/^(i|ir|us|sr|ca|oh|hwy|highway|route|interstate)$/;
+[].forEach.call(d.querySelectorAll('.allcams__list > li'),function(li){var a=li.querySelector('a.allcams__cam'),w=li.querySelector('.allcams__where'),o=li.querySelector('.allcams__ours');
+idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:'')+' '+(o?o.textContent:''))})})})}
+var K={interstate:'i',ir:'i',ca:'sr',oh:'sr',ut:'sr'},PRE=/^(i|ir|us|sr|ca|oh|ut|hwy|highway|route|interstate)$/;
 function onRoad(x,k,n){k=K[k]||k;return x.num===n&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)}
-function multi(w){var ws=w.split(' '),tk=[],i,g;for(i=0;i<ws.length;i++){g=ws[i].match(/^(i|ir|us|sr|ca|oh)(\d+)$/);
+function multi(w){var ws=w.split(' '),tk=[],i,g;for(i=0;i<ws.length;i++){g=ws[i].match(/^(i|ir|us|sr|ca|oh|ut)(\d+)$/);
 if(PRE.test(ws[i])&&/^\d+$/.test(ws[i+1]||'')){tk.push({k:ws[i],n:ws[i+1]});i++}else if(g)tk.push({k:g[1],n:g[2]});else if(/^\d+$/.test(ws[i]))tk.push({n:ws[i]});else tk.push({t:ws[i]})}
 return idx.filter(function(x){return tk.every(function(o){return o.n?onRoad(x,o.k,o.n):x.t.indexOf(o.t)>=0})})}
 function add(list,at){list.forEach(function(x){var li=x.li.cloneNode(true),f=li.querySelector('figure');if(f)li.removeChild(f);
 var a=li.querySelector('a.allcams__cam');a.setAttribute('aria-expanded','false');var r=document.createElement('span');r.className='allcams__road';r.textContent=x.r;li.insertBefore(r,li.firstChild);li.setAttribute('data-r',x.r);res.insertBefore(li,at||null)})}
 function run(){var w=norm(q.value);res.innerHTML='';said.textContent='';if(!w)return;if(!idx)build();
-var m=w.replace(/ /g,'').match(/^(i|ir|us|sr|ca|oh|hwy|highway|route|interstate)?(\d+)$/),hits,route=null;
-if(m){var k={interstate:'i',ir:'i',ca:'sr',oh:'sr'}[m[1]]||m[1];hits=idx.filter(function(x){return x.num===m[2]&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)});
+var m=w.replace(/ /g,'').match(/^(i|ir|us|sr|ca|oh|ut|hwy|highway|route|interstate)?(\d+)$/),hits,route=null;
+if(m){var k={interstate:'i',ir:'i',ca:'sr',oh:'sr',ut:'sr'}[m[1]]||m[1];hits=idx.filter(function(x){return x.num===m[2]&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)});
 var ds=hits.map(function(x){return x.d}).filter(function(d,i,l){return l.indexOf(d)===i});if(ds.length===1)route=ds[0]}
 if(!hits||!hits.length)hits=idx.filter(function(x){return x.t.indexOf(w)>=0});
 if(!hits.length&&w.indexOf(' ')>0)hits=multi(w);
+hits=hits.filter(function(x){return x.li.querySelector('.allcams__ours')}).concat(hits.filter(function(x){return !x.li.querySelector('.allcams__ours')}));
 var pl=document.getElementById('allcams-pages'),pg=[];if(pl&&!m&&w.length>2)[].forEach.call(pl.querySelectorAll('a'),function(a){if(norm(a.textContent).indexOf(w)>=0)pg.push(a)});
 pg.slice(0,3).forEach(function(a){var li=document.createElement('li'),r=document.createElement('span'),l=a.cloneNode(true);r.className='allcams__road';r.textContent='Our page';li.appendChild(r);l.textContent=a.textContent+': report, forecast and the photos we check';li.appendChild(l);res.appendChild(li)});
 if(!hits.length&&pg.length){said.textContent='No '+box.getAttribute('data-agency')+' camera name matches; our page:';return}
@@ -8765,8 +8767,13 @@ ALLCAMS_SPEC = {  # Q48: per agency, what the full list says (module with camera
               "narrow": "Add a city or place to narrow it (5 Tacoma).",
               "listed": "cameras on WSDOT’s public camera list (it does not say which work right now)", "lists": "its list",
               "ours": "the pass and highway cameras"},
+    "udot": {"agency": "UDOT", "find": "highway, nearby city or place", "eg": "I-15, Park City, Alta", "eg_num": "15",
+             "nomatch": "No camera matches. Try a highway number (15), a nearby city or a place name.",
+             "narrow": "Add a city or street to narrow it (15 Lehi).",
+             "listed": "cameras on UDOT’s camera list (it does not say which work right now)", "lists": "its list",
+             "ours": "the canyon and pass cameras"},
 }
-ALLCAMS_MOD = {"caltrans": ca_cams, "ohgo": oh_cams, "wsdot": wa_cams}
+ALLCAMS_MOD = {"caltrans": ca_cams, "ohgo": oh_cams, "wsdot": wa_cams, "udot": ut_cams}
 
 
 def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
@@ -8796,7 +8803,7 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
             last = rk
         rows = ""
         for c in cs:
-            if kind in ("ohgo", "wsdot"):  # no town or county in the list: the nearest city on our list, said as 'near'
+            if kind in ("ohgo", "wsdot", "udot"):  # no town or county in the list: the nearest city on our list, said as 'near'
                 where = mod.where(c)
             else:
                 k = ca_cams.county(c)  # Q48 1b: a county outside the camera's district is a wrong field, not shown
@@ -8804,11 +8811,11 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
             pages = ours.get(c["i"]) or ours_lc.get(c["i"].lower())
             on = (f'<span class="allcams__ours">Copied every 15 minutes on '
                   + ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in pages) + '</span>') if pages else ""
-            name = (mod.place(c["n"], r) if kind in ("ohgo", "wsdot") else ca_cams.place(c["n"], r, c.get("d"))) or f"{r} camera"
+            name = (mod.place(c["n"], r) if kind in ("ohgo", "wsdot", "udot") else ca_cams.place(c["n"], r, c.get("d"))) or f"{r} camera"
             rows += (f'<li><a class="allcams__cam" href="{e(c["i"])}">{e(name)}</a>'
                      f'{f"""<span class="allcams__where">{e(where)}</span>""" if where else ""}{on}</li>')
         slug = re.sub(r"[^a-z0-9]+", "-", r.lower()).strip("-")
-        note = (f'<p class="note">{"In milepost order, roughly " + way if kind == "wsdot" else "Roughly " + way}.</p>'
+        note = (f'<p class="note">{"In milepost order, roughly " + way if kind == "wsdot" or (kind == "udot" and ut_cams.by_mp(cs)) else "Roughly " + way}.</p>'
                 if way and len(cs) > 1 else "")
         out += (f'<details class="fold allcams__route" id="all-{slug}" data-r="{e(r)}"><summary class="fold__title">{shield(r) if mod.route_key(r)[0] < 3 else ""}'
                 f'<span>{e(r)}</span><span class="allcams__n">{count_of(len(cs), "camera")}</span></summary>'
@@ -8832,6 +8839,11 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
                  f'working. Open a highway and tap a camera to load its newest image straight from WSDOT; we do not copy these. '
                  f'Ferry terminal and airport cameras are at the end.</p>'
                  f'<p class="note allcams__fine">“Near” is the nearest city on our own list, not WSDOT’s. Camera image provided by WSDOT.</p>')
+    elif kind == "udot":
+        intro = (f'<p class="note">UDOT’s camera list{" as of " + read if read else ""}: {n:,} cameras. UDOT does not say which are '
+                 f'working. Open a highway and tap a camera to load its newest image straight from UDOT; we do not copy these. '
+                 f'City street cameras are at the end.</p>'
+                 f'<p class="note allcams__fine">“Near” is the nearest city on our own list, not UDOT’s.</p>')
     else:
         intro = (f'<p class="note">{n:,} {e(sp["listed"])}{" (" + e(sp["lists"]) + " as of " + read + ")" if read else ""}. Open a highway, then '
                  f'tap a camera: its newest image loads straight from {e(ag)}. We do not copy or read these images; {e(sp["ours"])} '
@@ -8995,10 +9007,14 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                 wlv, wlabel, wnote = "unknown", "No road-wide report", ""
                 said = "on " + ", ".join(e(page_of[s][0]) for s in dict.fromkeys(s for _mp, _m, sl, *_r in items for s in sl))
                 note = "No page of ours reports on this road alone; each camera links to the page that reports on its area."
+            # Utah (design review 12-30): people search the canyon, not the route: a road with one page of ours leads with it
+            row_name = f"{w[0]} ({route.replace(' ', chr(160)).replace('-', chr(8209))})" if sc.get("name_rows") and w and j + none == 1 else route
+            if row_name != route:  # the row already names the page (cycle 2: 'report: Little Cottonwood Canyon' said it twice)
+                said = f"{k} camera{'' if k == 1 else 's'}"
             index_rows += (f'<li><a class="pass-row" href="#{anchor}">{shield(route)}'
-                           f'<span class="pass-row__name">{e(route)}</span>'
+                           f'<span class="pass-row__name">{e(row_name)}</span>'
                            f'<span class="pass-row__status {LEVELS[wlv][0]}"><span class="status-mark">{e(wlabel)}</span>'
-                           f'<span class="pass-row__road">{k} camera{"" if k == 1 else "s"}; {said}</span>{note_tag(wnote)}</span>'
+                           f'<span class="pass-row__road">{said if row_name != route else f"{k} camera" + ("" if k == 1 else "s") + "; " + said}</span>{note_tag(wnote)}</span>'
                            f'<img class="pass-row__thumb" src="{items[0][1]["site_url"]}" alt="" width="112" height="84" '
                            f'loading="lazy" decoding="async"></a></li>')
             cards = "".join(statecam_fig(m, route, mp, [page_of[s][:2] for s in slugs], cap, fetched, tz, credit, info.get("owner"))
@@ -9021,7 +9037,12 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                         pg = page_of[slug][:2]
                         if pg not in ours.setdefault(cam["image"], []):
                             ours[cam["image"]].append(pg)
-                copy = {"ohgo": REPORTS.oh_cameras, "wsdot": REPORTS.wa_cameras}.get(sc["all"], REPORTS.ca_cameras)()
+                copy = {"ohgo": REPORTS.oh_cameras, "wsdot": REPORTS.wa_cameras, "udot": REPORTS.ut_cameras}.get(sc["all"], REPORTS.ca_cameras)()
+                if sc["all"] == "udot" and copy:  # UDOT renumbered its views (12-30): our pass cameras found by route + milepost
+                    ours = ut_cams.alias(ours, [(cam["image"], cam.get("route") or (passes[slug][0] if slug in passes else roads[slug])["route"],
+                                                 cam.get("mp")) for slug in page_of
+                                                for cam in (passes[slug][0] if slug in passes else roads[slug])["cams"]],
+                                         ut_cams.cameras(copy))
                 find_html, all_html, n_all = allcams_html(copy, ours, fetched, tz, kind=sc["all"],
                                                           our_pages=list(dict.fromkeys(v[:2] for v in page_of.values())))
             except Exception as ex:  # the list failing keeps the page as it was
@@ -9053,6 +9074,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
               "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{hub}"), ("Cameras", f"{BASE}{path}")])}
         odot = any(passes[s][0].get("source") == "odot-tripcheck" for s in page_of if s in passes)
+        udot = any(passes[s][0].get("source") == "udot-api" for s in page_of if s in passes)
         body = f"""
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e((sc.get("h1") if n_all else sc.get("h1_few")) or f"{credit} cameras: live {sname} road and pass webcams")}</h1>
@@ -9066,7 +9088,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, {e(sc.get("reports_where", "on each pass and road page"))}.
 A reading under an image is our own, not {e(credit)}’s; it comes from our image model alone, which shows no reading unless it is sure.
 Conditions change fast: check the official report right before you drive.</p>
-{odot_disclaimer() if odot else ""}
+{odot_disclaimer() if odot else ""}{udot_disclaimer() if udot else ""}
 """
         os.makedirs(os.path.join(SITE, path.strip("/")), exist_ok=True)
         with open(os.path.join(SITE, path.strip("/"), "index.html"), "w") as f:
@@ -10176,7 +10198,7 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>California:</strong> cameras, chain controls and lane closures from <a href="https://quickmap.dot.ca.gov/">Caltrans</a>, and Caltrans\u2019s <a href="https://roads.dot.ca.gov/">highway conditions</a> text, quoted with its time.</li>
 <li><strong>Idaho, and Teton Pass in Wyoming:</strong> cameras, road conditions, and events (crashes, closures, road work) on the Idaho passes and on the Idaho side of Teton Pass and Raynolds Pass, from the Idaho Transportation Department, via <a href="https://511.idaho.gov/">Idaho 511</a>. The Teton Pass cameras are operated by <a href="https://www.wyoroad.info/">WYDOT</a>; we don't carry WYDOT's road report, so that page links to it.</li>
 <li><strong>Montana:</strong> camera images (unmodified) and road conditions from the Montana Department of Transportation, via <a href="https://www.511mt.net/">511MT</a>, used under MDT's <a href="https://www.mdt.mt.gov/mdt/terms-of-use.aspx">terms of use</a>; also MDT's weather-station cameras on the Montana side of the summit on the Lookout Pass page.</li>
-<li><strong>Utah:</strong> camera images, road conditions, road-weather sensor readings and the list of crashes, closures and road work from the Utah Department of Transportation, via the <a href="https://www.udottraffic.utah.gov/">UDOT Traffic</a> developer API. Conditions Now is not affiliated with or endorsed by UDOT.</li>
+<li><strong>Utah:</strong> camera images (and UDOT’s list of every camera on our Utah camera page, whose images load from UDOT only when you tap one), road conditions, road-weather sensor readings and the list of crashes, closures and road work from the Utah Department of Transportation, via the <a href="https://www.udottraffic.utah.gov/">UDOT Traffic</a> developer API. Conditions Now is not affiliated with or endorsed by UDOT.</li>
 <li><strong>Iowa:</strong> camera stills and winter road-condition wording, as published, from the Iowa Department of Transportation, via <a href="https://511ia.org">511ia.org</a>, shown with Iowa DOT's written permission. Closures and incidents on the I-80 and I-35 pages: Iowa DOT / Iowa 511 open data (<a href="https://data.iowadot.gov/">data.iowadot.gov</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
 <li><strong>North Dakota:</strong> camera images and road-condition wording, as published, from the North Dakota Department of Transportation, via <a href="https://travel.dot.nd.gov/">travel.dot.nd.gov</a> and NDDOT's published data feeds. {ND_ASIS}</li>
 <li><strong>Minnesota:</strong> camera images (unmodified) and winter road-condition wording, as published, from the Minnesota Department of Transportation, via <a href="https://511mn.org/">511mn.org</a>. {MN_ASIS}</li>

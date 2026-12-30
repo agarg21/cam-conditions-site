@@ -1,5 +1,5 @@
 {
- "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12). Montana (2026-12-12): route, milepost ('mrm'), latitude and longitude from MDT's public RWIS station layer (mt.cdn.iteris-atis.com/geojson/icons/metadata/icons.rwis.geojson, what 511mt.net reads; 41/41 matched by image URL, read 2026-12-12). Ohio (2026-12-30, Q48 step 2): route, latitude and longitude of the 30 cameras we copy from config/corridors.json (OHGO's camera list); every other ODOT camera comes from OHGO's list at build time (scripts/oh_cams.py). Washington full list (2026-12-30, Q48 step 3): every camera on WSDOT's own image server from its public TravelInfoCamerasWeather layer at build time (scripts/wa_cams.py); ODOT TripCheck and other owners' webcams in that layer are not shown.",
+ "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12). Montana (2026-12-12): route, milepost ('mrm'), latitude and longitude from MDT's public RWIS station layer (mt.cdn.iteris-atis.com/geojson/icons/metadata/icons.rwis.geojson, what 511mt.net reads; 41/41 matched by image URL, read 2026-12-12). Ohio (2026-12-30, Q48 step 2): route, latitude and longitude of the 30 cameras we copy from config/corridors.json (OHGO's camera list); every other ODOT camera comes from OHGO's list at build time (scripts/oh_cams.py). Washington full list (2026-12-30, Q48 step 3): every camera on WSDOT's own image server from its public TravelInfoCamerasWeather layer at build time (scripts/wa_cams.py); ODOT TripCheck and other owners' webcams in that layer are not shown. Utah (2026-12-30, Q48 step 4): route and milepost of the cameras we copy from config/passes.json (UDOT's own titles); every other UDOT camera comes from UDOT's keyed camera list at build time (scripts/ut_cams.py).",
  "CA": {
   "slug": "california",
   "agency": "Caltrans",
@@ -1733,5 +1733,107 @@
   "title_few": "ODOT Cameras: Live Ohio Interstate Webcams",
   "h1_few": "ODOT cameras: live Ohio interstate webcams",
   "lede_all": "Every ODOT camera listed in OHGO, {n} of them: <a href='#all'>search or open a highway below</a>. We also show {k} interstate cameras on I-70, I-71 and I-75, refreshed every 15 minutes with ODOT’s closures, worst road first; last check {checked}."
+ },
+ "UT": {
+  "slug": "utah",
+  "agency": "UDOT",
+  "all": "udot",
+  "all_url": "https://www.udottraffic.utah.gov/map",
+  "all_name": "UDOT Traffic’s map",
+  "credit_full": "the Utah Department of Transportation (UDOT)",
+  "reports_words": "Official road reports and road-weather readings",
+  "title": "UDOT Cameras: All Utah Highway & Canyon Cameras",
+  "title_few": "UDOT Cameras: Live Utah Canyon & Pass Webcams",
+  "h1": "UDOT cameras: all Utah highway and canyon cameras, by road",
+  "h1_few": "UDOT cameras: live Utah canyon and pass webcams",
+  "where": "Utah canyons and passes",
+  "checked_h": "Canyons and passes we check",
+  "desc_all": "All {n} UDOT traffic cameras in Utah, by highway in order along each road, with a search by road, nearby city or place; tap one for its live image. Canyon and pass cameras ({roads}) checked every 15 minutes with UDOT’s road reports.",
+  "lede_all": "Every camera on UDOT’s camera list, {n} of them: <a href='#all'>search or open a highway below</a>. We also copy and check {k} cameras in the Cottonwood canyons and on Utah passes, worst official report first; last check {checked}.",
+  "tz": "America/Denver",
+  "routes": {
+   "SR 210": "west to east",
+   "SR 190": "west to east",
+   "I-80": "west to east",
+   "US 189": "west to east",
+   "US 6": "west to east",
+   "US 89": "west to east",
+   "US 40": "north to south"
+  },
+  "cams": {
+   "https://www.udottraffic.utah.gov/map/Cctv/178136": {
+    "route": "SR 210",
+    "mp": 12.16
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/178421": {
+    "route": "SR 210",
+    "mp": 10.95
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/178864": {
+    "route": "SR 210",
+    "mp": 9.7
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/179390": {
+    "route": "SR 190",
+    "mp": 14.53
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/179316": {
+    "route": "SR 190",
+    "mp": 12.54
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/180169": {
+    "route": "I-80",
+    "mp": 138.9
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/179362": {
+    "route": "I-80",
+    "mp": 139.24
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/180174": {
+    "route": "I-80",
+    "mp": 140.13
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/171859": {
+    "route": "I-80",
+    "mp": 138.0
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/179403": {
+    "route": "US 189",
+    "mp": 19.13
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/177619": {
+    "route": "US 189",
+    "mp": 17.87
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/172358": {
+    "route": "US 189",
+    "mp": 21.57
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/177863": {
+    "route": "US 40",
+    "mp": 34.21
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/179837": {
+    "route": "US 6",
+    "mp": 210.36
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/179736": {
+    "route": "US 6",
+    "mp": 212.15
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/179545": {
+    "route": "US 6",
+    "mp": 206.46
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/179561": {
+    "route": "US 89",
+    "mp": 489.68
+   },
+   "https://www.udottraffic.utah.gov/map/Cctv/177497": {
+    "route": "US 89",
+    "mp": 496.3
+   }
+  },
+  "name_rows": true
  }
 }

@@ -23,6 +23,7 @@ from datetime import datetime, timedelta
 import ca_cams
 import oh_cams
 import wa_cams
+import ut_cams
 import ca_roads
 import closures
 import midwest
@@ -244,6 +245,43 @@ class Reports:
             return None
         self.mem[name], self.state[name] = new, ((self.fetched, "new") if rows else (wa_cams.oldest(new) or self.fetched, "new"))
         print(f"reports: WSDOT camera list: {'answered' if rows else 'no answer, our copy'}; {new['n']} cameras")
+        return new
+
+    def ut_cameras(self, fetch=None):
+        """Every UDOT (Utah) camera (ut_cams.py, Q48 step 4): our copy while UDOT answered less than ut_cams.EVERY ago, else
+        one keyed call to UDOT's camera list (UDOT_KEY: UDOT takes it only in the URL query, so the URL is built here and
+        never printed or saved; no redirect is followed; without a key, our copy only). A failed call keeps our copy up to
+        ut_cams.KEEP_MAX and also waits ut_cams.EVERY. Returns the copy {"t", "cams", "n"} or None."""
+        name = ut_cams.NAME
+        old = _json(os.path.join(self.dir, name))
+        last = ut_cams.asked(old)
+        key = os.environ.get("UDOT_KEY", "").strip()
+        if old and old.get("cams") and ((last and self.fetched - last < ut_cams.EVERY) or (not key and not fetch)):
+            old = ut_cams.merge(None, old, max(self.fetched, last or self.fetched))
+            if old["n"]:
+                self.mem[name], self.state[name] = old, (ut_cams.oldest(old), "copy")
+                return old
+        if old and not old.get("cams") and last and self.fetched - last < ut_cams.EVERY:
+            self.mem[name], self.state[name] = None, (None, "none")  # a failed first ask also waits 6 h
+            return None
+        rows = None
+        if fetch:
+            rows = fetch("ut_cams")
+        elif key:
+            # headers make _get refuse redirects (the key is in this URL); nothing here prints the URL
+            rows = _get(ut_cams.API.format(key=urllib.request.quote(key, safe="")), ut_cams.read, {"Accept": "application/json"})[0]
+        tried = bool(fetch or key)
+        if not tried:
+            self.mem[name], self.state[name] = None, (None, "none")
+            return None
+        new = ut_cams.merge(rows, old, self.fetched, tried=True)
+        if not new["n"]:
+            new = {"cams": [], "n": 0, "asked": self.fetched.isoformat()}
+            self.mem[name], self.state[name] = new, (self.fetched, "new")  # saved so the next build waits, never shown
+            print("reports: UDOT camera list: no answer and no copy")
+            return None
+        self.mem[name], self.state[name] = new, ((self.fetched, "new") if rows else (ut_cams.oldest(new) or self.fetched, "new"))
+        print(f"reports: UDOT camera list: {'answered' if rows else 'no answer, our copy'}; {new['n']} cameras")
         return new
 
     def late(self, names):
