@@ -32,22 +32,156 @@ def route_name(r):
     return f"I-{m.group(2)}" if m.group(1) == "I" else f"{m.group(1)} {m.group(2)}"
 
 
-def place(name, route):
+ROUTE_AT = re.compile(r"^(?:I|US|SR|Rte|Route)[\s-]*\d+\b")  # a name that starts with a cross route (Q48 1b review)
+
+
+def place(name, route, d=None):
     """Caltrans's camera name without its district's codes and the route the row is listed under:
     'TV176 -- I-80 : AT LEISURE TOWN RD' -> 'At Leisure Town Rd', 'I-5 : (17) South of I-10' -> 'South of I-10',
     '(C002) SR-163 : Just South Of I-8' -> 'Just South Of I-8', '137 - SB I-5 N/O Lathrop Rd' stays but for '137 - '.
     Other words stay as Caltrans wrote them; a name that would be empty stays whole."""
     t = (name or "").strip()
-    t = re.sub(r"^(TV\s*[A-Z]?\d+\w*\s*--\s*|\(C\s*\d+\w*\)\s*|\d+\s+-\s+)", "", t)
+    t = re.sub(r"^(TV?\s*[A-Z]?\d+\w*\s*--\s*|\(C\s*\d+\w*\s*\)\s*|\d+\s+-\s+)", "", t)
     m = re.match(r"^((?:I|US|SR)-?\d+)\s*:\s*", t)
-    if m and route_name(m.group(1)) == route:
-        t = t[m.end():]
+    cut = False
+    if m and (route_name(m.group(1)) == route or _num_of(m.group(1)) == _num_of(route)):  # Caltrans's 'I-905' is our SR 905
+        t, cut = t[m.end():], True
     t = re.sub(r"^\(\d+\)\s*", "", t).strip(" -:")
     if t and not re.search(r"[a-z]", t) and len(t) > 3:  # 'AT LEISURE TOWN RD' -> 'At Leisure Town Rd'; 'SR-4' kept
-        t = " ".join(w.capitalize() if re.fullmatch(r"[A-Z]{2,}", w) and w not in ("NB", "SB", "EB", "WB") else w for w in t.split())
+        t = " ".join(w.capitalize() if re.fullmatch(r"[A-Z]{2,}", w) and w not in ("NB", "SB", "EB", "WB", "SR", "US", "NO", "SO", "EO", "WO") and w not in KEEP_CAPS else w for w in t.split())
     if re.fullmatch(r"(I|US|SR)-?\d+\w*", t) and t != (name or "").strip():  # 'I-8' left alone under SR 163 -> 'At I-8'
         t = f"At {t}"
-    return t or (name or "").strip()
+    return plain(t, route, d, cut) or t or (name or "").strip()
+
+
+WAYS = {"N": "north", "S": "south", "E": "east", "W": "west"}
+# Caltrans's own words for parts of a road, spelled out ('OC' = overcrossing on its structure lists)
+WORDS = {"OC": "overcrossing", "Oc": "overcrossing", "UC": "undercrossing", "POC": "pedestrian overcrossing",
+         "Ic": "interchange", "IC": "interchange", "Ofr": "off-ramp", "Onr": "on-ramp", "Av": "Ave", "Bl": "Blvd",
+         "OFR": "off-ramp", "CMS": "message sign", "TO": "to", "RD": "Rd", "ST": "St", "DR": "Dr", "AV": "Ave", "RWIS": "road weather station"}
+KEEP_CAPS = {"RWIS", "SFOBB", "CXXX", "PCH", "CHP", "HOV", "MLK", "PTZ", "SLO", "YBI", "CMS", "POC", "UCLA", "USC", "LAX", "SFO"}
+
+
+def _num_of(route):
+    m = re.search(r"\d+", route or "")
+    return m.group(0) if m else None
+
+
+def plain(t, route, d=None, cut=False):
+    """Caltrans's shorthand in a camera name in plain words (Q48 step 1b): 'N/O', 'Nof', 'N of' -> 'north of', 'JSO' -> 'just
+    south of', 'At Wof X' -> 'West of X'; district codes for the row's own route and county gone ('FRE-5-AT Manning Ave',
+    'Hwy 50 at Folsom_Blvd_SAC50_WB_1', 'NB 15 : JNO Mesa Rock Rd', 'E80 at ...' = eastbound 80); 'OC', 'UC', 'Ic', 'Ofr'
+    spelled out; District 11's pairs 'X_T' / 'X B' as 'X Top' / 'X Bottom' (its own spelling on other rows); words in capitals
+    in normal case. A name left starting with another route once the row's own is cut ('NB 5 : SR-163') says 'at' ('NB at
+    SR-163'), so it never reads as that other highway. Never adds a place, direction or number Caltrans did not write.
+    d: the Caltrans district (Top/Bottom only for District 11; District 12's 'A'/'B' are camera letters). cut: place()
+    already cut the row's own route."""
+    n = _num_of(route)
+    if not n:
+        return t
+    t = t.replace("_", " ")
+    t = re.sub(r"\(CXXX\)", "", t)
+    t = re.sub(r"\b(?:SAC|YOL|ED|BUT|PLA|NEV|SUT|YUB|COL|GLE)\d+\b", "", t)  # District 3's county+route codes ('SAC50')
+    t = re.sub(r"\bJCT(\d+)\b", r"Jct \1", t)
+    t = re.sub(r"\s+", " ", t).strip(" -:")
+    r = rf"(?:I|US|SR|Hwy|Rte|RTE)?\s*-?\s*{n}\b"
+    t0 = t
+    t = re.sub(rf"^(?!NB|SB|EB|WB)[A-Z]{{2,3}}[- ]{n}\s*[-:]\s*", "", t)         # 'FRE-5-', 'LA-5-', 'DN-101:', 'LAK 53:'
+    t = re.sub(rf"^(?:I|US|SR)\s*-?\s*{n}\s*(?:\(\d+\)\s*:\s*|:\s*|(?=\(\d+\)))", "", t)  # 'I- 5:', 'I -10 :', 'I 10:', 'SR-60 (490)'
+    cut = cut or t != t0
+    t = re.sub(r"^\(\d+\)\s*", "", t)                               # 'I 10: (507) ...'
+    t = re.sub(rf"^(?:Hwy|Rte|RTE)\s*{n}\s+(?=at\b|At\b)", "", t)     # 'Hwy 50 at X' -> 'at X'
+    t1 = t
+    t = re.sub(rf"^(NB|SB|EB|WB)\s+{r}(?:\s*:\s*|\s+(?=[A-Za-z(]))", r"\1 ", t)
+    if t != t1 and ROUTE_AT.match(t[3:]):  # 'NB 5 : SR-163' -> 'NB at SR-163'
+        t = t[:3] + "at " + t[3:]
+    elif cut and ROUTE_AT.match(t) and not re.search(r"\bat\b", t, re.I):  # 'I-905 : SR-11 1' -> 'At SR-11 1'
+        t = "At " + t  # 'SB I-5 S/O ...', 'NB 15 : JNO ...'; 'SB 405 / WB 105' stays
+    t = re.sub(rf"^([NSEW]){n}\s+(?:at|AT|At)\b", r"\1B at", t)       # District 4's 'E80 at ...'
+    # 'X JEO EB 1' (District 3: the camera is just east of X) -> 'Just east of X, EB 1'
+    # 'X EO EB 2' -> 'East of X, EB 2'; a bare 'X WO 1' stays (no direction of travel: its meaning is not sure)
+    m = re.fullmatch(r"(?:[Aa]t\s+)?(.+?)\s+(J?)([NSEW])O((?:\s+(?:NB|SB|EB|WB))?(?:\s*\d)?)", t)
+    if m and (m.group(2) or re.search(r"[NSEW]B", m.group(4))) and not re.search(r"\bJ?[NSEW]O\b|/O|\bof\b", m.group(1), re.I):
+        t = f"{'Just ' + WAYS[m.group(3)] if m.group(2) else WAYS[m.group(3)].capitalize()} of {m.group(1)}" + (f",{m.group(4)}" if m.group(4) else "")
+    t = re.sub(r"\bJ([NSEWnsew])[Oo]\b", lambda x: f"just {WAYS[x.group(1).upper()]} of", t)
+    t = re.sub(r"\b([NSEWnsew])\s?/\s?[Oo]\b", lambda x: f"{WAYS[x.group(1).upper()]} of", t)
+    t = re.sub(r"\b([NSEW])of\b|\b([NSEW])OF\b|\b([NSEWnsew]) (?:of|OF|Of)\b",
+               lambda x: f"{WAYS[(x.group(1) or x.group(2) or x.group(3)).upper()]} of", t)
+    t = re.sub(r"\b([NSEW])O(?= (?!NB\b|SB\b|EB\b|WB\b)[A-Z][A-Za-z]| (?:I|SR|US)-\d)", lambda x: f"{WAYS[x.group(1)]} of", t)  # 'SO Colorado Blvd'; 'WO 1' stays
+    t = re.sub(r"^(?:At|at|AT)\s+(just |Just )?(north|south|east|west) of\b", lambda x: f"{x.group(1) or ''}{x.group(2)} of", t)
+    t = re.sub(r"^(?:At|AT) At\b", "At", t)
+    t = re.sub(r"\b(north|south|east|west) of (?:of|Of|OF)\b", r"\1 of", t)  # 'At Jwo Of Clawiter Rd'
+    t = re.sub(r"^AT\b", "At", t)
+    t = re.sub(r"(?<=\S )AT\b", "at", t)
+    t = re.sub(r"\b(\d+)(ST|ND|RD|TH)\b", lambda x: x.group(1) + x.group(2).lower(), t)
+    t = re.sub(r"\b(North|South|East|West) Of\b", r"\1 of", t)
+    t = re.sub(r"\b(Just|just) (North|South|East|West) of\b", lambda x: f"{x.group(1)} {x.group(2).lower()} of", t)
+    t = re.sub(r"^(NB|SB|EB|WB) (?:(Just|just) )?(North|South|East|West|north|south|east|west) of\b",
+               lambda x: f"{x.group(1)} {'just ' if x.group(2) else ''}{x.group(3).lower()} of", t)
+    t = re.sub(r"\b(\w+)\b", lambda x: WORDS.get(x.group(1), x.group(1)) if x.start() > 0 else x.group(1), t)
+    t = re.sub(r"\b[A-Z]{3,}\b", lambda x: x.group(0) if x.group(0) in KEEP_CAPS or (len(x.group(0)) == 3 and x.group(0) not in
+               ("AVE", "HWY", "OUT", "JCT", "RTE", "END", "THE", "AND")) else x.group(0).capitalize(), t)
+    if d == 11:  # District 11 writes 'Top'/'Bottom' on other rows of the same pairs
+        t = re.sub(r"(?<=[A-Za-z0-9\.\)])(?: -)? T$", " Top", t)
+        t = re.sub(r"(?<=[A-Za-z0-9\.\)])(?: -)? B$", " Bottom", t)
+    t = re.sub(r"\s+", " ", t).strip(" -:,")
+    t = re.sub(r"(?<=[a-z0-9\.\)])\s+(NB|SB|EB|WB) ?(\d)?$", lambda x: f", {x.group(1)}" + (f" {x.group(2)}" if x.group(2) else ""), t)  # 'Jct 80 WB 1' -> 'Jct 80, WB 1'
+    t = re.sub(r",,", ",", t)
+    return t[:1].upper() + t[1:] if t else t
+
+
+# Caltrans districts and their counties (dot.ca.gov district pages; matches the counties each district's camera list gives on
+# 2026-12-30), and the counties next to each district: a camera near a district line can sit just over it. A county outside
+# both is a wrong field ('Alameda County' under Anaheim or Long Beach) and is not shown.
+DISTRICT_COUNTIES = {
+    1: {"Del Norte", "Humboldt", "Lake", "Mendocino"},
+    2: {"Lassen", "Modoc", "Plumas", "Shasta", "Siskiyou", "Tehama", "Trinity"},
+    3: {"Butte", "Colusa", "El Dorado", "Glenn", "Nevada", "Placer", "Sacramento", "Sierra", "Sutter", "Yolo", "Yuba"},
+    4: {"Alameda", "Contra Costa", "Marin", "Napa", "San Francisco", "San Mateo", "Santa Clara", "Solano", "Sonoma"},
+    5: {"Monterey", "San Benito", "San Luis Obispo", "Santa Barbara", "Santa Cruz"},
+    6: {"Fresno", "Kern", "Kings", "Madera", "Tulare"},
+    7: {"Los Angeles", "Ventura"},
+    8: {"Riverside", "San Bernardino"},
+    9: {"Inyo", "Mono", "Kern"},
+    10: {"Alpine", "Amador", "Calaveras", "Mariposa", "Merced", "San Joaquin", "Stanislaus", "Tuolumne"},
+    11: {"Imperial", "San Diego"},
+    12: {"Orange"},
+}
+NEXT_TO = {
+    1: {"Siskiyou", "Trinity", "Tehama", "Glenn", "Colusa", "Yolo", "Napa", "Sonoma"},
+    2: {"Del Norte", "Humboldt", "Mendocino", "Glenn", "Butte", "Sierra", "Yuba"},
+    3: {"Tehama", "Plumas", "Lassen", "Mendocino", "Lake", "Napa", "Solano", "Contra Costa", "San Joaquin", "Amador", "Alpine"},
+    4: {"Mendocino", "Lake", "Yolo", "Sacramento", "San Joaquin", "Stanislaus", "Merced", "San Benito", "Santa Cruz"},
+    5: {"San Mateo", "Santa Clara", "Merced", "Fresno", "Kings", "Kern", "Ventura"},
+    6: {"Merced", "Mariposa", "Mono", "Inyo", "San Benito", "Monterey", "San Luis Obispo", "Santa Barbara", "Ventura",
+        "Los Angeles", "San Bernardino"},
+    7: {"Kern", "Santa Barbara", "San Bernardino", "Orange"},
+    8: {"Inyo", "Kern", "Los Angeles", "Orange", "San Diego", "Imperial"},
+    9: {"Alpine", "Tuolumne", "Mariposa", "Madera", "Fresno", "Tulare", "San Bernardino", "Los Angeles"},
+    10: {"Sacramento", "El Dorado", "Mono", "Madera", "Fresno", "San Benito", "Santa Clara", "Alameda", "Contra Costa"},
+    11: {"Orange", "Riverside"},
+    12: {"Los Angeles", "Riverside", "San Bernardino", "San Diego"},
+}
+ROADLIKE = re.compile(r"\b(St|Ave|Av|Rd|Road|Blvd|Pkwy|Dr|Street|Onramp|Ramp)\.?$|/O\b|\b(SR|US|I)-?\d|\b(WB|EB|NB|SB)\b", re.I)
+
+
+PLACEHOLDER = re.compile(r"^(not reported|x+|n/?a|unknown)$|^Route \d|^SBD\b", re.I)
+
+
+def county(c):
+    """The row's county, or '' when it lies outside the camera's district and the counties next to it (a wrong field)."""
+    k, d = (c.get("c") or "").strip(), c.get("d")
+    if not k or d not in DISTRICT_COUNTIES:
+        return k
+    return k if k in DISTRICT_COUNTIES[d] or k in NEXT_TO[d] else ""
+
+
+def town(c):
+    """Caltrans's nearby place, or '' when it is a street or ramp rather than a town ('Metro Air Pkwy', 'W/O 16th St')."""
+    p = (c.get("p") or "").strip()
+    if (c.get("c") or "").strip() and not county(c):  # the county field is wrong: the record's town was too (review 12-30)
+        return ""
+    return "" if ROADLIKE.search(p) or PLACEHOLDER.search(p) else p
 
 
 def _num(v):

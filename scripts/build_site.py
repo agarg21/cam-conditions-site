@@ -8677,11 +8677,12 @@ def allcams_html(copy, ours, fetched, tz, our_pages=()):
             last = kind
         rows = ""
         for c in cs:
-            where = ", ".join(x for x in (c["p"], f'{c["c"]} County' if c["c"] else "") if x and x != c["n"])
+            k = ca_cams.county(c)  # Q48 1b: a county outside the camera's district is a wrong field, not shown
+            where = ", ".join(x for x in (ca_cams.town(c), f'{k} County' if k else "") if x and x != c["n"])
             pages = ours.get(c["i"])
             on = (f'<span class="allcams__ours">Copied every 15 minutes on '
                   + ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in pages) + '</span>') if pages else ""
-            name = ca_cams.place(c["n"], r) or f"{r} camera"
+            name = ca_cams.place(c["n"], r, c.get("d")) or f"{r} camera"
             rows += (f'<li><a class="allcams__cam" href="{e(c["i"])}">{e(name)}</a>'
                      f'{f"""<span class="allcams__where">{e(where)}</span>""" if where else ""}{on}</li>')
         slug = re.sub(r"[^a-z0-9]+", "-", r.lower()).strip("-")
