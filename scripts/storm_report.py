@@ -214,6 +214,22 @@ def raw_folders(api, d):
         return []
 
 
+def saved_cams(folder, slug, ncam):
+    """Q44 (sampling at save time, OWNER D61): the camera numbers of `slug` this run folder really holds, from its
+    manifest ('saved' False = offline, refused or sampled out). Without a readable manifest:
+    every camera, as before, and a missing image is counted later."""
+    try:
+        with open(hfraw.local(f"{folder}/manifest.json")) as fh:
+            m = json.load(fh)
+        cams = m.get("cams")
+        if not isinstance(cams, list):
+            raise ValueError("no cams")
+    except Exception:  # noqa: BLE001
+        return list(range(ncam))
+    return sorted({c["cam"] for c in cams if isinstance(c, dict) and c.get("pass") == slug and c.get("saved")
+                   and isinstance(c.get("cam"), int) and 0 <= c["cam"] < ncam})
+
+
 def export(w, passes, son, set_name):
     """Up to 100 images of the window, light-balanced, read images first; no model readings written."""
     from huggingface_hub import HfApi, hf_hub_download
@@ -223,7 +239,7 @@ def export(w, passes, son, set_name):
     p = passes[w["pass"]]
     ncam = len(p.get("cams", [])) or 2
     z = min(w["end"], datetime.now(timezone.utc))
-    cands = []
+    folders = []
     for d in days(w["since"], z):
         for f in raw_folders(api, d):
             hhmm = f.rsplit("/", 1)[-1]
@@ -232,9 +248,15 @@ def export(w, passes, son, set_name):
             except ValueError:
                 continue
             if w["since"] - timedelta(minutes=5) <= t <= z:
-                for c in range(ncam):
-                    cands.append({"path": f"{f}/{w['pass']}/{c}.jpg", "cam": c, "_t": t,
-                                  "light": b.bucket(b.sun_elevation(p["lat"], p["lon"], t))})
+                folders.append((f, t))
+    import concurrent.futures as cf
+    with cf.ThreadPoolExecutor(6) as ex:  # one manifest per run: only frames we stored (Q44 sampling drops most bare ones)
+        held = list(ex.map(lambda ft: saved_cams(ft[0], w["pass"], ncam), folders))
+    cands = []
+    for (f, t), cs in zip(folders, held):
+        for c in cs:
+            cands.append({"path": f"{f}/{w['pass']}/{c}.jpg", "cam": c, "_t": t,
+                          "light": b.bucket(b.sun_elevation(p["lat"], p["lon"], t))})
     read = {(r.get("c"), r["_t"].replace(second=0, microsecond=0)) for r in son}
 
     def was_read(x):
