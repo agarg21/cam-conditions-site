@@ -348,7 +348,7 @@ p, li { max-width: var(--w-read); }
 .allcams__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line); }
 .allcams__list li { max-width: none; padding: var(--s-2) 0; border-bottom: 1px solid var(--c-line); display: flex; flex-wrap: wrap; gap: 0 var(--s-3); align-items: baseline; }
 .allcams__cam { font-weight: 600; overflow-wrap: anywhere; }
-.allcams__where, .allcams__ours { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
+.allcams__where, .allcams__view, .allcams__ours { font-size: var(--t-sm); color: var(--c-asphalt-muted); }
 .allcams__ours { flex-basis: 100%; }
 .allcams__shot { flex-basis: 100%; margin: var(--s-2) 0 0; }
 .allcams__shot img { display: block; width: 100%; max-width: 320px; height: auto; border: 1px solid var(--c-line); border-radius: var(--r-photo); background: var(--c-line); }

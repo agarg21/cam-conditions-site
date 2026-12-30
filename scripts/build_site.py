@@ -17,6 +17,7 @@ from decimal import Decimal, ROUND_DOWN
 import shutil
 import time
 from datetime import datetime, timedelta, timezone
+from collections import Counter
 from zoneinfo import ZoneInfo
 
 import ca_cams
@@ -8807,7 +8808,7 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
             n_kind = sum(len(x[2]) for x in groups if mod.route_key(x[0])[0] == rk)
             out += f'<h3 class="allcams__kind">{kinds.get(rk, "Other roads")} ({n_kind:,} camera{"" if n_kind == 1 else "s"})</h3>'
             last = rk
-        rows = ""
+        items = []
         for c in cs:
             if kind in ("ohgo", "wsdot", "udot"):  # no town or county in the list: the nearest city on our list, said as 'near'
                 where = mod.where(c)
@@ -8818,8 +8819,14 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
             on = (f'<span class="allcams__ours">Copied every 15 minutes on '
                   + ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in pages) + '</span>') if pages else ""
             name = (mod.place(c["n"], r) if kind in ("ohgo", "wsdot", "udot") else ca_cams.place(c["n"], r, c.get("d"))) or f"{r} camera"
+            items.append((c, name, where, on))
+        rows, same, seen = "", Counter((nm, w) for _, nm, w, _ in items), Counter()
+        for c, name, where, on in items:
+            k = (name, where)
+            seen[k] += 1  # Q48 P3: several cameras the agency names alike on one road (WSDOT's 5 views of a signal) are told apart
+            view = (f'<span class="allcams__view">{seen[k]} of {same[k]} with this name</span>' if same[k] > 1 else "")
             rows += (f'<li><a class="allcams__cam" href="{e(c["i"])}">{e(name)}</a>'
-                     f'{f"""<span class="allcams__where">{e(where)}</span>""" if where else ""}{on}</li>')
+                     f'{f"""<span class="allcams__where">{e(where)}</span>""" if where else ""}{view}{on}</li>')
         slug = re.sub(r"[^a-z0-9]+", "-", r.lower()).strip("-")
         note = (f'<p class="note">{"In milepost order, roughly " + way if kind == "wsdot" or (kind == "udot" and ut_cams.by_mp(cs)) else "Roughly " + way}.</p>'
                 if way and len(cs) > 1 else "")
