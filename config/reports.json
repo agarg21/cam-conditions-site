@@ -1,5 +1,5 @@
 {
- "_note": "Q47 Reports section (OWNER D65). Built only with CN_REPORTS=1 (scripts/reports_page.py). Figures come from 'data' and the .md beside it; leave_out = closures not shown, each with its reason (matched by pass and the start of 'from'). settled = closures once listed in leave_out whose place is now settled from the agency's own words (kept, counted).",
+ "_note": "Q47 Reports section (OWNER D65). Built only with CN_REPORTS=1 (scripts/reports_page.py). Figures come from 'data' and the .md beside it; leave_out = closures not shown, each with its reason (matched by pass and 'from', the closure's first check as a full UTC minute like 2026-12-21T11:54; optional 'to', also a full minute, leaves out every closure of that pass starting from 'from' to 'to'; reports_page.leave_out_hit()). settled = closures once listed in leave_out whose place is now settled from the agency's own words (kept, counted).",
  "month": "2026-12",
  "slug": "mountain-passes-december-2026",
  "data": "docs/research/month-2026-12.json",

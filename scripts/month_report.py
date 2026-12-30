@@ -19,6 +19,7 @@ from datetime import date, datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import drift  # noqa: E402
 import bakeoff as b  # noqa: E402
+import reports_page as rp  # noqa: E402  (stdlib-only: the leave_out rule the report page uses too)
 
 GAP = timedelta(minutes=45)
 CHAIN = re.compile(r"chain|traction|\bR-?[123]\b", re.I)
@@ -62,12 +63,15 @@ def closure_runs(v):
 def tally(v, left_out=()):
     """One pass's checks (sorted by time) -> hours per state, episodes (times each began) and closures.
     A closure miles away counts as 'closed_away', never 'closed': the pass's own closed hours are only closures at the pass.
-    left_out = start times ('2026-12-21T11:54', a prefix of the first check's ISO time) of closures config/reports.json leaves
-    out (our misreads, a conditional closure): their checks count as 'closed_out', never 'closed' (marked "left_out")."""
+    left_out = this pass's config/reports.json leave_out entries ({"from": '2026-12-21T11:54'[, "to": ...]}, or the bare 'from'
+    minute) of closures the report leaves out (our misreads, a conditional closure): their checks count as 'closed_out', never
+    'closed' (marked "left_out"). One rule with the page: reports_page.leave_out_hit(); 'to' also catches a misread split in two."""
+    left_out = [x if isinstance(x, dict) else {"from": x} for x in left_out]
+    rp.check_leave_out([{"pass": "?", "why": "-", **x} for x in left_out])  # full minutes only (a prefix matched too much)
     shut = closure_runs(v)
     out_i = set()
     for x in shut:
-        if any(x["a"].isoformat().startswith(s) for s in left_out):  # a misread can be 'miles away' too (Stage Road 12-21)
+        if any(rp.leave_out_hit(o, x["a"].astimezone(timezone.utc).isoformat()) for o in left_out):  # a misread can be 'miles away' too (Stage Road 12-21)
             x["out"] = True
             out_i.update(x["i"])
     h, ep, prev = Counter(), Counter(), {}
@@ -93,6 +97,13 @@ def tally(v, left_out=()):
     return h, ep, shut
 
 
+def unmatched(entries, closures):
+    """config leave_out entries that name no closure in this month's data (closures: pass -> closure_runs()): they leave
+    nothing out, so the report says so instead of silently counting the closure they meant (a mistyped minute)."""
+    return [x for x in entries if not any(rp.leave_out_hit(x, c["a"].astimezone(timezone.utc).isoformat())
+                                          for c in closures.get(x["pass"], []))]
+
+
 def main():
     req = json.load(open(os.path.join(drift.ROOT, "ops", "month-request.json")))
     y, m = map(int, req["month"].split("-"))
@@ -103,8 +114,9 @@ def main():
     cfg = json.load(open(os.path.join(drift.ROOT, "config", "passes.json")))
     plist = cfg if isinstance(cfg, list) else next(v for v in cfg.values() if isinstance(v, list) and v and "slug" in v[0])
     P = {p["slug"]: p for p in plist}
-    rp = os.path.join(drift.ROOT, "config", "reports.json")  # closures the report leaves out, each with its reason (Q47)
-    OUT = json.load(open(rp)).get("leave_out", []) if os.path.exists(rp) else []
+    rpath = os.path.join(drift.ROOT, "config", "reports.json")  # closures the report leaves out, each with its reason (Q47)
+    OUT = json.load(open(rpath)).get("leave_out", []) if os.path.exists(rpath) else []
+    rp.check_leave_out(OUT)  # a 'from' shorter than a minute, or no reason: stop before counting anything
     st, seen = defaultdict(list), set()
     for d in ds:
         for r in drift.rows(os.path.join(drift.HDIR, f"{d}.jsonl")):
@@ -122,11 +134,11 @@ def main():
             up = drift.up_time(r)
             if up:
                 age_by_state[P.get(p, {}).get("state")].append(max(0, hrs(r["_t"] - up)))
-        h, ep, shut = tally(v, [x["from"] for x in OUT if x["pass"] == p])
+        h, ep, shut = tally(v, [x for x in OUT if x["pass"] == p])
         closures[p] = shut
         out[p] = {"state": P.get(p, {}).get("state"), "name": P.get(p, {}).get("name"), "route": P.get(p, {}).get("route"), "checks": len(v),
                   "first": v[0]["t"], "hours": {k: round(x, 1) for k, x in h.items()}, "episodes": {k: ep[k] for k in ("closed", "closed_away", "closed_out", "chains", "must", "snowice")},
-                  "closures": [{"from": x["a"].isoformat(), "last_seen": x["z"].isoformat(), "hours": round(hrs(x["z"] - x["a"]), 1), "said": x["w"],
+                  "closures": [{"from": x["a"].astimezone(timezone.utc).isoformat(), "last_seen": x["z"].astimezone(timezone.utc).isoformat(), "hours": round(hrs(x["z"] - x["a"]), 1), "said": x["w"],
                                 "away": x["away"], "left_out": x["out"]} for x in shut]}
     # camera v report
     cam = {"by_state": defaultdict(Counter), "by_pass": defaultdict(Counter), "runs": Counter()}
@@ -165,6 +177,15 @@ def main():
         h = x["hours"]
         L.append(f"| {p} | {x['state']} | {x['first'][:10]} | {h.get('seen', 0):.0f} | {h.get('closed', 0):.1f} ({x['episodes']['closed']}) | {h.get('closed_away', 0):.1f} ({x['episodes']['closed_away']}) | {h.get('chains', 0):.0f} | {h.get('must', 0):.1f} ({x['episodes']['must']}) | {h.get('snowice', 0):.0f} | {h.get('caution', 0):.0f} | {h.get('clear', 0):.0f} | {h.get('unknown', 0):.0f} |")
     L += ["", "## Closures seen (UTC; first to last check that said it)", ""] + [f"- {p}: {x['a']:%m-%d %H:%M} to {x['z']:%m-%d %H:%M} ({hrs(x['z'] - x['a']):.1f} h{', miles from the pass: not counted as closed' if x['away'] else ', left out by config/reports.json: not counted as closed' if x['out'] else ''}): {'; '.join(map(str, x['w']))}" for p, s in closures.items() for x in s]
+    miss = unmatched(OUT, closures)
+    if miss:  # a config line that names no closure leaves nothing out: say so, never silently (Q47 P3 12-30)
+        L += ["", "Left out by config/reports.json but matching no closure in this data (nothing left out for these): "
+              + "; ".join(f"{x['pass']} from {x['from']}" + (f" to {x['to']}" if x.get("to") else "") for x in miss)]
+        print("WARNING leave_out matched no closure:", ", ".join(f"{x['pass']} {x['from']}" for x in miss))
+    for x in OUT:  # a 'to' window could also catch a real closure: say how many it left out, so a reader can check them
+        if x.get("to"):
+            n = sum(rp.leave_out_hit(x, c["a"].astimezone(timezone.utc).isoformat()) for c in closures.get(x["pass"], []))
+            L += ["", f"Left out by one config/reports.json window ({x['pass']} {x['from']} to {x['to']}): {n} closures."]
     L += ["", f"Calendar hours in the window: {span:.0f}.", "", "## Age of the official report at each check (hours since its own update time)", "", "| state | checks with a time | median | 75% | 90% | over 6 h | over 12 h |", "|---|---:|---:|---:|---:|---:|---:|"]
     for s, v in sorted(age_by_state.items(), key=lambda q: str(q[0])):
         v.sort(); n = len(v)

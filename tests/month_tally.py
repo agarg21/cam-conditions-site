@@ -78,5 +78,34 @@ check(not shut4[0]["out"] and abs(h4["closed_away"] - 0.25) < 1e-9, "unlisted mi
 import reports_page  # noqa: E402
 check(m.MILES_AWAY.pattern == reports_page.MILES_AWAY.pattern, "one MILES_AWAY pattern")
 
+# Q47 P3 (2026-12-30): one leave_out rule with the page (reports_page.leave_out_hit): a full UTC minute, optional 'to'.
+# A misread our checks split in two (gap over 2 h): 'from' alone leaves out only the first piece; with 'to' both pieces.
+split = rows((0, "closed", "Closed"), (15, "closed", "Closed"), (180, "closed", "Closed"), (195, "clear", "Open"))
+h5, _, s5 = m.tally(split, [{"from": "2026-12-21T10:00"}])
+check(len(s5) == 2 and s5[0]["out"] and not s5[1]["out"] and abs(h5["closed"] - 0.25) < 1e-9, f"'from' alone: first piece only {dict(h5)}")
+h6, _, s6 = m.tally(split, [{"from": "2026-12-21T10:00", "to": "2026-12-21T13:00"}])
+check(all(x["out"] for x in s6) and h6.get("closed", 0) == 0 and abs(h6["closed_out"] - 1.25) < 1e-9, f"'to' leaves out both pieces {dict(h6)}")
+h7, _, s7 = m.tally(split, [{"from": "2026-12-21T10:00", "to": "2026-12-21T12:59"}])
+check(s7[0]["out"] and not s7[1]["out"], "'to' is inclusive by the minute: a piece starting after it is kept")
+# a prefix shorter than a minute ('2026-12-21T1') used to match every closure from 10:00 to 19:59: refused now
+for badfrom in ("2026-12-21T1", "2026-12-21", "2026-12-21T10:0"):
+    try:
+        m.tally(split, [badfrom])
+        check(False, f"from {badfrom!r} accepted")
+    except ValueError:
+        pass
+try:
+    m.tally(split, [{"from": "2026-12-21T13:00", "to": "2026-12-21T10:00"}])
+    check(False, "'to' before 'from' accepted")
+except ValueError:
+    pass
+# a minute off matches nothing (no silent near-match), and unmatched() names that entry for the report
+h8, _, s8 = m.tally(split, ["2026-12-21T10:01"])
+check(not any(x["out"] for x in s8) and abs(h8["closed"] - 1.25) < 1e-9, "a minute off leaves nothing out")
+ents = [{"pass": "a", "from": "2026-12-21T10:00", "why": "x"}, {"pass": "a", "from": "2026-12-21T10:01", "why": "y"},
+        {"pass": "b", "from": "2026-12-21T10:00", "why": "z"}]
+miss = m.unmatched(ents, {"a": m.closure_runs(split)})
+check([x["why"] for x in miss] == ["y", "z"], f"unmatched names the mistyped minute and the pass with no data {miss}")
+
 print("month_tally:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)

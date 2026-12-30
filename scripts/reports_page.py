@@ -33,7 +33,34 @@ def on():
 
 def load_config():
     with open(os.path.join(ROOT, "config", "reports.json")) as f:
-        return json.load(f)
+        cfg = json.load(f)
+    check_leave_out(cfg.get("leave_out", []))
+    return cfg
+
+
+MINUTE = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d")  # a full UTC minute, '2026-12-21T11:54'
+
+
+def check_leave_out(entries):
+    """config/reports.json leave_out entries name a closure by its first check's UTC minute ('from'); 'to', when given, leaves
+    out every closure of that pass that starts from 'from' to 'to' (one misread our checks split in two, e.g. by a gap over 2 h).
+    A shorter 'from' ('2026-12-21T1') would match every closure that hour or day, and an entry without a reason can't be
+    shown: both refused (ValueError), so month_report.py and this page never disagree on what was left out (Q47 P3 12-30)."""
+    for x in entries:
+        for k in ("from", "to"):
+            if k in x and not MINUTE.fullmatch(str(x[k])):
+                raise ValueError(f"reports.json leave_out {x.get('pass')}: '{k}' must be a full UTC minute like 2026-12-21T11:54, not {x[k]!r}")
+        if "from" not in x or not x.get("pass") or not str(x.get("why") or "").strip():
+            raise ValueError(f"reports.json leave_out entry needs pass, from and why: {x!r}")
+        if "to" in x and x["to"] < x["from"]:
+            raise ValueError(f"reports.json leave_out {x['pass']}: 'to' {x['to']} is before 'from' {x['from']}")
+
+
+def leave_out_hit(x, start):
+    """Does leave_out entry x name the closure whose first check was at start (ISO UTC, '2026-12-21T11:54:58+00:00')?
+    The one rule month_report.tally() and this page both use."""
+    m = str(start)[:16]
+    return x["from"] <= m <= x["to"] if x.get("to") else m == x["from"]
 
 
 def md_meta(md_text):
@@ -111,10 +138,16 @@ def closed_all(r):
 
 
 def left_out(cfg, slug, c):
-    for x in cfg.get("leave_out", []):
-        if x["pass"] == slug and c["from"].startswith(x["from"]):
-            return x["why"]
-    return None
+    """The reason config/reports.json gives for leaving closure c out, else None. A file month_report.py marked ("left_out")
+    decides by its mark, so the hours and the closure list come from one record; a marked closure the config no longer names
+    means the data is older than the config: refused (ValueError), re-run the month report."""
+    why = next((x["why"] for x in cfg.get("leave_out", []) if x["pass"] == slug and leave_out_hit(x, c["from"])), None)
+    if "left_out" not in c:
+        return why
+    if c["left_out"] != bool(why):
+        raise ValueError(f"{slug} closure from {c['from']}: month data says left_out={c['left_out']}, reports.json says "
+                         f"{'left out' if why else 'kept'}; re-run scripts/month_report.py")
+    return why
 
 
 def no_chain_states(data):

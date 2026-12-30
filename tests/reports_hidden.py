@@ -95,7 +95,7 @@ fake = {
     "late": mk("UT", {"seen": 20, "snowice": 20}, first="2026-12-25T00:00:00+00:00"),
     "dark": mk("WY", {"seen": 100, "unknown": 100}),
 }
-cfg = {"month": "2026-12", "slug": "x", "leave_out": [{"pass": "c", "from": "2026-12-07T10", "why": "place unsure"}]}
+cfg = {"month": "2026-12", "slug": "x", "leave_out": [{"pass": "c", "from": "2026-12-07T10:00", "why": "place unsure"}]}
 names = {"WA": "Washington", "OR": "Oregon", "UT": "Utah", "WY": "Wyoming"}
 f = r.figures(fake, cfg, "", names)
 check(sorted(f["full"]) == ["a", "b", "c"], f"full month: {sorted(f['full'])}")
@@ -179,6 +179,38 @@ check(rc["OR Pass"][c_at] in ("", "1") and "5" in [x.split(",")[r.CSV_COLS.index
       "CSV: left-out hours in their own column")
 bm = r.page_body(cfg, r.figures(mk_c, cfg, "", names), names, lambda x: "")
 check("1 closure left out" in bm and "place unsure" in bm, "left-out closures in a fold with their reasons")
+
+# Q47 P3 (2026-12-30): leave_out entries are full UTC minutes with a reason; the month file's mark and the config must agree.
+for bad_e in ({"pass": "c", "from": "2026-12-07T10", "why": "w"}, {"pass": "c", "from": "2026-12-07T10:00"},
+              {"pass": "c", "from": "2026-12-07T10:00", "to": "2026-12-07", "why": "w"}):
+    try:
+        r.check_leave_out([bad_e])
+        check(False, f"leave_out entry accepted: {bad_e}")
+    except ValueError:
+        pass
+wide = {"leave_out": [{"pass": "c", "from": "2026-12-07T10:00", "to": "2026-12-07T20:00", "why": "split misread"}]}
+check(r.left_out(wide, "c", {"from": "2026-12-07T13:05:00+00:00"}) == "split misread"
+      and r.left_out(wide, "c", {"from": "2026-12-07T20:01:00+00:00"}) is None, "'to' window by the minute (unmarked file)")
+try:
+    r.left_out(cfg, "c", {"from": "2026-12-09T10:00:00+00:00", "left_out": True})
+    check(False, "a marked left-out closure the config does not name was shown as kept or left out")
+except ValueError:
+    pass
+try:
+    r.left_out(cfg, "c", {"from": "2026-12-07T10:00:00+00:00", "left_out": False})
+    check(False, "a config line the month file did not apply was shown as left out")
+except ValueError:
+    pass
+# the repo's own config and month file agree (every leave_out names a closure, every mark matches the config)
+real = r.load_config()
+with open(os.path.join(r.ROOT, real["data"])) as fh:
+    rdata = json.load(fh)
+for x in real.get("leave_out", []):
+    check(any(r.leave_out_hit(x, c["from"]) and c.get("left_out") for c in rdata.get(x["pass"], {}).get("closures", [])),
+          f"reports.json leave_out {x['pass']} {x['from']} matches a left-out closure in {real['data']}")
+for slug, rr in rdata.items():
+    for c in rr.get("closures", []):
+        r.left_out(real, slug, c)  # raises on disagreement
 
 print("reports_hidden:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)
