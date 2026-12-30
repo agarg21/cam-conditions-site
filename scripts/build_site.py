@@ -8853,6 +8853,53 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
     return find, html, n
 
 
+def allcams_faq_html(kind, state, sc, n_all, k, copy, tz):
+    """Q48 plan item 5 (docs/plan/full-camera-pages.md): short questions and answers in our own words under a full camera
+    list. Facts only from the agency's own list (its size and time) or from what this page itself does; links go to the
+    agency's own map and reports. Returns '' without a full list."""
+    if not n_all or kind not in ALLCAMS_SPEC:
+        return ""
+    mod, sp = ALLCAMS_MOD[kind], ALLCAMS_SPEC[kind]
+    ag = sp["agency"]
+    t = mod.oldest(copy)
+    read = t.astimezone(tz).strftime("%b %-d, %-I:%M %p %Z") if t else ""
+    every = int(getattr(mod, "EVERY", timedelta(hours=6)).total_seconds() // 3600)
+    map_name, map_url = sc.get("all_name") or DOT_NAMES[state][0], sc["all_url"]
+    rep_name, rep_url = DOT_NAMES[state]
+    rep_name = {"wsdot": "WSDOT’s mountain pass reports", "udot": "UDOT Traffic", "ohgo": "ODOT’s OHGO site"}.get(kind, rep_name)  # link text, not just 'WSDOT'
+    rw = sc.get("reports_words") or "Official reports and chain controls"
+    rw = "the official report" if "chain" in rw else rw[0].lower() + rw[1:]  # chains already named once in the answer
+    board = sc.get("checked_h", "Mountain passes and highways we check")
+    chains = kind in ("caltrans", "wsdot")  # Caltrans chain controls, WSDOT pass chain rules; Ohio/Utah pages show neither
+    eg = (re.search(r"\(([^)]+)\)", sp["narrow"]) or [None, ""])[1]
+    work = ("we list only the cameras Caltrans marks as in service, but one can still be down" if kind == "caltrans"
+            else f"{ag}’s list does not say which cameras work right now")
+    qa = [
+        (f"Are the {ag} cameras here live video?",
+         f"No. Tapping a camera here shows a still picture: the newest one {e(ag)} has for that camera. It can be old, so check "
+         f"the time printed on it, if there is one. To see the cameras on a map, use <a href=\"{e(map_url)}\">{e(map_name)}</a>."),
+        (f"Can a camera tell me if the road is closed{' or chains are required' if chains else ''}?",
+         f"Not on its own: a picture shows one spot at one moment. Closures{(' and chain controls' if kind == 'caltrans' else ' and chain rules') if chains else ''} come from "
+         f"{e(ag)}: see <a href=\"{e(rep_url)}\">{e(rep_name)}</a>. Our pages under <a href=\"#roads\">{e(board)}</a> show "
+         f"{e(rw)} next to their cameras."),
+        ("Why does a camera show no picture?",
+         f"When {e(ag)} sends no image for a camera you tap, we say so under the row instead of showing anything else. "
+         f"{e(work[0].upper() + work[1:])}. Try a camera nearby on the same road."),
+        ("Do you keep copies of these pictures?",
+         f"No. A tapped picture goes straight from {e(ag)} to your browser; we neither copy nor read it. We copy only the "
+         f"{count_of(k, 'camera')} on our own pages, about every 15 minutes, and show each one’s age."),
+        ("How current is this list?",
+         f"It is {e(ag)}’s own camera list: {n_all:,} {'in-service ' if kind == 'caltrans' else ''}cameras"
+         f"{' as of ' + read if read else ''}. We ask {e(ag)} for it about every {every} hours, so a camera it adds or removes "
+         f"can take {every} hours or more to show up here."),
+        ("How do I find the cameras on my drive?",
+         f"Type a highway number and a place in the search box at the top{' (for example ' + e(eg) + ')' if eg else ''}, or open a highway "
+         f"in the list: its cameras run roughly in order along the road."),
+    ]
+    body = "".join(f"<h3>{e(q)}</h3><p>{a}</p>" for q, a in qa)
+    return f'<section class="allcams__faq" id="questions" aria-labelledby="questions-h"><h2 id="questions-h">Questions about {e(ag)} cameras</h2>{body}</section>'
+
+
 def oh_cams_words(cam_pages):
     """The link text to the Ohio camera page: 'every' only when its full ODOT list was built (Q48 review 12-30)."""
     n_all = ALLCAMS_N.get("OH")
@@ -9054,6 +9101,12 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         except Exception as ex:  # the box failing keeps the page as it was
             print(f"snow now box failed for {state}: {type(ex).__name__}: {ex}")
         ALLCAMS_N[state] = n_all
+        faq_html = ""
+        if n_all:  # Q48 plan item 5; a failure keeps the page without it
+            try:
+                faq_html = allcams_faq_html(sc["all"], state, sc, n_all, n, copy, tz)
+            except Exception as ex:
+                print(f"camera questions failed for {state}: {type(ex).__name__}: {ex}")
         if not n_all:  # no full list above them: the route photo headings stay h2
             sections = re.sub(r'<h3 id="([^"]+)">(.*?)</h3>', r'<h2 id="\1">\2</h2>', sections)
         title = f'{sc["title"] if n_all else sc.get("title_few", sc["title"])} | Conditions Now'  # no full list: never 'every'
@@ -9082,7 +9135,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 {(find_html + snow_html) if snow_html.startswith('<p class="note snownow"') else snow_html + find_html}{f'<h2>{e(sc.get("checked_h", "Mountain passes and highways we check"))}</h2>' if n_all else ""}{(lambda t: f'<p class="note">{t.strip()}</p>' if t.strip() else "")(("" if n_all else f'These are the cameras on our {e(sname)} {"road" if sc.get("where") else "pass and road"} pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.') + ((f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""))}
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {all_html}
-{f'<h2 class="allcams__photos">Photos from the cameras we check</h2>' if n_all else ""}{sections}
+{faq_html}{f'<h2 class="allcams__photos">Photos from the cameras we check</h2>' if n_all else ""}{sections}
 <h2>Where this comes from</h2>
 <p>{f"{e(OWN_CREDIT[credit][0])}. We copy each camera about every 15 minutes" if credit in OWN_CREDIT else f"Camera images from {e(sc.get('credit_full') or credit)}, copied about every 15 minutes"}; each image shows {e(credit)}’s own time, and images more than {OLD_IMG_MIN} minutes old are greyed.
 {e(sc.get("reports_words") or "Official reports and chain controls")} from <a href="{DOT_NAMES[state][1]}">{e(DOT_NAMES[state][0])}</a>, {e(sc.get("reports_where", "on each pass and road page"))}.

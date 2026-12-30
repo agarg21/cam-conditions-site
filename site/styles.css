@@ -359,3 +359,7 @@ p, li { max-width: var(--w-read); }
 .allcams__more { font: 600 var(--t-sm)/1.3 var(--f-body); padding: var(--s-2) var(--s-3); border: 1px solid var(--c-line); border-radius: var(--r-photo); background: transparent; color: var(--c-asphalt); cursor: pointer; }
 .allcams__cam { display: inline-block; padding: var(--s-1) 0; }
 .allcams__road { font: 700 var(--t-sm)/1.3 var(--f-display); color: var(--c-asphalt); }
+/* Q48 plan item 5: questions under a full camera list */
+.allcams__faq { max-width: 48rem; }
+.allcams__faq h3 { margin: var(--s-5) 0 var(--s-1); font-size: var(--t-base); }
+.allcams__faq p { margin: 0; }

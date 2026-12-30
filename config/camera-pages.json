@@ -1287,7 +1287,7 @@
   "title_few": "WSDOT Cameras: Live Washington Road & Pass Webcams",
   "h1": "WSDOT cameras: all Washington highway and pass cameras, by road",
   "h1_few": "WSDOT cameras: live Washington road and pass webcams",
-  "desc_all": "All {n} WSDOT traffic cameras in Washington, by highway in milepost order, with a search by road, nearby city or place; tap one for its live image. Pass cameras ({roads}) checked every 15 minutes with WSDOT’s pass reports.",
+  "desc_all": "All {n} WSDOT traffic cameras in Washington, by highway in milepost order, with a search by road, nearby city or place; tap one for its newest image. Pass cameras ({roads}) checked every 15 minutes with WSDOT’s pass reports.",
   "lede_all": "Every camera on WSDOT’s public camera list, {n} of them: <a href='#all'>search or open a highway below</a>. We also copy and check {k} cameras on passes and highways, worst official report first; last check {checked}."
  },
  "MT": {
@@ -1565,7 +1565,7 @@
   "where": "Ohio interstates",
   "checked_h": "Interstates we check",
   "every_words": "listed in OHGO",
-  "desc_all": "All {n} ODOT traffic cameras in Ohio (OHGO), by highway, with a search by road or nearby city; tap one for its live image. Interstate cameras ({roads}) refreshed every 15 minutes.",
+  "desc_all": "All {n} ODOT traffic cameras in Ohio (OHGO), by highway, with a search by road or nearby city; tap one for its newest image. Interstate cameras ({roads}) refreshed every 15 minutes.",
   "routes": {
    "I-70": "west to east",
    "I-71": "south to north",
@@ -1748,7 +1748,7 @@
   "h1_few": "UDOT cameras: live Utah canyon and pass webcams",
   "where": "Utah canyons and passes",
   "checked_h": "Canyons and passes we check",
-  "desc_all": "All {n} UDOT traffic cameras in Utah, by highway in order along each road, with a search by road, nearby city or place; tap one for its live image. Canyon and pass cameras ({roads}) checked every 15 minutes with UDOT’s road reports.",
+  "desc_all": "All {n} UDOT traffic cameras in Utah, by highway in order along each road, with a search by road, nearby city or place; tap one for its newest image. Canyon and pass cameras ({roads}) checked every 15 minutes with UDOT’s road reports.",
   "lede_all": "Every camera on UDOT’s camera list, {n} of them: <a href='#all'>search or open a highway below</a>. We also copy and check {k} cameras in the Cottonwood canyons and on Utah passes, worst official report first; last check {checked}.",
   "tz": "America/Denver",
   "routes": {
