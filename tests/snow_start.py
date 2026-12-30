@@ -185,5 +185,19 @@ g26["grid"]["iceAccumulation"]["values"][3]["value"] = 1.0
 o26 = b.outlook(g26, P["elev_ft"], NOW, TZ)
 check("snow and ice amounts: both named", pop_lines(o26) == ["Chance of rain or snow: under 10%, though NWS\u2019s amounts show snow and ice."], o26)
 
+# Q46 P3 (reviewer 2026-12-30): nor 'Dry' beside a slight chance of snow or rain with no amount, or beside blowing snow
+o27 = b.outlook(low_pop(nws([0] * 40, wx=[(3, 2, "snow", "slight_chance")])), P["elev_ft"], NOW, TZ)
+check("slight chance of snow, no amount: no 'Dry'", pop_lines(o27) == ["Chance of rain or snow: under 10%."], o27)
+check("slight chance of snow, no amount: label as before", o27[0] == "Little or no new snow forecast", o27[0])
+o28 = b.outlook(low_pop(nws([0] * 40, wx=[(3, 4, "blowing_snow", "patchy")])), P["elev_ft"], NOW, TZ)
+check("blowing snow named: no 'Dry'", pop_lines(o28) == ["Chance of rain or snow: under 10%."]
+      and o28[0].startswith("Patchy blowing snow"), o28)
+o29 = b.outlook(low_pop(nws([0] * 40, wx=[(3, 2, "rain_showers", "slight_chance")])), P["elev_ft"], NOW, TZ)
+check("slight chance of rain showers: no 'Dry'", pop_lines(o29) == ["Chance of rain or snow: under 10%."], o29)
+o30 = b.outlook(low_pop(nws([0] * 40, wx=[(3, 2, "snow", "slight_chance")]), pct=20), P["elev_ft"], NOW, TZ)
+check("slight chance of snow at 20%: unchanged", pop_lines(o30) == ["Chance of rain or snow: up to 20%."], o30)
+o31 = b.outlook(low_pop(nws([0] * 40, wx=[(3, 4, "fog", "areas"), (8, 2, "freezing_fog", "patchy")])), P["elev_ft"], NOW, TZ)
+check("fog and freezing fog only: 'Dry' as before", pop_lines(o31) == ["Dry: chance of rain or snow under 10%."], o31)
+
 print("FAILED" if fails else "all ok", f"({fails} failing)")
 sys.exit(1 if fails else 0)

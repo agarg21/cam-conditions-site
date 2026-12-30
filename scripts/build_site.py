@@ -3841,6 +3841,9 @@ def outlook(nws, elev_ft, now, tz, place="the pass", there="at the top"):
 # blowing-snow ones can head the card when there is no alert and no measurable snow; plain fog is only a line.
 HAZARDS = (("freezing_rain", "freezing rain"), ("freezing_drizzle", "freezing drizzle"), ("sleet", "sleet"),
            ("freezing_fog", "freezing fog"), ("blowing_snow", "blowing snow"), ("fog", "fog"))
+# NWS weather-layer kinds that make 'Dry' wrong on the 12-hour card (Q46 P3): everything that falls, and blowing snow
+NOT_DRY = frozenset({"snow", "snow_showers", "rain", "rain_showers", "drizzle", "freezing_rain", "freezing_drizzle", "sleet",
+                     "thunderstorms", "hail", "ice_crystals", "freezing_spray", "blowing_snow"})
 COVERAGE = ("slight_chance", "isolated", "patchy", "chance", "scattered", "areas", "likely", "numerous", "widespread", "definite")
 
 
@@ -4086,7 +4089,10 @@ def outlook_numbers(nws, elev_ft, now, tz, place, there):
     # Q46 P3 (Raynolds, 2026-12-29: '... new snow possible tonight, starting around 11 PM' over 'Dry: chance of rain or snow
     # under 10%'): NWS's amounts and its hourly chance can disagree. Never 'Dry' on a card that names snow, ice or freezing
     # rain, drizzle or sleet in these hours; both NWS numbers stay, the mismatch said once.
-    falling = bool(amounts) or bool({"freezing_rain", "freezing_drizzle", "sleet"} & set(kinds or ()))
+    # Q46 P3 (reviewer 2026-12-30): nor beside a slight chance of snow or rain with no amount ('Little or no new snow
+    # forecast' over 'Dry'), nor beside blowing snow (not falling, but snow on the road): any of NWS's precipitation kinds or
+    # blowing snow in these hours drops 'Dry'; fog alone keeps it.
+    falling = bool(amounts) or bool(NOT_DRY & set(kinds or ()))
     pop_line = (f"Chance of rain or snow: up to {p_max}%." if p_max >= 10 else
                 "Dry: chance of rain or snow under 10%." if not falling else
                 f"Chance of rain or snow: under 10%, though NWS’s amounts show {amounts}." if amounts else
