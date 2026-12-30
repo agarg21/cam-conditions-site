@@ -60,8 +60,8 @@ check(not m.away({"lv": "closed", "lb": "Closed westbound"}) and not m.away({"lv
 h, ep, shut = m.tally(rows((0, "closed", "Closed"), (180, "closed", "Closed")))
 check(len(shut) == 2, f"gap splits {len(shut)}")
 
-# 5b. A closure config/reports.json leaves out (Sexton 12-21 rest-area misread) counts as 'closed_out', never 'closed'; another
-# closure the same day still counts; a start that matches nothing changes nothing; a miles-away closure is never 'out'.
+# 5b. A closure config/reports.json leaves out (Sexton 12-21 rest-area misread; also its neighbours miles away) counts as 'closed_out'; another
+# closure the same day still counts; a start that matches nothing changes nothing; an unlisted miles-away closure stays away.
 v = rows((0, "closed", "Closed"), (15, "closed", "Closed"), (30, "clear", "Open"), (60, "closed", "Closed"), (75, "clear", "Open"))
 h, ep, shut = m.tally(v, ["2026-12-21T10:00"])
 check(abs(h["closed_out"] - 0.5) < 1e-9 and abs(h["closed"] - 0.25) < 1e-9, f"left-out hours {dict(h)}")
@@ -69,7 +69,10 @@ check([x["out"] for x in shut] == [True, False] and ep["closed"] == 1 and ep["cl
 h2, _, shut2 = m.tally(v, ["2026-12-22T10:00"])
 check(abs(h2["closed"] - 0.75) < 1e-9 and not h2.get("closed_out") and not any(x["out"] for x in shut2), "no match: unchanged")
 h3, _, shut3 = m.tally(rows((0, "closed", "OR 35 closed 11 mi north of Bennett Pass"), (15, "clear", "Open")), ["2026-12-21T10:00"])
-check(not shut3[0]["out"] and abs(h3["closed_away"] - 0.25) < 1e-9, "away closure never left out")
+check(shut3[0]["out"] and abs(h3["closed_out"] - 0.25) < 1e-9 and not h3.get("closed_away"),
+      "a listed miles-away closure (the same misread at a neighbour, Stage Road 12-21) is left out too")
+h4, _, shut4 = m.tally(rows((0, "closed", "OR 35 closed 11 mi north of Bennett Pass"), (15, "clear", "Open")))
+check(not shut4[0]["out"] and abs(h4["closed_away"] - 0.25) < 1e-9, "unlisted miles-away closure stays 'closed_away'")
 
 # 6. The same pattern as the report page (one rule for both).
 import reports_page  # noqa: E402

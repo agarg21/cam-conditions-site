@@ -165,6 +165,12 @@ def pct(x):
     return f"{round(100 * x)}%"
 
 
+def bar(x):
+    """The share as text, with a thin snow-or-ice bar under it (design review 2026-12-30; the number stays the text)."""
+    return (f'{pct(x)}<span class="rpt-bar is-snowice" aria-hidden="true"><span style="width: {round(100 * x)}%"></span>'
+            f'</span>')
+
+
 def hrs(x):
     return f"{x:.1f}"
 
@@ -201,7 +207,7 @@ def figures(data, cfg, md_text, state_names):
             "meta": meta, "states": states, "seen": max(r["hours"]["seen"] for r in full.values())}
 
 
-CSV_COLS = ["pass", "state", "route", "checked_from", "hours_checked", "hours_without_report", "snow_or_ice_share",
+CSV_COLS = ["pass", "state", "route", "checked_from_utc", "hours_checked", "hours_without_report", "snow_or_ice_share",
             "snow_or_ice_h", "caution_h", "clear_h", "closed_h_at_pass", "closed_h_miles_away", "closed_h_left_out", "closures",
             "chains_or_traction_required_h", "times_required", "any_chain_word_h"]
 
@@ -231,6 +237,9 @@ STYLE = """<style>
 .rpt-table th { font: 700 var(--t-sm)/1.3 var(--f-display); }
 .rpt-table .num { text-align: right; white-space: nowrap; }
 .rpt-table th.num { white-space: normal; }
+.rpt-bar { display: block; height: var(--s-1); margin-top: var(--s-1); background: var(--status-tint); }
+.rpt-bar > span { display: block; height: 100%; background: var(--status); }
+@media (max-width: 359px) { .rpt-table th, .rpt-table td { padding: var(--s-2) var(--s-1); } }
 .rpt-wide { overflow-x: auto; max-width: 100%; }
 .rpt-lead { padding-left: var(--s-5); }
 .rpt-lead li { margin: var(--s-2) 0; font-size: var(--t-lg); }
@@ -311,7 +320,7 @@ def page_body(cfg, f, state_names, crumbs_html):
                               + "".join(f'<li>{link(h["slug"])}, {e(pt_time(h["from"]))}: {e(h["why"])}.</li>' for h in f["held"])
                               + '</ul></div></details>')
     slug_of = {r["name"]: s for s, r in full.items()}
-    st_rows = [[e(state_names[st]), names_join([link(slug_of[n]) for n in ns]), f"{p}%"] for p, st, ns in f["state_top"]]
+    st_rows = [[e(state_names[st]), names_join([link(slug_of[n]) for n in ns]), bar(p / 100)] for p, st, ns in f["state_top"]]
     ca = "CA" in f["states"]
     st_html = ('<h2>The snowiest pass in each state</h2><p>Share of the time the official report said snow or ice was on '
                'the road.</p>' + table(["State", "Pass", "Snow or ice"], st_rows, nums=(2,))
@@ -336,7 +345,7 @@ def page_body(cfg, f, state_names, crumbs_html):
                     + (f'. {e(names_join(no_time))} give no update time' if no_time else "") + '.</p>'
                     '<p>That is normal: crews report on their rounds. Each pass page shows the newest camera photo, with its '
                     'time, beside the report.</p>')
-    missed = (f'{round(f["seen"])} of the {cal} hours from {window}' if cal else f'{round(f["seen"])} hours from {window}')
+    missed = (f'{round(f["seen"])} of the {cal} hours {window}' if cal else f'{round(f["seen"])} hours {window}')
     other = [s for s in f["data"] if s not in full]
     late = [s for s in other if f["data"][s]["first"][:10] != f"{cfg['month']}-01"]
     dark = [s for s in other if s not in late]
@@ -352,7 +361,7 @@ def page_body(cfg, f, state_names, crumbs_html):
                     f'(no official report most of the time).</li>')
     csv_name = f'{cfg["slug"]}.csv'
     nochain = no_chain_states(f["data"])
-    all_rows = [[f'{link(s)}, {e(r["state"])}', pct(f["shares"][s]) if s in f["shares"] else "unknown",
+    all_rows = [[f'{link(s)}, {e(r["state"])}', bar(f["shares"][s]) if s in f["shares"] else "unknown",
                  "elsewhere too" if at_pass_closed(cfg, s, r) is None else hrs(r["hours"].get("closed", 0)),
                  "–" if r["state"] in nochain else f'{r["hours"].get("must", 0):.0f}']
                 for s, r in sorted(full.items(), key=lambda q: (q[1]["state"], q[1]["name"]))]
@@ -372,6 +381,7 @@ def page_body(cfg, f, state_names, crumbs_html):
 <ul class="rpt-lead">{"".join(lead)}</ul>
 <p>Conditions Now copied the official road reports for these {len(full)} passes in {e(st_words)} about every 15 minutes, day
 and night, {e(window)}.</p>
+<p class="note">Each pass name links to its live page: today’s report, chain rules and cameras.</p>
 {closures_html}
 {st_html}
 {must_html}

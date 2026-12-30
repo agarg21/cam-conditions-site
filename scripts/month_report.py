@@ -67,17 +67,17 @@ def tally(v, left_out=()):
     shut = closure_runs(v)
     out_i = set()
     for x in shut:
-        if not x["away"] and any(x["a"].isoformat().startswith(s) for s in left_out):
+        if any(x["a"].isoformat().startswith(s) for s in left_out):  # a misread can be 'miles away' too (Stage Road 12-21)
             x["out"] = True
             out_i.update(x["i"])
     h, ep, prev = Counter(), Counter(), {}
     for i, r in enumerate(v):
         dt = min(GAP, v[i + 1]["_t"] - r["_t"]) if i + 1 < len(v) else timedelta(minutes=15)
         lv, txt = r.get("lv") or "unknown", " ".join(str(r.get(k) or "") for k in ("lb", "cx", "ch"))
-        if away(r):
-            lv = "closed_away"
-        elif i in out_i:
+        if i in out_i:
             lv = "closed_out"
+        elif away(r):
+            lv = "closed_away"
         fl = {"seen": True, lv: True, "chains": bool(CHAIN.search(txt) and not NOCHAIN.search(str(r.get("cx") or r.get("ch") or "")))}
         cw = str(r.get("cx") or r.get("ch") or "")
         fl["must"] = bool(MUST.search(cw) and not cw.lower().startswith("on part"))

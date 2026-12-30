@@ -18,6 +18,16 @@
    "pass": "sexton-summit",
    "from": "2026-12-21T22:45",
    "why": "our page read ODOT’s closed Manzanita rest area on I-5 as the road closed (fixed the same day)"
+  },
+  {
+   "pass": "stage-road-pass",
+   "from": "2026-12-21T22:45",
+   "why": "the same misread as Sexton Summit’s: our pages read ODOT’s closed Manzanita rest area on I-5 as the road closed (fixed the same day)"
+  },
+  {
+   "pass": "canyon-creek-pass",
+   "from": "2026-12-21T22:45",
+   "why": "the same misread as Sexton Summit’s: our pages read ODOT’s closed Manzanita rest area on I-5 as the road closed (fixed the same day)"
   }
  ],
  "settled": [

@@ -155,7 +155,8 @@ check("chains required 20% of the time (18 hours)" in body_ca2, "California lead
 md = ("Made 2026-12-29 22:30Z by scripts/month_report.py, 2026-12-01 to 2026-12-29 (UTC days).\nCalendar hours in the window: 696.\n")
 fw = r.figures(fake, cfg, md, names)
 bw = r.page_body(cfg, fw, names, lambda x: "")
-check("from Nov 30, 4:00 PM to Dec 29, 2:30 PM Pacific" in bw and "of the 694 hours" in bw, "window said in Pacific from its UTC start")
+check("from Nov 30, 4:00 PM to Dec 29, 2:30 PM Pacific" in bw and "of the 694 hours" in bw and "from from" not in bw,
+      "window said in Pacific from its UTC start")
 check("in December (to Dec 29):" in bw, "lead says the month is not over")
 fe = r.figures(fake, cfg, md.replace("2026-12-29 22:30Z", "2027-01-01 09:00Z").replace("to 2026-12-29", "to 2026-12-31"), names)
 be = r.page_body(cfg, fe, names, lambda x: "")
