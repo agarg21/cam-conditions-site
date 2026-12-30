@@ -105,6 +105,20 @@ SUBURBS = (
 )
 AREA = {nm: metro for nm, _la, _lo, metro in SUBURBS}
 CORE = {nm: (la, lo) for nm, la, lo in CITIES if nm in AREA.values()}
+# Q48 P3 (review 12-30): cities and county seats on CITIES whose county lies in a big city's metro (US Census metropolitan
+# areas, by county: Lorain, Lake, Medina = Cleveland; Butler, Warren = Cincinnati; Portage = Akron; Greene, Miami = Dayton;
+# Delaware, Licking, Fairfield = Columbus; Wood = Toledo; Trumbull = Youngstown) say the area too, so 'cleveland' finds
+# 'near Elyria, Cleveland area'. Only within SUBURB_KM of that city, as for suburbs: farther out the camera may sit in
+# another county. Not the metros' own cores. Left out on purpose: county seats of outer metro counties (Marysville, London,
+# Circleville, Logan, Mount Gilead: Columbus; Georgetown: Cincinnati; Carrollton: Canton), which readers name for themselves.
+METRO = {
+    "Elyria": "Cleveland", "Lorain": "Cleveland", "Mentor": "Cleveland", "Painesville": "Cleveland", "Medina": "Cleveland",
+    "Hamilton": "Cincinnati", "Middletown": "Cincinnati", "Lebanon": "Cincinnati",
+    "Ravenna": "Akron", "Xenia": "Dayton", "Troy": "Dayton", "Piqua": "Dayton",
+    "Delaware": "Columbus", "Newark": "Columbus", "Lancaster": "Columbus",
+    "Bowling Green": "Toledo", "Warren": "Youngstown",
+}
+CITY = {nm: (la, lo) for nm, la, lo in CITIES}
 SUBURB_KM = 10  # review 12-30: past this a suburb's 'X area' reached cameras outside that metro (Enon, Wayne County)
 CORE_KM = 8  # a camera this close to the big city's centre is named for the big city, not the suburb
 # ODOT tags some city and county cameras with their owner in front of the name: '(City of Columbus) 4th St at Long St'.
@@ -180,15 +194,26 @@ def owner(name):
     return (re.sub(r"\s+", " ", m.group(1)).strip(), (name or "").strip()[m.end():]) if m else ("", name or "")
 
 
+def area(c, t):
+    """The big city whose area the camera's 'near' town is in: a suburb's metro, or a METRO city's within SUBURB_KM of it."""
+    if t in AREA:
+        return AREA[t]
+    if t in METRO and _km(c["lat"], c["lon"], *CITY[t]) <= SUBURB_KM:
+        return METRO[t]
+    return ""
+
+
 def where(c):
-    """The grey place line under a row: 'near Columbus', 'near Mason, Cincinnati area' for a suburb on our list, or ''.
+    """The grey place line under a row: 'near Columbus', 'near Mason, Cincinnati area' for a suburb on our list (or a METRO
+    city close by: 'near Elyria, Cleveland area'), or ''.
     A camera ODOT tags 'City of X' says so instead ('City of Columbus camera': the city is ODOT's word, so no guess
     beside it); a county tag goes in front of our 'near' ('Franklin County camera, near Columbus')."""
     tag = owner(c.get("n"))[0]
     if tag.lower().startswith("city of "):
         return f"{tag} camera"
     t = town(c)
-    near = (f"near {t}" + (f", {AREA[t]} area" if t in AREA else "")) if t else ""
+    a = area(c, t) if t else ""
+    near = (f"near {t}" + (f", {a} area" if a else "")) if t else ""
     return ", ".join(x for x in (f"{tag} camera" if tag else "", near) if x)
 
 

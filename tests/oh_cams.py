@@ -63,7 +63,16 @@ check(oh_cams.where(rows[0]), "near Worthington, Columbus area", "a suburb on ou
 check(oh_cams.where({"lat": 39.9599, "lon": -82.9640}), "near Columbus", "within 8 km of Columbus: the big city, not Bexley")
 check(oh_cams.where({"lat": 39.3010, "lon": -84.3110}), "near Loveland, Cincinnati area", "I-71 near Mason/Loveland: not 'near Lebanon'")
 check(oh_cams.where({"lat": 39.35, "lon": -84.30}), "near Mason, Cincinnati area", "Mason")
-check(oh_cams.where({"lat": 41.37, "lon": -82.11}), "near Elyria", "Elyria: a county seat, no area")
+check(oh_cams.where({"lat": 41.37, "lon": -82.11}), "near Elyria, Cleveland area", "Elyria (Lorain County): Cleveland's metro")
+check(oh_cams.where({"lat": 41.45, "lon": -82.18}), "near Lorain, Cleveland area", "Lorain")
+check(oh_cams.where({"lat": 41.67, "lon": -81.34}), "near Mentor, Cleveland area", "Mentor (Lake County)")
+check(oh_cams.where({"lat": 39.40, "lon": -84.56}), "near Hamilton, Cincinnati area", "Hamilton (Butler County)")
+check(oh_cams.where({"lat": 39.52, "lon": -84.40}), "near Middletown, Cincinnati area", "Middletown")
+check(oh_cams.where({"lat": 39.44, "lon": -84.21}), "near Lebanon, Cincinnati area", "Lebanon (Warren County)")
+check(oh_cams.where({"lat": 41.22, "lon": -82.11}), "near Elyria", "17 km from Elyria: no area (may be another county)")
+check(oh_cams.where({"lat": 40.80, "lon": -81.94}), "near Wooster", "Wooster (Wayne County): not in a metro, no area")
+check(all(m in oh_cams.CORE and c in oh_cams.CITY and c not in oh_cams.AREA for c, m in oh_cams.METRO.items()), True,
+      "every METRO city is on CITIES and its area a core")
 check(oh_cams.where({"lat": 39.913, "lon": -83.914}), "near Springfield", "Enon (Clark County): no Fairborn/Dayton area past 10 km")
 check(oh_cams.where({"n": "(Franklin County) Rohr Rd", "lat": None, "lon": None}), "Franklin County camera", "county tag, no position")
 check(oh_cams.where({"n": "(City of Columbus) Polaris Pkwy at Orion Pl", "lat": 40.145, "lon": -82.98}), "City of Columbus camera",
