@@ -80,6 +80,43 @@ with tempfile.TemporaryDirectory() as td:
     check("teton-pass" not in f["full"] and "logan-canyon" not in f["full"], "no-report and late-start passes left out")
     check("<script" not in html.split("</main>")[0].split("<main", 1)[1], "no script in the report body")
 
+# 2b. On, but the report cannot be shown (month data and config disagree, or a file is missing): no footer link to a
+# /reports/ page that is never written (P3 2026-12-30: the footer linked /reports/ while write() was skipped -> 404).
+with tempfile.TemporaryDirectory() as td:
+    os.makedirs(os.path.join(td, "config"))
+    real_cfg = r.load_config()
+    with open(os.path.join(td, "config", "reports.json"), "w") as fh:
+        json.dump(dict(real_cfg, data="docs/research/no-such-month.json"), fh)
+    out = os.path.join(td, "site")
+    os.makedirs(out)
+    code = ("import reports_page as r, json; " f"r.ROOT = {td!r}; "
+            "import build_site as b\n"
+            "try:\n    urls = r.write(" f"{out!r}" ", b.head, b.FOOT, b.crumbs_html, b.STATE_NAMES)\n"
+            "except Exception:\n    urls = 'raised'\n"
+            "print(json.dumps(['/reports/' in b.FOOT, urls]))")
+    p = run(code, True)
+    try:
+        foot, urls = json.loads(p.stdout.strip().splitlines()[-1])
+    except Exception:
+        foot, urls = True, None
+        print(p.stderr[-800:])
+    check(foot is False, "on but the report fails: footer has no Reports link")
+    check(urls == "raised" and os.listdir(out) == [], f"on but the report fails: nothing written ({urls})")
+    check("reports section skipped, no footer link" in p.stdout, "the skip is said in the build log")
+    # the other way a report is refused: a leave_out line that is not a full UTC minute (ValueError)
+    with open(os.path.join(td, "config", "reports.json"), "w") as fh:
+        json.dump(dict(real_cfg, leave_out=[{"pass": "x", "from": "2026-12-21T1", "why": "bad"}]), fh)
+    p = run("import reports_page as r; " f"r.ROOT = {td!r}; " "import build_site as b; print('/reports/' in b.FOOT)", True)
+    check(p.stdout.strip().splitlines()[-1:] == ["False"] and "ValueError" in p.stdout,
+          f"on but leave_out refused: footer has no Reports link ({p.stdout[-200:]} {p.stderr[-300:]})")
+    os.environ["CN_REPORTS"] = "1"
+    try:
+        check(r.ready({"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho",
+                                    "MT": "Montana", "WY": "Wyoming", "UT": "Utah"}) is True, "on: the real report is ready")
+    finally:
+        os.environ.pop("CN_REPORTS", None)
+    check(r.ready({}) is False, "off: never ready")
+
 # 3. Made-up data: the counting rules.
 mk = lambda st, h, closures=(), first="2026-12-01T00:15:00+00:00": {  # noqa: E731
     "name": f"{st} Pass (X-1)", "route": "X-1", "state": st, "first": first, "checks": 100, "episodes": {},

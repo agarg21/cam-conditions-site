@@ -4901,7 +4901,7 @@ if(f&&a&&a.classList.contains("cam__live"))gtag("event","camera_source",{section
 else if(f&&t.closest("img"))gtag("event","camera_open",{section:host||"other",page_type:window.CN_PT});if(a&&a.hostname&&a.hostname!==location.hostname)gtag("event","outbound_link",{section:host||"other",link_domain:a.hostname,page_type:window.CN_PT,transport_type:"beacon"});});
 })();</script></body></html>
 """
-if reports_page.on():  # Q47: the footer names Reports only while the section is on (never while hidden)
+if reports_page.ready(STATE_NAMES):  # Q47: the footer names Reports only while the section is on and its report renders
     FOOT = FOOT.replace('<a href="/privacy/">Privacy</a>', '<a href="/reports/">Reports</a> · <a href="/privacy/">Privacy</a>', 1)
 
 

@@ -455,10 +455,9 @@ def index_body(cfg, f, crumbs_html):
 """
 
 
-def write(site, head, foot, crumbs_html, state_names):
-    """Write /reports/, the report page and its CSV into site; return the new URL paths. Only when on()."""
-    if not on():
-        return []
+def render(state_names, crumbs_html):
+    """Everything write() puts on disk, without writing: (cfg, title, desc, page path, report body, CSV, index body).
+    Raises when the report must not be shown (a config/data disagreement, a missing file)."""
     cfg = load_config()
     with open(os.path.join(ROOT, cfg["data"])) as fh:
         data = json.load(fh)
@@ -469,12 +468,33 @@ def write(site, head, foot, crumbs_html, state_names):
     desc = (f"Closures, snow and ice, and chain rules on {len(f['full'])} mountain passes, counted from official road "
             f"reports checked about every 15 minutes.")
     page = f"/reports/{cfg['slug']}/"
+    return cfg, title, desc, page, page_body(cfg, f, state_names, crumbs_html), csv_text(data, cfg), index_body(cfg, f, crumbs_html)
+
+
+def ready(state_names):
+    """True when the flag is on AND the report renders. build_site.py links Reports in the footer only then, so a report
+    that is skipped (it raises) never leaves a footer link to a /reports/ page that was not written."""
+    if not on():
+        return False
+    try:
+        render(state_names, lambda items: "")
+        return True
+    except Exception as ex:
+        print(f"reports section skipped, no footer link: {type(ex).__name__}: {ex}")
+        return False
+
+
+def write(site, head, foot, crumbs_html, state_names):
+    """Write /reports/, the report page and its CSV into site; return the new URL paths. Only when on()."""
+    if not on():
+        return []
+    cfg, title, desc, page, body, csv_out, index = render(state_names, crumbs_html)
     os.makedirs(os.path.join(site, "reports", cfg["slug"]), exist_ok=True)
     with open(os.path.join(site, "reports", cfg["slug"], "index.html"), "w") as fh:
-        fh.write(head(f"{title} | Conditions Now", desc, page) + STYLE + page_body(cfg, f, state_names, crumbs_html) + foot)
+        fh.write(head(f"{title} | Conditions Now", desc, page) + STYLE + body + foot)
     with open(os.path.join(site, "reports", cfg["slug"], f"{cfg['slug']}.csv"), "w") as fh:
-        fh.write(csv_text(data, cfg))
+        fh.write(csv_out)
     with open(os.path.join(site, "reports", "index.html"), "w") as fh:
         fh.write(head("Reports | Conditions Now", "Findings from our checks of official road reports and cameras.", "/reports/")
-                 + index_body(cfg, f, crumbs_html) + foot)
+                 + index + foot)
     return ["/reports/", page]
