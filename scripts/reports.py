@@ -22,6 +22,7 @@ from datetime import datetime, timedelta
 
 import ca_cams
 import oh_cams
+import wa_cams
 import ca_roads
 import closures
 import midwest
@@ -217,6 +218,32 @@ class Reports:
         # a failed call still saves our copy with its new 'asked' time (save() writes only "new"), so the next build waits 6 h
         self.mem[name], self.state[name] = new, ((self.fetched, "new") if rows else (oh_cams.oldest(new), "new" if tried else "copy"))
         print(f"reports: ODOT Ohio camera list: {'answered' if rows else 'no answer, our copy'}; {new['n']} cameras")
+        return new
+
+    def wa_cameras(self, fetch=None):
+        """Every WSDOT camera on its own image server (wa_cams.py, Q48 step 3): our copy while WSDOT answered less than
+        wa_cams.EVERY ago, else one call to its public camera layer (no key; 'low volume' use). A failed call keeps our copy
+        up to wa_cams.KEEP_MAX and also waits wa_cams.EVERY. Returns the copy {"t", "cams", "n"} or None."""
+        name = wa_cams.NAME
+        old = _json(os.path.join(self.dir, name))
+        last = wa_cams.asked(old)
+        if old and old.get("cams") and last and self.fetched - last < wa_cams.EVERY:
+            old = wa_cams.merge(None, old, max(self.fetched, last))
+            if old["n"]:
+                self.mem[name], self.state[name] = old, (wa_cams.oldest(old), "copy")
+                return old
+        if old and not old.get("cams") and last and self.fetched - last < wa_cams.EVERY:
+            self.mem[name], self.state[name] = None, (None, "none")  # a failed first ask also waits 6 h
+            return None
+        rows = fetch(wa_cams.URL) if fetch else _get(wa_cams.URL, wa_cams.read)[0]
+        new = wa_cams.merge(rows, old, self.fetched, tried=True)
+        if not new["n"]:
+            new = {"cams": [], "n": 0, "asked": self.fetched.isoformat()}
+            self.mem[name], self.state[name] = new, (self.fetched, "new")  # saved so the next build waits, never shown
+            print("reports: WSDOT camera list: no answer and no copy")
+            return None
+        self.mem[name], self.state[name] = new, ((self.fetched, "new") if rows else (wa_cams.oldest(new) or self.fetched, "new"))
+        print(f"reports: WSDOT camera list: {'answered' if rows else 'no answer, our copy'}; {new['n']} cameras")
         return new
 
     def late(self, names):

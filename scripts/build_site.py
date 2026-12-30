@@ -29,6 +29,7 @@ import midwest
 import mn_events
 import oh_ohgo
 import oh_cams
+import wa_cams
 import reports_page  # Q47: /reports/ only with CN_REPORTS=1
 import az511
 import or_incidents
@@ -8759,7 +8760,13 @@ ALLCAMS_SPEC = {  # Q48: per agency, what the full list says (module with camera
              "narrow": "Add a highway or street to narrow it (71 Cleveland).",
              "listed": "cameras ODOT lists in OHGO (it does not say which work right now)", "lists": "its list",
              "ours": "the highway cameras"},
+    "wsdot": {"agency": "WSDOT", "find": "highway, nearby city or place", "eg": "405, Spokane, Snoqualmie", "eg_num": "405",
+              "nomatch": "No camera matches. Try a highway number (405), a nearby city or a place name.",
+              "narrow": "Add a city or place to narrow it (5 Tacoma).",
+              "listed": "cameras on WSDOT’s public camera list (it does not say which work right now)", "lists": "its list",
+              "ours": "the pass and highway cameras"},
 }
+ALLCAMS_MOD = {"caltrans": ca_cams, "ohgo": oh_cams, "wsdot": wa_cams}
 
 
 def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
@@ -8770,7 +8777,7 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
     with JS a tap shows that one image under the row, loaded by the visitor's browser from Caltrans, credited and never read
     or copied by us. A camera we already copy names our pages. ours: {image url: [(page name, path)]}.
     Returns (find box html, list html, cameras)."""
-    mod, sp = (oh_cams if kind == "ohgo" else ca_cams), ALLCAMS_SPEC[kind]
+    mod, sp = ALLCAMS_MOD[kind], ALLCAMS_SPEC[kind]
     ag = sp["agency"]
     cams = mod.cameras(copy)
     if not cams:
@@ -8778,7 +8785,8 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
     groups = mod.by_route(cams)
     t = mod.oldest(copy)
     read = t.astimezone(tz).strftime("%b %-d, %-I:%M %p %Z") if t else ""
-    kinds = {0: "Interstates", 1: "US highways", 2: "State routes"}
+    kinds = {0: "Interstates", 1: "US highways", 2: "State routes", **getattr(mod, "KINDS", {})}
+    ours_lc = {k.lower(): v for k, v in ours.items()}  # WSDOT's list and our pass configs write some folders in other case
     out, last = "", None
     for r, way, cs in groups:
         rk = mod.route_key(r)[0]
@@ -8788,25 +8796,28 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
             last = rk
         rows = ""
         for c in cs:
-            if kind == "ohgo":  # OHGO gives no town or county: the nearest city or county seat on our list, said as 'near'
-                where = oh_cams.where(c)
+            if kind in ("ohgo", "wsdot"):  # no town or county in the list: the nearest city on our list, said as 'near'
+                where = mod.where(c)
             else:
                 k = ca_cams.county(c)  # Q48 1b: a county outside the camera's district is a wrong field, not shown
                 where = ", ".join(x for x in (ca_cams.town(c), f'{k} County' if k else "") if x and x != c["n"])
-            pages = ours.get(c["i"])
+            pages = ours.get(c["i"]) or ours_lc.get(c["i"].lower())
             on = (f'<span class="allcams__ours">Copied every 15 minutes on '
                   + ", ".join(f'<a href="{u}">{e(n)}</a>' for n, u in pages) + '</span>') if pages else ""
-            name = (oh_cams.place(c["n"], r) if kind == "ohgo" else ca_cams.place(c["n"], r, c.get("d"))) or f"{r} camera"
+            name = (mod.place(c["n"], r) if kind in ("ohgo", "wsdot") else ca_cams.place(c["n"], r, c.get("d"))) or f"{r} camera"
             rows += (f'<li><a class="allcams__cam" href="{e(c["i"])}">{e(name)}</a>'
                      f'{f"""<span class="allcams__where">{e(where)}</span>""" if where else ""}{on}</li>')
         slug = re.sub(r"[^a-z0-9]+", "-", r.lower()).strip("-")
-        note = f'<p class="note">Roughly {way}.</p>' if way and len(cs) > 1 else ""
-        out += (f'<details class="fold allcams__route" id="all-{slug}" data-r="{e(r)}"><summary class="fold__title">{shield(r) if r != oh_cams.LOCAL else ""}'
+        note = (f'<p class="note">{"In milepost order, roughly " + way if kind == "wsdot" else "Roughly " + way}.</p>'
+                if way and len(cs) > 1 else "")
+        out += (f'<details class="fold allcams__route" id="all-{slug}" data-r="{e(r)}"><summary class="fold__title">{shield(r) if mod.route_key(r)[0] < 3 else ""}'
                 f'<span>{e(r)}</span><span class="allcams__n">{count_of(len(cs), "camera")}</span></summary>'
                 f'<div class="fold__body">{note}<ul class="allcams__list">{rows}</ul></div></details>')
     n = len(cams)
     page_list = "".join(f'<li><a href="{u}">{e(nm)}</a></li>' for nm, u in our_pages)
-    find = (f'<div class="allcams__find" hidden data-agency="{e(ag)}" data-credit="{e(ALLCAMS_CREDIT.replace("Caltrans", ag))}" '
+    credit = (f"{OWN_CREDIT[ag][0]}, loaded when you tapped. Not copied or read by us. It can be old: check the time printed on it."
+              if ag in OWN_CREDIT else ALLCAMS_CREDIT.replace("Caltrans", ag))  # WSDOT's own credit words (its 12-09 policy)
+    find = (f'<div class="allcams__find" hidden data-agency="{e(ag)}" data-credit="{e(credit)}" '
             f'data-nomatch="{e(sp["nomatch"])}" data-narrow="{e(sp["narrow"])}">'
             f'{f"""<ul hidden id="allcams-pages">{page_list}</ul>""" if page_list else ""}'
             f'<label for="allcams-q">Find any of the {n:,} {e(ag)} cameras: {e(sp["find"])}</label>'
@@ -8816,6 +8827,11 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
         intro = (f'<p class="note">ODOT’s OHGO list{" as of " + read if read else ""}: {n:,} cameras. ODOT does not say which are '
                  f'working. Open a highway and tap a camera to load its newest image straight from ODOT; we do not copy these.</p>'
                  f'<p class="note allcams__fine">“Near” is the nearest city or county seat on our own list, not ODOT’s.</p>')
+    elif kind == "wsdot":
+        intro = (f'<p class="note">WSDOT’s camera list{" as of " + read if read else ""}: {n:,} cameras. WSDOT does not say which are '
+                 f'working. Open a highway and tap a camera to load its newest image straight from WSDOT; we do not copy these. '
+                 f'Ferry terminal and airport cameras are at the end.</p>'
+                 f'<p class="note allcams__fine">“Near” is the nearest city on our own list, not WSDOT’s. Camera image provided by WSDOT.</p>')
     else:
         intro = (f'<p class="note">{n:,} {e(sp["listed"])}{" (" + e(sp["lists"]) + " as of " + read + ")" if read else ""}. Open a highway, then '
                  f'tap a camera: its newest image loads straight from {e(ag)}. We do not copy or read these images; {e(sp["ours"])} '
@@ -8830,6 +8846,15 @@ def oh_cams_words(cam_pages):
     n_all = ALLCAMS_N.get("OH")
     return (f"Every ODOT traffic camera in Ohio ({n_all:,}), by highway" if n_all
             else f"Our {cam_pages['OH'][1]} ODOT interstate cameras, by highway")
+
+
+def cams_words(state, cam_pages):
+    """Hub and home link text to a state's camera page: 'Every WSDOT camera in Washington (1,630), by highway' when its full
+    list was built this build (Q48), else 'All 57 of our WSDOT cameras ...' (never 'every' without the list)."""
+    path, n, agency = cam_pages[state]
+    n_all = ALLCAMS_N.get(state)
+    return (f"Every {e(agency)} camera in {e(STATE_NAMES[state])} ({n_all:,}), by highway" if n_all
+            else f"All {n} of our {e(agency)} cameras, by highway")
 
 
 def build_camera_pages(manifest, fetched, summary, page_caps, urls):
@@ -8988,7 +9013,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                          f'<div class="cams">{cards}</div>')
         checked = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
         find_html, all_html, n_all = "", "", 0
-        if sc.get("all") in ALLCAMS_SPEC and REPORTS:  # Q48 steps 1-2: every Caltrans / ODOT Ohio camera, as text rows
+        if sc.get("all") in ALLCAMS_SPEC and REPORTS:  # Q48 steps 1-3: every Caltrans / ODOT Ohio / WSDOT camera, as text rows
             try:
                 ours = {}
                 for slug in page_of:
@@ -8996,13 +9021,13 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                         pg = page_of[slug][:2]
                         if pg not in ours.setdefault(cam["image"], []):
                             ours[cam["image"]].append(pg)
-                copy = REPORTS.oh_cameras() if sc["all"] == "ohgo" else REPORTS.ca_cameras()
+                copy = {"ohgo": REPORTS.oh_cameras, "wsdot": REPORTS.wa_cameras}.get(sc["all"], REPORTS.ca_cameras)()
                 find_html, all_html, n_all = allcams_html(copy, ours, fetched, tz, kind=sc["all"],
                                                           our_pages=list(dict.fromkeys(v[:2] for v in page_of.values())))
             except Exception as ex:  # the list failing keeps the page as it was
                 print(f"all cameras list failed for {state}: {type(ex).__name__}: {ex}")
                 find_html, all_html, n_all = "", "", 0
-        snow_html = ""
+        snow_html = ""  # a one-line note (calm, dark, no reading) goes under the find box; snow or ice rows above it (design review 12-30)
         try:
             snow_html = snow_now_html(read_cams_on, fetched, tz, credit, every=bool(n_all)) if read_cams_on else ""
         except Exception as ex:  # the box failing keeps the page as it was
@@ -9032,7 +9057,7 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e((sc.get("h1") if n_all else sc.get("h1_few")) or f"{credit} cameras: live {sname} road and pass webcams")}</h1>
 <p>{(sc["lede_all"].format(n=f"{n_all:,}", k=n, checked=checked) if n_all and sc.get("lede_all") else f"Every {e(credit)} camera {e(sc.get('every_words', 'in service'))}, {n_all:,} of them: <a href='#all'>listed by highway below</a>. We also copy and check {count_of(n, "camera")} on {e(wh)}, worst official report first; last check {checked}.") if n_all else f"{n} {e(credit)} cameras on {e(on_wh if 'where' in sc else sname + '’s ' + wh)}, by road, worst official report first. Images checked about every 15 minutes; last check {checked}."}</p></div>
-{snow_html}{find_html}{f'<h2>{e(sc.get("checked_h", "Mountain passes and highways we check"))}</h2>' if n_all else ""}{(lambda t: f'<p class="note">{t.strip()}</p>' if t.strip() else "")(("" if n_all else f'These are the cameras on our {e(sname)} {"road" if sc.get("where") else "pass and road"} pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.') + ((f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""))}
+{(find_html + snow_html) if snow_html.startswith('<p class="note snownow"') else snow_html + find_html}{f'<h2>{e(sc.get("checked_h", "Mountain passes and highways we check"))}</h2>' if n_all else ""}{(lambda t: f'<p class="note">{t.strip()}</p>' if t.strip() else "")(("" if n_all else f'These are the cameras on our {e(sname)} {"road" if sc.get("where") else "pass and road"} pages, not every {e(credit)} camera: for the rest, see <a href="{sc["all_url"]}">{e(sc.get("all_name") or DOT_NAMES[state][0])}</a>.') + ((f" {e(credit)} says the images of {off} more cameras on our pages are currently unavailable." if off > 4 and off == dark else " " + missed_cams(missing, credit, lambda c: c["title"], card_urls)) if off > 0 else ""))}
 <section class="board" id="roads"><ul>{index_rows}</ul></section>
 {all_html}
 {f'<h2 class="allcams__photos">Photos from the cameras we check</h2>' if n_all else ""}{sections}
@@ -9850,7 +9875,7 @@ def build():
             return ""
         path, n, agency = cam_pages[state]
         own = f' {data_credit(agency).strip()} {cam_credit(agency)}' if agency in OWN_CREDIT else ""
-        return f'<p class="board__cams"><a href="{path}">All {n} of our {e(agency)} cameras, by highway</a>{own}</p>'
+        return f'<p class="board__cams"><a href="{path}">{cams_words(state, cam_pages)}</a>{"." if own else ""}{own}</p>'
 
     groups = ""
     for state in sorted(dict.fromkeys(p["state"] for p, *_ in summary), key=STATE_ORDER.index):
@@ -9960,7 +9985,7 @@ def build():
 <div class="board-intro"><h1>{e(h1)}</h1>
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes{", plus MDT's statewide road report" if msw else ""}, checked about every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
 <ul class="tally">{tally_html(items)}</ul>{late_line(items, tz)}{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}{
-f'<p class="board-intro__cams"><a href="{cam_pages[state][0]}">All {cam_pages[state][1]} of our {e(cam_pages[state][2])} cameras on one page, by highway</a></p>'
+f'<p class="board-intro__cams"><a href="{cam_pages[state][0]}">{cams_words(state, cam_pages) if ALLCAMS_N.get(state) else f"All {cam_pages[state][1]} of our {e(cam_pages[state][2])} cameras on one page, by highway"}</a></p>'
 if state in cam_pages else ""}{nws_line}</div>{nws_card}
 <section class="board" id="passes"><ul>{board_rows(state, tz)}{corridor_rows.get(state, "")}</ul></section>
 {mt_statewide_html(msw, dot_link) if msw else ""}

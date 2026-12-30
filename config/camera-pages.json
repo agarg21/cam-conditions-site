@@ -1,5 +1,5 @@
 {
- "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12). Montana (2026-12-12): route, milepost ('mrm'), latitude and longitude from MDT's public RWIS station layer (mt.cdn.iteris-atis.com/geojson/icons/metadata/icons.rwis.geojson, what 511mt.net reads; 41/41 matched by image URL, read 2026-12-12). Ohio (2026-12-30, Q48 step 2): route, latitude and longitude of the 30 cameras we copy from config/corridors.json (OHGO's camera list); every other ODOT camera comes from OHGO's list at build time (scripts/oh_cams.py).",
+ "_note": "Q39 state camera pages. Per camera: Caltrans route and absolute milepost (cwwp2 cctvStatusDnn.json 'milepost', read 2026-12-12; District 7 lists county postmiles there, so its cameras use the pass config's corrected 'mp'). A camera missing here still shows, under its pass or road, after the listed roads. Oregon (2026-12-12): route, latitude and longitude from ODOT TripCheck's public camera inventory (tripcheck.com/Scripts/map/data/cctvinventory.js, read 2026-12-12); mileposts from the pass and road configs (ODOT's, from each camera's TripCheck name or listing). ODOT mileposts restart where its highway names change (US 26: Sunset, Mt. Hood, Warm Springs, Ochoco, John Day), so US 26 cameras are ordered by position along the road ('position_routes'), the other Oregon roads by milepost. Washington (2026-12-12): route and milepost from each WSDOT camera title ('I-90 at MP 52: ...'; pass configs keep their 2-decimal mileposts), latitude and longitude from WSDOT's public TravelInfoCamerasWeather layer (57/57 matched by image URL, read 2026-12-12). Montana (2026-12-12): route, milepost ('mrm'), latitude and longitude from MDT's public RWIS station layer (mt.cdn.iteris-atis.com/geojson/icons/metadata/icons.rwis.geojson, what 511mt.net reads; 41/41 matched by image URL, read 2026-12-12). Ohio (2026-12-30, Q48 step 2): route, latitude and longitude of the 30 cameras we copy from config/corridors.json (OHGO's camera list); every other ODOT camera comes from OHGO's list at build time (scripts/oh_cams.py). Washington full list (2026-12-30, Q48 step 3): every camera on WSDOT's own image server from its public TravelInfoCamerasWeather layer at build time (scripts/wa_cams.py); ODOT TripCheck and other owners' webcams in that layer are not shown.",
  "CA": {
   "slug": "california",
   "agency": "Caltrans",
@@ -929,7 +929,9 @@
   "slug": "washington",
   "agency": "WSDOT",
   "all_url": "https://wsdot.com/travel/real-time/map/",
-  "title": "WSDOT Cameras: Live Washington Road & Pass Webcams",
+  "all": "wsdot",
+  "all_name": "WSDOT’s travel map",
+  "title": "WSDOT Cameras: All Washington Highway & Pass Cameras",
   "routes": {
    "I-90": "west to east",
    "US 2": "west to east",
@@ -1281,7 +1283,12 @@
     "lat": 45.94719,
     "lon": -119.33623
    }
-  }
+  },
+  "title_few": "WSDOT Cameras: Live Washington Road & Pass Webcams",
+  "h1": "WSDOT cameras: all Washington highway and pass cameras, by road",
+  "h1_few": "WSDOT cameras: live Washington road and pass webcams",
+  "desc_all": "All {n} WSDOT traffic cameras in Washington, by highway in milepost order, with a search by road, nearby city or place; tap one for its live image. Pass cameras ({roads}) checked every 15 minutes with WSDOT’s pass reports.",
+  "lede_all": "Every camera on WSDOT’s public camera list, {n} of them: <a href='#all'>search or open a highway below</a>. We also copy and check {k} cameras on passes and highways, worst official report first; last check {checked}."
  },
  "MT": {
   "slug": "montana",
