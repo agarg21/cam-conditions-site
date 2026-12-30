@@ -1084,6 +1084,33 @@ def arizona():
         print(f"     {name} | {u.replace(key, 'KEY')} | {img_probe(u)}")
 
 
+def utah_cams():
+    """2026-12-30 (Q48 step 4, OWNER D66): every UDOT camera in the keyed `cameras` list (public metadata only: no comments or
+    contacts in it), one line each, for the full Utah camera page's tests and route names. One keyed call."""
+    key = os.environ.get("UDOT_KEY")
+    if not key:
+        print("UDOT_KEY not set; skipping Utah cams")
+        return
+    st, body = get("https://www.udottraffic.utah.gov/api/v2/get/cameras?key=" + key + "&format=json")
+    print(f"\n=== Utah camera list: HTTP {st}, {len(body)} bytes")
+    if st != 200:
+        return
+    cams = json.loads(body)
+    keys = sorted({k for c in cams for k in c})
+    vkeys = sorted({k for c in cams for v in (c.get("Views") or []) for k in v})
+    print(f"  {len(cams)} cameras; fields {keys}; view fields {vkeys}")
+    stat = {}
+    for c in cams:
+        for v in c.get("Views") or []:
+            stat[v.get("Status")] = stat.get(v.get("Status"), 0) + 1
+    print(f"  view Status counts {stat}")
+    print("  (id | Roadway | Direction | lat,lon | Location | views: id status url description)")
+    for c in sorted(cams, key=lambda x: (str(x.get("Roadway")), str(x.get("Location")))):
+        vs = "; ".join(f"{v.get('Id')} {v.get('Status')} {v.get('Url')} {v.get('Description')!r}" for v in (c.get("Views") or []))
+        print(f"  UCAM {c.get('Id')} | {c.get('Roadway')} | {c.get('Direction')} | {c.get('Latitude')},{c.get('Longitude')} | "
+              f"{c.get('Location')} | {vs}".replace(key, "KEY"))
+
+
 OUT = open(sys.argv[1], "w") if len(sys.argv) > 1 else sys.stdout
 
 
@@ -1092,9 +1119,9 @@ def print(*a, **k):  # noqa: A001 - route all output to the discovery file
 
 
 if __name__ == "__main__":
-    # 2026-12-28 19Z: Arizona (AZ511_KEY) only (2026-12-26 00Z: ohio_cams; 2026-12-25 22Z: ohio; the others: utah_events, utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
+    # 2026-12-30 07Z: utah_cams only (2026-12-28 19Z: arizona; 2026-12-26 00Z: ohio_cams; 2026-12-25 22Z: ohio; the others: utah_events, utah, alaska, idaho_keyed_views, road_page_alerts, idaho_road_points, open_feeds,
     # wsdot, idaho, idaho_joins, oregon, corridors)
-    for fn in (arizona,):
+    for fn in (utah_cams,):
         try:
             fn()
         except Exception as e:
