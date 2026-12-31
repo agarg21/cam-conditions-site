@@ -13,3 +13,4 @@
 - CDOT (Colorado) case CDOTSR0006192, follow up ~Dec 30; Idaho: ITD asked its vendor about the camera block (Dec 28)
 - Virginia: three questions sent Dec 29 before the owner signs the camera agreement
 - NY, PA, NC, MD, CT, WV (asked Dec 28); Alaska, WYDOT, MnDOT, WisDOT replies; Nevada 511 key
+- Colorado said yes to road reports (no photos); North Carolina said yes to road reports, photos need one more question. Both need the owner to sign up for a key
