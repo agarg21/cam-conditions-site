@@ -8822,6 +8822,26 @@ SNOWNOW_MAX = 3  # rows in the 'snow or ice now' box before the rest fold away (
 SNOWNOW_WORDS = {"partly": "Some snow or slush", "snow": "Snow", "covered": "Snow-covered", "ice": "Ice"}  # LANE_WORDS, short
 
 
+def read_copy(copies, passes, page_caps):
+    """Q48 P3 (2026-12-31): one camera can sit on two pass pages and be read on only one of them (ODOT's 'US 20 at
+    Tombstone Summit' is Santiam's third camera, not read there, and Tombstone's first, read there). Of a camera's
+    pass-page copies (manifest order), the one whose pass page reads it: (copy, its readings oldest first), the copy
+    with the newest reading first, else the first that is read but has none yet; None when no pass page reads it.
+    Only saved copies reach here: a run where the reading page's copy failed and the other saved shows no row (as before)."""
+    best = None
+    for m in copies:
+        slug = m["pass"]
+        if slug not in passes or len(page_caps.get(slug, ())) <= 2:
+            continue
+        home = passes[slug][0]
+        rows = [r for r in page_caps[slug][2] if r["c"] == m["cam"]]
+        if not home.get("read", True) or not (rows or m["cam"] in home.get("read_cams", read_cams.READ_CAMS)):
+            continue
+        if best is None or (rows and (not best[1] or rows[-1]["_t"] > best[1][-1]["_t"])):
+            best = (m, rows)
+    return best
+
+
 def snow_now_html(cams, fetched, tz, credit, every=False):
     """Q48 plan item 2: what a state camera page has that the agency's own page does not: the cameras we read as snow or
     ice on the lanes, worst first, each with its reading time and pass page. cams: [(route, place, (pass name, path),
@@ -8834,7 +8854,10 @@ def snow_now_html(cams, fetched, tz, credit, every=False):
         lt = t.astimezone(tz)
         s = lt.strftime("%a %-I:%M %p") if lt.date() != fetched.astimezone(tz).date() else lt.strftime("%-I:%M %p")
         mins = int((fetched - t).total_seconds() // 60)
-        return s + (f" ({mins // 60} h ago)" if mins >= 120 else f" ({mins} min ago)" if mins > CURRENT // 60 else "")
+        if mins <= CURRENT // 60:
+            return s
+        h, mm = divmod(mins, 60)  # one unit family on every row (P3: '115 min ago' beside '2 h ago')
+        return s + (f" ({h} h ago)" if h >= 3 or not mm else f" ({h} h {mm} min ago)")  # past CURRENT: always >= 1 h
     snowy, bare, earlier, dark, stuck = [], [], [], bool(cams), bool(cams)
     for x in cams:
         route, place, page, rows, cdark = x[:5]
@@ -9195,9 +9218,11 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
         for m in manifest.get("cams", []):
             if m["pass"] not in page_of or not m.get("saved") or not m.get("site_url"):
                 continue
-            rec = seen.setdefault(m["url"], {"m": m, "slugs": []})
+            rec = seen.setdefault(m["url"], {"m": m, "slugs": [], "copies": []})
             if m["pass"] in passes and rec["m"]["pass"] not in passes:
                 rec["m"] = m  # a pass page's copy carries its reading caption
+            if m["pass"] in passes:
+                rec["copies"].append(m)
             rec["slugs"].append(m["pass"])
         if not seen:  # the agency's camera server failed this run: keep the URL (a 404 would drop it from Google), say so
             page = statecam_down(state, sname, sc, credit, page_of, manifest, fetched, sc.get("tz") or next(
@@ -9212,17 +9237,16 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
             continue
         groups, read_cams_on = {}, []
         for url, rec in seen.items():
-            m = rec["m"]
+            picked = read_copy(rec["copies"], passes, page_caps)
+            m = picked[0] if picked else rec["m"]  # the copy whose pass page reads this camera (Tombstone on Santiam's list)
             info = sc["cams"].get(url, {})
             home = passes[m["pass"]][0] if m["pass"] in passes else roads[m["pass"]]
             route = info.get("route") or home["route"]
             cap = page_caps.get(m["pass"], ("", {}))[1].get(m["cam"]) if m["pass"] in passes else None
             groups.setdefault(route, []).append((info.get("mp"), m, list(dict.fromkeys(rec["slugs"])), cap, info))
-            if m["pass"] in passes and m["pass"] in page_caps and len(page_caps[m["pass"]]) > 2:  # Q48 item 2: our readings
-                rows = [r for r in page_caps[m["pass"]][2] if r["c"] == m["cam"]]
-                if home.get("read", True) and (rows or m["cam"] in home.get("read_cams", read_cams.READ_CAMS)):
-                    read_cams_on.append((route, statecam_place(m["title"]), page_of[m["pass"]][:2], rows,
-                                         not sun_up(home, fetched), bool(old_cls(m, fetched))))
+            if picked:  # Q48 item 2: our readings
+                read_cams_on.append((route, statecam_place(m["title"]), page_of[m["pass"]][:2], picked[1],
+                                     not sun_up(home, fetched), bool(old_cls(m, fetched))))
         tz = ZoneInfo(sc.get("tz") or next((p.get("tz") for p, *_ in summary if p["state"] == state), None) or "America/Los_Angeles")
 
         rname = lambda r: r.replace("-", " ") if not r.startswith("I-") else r  # Caltrans 'US-50' -> 'US 50'
