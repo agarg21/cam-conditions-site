@@ -22,7 +22,9 @@ One request per check for every highway we need (roadscell.php?roadnumber=80,50,
 import html as htmllib
 import re
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
+PT = ZoneInfo("America/Los_Angeles")  # Caltrans's start stamps are local time
 URL = "https://roads.dot.ca.gov/roadscell.php?roadnumber={nums}"
 OLD = timedelta(hours=2)  # Caltrans rewrites the page every few minutes (10:17 PM, then 10:20 PM on 2026-12-21); one this old is not "now"
 MONTHS = {m: i for i, m in enumerate(("january", "february", "march", "april", "may", "june", "july", "august", "september",
@@ -85,6 +87,46 @@ CHAINS = re.compile(r"^(?:(?:I|US|SR) \d+ )?(?:(?:north|south|east|west)bound (?
                     r"chains are required on all vehicles\b(?! (?:over|rated|towing|pulling|weighing|with)\b))", re.I)
 NOT_NOW = re.compile(r"\b(?!24 hrs)\d{4} hrs\b|\beach (?:night|morning|day|evening)\b|\bnightly\b|\bconnector\b|\bramps?\b|\brest area\b|\bvista point\b",
                      re.I)
+# Caltrans stamps when a storm closure began: "Is closed from Colfax (Placer Co) to the Nevada State line at 1332 hrs on 12/31/26 -
+# Due to spinouts" (I-80, 2026-12-31). NOT_NOW read "1332 hrs" as a closure at set hours, so the Lake Tahoe and I-80 road pages and
+# Donner never said I-80 was closed by it. A start stamp is not set hours: it is left out before NOT_NOW and stretch() look, and a
+# stamp later than Caltrans's own "as of" time is a closure still to come, never "closed now" (on_pass()).
+STARTED = re.compile(r",?\s+(?:at|since|as of) (\d{2})(\d{2}) ?hrs,? on (\d{1,2})[/-](\d{1,2})[/-](\d{4}|\d{2})\b", re.I)
+# a second date or stamp right after it ("at 2200 hrs on 12/30/26 and 12/31/26"): set days, not a start (reviewer P3 2026-12-31)
+STAMP_MORE = re.compile(r"^\s*(?:,|and|or|to|through|thru|until|-)\s*(?:on\s+|at\s+)?(?:\d{1,2}[/-]\d{1,2}\b|\d{4} ?hrs\b)", re.I)
+
+
+def _stamp(said):
+    """The one start stamp we can place: (match, datetime without zone) or None. Two stamps, a stamp followed by another date, or a
+    time or date that does not exist ('2475 hrs', '13/40/26') is none: the statement then keeps its 'hrs' and NOT_NOW reads it as
+    set hours, never as 'closed now' from a time we cannot place (unknown beats a guess)."""
+    found = list(STARTED.finditer(said))
+    if len(found) != 1 or STAMP_MORE.match(said[found[0].end():]):
+        return None
+    hh, mm, mo, dd, yy = (int(g) for g in found[0].groups())
+    try:
+        return found[0], datetime(yy + 2000 if yy < 100 else yy, mo, dd, hh, mm)
+    except ValueError:
+        return None
+
+
+def unstamped(said):
+    """The statement without Caltrans's start stamp ('... State line at 1332 hrs on 12/31/26 - Due to ...' -> '... State line - Due
+    to ...'); unchanged when _stamp() finds none it can place."""
+    got = _stamp(said)
+    return said[:got[0].start()] + said[got[0].end():] if got else said
+
+
+def started(x, tz):
+    """When the statement says the closure began (its start stamp, Caltrans's local time), or None."""
+    got = _stamp(x["said"])
+    return got[1].replace(tzinfo=tz) if got else None
+
+
+def later(x, t):
+    """A start stamp more than 10 minutes after Caltrans's own time t: a closure or rule still to come, never 'now'."""
+    s = started(x, PT)
+    return bool(s and s - t > timedelta(minutes=10))
 
 
 def nums(hwys):
@@ -129,7 +171,7 @@ def parse(page, tz):
 def shut(x):
     """True when the statement says the road itself is closed now (not a lane, a ramp, a closure at set hours, or one to some
     vehicles only)."""
-    return bool(SHUT.match(x["said"])) and not NOT_NOW.search(x["said"]) and not some(x)
+    return bool(SHUT.match(x["said"])) and not NOT_NOW.search(unstamped(x["said"])) and not some(x)
 
 
 def some_what(rest):
@@ -148,7 +190,7 @@ def some_what(rest):
 def some(x):
     """Closed now to a class of vehicles only (trucks towing doubles, vehicles towing trailers): the road is open to the rest."""
     m = SOME_TO.match(x["said"])
-    if not m or NOT_NOW.search(x["said"]) or held_all(m.group(1), SOME_STOP.split(m.group(1), 1)[0]):
+    if not m or NOT_NOW.search(unstamped(x["said"])) or held_all(m.group(1), SOME_STOP.split(m.group(1), 1)[0]):
         return False
     what = some_what(m.group(1))
     bare = re.search(r"\bvehicles?\b", SOME_VEH.sub(" ", what), re.I)  # "vehicles and trucks": every vehicle
@@ -165,7 +207,7 @@ def winter(x):
 
 def chains(x):
     """A chain rule for every vehicle (CHAINS), not a rule at set hours."""
-    return bool(CHAINS.search(x["said"])) and not NOT_NOW.search(x["said"])
+    return bool(CHAINS.search(x["said"])) and not NOT_NOW.search(unstamped(x["said"]))
 
 
 def names(x, words):
@@ -185,8 +227,12 @@ def on_pass(d, spec, now):
     said = [x for x in rows if names(x, spec["words"])]
     # a closure elsewhere on the highway: the page then never says the report "names none", since our place names could miss one.
     # A gate shut for the winter elsewhere (Monitor Pass on SR 89, read on Snowmans Hill's page all December) is not news there.
-    return {"t": t, "said": said, "shut": [x for x in said if shut(x)], "hwy": spec["hwy"], "chains": [x for x in said if chains(x)],
-            "elsewhere": [x for x in rows if shut(x) and not winter(x) and x not in said]}
+    # a start stamp after Caltrans's own time is a closure or rule still to come: never shut, chains or some-vehicles now
+    return {"t": t, "said": said, "shut": [x for x in said if shut(x) and not later(x, t)], "hwy": spec["hwy"],
+            "chains": [x for x in said if chains(x) and not later(x, t)], "some": [x for x in said if some(x) and not later(x, t)],
+            "elsewhere": [x for x in rows if shut(x) and not later(x, t) and not winter(x) and x not in said],
+            # never "names no closure" while Caltrans lists one stamped later than its own time (reviewer P2 2026-12-31): quoted instead
+            "later": [x for x in rows if shut(x) and later(x, t) and not winter(x)]}
 
 
 def on_road(d, specs, now):
@@ -199,7 +245,7 @@ def on_road(d, specs, now):
     closing = every("shut")
     return {"t": min(g["t"] for g in got), "said": every("said"), "hwys": [g["hwy"] for g in got],
             "shut": [x for x in closing if not winter(x)], "winter": [x for x in closing if winter(x)], "elsewhere": every("elsewhere"),
-            "some": [x for x in every("said") if some(x)]}
+            "some": every("some"), "later": every("later")}
 
 
 def route(hwy):
@@ -209,7 +255,7 @@ def route(hwy):
 
 def stretch(x):
     """'Colfax to the Nevada State Line' from 'Is closed from Colfax (Placer Co) to the Nevada State Line - Due to spin outs', or ''."""
-    m = re.search(r"\bfrom (.+?) to (.+?)(?:\s+-\s|$)", x["said"])
+    m = re.search(r"\bfrom (.+?) to (.+?)(?:\s+-\s|$)", unstamped(x["said"]))
     if not m or re.search(r"\bhrs\b", m.group(1)):
         return ""
     tidy = [re.sub(r"\s+", " ", re.sub(r"/([^/]+)/", r"(\1)", re.sub(r"\s*\([^()]*\bCo\)", "", g))).strip() for g in m.groups()]

@@ -5124,7 +5124,10 @@ def hw_none(st):
     if hw["elsewhere"]:  # our place names could miss a closure: never say "none" while one stands on this highway
         return (f"Caltrans\u2019s highway report, {hw_time(hw)}, lists a closure elsewhere on {hw.get('route') or hw['hwy']}: {hw_said(hw['elsewhere'][0], 160)}. "
                 "Check QuickMap right before you drive.")
-    if any(ca_roads.some(x) for x in hw["said"][:HW_MAX]):  # quoted in highway_html() below  # 'Is closed eastbound to all tractor-semitrailer combinations ...' (I-80, 2026-12-31)
+    if hw.get("later"):  # stamped after Caltrans's own time: not "closed now", never "none" either
+        return (f"Caltrans\u2019s highway report, {hw_time(hw)}, lists a closure on {hw.get('route') or hw['hwy']} that starts later: "
+                f"{hw_said(hw['later'][0], 160)}. Check QuickMap right before you drive.")
+    if any(x in hw.get("some", ()) for x in hw["said"][:HW_MAX]):  # quoted in highway_html() below  # 'Is closed eastbound to all tractor-semitrailer combinations ...' (I-80, 2026-12-31)
         return (f"Caltrans\u2019s highway report, {hw_time(hw)}, names no closure to all traffic near this pass either, only to some vehicles "
                 "(its words below). Check QuickMap right before you drive.")
     return f"Caltrans\u2019s highway report, {hw_time(hw)}, names no closure near this pass either. Check QuickMap right before you drive."
@@ -5227,6 +5230,8 @@ def hw_road_none(hw, more, either=True):
     if hw["elsewhere"]:  # our place names could miss a closure: never say "none" while one stands on these highways
         x = hw["elsewhere"][0]
         return f" {e(when)}, lists a closure elsewhere: {e(hw_road_said(x, 160))}. Check {more} right before you drive."
+    if hw.get("later"):  # stamped after Caltrans's own time: not "closed now", never "none" either
+        return f" {e(when)}, lists a closure that starts later: {e(hw_road_said(hw['later'][0], 160))}. Check {more} right before you drive."
     besides = f" besides the winter closure{'s' if len(hw['winter']) > 1 else ''}" if hw["winter"] else ""
     full = " full" if hw.get("some") else ""  # closed to some vehicles only: listed under 'Closed to some vehicles'
     none = f"names no{full} closure either" if either and full else "names none either" if either else f"names no{full} closure on the roads this page covers"
@@ -7959,6 +7964,30 @@ def cc_shared(segs, least=2):
     return {k: v[0] for k, v in sorted(said.items(), reverse=True) if len(v) >= least and len(set(v)) == 1}
 
 
+def area_shut_label(found, hw):
+    """A California road page's closed headline from both of Caltrans's closure sources. The lane closure list's own label while
+    the highway text names no other road ('SR 89 closed near Emerald Bay' is more exact); else every road either closes, in
+    road_label()'s words: Lake Tahoe read 'SR 89 closed near Emerald Bay' on 2026-12-31 while Caltrans's highway text also had
+    I-80, US 50 and SR 267 closed."""
+    lcs, said = closures.road_label(found), ca_roads.road_label(hw)
+    if not lcs or not said:
+        return lcs or said
+    spots = {(x["road"], x["near"]) for x in found["now"] if x["rank"] == 0 and not closures.winter(x)}
+    listed = [r for r, _ in sorted(spots)]
+    said = [ca_roads.route(x["hwy"]) for x in hw["shut"]]
+    roads = list(dict.fromkeys(listed + said))
+    def ways(rows):  # per road, the directions it is closed in ('both' when none is named)
+        return {(r, frozenset(w) if len(w) == 1 else frozenset({"both"})) for r, w in rows}  # two ways = both
+    lane_ways = ways((x["road"], set(x["dirs"] or ())) for x in found["now"] if x["rank"] == 0 and not closures.winter(x))
+    hw_ways = ways((ca_roads.route(x["hwy"]), {x["way"] or (w + "bound" if (w := ca_roads.said_way(x["said"])) else "")} - {""})
+                   for x in hw["shut"])
+    if set(roads) <= set(listed) and all(said.count(r) <= listed.count(r) for r in set(said)) and hw_ways <= lane_ways:
+        return lcs  # likely the same closures: the lane list's places are more exact
+    if len(roads) == 1:  # the highway text has more closures on that road than the lane list (Luther Pass besides Emerald Bay)
+        return f"{roads[0]} closed in places"
+    return (" and ".join(roads) if len(roads) == 2 else f"{len(roads)} roads") + " closed in places"
+
+
 def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest=None, late=None, found=None, hw=None):
     """A Caltrans chain-control area page (e.g. /roads/big-bear/): every chain-control point on the routes in,
     wording as published, plus the Caltrans cameras on the climbs and the NWS forecast. found: closures.on_road(), or None
@@ -7994,7 +8023,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
                          f'{hm(fetched, tz)} check, so those checkpoints are missing or incomplete here. Check <a href="{link}">{dot}</a>.</p>')
         if worst not in ("closed", "snowice"):
             worst, label = "unknown", "Report only partly loaded" if segs else "Report not loaded"
-    if road_shut := closures.road_label(found) or ca_roads.road_label(hw):
+    if road_shut := area_shut_label(found, hw):
         # a full closure on Caltrans's lane closure list, or one its highway text names (OWNER D41), comes before any chain code
         worst, label = "closed", road_shut
     name, short, path = c["name"], c["short"], f"/roads/{c['slug']}/"

@@ -416,5 +416,103 @@ r5 = dict(r4, some=[])
 check("road: hw_road_none without one", ("names none either" in b.hw_road_none(r5, "QuickMap"),
                                           "names no closure on the roads" in b.hw_road_none(r5, "QuickMap", either=False)), (True, True))
 
+# Caltrans's start stamp (I-80, 2026-12-31 2:04 PM PST): "at 1332 hrs on 12/31/26" is when the closure began, not set hours; it was
+# read as a nightly closure, so Lake Tahoe's headline named only SR 89 and the I-80 page and Donner never said I-80 was closed by it
+STAMP = ("Is closed from Colfax (Placer Co) to the Nevada State line at 1332 hrs on 12/31/26 - Due to spinouts - Motorists are "
+         "advised to use an alternate route")
+for said, want in [(STAMP, True), ("Is closed from Colfax to Truckee at 0915 hrs on 1/2/2027 - Due to a crash", True),
+                   ("Is closed from Colfax to Truckee since 1332 hrs on 12/31/26", True),
+                   ("Is closed from 2200 hrs to 0600 hrs from Kyburz to Strawberry (El Dorado Co)", False),
+                   ("Is closed from 2200 hrs to 0600 hrs on 12/31/26 from Kyburz to Strawberry", False),
+                   ("Is closed nightly from Kyburz to Strawberry at 2200 hrs on 12/31/26", False),
+                   ("The westbound connector is closed at 1332 hrs on 12/31/26", False)]:
+    check(f"stamp: shut({said[:60]})", c.shut({"said": said}), want)
+check("stamp: started", c.started({"said": STAMP}, c.PT), datetime(2026, 12, 31, 13, 32, tzinfo=c.PT))
+check("stamp: none", c.started({"said": "Is closed from 2200 hrs to 0600 hrs"}, c.PT), None)
+check("stamp: impossible time", c.started({"said": "Is closed at 2475 hrs on 12/31/26"}, c.PT), None)
+check("stamp: stretch", c.stretch({"said": STAMP}), "Colfax to the Nevada State line")
+check("stamp: chains with a stamp", c.chains({"said": "Chains or snow tires are required from Colfax to Truckee at 1332 hrs on 12/31/26"}), True)
+check("stamp: trucks-only with a stamp stays 'some'",
+      (c.some({"said": TRUCKS + " at 1100 hrs on 12/31/26"}), c.shut({"said": TRUCKS + " at 1100 hrs on 12/31/26"})), (True, False))
+LIVE = """<h3>I 80</h3>
+<p>
+<strong>[IN THE NORTHERN CALIFORNIA AREA &amp; SIERRA NEVADA]</strong><br />
+Is closed to all tractor-semitrailer combinations from Applegate (Placer Co) to the Nevada State Line - Due to traction concerns
+</p>
+<p>
+Is closed from Colfax (Placer Co) to the Nevada State line at 1332 hrs on 12/31/26 - Due to spinouts - Motorists are advised to use an alternate route
+</p>
+"""
+d6 = c.parse(page(LIVE, "Thursday, December 31st, 2026 at 2:04 PM"), TZ)
+NOW6 = datetime(2026, 12, 31, 22, 16, tzinfo=timezone.utc)
+f6 = c.on_pass(d6, DONNER, NOW6)
+check("stamp: Donner closed by it", ([x["said"][:20] for x in f6["shut"]], c.label(f6, "I-80")), (["Is closed from Colfa"], "I-80 closed"))
+r6 = c.on_road(d6, [{"hwy": "I 80", "words": ["Colfax", "Truckee", "Applegate", "Nevada State Line"]}], NOW6)
+check("stamp: I-80 road headline", (c.road_label(r6), len(r6["some"])), ("I-80 closed, Colfax to the Nevada State line", 1))
+d7 = c.parse(page(LIVE.replace("1332 hrs", "1430 hrs"), "Thursday, December 31st, 2026 at 2:04 PM"), TZ)
+f7 = c.on_pass(d7, DONNER, NOW6)
+check("stamp: a start after Caltrans's own time is not closed now", (f7["shut"], f7["elsewhere"], c.label(f7, "I-80")), ([], [], ""))
+d8 = c.parse(page(LIVE.replace("1332 hrs", "1410 hrs"), "Thursday, December 31st, 2026 at 2:04 PM"), TZ)
+check("stamp: up to 10 min after Caltrans's time still counts", c.label(c.on_pass(d8, DONNER, NOW6), "I-80"), "I-80 closed")
+
+# reviewer P2/P3 2026-12-31: a later stamp is no rule or some-vehicles closure now either; stamps we cannot place stay set hours
+for said, want in [("Is closed from Colfax to Truckee as of 1332 hrs on 12/31/26 - Due to snow", True),
+                   ("Is closed from Colfax to Truckee at 1332 hrs on 12-31-26", True),
+                   ("Is closed from Colfax to Truckee at 1332hrs on 12/31/26", True),
+                   ("Is closed at 2475 hrs on 12/31/26", False), ("Is closed from A to B at 1332 hrs on 13/40/26", False),
+                   ("Is closed from Kyburz to Strawberry at 2200 hrs on 12/30/26 and 12/31/26 - Due to avalanche control", False),
+                   ("Is closed from A to B at 2200 hrs on 12/30/26 and at 2200 hrs on 12/31/26", False)]:
+    check(f"stamp: shut({said[:70]})", c.shut({"said": said}), want)
+LATER = LIVE.replace("</p>\n<p>\nIs closed from Colfax", "</p>\n<p>\nChains or snow tires are required from Colfax to Truckee at 1800 hrs on 12/31/26</p>\n"
+                     "<p>Is closed to vehicles towing trailers from Colfax to Truckee at 1800 hrs on 12/31/26</p>\n<p>\nIs closed from Colfax")
+d9 = c.parse(page(LATER, "Thursday, December 31st, 2026 at 2:04 PM"), TZ)
+f9 = c.on_pass(d9, DONNER, NOW6)
+check("stamp: later chain rule and trailer closure are not now", (len(f9["said"]), f9["chains"], [x["said"][:12] for x in f9["some"]]),
+      (4, [], ["Is closed to"]))
+r9 = c.on_road(d9, [{"hwy": "I 80", "words": ["Colfax", "Truckee", "Applegate", "Nevada State Line"]}], NOW6)
+check("stamp: road 'some' leaves the later one out", [x["said"][:30] for x in r9["some"]], ["Is closed to all tractor-semit"])
+d10 = c.parse(page(LATER.replace("1800 hrs", "1300 hrs"), "Thursday, December 31st, 2026 at 2:04 PM"), TZ)
+f10 = c.on_pass(d10, DONNER, NOW6)
+check("stamp: an earlier stamp keeps the rule and the trailer closure", (len(f10["chains"]), len(f10["some"])), (1, 2))
+
+# Lake Tahoe 2026-12-31: the lane list had SR 89 near Emerald Bay; the highway text also I-80, US 50 and SR 267
+def lane(road, near="near Emerald Bay", rank=0):
+    return {"road": road, "near": near, "dirs": "", "rank": rank, "gate": "", "end": None, "work": "Emergency Work"}
+lanes = {"now": [lane("SR 89")], "ok": True}
+hw4 = {"shut": [{"hwy": h, "way": "", "said": "Is closed from A to B"} for h in ("US 50", "SR 89", "SR 267", "I 80")]}
+check("area: lane list + 3 more roads", b.area_shut_label(lanes, hw4), "4 roads closed in places")
+check("area: same road in both keeps the lane list's place", b.area_shut_label(lanes, {"shut": [hw4["shut"][1]]}), "SR 89 closed near Emerald Bay")
+check("area: one more road", b.area_shut_label(lanes, {"shut": [hw4["shut"][3]]}), "SR 89 and I-80 closed in places")
+check("area: highway text only", b.area_shut_label({"now": [], "ok": True}, {"shut": [hw4["shut"][3]]}), "I-80 closed, A to B")
+check("area: lane list only", b.area_shut_label(lanes, None), "SR 89 closed near Emerald Bay")
+check("area: roadwork is not a closed road", b.area_shut_label({"now": [lane("I-80", rank=2)], "ok": True}, {"shut": [hw4["shut"][1]]}), "SR 89 closed, A to B")
+check("area: neither", b.area_shut_label(None, None), "")
+# reviewer round 2: directions must agree; a lane row both ways is 'both'
+eb = dict(lane("I-80", "near Kingvale"), dirs=["eastbound"])
+check("area: lane eastbound, highway text westbound", b.area_shut_label({"now": [eb], "ok": True},
+      {"shut": [{"hwy": "I 80", "way": "", "said": "Westbound I-80 is closed from Colfax to Truckee"}]}), "I-80 closed in places")
+check("area: lane eastbound, highway text eastbound", b.area_shut_label({"now": [eb], "ok": True},
+      {"shut": [{"hwy": "I 80", "way": "eastbound", "said": "Is closed from Colfax to Truckee"}]}), "I-80 closed eastbound near Kingvale")
+check("area: lane both ways = highway text without a direction", b.area_shut_label(
+    {"now": [dict(lane("SR 89"), dirs=["northbound", "southbound"])], "ok": True}, {"shut": [hw4["shut"][1]]}), "SR 89 closed near Emerald Bay")
+for said, want in [("Is closed from Kyburz to Strawberry at 1140 hrs on 12/31/26, 2 mi east of Kyburz", True),
+                   ("Is closed from A to B at 1140 hrs on 12/31/26 - 2 hour delays expected", True),
+                   ("Is closed from A to B at 2200 hrs on 12/30/26 - 12/31/26", False)]:
+    check(f"stamp: shut({said[:70]})", c.shut({"said": said}), want)
+d11 = c.parse(page(LIVE.replace("1332 hrs", "1430 hrs"), "Thursday, December 31st, 2026 at 2:04 PM"), TZ)
+f11 = c.on_pass(d11, DONNER, NOW6)
+check("later: on_pass keeps it apart", (f11["shut"], len(f11["later"])), ([], 1))
+check("later: hw_none never says none", "starts later" in b.hw_none({"hw": dict(f11, route="I-80")}), True)
+r11 = c.on_road(d11, [{"hwy": "I 80", "words": ["Colfax", "Truckee", "Applegate", "Nevada State Line"]}], NOW6)
+check("later: hw_road_none never says none", ("starts later" in b.hw_road_none(r11, "QuickMap"), c.road_label(r11)), (True, ""))
+two89 = {"shut": [hw4["shut"][1], dict(hw4["shut"][1], said="Is closed from Picketts Jct to Luther Pass")]}
+check("area: more closures on the same road than the lane list", b.area_shut_label(lanes, two89), "SR 89 closed in places")
+check("area: lane list of 2 spots, highway text of 2", b.area_shut_label({"now": [lane("SR 89"), lane("SR 89", "near Luther Pass")], "ok": True}, two89),
+      "SR 89 closed in 2 places")
+check("area: hw without 'shut'", b.area_shut_label(lanes, {"said": []}), "SR 89 closed near Emerald Bay")
+check("area: no lane list, hw on 2 roads", b.area_shut_label(None, {"shut": hw4["shut"][:2]}), "US 50 and SR 89 closed in places")
+check("area: winter gate on the lane list is not a closed road", b.area_shut_label(
+    {"now": [dict(lane("SR 89"), work="Winter Closure")], "ok": True}, {"shut": [hw4["shut"][3]]}), "I-80 closed, A to B")
+
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)
