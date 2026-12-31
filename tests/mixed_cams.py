@@ -82,7 +82,7 @@ check("publishers of what is shown: MDT alone when no Idaho image is shown", [s 
 check("publishers of nothing shown: the pass's own agency", [s for _, s in b.publishers(P, [])] == ["Idaho 511"])
 check("image_time_words: each agency its own clause",
       b.image_time_words(["Idaho 511", "MDT"], [rec(1), rec(2)]) ==
-      "Idaho 511 gives no image time, so its images show when we got them; MDT’s images show MDT’s own time")
+      "Idaho 511 sends no image time, so the times under its images are when we got them; MDT’s images show MDT’s own time")
 
 # Idaho refusing: our 2 h old copies of its two cameras (D37b), MDT's five current
 copies = [rec(0, copy=True), rec(1, copy=True), rec(2, mins=20)] + [rec(i, mins=3) for i in range(3, 7)]
@@ -102,7 +102,7 @@ check("cameras fold: Idaho copies link Idaho 511, MDT views link MDT",
 check("cameras fold note: '6 more cameras', no 'Idaho 511 camera' for MDT's", "6 more cameras on I-90" in fold and "more Idaho 511 camera" not in fold)
 check("cameras fold note: no 'summit camera above' (the old copy is in the fold)", "camera above" not in fold)
 check("cameras fold note: both agencies' image times",
-      "Idaho 511 gives no image time, so its images show when we got them; MDT’s images show MDT’s own time" in fold)
+      "Idaho 511 sends no image time, so the times under its images are when we got them; MDT’s images show MDT’s own time" in fold)
 check("about: credit names both agencies", "Idaho Transportation Department (Idaho 511) and Montana Department of Transportation (MDT)" in h.split('id="about"')[1])
 check("order: status, large photo, strip, folds", 0 <= h.find('class="statusline') < h.find("cam--lead") < h.find('class="camstrip"') < h.find('class="folds"'))
 
@@ -113,7 +113,7 @@ check("missing summit camera: its note, then MDT's camera large", 0 <= miss.find
 check("missing summit camera: no 'no usable image' line right above a summit photo", "no usable image" not in top(miss))
 check("missing summit camera: the note says whose camera is below", "Below: MDT’s camera at the summit." in miss)
 check("missing summit camera: the fold's time words name MDT only", "Each image shows MDT’s own time" in miss.split('id="cams"')[1]
-      and "Idaho 511 gives no image time" not in miss.split('id="cams"')[1])
+      and "Idaho 511 sends no image time" not in miss.split('id="cams"')[1])
 check("missing summit camera: only MDT's credit shown",
       "Montana Department of Transportation (MDT)" in top(miss) and "Idaho Transportation Department" not in miss.split("cam--lead")[1].split('class="weather-now"')[0])
 

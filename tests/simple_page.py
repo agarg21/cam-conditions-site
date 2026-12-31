@@ -222,6 +222,7 @@ check("small_when: agency time", "min old" in b.small_when(cam(1, 51, mins=12), 
 # photos with no time at all; one sentence under them says when we checked (not under each photo: it wrapped at 390 px)
 no_lm = {k: v for k, v in cam(2, 52).items() if k != "lm"}
 at = NOW.astimezone(TZ).strftime("%-I:%M %p %Z")
+T = "apart from any printed on the photos."
 check("small_when: no image time -> nothing under the photo", b.small_when(no_lm, NOW, TZ) == "")
 check("untimed: no image time", b.untimed(no_lm, NOW))
 check("untimed: same photo, not yet old", b.untimed(dict(no_lm, since=(NOW - timedelta(minutes=10)).isoformat()), NOW))
@@ -230,13 +231,33 @@ check("untimed: same photo for hours shows its age instead", not b.untimed(dict(
 check("untimed: our D37b copy says 'our copy' instead", not b.untimed(dict(no_lm, stale_t=NOW - timedelta(minutes=40)), NOW))
 check("untimed: agency time", not b.untimed(cam(1, 51), NOW))
 check("untimed_note: all untimed, kept out of search snippets", b.untimed_note([no_lm, no_lm], NOW, TZ)
-      == f" <span data-nosnippet>These photos are from our check at {at}; the agency gives no image time.</span>")
+      == f" <span data-nosnippet>These photos are from our check at {at}; the agency sends no image time apart from any printed on the photos.</span>")
 check("untimed_note: one photo", b.untimed_note([no_lm], NOW, TZ).startswith(" <span data-nosnippet>This photo is from our check at "))
 check("untimed_note: mixed", b.untimed_note([cam(1, 51), no_lm], NOW, TZ)
-      == f" <span data-nosnippet>Photos with no time under them are from our check at {at}; their agency gives no image time.</span>")
+      == f" <span data-nosnippet>Photos with no time under them are from our check at {at}; their agency sends no image time apart from any printed on the photo.</span>")
 # reviewer P3: a timed agency's re-stamped repeat (lm + older 'since', under 30 min) is not 'no image time'
 check("untimed: a timed agency's re-stamped repeat is not counted", not b.untimed(cam(1, 51, since=(NOW - timedelta(minutes=25)).isoformat()), NOW))
 check("untimed_note: all timed = nothing", b.untimed_note([cam(1, 51)], NOW, TZ) == "")
+# Q46 P3 (live US 95 Idaho / I-80 Iowa 2026-12-31): the agency is named, and the time printed on the photo is allowed for (the
+# note said 'the agency gives no image time' under a photo stamped '2026-12-31 00:20:58')
+ida = dict(no_lm, url="https://511.idaho.gov/map/Cctv/1234")
+iowa = dict(no_lm, url="https://atmsqf.iowadot.gov/snapshots/x.jpg")
+udot = dict(no_lm, url="https://www.udottraffic.utah.gov/map/Cctv/5")
+az = dict(no_lm, url="https://az511.com/map/Cctv/9")
+check("untimed_by: by image host", [b.untimed_by(c) for c in (ida, iowa, udot, az, no_lm)] == ["Idaho 511", "Iowa DOT", "UDOT", "AZ511", ""])
+check("untimed_by: another agency's camera keeps its own name", b.untimed_by(dict(ida, by_short="MDT")) == "MDT")
+check("untimed_note: one named agency", b.untimed_note([iowa, iowa], NOW, TZ)
+      == f" <span data-nosnippet>These photos are from our check at {at}; Iowa DOT sends no image time {T}</span>")
+check("untimed_note: two named agencies", b.untimed_note([ida, udot], NOW, TZ)
+      == f" <span data-nosnippet>These photos are from our check at {at}; Idaho 511 and UDOT send no image time {T}</span>")
+check("untimed_note: mixed, named", b.untimed_note([cam(1, 51), az], NOW, TZ)
+      == f" <span data-nosnippet>Photos with no time under them are from our check at {at}; AZ511 sends no image time apart from any printed on the photo.</span>")
+check("untimed_note: a named and an unknown agency -> their agencies", "; their agencies send no image time" in b.untimed_note([ida, no_lm], NOW, TZ))
+check("untimed_note: one unknown photo -> the agency, photo", "; the agency sends no image time apart from any printed on the photo.<" in b.untimed_note([no_lm], NOW, TZ))
+check("untimed_note: three named agencies", f"; Idaho 511, UDOT and AZ511 send no image time {T}" in b.untimed_note([ida, udot, az], NOW, TZ))
+check("untimed_note: a name is escaped", "A&amp;B sends" in b.untimed_note([dict(ida, by_short="A&B"), dict(ida, by_short="A&B")], NOW, TZ))
+check("untimed_note: never 'gives no image time'", all("gives no image time" not in b.untimed_note(x, NOW, TZ)
+                                                     for x in ([ida], [no_lm], [cam(1, 51), no_lm])))
 
 
 def strip_of(h):
@@ -245,7 +266,7 @@ def strip_of(h):
 
 idaho = page(no_lm=True)
 check("Idaho-like pass page: the note under the small photos says when we checked",
-      f"15 minutes. <span data-nosnippet>These photos are from our check at {at}; the agency gives no image time.</span></span>" in strip_of(idaho))
+      f"15 minutes. <span data-nosnippet>These photos are from our check at {at}; the agency sends no image time apart from any printed on the photos.</span></span>" in strip_of(idaho))
 check("timed pass page: no such note", "from our check at" not in strip_of(page()))
 
 # Q46 P3 (live Lookout Pass 2026-12-31): small photo captions repeated the place the big photo names ('Lookout Pass, looking west'

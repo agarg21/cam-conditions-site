@@ -146,9 +146,9 @@ def image_time_words(pubs, cams):
     if len(pubs) == 1:
         s = pubs[0]
         return (f"Each image shows {e(s)}’s own time" if any(c.get("lm") for c in cams) else
-                f"{e(s)} gives no image time, so each image shows when we got it")
+                f"{e(s)} sends no image time, so the time under each image is when we got it")
     own = lambda s: any(c.get("lm") for c in cams if (c.get("by_short") or pubs[0]) == s)
-    return "; ".join(f"{e(s)}’s images show {e(s)}’s own time" if own(s) else f"{e(s)} gives no image time, so its images show when we got them"
+    return "; ".join(f"{e(s)}’s images show {e(s)}’s own time" if own(s) else f"{e(s)} sends no image time, so the times under its images are when we got them"
                      for s in pubs)
 
 
@@ -654,7 +654,7 @@ def strip_html(items, name, credit, tz, current=None, where="summit", now=None):
     ts = [it[3] for it in items] + ([current] if current else [])
     # Idaho 511 sends no image time: its frames carry the time we copied them ('copied 6:05 PM')
     times = (f"Times are {e(credit)}’s own image times." if any(it[4] for it in items) else
-             f"{e(credit)} gives no image time, so times are when we copied them.")
+             f"{e(credit)} sends no image time, so times are when we copied them.")
     gap = " More than an hour between two pictures means we have none to show from that time." if any(
         b - a > timedelta(hours=1) for a, b in zip(ts, ts[1:])) else ""
     return (f'<section class="strip" aria-labelledby="strip-h" data-nosnippet><h2 id="strip-h">{e(where[:1].upper() + where[1:])} camera, {hours_words(hrs)[4:]}</h2>'
@@ -6666,7 +6666,7 @@ def drop_h2(h):
 
 def small_when(c, fetched, tz):
     """The short age line under a small strip photo: '12 min old' (agency's image time), 'our copy, 3:05 PM' (our D37b copy) or
-    '' when the agency gives no image time (Idaho 511, Iowa DOT, UDOT, AZ511): untimed_note() then says it once under the photos."""
+    '' when the agency sends no image time (Idaho 511, Iowa DOT, UDOT, AZ511): untimed_note() then says it once under the photos."""
     t, exact = image_time(c)
     if c.get("stale_t") and not c.get("lm"):
         return f'<span>our copy, {c["stale_t"].astimezone(tz).strftime("%-I:%M %p") if hasattr(c["stale_t"], "astimezone") else ""}</span>'
@@ -6698,18 +6698,40 @@ def untimed(c, fetched):
     return not c.get("lm") and not c.get("stale_t") and (not t or not (exact or old_image(c, fetched)))
 
 
+# Agencies whose images come with no image time (no Last-Modified), by image host: untimed_note() names them. Their photos
+# carry a time printed on the image (read 2026-12-31: Iowa DOT '12/31/2026 02:05:24', Idaho 511 '2026-12-31 00:20:58', UDOT
+# '01:06 AM 12/31/2026', AZ511 '12/31/2026 00:19:02'), so the note never says they have no time at all.
+UNTIMED_BY = {"511.idaho.gov": "Idaho 511", "atmsqf.iowadot.gov": "Iowa DOT", "www.udottraffic.utah.gov": "UDOT",
+              "udottraffic.utah.gov": "UDOT", "az511.com": "AZ511", "www.az511.com": "AZ511"}
+
+
+def untimed_by(c):
+    """The agency of an untimed photo: its own 'by' (another agency's camera on a pass page), else its image host; '' unknown."""
+    host = re.sub(r"^https?://([^/:]+).*", r"\1", c.get("url") or "", flags=re.S).lower()
+    return c.get("by_short") or UNTIMED_BY.get(host, "")
+
+
 def untimed_note(near, fetched, tz):
     """One sentence under the small photos when some carry no time (Q46 P3, live 2026-12-31: Idaho 511, Iowa DOT, UDOT and
     AZ511 photos showed none, the first images of their road pages): when we checked, as the large card's 'checked <time>'.
-    Not under each photo: 'checked 12:20 AM' wrapped to two lines in the 3-column strip at 390 px."""
-    n = sum(untimed(c, fetched) for c in near)
-    if not n:
+    Not under each photo: 'checked 12:20 AM' wrapped to two lines in the 3-column strip at 390 px. Names the agency (reviewer
+    P3: 'the agency' on a two-agency strip) and allows for the time printed on the photo (Q46 P3: 'gives no image time' under
+    a photo stamped '2026-12-31 00:20:58')."""
+    no_t = [c for c in near if untimed(c, fetched)]
+    if not no_t:
         return ""
     at = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
-    if n == len(near):
-        return (f" <span data-nosnippet>{'This photo is' if n == 1 else 'These photos are'} from our check at {at}; the agency "
-                f"gives no image time.</span>")
-    return f" <span data-nosnippet>Photos with no time under them are from our check at {at}; their agency gives no image time.</span>"
+    who = list(dict.fromkeys(untimed_by(c) for c in no_t))
+    if "" in who:  # an agency we cannot name: the old words
+        who, verb = (("their agencies", "send") if len(no_t) > 1 and len(who) > 1 else
+                     ("the agency" if len(no_t) == len(near) else "their agency", "sends"))
+    else:
+        who, verb = (who[0] if len(who) == 1 else ", ".join(who[:-1]) + " and " + who[-1]), ("sends" if len(who) == 1 else "send")
+        who = e(who)
+    tail = f"{who} {verb} no image time apart from any printed on the {'photo' if len(no_t) == 1 else 'photos'}."
+    if len(no_t) == len(near):
+        return f" <span data-nosnippet>{'This photo is' if len(no_t) == 1 else 'These photos are'} from our check at {at}; {tail}</span>"
+    return f" <span data-nosnippet>Photos with no time under them are from our check at {at}; {tail}</span>"
 
 
 def small_cams_html(near, n_all, name, route, fetched, tz, label, credit_line, aria="", eager=0):
