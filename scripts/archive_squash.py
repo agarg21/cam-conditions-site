@@ -8,7 +8,10 @@ shards, but the old copies stay in history, so used storage grows about twice as
 main's history into one commit: every current file stays, the old copies stop counting. It cannot be undone.
 
 Every run: read used storage, main's size and the refs (branches, converts, tags, pull requests), append a row to
-docs/plan/archive-squash.md (aggregates only).
+docs/plan/archive-squash.md (aggregates only) and rewrite its 'Outlook' line: used growth per day since the last squash
+settled, the date it would reach the storage wall at that straight-line rate (85.5 GB, where HF refused uploads on
+2026-12-28), and the next allowed squash date (WARNING when
+the limit comes first).
 Squash only when ALL hold:
   - the workflow was started by a push of ops/archive-request.json whose "squash" object has "go": true;
   - no squash in the last MIN_GAP_DAYS days (D16b: monthly), read from the report's own rows;
@@ -25,7 +28,7 @@ import os
 import random
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -35,6 +38,10 @@ REPO = hfraw.REPO
 REPORT = os.path.join(ROOT, "docs", "plan", "archive-squash.md")
 MIN_GAP_DAYS = 25
 MIN_RATIO = 1.2
+LIMIT = 100e9  # HF free tier private storage, as HF's pricing page states it
+WALL = 85.5e9  # where HF actually refused uploads: 2026-12-28 pack commit, 'Private storage limit reached' (D58)
+SETTLE_H = 36  # HF: used storage settles within 36 h of a squash; rows sooner after one are left out of the rate
+RATE_DAYS = 3  # outlook rate: newest row against the oldest settled row at most this many days before it
 HEAD = ("# Archive storage and history squash (Q12, OWNER D16b)\n\n"
         "Written by scripts/archive_squash.py (archive.yml). Aggregates only. 'used' = Hugging Face's used storage for the "
         "private dataset (history included); 'main' = the size of main's current files. A squash collapses history into "
@@ -43,6 +50,69 @@ HEAD = ("# Archive storage and history squash (Q12, OWNER D16b)\n\n"
         "| at | used | main | used / main | refs besides main | action | sample re-read |\n"
         "|---|---:|---:|---:|---|---|---|\n")
 ROW = re.compile(r"^\| (\d{4}-\d{2}-\d{2}) \S+ \|.*\| (squashed[^|]*) \|")
+
+
+MEAS = re.compile(r"^\| (\d{4}-\d{2}-\d{2}) (\d{2}):(\d{2})Z \| ([\d.]+) GB \|[^|]*\|[^|]*\|[^|]*\| ([^|]*?) \|")
+OUTLOOK = "Outlook ("
+
+
+def rows(text):
+    """[(datetime, used bytes, action)] from the report's table rows, oldest first."""
+    out = []
+    for line in text.splitlines():
+        m = MEAS.match(line)
+        if m:
+            t = datetime.fromisoformat(f"{m.group(1)}T{m.group(2)}:{m.group(3)}:00+00:00")
+            out.append((t, float(m.group(4)) * 1e9, m.group(5)))
+    return sorted(out, key=lambda r: r[0])
+
+
+def outlook(text):
+    """One plain line: how fast 'used' grows since the last squash settled, when it would reach the storage wall at
+    that straight-line rate, and when the next squash is allowed (MIN_GAP_DAYS after the last). None when there are too
+    few settled rows. Rows within SETTLE_H hours after a squash are left out (HF settles the figure within 36 h)."""
+    last = last_squash(text)
+    allr = rows(text)
+    sq = [r[0] for r in allr if r[2].startswith("squashed")]
+    settled = (max(sq) + timedelta(hours=SETTLE_H)) if sq else None
+    rs = [r for r in allr if not r[2].startswith(("squashed", "checked after"))
+          and (settled is None or r[0] >= settled) and (last is None or r[0].date() > last)]
+    if len(rs) < 2:
+        return None
+    t1, u1, _ = rs[-1]
+    first = [r for r in rs if (t1 - r[0]).total_seconds() <= RATE_DAYS * 86400 + 3 * 3600]
+    t0, u0, _ = first[0]
+    days = (t1 - t0).total_seconds() / 86400
+    if days < 0.8:
+        return None
+    rate = (u1 - u0) / days
+    nxt = (last + timedelta(days=MIN_GAP_DAYS)) if last else None
+    line = (f"{OUTLOOK}written each run; a straight line, not a forecast): used {'grew' if rate >= 0 else 'fell'} {abs(rate) / 1e9:.1f} GB a day "
+            f"from {t0:%Y-%m-%d} to {t1:%Y-%m-%d} ({u0 / 1e9:.1f} -> {u1 / 1e9:.1f} GB).")
+    wall = f"{WALL / 1e9:.1f} GB (where HF refused uploads on 2026-12-28; its free tier says {LIMIT / 1e9:.0f} GB)"
+    if u1 >= WALL:
+        full = t1.date()
+        line += f" Already at or past {wall}."
+    elif rate <= 0:
+        return line + " Not growing; no date for the wall."
+    else:
+        full = (t1 + timedelta(days=(WALL - u1) / rate)).date()
+        line += f" At that rate it reaches {wall} about {full.isoformat()}."
+    if nxt:
+        line += f" Next squash allowed from {nxt.isoformat()} ({MIN_GAP_DAYS} days after {last.isoformat()}, D16b)."
+        if full < nxt:
+            line += " WARNING: the wall comes first; uploads would be refused (owner question D67 in ops/OWNER.md)."
+    return line
+
+
+def with_outlook(text):
+    """The report with its outlook line (above the table) replaced by a fresh one, or removed when there is none."""
+    lines = [l for l in text.split("\n") if not l.startswith(OUTLOOK)]
+    text = "\n".join(lines).replace("\n\n\n| at | used |", "\n\n| at | used |")
+    line = outlook(text)
+    if line and "\n| at | used |" in text:
+        text = text.replace("\n| at | used |", f"\n{line}\n\n| at | used |", 1)
+    return text
 
 
 def gb(n):
@@ -133,7 +203,12 @@ def report(row):
     text = open(REPORT).read() if os.path.exists(REPORT) else HEAD
     if not text.endswith("\n"):
         text += "\n"
-    open(REPORT, "w").write(text + row + "\n")
+    text += row + "\n"
+    try:
+        text = with_outlook(text)
+    except Exception as e:  # noqa: BLE001  (the rows matter more than the outlook line)
+        print("outlook line skipped:", type(e).__name__)
+    open(REPORT, "w").write(text)
 
 
 def main():

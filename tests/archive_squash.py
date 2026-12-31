@@ -58,6 +58,53 @@ def main():
     ok = s.one_shard({}) == []
     bad += not ok
     print("ok " if ok else "BAD", "empty index -> no frames")
+    # outlook line (2026-12-31): growth since the squash settled, limit date, next allowed squash
+    live = s.HEAD + "\n".join([
+        "| 2026-12-28 15:24Z | 85.5 GB | 43.5 GB | 1.96 | none | measure only | |",
+        "| 2026-12-28 16:22Z | 85.6 GB | 43.7 GB | 1.96 | none | squashed | |",
+        "| 2026-12-28 16:22Z | 85.6 GB | 43.7 GB | 1.96 | none | checked after the squash (used can take a while to settle) | 25/25 |",
+        "| 2026-12-29 13:05Z | 47.0 GB | 46.5 GB | 1.01 | none | measure only | |",
+        "| 2026-12-30 12:17Z | 53.3 GB | 48.2 GB | 1.11 | none | measure only | |",
+        "| 2026-12-31 12:44Z | 58.4 GB | 49.0 GB | 1.19 | none | measure only | |"]) + "\n"
+    line = s.outlook(live) or ""
+    checks = [
+        ("rate from settled rows only (squash rows and rows < 36 h after it left out)",
+         "5.0 GB a day from 2026-12-30 to 2026-12-31" in line),
+        ("wall date at that rate, wall = where HF refused (85.5 GB)", "85.5 GB" in line and "about 2027-01-05" in line),
+        ("says it is a straight line", "straight line" in line),
+        ("next squash 25 days after the last", "allowed from 2027-01-22" in line),
+        ("warns when full comes first", "WARNING" in line),
+        ("one settled row is too few", s.outlook(live.rsplit("| 2026-12-31", 1)[0]) is None),
+        ("past the wall says so, no future date", "Already at or past 85.5 GB" in (s.outlook(live.replace("58.4 GB | 49.0", "90.0 GB | 49.0")) or "")),
+        ("no warning when the limit is after the next squash",
+         "WARNING" not in (s.outlook(live.replace("58.4 GB | 49.0", "53.5 GB | 49.0")) or "WARNING")),
+        ("falling says fell, not a negative growth", "fell 4.8 GB a day" in (s.outlook(live.replace("58.4 GB | 49.0", "48.4 GB | 49.0")) or "")),
+        ("not growing: no limit date", "Not growing" in (s.outlook(live.replace("58.4 GB | 49.0", "46.0 GB | 49.0")) or "")),
+        ("rate window: at most 3 days back", "from 2026-12-31 to 2027-01-03" in (s.outlook(live + "\n".join([
+            "| 2027-01-01 12:44Z | 60.0 GB | 49.0 GB | 1.2 | none | measure only | |",
+            "| 2027-01-02 12:44Z | 62.0 GB | 49.0 GB | 1.2 | none | measure only | |",
+            "| 2027-01-03 12:44Z | 64.0 GB | 49.0 GB | 1.2 | none | measure only | |"])) or "")),
+    ]
+    once = s.with_outlook(s.with_outlook(live))
+    checks += [
+        ("outlook sits above the table, once, after rewrites", once.count(s.OUTLOOK) == 1
+         and once.index(s.OUTLOOK) < once.index("| at | used |") and "\n\n\n" not in once),
+        ("rows kept byte for byte", once.split("| at | used |")[1] == live.split("| at | used |")[1]),
+        ("no outlook without enough rows", s.with_outlook(s.HEAD) == s.HEAD),
+    ]
+    # report() must never empty the file when the outlook fails (a hand-edited bad time used to raise mid-write)
+    import tempfile
+    d = tempfile.mkdtemp()
+    old, s.REPORT = s.REPORT, os.path.join(d, "r.md")
+    open(s.REPORT, "w").write(live.replace("2026-12-30 12:17Z", "2026-12-30 24:00Z"))
+    s.report("| 2027-01-01 12:00Z | 60.0 GB | 49.0 GB | 1.22 | none | measure only | |")
+    kept = open(s.REPORT).read()
+    s.REPORT = old
+    checks.append(("a bad row: report keeps every row and adds the new one", kept.count("measure only") == 5
+                   and "2027-01-01 12:00Z" in kept))
+    for name, ok in checks:
+        bad += not ok
+        print("ok " if ok else "BAD", name)
     print("all right" if not bad else f"{bad} wrong")
     return 1 if bad else 0
 
