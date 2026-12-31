@@ -29,7 +29,45 @@ CASES = [
      f"Changed 9:11 PM from \u201c{SNOW}\u201d to \u201c{CARRY}\u201d"),
     ("answer only: chains",
      [row(-15, "snowice", SNOW, "Advised", "Yes"), row(0, "snowice", SNOW, "Required", "Yes")],
-     "Chains changed 9:11 PM from \u201cAdvised\u201d to \u201cRequired\u201d"),
+     "Since 9:11 PM: chains required (was advised)"),
+    # chains say the new answer in words too, time first, not 'from "Not reported" to "Advised"' (Canyon Creek, 2026-12-31)
+    ("chain advice now reported (Canyon Creek, real)",
+     [row(-15, "snowice", SNOW, None, "Yes"), row(0, "snowice", SNOW, "Advised", "Yes")],
+     "Since 9:11 PM: chains advised"),
+    ("chain rule from the agency's 'None reported'",
+     [row(-15, "snowice", SNOW, "None reported", "Yes"), row(0, "snowice", SNOW, "Required, except all-wheel drive", "Yes")],
+     "Since 9:11 PM: chains required, except all-wheel drive"),
+    ("chain rule dropped",
+     [row(-15, "snowice", SNOW, "Advised", "Yes"), row(0, "snowice", SNOW, "Not reported", "Yes")],
+     "Since 9:11 PM: no chain or traction-tire rule or advice reported (was chains advised)"),
+    ("Oregon carry rule to required",
+     [row(-15, "snowice", SNOW, CARRY, "Yes"), row(0, "snowice", SNOW, "Required", "Yes")],
+     "Since 9:11 PM: chains required (was carry chains or traction tires)"),
+    ("traction tires to chains for some vehicles",
+     [row(-15, "snowice", SNOW, "Traction tires required", "Yes"), row(0, "snowice", SNOW, "Required for some vehicles", "Yes")],
+     "Since 9:11 PM: chains required for some vehicles (was traction tires required)"),
+    ("UDOT one-way rule after a stretch without a report",
+     [row(-30, "snowice", SNOW, "Advised", "Yes"), row(-15, "unknown", "No current report", road="No report"),
+      row(0, "snowice", SNOW, "Required, westbound only", "Yes")],
+     "Since 9:11 PM: chains required, westbound only (was advised) (after a stretch with no report)"),
+    ("ODOT either-rule keeps its first word (reviewer P2)",
+     [row(-15, "snowice", SNOW, "Chains or traction tires required", "Yes"), row(0, "snowice", SNOW, "Required", "Yes")],
+     "Since 9:11 PM: chains required (was chains or traction tires required)"),
+    ("answer with its own semicolon after a gap",
+     [row(-30, "snowice", SNOW, "Advised", "Yes"), row(-15, "unknown", "No current report", road="No report"),
+      row(0, "snowice", SNOW, "Traction tires required; chains for some vehicles", "Yes")],
+     "Since 9:11 PM: traction tires required; chains for some vehicles (was chains advised) (after a stretch with no report)"),
+    ("from unknown says so",
+     [row(-15, "snowice", SNOW, "Unknown", "Yes"), row(0, "snowice", SNOW, "Required", "Yes")],
+     "Since 9:11 PM: chains required (was unknown)"),
+    ("to unknown",
+     [row(-15, "snowice", SNOW, "Required", "Yes"), row(0, "snowice", SNOW, "Unknown", "Yes")],
+     "Since 9:11 PM: chain rule unknown (was chains required)"),
+    ("chain answer between two no-rule words is no change",
+     [row(-15, "snowice", SNOW, "Not reported", "Yes"), row(0, "snowice", SNOW, "None reported", "Yes")], ""),
+    ("chain answer with markup characters is escaped",
+     [row(-15, "snowice", SNOW, None, "Yes"), row(0, "snowice", SNOW, "Required <b>&</b>", "Yes")],
+     "Since 9:11 PM: chains required &lt;b&gt;&amp;&lt;/b&gt;"),
     # a yes/no answer says what is reported now, not 'from "Not reported" to "Yes"' (Canyon Creek, 2026-12-31)
     ("water now reported (Canyon Creek, real)",
      [row(-15, "caution", CARRY, "Advised", "Not reported"), row(0, "caution", CARRY, "Advised", "Not reported", wa=True)],
@@ -67,5 +105,11 @@ for name, rows, want in CASES:
     if got != want:
         bad += 1
         print(f"WRONG {name}: {got!r}, not {want!r}")
-print(f"{len(CASES) - bad}/{len(CASES)} right")
+# the board adds the zone when a row's zone is not the board's own: it must follow the time, before the colon
+z = b.zoned(b.changed_tag(b.last_change(CASES[2][1]), T0 + timedelta(minutes=5), TZ), ZoneInfo("America/Denver"), TZ,
+            T0 + timedelta(minutes=5))
+if "Since 9:11 PM MST: chains required (was advised)" not in z:
+    bad += 1
+    print(f"WRONG zoned: {z!r}")
+print(f"{len(CASES) + 1 - bad}/{len(CASES) + 1} right")
 sys.exit(1 if bad else 0)

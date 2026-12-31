@@ -6013,6 +6013,19 @@ def last_report_html(last, dot, tz):
 YES_NO_ANSWERS = {"Water on the road": (("Not reported",), "Not reported"), "Snow or ice on the road": (("Not reported", "None reported"), "None reported")}
 
 
+def chain_change_words(when, was, now_is, gap):
+    """'Since 8:58 AM: chains advised', 'Since 9:11 PM: chains required (was advised)', 'Since 9:11 PM: no chain or traction-tire rule
+    or advice reported (was carry chains or traction tires)'. The time leads: the answers can end in a clause ('required, except all-wheel
+    drive', UDOT's 'westbound only'), so a trailing 'since' would read as part of it."""
+    words = lambda a: ("chain rule unknown" if a == "Unknown" else "no chain or traction-tire rule or advice reported"
+                       if a in NO_CHAIN_RULE else chain_words(a))
+    now_w, was_w = words(now_is), "unknown" if was == "Unknown" else words(was)
+    if now_w.startswith("chains ") and re.match(r"chains (?:required|advised)\b", was_w):  # never 'was or traction tires required'
+        was_w = was_w[len("chains "):]
+    notes = ("" if was in NO_CHAIN_RULE - {"Unknown"} else f" (was {was_w})") + (" (after a stretch with no report)" if gap else "")
+    return f"Since {when}: {now_w}{notes}"
+
+
 def changed_tag(ch, now, tz):
     """Board-row note for a change in the official report in the last 24 hours; empty when none."""
     if not ch:
@@ -6029,6 +6042,8 @@ def changed_tag(ch, now, tz):
         if said:
             tail = " (after a stretch with no report)" if gap else ""
             return f'<span class="pass-row__changed">{said} since {when}{tail}</span>'
+    if what == "Chains" and now_is:  # 'Chains changed 8:58 AM from "Not reported" to "Advised"' read like a form too (2026-12-31)
+        return f'<span class="pass-row__changed">{e(chain_change_words(when, was, now_is, gap))}</span>'
     if now_is:
         return (f'<span class="pass-row__changed">{head} {when} from \u201c{e(was)}\u201d '
                 f'to \u201c{e(now_is)}\u201d{tail}</span>')
