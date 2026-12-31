@@ -64,6 +64,32 @@ hp = b.road_strip_pick(half, NOW)
 check("strip: 5 current of 10 -> all 5 current shown, 1 greyed fills", sum(1 for m in hp if m["cam"] % 2 == 0) == 5 and len(hp) == 6)
 check("strip: k=1 does not divide by zero", len(b.road_strip_pick(cams, NOW, 1)) == 1)
 check("caption: Idaho 511 title shortened", b.short_place("Smokey Boulder (between New Meadows and Pinehurst), northbound, milepost 171") == "Smokey Boulder")
+# captions without the page's road (Q46 P3, live I-90 Washington 2026-12-31: 'I-90 at MP 33.2: North Bend' on every photo)
+for t, r, want in [("I-90 at MP 33.2: North Bend", "I-90", "North Bend, milepost 33.2"), ("I-90 at MP 164.5", "I-90", "Milepost 164.5"),
+                   ("I-35 at MM 7 (Lamoni rest area)", "I-35", "Lamoni rest area, mile marker 7"),
+                   ("I-94 near Barnesville, milepost 21", "I-94", "Near Barnesville, milepost 21"),
+                   ("I-90 at MP 164.5 (Looking East)", "I-90", "Milepost 164.5, looking east"),
+                   ("I-70 at I-270", "I-70", "At I-270"), ("I-35 at US 34 (Osceola)", "I-35", "At US 34 (Osceola)"),
+                   ("I-71 at US-36/SR-37", "I-71", "At US-36/SR-37"), ("I-80 at SR 267", "I-80", "At SR 267"),
+                   ("I-70 at MM 156, East of Zanesville", "I-70", "East of Zanesville, mile marker 156"),
+                   ("US 50 at Meyers", "I-80", None), ("I-900 at X", "I-90", None), ("I-90 at", "I-90", None)]:
+    check(f"caption: off_route({t!r}, {r!r}) = {want!r}", b.off_route(t, r) == want)
+
+
+def caps(titles, route):
+    ms = [{"title": t} for t in titles]
+    f = b.road_labels(ms, route)
+    return [f(m) for m in ms]
+
+
+check("caption: every title on the page's road -> place only",
+      caps(["I-90 at MP 33.2: North Bend", "I-90 at MP 55.1: Hyak", "I-90 at MP 164.5"], "I-90") == ["North Bend", "Hyak", "Milepost 164.5"])
+check("caption: a crossing road keeps 'At' in the short caption", caps(["I-70 at I-270", "I-70 at US-68"], "I-70") == ["At I-270", "At US-68"])
+check("caption: a camera on another route -> every route kept (Lake Tahoe)",
+      caps(["US 50 at Meyers", "I-80 at Truckee"], "I-80") == ["US 50 at Meyers", "I-80 at Truckee"])
+check("caption: two cameras at one place keep what tells them apart, still without the road",
+      caps(["I-40 at Kingman, eastbound, milepost 42.2", "I-40 at Kingman, eastbound, milepost 69.3"], "I-40")
+      == ["Kingman, eastbound, milepost 42.2", "Kingman, eastbound, milepost 69.3"])
 few = [cam(i) for i in range(4)]
 check("strip: 4 cameras -> all 4", len(b.road_strip_pick(few, NOW)) == 4)
 mostly_old = [cam(i, mins=600 if i else 5) for i in range(4)]
@@ -80,6 +106,9 @@ out = outside_folds(h)
 check("page: no full camera grid outside the folds", '<div class="cams">' not in out)
 check("page: 6 small photos", out.count("cam--small") == 6)
 check("page: 'See all 15 cameras'", "See all 15 cameras" in out)
+check("page: small photo captions name the place, not 'I-84 at'",
+      re.search(r'cam--small.*?cam__title">Place 0<', out, re.S) is not None and 'cam__title">I-84 at' not in out)
+check("page: alt text keeps the road", re.search(r'cam--small.*?alt="[^"]*I-84', out, re.S) is not None)
 check("page: credit next to the small photos", re.search(r'camstrip__all.*?Camera', out, re.S) is not None)
 check("page: the section list is folded, the worst section is in the status box",
       "Section 8" in out[at(out, 'class="verdict '):at(out, 'class="camstrip"')])

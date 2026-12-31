@@ -6927,6 +6927,41 @@ def short_place(title):
     return t if len(t) >= 3 else title
 
 
+ROUTE_START = re.compile(r"(?:I|US|SR|OR|CA|MN|IA|ID|MT|WA|AZ|UT|OH|ND|Hwy|Highway|Rte|Route|State Route)[- ]?\d")
+
+
+def off_route(title, route):
+    """A road page's camera title without the road the page is about (Q46 P3; live I-90 Washington 2026-12-31: every small photo
+    read 'I-90 at MP ...'): 'I-90 at MP 33.2: North Bend' -> 'North Bend, milepost 33.2', 'I-90 at MP 164.5' -> 'Milepost 164.5',
+    'I-35 at MM 7 (Lamoni rest area)' -> 'Lamoni rest area, mile marker 7', 'I-84 at Multnomah Falls, milepost 31' -> 'Multnomah Falls,
+    milepost 31', 'I-94 near Barnesville' -> 'Near Barnesville'.
+    None when the title does not start with the route, or nothing would be left."""
+    if not route or not title.startswith(route + " "):
+        return None
+    t = title[len(route) + 1:].strip()
+    rest = re.sub(r"^at\b\s*", "", t)
+    # a crossing road keeps its 'At': a bare 'I-270' under a photo on the I-70 page reads as a camera on I-270 (review 2026-12-31)
+    t = "At " + rest if rest != t and ROUTE_START.match(rest) else rest
+    if m := re.fullmatch(r"(MP|MM) (\d+(?:\.\d+)?)(?::\s*(.+)|\s+\((.+)\)|,\s+(.+))?", t):  # WSDOT 'MP n: Place', Iowa 'MM n (Place)', ODOT Ohio 'MM n, Place'
+        unit, place = "milepost" if m[1] == "MP" else "mile marker", m[3] or m[4] or m[5]
+        if place and re.match(r"(looking|view)\b", place, re.I):  # 'MP 164.5 (Looking East)': a view, not a place
+            t = f"{unit} {m[2]}, {place.lower()}"
+        else:
+            t = f"{place}, {unit} {m[2]}" if place else f"{unit} {m[2]}"
+    return t[:1].upper() + t[1:] if len(t) >= 2 else None
+
+
+def road_labels(near, route):
+    """The small photos' captions on a road page: the place, short, without the page's road when EVERY one starts with it
+    (a mixed page, Lake Tahoe's US 50 and SR 89, keeps every route); else as before (short place, else the full title).
+    The first set whose captions all differ wins, so two cameras at one place keep what tells them apart."""
+    off = [off_route(m["title"], route) for m in near]
+    sets = ([lambda m, o=dict(zip(map(id, near), off)): short_place(o[id(m)]), lambda m, o=dict(zip(map(id, near), off)): o[id(m)]]
+            if all(off) else [])
+    sets += [lambda m: short_place(m["title"]), lambda m: m["title"]]
+    return next(f for f in sets if len({f(m) for m in near}) == len(near))
+
+
 def simple_road_body(*, trail, h1, route_line, status, cams, none_html, name, route, order, fetched, tz, credit_line,
                      weather, folds, related, tail, strip_note=None, one_html=None):
     """Q46 road pages (docs/plan/pass-page-simpler.md, same order as a pass page): name + road; the status box; up to 6 small
@@ -6945,7 +6980,7 @@ def simple_road_body(*, trail, h1, route_line, status, cams, none_html, name, ro
                       "See all 1 cameras", "See the camera larger"))
     else:
         near = road_strip_pick(cams, fetched)
-        lab = (lambda m: short_place(m["title"])) if len({short_place(m["title"]) for m in near}) == len(near) else (lambda m: m["title"])
+        lab = road_labels(near, route)
         many = ("Both" if len(cams) == 2 else f"All {len(cams)}") if len(near) == len(cams) else f"{len(near)} of {len(cams)}"
         photos = (f'<p class="note">{strip_note(many) if strip_note else f"{many} cameras along {e(route)}, {e(order)}:"}</p>'
                   + small_cams_html(near, len(cams), name, route, fetched, tz, lab, credit_line,
