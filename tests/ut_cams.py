@@ -211,5 +211,24 @@ check(ut_cams.by_mp([{"mp": 1.0}, {"mp": None}, {"mp": None}]), False, "one mile
 check("querySelector('.allcams__ours')" in b.ALLCAMS_JS and "o.querySelectorAll('a')" in b.ALLCAMS_JS, True, "our page name is searchable (link text only)")
 check("querySelector('.allcams__ours')}).concat(" in b.ALLCAMS_JS, True, "search lists the cameras we copy first")
 
+# Q48 P3 (12-30 review): UDOT shorthand in words, milepost-first places, own-route ramps, 'Washington, UT'
+P = ut_cams.place
+check(P("I-15 NB @ MP 338.28 / 5600 S, ROY", "I-15"), "5600 S, NB (MP 338.28)", "milepost written first")
+check(ut_cams.mp_of("I-15 NB @ MP 338.28 / 5600 S, ROY"), None, "milepost written first: shown, not sorted by (UDOT's 338.28 is south of 5800 S's 338.50)")
+check(P("5600 S / SR-97 @ MP 3.59 / 3100 W, ROY", "SR 97"), "5600 S at 3100 W (MP 3.59)", "milepost first after a road name")
+check(P("Bangerter Hwy / SR-154 / I-15 On-ramp NB @ 7000 S", "SR 154"), "Bangerter Hwy / I-15 on-ramp at 7000 S, NB", "another route's ramp keeps its word")
+check(P("Main St / I-15 Off-ramp NB @ 100 S / MP 5", "I-15"), "Main St / I-15 off-ramp at 100 S, NB (MP 5)", "own ramp beside a road name kept")
+check(P("I-15 NB @ North of POE / MP 1.17, STG", "I-15"), "North of the port of entry, NB (MP 1.17)", "POE after 'of'")
+check(P("I-80 EB @ Echo POE / MP 180.7, SU", "I-80"), "Echo port of entry, EB (MP 180.7)", "POE after a name")
+check(P("I-15 RWIS NB @ Willard/Perry POE / MP 358.88, PRY", "I-15"), "Willard/Perry port of entry weather station, NB (MP 358.88)", "POE + RWIS")
+check(P("I-15 Off-ramp NB @ 10600 S / SR-151 / MP 293.62, SND", "I-15"), "Off-ramp at 10600 S / SR-151, NB (MP 293.62)", "own-route off-ramp")
+check(P("I-215 N Off-ramp WB @ Redwood Rd / SR-68 / MP 27.44, NSL", "I-215"), "Off-ramp at Redwood Rd / SR-68, WB (MP 27.44)", "I-215 N off-ramp")
+check(P("I-80 / Parleys Canyon WB @ Lambs Canyon Rd Off-ramp / MP 136.45, SL", "I-80"), "Parleys Canyon at Lambs Canyon Rd off-ramp, WB (MP 136.45)", "off-ramp mid-name")
+check(P("7200 S / SR-48 @ I-15 Off-ramp SB, MDV", "SR 48"), "7200 S at I-15 off-ramp SB", "another route's off-ramp keeps its route")
+check(P("I-15 NB Ramps @ 1600 S,SPV / 2700 N,SPF", "I-15"), "1600 S / 2700 N, NB ramps", "'Ramps' unchanged")
+check(P("Portable RWIS 4", ut_cams.LOCAL), "Portable weather station 4", "portable RWIS in words")
+check(ut_cams.where({"n": "I-15 NB @ Green Spring Dr / MP 10, WAS", "r": "I-15", "lat": 37.135, "lon": -113.52}), "near Washington, UT",
+      "Washington the Utah city, not the state")
+
 print("ut_cams: all right" if not bad else f"ut_cams: {bad} wrong")
 sys.exit(1 if bad else 0)

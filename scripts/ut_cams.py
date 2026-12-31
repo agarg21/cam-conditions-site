@@ -39,7 +39,7 @@ NEAR_KM = 20
 # Canyon roads: a straight line crosses the ridge ('Alta ... near Park City', review 12-30), so their cameras name no city
 NO_NEAR = {"SR 210", "SR 190", "SR 92", "SR 144", "SR 65", "SR 35", "SR 39", "SR 158"}  # not SR 224: Park City streets
 
-# Utah cities and towns, centre to about 0.01 degree (for 'near X' only; never shown as a camera's exact place). No ski towns
+# Utah cities and towns ("Washington, UT": "near Washington" read as the state, Q48 P3), centre to about 0.01 degree (for 'near X' only; never shown as a camera's exact place). No ski towns
 # such as Alta: 'near Alta' read as Little Cottonwood for a camera over the ridge in American Fork Canyon (review 12-30).
 CITIES = (
     ("Salt Lake City", 40.76, -111.89), ("West Valley City", 40.69, -112.00), ("West Jordan", 40.61, -111.94),
@@ -50,7 +50,7 @@ CITIES = (
     ("Roy", 41.16, -112.03), ("Pleasant Grove", 40.36, -111.74), ("Tooele", 40.53, -112.30), ("Cottonwood Heights", 40.62, -111.81),
     ("Springville", 40.17, -111.61), ("Cedar City", 37.68, -113.06), ("Kaysville", 41.04, -111.94), ("Clearfield", 41.11, -112.03),
     ("Syracuse", 41.09, -112.06), ("Holladay", 40.67, -111.82), ("American Fork", 40.38, -111.80), ("Saratoga Springs", 40.35, -111.90),
-    ("Eagle Mountain", 40.31, -112.01), ("Washington", 37.13, -113.51), ("Hurricane", 37.18, -113.29), ("Heber City", 40.51, -111.41),
+    ("Eagle Mountain", 40.31, -112.01), ("Washington, UT", 37.13, -113.51), ("Hurricane", 37.18, -113.29), ("Heber City", 40.51, -111.41),
     ("Park City", 40.65, -111.50), ("Brigham City", 41.51, -112.02), ("Payson", 40.04, -111.73), ("Nephi", 39.71, -111.84),
     ("Price", 39.60, -110.81), ("Vernal", 40.46, -109.53), ("Roosevelt", 40.30, -109.99), ("Moab", 38.57, -109.55),
     ("Richfield", 38.77, -112.08), ("Fillmore", 38.97, -112.32), ("Beaver", 38.28, -112.64), ("Kanab", 37.05, -112.53),
@@ -73,6 +73,8 @@ CITIES = (
 ROUTE = re.compile(r"\b(I|US|SR|UT)[\s-]?(\d+)\b", re.I)
 DIRS = {"NB": "NB", "SB": "SB", "EB": "EB", "WB": "WB"}
 MP = re.compile(r"\s*/\s*(?:MP|Milepost)\s*(\d*\.?\d+)\s*$|^\s*(?:MP|Milepost)\s*(\d*\.?\d+)\s*$", re.I)
+MP_HEAD = re.compile(r"^\s*(?:MP|Milepost)\s*(\d*\.?\d+)\s*/\s*(\S.*)$", re.I)  # '@ MP 338.28 / 5600 S' (6 rows, I-15 Davis/Weber)
+RAMP = re.compile(r"\s*\b(Off|On)-?ramp\b\s*", re.I)  # 'I-15 Off-ramp NB @ 10600 S': the row's own route's ramp
 CODE = re.compile(r"\s+(?!(?:NB|SB|EB|WB)\b)[A-Z]{2,3}\s*$")  # UDOT's trailing city or county code (', SLC'; '... Ramp TRE')
 DUAL = re.compile(r"\b(I|US|SR)-(\d+)/(\d+)\b")  # 'US-89/91': two routes on one road -> 'US-89/US-91'
 TAIL = re.compile(r"\s+(?:[NSEW]|NB|SB|EB|WB|RWIS|Ramps?)\b.*$")  # 'I-215 S EB', 'SR-210 WB', 'I-70 RWIS WB' -> the route alone
@@ -115,7 +117,7 @@ def mp_of(loc):
     """The milepost UDOT writes after the '@' ('... @ Alta / MP 12.16' -> 12.16; '@ Milepost 205' -> 205.0), or None."""
     m = MP.search(_split(loc)[1])
     if not m:
-        return None
+        return None  # a milepost written first ('@ MP 338.28 / 5600 S') is shown, not sorted by: 338.28 puts 5600 S south of 5800 S
     v = m.group(1) or m.group(2)
     return float(v)
 
@@ -127,15 +129,19 @@ def place(loc, route):
     names ('100 S at Flood St / 400 E'). The trailing city or county code is dropped."""
     a, b, note = _split(loc)
     if route == LOCAL:
-        return (f"{a} at {b}" if b else a) + (f", {note.lower() if note.istitle() else note}" if note else "")
+        return plain((f"{a} at {b}" if b else a) + (f", {note.lower() if note.istitle() else note}" if note else ""), True)
     words = [w.strip() for w in a.split("/")]
-    others, way, rwis = [], "", False
-    ramps = bool(re.search(r"\bRamps?\b", a, re.I))
+    others, way, rwis, ramp = [], "", False, ""
+    ramps = bool(re.search(r"(?<!-)\bRamps?\b", a, re.I))  # 'NB Ramps', not 'Off-ramp'
     for w in words:
         tags = re.findall(r"\b(NB|SB|EB|WB|RWIS)\b", w)
         way = way or next((t for t in tags if t in DIRS), "")
         rwis = rwis or "RWIS" in tags
         if ROUTE.match(w):
+            own = ROUTE.fullmatch(TAIL.sub("", RAMP.sub(" ", w)).strip() or "-")
+            if (rm := RAMP.search(w)) and own and _route(own) == route and len(words) == 1 and b:
+                ramp = ramp or f"{rm.group(1).title()}-ramp"  # 'I-15 Off-ramp NB' / 'I-215 N Off-ramp WB' on its own route
+                w = RAMP.sub(" ", w).strip()
             base = TAIL.sub("", w).strip()
             m = ROUTE.fullmatch(base)
             if m and _route(m) == route:
@@ -149,8 +155,12 @@ def place(loc, route):
     m = MP.search(b)
     mp = (m.group(1) or m.group(2)) if m else None
     cross = MP.sub("", b).strip(" /,") if mp else b
+    if not mp and (h := MP_HEAD.match(b)):  # milepost first: '@ MP 338.28 / 5600 S' -> '5600 S, NB (MP 338.28)'
+        mp, cross = h.group(1), h.group(2).strip(" /,")
     mp = ("0" + mp if mp and mp.startswith(".") else mp)
-    if cross:
+    if cross and ramp and not others:
+        name = f"{ramp} at {cross}"  # 'Off-ramp at 10600 S / SR-151, NB (MP 293.62)'
+    elif cross:
         name = f"{' / '.join(others)} at {cross}" if others else cross
         if rwis:
             name += " weather station"
@@ -166,7 +176,20 @@ def place(loc, route):
         name += f", {note.lower() if note.istitle() else note}"
     if mp and cross:
         name += f" (MP {mp})"
+    name = plain(name)
     return name[:1].upper() + name[1:]
+
+
+def plain(t, local=False):
+    """UDOT's shorthand in a shown name, in words (Q48 P3 12-30): 'POE' = port of entry ('North of POE' -> 'North of the port
+    of entry'); 'Off-ramp' inside a name in lower case; on city streets and other roads 'RWIS' = weather station ('Portable
+    RWIS 4' -> 'Portable weather station 4')."""
+    t = re.sub(r"\b(of|at|to|near) POE\b", r"\1 the port of entry", t)
+    t = re.sub(r"\bPOEs?\b", "port of entry", t)
+    t = re.sub(r"(?<=\S )\b(Off|On)-?ramp\b", lambda m: m.group(1).lower() + "-ramp", t)
+    if local:
+        t = re.sub(r"\bRWIS\b", "weather station", t)
+    return t
 
 
 def town(c):
