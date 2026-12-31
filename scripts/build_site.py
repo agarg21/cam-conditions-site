@@ -8798,7 +8798,7 @@ var src=document.querySelector('[data-credit]');if(!src)return;ev.preventDefault
 if(f){li.removeChild(f);a.setAttribute('aria-expanded','false');return}
 f=document.createElement('figure');f.className='allcams__shot';var img=document.createElement('img');img.alt=ag+' camera on '+(d?d.getAttribute('data-r'):'')+': '+a.textContent;
 img.width=320;img.height=260;img.decoding='async';var cap=document.createElement('figcaption');
-cap.appendChild(document.createTextNode(src.getAttribute('data-credit')+' '));var l=document.createElement('a');l.href=a.href;l.rel='noopener';l.textContent='Open the image at '+ag;cap.appendChild(l);
+cap.appendChild(document.createTextNode((li.querySelector('.allcams__ours')&&src.getAttribute('data-credit-ours')||src.getAttribute('data-credit'))+' '));var l=document.createElement('a');l.href=a.href;l.rel='noopener';l.textContent='Open the image at '+ag;cap.appendChild(l);
 img.onerror=function(){if(img.parentNode)f.removeChild(img);cap.insertBefore(document.createTextNode(ag+' sent no image for this camera just now. '),cap.firstChild)};
 img.src=a.href;f.appendChild(img);f.appendChild(cap);li.appendChild(f);a.setAttribute('aria-expanded','true')});})();
 </script>"""
@@ -8886,7 +8886,10 @@ def allcams_html(copy, ours, fetched, tz, our_pages=(), kind="caltrans"):
     page_list = "".join(f'<li><a href="{u}">{e(nm)}</a></li>' for nm, u in our_pages)
     credit = (f"{OWN_CREDIT[ag][0]}, loaded when you tapped. Not copied or read by us. It can be old: check the time printed on it."
               if ag in OWN_CREDIT else ALLCAMS_CREDIT.replace("Caltrans", ag))  # WSDOT's own credit words (its 12-09 policy)
-    find = (f'<div class="allcams__find" hidden data-agency="{e(ag)}" data-credit="{e(credit)}" '
+    # Q48 P3: a camera we also copy says so under its tapped image (was 'Not copied or read by us' beside 'Copied every 15 minutes on')
+    credit_ours = credit.replace("Not copied or read by us.", "This tapped image is not our copy; we copy and check this camera "
+                                 "about every 15 minutes (our page is linked above).").replace("It can be old", "The tapped image can be old")
+    find = (f'<div class="allcams__find" hidden data-agency="{e(ag)}" data-credit="{e(credit)}" data-credit-ours="{e(credit_ours)}" '
             f'data-nomatch="{e(sp["nomatch"])}" data-narrow="{e(sp["narrow"])}">'
             f'{f"""<ul hidden id="allcams-pages">{page_list}</ul>""" if page_list else ""}'
             f'<label for="allcams-q">Find any of the {n:,} {e(ag)} cameras{" in service" if kind == "caltrans" else ""}: {e(sp["find"])}</label>'
