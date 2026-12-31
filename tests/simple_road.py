@@ -219,6 +219,42 @@ hm_, _, _ = ca_page(7, many)
 box = outside_folds(hm_).split('class="verdict ')[1].split("</section>")[0]
 check("Caltrans: 5 checkpoints with controls -> one grouped line per route in the box, no checkpoint twice",
       box.count("Kingvale") <= 1 and "11 checkpoints in all" in box)
+# Q46 P3 (storm 2026-12-31): a grouped box ('chain controls R-1 at 1') quotes a rule in force at one checkpoint too, once; Caltrans's real words
+R1 = ("Chains are required on all vehicles except passenger vehicles and light-duty trucks under 6,000 pounds gross weight and equipped with snow "
+      "tires on at least two drive wheels.  Chains must be carried by vehicles using snow tires.")
+R2 = ("Chains or traction devices are required on all vehicles except four wheel / all wheel drive vehicles with snow-tread tires on all four wheels.  "
+      "Four wheel / all wheel drive vehicles must carry traction devices in chain control areas.")
+
+
+def said(code, where, words):
+    return dict(cc(code, where), cond=words)
+
+
+R1_FIRST = "Chains are required on all vehicles except passenger vehicles and light-duty trucks under 6,000 pounds gross weight"
+lone = calm + [said("R-2", f"Spot {i}", R2) for i in range(4)] + [said("R-1", "Nyack", R1)]
+hl_, _, _ = ca_page(7, lone)
+boxl = outside_folds(hl_).split('class="verdict ')[1].split("</section>")[0]
+secl = hl_.split('id="sections"')[1].split('id="cams"')[0]
+check("Caltrans grouped box: a rule at one checkpoint is quoted (first sentence) beside the shared one, once each",
+      boxl.count(R1_FIRST) == 1 and boxl.count("Chains or traction devices are required") == 1 and "chain controls R-1 eastbound at 1" in boxl)
+check("Caltrans grouped box: link to the rest of the wording; the fold keeps R-1's whole sentence on its row and R-2's once on top (rows name it)",
+      "The rest of Caltrans" in boxl and "Chains must be carried by vehicles using snow tires" in secl
+      and secl.count("Four wheel / all wheel drive vehicles must carry") == 1)
+few = calm + [said("R-2", "Kingvale", R2), said("R-1", "Nyack", R1)]
+hf_, _, _ = ca_page(7, few)
+boxf = outside_folds(hf_).split('class="verdict ')[1].split("</section>")[0]
+check("Caltrans box with 3 or fewer active checkpoints: each rule's words once, on its own row (no extra quote)",
+      boxf.count(R1_FIRST) == 1 and boxf.count("Chains or traction devices are required") == 1)
+shut4 = calm + [said("HT", f"Gate {i}", "All traffic is being held.") for i in range(4)] + [said("R-1", "Nyack", R1)]
+hs4, _, _ = ca_page(7, shut4)
+sec4 = hs4.split('id="sections"')[1].split('id="cams"')[0]
+check("Caltrans: no rule shared by two checkpoints -> no empty 'Caltrans's words ...' heading in the fold, R-1 quoted in the box",
+      "words for the chain controls in effect" not in sec4
+      and R1_FIRST in outside_folds(hs4).split('class="verdict ')[1].split("</section>")[0])
+short = calm + [said("R-2", f"Spot {i}", "Chains or traction devices are required.") for i in range(4)] + [said("R-1", "Nyack", "Chains are required.")]
+boxs = outside_folds(ca_page(7, short)[0]).split('class="verdict ')[1].split("</section>")[0]
+check("Caltrans grouped box: one-sentence rules quoted whole, no 'rest of the wording' link (nothing cut)",
+      "Chains are required." in boxs and "The rest of Caltrans" not in boxs)
 h1c, _, _ = ca_page(1, calm, cam_note="This is the only Caltrans camera on SR 88 in the mountains, far below Kirkwood. Check the chain controls.")
 o1 = outside_folds(h1c)
 check("Caltrans one camera: full width with its whole note and credit, no strip, no camera fold, no 'All 1'",

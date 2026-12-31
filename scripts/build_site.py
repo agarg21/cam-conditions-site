@@ -7867,14 +7867,15 @@ def more_closures(n, agency, anchor):
     return f'<li><a href="#{anchor}">{n} more {agency} closure alert{"s" if n > 1 else ""}</a> below</li>' if n > 0 else ""
 
 
-def cc_shared(segs):
-    """{"Chain controls R-2": Caltrans's sentence} for the rules in force at two or more of these checkpoints. The sentence (160 letters) is
-    then said once and the checkpoints name the rule: on Highway 88 in a storm it stood there 33 times."""
+def cc_shared(segs, least=2):
+    """{"Chain controls R-2": Caltrans's sentence} for the rules in force at two (least) or more of these checkpoints. The sentence (160 letters) is
+    then said once and the checkpoints name the rule: on Highway 88 in a storm it stood there 33 times. least=1: every rule in force whose
+    checkpoints all carry one wording (the Q46 box, when it groups checkpoints by route and so names a rule without its words)."""
     said = {}
     for s in segs:
         if s["kind"] in (CC_KIND[k] for k in CC_RULES):
             said.setdefault(s["kind"], []).append(s["cond"])
-    return {k: v[0] for k, v in sorted(said.items(), reverse=True) if len(v) > 1 and len(set(v)) == 1}
+    return {k: v[0] for k, v in sorted(said.items(), reverse=True) if len(v) >= least and len(set(v)) == 1}
 
 
 def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest=None, late=None, found=None, hw=None):
@@ -7935,10 +7936,13 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     shared = cc_shared(segs)
     rule_now = "".join(f'<li><strong>{e(k.replace("Chain controls ", ""))}</strong>: \u201c{e(v)}\u201d</li>' for k, v in shared.items())
     rule_now = f'<ul class="checklist">{rule_now}</ul>' if rule_now else ""
-    # Q46 box: Caltrans's own words, first sentence (who needs chains); the whole wording opens the checkpoints fold
+    # Q46 box: Caltrans's own words, first sentence (who needs chains); the whole wording opens the checkpoints fold. When the box groups
+    # checkpoints by route (simple_where, below) a rule at one checkpoint is only named there ('chain controls R-1 at 1'), so it is quoted too
+    # (Q46 P3, storm 2026-12-31); with fewer active checkpoints its row in the box already carries Caltrans's whole sentence.
+    in_box = cc_shared(segs, least=1) if len(active) > SIMPLE_HOT_MAX else shared
     rule_first = "".join(f'<li><strong>{e(k.replace("Chain controls ", ""))}</strong>: \u201c{e(f)}{"" if f == v.strip() else " \u2026"}\u201d</li>'
-                         for k, v in shared.items() for f in [re.split(r"(?<=\.)\s", v.strip(), maxsplit=1)[0]])
-    if rule_first and rule_first != rule_now[len('<ul class="checklist">'):-len("</ul>")]:  # cut: say where the rest is (carry chains, trailers)
+                         for k, v in in_box.items() for f in [re.split(r"(?<=\.)\s", v.strip(), maxsplit=1)[0]])
+    if any(re.split(r"(?<=\.)\s", v.strip(), maxsplit=1)[0] != v.strip() for v in in_box.values()):  # cut: say where the rest is (carry chains, trailers)
         rule_first += '<li><a href="#sections">The rest of Caltrans\u2019s wording</a> and every checkpoint</li>'
     rule_first = f'<ul class="checklist">{rule_first}</ul>' if rule_first else ""
     def by_route():
@@ -8102,7 +8106,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
                                          "these roads" if many else "this road", open_n=2) + (weather_now_html(nws, fcp, now_utc, tz, fcp.get("name", short), place=fcp["spot"], there="there",
                                                       spot=fcp.get("note") or "for this spot") if has_fc else ""),
                 folds=[("sections", f'Chain controls on {e(on)}{f" ({len(segs)} checkpoints)" if len(segs) > 1 else ""}',
-                        f'{f"<p>Caltrans\u2019s words for the chain controls in effect:</p>{rule_now}" if rule_now != rule_first else ""}'
+                        f'{f"<p>Caltrans\u2019s words for the chain controls in effect:</p>{rule_now}" if rule_now and rule_now != rule_first else ""}'
                         f'{seg_html}{truck_html}<p class="note">Every in-service Caltrans chain-control checkpoint on these routes, in order along each '
                         f'route; signs that only hold traffic or say \u201cwatch for snow\u201d are listed when in use. Chain-control wording as published by '
                         f'<a href="{link}">{dot}</a>, checked {asked}.{" " + e(c["scope_note"]) if c.get("scope_note") else ""}</p>'),
