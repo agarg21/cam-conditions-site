@@ -1,6 +1,6 @@
 # Archive thinning (Q12c, OWNER D16b + D40)
 
-Updated 2026-12-30 13:25Z by scripts/archive_thin.py. Aggregates only. Days older than 20 days keep the frame nearest :00 per camera-hour, frames within 1 h of an official-status change, labelled/reviewed/read frames, frames with a snow hint, and all JSON; the rest is dropped from the packed shards (still in the dataset's git history until a squash).
+Updated 2026-12-31 13:38Z by scripts/archive_thin.py. Aggregates only. Days older than 20 days keep the frame nearest :00 per camera-hour, frames within 1 h of an official-status change, labelled/reviewed/read frames, frames with a snow hint, and all JSON; the rest is dropped from the packed shards (still in the dataset's git history until a squash).
 
 | day | frames | kept | hourly | change | labelled | read | snow hint | size before | size after | sample re-read | at |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
@@ -18,3 +18,4 @@ Updated 2026-12-30 13:25Z by scripts/archive_thin.py. Aggregates only. Days olde
 | 2026-12-07 | 13,750 | 6,399 (47%) | 4,500 | 410 | 1 | 0 | 1,488 | 1,048 MB | 465 MB | 25/25 | 2026-12-29 13:32Z |
 | 2026-12-08 | 16,857 | 7,065 (42%) | 5,332 | 394 | 3 | 0 | 1,336 | 1,159 MB | 484 MB | 25/25 | 2026-12-29 13:32Z |
 | 2026-12-09 | 17,635 | 7,687 (44%) | 5,952 | 232 | 3 | 0 | 1,500 | 1,137 MB | 540 MB | 25/25 | 2026-12-30 13:25Z |
+| 2026-12-10 | 20,900 | 11,068 (53%) | 7,166 | 494 | 4 | 0 | 3,404 | 1,056 MB | 572 MB | 25/25 | 2026-12-31 13:38Z |
