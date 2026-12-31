@@ -6665,7 +6665,8 @@ def drop_h2(h):
 
 
 def small_when(c, fetched, tz):
-    """The short age line under a small strip photo: '12 min old' (agency's image time), 'copy 3:05 PM' (our D37b copy) or ''."""
+    """The short age line under a small strip photo: '12 min old' (agency's image time), 'our copy, 3:05 PM' (our D37b copy) or
+    '' when the agency gives no image time (Idaho 511, Iowa DOT, UDOT, AZ511): untimed_note() then says it once under the photos."""
     t, exact = image_time(c)
     if c.get("stale_t") and not c.get("lm"):
         return f'<span>our copy, {c["stale_t"].astimezone(tz).strftime("%-I:%M %p") if hasattr(c["stale_t"], "astimezone") else ""}</span>'
@@ -6690,6 +6691,27 @@ def view_labels(near, label, here):
     return lambda c: short.get(id(c)) or label(c)
 
 
+def untimed(c, fetched):
+    """A small photo small_when() gives no time because its agency gives none (no 'lm'): never our D37b copy, never a timed
+    agency's re-stamped repeat (reviewer P3: the note would call a timed agency untimed)."""
+    t, exact = image_time(c)
+    return not c.get("lm") and not c.get("stale_t") and (not t or not (exact or old_image(c, fetched)))
+
+
+def untimed_note(near, fetched, tz):
+    """One sentence under the small photos when some carry no time (Q46 P3, live 2026-12-31: Idaho 511, Iowa DOT, UDOT and
+    AZ511 photos showed none, the first images of their road pages): when we checked, as the large card's 'checked <time>'.
+    Not under each photo: 'checked 12:20 AM' wrapped to two lines in the 3-column strip at 390 px."""
+    n = sum(untimed(c, fetched) for c in near)
+    if not n:
+        return ""
+    at = fetched.astimezone(tz).strftime("%-I:%M %p %Z")
+    if n == len(near):
+        return (f" <span data-nosnippet>{'This photo is' if n == 1 else 'These photos are'} from our check at {at}; the agency "
+                f"gives no image time.</span>")
+    return f" <span data-nosnippet>Photos with no time under them are from our check at {at}; their agency gives no image time.</span>"
+
+
 def small_cams_html(near, n_all, name, route, fetched, tz, label, credit_line, aria="", eager=0):
     """Up to STRIP_CAMS small photos under the newest one, then 'See all N cameras' (opens the fold). eager: how many of the
     first photos load at once (a road page's strip is its first image)."""
@@ -6701,7 +6723,7 @@ def small_cams_html(near, n_all, name, route, fetched, tz, label, credit_line, a
         f'<figcaption data-nosnippet><span class="cam__title">{e(label(c))}</span>{small_when(c, fetched, tz)}</figcaption></figure></li>'
         for i, c in enumerate(near))
     return (f'<section class="camstrip" aria-label="{e(aria or f"More {name} cameras")}"><ul class="camstrip__list">{figs}</ul>'
-            f'<p class="camstrip__all"><a href="#cams">See all {n_all} cameras</a> <span class="note">{credit_line}</span></p></section>')
+            f'<p class="camstrip__all"><a href="#cams">See all {n_all} cameras</a> <span class="note">{credit_line}{untimed_note(near, fetched, tz)}</span></p></section>')
 
 
 def weather_now_html(nws, p, now, tz, name, place="the pass", there="at the top", spot="for this spot"):

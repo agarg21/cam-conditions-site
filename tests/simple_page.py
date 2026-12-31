@@ -58,12 +58,15 @@ def report(road, restrictions=(), age_h=0.3):
 
 
 def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=False, one=False, stuck=False, all_old_h=None, dl_h=3,
-         state="WA", nxt=(), titles=None, name="Test Pass"):
+         state="WA", nxt=(), titles=None, name="Test Pass", no_lm=False):
     p = {"slug": "test-pass", "name": "Test Pass", "route": "I-90", "state": state, "elev_ft": 3022, "between": "North Bend and Ellensburg",
          "lat": 47.42, "lon": -121.41, "webcam": {"lead": 0}, "official_url": "https://wsdot.wa.gov/travel/passes/snoqualmie"}
     p["cams"] = [{"title": titles[i] if titles else f"I-90 at MP {50 + i}: Place {i}", "mp": 50 + i, "image": f"https://example.org/{i}.jpg"}
                  for i in range(len(titles) if titles else 1 if one else n_cams)]
     cams = [] if refused or no_image else [cam(i, 50 + i, title=p["cams"][i]["title"]) for i in range(len(p["cams"]))]
+    if no_lm:  # an agency that gives no image time (Idaho 511, Iowa DOT)
+        for c in cams:
+            c.pop("lm")
     if stuck and cams:
         cams[0]["lm"] = (NOW - timedelta(hours=9)).isoformat()
     if all_old_h and cams:  # every camera the same photo for hours (Lolo Pass 2026-12-29): first copy `all_old_h` ago, no agency time
@@ -215,6 +218,35 @@ check("carried states keep 'Official road report in full'", 'id="report"><summar
 check("fold(): empty body = no fold", b.fold("x", "X", "") == "")
 check("drop_h2 keeps the rest", b.drop_h2("<h2>Last 24 hours</h2><p>a</p>") == "<p>a</p>")
 check("small_when: agency time", "min old" in b.small_when(cam(1, 51, mins=12), NOW, TZ))
+# Q46 P3 (live Idaho pass pages and Iowa/Idaho/Utah/Arizona road pages 2026-12-31): an agency with no image time left its small
+# photos with no time at all; one sentence under them says when we checked (not under each photo: it wrapped at 390 px)
+no_lm = {k: v for k, v in cam(2, 52).items() if k != "lm"}
+at = NOW.astimezone(TZ).strftime("%-I:%M %p %Z")
+check("small_when: no image time -> nothing under the photo", b.small_when(no_lm, NOW, TZ) == "")
+check("untimed: no image time", b.untimed(no_lm, NOW))
+check("untimed: same photo, not yet old", b.untimed(dict(no_lm, since=(NOW - timedelta(minutes=10)).isoformat()), NOW))
+check("untimed: same photo for hours shows its age instead", not b.untimed(dict(no_lm, since=(NOW - timedelta(minutes=95)).isoformat()), NOW)
+      and "min old" in b.small_when(dict(no_lm, since=(NOW - timedelta(minutes=95)).isoformat()), NOW, TZ))
+check("untimed: our D37b copy says 'our copy' instead", not b.untimed(dict(no_lm, stale_t=NOW - timedelta(minutes=40)), NOW))
+check("untimed: agency time", not b.untimed(cam(1, 51), NOW))
+check("untimed_note: all untimed, kept out of search snippets", b.untimed_note([no_lm, no_lm], NOW, TZ)
+      == f" <span data-nosnippet>These photos are from our check at {at}; the agency gives no image time.</span>")
+check("untimed_note: one photo", b.untimed_note([no_lm], NOW, TZ).startswith(" <span data-nosnippet>This photo is from our check at "))
+check("untimed_note: mixed", b.untimed_note([cam(1, 51), no_lm], NOW, TZ)
+      == f" <span data-nosnippet>Photos with no time under them are from our check at {at}; their agency gives no image time.</span>")
+# reviewer P3: a timed agency's re-stamped repeat (lm + older 'since', under 30 min) is not 'no image time'
+check("untimed: a timed agency's re-stamped repeat is not counted", not b.untimed(cam(1, 51, since=(NOW - timedelta(minutes=25)).isoformat()), NOW))
+check("untimed_note: all timed = nothing", b.untimed_note([cam(1, 51)], NOW, TZ) == "")
+
+
+def strip_of(h):
+    return h.split('class="camstrip"')[1].split("</section>")[0]
+
+
+idaho = page(no_lm=True)
+check("Idaho-like pass page: the note under the small photos says when we checked",
+      f"15 minutes. <span data-nosnippet>These photos are from our check at {at}; the agency gives no image time.</span></span>" in strip_of(idaho))
+check("timed pass page: no such note", "from our check at" not in strip_of(page()))
 
 # Q46 P3 (live Lookout Pass 2026-12-31): small photo captions repeated the place the big photo names ('Lookout Pass, looking west'
 # / ', roadway' / ', looking east' under 'I-90 at Lookout Pass'): the views alone, the alt text keeps the full name

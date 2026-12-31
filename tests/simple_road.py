@@ -393,5 +393,15 @@ check("Iowa: 6 of 10 small photos with Iowa DOT's credit", oi.count("cam--small"
 check("Iowa: other roads list filled in", "<!--ROADS-->" not in hi)
 check("Iowa: 'Wording as published' in the segments fold", "Wording as published by Iowa DOT" in hi.split('id="sections"')[1].split("</details>")[0])
 
+
+# Q46 P3 (live I-80 Iowa and US 95 Idaho 2026-12-31): Iowa DOT and Idaho 511 give no image time, so the road page's small photos,
+# its first images, showed no time at all; one sentence under them says when we checked, in the road's own zone
+untimed = [{k: v for k, v in cam(i).items() if k != "lm"} for i in range(8)]
+uh, _, _ = page(untimed, [seg(i) for i in range(3)])
+strip = uh.split('class="camstrip"')[1].split("</section>")[0]
+when = NOW.astimezone(b.ZoneInfo(CFG["tz"])).strftime("%-I:%M %p %Z")
+check("no image time: one line says when we checked, in the road's zone", strip.count(f"These photos are from our check at {when};") == 1)
+th, _, _ = page([cam(i) for i in range(8)], [seg(i) for i in range(3)])
+check("agency image time: no such line", "from our check at" not in th.split('class="camstrip"')[1].split("</section>")[0])
 print(f"\n{'all ok' if not fails else f'{fails} FAILED'}")
 sys.exit(1 if fails else 0)

@@ -102,7 +102,8 @@ check("card: after-window and height lines muted", 'outlook__row-aside">These nu
       and f'outlook__row-aside">{b.AFTER}1 to 2 in' in card)
 check("card: numbers that did not load say so, never 'no snow'",
       re.search(r"Pass C</strong>.*?The NWS forecast for these hours did not load at our last check\..*?forecast\.weather\.gov", card, re.S) is not None)
-check("card: updated from the oldest to the newest NWS time", re.search(r"updated \d+:\d\d [AP]M M[SD]T to \d+:\d\d [AP]M M[SD]T", card) is not None)
+# a time on an earlier day than the build carries its date ('9:49 PM MST, Dec 30'): the check failed after local midnight
+check("card: updated from the oldest to the newest NWS time", re.search(r"updated \d+:\d\d [AP]M M[SD]T(, \w{3} \d+)? to \d+:\d\d [AP]M M[SD]T", card) is not None)
 check("card: labelled a forecast, not a road report", "A forecast, not a road report" in card)
 check("card: not in a fold, data-nosnippet", "data-nosnippet" in h[:at(h, "Next 12 hours at the passes")].rsplit("<section", 1)[1])
 check("card: alerts kept when the road's alert card is missing", all(n["alerts"] for _, n in seen))
