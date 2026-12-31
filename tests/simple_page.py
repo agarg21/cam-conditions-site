@@ -58,12 +58,13 @@ def report(road, restrictions=(), age_h=0.3):
 
 
 def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=False, one=False, stuck=False, all_old_h=None, dl_h=3,
-         state="WA", nxt=(), titles=None, name="Test Pass", no_lm=False):
+         state="WA", nxt=(), titles=None, name="Test Pass", no_lm=False, missing=()):
     p = {"slug": "test-pass", "name": "Test Pass", "route": "I-90", "state": state, "elev_ft": 3022, "between": "North Bend and Ellensburg",
          "lat": 47.42, "lon": -121.41, "webcam": {"lead": 0}, "official_url": "https://wsdot.wa.gov/travel/passes/snoqualmie"}
     p["cams"] = [{"title": titles[i] if titles else f"I-90 at MP {50 + i}: Place {i}", "mp": 50 + i, "image": f"https://example.org/{i}.jpg"}
                  for i in range(len(titles) if titles else 1 if one else n_cams)]
     cams = [] if refused or no_image else [cam(i, 50 + i, title=p["cams"][i]["title"]) for i in range(len(p["cams"]))]
+    cams = [c for c in cams if c["cam"] not in missing]  # no usable image this check (not saved)
     if no_lm:  # an agency that gives no image time (Idaho 511, Iowa DOT)
         for c in cams:
             c.pop("lm")
@@ -98,7 +99,7 @@ def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=Fals
     return b.simple_pass_body(
         p=p, name=name, one=one, trail=[("Home", "/"), ("Test Pass", None)], st=st, level=level, tz=TZ, ans=ans, last=None,
         late=None, nxt=list(nxt), lead=lead, rest=rest, stuck=stuck_t, stuck_cam=cams[0] if stuck_t else None, lead_html=lead_html, none_html=none_html,
-        miss="", fetched=NOW, checked="11:00 AM PST", caps={}, short_credit=credit, credit=credit, ref_mp=50, sides=("west", "east"),
+        miss=b.missed_cams([q for i, q in enumerate(p["cams"]) if i in missing], credit, place), fetched=NOW, checked="11:00 AM PST", caps={}, short_credit=credit, credit=credit, ref_mp=50, sides=("west", "east"),
         anchor="the summit", lead_word=lead_word, daylight=dl, strip=[], nws=nws(alerts), now_utc=NOW, camread="", summit=True,
         dot_name="WSDOT", dot_link="https://wsdot.wa.gov/", hist="<h2>Last 24 hours</h2><section class=\"history\">x</section>",
         rules=b.rules_html("WA", RULES, "test-pass"), ski_part="", place=place, site=site, one_place=False,
@@ -300,6 +301,24 @@ check("view_labels: same view twice unchanged", b.view_labels(mk("A, roadway", "
 check("view_labels: no comma unchanged", b.view_labels(mk("A", "A, roadway"), lab, {"a"}) is lab)
 vx = mk("A, north curve", "A, pullout")
 check("view_labels: big photo's place counts", [b.view_labels(vx, lab, {"pass", "a"})(c) for c in vx] == ["North curve", "Pullout"])
+
+# reviewer P3 (2026-12-31): every camera but the summit missing this check: the fold said '0 more WSDOT cameras on I-90'
+def cams_fold(h):
+    return h.split('id="cams"')[1].split("</details>")[0] if 'id="cams"' in h else ""
+
+
+lo = page(titles=["I-90 at Test Pass", "Test Pass, second view"], missing=(1,))
+check("others all missing: no '0 more' count", "0 more" not in lo and "0 cameras" not in lo)
+check("others all missing: the fold names the missing camera and links it",
+      "We got no usable image this check from" in cams_fold(lo) and 'href="https://example.org/1.jpg"' in cams_fold(lo))
+check("others all missing: no image-time or greyed line over no images", "greyed" not in cams_fold(lo) and "image time" not in cams_fold(lo))
+check("others all missing: the fold says where the shown camera is", "The summit camera is above. We got no usable image" in cams_fold(lo))
+lo3 = page(n_cams=4, missing=(1, 2, 3))
+check("three others missing: no '0 more', all three named", "0 more" not in lo3 and cams_fold(lo3).count("example.org/") == 3)
+part = page(n_cams=4, missing=(2,))
+check("one of three missing: count of the shown ones and the miss", "2 more WSDOT cameras on I-90" in part
+      and "We got no usable image this check from" in cams_fold(part))
+check("none missing: the count as before", "5 more WSDOT cameras on I-90" in page())
 
 print("all right" if not fails else f"{fails} wrong")
 sys.exit(1 if fails else 0)

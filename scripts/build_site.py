@@ -6895,7 +6895,11 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     grid = "".join(webcam_fig(c, i + 1, name, p["route"], fetched, checked, tz, caps, short_credit, ref_mp, sides, anchor=anchor)
                    for i, c in enumerate(others))
     cams_inner = ""
-    if not none_html and not one:
+    if not none_html and not one and not others and miss:
+        # every other camera missing this check (Lolo, Stage Road 2026-12-31): the fold said '0 more Idaho 511 cameras on US 12';
+        # like the old layout, only name the missing ones and link the agency's newest images
+        cams_inner = f'<p class="note">{f"The {e(lead_word)} camera is above. " if lead and not copy else ""}{miss}</p>'
+    elif not none_html and not one:
         k = len(others)
         shown = [c for c in [lead, *rest] if c]  # whose images the fold shows: the pass's own agency only if one of its own is there
         pubs = shown_pubs(short_credit, shown)
