@@ -90,6 +90,26 @@ check("caption: a camera on another route -> every route kept (Lake Tahoe)",
 check("caption: two cameras at one place keep what tells them apart, still without the road",
       caps(["I-40 at Kingman, eastbound, milepost 42.2", "I-40 at Kingman, eastbound, milepost 69.3"], "I-40")
       == ["Kingman, eastbound, milepost 42.2", "Kingman, eastbound, milepost 69.3"])
+# a caption head that names no place keeps the place its tail names (Q46 P3, live 2026-12-31: 'The runaway truck ramp' lost Laurel
+# Hill on US 26, 'The US 95 interchange' lost Fruitland on I-84 Idaho, 'At US 34' lost Osceola on I-35 Iowa)
+for t, want in [("The runaway truck ramp (Laurel Hill), milepost 50", "Runaway truck ramp (Laurel Hill)"),
+                ("The US 95 interchange (Fruitland), looking west, milepost 3", "US 95 interchange (Fruitland)"),
+                ("The Yellowstone River bridge, Billings, looking east to the Lockwood interchange", "Yellowstone River bridge, Billings"),
+                ("The Wye interchange (I-184, Boise), eastbound, milepost 49.2", "Wye interchange (I-184, Boise)"),
+                ("At US 34 (Osceola)", "At US 34 (Osceola)"),
+                ("The Valley interchange, westbound, milepost 189.7", "Valley interchange"),
+                ("The Atkinson bridge, milepost 231", "Atkinson bridge"), ("The Coso rest area", "Coso rest area"),
+                ("The x (Looking East)", "X"), ("The x (between A and B)", "X"), ("The x, EB", "X"), ("At I-270, westbound", "At I-270"),
+                ("The x, West Yellowstone", "X, West Yellowstone"),
+                ("Smokey Boulder (Lowman)", "Smokey Boulder"), ("Theater Lane (Boise)", "Theater Lane"),
+                ("The Dalles, milepost 85", "The Dalles"), ("The x (Facing North)", "X"), ("The x (Northeast)", "X"),
+                ("The x (westbound lanes)", "X"), ("The x, N", "X"), ("The x (cam 2)", "X")]:
+    check(f"caption: short_place({t!r}) = {want!r}", b.short_place(t) == want)
+check("caption: on the page, the ramp keeps Laurel Hill without the road",
+      caps(["US 26 at Timber Junction (Sunset Highway), milepost 37.7", "US 26 at the runaway truck ramp (Laurel Hill), milepost 50"], "US 26")
+      == ["Timber Junction", "Runaway truck ramp (Laurel Hill)"])
+check("caption: on the page, I-35 Iowa's crossing keeps Osceola",
+      caps(["I-35 at MM 7 (Lamoni rest area)", "I-35 at US 34 (Osceola)"], "I-35") == ["Lamoni rest area", "At US 34 (Osceola)"])
 few = [cam(i) for i in range(4)]
 check("strip: 4 cameras -> all 4", len(b.road_strip_pick(few, NOW)) == 4)
 mostly_old = [cam(i, mins=600 if i else 5) for i in range(4)]

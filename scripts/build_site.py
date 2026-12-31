@@ -6924,7 +6924,31 @@ def short_place(title):
     """A small strip caption: the camera's place without its '(between ...)' or direction tail (Idaho 511: 'Smokey Boulder
     (between New Meadows and Pinehurst), northbound, milepost 171' -> 'Smokey Boulder'); the full title stays in the fold."""
     t = re.split(r"\s*\(|,\s", title, maxsplit=1)[0].strip()
-    return t if len(t) >= 3 else title
+    if len(t) < 3:
+        return title
+    # a head that names no place of its own keeps the place its tail names (Q46 P3, live 2026-12-31: 'The runaway truck ramp'
+    # under the US 26 photo lost Laurel Hill, 'The US 95 interchange' lost Fruitland, 'At US 34' lost Osceola): 'The ...' loses
+    # its 'The'; a crossing road keeps its 'At'
+    # ('The Dalles' is a town: 'The' goes only before a thing, a head ending in a lower-case word)
+    thing = re.fullmatch(r"the\s+(.*\s)?[a-z][\w-]*", t, re.I) and re.search(r"\s[a-z][\w-]*$", t)
+    if thing or (t.startswith("At ") and ROUTE_START.match(t[3:])):
+        head = (lambda h: h[:1].upper() + h[1:])(re.sub(r"^the\s+", "", t, flags=re.I)) if thing else t
+        rest = title[len(t):].lstrip()
+        if m := re.match(r"\(([^()]+)\)", rest):
+            place, form = m[1].strip(), "{} ({})"
+        elif m := re.match(r",\s*([^,(]+)", rest):
+            place, form = m[1].strip(), "{}, {}"
+        else:
+            place = ""
+        if place and not re.match(NOT_A_PLACE, place, re.I):
+            return form.format(head, place)
+        return head
+    return t
+
+
+# words that say which way a camera looks or where on the road it is, never a place (short_place's tail)
+NOT_A_PLACE = (r"(?:between|looking|facing|view|cam|camera|milepost|mile marker|MP|MM)\b|(?:north|south|east|west)bound\b"
+               r"|(?:(?:north|south)?(?:east|west)?|north|south|[NSEW]B?)$|\d")
 
 
 ROUTE_START = re.compile(r"(?:I|US|SR|OR|CA|MN|IA|ID|MT|WA|AZ|UT|OH|ND|Hwy|Highway|Rte|Route|State Route)[- ]?\d")
