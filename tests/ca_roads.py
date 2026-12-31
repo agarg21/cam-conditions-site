@@ -213,7 +213,36 @@ for said, want in [(MOGUL, (False, True)), ("Is closed to vehicles towing traile
                    ("Is closed eastbound to traffic from Colfax to Truckee", (True, False)),
                    ("Is closed eastbound to trucks and to all other traffic", (True, False)),
                    ("Is closed eastbound from Applegate (Placer Co) to the Nevada State Line - Due to spinouts", (True, False)),
-                   ("Is closed eastbound towards Truckee", (True, False))]:
+                   ("Is closed eastbound towards Truckee", (True, False)),
+                   # reviewer P3 2026-12-31: all traffic stopped after a dash is a closure; a class stopped after it is not
+                   ("Is closed eastbound to trucks - Traffic is being held at Applegate", (True, False)),
+                   ("Is closed to trucks - All westbound traffic is being held at Kingvale", (True, False)),
+                   ("Is closed to trucks - Motorists are being turned around at Truckee", (True, False)),
+                   ("Is closed to trucks - Due to snow - Traffic is being diverted to SR 20", (True, False)),
+                   ("Is closed to trucks; vehicles are being stopped at Colfax", (True, False)),
+                   ("Is closed to trucks - Due to snow - Trucks are being held at Applegate", (False, True)),
+                   ("Is closed to trucks - Truck traffic is being held at Applegate", (False, True)),
+                   ("Is closed to trucks - Commercial vehicles are being turned around", (False, True)),
+                   ("Is closed to vehicles towing trailers - Vehicles towing trailers are being held at Truckee", (False, True)),
+                   # reviewer P3 2026-12-31 (2nd look): short holds are delays; 'Vehicles' after a vehicles class is that class; more ways to say all traffic
+                   ("Is closed to trucks - Traffic is being held intermittently for avalanche control", (False, True)),
+                   ("Is closed to trucks - Traffic is being held for up to 30 minutes for snow removal", (False, True)),
+                   ("Is closed to vehicles towing trailers from Colfax to Truckee. Vehicles are being turned around at Colfax", (False, True)),
+                   ("Is closed to vehicles towing trailers - Due to wind - Vehicles are being held at Truckee", (False, True)),
+                   ("Is closed to vehicles towing trailers - All vehicles are being held at Truckee", (True, False)),
+                   ("Is closed to trucks - All traffic is currently being held at Kingvale", (True, False)),
+                   ("Is closed to trucks - Traffic will be held at Kingvale", (True, False)),
+                   ("Is closed to trucks - Through traffic is being held at Kingvale", (True, False)),
+                   ("Is closed to trucks - Traffic in both directions is being held", (True, False)),
+                   ("Is closed to trucks - Eastbound and westbound traffic is being held", (True, False)),
+                   ("Is closed to trucks - Passenger vehicles are being held at Colfax", (True, False)),
+                   ("Is closed to trucks - Traffic is being held at 5 mi. west of Truckee intermittently for avalanche control", (False, True)),
+                   ("Is closed to trucks - Intermittently, traffic is being held for avalanche control", (False, True)),
+                   ("Is closed to trucks - Traffic is being held for up to 1 hour", (False, True)),
+                   ("Is closed to trucks - Traffic is being held for 1 hr", (False, True)),
+                   ("Is closed to trucks - Traffic is being held for approximately 20 minutes at a time", (False, True)),
+                   ("Is closed to trucks - Traffic is being held in 30 minute intervals", (False, True)),
+                   ("Is closed to trucks - Traffic is being held at Kingvale, intermittent delays west of Truckee", (True, False))]:
     check(f"some: {said[:50]}", (c.shut({"said": said}), c.some({"said": said})), want)
 I80M = I80.replace("</p>\n</p>", f"</p>\n<p>\n{MOGUL}\n</p>\n</p>")
 d3 = c.parse(page(I80M.replace("Is closed from Colfax (Placer Co) to the Nevada State Line - Due to spin outs - Motorists are advised to use an alternate route",

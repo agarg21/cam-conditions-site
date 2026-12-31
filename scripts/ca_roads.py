@@ -47,6 +47,33 @@ SOME_CLASS = re.compile(r"\b(?:trucks?|tractors?|tractor-semitrailers?|semi-?tra
                         r"motorhomes?|buses|oversized?|high[- ]profile|big rigs?|campers?|axles?)\b", re.I)
 SOME_ALL = re.compile(r"traffic|motorists?|public|travel|vehicular|motor vehicles|passenger|cars?\b|autos?|other|emergency|everyone|everybody|everything|anyone|anybody|"
                       r"\bbut\b|including|\bevery|\bany\b|users|drivers|both directions|bound and|except|non-|local|residents|pedestrians", re.I)
+# All traffic stopped in a later clause of the same statement ("Is closed to trucks - Traffic is being held at Kingvale"; reviewer P3
+# 2026-12-31): the road is shut to cars too, the safer reading, as with the comma form in some_what(). The clause must start with
+# the traffic itself, so "- Single drive axle tractor-semitrailers towing doubles are being turned around" (Mogul) stays some-vehicles.
+HELD_ALL = re.compile(r"(?:^|\s-\s|[;.,]\s*)(?:and\s+)?(?:all\s+)?(?:(?:north|south|east|west)bound\s+(?:and\s+(?:north|south|east|west)bound\s+)?)?"
+                      r"(?:through\s+|passenger\s+)?(?P<who>traffic|motorists|vehicles)\s+(?:in\s+both\s+directions\s+)?"
+                      r"(?:is|are|will)\s+(?:currently\s+|now\s+)?(?:being\s+|be\s+)?(?:held|stopped|turned around|diverted|detoured)\b"
+                      r"(?P<rest>[^;.]*)", re.I)
+# A short controlled hold ("Traffic is being held intermittently for avalanche control", "held for up to 30 minutes") is a delay,
+# not a closure (reviewer P3 2026-12-31): the statement stays a closure to its class only.
+HELD_SHORT = re.compile(r"\bintermittent(?:ly)?\b|\bperiodic(?:ally)?\b|\bbriefly\b|\bintervals?\b|\bat a time\b|"
+                        r"\b\d+\s*(?:-\s*)?(?:min|mins|minutes?|hrs?|hours?)\b|\b(?:an?|one|half an) hour\b", re.I)
+
+
+def held_all(rest, what):
+    """All traffic stopped in a later clause, not for a short hold; a bare 'Vehicles' after 'closed to vehicles towing ...' is that
+    class again."""
+    for m in HELD_ALL.finditer(rest):
+        a, b = rest.rfind(" - ", 0, m.start() + 1), rest.find(" - ", m.end())
+        clause = rest[a + 1 if a >= 0 else 0:b if b >= 0 else len(rest)]  # the whole ' - ' part: 'mi.' cuts m, not the clause
+        if HELD_SHORT.search(re.split(r",\s*(?=[a-z]+ (?:delays?|traffic))", clause, 1)[0]):
+            continue
+        if m.group("who").lower() == "vehicles" and re.search(r"\bvehicles?\b", what, re.I) and not re.search(r"\b(?:all|passenger)\s+vehicles", m.group(0), re.I):
+            continue
+        return True
+    return False
+
+
 # "vehicles" counts as a class only with a class word before it ("commercial vehicles") or "towing"/"pulling" after it
 SOME_VEH = re.compile(r"\b(?:commercial|oversized?|high[- ]profile|recreational|heavy|large) vehicles?\b|\bvehicles? (?:towing|pulling)\b", re.I)
 # A chain rule for every vehicle in Caltrans's highway text: "Chains or snow tires are required from ..." (R-1), "Chains are required on
@@ -121,7 +148,7 @@ def some_what(rest):
 def some(x):
     """Closed now to a class of vehicles only (trucks towing doubles, vehicles towing trailers): the road is open to the rest."""
     m = SOME_TO.match(x["said"])
-    if not m or NOT_NOW.search(x["said"]):
+    if not m or NOT_NOW.search(x["said"]) or held_all(m.group(1), SOME_STOP.split(m.group(1), 1)[0]):
         return False
     what = some_what(m.group(1))
     bare = re.search(r"\bvehicles?\b", SOME_VEH.sub(" ", what), re.I)  # "vehicles and trucks": every vehicle
