@@ -6007,6 +6007,12 @@ def last_report_html(last, dot, tz):
             f'Conditions may have changed since.</p>')
 
 
+# last_change() answers said as reported / not reported. "No ... reported" only where the report says so: water is "Yes" or
+# "Not reported" (row_water()), but a snow answer "Not reported" can mean the report left the surface out, so only "None
+# reported" (bare, dry, wet) gets it; snow's other values ("In places", "Not reported", ...) keep the from/to wording.
+YES_NO_ANSWERS = {"Water on the road": (("Not reported",), "Not reported"), "Snow or ice on the road": (("Not reported", "None reported"), "None reported")}
+
+
 def changed_tag(ch, now, tz):
     """Board-row note for a change in the official report in the last 24 hours; empty when none."""
     if not ch:
@@ -6016,6 +6022,13 @@ def changed_tag(ch, now, tz):
     when = (lt.strftime("%a ") if lt.date() != now.astimezone(tz).date() else "") + lt.strftime("%-I:%M %p")
     head = f"{what} changed" if what else "Changed"
     tail = " (no report in between)" if gap else ""
+    if what in YES_NO_ANSWERS:  # 'Water on the road changed 7:22 AM from "Not reported" to "Yes"' read like a form (2026-12-31)
+        off_was, off_now = YES_NO_ANSWERS[what]
+        said = (f"{what} reported" if now_is == "Yes" and was in off_was else
+                f"No {what[0].lower()}{what[1:]} reported" if was == "Yes" and now_is == off_now else None)
+        if said:
+            tail = " (after a stretch with no report)" if gap else ""
+            return f'<span class="pass-row__changed">{said} since {when}{tail}</span>'
     if now_is:
         return (f'<span class="pass-row__changed">{head} {when} from \u201c{e(was)}\u201d '
                 f'to \u201c{e(now_is)}\u201d{tail}</span>')
