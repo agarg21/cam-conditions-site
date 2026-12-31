@@ -76,6 +76,20 @@ with sync_playwright() as p:
     res = cap_after(f'#allcams-res a.allcams__cam[href="{OURS}"]')
     check(res is not None and "not our copy" in res and "Not copied" not in res, True, "search result: our camera's caption says not our copy")
     check(errs, [], "no page errors")
+    # Q48 P3 (no script): the questions come AFTER the script on the page; with the script they name the search box and the
+    # 'we say so' line, without it plain words stand in (set_content runs the script while parsing, as a real page load)
+    faq = b.allcams_faq_html("wsdot", "WA", {"all_url": "https://wsdot.com/travel/real-time/map/"}, n, 1, copy, LA)
+    doc = f"<!doctype html><html><body>{find}{html}{faq}</body></html>"
+    for js in (True, False):
+        ctx = br.new_context(java_script_enabled=js)
+        q = ctx.new_page()
+        q.route("**/*.jpg", lambda r: r.abort())
+        q.set_content(doc)
+        t = q.inner_text("#questions")
+        check(("search box at the top" in t, "we say so under the row" in t, "Open a highway in the list" in t,
+               "may have no image for a camera you open" in t), (js, js, not js, not js),
+              f"questions {'with' if js else 'without'} the script: search box / we say so / plain words")
+        ctx.close()
     br.close()
 
 print("all right" if not bad else f"{bad} wrong")

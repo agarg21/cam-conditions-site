@@ -40,7 +40,7 @@ for st, sc in CFG.items():
     h = b.allcams_faq_html(kind, st, sc, 1234, 57, COPIES[kind], tz)
     check(h.count("<h3>"), 6, f"{st} six questions")
     check(f"Questions about {ag} cameras" in h, True, f"{st} heading names the agency")
-    check(({"caltrans": "1,234 in-service cameras", "wsdot": "its 1,234 cameras"}.get(kind, "1,234 cameras")) in h, True,
+    check(({"caltrans": "1,234 in-service cameras", "wsdot": "minus other owners’ webcams: 1,234 cameras"}.get(kind, "1,234 cameras")) in h, True,
           f"{st} list size from the list (WSDOT: its own cameras, other owners' webcams left out)")
     check("57 cameras on our own pages" in h, True, f"{st} our cameras count")
     check("every 6 hours" in h, True, f"{st} how often we ask, from the module")
@@ -54,11 +54,23 @@ for st, sc in CFG.items():
     check("here live video?" in h and "No. Tapping a camera here shows a still picture" in h, True, f"{st} not called video")
     check("“" not in h and f"come from {ag}: see " in h, True, f"{st} our own words, reports from the agency")
     check("for example " in h, True, f"{st} search example")
-    # every paragraph stays short (design: no paragraph over ~45 words)
+    # every paragraph stays short (design: no paragraph over ~45 words), read as with the script and as without it
     for p in re.findall(r"<p>(.*?)</p>", h):
-        words = len(re.sub(r"<[^>]+>", "", p).split())
-        if words > 45:
-            check(words, "<= 45", f"{st} answer length: {p[:60]}")
+        for way, cut in (("script", r'<span class="allcams__nojs">.*?</span>'), ("no script", r'<span class="allcams__js" hidden>.*?</span>')):
+            words = len(re.sub(r"<[^>]+>", "", re.sub(cut, "", p)).split())
+            if words > 45:
+                check(words, "<= 45", f"{st} answer length ({way}): {p[:60]}")
+    # Q48 P3 (no script): the search box and the 'we say so' line exist only with the page's script, so their words are
+    # hidden until it runs and plain words stand in (the rows are links straight to the agency's image either way)
+    nojs = re.sub(r"<[^>]+>", "", re.sub(r'<span class="allcams__js" hidden>.*?</span>', "", h))
+    withjs = re.sub(r'<span class="allcams__nojs">.*?</span>', "", h)
+    check(withjs.count("allcams__js"), 2, f"{st} two script-only parts")
+    withjs = re.sub(r"<[^>]+>", "", withjs)
+    check("search box" in nojs or "we say so" in nojs, False, f"{st} no script: no search box, no 'we say so'")
+    check("Open a highway in the list: its cameras run roughly in order" in nojs, True, f"{st} no script: open a highway")
+    check(f"{ag} may have no image for a camera you open." in nojs, True, f"{st} no script: no picture answer")
+    check("search box at the top" in withjs and "we say so under the row" in withjs, True, f"{st} script: search box + we say so")
+    check("From WSDOT" in h, False, f"{st} no 'From WSDOT’s own camera list:' fragment")
     check("Caltrans marks as in service" in h, kind == "caltrans", f"{st} 'in service' only where the list says it")
     check("does not say which cameras work" in h, kind != "caltrans", f"{st} no working claim where the list has none")
 

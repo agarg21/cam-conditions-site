@@ -8946,6 +8946,7 @@ def statecam_fig(m, route, mp, links, cap, fetched, tz, credit, owner=None):
 ALLCAMS_JS = r"""<script>/* Q48: find a camera by highway, town or county (results under the box); a tapped camera's newest image loads from the agency (one image, on tap only) */
 (function(){var box=document.querySelector('.allcams__find'),q=document.getElementById('allcams-q'),said=document.getElementById('allcams-said'),res=document.getElementById('allcams-res');
 if(!box||!q||!said||!res)return;box.hidden=false;var MAX=30,idx=null,t;
+function jsw(){[].forEach.call(document.querySelectorAll('.allcams__js'),function(x){x.hidden=false});[].forEach.call(document.querySelectorAll('.allcams__nojs'),function(x){x.hidden=true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',jsw);else jsw();/* the questions come after this script */
 [].forEach.call(document.querySelectorAll('a.allcams__cam'),function(a){a.setAttribute('aria-expanded','false')});
 function norm(x){return x.toLowerCase().replace(/[-\u2013.,:]/g,' ').replace(/\s+/g,' ').trim()}
 function build(){idx=[];[].forEach.call(document.querySelectorAll('.allcams__route'),function(d){var r=d.getAttribute('data-r'),nr=norm(r);
@@ -9138,6 +9139,9 @@ def allcams_faq_html(kind, state, sc, n_all, k, copy, tz):
     eg = (re.search(r"\(([^)]+)\)", sp["narrow"]) or [None, ""])[1]
     work = ("we list only the cameras Caltrans marks as in service, but one can still be down" if kind == "caltrans"
             else f"{ag}’s list does not say which cameras work right now")
+    def js(on, off):
+        """Words true only with the page's script (search box, 'we say so' line) shown by it; the other words without it."""
+        return f'<span class="allcams__js" hidden>{on}</span><span class="allcams__nojs">{off}</span>'
     qa = [
         (f"Are the {ag} cameras here live video?",
          f"No. Tapping a camera here shows a still picture: the newest one {e(ag)} has for that camera. It can be old, so check "
@@ -9146,20 +9150,20 @@ def allcams_faq_html(kind, state, sc, n_all, k, copy, tz):
          f"Not on its own: a picture shows one spot at one moment. Closures{(' and chain controls' if kind == 'caltrans' else ' and chain rules') if chains else ''} come from "
          f"{e(ag)}: see <a href=\"{e(rep_url)}\">{e(rep_name)}</a>. Our pages under <a href=\"#roads\">{e(board)}</a> show "
          f"{e(rw)} next to their cameras."),
-        ("Why does a camera show no picture?",
-         f"When {e(ag)} sends no image for a camera you tap, we say so under the row instead of showing anything else. "
+        ("Why does a camera show no picture?",  # Q48 P3: the 'we say so' line and the search box need the page's script
+         f"{js(f'When {e(ag)} sends no image for a camera you tap, we say so under the row instead of showing anything else.', f'{e(ag)} may have no image for a camera you open.')} "
          f"{e(work[0].upper() + work[1:])}. Try a camera nearby on the same road."),
         ("Do you keep copies of these pictures?",
          f"No. A tapped picture goes straight from {e(ag)} to your browser; we neither copy nor read it. We copy only the "
          f"{count_of(k, 'camera')} on our own pages, about every 15 minutes, and show each one’s age."),
         ("How current is this list?",
-         (f"From WSDOT’s own camera list: its {n_all:,} cameras" if kind == "wsdot"  # the list also holds other owners' webcams
+         (f"We use WSDOT’s own camera list, minus other owners’ webcams: {n_all:,} cameras" if kind == "wsdot"  # the list also holds other owners' webcams
           else f"It is {e(ag)}’s own camera list: {n_all:,} {'in-service ' if kind == 'caltrans' else ''}cameras")
          + f"{' as of ' + read if read else ''}. We ask {e(ag)} for it about every {every} hours, so a camera it adds or removes "
          f"can take {every} hours or more to show up here."),
         ("How do I find the cameras on my drive?",
-         f"Type a highway number and a place in the search box at the top{' (for example ' + e(eg) + ')' if eg else ''}, or open a highway "
-         f"in the list: its cameras run roughly in order along the road."),
+         js(f"Type a highway number and a place in the search box at the top{' (for example ' + e(eg) + ')' if eg else ''}, or open a highway",
+            "Open a highway") + " in the list: its cameras run roughly in order along the road."),
     ]
     body = "".join(f"<h3>{e(q)}</h3><p>{a}</p>" for q, a in qa)
     return f'<section class="allcams__faq" id="questions" aria-labelledby="questions-h"><h2 id="questions-h">Questions about {e(ag)} cameras</h2>{body}</section>'
