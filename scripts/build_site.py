@@ -603,11 +603,46 @@ def daylight_html(item, name, credit, tz, fetched, where="summit", dark=True):
             f'</figcaption></figure></section>')
 
 
-def strip_html(items, name, credit, tz, current=None, where="summit"):
+def strip_kept(items, current=None):
+    """The strip's frames: older than the image shown above; fewer than 2 = none (no section)."""
+    items = [it for it in items if current is None or it[3] < current]
+    return items if len(items) >= 2 else []
+
+
+def strip_hours(items, current=None, now=None):
+    """The hours the strip covers, counted back from now (the build) to its oldest frame, less STRIP_SLACK, rounded up, as its heading says them
+    ('Summit camera, last 2 hours'); None when no strip shows. Counting from the image above (or the newest frame) said 'last 1
+    hour' over frames 2-3 h old when the summit camera was stuck, an old copy or missing (reviewer P2, 2026-12-31)."""
+    items = strip_kept(items, current)
+    if not items:
+        return None
+    end = now or current or items[-1][3]
+    # less STRIP_SLACK: frames are picked within 15 min of 30..180 min back and their image times run a few minutes older, so a
+    # full strip (oldest ~182 min) is 'last 3 hours', not 4; each caption gives the exact time (reviewer P3, 2026-12-31)
+    return max(1, math.ceil(((end - items[0][3]) - STRIP_SLACK).total_seconds() / 3600 - 1e-9))
+
+
+def hours_words(hrs):
+    """'the last hour' / 'the last 3 hours'."""
+    return "the last hour" if hrs == 1 else f"the last {hrs} hours"
+
+
+def photos_fold_title(dl, dark, hrs):
+    """The pass page's 'photos' fold, titled for what it holds (Q46 P3: it said 'Photos from the last 3 hours' over a strip headed
+    'Summit camera, last 2 hours', and over a last daylight photo taken 5 or 14 hours before). dl: our last (daylight) photo shows
+    in the fold; hrs: strip_hours() of its strip, or None."""
+    first = ("Last daylight photo" if dark else "Our last photo") if dl else ""
+    span = f"photos from {hours_words(hrs)}" if hrs else ""
+    if first and span:
+        return f"{first} and {span}"
+    return first or (span[:1].upper() + span[1:]) or "Earlier photos"
+
+
+def strip_html(items, name, credit, tz, current=None, where="summit", now=None):
     """'Summit camera, last 3 hours': the archived frames oldest first, each with the agency's image time. Frames as
     new as the image shown above (same time) are left out; fewer than 2 frames = no section."""
-    items = [it for it in items if current is None or it[3] < current]
-    if len(items) < 2:
+    items = strip_kept(items, current)
+    if not items:
         return ""
     lis = "".join(
         f'<li><figure><img src="{url}" alt="{e(name)} {e(where)} webcam at {it_t.astimezone(tz).strftime("%-I:%M %p")}" '
@@ -615,15 +650,14 @@ def strip_html(items, name, credit, tz, current=None, where="summit"):
         f'<figcaption><time datetime="{it_t.isoformat()}">{"" if lm else "copied "}{it_t.astimezone(tz).strftime("%-I:%M %p")}</time></figcaption>'
         f'</figure></li>'
         for url, w, h, it_t, lm in items)
-    span = (current or items[-1][3]) - items[0][3]
-    hrs = max(1, round(span.total_seconds() / 3600))
+    hrs = strip_hours(items, current, now)
     ts = [it[3] for it in items] + ([current] if current else [])
     # Idaho 511 sends no image time: its frames carry the time we copied them ('copied 6:05 PM')
     times = (f"Times are {e(credit)}’s own image times." if any(it[4] for it in items) else
              f"{e(credit)} gives no image time, so times are when we copied them.")
     gap = " More than an hour between two pictures means we have none to show from that time." if any(
         b - a > timedelta(hours=1) for a, b in zip(ts, ts[1:])) else ""
-    return (f'<section class="strip" aria-labelledby="strip-h" data-nosnippet><h2 id="strip-h">{e(where[:1].upper() + where[1:])} camera, last {hrs} hour{"" if hrs == 1 else "s"}</h2>'
+    return (f'<section class="strip" aria-labelledby="strip-h" data-nosnippet><h2 id="strip-h">{e(where[:1].upper() + where[1:])} camera, {hours_words(hrs)[4:]}</h2>'
             f'<ol class="strip__list">{lis}</ol>'
             f'<p class="note">Our saved copies of {e(credit)}’s {e(where)} camera, about every 30 minutes, oldest first, '
             f'so you can see if it is getting worse. {times} At night some pictures are dark.{gap}</p></section>')
@@ -6783,8 +6817,10 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     dl = None if same_stuck_photo(frozen, daylight) else daylight
     if dl and not dark and big is not None:  # by day only a page with no photo on top gets our last copy (no_photo_slugs)
         dl = None
+    strip_now = stuck[0] if stuck else image_time(lead)[0] if lead else None
     photos = (daylight_html(dl, name, short_credit, tz, fetched, lead_word, dark)
-              + strip_html(strip, name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word))
+              + strip_html(strip, name, short_credit, tz, strip_now, lead_word, fetched))
+    photos_title = photos_fold_title(dl, dark, strip_hours(strip, strip_now, fetched))
     # no photo on top (Idaho 511 refusing us and our copy over 3 h old, Lolo/Lost Trail/Fourth of July): point to our last one
     night = (f'<p class="note"><a href="#photos">See the last daylight photo</a></p>' if dl and big else
              f'<p class="note"><a href="#photos">See our last {"daylight " if dark else ""}photo from the {e(lead_word)} camera</a>, '
@@ -6835,7 +6871,7 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
 <div class="folds">
 {fold("report", report_fold_title(p, nxt), verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt))}
 {fold("cams", f"All {n_all} cameras", cams_inner)}
-{fold("photos", "Our last photo" if dl and big is None and photos.count("<figure") == 1 else "Photos from the last 3 hours", photos)}
+{fold("photos", photos_title, photos)}
 {fold("forecast", "7-day forecast", fc)}
 {fold("history", "Last 24 hours", drop_h2(hist))}
 {fold("rules", "Chain rules", drop_h2(rules), chains_on)}
@@ -9820,7 +9856,7 @@ def build():
 {grid_sec if stuck else ""}
 {"" if same_stuck_photo(stuck, daylights.get(p['slug'])) else daylight_html(daylights.get(p['slug']), name, short_credit, tz, fetched, lead_word, not sun_up(p, fetched))}
 {camread}
-{strip_html(strips.get(p["slug"], []), name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word)}
+{strip_html(strips.get(p["slug"], []), name, short_credit, tz, stuck[0] if stuck else image_time(lead)[0] if lead else None, lead_word, fetched)}
 {outlook_html(nws, p, now_utc, tz)}
 {"" if stuck else grid_sec}<p class="note">{f"We show one {e(short_credit)} camera for this pass{f'; its image shows {e(short_credit)}’s own time' if lead else ''}. " if one else ""}{cam_credit(credit, copied=True)}{"".join(f" The {e(place(c))} camera belongs to {e(c['owner'])}; {e(short_credit)} shows it on its site." for c in ([lead or stuck_cam] if lead or stuck_cam else []) + rest if c.get("owner"))}{f" A reading under an image is our own, not {theirs(credit)}; most come from our image model alone, which shows no reading unless it is sure." if p.get("read", True) else ""}</p>
 <div id="report">{verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt)}</div>

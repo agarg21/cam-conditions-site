@@ -109,12 +109,14 @@ with contextlib.redirect_stdout(io.StringIO()):
         pass
 
 
-def body(dl_item, dark, **kw):
+def body(dl_item, dark, strip=None, **kw):
     base = sp.page(**kw)  # noqa: F841 (warm the module's helpers)
     orig = b.simple_pass_body
 
     def call(**a):
         a["daylight"], a["dark"] = dl_item, dark
+        if strip is not None:
+            a["strip"] = strip
         return orig(**a)
     b.simple_pass_body = call
     try:
@@ -139,9 +141,48 @@ check("by day with a photo on top: no last-photo line or section", "#photos\">Se
 night_ok = body(old, True)
 check("at night with a photo on top: unchanged link", 'href="#photos">See the last daylight photo</a>' in night_ok)
 check("refused: the fold that holds it is titled for it (not 'last 3 hours')", '>Our last photo</summary>' in day_ref
-      and '>Photos from the last 3 hours</summary>' in night_ok)
+      and '>Last daylight photo</summary>' in night_ref)
+# Q46 P3 (2026-12-31): the fold said 'Photos from the last 3 hours' over a daylight photo 5 h old and a strip headed 'last 2 hours'
+check("at night the fold holding a 5-hour-old daylight photo does not say 'last 3 hours'",
+      "last 3 hours</summary>" not in night_ok and '>Last daylight photo' in night_ok)
+T0 = sp.NOW
+fr = [(f"/s/{k}.jpg", 240, 135, T0 - timedelta(minutes=30 * k), False) for k in (4, 3, 2, 1)]  # 2 h ago .. 30 min ago
+check("strip_hours: frames 2 h to 30 min old under a current image = 2 (the strip's own heading)",
+      b.strip_hours(fr, T0, T0) == 2 and "last 2 hours</h2>" in b.strip_html(fr, "X", "MDT", TZ, T0, now=T0))
+check("strip_hours: one frame older than the image = no strip", b.strip_hours(fr[:1], T0, T0) is None and b.strip_html(fr[:1], "X", "MDT", TZ, T0) == "")
+check("strip_hours: frames as new as the image shown are left out", b.strip_hours(fr[2:], T0 - timedelta(minutes=30), T0) is None)
+# reviewer P2: a stuck, old-copy or missing summit image must not shrink the hours: count back from now (the build)
+st = [(f"/s/{m}.jpg", 240, 135, T0 - timedelta(minutes=m), False) for m in (175, 150, 125)]
+check("strip_hours: summit stuck 2 h, frames 2-3 h old -> 'last 3 hours', heading and fold alike",
+      b.strip_hours(st, T0 - timedelta(hours=2), T0) == 3 and b.strip_hours(st, None, T0) == 3
+      and "last 3 hours</h2>" in b.strip_html(st, "X", "Idaho 511", TZ, T0 - timedelta(hours=2), now=T0))
+two = lambda m: [(None, 0, 0, T0 - timedelta(minutes=m), False), (None, 0, 0, T0 - timedelta(minutes=40), False)]
+check("strip_hours: rounds up from now, past a 15-min slack (oldest 125 min = 2 hours, 140 min = 3)",
+      b.strip_hours(two(125), None, T0) == 2 and b.strip_hours(two(140), None, T0) == 3)
+full = [(None, 0, 0, T0 - timedelta(minutes=m), True) for m in (182, 152, 122, 92, 62, 32)]
+check("strip_hours: the usual full strip (oldest ~182 min, lead 5 min old) is 'last 3 hours', not 4",
+      b.strip_hours(full, T0 - timedelta(minutes=5), T0) == 3)
+hr = [(f"/s/{m}.jpg", 240, 135, T0 - timedelta(minutes=m), True) for m in (50, 20)]
+check("one hour says 'the last hour'", b.strip_hours(hr, T0, T0) == 1 and "camera, last hour</h2>" in b.strip_html(hr, "X", "MDT", TZ, T0, now=T0)
+      and b.photos_fold_title(None, True, 1) == "Photos from the last hour")
+check("fold titles say what the fold holds",
+      b.photos_fold_title(None, True, 2) == "Photos from the last 2 hours"
+      and b.photos_fold_title(old, True, 2) == "Last daylight photo and photos from the last 2 hours"
+      and b.photos_fold_title(old, False, 3) == "Our last photo and photos from the last 3 hours"
+      and b.photos_fold_title(old, True, None) == "Last daylight photo"
+      and b.photos_fold_title(old, False, None) == "Our last photo"
+      and b.photos_fold_title(None, False, None) == "Earlier photos")
 check("no-photo passes are looked up last (their long scan can't eat the others' budget)",
       "want.sort(key=lambda p: p[\"slug\"] in nophoto)" in open(os.path.join(ROOT, "scripts", "build_site.py")).read())
 check("no item: no line", "See our last" not in body(None, False, refused=True))
+# the rendered page: the fold title and the strip heading give the same hours (a strip of frames 2-3 h old under a refused camera)
+import re  # noqa: E402
+for dk in (True, False):
+    pg = body(old if dk else None, dk, strip=st, refused=True)
+    fold_t = re.search(r'id="photos"><summary class="fold__title">([^<]*)<', pg)
+    head = re.search(r'id="strip-h">[^<]*camera, ([^<]*)</h2>', pg)
+    check(f"page ({'night' if dk else 'day'}): fold title and strip heading agree on the hours",
+          bool(fold_t and head) and fold_t.group(1).endswith(head.group(1)) and "last 3 hours" in fold_t.group(1)
+          and fold_t.group(1).startswith("Last daylight photo and " if dk else "Photos from "))
 print("refused_last:", "OK" if not fail else f"{fail} FAILED")
 sys.exit(1 if fail else 0)
