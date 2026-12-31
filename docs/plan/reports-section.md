@@ -32,3 +32,13 @@ Batch 3 loaded 2026-12-30 (review/swipe-2026-12-30, ids b3-): 54 photos where ca
 
 ## Idea to test next (owner asked 12-30: do we find the road first?)
 No: the model sees the whole photo shrunk to 224 x 224 pixels, so lanes can be a few pixels and roadside snow counts as much as road snow. Cameras mostly don't move, so: mark each camera's road once on its clear-day photo (a ready-made street-scene model, checked by eye), cut that area out, and give the model road crop + whole photo. Test on the owner's labels with passes held out, same accept rule. Cameras that turn need a check that the view matches first.
+
+## Road close-up test, result 2026-12-31 (engine report road-test-2026-12-31.md): it helps; NOT LIVE
+158 of 194 cameras have a road outline (street model, snow-white parts removed, 82 redrawn by eye); the other 36 fall back to the whole photo. Features: whole photo + close-up with everything but the road greyed out + the average of the road's own image patches.
+On the owner's 400 hard photos, passes held out (236 bare, 113 snow or partly), today's model v whole-photo retrain on the same labels (W w=10 C=0.05) v road close-up (WMT w=10 C=0.01):
+- bare photos called bare: 110 v 145 v 147; snowy photos called snow: 57 v 64 v 75; bare called snow: 15 v 15 v 6; snowy shown as bare: 1 v 4 v 1
+- Teton storm (80 snowy): called snow 50 v 34 v 48; shown as bare 0 v 3 v 0. Ranking score (AUC) 0.881 v 0.920 v 0.942
+- owner's first 100: snowy called snow 18 v 13 v 16 of 24; bare called bare 31 v 34 v 36 of 67; shown bare 2 v 2 v 2
+A plain cut-out alone (C, M) does not help: what helps is the road's own patches (T) next to the whole photo.
+Caveat: 32 variants were tried on these sets and 3 passed the rule, so batch 3 (200 photos nothing has trained on) is the final exam; heads saved privately as student/road-2026-12-31.json. Rule: no more snow shown bare than today's model, and more right answers.
+Before going live: outlines for cameras added later, a check that a camera still points the same way (else whole photo), and the run time per photo.
