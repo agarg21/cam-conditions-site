@@ -10,6 +10,7 @@
 ## Waiting on
 - Owner: D67, let the photo archive clear its history by itself (it fills again ~Jan 5-11, next allowed clear-out Jan 22)
 - Owner: ads question D63 (fine for CA, OH, WA, OR, MO, NWS; ask AZ, ID, MT, UT, IA, MN, IL, KS)
-- CDOT (Colorado) case CDOTSR0006192, follow up ~Dec 30; Idaho: ITD asked its vendor about the camera block (Dec 28)
+- Idaho: ITD asked its vendor about the camera block (Dec 28)
 - Virginia: three questions sent Dec 29 before the owner signs the camera agreement
-- NY, PA, NC, MD, CT, WV (asked Dec 28); Alaska, WYDOT, MnDOT, WisDOT replies; Nevada 511 key
+- NY, PA, MD, CT, WV (asked Dec 28); Alaska, WYDOT, MnDOT, WisDOT replies; Nevada 511 key
+- Colorado said yes to road reports (no photos); North Carolina said yes to road reports, photos need one more question. Both need the owner to sign up for a key
