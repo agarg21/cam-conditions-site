@@ -57,8 +57,9 @@ def report(road, restrictions=(), age_h=0.3):
     return st
 
 
-def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=False, one=False, stuck=False, all_old_h=None, dl_h=3):
-    p = {"slug": "test-pass", "name": "Test Pass", "route": "I-90", "state": "WA", "elev_ft": 3022, "between": "North Bend and Ellensburg",
+def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=False, one=False, stuck=False, all_old_h=None, dl_h=3,
+         state="WA", nxt=()):
+    p = {"slug": "test-pass", "name": "Test Pass", "route": "I-90", "state": state, "elev_ft": 3022, "between": "North Bend and Ellensburg",
          "lat": 47.42, "lon": -121.41, "webcam": {"lead": 0}, "official_url": "https://wsdot.wa.gov/travel/passes/snoqualmie"}
     p["cams"] = [{"title": f"I-90 at MP {50 + i}: Place {i}", "mp": 50 + i, "image": f"https://example.org/{i}.jpg"} for i in range(1 if one else n_cams)]
     cams = [] if refused or no_image else [cam(i, 50 + i) for i in range(len(p["cams"]))]
@@ -70,7 +71,7 @@ def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=Fals
             c["since"] = (NOW - timedelta(hours=all_old_h)).isoformat()
     st = report("Bare and wet") if st == "ok" else st
     level = b.classify(st)
-    ans = {q: a for q, a, _ in b.answers(st, level, "WA")[0]}
+    ans = {q: a for q, a, _ in b.answers(st, level, state)[0]}
     lead = cams[0] if cams else None
     rest = cams[1:]
     stuck_t = b.stuck_lead(lead, rest, NOW)
@@ -89,7 +90,7 @@ def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=Fals
     dl = (f"/daylight/test-pass.jpg", 640, 360, NOW - timedelta(hours=dl_h), True) if night else None
     return b.simple_pass_body(
         p=p, name="Test Pass", one=one, trail=[("All passes", "/"), ("Test Pass", None)], st=st, level=level, tz=TZ, ans=ans, last=None,
-        late=None, nxt=[], lead=lead, rest=rest, stuck=stuck_t, stuck_cam=cams[0] if stuck_t else None, lead_html=lead_html, none_html=none_html,
+        late=None, nxt=list(nxt), lead=lead, rest=rest, stuck=stuck_t, stuck_cam=cams[0] if stuck_t else None, lead_html=lead_html, none_html=none_html,
         miss="", fetched=NOW, checked="11:00 AM PST", caps={}, short_credit=credit, credit=credit, ref_mp=50, sides=("west", "east"),
         anchor="the summit", lead_word=lead_word, daylight=dl, strip=[], nws=nws(alerts), now_utc=NOW, camread="", summit=True,
         dot_name="WSDOT", dot_link="https://wsdot.wa.gov/", hist="<h2>Last 24 hours</h2><section class=\"history\">x</section>",
@@ -200,6 +201,13 @@ rest = page(st=report("Bare and wet", [("Trucks", "Oversize loads prohibited")])
 check("other restrictions: pointed to from the status box", "more from WSDOT: trucks" in status(rest))
 check("calm report: no extra lines", "See details" not in status(h))
 
+# Q46 P3 (live Teton Pass 2026-12-31): the box says we don't carry WYDOT's report, so its fold must not be 'Official road report in full'
+wy = page(st=None, state="WY")
+check("WY (report not carried): box says so", "We don\u2019t carry WYDOT\u2019s official report here" in status(wy))
+check("WY: fold not called 'Official road report in full'", "Official road report in full" not in wy)
+check("WY: fold names where to find WYDOT's report", 'id="report"><summary class="fold__title">Where to find WYDOT\u2019s report</summary>' in wy)
+check("report_fold_title: road up named when there is one", b.report_fold_title({"state": "WY"}, [("x",)]) == "Where to find WYDOT\u2019s report, and the road up")
+check("carried states keep 'Official road report in full'", 'id="report"><summary class="fold__title">Official road report in full</summary>' in h)
 check("fold(): empty body = no fold", b.fold("x", "X", "") == "")
 check("drop_h2 keeps the rest", b.drop_h2("<h2>Last 24 hours</h2><p>a</p>") == "<p>a</p>")
 check("small_when: agency time", "min old" in b.small_when(cam(1, 51, mins=12), NOW, TZ))

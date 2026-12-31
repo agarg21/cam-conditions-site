@@ -6611,6 +6611,14 @@ def fold(fid, title, inner, is_open=False):
             f'<div class="fold__body">{inner}</div></details>')
 
 
+def report_fold_title(p, nxt):
+    """The report fold's name: a pass whose agency's report we don't carry (NOT_CARRIED, Teton Pass) never says
+    'Official road report in full' under a box that says we don't carry it (Q46 P3)."""
+    if p["state"] in NOT_CARRIED:
+        return f"Where to find {e(DOT_NAMES[p['state']][0])}\u2019s report" + (", and the road up" if nxt else "")
+    return "Official road report in full"
+
+
 def drop_h2(h):
     """A block's own leading <h2> (the fold's summary names it)."""
     return re.sub(r"^\s*<h2[^>]*>.*?</h2>", "", h or "", count=1, flags=re.S)
@@ -6825,7 +6833,7 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
 
 {weather_now_html(nws, p, now_utc, tz, name)}
 <div class="folds">
-{fold("report", "Official road report in full", verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt))}
+{fold("report", report_fold_title(p, nxt), verdict(st, level, p['state'], tz, name, p.get('official_url'), last, p.get('official_find', ''), late, nxt))}
 {fold("cams", f"All {n_all} cameras", cams_inner)}
 {fold("photos", "Our last photo" if dl and big is None and photos.count("<figure") == 1 else "Photos from the last 3 hours", photos)}
 {fold("forecast", "7-day forecast", fc)}
