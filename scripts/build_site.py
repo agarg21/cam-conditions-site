@@ -5868,7 +5868,7 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
     items = []  # (time, html), newest first after sorting: official report spans and our camera reading runs together
     for i, (key, a, b, gaps) in enumerate(reversed(told if official else [])):
         lv, lb, op, ch, sn, wa = key
-        lb = b["lb"] if b.get("lb") == SNOW_IN_PLACES else lb  # hist_key() files it with "Snow or ice on the road": show its own words
+        lb = b["lb"] if b.get("lb") == SNOW_IN_PLACES or lv == "closed" else lb  # hist_key() files it with "Snow or ice on the road" (or "I-80 closed" as "Closed"): show its own words
         when = f"Since {at(a['_t'])}" if i == 0 and not now else (
             at(a["_t"]) if hm(a["_t"]) == hm(b["_t"]) and r30(a["_t"]).date() == r30(b["_t"]).date()
             else f"{at(a['_t'])} to {hm(b['_t'])}")
@@ -5931,13 +5931,25 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
             + f'{cam_note}</section>')
 
 
+# A closure headline that names its road ("I-80 closed", "US 50 closed eastbound", ca_roads) says no more than "Closed" ("Closed
+# eastbound") at one pass: Donner's board read 'Changed 2:35 PM from "Closed" to "I-80 closed"' on 2026-12-31 when only our
+# wording had changed (the 22:34Z release read Caltrans's highway text), hiding that I-80 had been closed since 1:32 PM.
+ROUTE_CLOSED = re.compile(r"(?:I|US|SR|CA|Hwy|OR|WA|ID|MT|UT|WY)[- ]?\d+[A-Z]? (closed(?: (?:east|west|north|south)bound(?: only)?)?)")
+
+
+def closed_key(lb):
+    """'I-80 closed eastbound' -> 'Closed eastbound', 'US 50 closed' -> 'Closed'; any other label unchanged."""
+    m = ROUTE_CLOSED.fullmatch(lb or "")
+    return m.group(1).capitalize() if m else lb
+
+
 def hist_key(r):
     """What has to differ for a change. On a fully closed road ("Closed eastbound" is another label) the chain rule and the surface don't
     count: WSDOT takes them off its report some time after it closes a pass, and White Pass's row then said "Chains changed ... to Not
-    reported" instead of when it closed (2026-12-19)."""
-    if r["lv"] == "closed" and r["lb"] == LEVELS["closed"][1]:
-        return (r["lv"], r["lb"], r.get("op"), None, None, None)
-    lb = LEVELS["snowice"][1] if r["lb"] == SNOW_IN_PLACES else r["lb"]  # its own "sn" ("In places") carries the change
+    reported" instead of when it closed (2026-12-19). A label naming the road counts as the plain one (closed_key)."""
+    if r["lv"] == "closed" and closed_key(r["lb"]) == LEVELS["closed"][1]:
+        return (r["lv"], LEVELS["closed"][1], r.get("op"), None, None, None)
+    lb = LEVELS["snowice"][1] if r["lb"] == SNOW_IN_PLACES else closed_key(r["lb"]) if r["lv"] == "closed" else r["lb"]  # its own "sn" ("In places") carries the change
     return (r["lv"], lb, r.get("op"), r.get("ch"), r.get("sn"), row_water(r))
 
 
@@ -5989,7 +6001,7 @@ def last_change(rows):
     for i in range(len(rows) - 1, 0, -1):
         (a, _), (b, gap) = rows[i - 1], rows[i]
         if differs(a, b):
-            if hist_key(a)[1] != hist_key(b)[1] or (a["lb"] != b["lb"] and a.get("sn") != b.get("sn")):  # SNOW_IN_PLACES: see hist_key()
+            if hist_key(a)[1] != hist_key(b)[1] or (closed_key(a["lb"]) != closed_key(b["lb"]) and a.get("sn") != b.get("sn")):  # SNOW_IN_PLACES: see hist_key()
                 return b["_t"], None, a["lb"], b["lb"], gap
             for q, k in (("Open", "op"), ("Chains", "ch"), ("Snow or ice on the road", "sn")):
                 if a.get(k) != b.get(k) and not (k != "op" and {a.get(k), b.get(k)} <= NO_CHAIN_RULE):
