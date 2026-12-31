@@ -25,12 +25,33 @@ def check(name, got, want):
 
 
 # 1. the plain answer
+R1 = ("Chains are required on all vehicles except passenger vehicles and light-duty trucks under 6,000 pounds gross weight and equipped with snow "
+      "tires on at least two drive wheels.  Chains must be carried by vehicles using snow tires.")  # Caltrans R-1, live 2026-12-31
 R2 = ("Chains or traction devices are required on all vehicles except four wheel / all wheel drive vehicles with snow-tread tires "
       "on all four wheels.  Four wheel / all wheel drive vehicles must carry traction devices in chain control areas.")
 for words, want in (
         ("Traction devices required for vehicles", "Traction devices required"),  # UDOT, live 2026-12-31
         ("Traction Devices Required", "Traction devices required"),
-        (R2, "Required, except four-wheel drive"),  # Caltrans R-2 wording
+        (R2, "Required, except all-wheel drive with snow tires"),  # Caltrans R-2 wording = CC_ANSWERS["R-2"] (P3 2026-12-31: tires dropped)
+        (R1, "Required, except cars with snow tires"),  # Caltrans R-1 wording = CC_ANSWERS["R-1"] (P3: read as plain 'Required')
+        ("Chains or snow tires are required from A to B", "Required, except cars with snow tires"),  # Caltrans highway text R-1
+        ("Chains are required on all vehicles except 4-wheel-drive vehicles with snow tires on all 4 wheels from A to B",
+         "Required, except four-wheel drive with snow tires"),  # Caltrans highway text R-2
+        ("Chains are required on all vehicles from A to B", "Required"),  # Caltrans highway text R-3
+        ("Chains required on all vehicles except all wheel drive", "Required, except all-wheel drive"),  # no tires named: none added
+        ("Chains required, except four-wheel drive vehicles with traction tires", "Required, except four-wheel drive with traction tires"),
+        # reviewer P2: a vehicle class limits 'chains or snow tires' too; P3: two exemptions are not merged; R-1 without 'all vehicles'
+        ("Chains or snow tires required on vehicles over 10,000 GVW", "Required for some vehicles"),
+        ("Chains or snow tires are required on vehicles towing trailers from A to B", "Required for some vehicles"),
+        ("Chains required on all vehicles except all wheel drive and vehicles with snow tires", "Required, except all-wheel drive"),
+        ("Chains are required except passenger vehicles and light-duty trucks under 6,000 pounds with snow tires",
+         "Required, except cars with snow tires"),
+        ("Chains required on trucks", "Required for some vehicles"),
+        ("Chains required on light trucks", "Required for some vehicles"),  # cycle 2 P3: a class named before 'except' still limits
+        ("Chains or snow tires required on light trucks", "Required for some vehicles"),
+        # P3: two vehicle classes, devices for one and chains for the other: both kept
+        ("Traction devices required for vehicles over 10,000 lbs. Chains required for vehicles towing trailers",
+         "Traction devices required for some vehicles; chains for some vehicles"),
         ("Chains or traction devices are required.", "Required"),  # Caltrans R-3 wording
         ("Chains required. Traction devices allowed in place of chains", "Required"),
         ("Traction devices advised", "Advised"),
@@ -53,6 +74,10 @@ check("history key one way", b.chain_key("Traction devices required, westbound o
 check("rank above traction tires", b.chain_rank("Traction devices required") > b.chain_rank("Traction tires required"), True)
 check("rank below chains for all", b.chain_rank("Traction devices required") < b.chain_rank("Required"), True)
 check("some vehicles ranks with tires", b.chain_rank("Traction devices required for some vehicles"), b.chain_rank("Traction tires required"))
+check("both classes key", b.chain_key("Traction devices required for some vehicles; chains for some vehicles"), "Required for some vehicles")
+check("both classes rank", b.chain_rank("Traction devices required for some vehicles; chains for some vehicles"),
+      b.chain_rank("Traction devices required for some vehicles"))
+check("R-1 and R-2 texts keep the history key", (b.chain_key(b.chain_answer([R1])), b.chain_key(b.chain_answer([R2]))), ("Required", "Required"))
 check("some vehicles key", b.chain_key("Traction devices required for some vehicles"), "Required for some vehicles")
 check("rank one way", b.chain_rank("Traction devices required, eastbound only"), b.chain_rank("Traction devices required"))
 

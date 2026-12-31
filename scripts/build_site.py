@@ -4996,6 +4996,12 @@ DEVICES = r"traction devices?"
 CC_ANSWERS = {"R-1 MODIFIED": "Required for some vehicles", "R-1": "Required, except cars with snow tires", "R-2": "Required, except all-wheel drive with snow tires", "R-3": "Required"}
 
 
+def before_except(c):
+    """A rule's words before its exemptions: Caltrans R-1's 'except passenger vehicles and light-duty trucks ...' names no class the rule
+    is for (it read as 'Required for some vehicles' without 'all vehicles'), while 'Chains required on light trucks' does."""
+    return re.split(r"\b(?:except|excluding)\b", c, maxsplit=1, flags=re.I)[0]
+
+
 def chain_answer(texts):
     """The agency's chain or traction-tire wording as one plain answer, the strictest rule first; None when it has none.
 
@@ -5004,7 +5010,7 @@ def chain_answer(texts):
     "chains advised", and Oregon's "Carry Chains or Traction Tires" (ODOT: "You must have chains or traction tires in or on
     your vehicle") as advice. Read clause by clause: "Oversize Vehicles Prohibited" next to a chain rule does not limit it.
     """
-    f, wheel = set(), "all-wheel"
+    f, wheel, tread = set(), "all-wheel", ""
     clauses = [c for t in texts for c in re.split(r"[.;]|,(?!\d)(?!\s*(?:except|excluding|unless|on|for|or|and|if)\b)", t)]
     for c in clauses:
         if re.search(r"\bno chain|\bno traction (?:(?:tires?|devices?)(?: are)? required|restrictions?)|\bnot (?:currently )?required|no longer required", c, re.I):
@@ -5013,13 +5019,26 @@ def chain_answer(texts):
             f.add("tires_do")
         elif re.search(rf"\bchains? or {TIRES}[^.;]{{0,60}}\brequired", c, re.I):
             f.add("either")
+        elif re.search(r"\bchains? or snow tires?[^.;]{0,60}\brequired", c, re.I):
+            # Caltrans's highway text says R-1 so: "Chains or snow tires are required from ..." (Fredonyer 2026-12-28); a vehicle class limits it
+            some = re.search(r"towing|trailer|10,000|gvw|gross vehicle|commercial|truck|semi|vehicles over|single drive", before_except(c), re.I)
+            f.add("some" if some and not re.search(r"\ball vehicles\b(?! (?:over|rated|towing|weighing|with))", c, re.I) else "not_cars")
         elif re.search(r"\bchains?\b[^.;]{0,60}\brequired|chain controls? (?:are )?in effect", c, re.I):
             every = re.search(r"\ball vehicles\b(?! (?:over|rated|towing|weighing|with))", c, re.I)
-            if re.search(r"towing|10,000|gvw|gross vehicle|commercial|truck|semi|vehicles over|single drive", c, re.I) and not every:
+            if re.search(r"towing|10,000|gvw|gross vehicle|commercial|truck|semi|vehicles over|single drive", before_except(c), re.I) and not every:
                 f.add("some")
             elif m := re.search(r"(?:except|excluding)[^.;]*?\b(?:(all|four|4)[- ]?wheel|awd|4wd)", c, re.I):
                 f.add("not_awd")
-                wheel = "four-wheel" if (m[1] or m[0][-3:]).lower() in ("four", "4", "4wd") else "all-wheel"
+                exc = c[m.start():]
+                # Caltrans R-2 names both ("four wheel / all wheel drive"): say all-wheel, as CC_ANSWERS["R-2"] does on its code
+                both = re.search(r"\ball[- ]?wheel|\bawd\b", exc, re.I) and re.search(r"\b(?:four|4)[- ]?wheel|\b4wd\b", exc, re.I)
+                wheel = "all-wheel" if both else "four-wheel" if (m[1] or m[0][-3:]).lower() in ("four", "4", "4wd") else "all-wheel"
+                # the exception holds only on those tires (Caltrans R-2 'with snow-tread tires on all four wheels', 2026-12-31 P3)
+                # only tires on those same vehicles: "all wheel drive and vehicles with snow tires" is two exemptions, not one
+                on = r"(?:wheel[- ]?drive|awd|4wd)(?: vehicles)? (?:equipped )?with (?:snow(?:[- ]tread)?|(traction)) tires?"
+                tread = ((" with traction tires" if t[1] else " with snow tires") if (t := re.search(on, exc, re.I)) else tread)
+            elif re.search(r"(?:except|excluding)[^.;]*?\b(?:passenger (?:vehicles|cars)|cars)\b[^.;]*?\bsnow tires?", c, re.I):
+                f.add("not_cars")  # Caltrans R-1: 'except passenger vehicles and light-duty trucks under 6,000 pounds ... with snow tires'
             else:
                 f.add("all")
         elif re.search(rf"{TIRES}[^.;]{{0,60}}\brequired", c, re.I):
@@ -5036,15 +5055,17 @@ def chain_answer(texts):
     if "all" in f and "tires_do" not in f:
         return "Required"
     if "not_awd" in f:
-        return f"Required, except {wheel} drive"
+        return f"Required, except {wheel} drive{tread}"
+    if "not_cars" in f:
+        return CC_ANSWERS["R-1"]
     if f & {"either", "tires_do"}:
         return "Chains or traction tires required"
     if "tires" in f:
         return "Traction tires required" + ("; chains for some vehicles" if "some" in f else "")
     if "devices" in f:
         return "Traction devices required" + ("; chains for some vehicles" if "some" in f else "")
-    if "devices_some" in f and "some" not in f:
-        return "Traction devices required for some vehicles"
+    if "devices_some" in f:  # UDOT can name two vehicle classes: keep both rules (2026-12-31 P3: the devices part was dropped)
+        return "Traction devices required for some vehicles" + ("; chains for some vehicles" if "some" in f else "")
     rest = ("Carry chains or traction tires" if "carry" in f else "Traction tires advised" if "tires_adv" in f else
             "Advised" if "adv" in f else None)
     if "some" in f:
