@@ -1,7 +1,8 @@
 """Q48 search box on the full state camera pages (ALLCAMS_JS in build_site.py), run in headless Chromium on a small
 made-up list (no network). Street + cross-street number ('bangerter 7000'), a route kind the state does not use
 ('sr 101' where only US 101 exists: said so, then US 101), and a route number never matching a longer number
-('sr 2' is not SR 20). Skips (exit 0, says so) when Python Playwright is not installed."""
+('sr 2' is not SR 20), and agency shorthand typed into the box ('POE', 'RWIS') finding the rows we spell out
+('port of entry', 'weather station'; Q48 P3 2026-12-31), only when the typed letters match nothing. Skips (exit 0, says so) when Python Playwright is not installed."""
 import sys
 from pathlib import Path
 
@@ -35,12 +36,14 @@ ROUTES = {
     "SR 48": [("7000 S at 1300 W", "near West Jordan")],
     "I-90": [("Tinkham Road (MP 45.2)", "near North Bend", "Snoqualmie Pass")],
     "US 12": [("7th St (MP 3)", "near Aberdeen")],
+    "I-84": [("North of the port of entry, NB (MP 4.5)", "near St. George"), ("Off-ramp at 10600 S / SR-151, NB (MP 293.62)", "near South Jordan")],
+    "SR 30": [("Portable weather station 4", "near Logan")],
 }
 
 
-def page():
+def page(routes=None):
     folds = ""
-    for r, rows in ROUTES.items():
+    for r, rows in (routes or ROUTES).items():
         lis = "".join(f'<li><a class="allcams__cam" href="https://example.invalid/{abs(hash(x[0]))}.jpg">{x[0]}</a>'
                       f'{f"""<span class="allcams__where">{x[1]}</span>""" if x[1] else ""}'
                       f'{f"""<span class="allcams__ours">Copied every 15 minutes on <a href="/p/">{x[2]}</a></span>""" if len(x) > 2 else ""}</li>'
@@ -113,6 +116,27 @@ with sync_playwright() as p:
     check((said, names), ("1 camera matches.", ["Bangerter Hwy at 7100 S"]), "'bangerter 7100': a bare number gets no route note")
     said, names = ask(pg, "sr 101 sr 101 long beach")
     check(said, "No SR 101 on this list; showing US 101. 1 camera matches.", "the same swapped route is said once")
+    said, names = ask(pg, "poe")
+    check((said, names), ("Showing \u2018port of entry\u2019 for POE. 1 camera matches.", ["North of the port of entry, NB (MP 4.5)"]),
+          "'poe': UDOT's shorthand finds the row we spell out, and says so")
+    said, names = ask(pg, "i 84 poe")
+    check((said, names), ("Showing \u2018port of entry\u2019 for POE. 1 camera matches.", ["North of the port of entry, NB (MP 4.5)"]),
+          "'i 84 poe': route + shorthand")
+    said, names = ask(pg, "RWIS")
+    check((said, names), ("Showing \u2018weather station\u2019 for RWIS. 1 camera matches.", ["Portable weather station 4"]),
+          "'RWIS': weather station rows")
+    said, names = ask(pg, "ofr 10600")
+    check((said, names), ("Showing \u2018off-ramp\u2019 for OFR. 1 camera matches.", ["Off-ramp at 10600 S / SR-151, NB (MP 293.62)"]),
+          "'ofr 10600': Caltrans's off-ramp shorthand + a number")
+    said, names = ask(pg, "poe logan")
+    check((said, names), ("No camera matches.", []), "'poe logan': shorthand spelled out, still no match, no note")
+    said, names = ask(pg, "port of entry")
+    check((said, names), ("1 camera matches.", ["North of the port of entry, NB (MP 4.5)"]), "the words themselves: no note")
+    said, names = ask(pg, "constructor")
+    check((said, names), ("No camera matches.", []), "'constructor': no shorthand lookup on the object's own keys (no page error)")
+    pg.set_content(page({**ROUTES, "SR 900": [("Poe Rd (MP 9)", "near Everett")]}))
+    said, names = ask(pg, "poe")
+    check((said, names), ("1 camera matches.", ["Poe Rd (MP 9)"]), "'poe' that a row's own words match: that row, never the shorthand")
     check(errs, [], "no page errors")
     br.close()
 

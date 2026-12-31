@@ -8929,6 +8929,8 @@ function build(){idx=[];[].forEach.call(document.querySelectorAll('.allcams__rou
 [].forEach.call(d.querySelectorAll('.allcams__list > li'),function(li){var a=li.querySelector('a.allcams__cam'),w=li.querySelector('.allcams__where'),o=li.querySelector('.allcams__ours');
 idx.push({li:li,d:d,r:r,kind:nr.split(' ')[0],num:nr.split(' ')[1],t:nr+' '+norm(a.textContent+' '+(w?w.textContent:'')+' '+(o?[].map.call(o.querySelectorAll('a'),function(x){return x.textContent}).join(' '):'')),
 lt:norm((a.textContent+' '+(w?w.textContent:'')).replace(/([0-9])\.(?=[0-9])/g,'$1_'))})})})}
+var AB={poe:'port of entry',rwis:'weather station',oc:'overcrossing',uc:'undercrossing',poc:'pedestrian overcrossing',ic:'interchange',ofr:'off ramp',onr:'on ramp',cms:'message sign'};
+function spell(w){var said=[],o=w.split(' ').map(function(x){if(Object.prototype.hasOwnProperty.call(AB,x)){said.push('\u2018'+AB[x].replace('off ramp','off-ramp').replace('on ramp','on-ramp')+'\u2019 for '+x.toUpperCase());return AB[x]}return x}).join(' ');return {w:o,note:said.length?'Showing '+said.filter(function(n,i,l){return l.indexOf(n)===i}).join(', ')+'. ':''}}
 var K={interstate:'i',ir:'i',ca:'sr',oh:'sr',ut:'sr'},PRE=/^(i|ir|us|sr|ca|oh|ut|hwy|highway|route|interstate)$/;
 function onRoad(x,k,n){k=K[k]||k;return x.num===n&&(!k||k==='hwy'||k==='highway'||k==='route'||x.kind===k)}
 function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
@@ -8942,7 +8944,7 @@ var rs=hits.filter(function(x){return x.num===o.n}).map(function(x){return x.r})
 return rs.length?'No '+((K[o.k]||o.k)==='i'?'I-':o.k.toUpperCase()+' ')+o.n+' on this list; showing '+rs.join(', ')+'. ':''}).filter(function(n,i,l){return l.indexOf(n)===i}).join('')}
 function add(list,at){list.forEach(function(x){var li=x.li.cloneNode(true),f=li.querySelector('figure');if(f)li.removeChild(f);
 var a=li.querySelector('a.allcams__cam');a.setAttribute('aria-expanded','false');var r=document.createElement('span');r.className='allcams__road';r.textContent=x.r;li.insertBefore(r,li.firstChild);li.setAttribute('data-r',x.r);res.insertBefore(li,at||null)})}
-function run(){var w=norm(q.value);res.innerHTML='';said.textContent='';if(!w)return;if(!idx)build();
+function run(v,ab){var w=norm(v===undefined?q.value:v);res.innerHTML='';said.textContent='';if(!w)return;if(!idx)build();
 var m=w.replace(/ /g,'').match(/^(i|ir|us|sr|ca|oh|ut|hwy|highway|route|interstate)?(\d+)$/),hits,route=null,alt='';
 if(m){var k=K[m[1]]||m[1];hits=idx.filter(function(x){return onRoad(x,k,m[2])});
 if(!hits.length&&k&&!/^(hwy|highway|route)$/.test(k)){hits=idx.filter(function(x){return x.num===m[2]});
@@ -8950,6 +8952,8 @@ if(hits.length)alt='No '+(k==='i'?'I-':m[1].toUpperCase()+' ')+m[2]+' on this li
 var ds=hits.map(function(x){return x.d}).filter(function(d,i,l){return l.indexOf(d)===i});if(ds.length===1)route=ds[0]}
 var wre=word(w);if(!hits||!hits.length)hits=idx.filter(function(x){return wre.test(x.t)});
 if(!hits.length&&w.indexOf(' ')>0){var tk=parse(w);hits=multi(tk,false);if(!hits.length){hits=multi(tk,true);alt=kindNote(tk,hits)}}
+if(!hits.length&&!ab){var sp=spell(w);if(sp.note)return run(sp.w,sp.note)}
+alt=(ab||'')+alt;
 hits=hits.filter(function(x){return x.li.querySelector('.allcams__ours')}).concat(hits.filter(function(x){return !x.li.querySelector('.allcams__ours')}));
 var pl=document.getElementById('allcams-pages'),pg=[];if(pl&&!m&&w.length>2)[].forEach.call(pl.querySelectorAll('a'),function(a){if(norm(a.textContent).indexOf(w)>=0)pg.push(a)});
 pg.slice(0,3).forEach(function(a){var li=document.createElement('li'),r=document.createElement('span'),l=a.cloneNode(true);r.className='allcams__road';r.textContent='Our page';li.appendChild(r);l.textContent=a.textContent+': report, forecast and the photos we check';li.appendChild(l);res.appendChild(li)});
@@ -8962,7 +8966,7 @@ bt.addEventListener('click',function(){var first=res.children[MAX];add(hits.slic
 var fa=res.children[MAX]&&res.children[MAX].querySelector('a.allcams__cam');if(fa)fa.focus()});mi.appendChild(bt);res.appendChild(mi)}
 if(route&&hits.length>MAX){var li=document.createElement('li'),l=document.createElement('a');l.href='#'+route.id;l.textContent='All '+hits.length+' cameras on '+route.getAttribute('data-r')+', in order along the road';
 l.addEventListener('click',function(){route.open=true});li.appendChild(l);res.appendChild(li)}}
-q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(run,150)});
+q.addEventListener('input',function(){clearTimeout(t);t=setTimeout(function(){run()},150)});
 document.addEventListener('click',function(ev){var a=ev.target.closest?ev.target.closest('a.allcams__cam'):null;if(!a||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;
 var src=document.querySelector('[data-credit]');if(!src)return;ev.preventDefault();var ag=src.getAttribute('data-agency'),li=a.parentNode,f=li.querySelector('figure'),d=a.closest('[data-r]');
 if(f){li.removeChild(f);a.setAttribute('aria-expanded','false');return}
