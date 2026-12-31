@@ -60,7 +60,7 @@ def page(cams, lead_html=None):
     ans = {q: a for q, a, _ in b.answers(st, level, "ID")[0]}
     nws = {"alerts": [], "periods": [], "grid": None, "old": {}}
     return b.simple_pass_body(
-        p=P, name="Lookout Pass", one=False, trail=[("All passes", "/"), ("Lookout Pass", None)], st=st, level=level, tz=TZ, ans=ans,
+        p=P, name="Lookout Pass", one=False, trail=[("Home", "/"), ("Lookout Pass", None)], st=st, level=level, tz=TZ, ans=ans,
         last=None, late=None, nxt=[], lead=lead, rest=rest, stuck=None, stuck_cam=None, lead_html=lead_html, none_html="", miss="",
         fetched=NOW, checked="11:00 AM PST", caps={}, short_credit=short, credit=credit_all, ref_mp=None, sides=("west", "east"),
         anchor="the summit", lead_word="summit", daylight=None, strip=[], nws=nws, now_utc=NOW, camread="", summit=True,

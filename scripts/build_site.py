@@ -2484,7 +2484,7 @@ def ohgo_road_page(c, sw, cams, fetched, manifest):
         f'width="640" height="480" {LAZY if i else ""}decoding="async">'
         f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
         f'</figcaption></figure>' for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
-    trail = [("All passes", "/"), ("Ohio", "/states/ohio/"), (short, None)]
+    trail = [(HOME_CRUMB, "/"), ("Ohio", "/states/ohio/"), (short, None)]
     body = f"""
 {crumbs_html(trail)}
 <h1 class="page-title">{e(short)} Ohio road conditions</h1>
@@ -2635,7 +2635,7 @@ def az_road_page(c, sw, cams, fetched, manifest):
     desc = (f"{short} road conditions in Arizona, {c['between']}: ADOT's closures and crashes"
             + (", road-sensor readings" if c.get("wx") else "") + f" and {len(c['cams'])} ADOT cameras. "
             "Updated about every 15 minutes; open for the latest.")
-    trail = [("All passes", "/"), (short, None)]
+    trail = [(HOME_CRUMB, "/"), (short, None)]
     body = f"""
 {crumbs_html(trail)}
 <h1 class="page-title">{e(short)} Arizona road conditions</h1>
@@ -4920,7 +4920,7 @@ def head(title, desc, path, extra=None):
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0f5c45">{analytics_tag(path)}</head>
 <body><header class="site-header"><div class="wrap"><a class="wordmark" href="/" aria-label="Conditions Now, home">{WORDMARK}<span class="wordmark__a">Conditions</span><span class="wordmark__b">Now</span></a>
-<nav><a href="/#passes">All passes</a></nav></div></header>
+<nav><a href="/#passes">{HEADER_LINK}</a></nav></div></header>
 <main class="wrap">"""
 
 
@@ -6158,6 +6158,12 @@ def hub_states(passes):
     for p in passes:
         n[p["state"]] = n.get(p["state"], 0) + 1
     return {s for s, k in n.items() if k >= 2}
+
+
+# Breadcrumb root and header link (Q46 P3, 2026-12-31): the home board lists road pages and state hubs too, so
+# 'All passes' misnamed it on Ohio, Iowa, Arizona and other road-only pages (and in Google's breadcrumb).
+HOME_CRUMB = "Home"
+HEADER_LINK = "Passes and roads"
 
 
 def crumbs_ld(items):
@@ -8007,7 +8013,7 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on these roads</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
-    trail = [("All passes", "/"), ("California", "/states/california/"), (short, None)]
+    trail = [(HOME_CRUMB, "/"), ("California", "/states/california/"), (short, None)]
     body = f"""
 {crumbs_html(trail)}
 <h1 class="page-title">{e(short)} road conditions and chain control</h1>
@@ -8283,7 +8289,7 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     rel = c.get("related") or []
     related_html = (f'<h2>Pass pages on {e(short)}</h2><ul class="checklist">' + "".join(
         f'<li><a href="/passes/{e(x["slug"])}/">{e(x["name"])}</a></li>' for x in rel) + "</ul>") if rel else ""
-    trail = [("All passes", "/"), (stname, f"/states/{hub_slug(st_code)}/"), (short, None)]
+    trail = [(HOME_CRUMB, "/"), (stname, f"/states/{hub_slug(st_code)}/"), (short, None)]
     direction = c.get("order_words") or (("South to north" + ("" if c["source"] == "mn-511" else " by milepost")) if c.get("order") == "south-north" else
                                          "West to east" + ("" if c.get("order") == "west-east" else " by milepost"))
     body = f"""
@@ -8566,7 +8572,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             f'width="640" height="360" {LAZY if i else ""}decoding="async">'
             f'<figcaption data-nosnippet><span>{e(m["title"])}</span>{cam_when(m, fetched, checked, tz)}'
             f'</figcaption></figure>' for i, m in enumerate(cams)) or no_cams_html(manifest or {}, c["slug"])
-        trail = [("All passes", "/"), ("Iowa", "/states/iowa/"), (c["short"], None)]
+        trail = [(HOME_CRUMB, "/"), ("Iowa", "/states/iowa/"), (c["short"], None)]
         verdict_html = (f'<section data-nosnippet class="verdict {LEVELS[worst][0]}" aria-label="Current road status">'
                         f'<p class="verdict__source">{right_now(late, tz)}, worst segment on {e(c["short"])} in Iowa, from {dot}</p>'
                         f'<h2 class="verdict__label">{e(label)}</h2>{late_html(late, dot, link, "511ia.org", tz)}'
@@ -8658,7 +8664,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
             "interstate. Updated about every 15 minutes; open for the latest.")
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{hub}", "url": f"{BASE}{hub}",
           "name": title, "description": desc, "inLanguage": "en-US", "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
-          "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), ("Iowa", f"{BASE}{hub}")]),
+          "breadcrumb": crumbs_ld([(HOME_CRUMB, f"{BASE}/"), ("Iowa", f"{BASE}{hub}")]),
           "mainEntity": {"@type": "ItemList", "itemListElement": [
               {"@type": "ListItem", "position": i, "name": f"{c['short']} in Iowa", "url": f"{BASE}{p}"}
               for i, (c, p, *_) in enumerate(out, 1)]}}
@@ -8679,7 +8685,7 @@ def build_corridors(run_dir, manifest, fetched, mirror, urls, cc_rows=(), chain_
                 f"Updated about every 15 minutes.")
         ld["name"], ld["description"] = title, desc
     body = f"""
-{crumbs_html([("All passes", "/"), ("Iowa", None)])}
+{crumbs_html([(HOME_CRUMB, "/"), ("Iowa", None)])}
 <div class="board-intro"><h1>Iowa road conditions</h1>
 <p>{f"{dot}’s report on every highway segment, with I-80 and I-35 cameras, checked about every 15 minutes." if sw and top_html else f"{dot}'s winter driving report" + (" for every highway segment statewide" if sw else "") + f" and live cameras for I-80 and I-35, checked about every 15 minutes. Last check {checked}."}</p>{late_html(feed_late(["iowa_winter_driving.json"]), dot, link, "511ia.org", tz, cls="board-intro__fc")}{nws_line}</div>
 {top_html or nws_card}
@@ -8735,11 +8741,11 @@ def statecam_down(state, sname, sc, credit, page_of, manifest, fetched, tz):
     hub = f"/states/{hub_slug(state)}/"
     desc = (f"{len(done)} {credit} cameras on {sc.get('where') or sname + ' mountain passes and highways'}, with the official "
             f"road report for each {'road' if sc.get('where') else 'pass'}. Checked about every 15 minutes.")
-    trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
+    trail = [(HOME_CRUMB, "/"), (sname, hub), ("Cameras", None)]
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
           "name": title, "description": desc, "inLanguage": "en-US",
           "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
-          "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{hub}"), ("Cameras", f"{BASE}{path}")])}
+          "breadcrumb": crumbs_ld([(HOME_CRUMB, f"{BASE}/"), (sname, f"{BASE}{hub}"), ("Cameras", f"{BASE}{path}")])}
     body = f"""
 {crumbs_html(trail)}
 <div class="board-intro"><h1>{e(sc.get("h1_few") or f"{credit} cameras: live {sname} road and pass webcams")}</h1>
@@ -9295,13 +9301,13 @@ def build_camera_pages(manifest, fetched, summary, page_caps, urls):
                 f"All {n_all:,} {credit} cameras in service, by highway, with a search by road, town or county; mountain pass "
                 f"cameras ({', '.join(order[:3])} and more) checked every 15 minutes with the official report.")
         hub = f"/states/{hub_slug(state)}/"
-        trail = [("All passes", "/"), (sname, hub), ("Cameras", None)]
+        trail = [(HOME_CRUMB, "/"), (sname, hub), ("Cameras", None)]
         first = seen[next(iter(seen))]["m"]
         img = f'{BASE}/cams/{first["pass"]}/{first["cam"]}.jpg'
         ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
               "name": title, "description": desc, "inLanguage": "en-US",
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
-              "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{hub}"), ("Cameras", f"{BASE}{path}")])}
+              "breadcrumb": crumbs_ld([(HOME_CRUMB, f"{BASE}/"), (sname, f"{BASE}{hub}"), ("Cameras", f"{BASE}{path}")])}
         odot = any(passes[s][0].get("source") == "odot-tripcheck" for s in page_of if s in passes)
         udot = any(passes[s][0].get("source") == "udot-api" for s in page_of if s in passes)
         body = f"""
@@ -9496,7 +9502,7 @@ def hidden_pages(chain_rules=None, now=None, refresh=True):
             wx = (f'<h2>{e(name)} weather</h2>\n' + weather_html(nws, p, f'{"Summit forecast" if summit else "Forecast"} from the National '
                   f'Weather Service', now, tz, place)) if nws.get("periods") else ""  # a failed forecast is said once, in the outlook
             body = f"""
-{crumbs_html([("All passes", "/"), (name, None)])}<h1 class="page-title">{e(name)}: forecast and road rules</h1>
+{crumbs_html([(HOME_CRUMB, "/"), (name, None)])}<h1 class="page-title">{e(name)}: forecast and road rules</h1>
 <p class="route-line">{shield(p['route'])}<span>{e(pass_fact(p, name))}</span></p>
 <p class="statusline is-unknown" data-nosnippet><span class="status-mark">Road report: check COtrip</span><span class="statusline__src">We don’t have CDOT’s road report or cameras for {e(name.split(" (")[0])} yet. <a href="{cot_link}"><strong>COtrip.org</strong></a>: closures, chain rules and cameras.</span></p>
 {outlook_html(nws, p, now, tz, place, "at the top" if summit else "at the tunnel", above="what CDOT reports on COtrip")}
@@ -9893,7 +9899,7 @@ def build():
             missed = [c for i, c in enumerate(p["cams"]) if i not in got and i != lead_i]  # a missing lead says so in its own place
         summit = p.get("summit", True)
         path = f"/passes/{p['slug']}/"
-        trail = [("All passes", "/")]
+        trail = [(HOME_CRUMB, "/")]
         if p["state"] in hubs:
             trail.append((STATE_NAMES[p["state"]], f"/states/{hub_slug(p['state'])}/"))
         trail.append((name, None))
@@ -10191,7 +10197,7 @@ def build():
         ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
               "name": title, "description": desc, "inLanguage": "en-US",
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
-              "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{path}")]),
+              "breadcrumb": crumbs_ld([(HOME_CRUMB, f"{BASE}/"), (sname, f"{BASE}{path}")]),
               "mainEntity": {"@type": "ItemList", "itemListElement": [
                   {"@type": "ListItem", "position": i, "name": n, "url": f'{BASE}{u}'}
                   for i, (n, u) in enumerate([(n, f'/passes/{q["slug"]}/') for n, (q, *_) in zip(names, items)]
@@ -10221,7 +10227,7 @@ def build():
                 mt_top = ""  # the older layout below still shows MDT's statewide sections
         if mt_top:
             body = f"""
-{crumbs_html([("All passes", "/"), (sname, None)])}
+{crumbs_html([(HOME_CRUMB, "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(h1)}</h1>
 <p>MDT's report for {msw["total"]:,} highway sections, plus {len(names)} passes with webcams. Checked about every 15 minutes; last {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>{late_html(feed_late(["mdt_road_conditions.json"]), "MDT", dot_link, dot_name, tz, cls="board-intro__fc")}{nws_line}</div>
 {mt_top}
@@ -10234,7 +10240,7 @@ def build():
 """
         else:
             body = f"""
-{crumbs_html([("All passes", "/"), (sname, None)])}
+{crumbs_html([(HOME_CRUMB, "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(h1)}</h1>
 <p>Official {e(dot_name)} reports and live webcams for {len(names)} {e(sname)} passes{", plus MDT's statewide road report" if msw else ""}, checked about every 15 minutes. Last check {fetched.astimezone(tz).strftime("%-I:%M %p %Z")}.</p>
 <ul class="tally">{tally_html(items)}</ul>{late_line(items, tz)}{chain_line(items)}{changed_html(items)}{fc_line(items, road_items.get(state, []))}{
@@ -10264,7 +10270,7 @@ if state in cam_pages else ""}{nws_line}</div>{nws_card}
         ld = {"@context": "https://schema.org", "@type": "CollectionPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
               "name": title, "description": desc, "inLanguage": "en-US",
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
-              "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{path}")]),
+              "breadcrumb": crumbs_ld([(HOME_CRUMB, f"{BASE}/"), (sname, f"{BASE}{path}")]),
               "mainEntity": {"@type": "ItemList", "itemListElement": [
                   {"@type": "ListItem", "position": i, "name": f"{sh} in {sname}", "url": f"{BASE}{rp}"}
                   for i, (rp, sh, *_) in enumerate(items, 1)]}}
@@ -10326,7 +10332,7 @@ if state in cam_pages else ""}{nws_line}</div>{nws_card}
                  f"{e(dot_name)}'s road report{' for every highway segment statewide' if sw else ''} and live cameras for "
                  f"{cams_on}, checked about every 15 minutes. Last check {fetched.astimezone(CORRIDOR_TZ).strftime('%-I:%M %p %Z')}.")
         body = f"""
-{crumbs_html([("All passes", "/"), (sname, None)])}
+{crumbs_html([(HOME_CRUMB, "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} road conditions</h1>
 <p>{intro}</p>{late_html(feed_late([{"ND": "nd_roads.json", "MN": "mn_winter_driving.json"}[st]]), dot_name, dot_link, dot_link.split("//")[1].rstrip("/"), CORRIDOR_TZ, cls="board-intro__fc") if st in ("ND", "MN") else ""}{nws_line}</div>
 {top_html or nws_card}
@@ -10365,9 +10371,9 @@ as published. Conditions change fast: check the official map right before you dr
         ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
               "name": title, "description": desc, "inLanguage": "en-US",
               "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
-              "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), (sname, f"{BASE}{path}")])}
+              "breadcrumb": crumbs_ld([(HOME_CRUMB, f"{BASE}/"), (sname, f"{BASE}{path}")])}
         body = f"""
-{crumbs_html([("All passes", "/"), (sname, None)])}
+{crumbs_html([(HOME_CRUMB, "/"), (sname, None)])}
 <div class="board-intro"><h1>{e(sname)} road conditions</h1>
 <p>{e(dot_name)}’s winter road report for {e(sname)} highways, checked about every 15 minutes.</p>{late_html(feed_late([cfg["file"], *([cfg["meta_file"]] if cfg.get("meta_file") else [])]), midwest_copy(st) if cfg.get("via") else "Iowa DOT’s copy of " + dot_name, dot_link, cfg["site"], CORRIDOR_TZ, cls="board-intro__fc")}{nws_line}</div>
 {top_html}
@@ -10400,9 +10406,9 @@ Conditions change fast: check the official map right before you drive.</p>
             ld = {"@context": "https://schema.org", "@type": "WebPage", "@id": f"{BASE}{path}", "url": f"{BASE}{path}",
                   "name": title, "description": desc, "inLanguage": "en-US",
                   "isPartOf": {"@type": "WebSite", "name": "Conditions Now", "url": f"{BASE}/"},
-                  "breadcrumb": crumbs_ld([("All passes", f"{BASE}/"), ("Ohio", f"{BASE}{path}")])}
+                  "breadcrumb": crumbs_ld([(HOME_CRUMB, f"{BASE}/"), ("Ohio", f"{BASE}{path}")])}
             body = f"""
-{crumbs_html([("All passes", "/"), ("Ohio", None)])}
+{crumbs_html([(HOME_CRUMB, "/"), ("Ohio", None)])}
 <div class="board-intro"><h1>Ohio road conditions</h1>
 <p>ODOT’s road closures and road-weather sensors across Ohio, checked about every 15 minutes.</p>{f'<p class="board-intro__cams"><a href="{cam_pages["OH"][0]}">{oh_cams_words(cam_pages)}</a></p>' if "OH" in cam_pages else ""}{late_html(feed_late(list(oh_ohgo.FILES)), "ODOT’s OHGO", OH_LINK, OH_SITE, oh_ohgo.OH_TZ, what="data", cls="board-intro__fc")}{nws_line}</div>
 {top_html}

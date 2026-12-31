@@ -93,7 +93,7 @@ def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=Fals
                             "", place(c), flags=re.I)  # build_site's own pattern
     dl = (f"/daylight/test-pass.jpg", 640, 360, NOW - timedelta(hours=dl_h), True) if night else None
     return b.simple_pass_body(
-        p=p, name=name, one=one, trail=[("All passes", "/"), ("Test Pass", None)], st=st, level=level, tz=TZ, ans=ans, last=None,
+        p=p, name=name, one=one, trail=[("Home", "/"), ("Test Pass", None)], st=st, level=level, tz=TZ, ans=ans, last=None,
         late=None, nxt=list(nxt), lead=lead, rest=rest, stuck=stuck_t, stuck_cam=cams[0] if stuck_t else None, lead_html=lead_html, none_html=none_html,
         miss="", fetched=NOW, checked="11:00 AM PST", caps={}, short_credit=credit, credit=credit, ref_mp=50, sides=("west", "east"),
         anchor="the summit", lead_word=lead_word, daylight=dl, strip=[], nws=nws(alerts), now_utc=NOW, camread="", summit=True,

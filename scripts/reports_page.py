@@ -410,7 +410,7 @@ def page_body(cfg, f, state_names, crumbs_html):
         elsewhere_note += (f'<p class="note">Chains (h): hours with chains or traction tires required. “–”: '
                            f'{e(names_join(nc))} reports give no chain rule.</p>')
     return f"""
-{crumbs_html([("All passes", "/"), ("Reports", "/reports/"), (f"{mon} {y}", None)])}
+{crumbs_html([("Home", "/"), ("Reports", "/reports/"), (f"{mon} {y}", None)])}
 <div class="board-intro"><h1>{e(month_title(cfg, f))}</h1>
 <p>{lead_line}</p></div>
 <ul class="rpt-lead">{"".join(lead)}</ul>
@@ -448,7 +448,7 @@ def index_body(cfg, f, crumbs_html):
                f'{len(f["over"])} of {len(f["full"])} passes had snow or ice more than {round(100 * SNOWY)}% of the time.</span>'
                if mc else "")
     return f"""
-{crumbs_html([("All passes", "/"), ("Reports", None)])}
+{crumbs_html([("Home", "/"), ("Reports", None)])}
 <div class="board-intro"><h1>Reports</h1>
 <p>What our checks of official road reports and cameras add up to. Published only when there is a finding.</p></div>
 <ul class="related"><li><a href="/reports/{cfg["slug"]}/">{e(month_title(cfg, f))}</a>{summary}</li></ul>
