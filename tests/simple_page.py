@@ -58,11 +58,12 @@ def report(road, restrictions=(), age_h=0.3):
 
 
 def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=False, one=False, stuck=False, all_old_h=None, dl_h=3,
-         state="WA", nxt=()):
+         state="WA", nxt=(), titles=None, name="Test Pass"):
     p = {"slug": "test-pass", "name": "Test Pass", "route": "I-90", "state": state, "elev_ft": 3022, "between": "North Bend and Ellensburg",
          "lat": 47.42, "lon": -121.41, "webcam": {"lead": 0}, "official_url": "https://wsdot.wa.gov/travel/passes/snoqualmie"}
-    p["cams"] = [{"title": f"I-90 at MP {50 + i}: Place {i}", "mp": 50 + i, "image": f"https://example.org/{i}.jpg"} for i in range(1 if one else n_cams)]
-    cams = [] if refused or no_image else [cam(i, 50 + i) for i in range(len(p["cams"]))]
+    p["cams"] = [{"title": titles[i] if titles else f"I-90 at MP {50 + i}: Place {i}", "mp": 50 + i, "image": f"https://example.org/{i}.jpg"}
+                 for i in range(len(titles) if titles else 1 if one else n_cams)]
+    cams = [] if refused or no_image else [cam(i, 50 + i, title=p["cams"][i]["title"]) for i in range(len(p["cams"]))]
     if stuck and cams:
         cams[0]["lm"] = (NOW - timedelta(hours=9)).isoformat()
     if all_old_h and cams:  # every camera the same photo for hours (Lolo Pass 2026-12-29): first copy `all_old_h` ago, no agency time
@@ -86,15 +87,18 @@ def page(n_cams=6, st="ok", alerts=(), night=False, refused=False, no_image=Fals
         lead_html = '<p class="note">We got no usable image from the summit camera this check.</p>'
     if refused:
         lead_html = none_html
-    site = lambda c: c["title"].split(": ", 1)[-1]
+    # as the real build: 'I-90 at Lookout Pass' -> 'Lookout Pass'; the site drops the view ('Lookout Pass, roadway' -> 'Lookout Pass')
+    place = lambda c: re.sub(r"^I-90 (at|near) ", "", c["title"].split(": ", 1)[-1])
+    site = lambda c: re.sub(r",\s*(looking \w+|(north|south|east|west)(bound)?|roadway|overpass|pullout|\w+ (curve|corner)|(second|pavement) view)$",
+                            "", place(c), flags=re.I)  # build_site's own pattern
     dl = (f"/daylight/test-pass.jpg", 640, 360, NOW - timedelta(hours=dl_h), True) if night else None
     return b.simple_pass_body(
-        p=p, name="Test Pass", one=one, trail=[("All passes", "/"), ("Test Pass", None)], st=st, level=level, tz=TZ, ans=ans, last=None,
+        p=p, name=name, one=one, trail=[("All passes", "/"), ("Test Pass", None)], st=st, level=level, tz=TZ, ans=ans, last=None,
         late=None, nxt=list(nxt), lead=lead, rest=rest, stuck=stuck_t, stuck_cam=cams[0] if stuck_t else None, lead_html=lead_html, none_html=none_html,
         miss="", fetched=NOW, checked="11:00 AM PST", caps={}, short_credit=credit, credit=credit, ref_mp=50, sides=("west", "east"),
         anchor="the summit", lead_word=lead_word, daylight=dl, strip=[], nws=nws(alerts), now_utc=NOW, camread="", summit=True,
         dot_name="WSDOT", dot_link="https://wsdot.wa.gov/", hist="<h2>Last 24 hours</h2><section class=\"history\">x</section>",
-        rules=b.rules_html("WA", RULES, "test-pass"), ski_part="", place=site, site=site, one_place=False,
+        rules=b.rules_html("WA", RULES, "test-pass"), ski_part="", place=place, site=site, one_place=False,
         span=f"from {site(rest[0])} to {site(rest[-1])}" if len(rest) >= 2 else "")
 
 
@@ -211,6 +215,38 @@ check("carried states keep 'Official road report in full'", 'id="report"><summar
 check("fold(): empty body = no fold", b.fold("x", "X", "") == "")
 check("drop_h2 keeps the rest", b.drop_h2("<h2>Last 24 hours</h2><p>a</p>") == "<p>a</p>")
 check("small_when: agency time", "min old" in b.small_when(cam(1, 51, mins=12), NOW, TZ))
+
+# Q46 P3 (live Lookout Pass 2026-12-31): small photo captions repeated the place the big photo names ('Lookout Pass, looking west'
+# / ', roadway' / ', looking east' under 'I-90 at Lookout Pass'): the views alone, the alt text keeps the full name
+def captions(h):
+    return re.findall(r'<span class="cam__title">([^<]*)</span>', h.split('class="camstrip"')[1].split("</section>")[0])
+
+
+lk = page(titles=["I-90 at Lookout Pass", "Lookout Pass, looking west", "Lookout Pass, roadway", "Lookout Pass, looking east"],
+          name="Lookout Pass")
+check("one place: strip captions are the views", captions(lk) == ["Looking west", "Roadway", "Looking east"])
+check("one place: alt text keeps the full name", 'alt="Lookout Pass webcam: I-90 at milepost 51, Lookout Pass, looking west"' in lk)
+check("one place: the big photo keeps its title", '<span class="cam__title">I-90 at Lookout Pass</span>' in lk)
+lt = page(titles=["I-90 at Lost Trail Pass", "Lost Trail Pass, second view"], name="Lost Trail Pass")
+check("two views: 'Second view'", captions(lt) == ["Second view"])
+bz = page(titles=["I-90 at Bozeman Pass", "Bozeman Pass, looking west", "Bozeman Pass, pullout", "Bozeman Pass, north curve"],
+          name="Bozeman Pass")
+check("weather-station views (pullout, curve) through the page", captions(bz) == ["Looking west", "Pullout", "North curve"])
+# reviewer P2: a big photo from elsewhere (summit camera stuck) must not make the summit views read as views of that place
+away = page(titles=["I-90 at Test Pass", "Bozeman, looking east", "Test Pass, looking west", "Test Pass, roadway", "Test Pass, pullout"],
+            stuck=True)
+check("big photo from elsewhere: the views keep their place", '<span class="cam__title">Bozeman, looking east</span>' in away.split('class="camstrip"')[0]
+      and captions(away) == ["Test Pass, looking west", "Test Pass, roadway", "Test Pass, pullout"])
+check("places along the road unchanged", captions(h) == ["Place 1", "Place 2", "Place 3"])
+other = page(titles=["I-90 at Test Pass", "Kingvale, looking west", "Kingvale, looking east"])
+check("another place's views keep their place", captions(other) == ["Kingvale, looking west", "Kingvale, looking east"])
+lab = lambda c: c["t"]
+mk = lambda *ts: [{"t": t} for t in ts]
+check("view_labels: mixed places unchanged", b.view_labels(mk("A, roadway", "B, roadway"), lab, {"a"}) is lab)
+check("view_labels: same view twice unchanged", b.view_labels(mk("A, roadway", "A, Roadway"), lab, {"a"}) is lab)
+check("view_labels: no comma unchanged", b.view_labels(mk("A", "A, roadway"), lab, {"a"}) is lab)
+vx = mk("A, north curve", "A, pullout")
+check("view_labels: big photo's place counts", [b.view_labels(vx, lab, {"pass", "a"})(c) for c in vx] == ["North curve", "Pullout"])
 
 print("all right" if not fails else f"{fails} wrong")
 sys.exit(1 if fails else 0)

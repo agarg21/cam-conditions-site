@@ -6670,6 +6670,20 @@ def small_when(c, fetched, tz):
     return f'<span data-img="{t.isoformat()}">{ago}</span>'
 
 
+def view_labels(near, label, here):
+    """The small photos' captions without the place every one of them repeats (Q46 P3; live Lookout Pass 2026-12-31:
+    'Lookout Pass, looking west' / ', roadway' / ', looking east' under the Lookout Pass photo -> 'Looking west', 'Roadway',
+    'Looking east'; Lost Trail 'Second view'). Only when every caption is '<S>, <view>' with one S that is the big photo's
+    place (here: lower-case names; the page's name only with no photo on top) and the views differ; else label unchanged.
+    Alt text keeps the full name."""
+    parts = [label(c).split(", ", 1) for c in near]
+    if (len(parts) < 1 or any(len(x) != 2 or not x[1].strip() for x in parts) or len({x[0].lower() for x in parts}) != 1
+            or parts[0][0].lower() not in here or len({x[1].lower() for x in parts}) < len(parts)):
+        return label
+    short = {id(c): x[1][:1].upper() + x[1][1:] for c, x in zip(near, parts)}
+    return lambda c: short.get(id(c)) or label(c)
+
+
 def small_cams_html(near, n_all, name, route, fetched, tz, label, credit_line, aria="", eager=0):
     """Up to STRIP_CAMS small photos under the newest one, then 'See all N cameras' (opens the fold). eager: how many of the
     first photos load at once (a road page's strip is its first image)."""
@@ -6809,6 +6823,9 @@ def simple_pass_body(*, p, name, one, trail, st, level, tz, ans, last, late, nxt
     label = site if len(set(names)) == len(names) else place
     if len({label(c) for c in near}) < len(near):
         label = lambda c: c["title"]
+    # the big photo's own place only: under a photo from elsewhere (summit views old, Bozeman's 'Bozeman, looking east') the views
+    # keep their place; with no photo on top, the page's name
+    label = view_labels(near, label, {site(big).lower()} if big else {name.lower()})
     credit_line = cam_credit(credit, copied=True)
     strip_sec = "" if none_html or one else small_cams_html(near, n_all, name, p["route"], fetched, tz, label, credit_line)
     # every camera old (Lolo Pass 2026-12-29: both Idaho 511 views the same daylight photo for 16 h): the summit photo still leads,
