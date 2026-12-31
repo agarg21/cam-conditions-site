@@ -5124,6 +5124,9 @@ def hw_none(st):
     if hw["elsewhere"]:  # our place names could miss a closure: never say "none" while one stands on this highway
         return (f"Caltrans\u2019s highway report, {hw_time(hw)}, lists a closure elsewhere on {hw.get('route') or hw['hwy']}: {hw_said(hw['elsewhere'][0], 160)}. "
                 "Check QuickMap right before you drive.")
+    if any(ca_roads.some(x) for x in hw["said"][:HW_MAX]):  # quoted in highway_html() below  # 'Is closed eastbound to all tractor-semitrailer combinations ...' (I-80, 2026-12-31)
+        return (f"Caltrans\u2019s highway report, {hw_time(hw)}, names no closure to all traffic near this pass either, only to some vehicles "
+                "(its words below). Check QuickMap right before you drive.")
     return f"Caltrans\u2019s highway report, {hw_time(hw)}, names no closure near this pass either. Check QuickMap right before you drive."
 
 
@@ -5225,7 +5228,8 @@ def hw_road_none(hw, more, either=True):
         x = hw["elsewhere"][0]
         return f" {e(when)}, lists a closure elsewhere: {e(hw_road_said(x, 160))}. Check {more} right before you drive."
     besides = f" besides the winter closure{'s' if len(hw['winter']) > 1 else ''}" if hw["winter"] else ""
-    none = "names none either" if either else "names no closure on the roads this page covers"
+    full = " full" if hw.get("some") else ""  # closed to some vehicles only: listed under 'Closed to some vehicles'
+    none = f"names no{full} closure either" if either and full else "names none either" if either else f"names no{full} closure on the roads this page covers"
     return f" {e(when)}, {none}{besides}. Check {more} right before you drive."
 
 

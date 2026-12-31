@@ -205,7 +205,15 @@ for said, want in [(MOGUL, (False, True)), ("Is closed to vehicles towing traile
                    ("Is closed to trucks, 5 mi west of Reno", (False, True)),
                    ("Is closed to Commercial Row", (True, False)),
                    ("Is closed to Trailer Park Rd - Due to a crash", (True, False)),
-                   ("Is closed to RVs from A to B", (False, True))]:
+                   ("Is closed to RVs from A to B", (False, True)),
+                   # live 2026-12-31 11:20 AM: the direction after "closed"; Donner and the I-80 page read "I-80 closed" while cars went on R-2
+                   ("Is closed eastbound to all tractor-semitrailer combinations from Applegate (Placer Co) to the Nevada State Line - Due to traction concerns", (False, True)),
+                   ("Is closed westbound to vehicles towing trailers at Truckee", (False, True)),
+                   ("Is closed eastbound to all traffic at Applegate", (True, False)),
+                   ("Is closed eastbound to traffic from Colfax to Truckee", (True, False)),
+                   ("Is closed eastbound to trucks and to all other traffic", (True, False)),
+                   ("Is closed eastbound from Applegate (Placer Co) to the Nevada State Line - Due to spinouts", (True, False)),
+                   ("Is closed eastbound towards Truckee", (True, False))]:
     check(f"some: {said[:50]}", (c.shut({"said": said}), c.some({"said": said})), want)
 I80M = I80.replace("</p>\n</p>", f"</p>\n<p>\n{MOGUL}\n</p>\n</p>")
 d3 = c.parse(page(I80M.replace("Is closed from Colfax (Placer Co) to the Nevada State Line - Due to spin outs - Motorists are advised to use an alternate route",
@@ -336,6 +344,48 @@ check("history key keeps the exact answer, not 'Required'", b.chain_key("On part
 st = fred(hw=dict(c.on_pass(d4, {"hwy": "SR 36", "words": ["Nowhere"]}, NOW), route="SR 36"))
 check("no chain statement on the stretch: unchanged", (b.hw_chain_rule(st, "SR 36"), st["label"], b.answers(st, "clear", "CA")[0][1][1]),
       (False, "No chain controls now", "None reported"))
+
+
+# the direction after "closed" (Caltrans 2026-12-31: 'Is closed eastbound to all tractor-semitrailer combinations ...'): a full closure
+# written that way says which way, never a bare 'I-80 closed' for both directions
+EAST = {"said": "Is closed eastbound from Applegate (Placer Co) to the Nevada State Line - Due to spinouts", "way": "", "hwy": "I 80"}
+check("road label: direction after 'closed'", c.road_label({"shut": [EAST]}), "I-80 closed eastbound, Applegate to the Nevada State Line")
+check("pass label: direction after 'closed'", c.label({"shut": [EAST]}, "I-80"), "I-80 closed eastbound")
+check("said_way both sides", [c.said_way(s) for s in ("Westbound traffic is closed at X", "Is closed southbound at X", "Is closed from A to B",
+                                                       "Is closed to eastbound traffic")], ["west", "south", "", ""])
+# reviewer P2: a second direction or 'both' means no one direction (a headline must never tell the other side it is open)
+check("said_way two directions", [c.said_way(s) for s in ("Is closed eastbound and westbound from Applegate (Placer Co) to the Nevada State Line",
+                                                          "Is closed westbound/eastbound from A to B", "Is closed eastbound from A to B and westbound from C to D",
+                                                          "Is closed eastbound from A to B in both directions", "Eastbound and westbound traffic is closed at X")],
+      ["", "", "", "", ""])
+TWO = {"said": "Is closed eastbound and westbound from Applegate (Placer Co) to the Nevada State Line", "way": "", "hwy": "I 80"}
+check("labels: both directions", (c.road_label({"shut": [TWO]}), c.label({"shut": [TWO]}, "I-80")),
+      ("I-80 closed, Applegate to the Nevada State Line", "I-80 closed"))
+
+# the live I-80 statement (2026-12-31 12:09 PM PST) on Donner's page and an I-80 road page: no closure, kept as 'some'
+TRUCKS = ("Is closed eastbound to all tractor-semitrailer combinations from Applegate (Placer Co) to the Nevada State Line - Due to "
+          "traction concerns")
+d4 = c.parse(page(I80.replace("Is closed from Colfax (Placer Co) to the Nevada State Line - Due to spin outs - Motorists are advised to use an alternate route",
+                              TRUCKS)), TZ)
+f = c.on_pass(d4, DONNER, NOW)
+check("pass: trucks-only eastbound is quoted, never a closure", (len(f["said"]) >= 1, f["shut"], f["elsewhere"], c.label(f, "I-80")),
+      (True, [], [], ""))
+r4 = c.on_road(d4, [{"hwy": "I 80", "words": ["Colfax", "Truckee", "Applegate", "Nevada State Line"]}], NOW)
+check("road: trucks-only eastbound -> 'some', no headline", (r4["shut"], len(r4["some"]), c.road_label(r4)), ([], 1, ""))
+
+
+# the 'none' sentences after the lane-closure answer say 'all traffic' / 'full' while a some-vehicles closure is quoted (2026-12-31)
+import build_site as b  # noqa: E402
+hw = dict(f, route="I-80")
+check("pass: hw_none with trucks-only", b.hw_none({"hw": hw}).split(", ", 2)[2],
+      "names no closure to all traffic near this pass either, only to some vehicles (its words below). Check QuickMap right before you drive.")
+plain = dict(hw, said=[x for x in hw["said"] if not c.some(x)])
+check("pass: hw_none without one", "names no closure near this pass either" in b.hw_none({"hw": plain}), True)
+check("road: hw_road_none with trucks-only", ("names no full closure either" in b.hw_road_none(r4, "QuickMap"),
+                                               "names no full closure on the roads" in b.hw_road_none(r4, "QuickMap", either=False)), (True, True))
+r5 = dict(r4, some=[])
+check("road: hw_road_none without one", ("names none either" in b.hw_road_none(r5, "QuickMap"),
+                                          "names no closure on the roads" in b.hw_road_none(r5, "QuickMap", either=False)), (True, True))
 
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)

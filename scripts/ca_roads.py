@@ -37,7 +37,10 @@ WINTER = re.compile(r"\bfor the winter\b|\bwinter closure\b", re.I)  # Monitor P
 # west of Reno /at Mogul/", I-80 on 2026-12-27): cars still go, so it is never "I-80 closed westbound". Strict: the words right
 # after "closed to", up to the first place, reason or clause, must name vehicles and nothing that is all traffic; anything else
 # (all traffic, westbound traffic, through traffic, the public, cars, "and to all other traffic") stays a closure.
-SOME_TO = re.compile(r"^(?:(?:I|US|SR) \d+ )?(?:(?:north|south|east|west)bound (?:traffic |lanes )?)?(?:is|are) closed to (.*)", re.I)
+# Caltrans also puts the direction after "closed": "Is closed eastbound to all tractor-semitrailer combinations from Applegate (Placer
+# Co) to the Nevada State Line - Due to traction concerns" (I-80, 2026-12-31: Donner and the I-80 page read "I-80 closed").
+SOME_TO = re.compile(r"^(?:(?:I|US|SR) \d+ )?(?:(?:north|south|east|west)bound (?:traffic |lanes )?)?(?:is|are) closed "
+                     r"(?:(?:north|south|east|west)bound )?to (.*)", re.I)
 SOME_STOP = re.compile(r" - |\b(?:from|at|between|due|because|near|of|until|for|in|on|while)\b|[;.:(]", re.I)  # commas: some_what()
 LIST_VERB = re.compile(r"\b(?:is|are|was|were|be|being|been|will|use|expect|turned|diverted|detoured|held|escorted)\b", re.I)
 SOME_CLASS = re.compile(r"\b(?:trucks?|tractors?|tractor-semitrailers?|semi-?trailers?|semis|trailers?|towing|doubles|commercial|rvs?|"
@@ -186,6 +189,14 @@ def stretch(x):
     return f"{tidy[0]} to {tidy[1]}" if all(tidy) and len(tidy[0]) + len(tidy[1]) <= 90 else ""
 
 
+def said_way(said):
+    """'east' from 'Eastbound traffic is closed ...' or 'Is closed eastbound from A to B' (Caltrans puts the direction either side), else ''."""
+    m = re.match(r"^(?:(?:I|US|SR) \d+ )?(?:(north|south|east|west)bound|(?:is|are) closed (north|south|east|west)bound\b)", said, re.I)
+    if not m or len(re.findall(r"(?:north|south|east|west)bound|\bboth\b", said, re.I)) > 1:
+        return ""  # 'eastbound and westbound', 'westbound/eastbound', '... and westbound from C to D', 'in both directions': no one way
+    return (m.group(1) or m.group(2)).lower()
+
+
 def road_label(found):
     """A road page's headline from Caltrans's highway text: 'I-80 closed eastbound, Colfax to the Nevada State Line',
     'US 50 closed in 2 places', 'I-80 and US 50 closed in places', or ''. Closures for the winter never give it."""
@@ -195,8 +206,8 @@ def road_label(found):
     roads = list(dict.fromkeys(route(x["hwy"]) for x in rows))
     if len(rows) == 1:
         x = rows[0]
-        m = re.match(r"^(north|south|east|west)bound", x["said"], re.I)
-        way = x["way"] or (m.group(1).lower() + "bound" if m else "")
+        m = said_way(x["said"])
+        way = x["way"] or (m + "bound" if m else "")
         at = stretch(x)
         return f"{roads[0]} closed" + (f" {way}" if way else "") + (f", {at}" if at else "")
     if len(roads) == 1:
@@ -210,6 +221,6 @@ def label(found, route):
         return ""
     ways = sorted({x["way"] for x in found["shut"]})
     way = ways[0] if len(ways) == 1 and ways[0] else ""
-    m = re.match(r"^(north|south|east|west)bound", found["shut"][0]["said"], re.I) if not way else None
-    way = way or (m.group(1).lower() + "bound" if m and len(found["shut"]) == 1 else "")
+    m = said_way(found["shut"][0]["said"]) if not way else None
+    way = way or (m + "bound" if m and len(found["shut"]) == 1 else "")
     return f"{route} closed" + (f" {way}" if way else "")
