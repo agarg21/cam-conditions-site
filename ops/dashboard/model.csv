@@ -1,7 +1,7 @@
 group,metric,value,note
-Readings 2026-12-30,Our model: bare,24,
-Readings 2026-12-30,Our model: can't tell,36,
-Readings 2026-12-30,Our model: snow,171,
+Readings 2026-12-31,Our model: bare,20,
+Readings 2026-12-31,Our model: can't tell,29,
+Readings 2026-12-31,Our model: snow,185,
 "Test on your labels (swipe batch 1, 200 photos)",Snowy roads shown as bare,1 of 62,live model (i5); the most important number
 "Test on your labels (swipe batch 1, 200 photos)",Bare roads answered bare,54 of 106,"the rest: 25 can't tell, 14 snow, 13 no answer"
 "Test on your labels (swipe batch 1, 200 photos)",Retrain with your labels,not used,3 of 62 snowy shown bare; waiting for batch 2 (2026-12-28)
