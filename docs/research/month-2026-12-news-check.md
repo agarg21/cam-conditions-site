@@ -30,3 +30,22 @@ Sources (read 2026-12-29):
 - https://lagrandeobserver.com/2026/12/21/i-84-westbound-closed-between-la-grande-and-pendleton/
 - https://ashland.news/southbound-i-5-closed-south-of-ashland/
 - https://rv-times.com/2026/12/24/southbound-i-5-closed-south-of-ashland-because-of-extreme-norcal-weather-conditions/ (search result only)
+
+## Full-month run (2027-01-01 08:17Z): the new top closures (operator, read 2027-01-01)
+
+| pass | our checks (Pacific) | news | verdict |
+|---|---|---|---|
+| Echo Summit US 50 | Dec 30 12:23 AM - Dec 31 12:05 AM (23.7 h); Dec 31 9:28 AM - still closed at 4:00 PM (6.5 h) | South Tahoe Now: closed all Wednesday Dec 30, Sly Park to Meyers, before the blizzard; reopened Thursday morning with holds for snow work; CBS Sacramento Dec 31 5:16 PM: closed again Thursday | matches place and cause |
+| Monida Pass I-15 | Dec 30 6:29 PM - Dec 31 8:33 AM (14.1 h) = 7:29 PM - 9:33 AM Mountain | KIFI: closed ~7:26 PM Dec 30 per 511.idaho.gov, Dubois to the Montana line + Dillon to the border; East Idaho News: open from Dubois to Montana as of 10 a.m. Dec 31 | matches to the minute at the start |
+| Donner Pass I-80 | Dec 29 5:44 PM - Dec 30 7:53 PM (26.2 h 'closed', one-way and both-way labels) | el-balad (aggregator, Dec 30 7:41 AM EST, citing Caltrans's early Dec 30 report): cars open under R-2 from the Alta area to Nevada, tractor-semitrailers closed both ways | CONTRADICTED for at least that morning: our reading of Caltrans's 'closed <dir>bound to' truck rules as I-80 closed (fixed live 12-31 20:42Z, c47bf89). LEFT OUT, marked unsure (may hold real full closures we can't separate); the page names Echo 'of the closures we could confirm'. Follow-up: split the hours from the raw rows' Caltrans fields in the month workflow |
+| Donner Pass I-80 | Dec 31 11:20 AM - 12:21 PM (1.0 h) | our own fix notes (ops/runs/2026-12.md 12-31 20:18Z): the eastbound truck-only closure read as I-80 closed | LEFT OUT (known misread) |
+| Donner Pass I-80 | Dec 31 1:30 PM - still closed at 4:00 PM (2.5 h) | CBS Sacramento Dec 31: closed Thursday afternoon, Colfax to the Nevada line, spinouts; Caltrans 'closed ... at 1332 hrs' | matches |
+| Blewett Pass US 97 | Dec 30 4:06 - 7:04 PM (3.0 h) | found in no news | WSDOT's pass report only |
+
+Sources (read 2027-01-01):
+- https://southtahoenow.com/12/30/2026/roads-and-businesses-around-south-lake-tahoe-closed-wednesday
+- https://southtahoenow.com/12/31/2026/us50-over-echo-summit-reopens-but-subject-to-closures-for-caltrans-snow-work
+- https://cbsnews.com/sacramento/news/i-80-sierra-roadways-status-weather-conditions
+- https://localnews8.com/news/top-stories/2026/12/30/severe-weather-forces-i-15-closure-between-dillon-and-idaho-border/
+- https://www.eastidahonews.com/2026/12/part-of-i-15-closed-due-to-severe-winter-weather/
+- https://www.el-balad.com/17081346 (aggregator, weak)

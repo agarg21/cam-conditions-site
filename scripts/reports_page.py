@@ -168,13 +168,25 @@ def closures(data, cfg):
             row = dict(c, slug=slug, r=r)
             why = left_out(cfg, slug, c)
             if why:
-                held.append(dict(row, why=why))
+                held.append(dict(row, why=why, unsure=any(x.get("unsure") for x in cfg.get("leave_out", [])
+                                                          if x["pass"] == slug and leave_out_hit(x, c["from"]))))
             elif is_away(c):
                 away.append(row)
             else:
                 kept.append(row)
     kept.sort(key=lambda c: -c["hours"])
     return kept, away, held
+
+
+def unsure_note(f):
+    """One sentence naming the left-out closures whose hours are unknown, e.g. 'Donner Pass’s 26 hours from Dec 29, 5:44 PM
+    are uncertain: they may include real full closures (see the closures left out, below).'"""
+    parts = [f'{link_plain(h)}’s {round(h["hours"])} hours from {pt_time(h["from"])}' for h in f["unsure"]]
+    return e(f'{" and ".join(parts)} are uncertain: they may include real full closures (see the closures left out, below).')
+
+
+def link_plain(h):
+    return short(h["r"]["name"])
 
 
 def direction(said):
@@ -189,8 +201,16 @@ def pt_time(iso, day=True):
     return f"{MONTHS[t.month - 1][:3]} {t.day}, {clock}" if day else clock
 
 
-def span(c):
+OPEN_AT_END = timedelta(minutes=45)  # month_report.GAP: a closure last seen this close to the window's end was still on at the end
+
+
+def span(c, end=None):
+    """'Dec 30, 12:23 AM to Dec 31, 12:05 AM' (Pacific). A closure still on when the count ended (last check within
+    OPEN_AT_END of end) says so, never a made-up reopening at its last check."""
     a, b = datetime.fromisoformat(c["from"]).astimezone(PT), datetime.fromisoformat(c["last_seen"]).astimezone(PT)
+    if end is not None and end - datetime.fromisoformat(c["last_seen"]) <= OPEN_AT_END:
+        z = end.astimezone(PT)
+        return f"{pt_time(c['from'])} to {pt_time(end.isoformat(), day=a.date() != z.date())}, still closed when our count ended"
     return f"{pt_time(c['from'])} to {pt_time(c['last_seen'], day=a.date() != b.date())}"
 
 
@@ -224,6 +244,14 @@ def figures(data, cfg, md_text, state_names):
     at_pass = {s: at_pass_closed(cfg, s, r) for s, r in full.items() if r.get("closures")}
     at_pass = {s: h for s, h in at_pass.items() if h is not None}
     most_closed = max(at_pass, key=at_pass.get) if at_pass else None
+    # leave_out entries marked "unsure" may hide real closure hours: a winner they could overturn is named only as
+    # 'of the closures we could confirm' (Donner's 26 h from Dec 29: truck-only misreads mixed with possible full closures)
+    unsure = [h for h in held if h.get("unsure")]
+    unsure_h = {}
+    for h in unsure:
+        unsure_h[h["slug"]] = unsure_h.get(h["slug"], 0) + h["hours"]
+    most_sure = bool(most_closed) and all(at_pass.get(s, 0) + x <= at_pass[most_closed] for s, x in unsure_h.items())
+    longest_sure = not kept or all(h["hours"] <= kept[0]["hours"] for h in unsure)
     by_state = {}
     for s, v in shares.items():
         by_state.setdefault(full[s]["state"], []).append((round(100 * v), s))
@@ -236,7 +264,8 @@ def figures(data, cfg, md_text, state_names):
     meta = md_meta(md_text)
     states = sorted({r["state"] for r in full.values()}, key=lambda st: list(state_names).index(st))
     return {"month": month, "data": data, "full": full, "kept": kept, "away": away, "held": held, "shares": shares, "top": top,
-            "snowiest": snowiest, "over": over, "most_closed": most_closed, "state_top": state_top, "must": must,
+            "snowiest": snowiest, "over": over, "most_closed": most_closed, "most_sure": most_sure,
+            "longest_sure": longest_sure, "unsure": unsure, "state_top": state_top, "must": must,
             "meta": meta, "states": states, "seen": max(r["hours"]["seen"] for r in full.values())}
 
 
@@ -315,8 +344,9 @@ def page_body(cfg, f, state_names, crumbs_html):
     mc = f["most_closed"]
     if mc:
         n = len([c for c in f["kept"] if c["slug"] == mc])
-        lead_line = (f'{link(mc)} was closed the longest in {mon}{e(upto)}: about {round(full[mc]["hours"]["closed"])} hours over '
-                     f'{n} closure{"s" if n != 1 else ""}.')
+        lead_line = (f'{"" if f["most_sure"] else "Of the closures we could confirm, "}{link(mc)} was closed the longest in {mon}{e(upto)}: '
+                     f'about {round(full[mc]["hours"]["closed"])} hours over {n} closure{"s" if n != 1 else ""}.'
+                     + ("" if f["most_sure"] else " " + unsure_note(f)))
     else:
         lead_line = f"No pass we follow was reported closed in {mon}."
     sn = f["snowiest"]
@@ -334,16 +364,18 @@ def page_body(cfg, f, state_names, crumbs_html):
             what = (f'chain controls on {pct(f["shares"][mc])} of the time' if full[mc]["state"] == "CA"
                     else f'snow or ice reported {pct(f["shares"][mc])} of the time')
         lead.append(f'<li><strong>{link(mc)}, {e(state_names[full[mc]["state"]])}:</strong> {what}, '
-                    f'yet the most hours closed</li>')
+                    f'yet the most {"" if f["most_sure"] else "confirmed "}hours closed</li>')
     kept = f["kept"][:TOP]
     rows = [[f'{link(c["slug"])}, {e(c["r"]["state"])}<br><span class="note">{e(c["r"]["route"] + direction(c.get("said", [])))}</span>',
-             e(span(c)), hrs(c["hours"])] for c in kept]
+             e(span(c, window_end(f["meta"]) if f["meta"].get("days") else None)), hrs(c["hours"])] for c in kept]
     closures_html = ""
     if kept:
         k0 = kept[0]
-        closures_html = (f'<h2>The longest closures</h2><p>The longest single closure was {e(k0["r"]["route"])} at '
-                         f'{link(k0["slug"])}, about {round(k0["hours"])} hours from {e(pt_time(k0["from"]))}. Times are '
-                         f'Pacific, from the first to the last check that showed the road closed.</p>'
+        closures_html = (f'<h2>The longest closures</h2><p>The longest single closure '
+                         f'{"" if f["longest_sure"] else "we could confirm "}was {e(k0["r"]["route"])} at '
+                         f'{link(k0["slug"])}, about {round(k0["hours"])} hours from {e(pt_time(k0["from"]))}. '
+                         + ("" if f["longest_sure"] or not f["most_sure"] else unsure_note(f) + " ")
+                         + f'Times are Pacific, from the first to the last check that showed the road closed.</p>'
                          + table(["Pass and road", "When (Pacific)", "Hours"], rows, nums=(2,)))
         if f["away"]:
             closures_html += (f'<p class="note">A closure counts when the closed stretch came within 10 miles of the pass, as on '
@@ -444,7 +476,8 @@ to Conditions Now.</p>
 def index_body(cfg, f, crumbs_html):
     y, m = cfg["month"].split("-")
     mc = f["most_closed"]
-    summary = (f'<br><span class="note">{e(short(f["full"][mc]["name"]))} was closed the longest; '
+    summary = (f'<br><span class="note">{e(short(f["full"][mc]["name"]))} was closed the longest'
+               f'{"" if f["most_sure"] else " of the closures we could confirm"}; '
                f'{len(f["over"])} of {len(f["full"])} passes had snow or ice more than {round(100 * SNOWY)}% of the time.</span>'
                if mc else "")
     return f"""

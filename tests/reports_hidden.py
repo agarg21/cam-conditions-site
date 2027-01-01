@@ -249,5 +249,32 @@ for slug, rr in rdata.items():
     for c in rr.get("closures", []):
         r.left_out(real, slug, c)  # raises on disagreement
 
+# a closure still on when the count ended says so, never a reopening at its last check (Echo Summit Dec 31, 01-01 run)
+from datetime import datetime as _dt  # noqa: E402
+_end = _dt.fromisoformat("2027-01-01T00:00:00+00:00")
+_on = {"from": "2026-12-31T17:28:24+00:00", "last_seen": "2026-12-31T23:58:30+00:00"}
+_off = {"from": "2026-12-30T08:23:40+00:00", "last_seen": "2026-12-31T08:05:34+00:00"}
+check(r.span(_on, _end) == "Dec 31, 9:28 AM to 4:00 PM, still closed when our count ended", f"open at end: {r.span(_on, _end)}")
+check(r.span(_off, _end) == "Dec 30, 12:23 AM to Dec 31, 12:05 AM", f"ended closure: {r.span(_off, _end)}")
+check(r.span(_on) == "Dec 31, 9:28 AM to 3:58 PM", "no window end given: last check")
+
+# an 'unsure' left-out closure that could overturn the winner: every 'longest' claim says 'we could confirm' (Donner Dec 29-30)
+_names = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ID": "Idaho", "MT": "Montana", "WY": "Wyoming", "UT": "Utah"}
+_cfg = {"month": "2026-12", "leave_out": [{"pass": "b", "from": "2026-12-10T00:00", "why": "misread", "unsure": True}]}
+def _mk(cl):
+    return {"state": "CA", "name": "P", "route": "I-80", "checks": 1, "first": "2026-12-01", "closures": cl,
+            "hours": {"seen": 700, "closed": sum(c["hours"] for c in cl if not c.get("left_out")), "snowice": 10, "clear": 600}}
+_a = [{"from": "2026-12-05T00:00:00+00:00", "last_seen": "2026-12-05T20:00:00+00:00", "hours": 20.0, "said": ["Closed"], "away": False, "left_out": False}]
+_b = [{"from": "2026-12-10T00:00:00+00:00", "last_seen": "2026-12-11T02:00:00+00:00", "hours": 26.0, "said": ["Closed"], "away": False, "left_out": True}]
+_f = r.figures({"a": _mk(_a), "b": _mk(_b)}, _cfg, "", _names)
+check(_f["most_closed"] == "a" and not _f["most_sure"] and not _f["longest_sure"], "unsure 26 h could overturn a 20 h winner")
+_cfg2 = dict(_cfg, leave_out=[dict(_cfg["leave_out"][0], unsure=False)])
+_f2 = r.figures({"a": _mk(_a), "b": _mk(_b)}, _cfg2, "", _names)
+check(_f2["most_sure"] and _f2["longest_sure"], "a known misread (not unsure) leaves the winner sure")
+_real = r.render(_names, lambda xs: "")
+check("Of the closures we could confirm, " in _real[4] and "closure we could confirm was" in _real[4]
+      and "26 hours from Dec 29, 5:44 PM are uncertain" in _real[4] and "closed the longest of the closures we could confirm" in _real[6],
+      "December page and /reports/ qualify Echo Summit as the longest confirmed closure")
+
 print("reports_hidden:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)
