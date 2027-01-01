@@ -5252,12 +5252,22 @@ def road_closures_html(c, found, cc_shut, hw=None):
     hw_when = f"Caltrans\u2019s highway report, {hw_time(hw)}; Caltrans\u2019s own words." if hw else ""
     # closed to some vehicles only (trucks towing doubles at Mogul, I-80 2026-12-27): the road is open to the rest, never 'closed'
     hw_some = [f"<li>{e(hw_road_said(x))}</li>" for x in (hw or {}).get("some") or []]
-    some_dt = (f'<dt>Closed to some vehicles</dt><dd>{ul(hw_some, HOT_MAX)}<span class="verdict__quote">{e(hw_when)} '
-               'Caltrans names no closure to other traffic in these statements.</span></dd>') if hw_some else ""
+
+    def some_row(shut_too):
+        """'Closed to some vehicles'. Under a full closure the old tail 'Caltrans names no closure to other traffic in these
+        statements' read as if the road were open to cars (Lake Tahoe and I-80 CA, 2026-12-31: I-80 closed Colfax to the Nevada line
+        above, the trucks-only I-80 statement here): then it points to the full closures (or closed checkpoints) above instead."""
+        if not hw_some:
+            return ""
+        tail = ("Full closures are listed above; these statements are about those vehicles only." if shut_too == "full"
+                else "Closed checkpoints are listed above; these statements are about those vehicles only." if shut_too == "checkpoints"
+                else "Caltrans names no closure to other traffic in these statements.")
+        return f'<dt>Closed to some vehicles</dt><dd>{ul(hw_some, HOT_MAX)}<span class="verdict__quote">{e(hw_when)} {e(tail)}</span></dd>'
     if not found:
         if hw_shut:
             return (f'<dl class="answers"><dt>Road closed?</dt><dd><strong>Yes</strong>{ul(hw_shut, HOT_MAX)}<span class="verdict__quote">'
-                    f'{e(hw_when)} Caltrans\u2019s lane closure list did not load at this check.</span></dd>{some_dt}</dl>'), ""
+                    f'{e(hw_when)} Caltrans\u2019s lane closure list did not load at this check.</span></dd>{some_row("full")}</dl>'), ""
+        some_dt = some_row("checkpoints" if cc_shut else "")
         answer = "Yes, see the closed checkpoints above" if cc_shut else "No closure listed" if hw else "Not reported"
         tail = hw_road_none(hw, more, either=False) if hw else f" Check {more}."
         return "", (f'<dl class="answers"><dt>Road closed?</dt><dd><strong>{answer}</strong> '
@@ -5291,7 +5301,7 @@ def road_closures_html(c, found, cc_shut, hw=None):
     first, out = "", f"<dt>Road closed?</dt><dd>{body}</dd>{extra}"
     if full or hw_shut:
         first, out = f'<dl class="answers">{out}</dl>', ""
-    out += some_dt
+    out += some_row("full" if full or hw_shut else "checkpoints" if cc_shut else "")
     if (full or hw_shut or cc_shut) and gates:
         out += f"<dt>Closed for the winter</dt><dd>{ul([road_closure_li(c, x, '') for x in gates], HOT_MAX)}</dd>"
     if work:

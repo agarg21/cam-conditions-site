@@ -281,6 +281,30 @@ check("road page: closed to some vehicles is its own row, not 'Road closed? Yes'
 check("road page: way word not repeated", "I-80: \u201cIs closed to westbound single" in rest, True)
 top, rest = b.road_closures_html({"lcs": []}, None, False, r3)
 check("road page: lane list missing, some vehicles still named", ("No closure listed" in rest, "Closed to some vehicles" in rest), (True, True))
+# a full closure and a closure to some vehicles on the same road (Lake Tahoe and I-80 CA, 2026-12-31: I-80 closed Colfax to the
+# Nevada line, and closed to tractor-semitrailers from Applegate): the some-vehicles row must not say 'no closure to other traffic'
+rm = c.on_road(c.parse(page(I80M), TZ), [{"hwy": "I 80", "words": ["Colfax", "Truckee", "Mogul"]}], NOW)
+top, rest = b.road_closures_html({"lcs": []}, LCS, False, rm)
+check("road page: full closure + some vehicles -> the some row points to the closures above",
+      (bool(rm["shut"]), bool(rm["some"]), "<strong>Yes</strong>" in top, "<dt>Closed to some vehicles</dt>" in rest,
+       "names no closure to other traffic" in top + rest, "Full closures are listed above" in rest),
+      (True, True, True, True, False, True))
+top, rest = b.road_closures_html({"lcs": []}, None, False, rm)
+check("road page: lane list missing, full closure + some vehicles",
+      ("<strong>Yes</strong>" in top, "names no closure to other traffic" in top, "Full closures are listed above" in top), (True, False, True))
+FULL0 = {"rank": 0, "work": "Emergency Work", "road": "SR 89", "near": "near Emerald Bay", "dirs": [], "lanes": set(), "of": 2, "from": "Eagle Point",
+         "to": "Rubicon Point", "gate": "", "mp": [17.5, 7.6], "start": NOW, "end": None, "delay": 0, "shifts": False, "at": []}
+lane = {"now": [FULL0], "planned": [], "ok": True, "t": NOW}
+top, rest = b.road_closures_html({"lcs": []}, lane, False, r3)
+check("road page: lane-list full closure + some vehicles (no highway-text closure)",
+      ("<strong>Yes</strong>" in top, "names no closure to other traffic" in rest, "Full closures are listed above" in rest), (True, False, True))
+top, rest = b.road_closures_html({"lcs": []}, LCS, True, r3)
+check("road page: closed checkpoints + some vehicles -> the some row points to the checkpoints",
+      ("Yes, see the closed checkpoints above" in rest, "names no closure to other traffic" in rest, "Closed checkpoints are listed above" in rest),
+      (True, False, True))
+top, rest = b.road_closures_html({"lcs": []}, None, True, r3)
+check("road page: lane list missing, closed checkpoints + some vehicles", ("Yes, see the closed checkpoints above" in rest,
+      "Closed checkpoints are listed above" in rest), (True, True))
 
 # a closed chain-control checkpoint beside a winter gate: 'Yes', never 'Only for the winter' (SR 89 2026-12-28: Emerald Bay
 # checkpoints 'Closed to traffic', Monitor Pass gates on the lane closure list; the page said 'Road closed? Only for the winter')
