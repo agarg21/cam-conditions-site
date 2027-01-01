@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""When scripts/archive_squash.py may squash the private dataset's history (no network). It is irreversible, so only on a
-push whose request says "squash": {"go": true}, at most once in 25 days (D16b monthly) and only when history holds
-enough old copies to matter. The 12-26 pack was refused on 2026-12-28 with 'Private storage limit reached'. Run after
-touching decide(), last_squash() or one_shard()."""
+"""When scripts/archive_squash.py may squash the private dataset's history (no network). It is irreversible: the nightly
+run does it by itself only once used storage reaches 75 GB (OWNER D67a, 2027-01-01), a push only when its request says
+"squash": {"go": true}; either at most once in 7 days (D67a; was 25, D16b), only when history holds enough old copies to
+matter, and the nightly run never again after a squash whose check failed (held()). The 12-26 pack was refused on
+2026-12-28 with 'Private storage limit reached'. Run after touching decide(), held(), last_squash(), outlook(),
+tell_next() or one_shard()."""
 import os
 import sys
 from datetime import date
@@ -14,14 +16,32 @@ T = date(2026, 12, 28)
 GO = {"squash": {"go": True}}
 G = 1e9
 CASES = [
-    ("nightly cron only measures", (GO, "schedule", 100 * G, 50 * G, None, T), False, "measure only"),
+    # nightly cron (D67a): by itself at 75 GB, at most once in 7 days, never held, never without figures
+    ("nightly under 75 GB only measures", ({}, "schedule", 74.9 * G, 50 * G, None, T), False, "measure only"),
+    ("nightly under 75 GB only measures, even with go true", (GO, "schedule", 60 * G, 40 * G, None, T), False,
+     "measure only"),
+    ("nightly at 75 GB squashes by itself", ({}, "schedule", 75 * G, 50 * G, date(2026, 12, 21), T), True, "automatic"),
+    ("nightly over 75 GB, last squash 6 days ago", ({}, "schedule", 80 * G, 50 * G, date(2026, 12, 22), T), False,
+     "< 7 days"),
+    ("nightly over 75 GB, last squash 7 days ago", ({}, "schedule", 80 * G, 50 * G, date(2026, 12, 21), T), True,
+     "automatic"),
+    ("nightly, used unreadable", ({}, "schedule", None, 50 * G, None, T), False, "figures missing"),
+    ("nightly, main unreadable", ({}, "schedule", 80 * G, None, None, T), False, "figures missing"),
+    ("nightly over 75 GB but held", ({}, "schedule", 80 * G, 50 * G, None, T, "no check recorded"), False, "held"),
+    ("nightly over 75 GB, little to reclaim", ({}, "schedule", 80 * G, 70 * G, None, T), False, "used only 1.14 x main"),
+    ("manual dispatch never squashes", (GO, "workflow_dispatch", 100 * G, 50 * G, None, T), False, "measure only"),
+    ("a push without go does not squash at 100 GB", ({}, "push", 100 * G, 50 * G, None, T), False, "measure only"),
+    ("go 'true' (a string) is not go", ({"squash": {"go": "true"}}, "push", 100 * G, 50 * G, None, T), False,
+     "measure only"),
+    ("pushed go true squashes even when held", (GO, "push", 100 * G, 50 * G, None, T, "the squash failed"), True,
+     "pushed request"),
     ("push without the request only measures", ({}, "push", 100 * G, 50 * G, None, T), False, "measure only"),
     ("go false only measures", ({"squash": {"go": False}}, "push", 100 * G, 50 * G, None, T), False, "measure only"),
     ("squash: true (not an object) only measures", ({"squash": True}, "push", 100 * G, 50 * G, None, T), False,
      "measure only"),
     ("first squash, history twice the tree", (GO, "push", 100 * G, 50 * G, None, T), True, "squash"),
-    ("squashed 10 days ago", (GO, "push", 100 * G, 50 * G, date(2026, 12, 18), T), False, "< 25 days"),
-    ("squashed 25 days ago", (GO, "push", 100 * G, 50 * G, date(2026, 12, 3), T), True, "squash"),
+    ("pushed, squashed 5 days ago", (GO, "push", 100 * G, 50 * G, date(2026, 12, 23), T), False, "< 7 days"),
+    ("pushed, squashed 7 days ago", (GO, "push", 100 * G, 50 * G, date(2026, 12, 21), T), True, "squash"),
     ("little to reclaim", (GO, "push", 55 * G, 50 * G, None, T), False, "used only 1.10 x main"),
     ("figures missing", (GO, "push", None, 50 * G, None, T), False, "figures missing"),
 ]
@@ -30,7 +50,7 @@ REPORT = s.HEAD + "\n".join([
     "| 2026-12-03 04:51Z | 90.0 GB | 40.0 GB | 2.25 | none | squashed | |",
     "| 2026-12-03 04:58Z | 41.0 GB | 40.0 GB | 1.02 | none | checked after the squash (used can take a while to settle) | 25/25 |",
     "| 2026-12-10 04:51Z | 60.0 GB | 45.0 GB | 1.33 | none | measure only | |",
-    "| 2026-12-28 15:40Z | 99.9 GB | 47.0 GB | 2.13 | none | not squashed: last squash 2026-12-03 (< 25 days) | |",
+    "| 2026-12-28 15:40Z | 99.9 GB | 47.0 GB | 2.13 | none | not squashed: last squash 2026-12-03 (< 7 days) | |",
 ])
 
 
@@ -72,12 +92,17 @@ def main():
          "5.0 GB a day from 2026-12-30 to 2026-12-31" in line),
         ("wall date at that rate, wall = where HF refused (85.5 GB)", "85.5 GB" in line and "about 2027-01-05" in line),
         ("says it is a straight line", "straight line" in line),
-        ("next squash 25 days after the last", "allowed from 2027-01-22" in line),
-        ("warns when full comes first", "WARNING" in line),
+        ("next squash 7 days after the last", "allowed from 2027-01-04" in line),
+        ("says when it reaches 75 GB (automatic squash)", "reaches 75 GB" in line and "about 2027-01-03" in line),
+        ("no warning: the wall (01-05) comes after the next allowed squash (01-04)", "WARNING" not in line),
+        ("warns when the wall comes first", "WARNING" in (s.outlook(live.replace("58.4 GB | 49.0", "80.0 GB | 49.0")) or "")),
+        ("not held after a 25/25 check", "HELD" not in line),
+        ("says when held", "HELD" in (s.outlook(live.replace("| 25/25 |", "| 24/25 |")) or "")),
         ("one settled row is too few", s.outlook(live.rsplit("| 2026-12-31", 1)[0]) is None),
         ("past the wall says so, no future date", "Already at or past 85.5 GB" in (s.outlook(live.replace("58.4 GB | 49.0", "90.0 GB | 49.0")) or "")),
         ("no warning when the limit is after the next squash",
          "WARNING" not in (s.outlook(live.replace("58.4 GB | 49.0", "53.5 GB | 49.0")) or "WARNING")),
+        ("no 75 GB date once past it", "reaches 75 GB" not in (s.outlook(live.replace("58.4 GB | 49.0", "76.0 GB | 49.0")) or "reaches 75 GB")),
         ("falling says fell, not a negative growth", "fell 4.8 GB a day" in (s.outlook(live.replace("58.4 GB | 49.0", "48.4 GB | 49.0")) or "")),
         ("not growing: no limit date", "Not growing" in (s.outlook(live.replace("58.4 GB | 49.0", "46.0 GB | 49.0")) or "")),
         ("rate window: at most 3 days back", "from 2026-12-31 to 2027-01-03" in (s.outlook(live + "\n".join([
@@ -102,6 +127,57 @@ def main():
     s.REPORT = old
     checks.append(("a bad row: report keeps every row and adds the new one", kept.count("measure only") == 5
                    and "2027-01-01 12:00Z" in kept))
+    # held(): automatic squashes stop after a squash whose check failed or is missing (D67a: stop and report)
+    sq = "| 2027-01-04 05:00Z | 76.0 GB | 52.0 GB | 1.46 | none | squashed (automatic, D67a) | |"
+    chk = "| 2027-01-04 05:09Z | 53.0 GB | 52.0 GB | 1.02 | none | checked after the squash (used can take a while to settle) | {} |"
+    later = "| 2027-01-05 05:00Z | 56.0 GB | 53.0 GB | 1.06 | none | measure only | |"
+    base = live.rstrip("\n") + "\n"
+    checks += [
+        ("held: none before any squash", s.held(s.HEAD) is None),
+        ("held: live report (25/25) is not held", s.held(live) is None),
+        ("held: squash with no check row", "no check" in (s.held(base + sq + "\n" + later + "\n") or "")),
+        ("held: 24/25 re-read", "24/25" in (s.held(base + sq + "\n" + chk.format("24/25") + "\n") or "")),
+        ("held: 0/0 re-read", s.held(base + sq + "\n" + chk.format("0/0") + "\n") is not None),
+        ("held: empty sample", s.held(base + sq + "\n" + chk.format("") + "\n") is not None),
+        ("held: figures not read after", "storage" in (s.held(base + sq + "\n" + chk.format("25/25").replace(
+            "53.0 GB | 52.0 GB | 1.02", "? | ? | ?") + "\n") or "")),
+        ("held: squash call failed", "failed" in (s.held(base + "| 2027-01-04 05:00Z | 76.0 GB | 52.0 GB | 1.46 | none | "
+                                                           "squash failed: HfHubHTTPError | |\n") or "")),
+        ("not held: newest squash checked 25/25 though an older one failed",
+         s.held(base.replace("| 25/25 |", "| 3/25 |") + sq + "\n" + chk.format("25/25") + "\n" + later + "\n") is None),
+        ("held: lifted by a 'hold lifted' row after the failed check",
+         s.held(base + sq + "\n" + chk.format("24/25") + "\n| 2027-01-05 09:00Z | ? | ? | ? | none | hold lifted: re-read "
+                "by hand 25/25 | |\n") is None),
+        ("held: a 'hold lifted' row before the newest squash does not lift its failed check",
+         s.held(base + "| 2027-01-01 09:00Z | ? | ? | ? | none | hold lifted: x | |\n" + sq + "\n" + chk.format("24/25")
+                + "\n") is not None),
+        ("nightly, held and under 75 GB: measure only", s.decide({}, "schedule", 60 * G, 50 * G, None, T, "x")
+         == (False, "measure only")),
+        ("automatic squash row counts for the 7-day rule", s.last_squash(base + sq + "\n") == date(2027, 1, 4)),
+        ("a failed squash is no squash for the 7-day rule", s.last_squash(base + "| 2027-01-04 05:00Z | 76.0 GB | 52.0 GB "
+                                                                          "| 1.46 | none | squash failed: X | |\n") == date(2026, 12, 28)),
+    ]
+    # tell_next(): one line at the top of 'Waiting on', once; other lines kept
+    nx = os.path.join(d, "NEXT.md")
+    open(nx, "w").write("# Next\n\n## Next up\n- a\n\n## Waiting on\n- Owner: D68\n- b\n")
+    s.tell_next("Archive: check failed", nx)
+    s.tell_next("Archive: check failed", nx)
+    got = open(nx).read()
+    checks.append(("NEXT.md gets the line once, first under Waiting on, others kept",
+                   got == "# Next\n\n## Next up\n- a\n\n## Waiting on\n- Archive: check failed\n- Owner: D68\n- b\n"))
+    # in the workflow the line waits in NEXT_LINE_FILE until the report is pushed, then --apply-next adds it
+    lf = os.path.join(d, "next-line.txt")
+    os.environ["NEXT_LINE_FILE"] = lf
+    open(nx, "w").write("# Next\n\n## Waiting on\n- b\n")
+    oldn, s.NEXT = s.NEXT, nx
+    s.tell_next("Archive: squash failed")
+    untouched = open(nx).read() == "# Next\n\n## Waiting on\n- b\n"
+    s.apply_later(lf)
+    applied = open(nx).read() == "# Next\n\n## Waiting on\n- Archive: squash failed\n- b\n"
+    s.NEXT = oldn
+    del os.environ["NEXT_LINE_FILE"]
+    checks.append(("workflow: NEXT.md untouched until --apply-next, then the line is added", untouched and applied))
+    checks.append(("no line file: --apply-next does nothing", s.apply_later(os.path.join(d, "none.txt")) == 0))
     for name, ok in checks:
         bad += not ok
         print("ok " if ok else "BAD", name)

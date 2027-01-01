@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure the private HF dataset's storage and, when asked, squash its history (Q12, OWNER D16b).
+"""Measure the private HF dataset's storage and squash its history when it runs low (Q12, OWNER D16b, D58a, D67a).
 
 Why: Hugging Face counts every file still referenced by the dataset's git history against the private storage
 limit. Packing (archive_pack.py) deletes the loose raw/<date>/ files and thinning (archive_thin.py) rewrites
@@ -13,11 +13,21 @@ settled, the date it would reach the storage wall at that straight-line rate (85
 2026-12-28), and the next allowed squash date (WARNING when
 the limit comes first).
 Squash only when ALL hold:
-  - the workflow was started by a push of ops/archive-request.json whose "squash" object has "go": true;
-  - no squash in the last MIN_GAP_DAYS days (D16b: monthly), read from the report's own rows;
-  (after a squash the request's "go" is set back to false in the same Actions commit, so a later push cannot reuse it)
-  - used storage is at least MIN_RATIO x main's size (otherwise there is little to reclaim).
-After a squash: re-read a sample of 25 frames (packed and loose) through scripts/hfraw.py and the refs again.
+  - EITHER the nightly cron run (event "schedule") reads used storage at or above AUTO_AT (75 GB, OWNER D67a
+    2027-01-01: "by itself, at most once a week, when space runs low") and automatic squashes are not held (below),
+    OR the workflow was started by a push of ops/archive-request.json whose "squash" object has "go": true
+    (after such a squash "go" is set back to false in the same Actions commit, so a later push cannot reuse it);
+  - no squash in the last MIN_GAP_DAYS days (D67a: 7; was 25, D16b monthly), read from the report's own rows;
+  - used storage and main's size were both read, and used is at least MIN_RATIO x main (else little to reclaim).
+Held: automatic squashes stop while the newest squash has no 'checked after' row, or that row re-read fewer frames
+than it sampled (or none), or could not read the storage figures, or the squash call itself failed. To lift a hold after
+checking, add a row whose action starts with 'hold lifted' (e.g. '| 2027-01-12 09:00Z | ? | ? | ? | none | hold lifted:
+re-read by hand 25/25 | |'), or push a request with go true (a pushed request is never held).
+The 7 days are calendar days (UTC dates), so a squash late on day 0 allows the next early on day 7.
+After a squash: re-read a sample of 25 frames (packed and loose) through scripts/hfraw.py and the refs again; any
+failure (squash call, figures, a frame) also adds a line to ops/NEXT.md for the operator and the owner; in the
+workflow (NEXT_LINE_FILE set) the line goes to that file first and archive.yml adds it to ops/NEXT.md only after the
+report itself is pushed, so a clash on NEXT.md can never lose the report's hold rows.
 used storage can lag the squash; the next nightly row shows the settled figure.
 
   archive_squash.py [--dry-run]
@@ -36,8 +46,10 @@ import hfraw  # noqa: E402
 
 REPO = hfraw.REPO
 REPORT = os.path.join(ROOT, "docs", "plan", "archive-squash.md")
-MIN_GAP_DAYS = 25
+MIN_GAP_DAYS = 7  # OWNER D67a (2027-01-01): at most once in 7 days (was 25, D16b monthly)
 MIN_RATIO = 1.2
+AUTO_AT = 75e9  # OWNER D67a: the nightly run squashes by itself once used storage reaches this
+NEXT = os.path.join(ROOT, "ops", "NEXT.md")
 LIMIT = 100e9  # HF free tier private storage, as HF's pricing page states it
 WALL = 85.5e9  # where HF actually refused uploads: 2026-12-28 pack commit, 'Private storage limit reached' (D58)
 SETTLE_H = 36  # HF: used storage settles within 36 h of a squash; rows sooner after one are left out of the rate
@@ -46,7 +58,8 @@ HEAD = ("# Archive storage and history squash (Q12, OWNER D16b)\n\n"
         "Written by scripts/archive_squash.py (archive.yml). Aggregates only. 'used' = Hugging Face's used storage for the "
         "private dataset (history included); 'main' = the size of main's current files. A squash collapses history into "
         "one commit: current files stay, old copies (loose frames already packed, frames thinned away) stop counting. "
-        "At most once in 25 days (D16b monthly).\n\n"
+        "The nightly run squashes by itself once used reaches 75 GB, at most once in 7 days, and stops doing so if the "
+        "check after a squash fails (OWNER D67a).\n\n"
         "| at | used | main | used / main | refs besides main | action | sample re-read |\n"
         "|---|---:|---:|---:|---|---|---|\n")
 ROW = re.compile(r"^\| (\d{4}-\d{2}-\d{2}) \S+ \|.*\| (squashed[^|]*) \|")
@@ -98,10 +111,16 @@ def outlook(text):
     else:
         full = (t1 + timedelta(days=(WALL - u1) / rate)).date()
         line += f" At that rate it reaches {wall} about {full.isoformat()}."
+    if u1 < AUTO_AT and rate > 0:
+        auto = (t1 + timedelta(days=(AUTO_AT - u1) / rate)).date()
+        line += f" It reaches {AUTO_AT / 1e9:.0f} GB, where the nightly run squashes by itself (D67a), about {auto.isoformat()}."
     if nxt:
-        line += f" Next squash allowed from {nxt.isoformat()} ({MIN_GAP_DAYS} days after {last.isoformat()}, D16b)."
+        line += f" Next squash allowed from {nxt.isoformat()} ({MIN_GAP_DAYS} days after {last.isoformat()}, D67a)."
         if full < nxt:
-            line += " WARNING: the wall comes first; uploads would be refused (owner question D67 in ops/OWNER.md)."
+            line += " WARNING: the wall comes before the next allowed squash; uploads would be refused."
+    why = held(text)
+    if why:
+        line += f" HELD: no automatic squash ({why})."
     return line
 
 
@@ -130,18 +149,56 @@ def last_squash(text):
     return best
 
 
-def decide(req, event, used, main, last, today):
-    """(squash?, reason) from the request, the event, the figures and the last squash date."""
+def held(text):
+    """Why automatic squashes are stopped, or None: the newest squash has no 'checked after' row, or that row read
+    fewer frames than it sampled (or none), or has no storage figures."""
+    cells = [[c.strip() for c in l.strip().strip("|").split("|")] for l in text.splitlines()
+             if re.match(r"^\| \d{4}-\d{2}-\d{2} ", l)]
+    cells = [c for c in cells if len(c) >= 6]
+    sq = [i for i, c in enumerate(cells) if c[5].startswith("squashed") or c[5].startswith("squash failed")]
+    if not sq:
+        return None
+    i = sq[-1]
+    when = cells[i][0]
+    if any(c[5].startswith("hold lifted") for c in cells[i + 1:]):
+        return None
+    if cells[i][5].startswith("squash failed"):
+        return f"the squash at {when} failed"
+    after = [c for c in cells[i + 1:] if c[5].startswith("checked after")]
+    if not after:
+        return f"no check recorded after the squash at {when}"
+    c = after[0]
+    m = re.fullmatch(r"(\d+)/(\d+)", c[6] if len(c) > 6 else "")
+    if not m or m.group(1) != m.group(2) or m.group(2) == "0":
+        return f"the check after the squash at {when} re-read {c[6] if len(c) > 6 and c[6] else 'no'} frames"
+    if c[1] == "?":
+        return f"the check after the squash at {when} could not read the storage figures"
+    return None
+
+
+def decide(req, event, used, main, last, today, hold=None):
+    """(squash?, reason) from the request, the event, the figures, the last squash date and held()'s reason.
+    A nightly run (event 'schedule') squashes by itself at AUTO_AT unless held; a push squashes only with go true."""
     sq = req.get("squash") if isinstance(req.get("squash"), dict) else {}
-    if event != "push" or not sq.get("go"):
-        return False, "measure only"
+    pushed = event == "push" and sq.get("go") is True
+    if not pushed:
+        if event != "schedule":
+            return False, "measure only"
+        if not used or not main:
+            return False, "not squashed: storage figures missing"
+        if used < AUTO_AT:
+            return False, "measure only"
+        if hold:
+            return False, f"not squashed: automatic squash held ({hold})"
     if last is not None and (today - last).days < MIN_GAP_DAYS:
         return False, f"not squashed: last squash {last.isoformat()} (< {MIN_GAP_DAYS} days)"
     if not used or not main:
         return False, "not squashed: storage figures missing"
     if used < MIN_RATIO * main:
         return False, f"not squashed: used only {used / main:.2f} x main"
-    return True, "squash"
+    if pushed:
+        return True, "squash (pushed request)"
+    return True, f"squash (automatic: used {used / 1e9:.1f} GB >= {AUTO_AT / 1e9:.0f} GB, D67a)"
 
 
 def refs_line(refs):
@@ -154,8 +211,37 @@ def refs_line(refs):
 
 
 def figures(api):
-    info = api.dataset_info(REPO, expand=["usedStorage", "mainSize"])
-    return info.used_storage, info.main_size
+    """(used, main) in bytes; (None, None) when HF does not answer (then nothing is squashed)."""
+    try:
+        info = api.dataset_info(REPO, expand=["usedStorage", "mainSize"])
+        return info.used_storage, info.main_size
+    except Exception as e:  # noqa: BLE001
+        print("storage figures not read:", type(e).__name__)
+        return None, None
+
+
+def tell_next(line, path=None):
+    """Put one line at the top of ops/NEXT.md's 'Waiting on' list (the owner's dashboard reads it). With NEXT_LINE_FILE
+    set (archive.yml) and no path given, append the line to that file instead; the workflow applies it after the
+    report's own commit is pushed."""
+    later = os.environ.get("NEXT_LINE_FILE")
+    if path is None and later:
+        try:
+            with open(later, "a") as f:
+                f.write(line + "\n")
+        except OSError as e:
+            print("could not write the NEXT line file", type(e).__name__)
+        return
+    path = path or NEXT
+    try:
+        text = open(path).read()
+        if line in text:
+            return
+        head = "## Waiting on\n"
+        text = text.replace(head, f"{head}- {line}\n", 1) if head in text else text.rstrip("\n") + f"\n\n{head}- {line}\n"
+        open(path, "w").write(text)
+    except OSError as e:
+        print("could not write ops/NEXT.md", type(e).__name__)
 
 
 def one_shard(index):
@@ -211,7 +297,19 @@ def report(row):
     open(REPORT, "w").write(text)
 
 
+def apply_later(path):
+    """archive.yml, after the report is pushed: add each line of the NEXT line file to ops/NEXT.md."""
+    if not path or not os.path.exists(path):
+        return 0
+    for line in open(path).read().splitlines():
+        if line.strip():
+            tell_next(line.strip(), NEXT)
+    return 0
+
+
 def main():
+    if sys.argv[1:2] == ["--apply-next"]:
+        return apply_later(os.environ.get("NEXT_LINE_FILE"))
     dry = "--dry-run" in sys.argv[1:]
     req = {}
     try:
@@ -226,8 +324,9 @@ def main():
     now = datetime.now(timezone.utc)
     used, main_size = figures(api)
     refs = api.list_repo_refs(REPO, repo_type="dataset", include_pull_requests=True)
-    last = last_squash(open(REPORT).read()) if os.path.exists(REPORT) else None
-    go, why = decide(req, os.environ.get("GITHUB_EVENT_NAME", "manual"), used, main_size, last, now.date())
+    text = open(REPORT).read() if os.path.exists(REPORT) else HEAD
+    last = last_squash(text)
+    go, why = decide(req, os.environ.get("GITHUB_EVENT_NAME", "manual"), used, main_size, last, now.date(), held(text))
     ratio = f"{used / main_size:.2f}" if used and main_size else "?"
     print(f"used {gb(used)}, main {gb(main_size)}, ratio {ratio}, refs besides main: {refs_line(refs)}; {why}")
     stamp = now.strftime('%Y-%m-%d %H:%MZ')
@@ -235,10 +334,21 @@ def main():
     if go and others != "none":
         print("note: refs besides main keep their old copies after the squash:", others)
     if go and not dry:
-        api.super_squash_history(repo_id=REPO, repo_type="dataset",
-                                 commit_message=f"squash history {now.strftime('%Y-%m-%d')} (OWNER D16b)")
-        # record the squash at once (the 25-day rule reads it), then check and record what came after
-        report(f"| {stamp} | {gb(used)} | {gb(main_size)} | {ratio} | {others} | squashed | |")
+        auto = "automatic" in why
+        try:
+            api.super_squash_history(repo_id=REPO, repo_type="dataset",
+                                     commit_message=f"squash history {now.strftime('%Y-%m-%d')} "
+                                                    f"({'OWNER D67a, automatic' if auto else 'OWNER D16b'})")
+        except Exception as e:  # noqa: BLE001  (whether HF squashed is unknown: hold until someone looks)
+            report(f"| {stamp} | {gb(used)} | {gb(main_size)} | {ratio} | {others} | squash failed: {type(e).__name__} | |")
+            spend_request(os.path.join(ROOT, "ops", "archive-request.json"), now)
+            tell_next(f"Archive: the history squash on {stamp} failed ({type(e).__name__}); automatic squashes "
+                      "stopped until checked (docs/plan/archive-squash.md)")
+            print("squash failed:", type(e).__name__)
+            return 3
+        # record the squash at once (the 7-day rule reads it), then check and record what came after
+        report(f"| {stamp} | {gb(used)} | {gb(main_size)} | {ratio} | {others} | "
+               f"{'squashed (automatic, D67a)' if auto else 'squashed'} | |")
         spend_request(os.path.join(ROOT, "ops", "archive-request.json"), now)
         hfraw._index.clear()
         ok, frames = 0, []
@@ -259,7 +369,12 @@ def main():
                f"{f'{after / after_main:.2f}' if after and after_main else '?'} | {others} | "
                f"checked after the squash (used can take a while to settle) | {sample} |")
         print("squashed; after:", gb(after), "main", gb(after_main), "sample re-read", sample)
-        return 0 if frames and ok == len(frames) else 3
+        if not frames or ok != len(frames) or after is None:
+            tell_next(f"Archive: the check after the history squash on {stamp} failed (frames re-read {sample}"
+                      f"{', storage not read' if after is None else ''}); automatic squashes stopped until checked "
+                      "(docs/plan/archive-squash.md)")
+            return 3
+        return 0
     if not dry:
         report(f"| {stamp} | {gb(used)} | {gb(main_size)} | {ratio} | {others} | {why} | |")
     return 0

@@ -25,11 +25,14 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python3 scripts/archive_index.py $(python3 -c "import json;print('--rebuild' if json.load(open('ops/archive-request.json')).get('rebuild') else '')" 2>/dev/null)
-      - name: Measure storage; squash history only when the pushed request asks (D16b monthly; irreversible)
+      - name: Measure storage; squash history by itself at 75 GB, at most weekly, or on a pushed request (D67a; irreversible; held after a failed check)
+        # runs even when indexing failed (HF refusing uploads at the storage wall is when a squash is needed most)
+        if: ${{ !cancelled() }}
         continue-on-error: true
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           GITHUB_EVENT_NAME: ${{ github.event_name }}
+          NEXT_LINE_FILE: ${{ runner.temp }}/next-line.txt
         run: python3 scripts/archive_squash.py
       - name: Pack complete days into hourly tar shards (D16a; verified before and after the commit)
         env:
@@ -46,5 +49,13 @@ jobs:
         run: |
           git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
           for f in docs/plan/archive-measure.md docs/plan/archive-pack.md docs/plan/archive-thin.md docs/plan/archive-squash.md ops/archive-request.json; do [ -f "$f" ] && git add "$f"; done
-          git commit -m "Archive measurement" || exit 0
-          git pull --no-rebase -q && git push
+          if git commit -m "Archive measurement"; then git pull --no-rebase -q && git push; fi
+          # a failed squash check: tell ops/NEXT.md only after the report (with its hold rows) is pushed (D67a)
+          if [ -s "$NEXT_LINE_FILE" ]; then
+            git pull --no-rebase -q
+            python3 scripts/archive_squash.py --apply-next
+            git add ops/NEXT.md
+            git commit -m "Archive: squash check failed (ops/NEXT.md)" && git pull --no-rebase -q && git push
+          fi
+        env:
+          NEXT_LINE_FILE: ${{ runner.temp }}/next-line.txt
