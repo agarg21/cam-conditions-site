@@ -3138,7 +3138,7 @@ def next_answers(nxt, rows):
         elif q == "Chains?" and chains and a in ("Not reported", "None reported"):
             a, d = "On the road up", f"{said(chains, 'chains')} on the road up to the pass, below."
         elif q == "Chains?" and a not in NO_CHAIN_RULE and (more := [x for x in chains if chain_rank(chain_answer([x["chains"]])) > chain_rank(a)]):
-            a, d = f"{a} at the pass; stricter on the road up", f"{d} at the pass. {said(more, 'chains')} on the road up to it, below."
+            a, d = f"{a} at the pass; stricter on the road up", f"{d.rstrip('.')} at the pass. {said(more, 'chains')} on the road up to it, below."
         elif q == "Snow on the road?" and snow and a == "None reported":
             a, d = "On the road up", f"{d} at the pass. {said(snow, 'surface')} on the road up to it, below."
         elif q == "Snow on the road?" and snow and a not in ("Yes", "In places", "Not reported", "Unknown", "Possible") and not a.startswith("Check "):
@@ -5686,6 +5686,43 @@ def answers(st, level, state):
     return rows, other
 
 
+def alert_chains(found):
+    """The chain or traction rule in a Utah or Idaho 511 event at the summit, for a pass without a current road report: (answer, rows)
+    or None. Daniels Summit 2026-12-31 18:04 MST: UDOT's road report was past UDOT_MAX_AGE, so 'Do I need chains?' said 'Unknown'
+    while UDOT's event list, checked that minute, had 'Road Restrictions, Traction Devices Required [All Vehicles] Both Directions
+    US-40 MP 27-35' at the summit. Only events now (not old, later or planned), not closures (the "open?" answer has those), whose
+    stretch reaches within a mile of the summit (wa_alerts.where()'s 'at/over/around'); the strictest rule of them, as for a report."""
+    rows = []
+    for r in (found or {}).get("rows", []):
+        if r.get("old") or r.get("later") or r.get("planned") or r.get("closed") or r.get("place"):
+            continue
+        a, b = r.get("reach") or r.get("mp") or (None, None)
+        if a is None or not (a - found["ref"] <= 1 and b - found["ref"] >= -1):
+            continue
+        if chain_answer([r["msg"]]):
+            rows.append(r)
+    ans = chain_answer([r["msg"] for r in rows]) if rows else None
+    return (ans, rows) if ans else None
+
+
+def alert_chain_rows(rows, st, state):
+    """Display answers of a pass without a current road report (verdict()): 'Do I need chains?' gives the agency's event at the summit
+    instead of 'Unknown'. The stored history rows keep 'Unknown' (answers() is unchanged), so no board note reads it as a change of report."""
+    if st or state not in ("UT", "ID") or not (got := alert_chains(found := alerts_of(st))):
+        return rows
+    ans, hits = got
+    # UDOT files 'Both Directions' rules under one direction: that row's direction would contradict its words (review P2 2027-01-01)
+    hits = [dict(r, way="") if wa_alerts._BOTH.search(r["msg"]) else r for r in hits]
+    if len(ways := {r["way"] for r in hits}) == 1 and (one := ways.pop()):
+        ans += f" ({one})"  # the rule is listed for one direction; no 'only': a missing event is no report that the other way has none
+    gone = isinstance(st, NotLoaded)
+    listed = f"{'its' if gone else AGENCY[state] + chr(0x2019) + 's'} event list, checked {hm(found['t'], found.get('tz', TZ), True)}"
+    said = ". Also: ".join(f"{alert_quote(r)} ({alert_meta(r, found)})" for r in hits[:2])
+    why = f"{AGENCY[state]}\u2019s road report did not load" if gone else "No current road report"
+    return [(q, ans, f"{why}, but {listed}, has: {said}.") if q == "Chains?" and a == "Unknown" else (q, a, d)
+            for q, a, d in rows]
+
+
 SHOWN_Q = {"Chains?": "Do I need chains?",
            "Snow on the road?": "Snow or ice on the road?"}  # display wording; history keys keep the short form
 
@@ -5706,7 +5743,7 @@ def verdict(st, level, state, tz=TZ, name="", official=None, last=None, find="",
         up += f'<p class="statusline__next">{e(rule)}</p>'
     if top:
         up += "".join(f'<p class="statusline__next">{e(t)}</p>' for t in water_lines(st, nxt, dot))
-    rows = next_answers(nxt, rows)
+    rows = next_answers(nxt, alert_chain_rows(rows, st, state))
     if top:
         up = "".join(f'<p class="statusline__next">{e(t)}</p>' for t in alerts_top(st)) + up
     qa = "".join(f'<dt>{shown(q)}</dt><dd><strong>{e(a)}</strong> <span class="verdict__quote">{e(d)}</span></dd>'
