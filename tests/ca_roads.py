@@ -636,5 +636,43 @@ check("area: no lane list, hw on 2 roads, each in its own words", b.area_shut_la
 check("area: winter gate on the lane list is not a closed road", b.area_shut_label(
     {"now": [dict(lane("SR 89"), work="Winter Closure")], "ok": True}, {"shut": [hw4["shut"][3]]}), "I-80 closed, A to B")
 
+# a closure from one side of the pass to the other with neither end one of its places (live US 395, 2027-01-01 2:06 PM: Deadman
+# Summit's page called it 'a closure elsewhere' and headed 'Chain controls R-2' while Conway Summit said 'US 395 closed')
+US395 = """<h3>US 395</h3>
+<p>
+<strong>[IN THE CENTRAL CALIFORNIA AREA &amp; SIERRA NEVADA]</strong><br />
+Is closed from 11 mi north of Bishop (Inyo Co) to the Jct of SR 182 /in Bridgeport/ (Mono Co) - Due to snow - Motorists are advised
+to use an alternate route
+</p>
+<p>
+Chains are required on all vehicles except 4-wheel-drive vehicles with snow tires on all 4 wheels from 17 mi north of Bishop to 15
+mi south of the Jct of SR 203 (Mono Co)
+</p>
+"""
+DEADMAN = {"hwy": "US 395", "words": ["Mammoth", "Jct of SR 203", "Crestview", "Deadman", "June Lake", "SR 158", "Lee Vining", "Mono Lake"],
+           "sides": [["Bishop", "Big Pine", "Independence", "Lone Pine", "Olancha"],
+                     ["Bridgeport", "Jct of SR 182", "Jct of SR 108", "Walker", "Coleville", "Topaz", "Nevada State Line"]]}
+NOW395 = datetime(2027, 1, 1, 22, 10, tzinfo=timezone.utc)
+d395 = c.parse(page(US395, "Friday, January 1st, 2027 at 2:06 PM"), TZ)
+f = c.on_pass(d395, DEADMAN, NOW395)
+check("span: Bishop-to-Bridgeport closure shuts Deadman", (c.label(f, "US 395"), len(f["elsewhere"])), ("US 395 closed", 0))
+check("span: the chain rule naming the Jct of SR 203 still quoted", [x["said"][:16] for x in f["said"]], ["Is closed from 1", "Chains are requi"])
+check("span: without sides it is elsewhere, as before", (c.label(c.on_pass(d395, dict(DEADMAN, sides=None), NOW395), "US 395"),
+      len(c.on_pass(d395, dict(DEADMAN, sides=None), NOW395)["elsewhere"])), ("", 1))
+S = DEADMAN["sides"]
+for said, want in [("Is closed from Bishop to Walker - Due to snow", True),
+                   ("Is closed from Walker to Bishop (Inyo Co)", True),
+                   ("Is closed from Big Pine to Bishop - Due to a crash", False),          # both ends south of the pass
+                   ("Is closed from 20 mi north of Bishop to Bridgeport", False),         # 20 mi off Bishop: which side is unknown
+                   ("Is closed from 14 mi north of Bishop to Bridgeport", True),
+                   ("Is closed at Bishop", False),                                          # no stretch
+                   ("Is closed from the Jct of SR 182 to Bridgeport and Bishop", False),   # an end naming both sides
+                   ("Is closed from Lone Pine to the Nevada State Line at 0600 hrs on 1/1/27 - Due to snow", True),
+                   ("Is closed at Big Pine - Due to flooding - Motorists traveling from Bridgeport to Bishop use SR 6", False),  # advice
+                   ("Is closed from 50 miles north of Bishop to Bridgeport", False),     # distance in other words: no side
+                   ("Is closed from approximately 20 mi north of Bishop to Bridgeport", False)]:
+    check(f"span: {said[:60]}", c.spans({"said": said}, S), want)
+check("span: no sides in config", c.spans({"said": "Is closed from Bishop to Walker"}, None), False)
+
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)

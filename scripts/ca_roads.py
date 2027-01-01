@@ -215,6 +215,31 @@ def names(x, words):
     return "*" in words or any(re.search(r"\b" + re.escape(w) + r"\b", x["said"], re.I) for w in words)
 
 
+OFFSET = re.compile(r"^\s*(?:the\s+)?(\d+(?:\.\d+)?)\s*mi\s+(?:north|south|east|west)\s+of\b", re.I)
+SIDE_MI = 15  # an end 'N mi north of X' stays on X's side only while N is under this; config "sides" places are 25+ mi from the summit
+
+
+def spans(x, sides):
+    """Does a 'from A to B' statement run over the pass with neither end one of its places? config ca_roads "sides": two lists of
+    places, one each side of the pass beyond its own stretch (Deadman Summit: Bishop ... / Bridgeport ...). Live 2027-01-01: US 395
+    'Is closed from 11 mi north of Bishop to the Jct of SR 182 /in Bridgeport/' shut Deadman Summit, whose page called it 'elsewhere'.
+    An end that names both sides, or lies 15+ mi off its place, is no side: the statement stays 'elsewhere' (quoted, never hidden)."""
+    if not sides or len(sides) != 2:
+        return False
+    head = re.split(r"\s+-\s", unstamped(x["said"]), maxsplit=1)[0]  # the closure itself, never the advice after ' - '
+    m = re.search(r"\bfrom (.+?) to (.+?)$", head)
+    if not m:
+        return False
+    def side(end):
+        o = OFFSET.match(end)
+        if (o and float(o.group(1)) >= SIDE_MI) or (not o and re.search(r"\d+(?:\.\d+)?\s*(?:mi|miles?)\b", end, re.I)):
+            return None  # far off its place, or a distance in words we don't read ('approximately 20 mi north of')
+        hit = {i for i, words in enumerate(sides) if any(re.search(r"\b" + re.escape(w) + r"\b", end, re.I) for w in words)}
+        return hit.pop() if len(hit) == 1 else None
+    a, b = side(m.group(1)), side(m.group(2))
+    return a is not None and b is not None and a != b
+
+
 def on_pass(d, spec, now):
     """Caltrans's statements for this pass's stretch (config passes.json "ca_roads": {"hwy": "I 80", "words": [place names]}).
     None when the text did not load, does not list the highway, or is older than OLD."""
@@ -224,7 +249,7 @@ def on_pass(d, spec, now):
     if now - t > OLD or t - now > timedelta(minutes=10):
         return None
     rows = d["roads"][spec["hwy"]]
-    said = [x for x in rows if names(x, spec["words"])]
+    said = [x for x in rows if names(x, spec["words"]) or spans(x, spec.get("sides"))]
     # a closure elsewhere on the highway: the page then never says the report "names none", since our place names could miss one.
     # A gate shut for the winter elsewhere (Monitor Pass on SR 89, read on Snowmans Hill's page all December) is not news there.
     # a start stamp after Caltrans's own time is a closure or rule still to come: never shut, chains or some-vehicles now

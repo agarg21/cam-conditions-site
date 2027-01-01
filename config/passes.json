@@ -690,7 +690,8 @@
    "elev_ft": 8047,
    "route": "US 395",
    "cc_route": "US-395", "lcs": {"districts": [9], "mp": [259.0, 285.5], "km": 15, "from": "Mammoth Lakes", "to": "Lee Vining"},
-   "ca_roads": {"hwy": "US 395", "words": ["Mammoth", "Jct of SR 203", "Crestview", "Deadman", "June Lake", "SR 158", "Lee Vining", "Mono Lake"]},
+   "ca_roads": {"hwy": "US 395", "words": ["Mammoth", "Jct of SR 203", "Crestview", "Deadman", "June Lake", "SR 158", "Lee Vining", "Mono Lake"],
+               "sides": [["Bishop", "Big Pine", "Independence", "Lone Pine", "Olancha"], ["Bridgeport", "Jct of SR 182", "Jct of SR 108", "Walker", "Coleville", "Topaz", "Nevada State Line"]]},
    "cc_km": 15,
    "between": "Mammoth Lakes and Lee Vining",
    "webcam": {
@@ -722,7 +723,8 @@
    "elev_ft": 8143,
    "route": "US 395",
    "cc_route": "US-395", "lcs": {"districts": [9], "mp": [285.4, 310.7], "km": 15, "from": "Lee Vining", "to": "Bridgeport"},
-   "ca_roads": {"hwy": "US 395", "words": ["Lee Vining", "Mono Lake", "Conway", "Bridgeport", "SR 167", "SR 270", "Virginia Lakes"]},
+   "ca_roads": {"hwy": "US 395", "words": ["Lee Vining", "Mono Lake", "Conway", "Bridgeport", "SR 167", "SR 270", "Virginia Lakes"],
+               "sides": [["Jct of SR 203", "Mammoth", "Crestview", "Deadman", "Bishop", "Big Pine", "Independence", "Lone Pine"], ["Jct of SR 108", "Walker", "Coleville", "Topaz", "Nevada State Line"]]},
    "cc_km": 12,
    "between": "Lee Vining and Bridgeport",
    "webcam": {
