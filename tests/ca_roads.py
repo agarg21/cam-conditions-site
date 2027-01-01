@@ -506,7 +506,72 @@ lanes = {"now": [lane("SR 89")], "ok": True}
 hw4 = {"shut": [{"hwy": h, "way": "", "said": "Is closed from A to B"} for h in ("US 50", "SR 89", "SR 267", "I 80")]}
 check("area: lane list + 3 more roads", b.area_shut_label(lanes, hw4), "4 roads closed in places")
 check("area: same road in both keeps the lane list's place", b.area_shut_label(lanes, {"shut": [hw4["shut"][1]]}), "SR 89 closed near Emerald Bay")
-check("area: one more road", b.area_shut_label(lanes, {"shut": [hw4["shut"][3]]}), "SR 89 and I-80 closed in places")
+check("area: one more road, each in its own words", b.area_shut_label(lanes, {"shut": [hw4["shut"][3]]}), "SR 89 closed near Emerald Bay; I-80 closed, A to B")
+# Lake Tahoe 2026-12-31 8:09 PM: 'SR 89 and I-80 closed in places' while I-80 was shut from Colfax to the Nevada State line
+TAHOE = {"shut": [{"hwy": "I 80", "way": "", "said": "Is closed from Colfax (Placer Co) to the Nevada State line at 1332 hrs on 12/31/26 - Due to spinouts - "
+                   "Motorists are advised to use an alternate route"},
+                  {"hwy": "SR 89", "way": "", "said": "Is closed from Emerald Bay to Bliss Park (El Dorado Co) - Due to snow - Motorists are advised to use an alternate route"}]}
+check("area: Tahoe, both roads in their own words", b.area_shut_label(lanes, TAHOE), "SR 89 closed, Emerald Bay to Bliss Park; I-80 closed, Colfax to the Nevada State line")
+check("area: two closures on one road keep 'in places'", b.area_shut_label(lanes, {"shut": [TAHOE["shut"][0], dict(TAHOE["shut"][0], said="Is closed from C to D")]}),
+      "SR 89 and I-80 closed in places")
+check("area: lane list with 2 spots on a road keeps 'in places'", b.area_shut_label({"now": [lane("SR 89"), lane("SR 89", "near Luther Pass")], "ok": True},
+      {"shut": [TAHOE["shut"][0]]}), "SR 89 and I-80 closed in places")
+check("area: a road both sources name with other directions keeps 'in places'", b.area_shut_label(
+      {"now": [dict(lane("SR 89"), dirs=["eastbound"])], "ok": True}, {"shut": [TAHOE["shut"][0], dict(TAHOE["shut"][1], way="westbound")]}),
+      "SR 89 and I-80 closed in places")
+check("area: the highway text has more closures on the lane list's road", b.area_shut_label(lanes, {"shut": [TAHOE["shut"][0], TAHOE["shut"][1],
+      dict(TAHOE["shut"][1], said="Is closed from Luther Pass to Meyers")]}), "SR 89 and I-80 closed in places")
+check("area: too long for a headline keeps 'in places'", b.area_shut_label(lanes, {"shut": [dict(TAHOE["shut"][0],
+      said="Is closed from the Junction of a very long named road (Placer Co) to the far end of another very long named road - Due to snow")]}),
+      "SR 89 and I-80 closed in places")
+check("area: one-way highway closure keeps its direction", b.area_shut_label(lanes, {"shut": [dict(TAHOE["shut"][0], way="eastbound", said="Is closed from Colfax to Truckee")]}),
+      "SR 89 closed near Emerald Bay; I-80 closed eastbound, Colfax to Truckee")
+check("area: highway text alone, two roads in their own words", b.area_shut_label(None, TAHOE),
+      "I-80 closed, Colfax to the Nevada State line; SR 89 closed, Emerald Bay to Bliss Park")
+check("area: highway text alone, lane list empty", b.area_shut_label({"now": [], "ok": True}, TAHOE),
+      "I-80 closed, Colfax to the Nevada State line; SR 89 closed, Emerald Bay to Bliss Park")
+check("area: highway text alone, two closures on one road", b.area_shut_label(None, {"shut": [TAHOE["shut"][0], dict(TAHOE["shut"][0], said="Is closed from A to B")]}),
+      "I-80 closed in 2 places")
+check("area: highway text alone, one road without a stretch", b.area_shut_label(None, {"shut": [TAHOE["shut"][0], dict(TAHOE["shut"][1], said="Is closed due to snow")]}),
+      "I-80 and SR 89 closed in places")
+# reviewer round 1: the lane list's place must be in Caltrans's words; a part without a place says nothing of where
+check("area: lane list's short spot never stands for a long closure", b.area_shut_label({"now": [lane("I-80", "near Kingvale")], "ok": True}, TAHOE),
+      "I-80 and SR 89 closed in places")
+# reviewer round 3: a stretch in Caltrans's words never hides another closure on the lane list
+check("area: lane list's other closure on the same road", b.area_shut_label({"now": [lane("SR 89", "near Meyers")], "ok": True}, TAHOE),
+      "SR 89 and I-80 closed in places")
+check("area: lane list with 2 spots on a road, Caltrans 1 stretch", b.area_shut_label({"now": [lane("SR 89"), lane("SR 89", "near Luther Pass")], "ok": True}, TAHOE),
+      "SR 89 and I-80 closed in places")
+check("area: lane 'A to B' not Caltrans's ends", b.area_shut_label({"now": [lane("I-80", "Colfax to Truckee")], "ok": True}, TAHOE),
+      "I-80 and SR 89 closed in places")
+check("area: lane point at one end of Caltrans's stretch", b.area_shut_label({"now": [lane("I-80", "near Kingvale")], "ok": True},
+      {"shut": [dict(TAHOE["shut"][0], said="Is closed from Kingvale to the Nevada State line - Due to snow"), TAHOE["shut"][1]]}),
+      "I-80 closed, Kingvale to the Nevada State line; SR 89 closed, Emerald Bay to Bliss Park")
+check("area: highway text without a stretch keeps the lane list's place in its words", b.area_shut_label({"now": [lane("SR 89")], "ok": True},
+      {"shut": [dict(TAHOE["shut"][1], said="Is closed at Emerald Bay (El Dorado Co) - Due to avalanche control"), {"hwy": "US 50", "way": "", "said": "Is closed from Meyers to Echo Summit"}]}),
+      "SR 89 closed near Emerald Bay; US 50 closed, Meyers to Echo Summit")
+check("area: lane place as a whole word in the highway text", b.area_shut_label({"now": [lane("SR 89", "near Bliss")], "ok": True},
+      {"shut": [dict(TAHOE["shut"][1], said="Is closed at Bliss State Park - Due to snow"), {"hwy": "US 50", "way": "", "said": "Is closed from Meyers to Echo Summit"}]}),
+      "SR 89 closed near Bliss; US 50 closed, Meyers to Echo Summit")
+check("area: lane place only inside a longer word", b.area_shut_label({"now": [lane("US 50", "near Meyer")], "ok": True},
+      {"shut": [{"hwy": "US 50", "way": "", "said": "Is closed at Meyers - Due to snow"}, TAHOE["shut"][1]]}), "US 50 and SR 89 closed in places")
+check("area: lane place absent from the highway text", b.area_shut_label({"now": [lane("SR 89", "near Tahoma")], "ok": True},
+      {"shut": [dict(TAHOE["shut"][1], said="Is closed at Emerald Bay - Due to snow"), {"hwy": "US 50", "way": "", "said": "Is closed from Meyers to Echo Summit"}]}),
+      "SR 89 and US 50 closed in places")
+check("area: lane spot inside the highway text's stretch", b.area_shut_label({"now": [lane("I-80", "near Colfax")], "ok": True},
+      {"shut": [TAHOE["shut"][0], {"hwy": "US 50", "way": "", "said": "Is closed from Meyers to Echo Summit"}]}),
+      "I-80 closed, Colfax to the Nevada State line; US 50 closed, Meyers to Echo Summit")  # Colfax is in Caltrans's words
+check("area: lane spot without a place", b.area_shut_label({"now": [lane("SR 89", "")], "ok": True}, TAHOE), "SR 89 and I-80 closed in places")
+check("area: lane-only road without a place", b.area_shut_label({"now": [lane("SR 89", "")], "ok": True}, {"shut": [TAHOE["shut"][0]]}),
+      "SR 89 and I-80 closed in places")
+check("area: 'A to B' lane spot with both ends in the highway text", b.area_shut_label({"now": [lane("SR 89", "Emerald Bay to Bliss Park")], "ok": True},
+      {"shut": [TAHOE["shut"][1], {"hwy": "US 50", "way": "", "said": "Is closed from Meyers to Echo Summit"}]}),
+      "SR 89 closed, Emerald Bay to Bliss Park; US 50 closed, Meyers to Echo Summit")
+check("area: 'A to B' lane spot with one end missing", b.area_shut_label({"now": [lane("SR 89", "Emerald Bay to Tahoma")], "ok": True},
+      {"shut": [TAHOE["shut"][1], {"hwy": "US 50", "way": "", "said": "Is closed from Meyers to Echo Summit"}]}),
+      "SR 89 and US 50 closed in places")
+check("area: three roads stay counted", b.area_shut_label(lanes, {"shut": [TAHOE["shut"][0], {"hwy": "US 50", "way": "", "said": "Is closed from A to B"}]}),
+      "3 roads closed in places")
 check("area: highway text only", b.area_shut_label({"now": [], "ok": True}, {"shut": [hw4["shut"][3]]}), "I-80 closed, A to B")
 check("area: lane list only", b.area_shut_label(lanes, None), "SR 89 closed near Emerald Bay")
 check("area: roadwork is not a closed road", b.area_shut_label({"now": [lane("I-80", rank=2)], "ok": True}, {"shut": [hw4["shut"][1]]}), "SR 89 closed, A to B")
@@ -534,7 +599,7 @@ check("area: more closures on the same road than the lane list", b.area_shut_lab
 check("area: lane list of 2 spots, highway text of 2", b.area_shut_label({"now": [lane("SR 89"), lane("SR 89", "near Luther Pass")], "ok": True}, two89),
       "SR 89 closed in 2 places")
 check("area: hw without 'shut'", b.area_shut_label(lanes, {"said": []}), "SR 89 closed near Emerald Bay")
-check("area: no lane list, hw on 2 roads", b.area_shut_label(None, {"shut": hw4["shut"][:2]}), "US 50 and SR 89 closed in places")
+check("area: no lane list, hw on 2 roads, each in its own words", b.area_shut_label(None, {"shut": hw4["shut"][:2]}), "US 50 closed, A to B; SR 89 closed, A to B")
 check("area: winter gate on the lane list is not a closed road", b.area_shut_label(
     {"now": [dict(lane("SR 89"), work="Winter Closure")], "ok": True}, {"shut": [hw4["shut"][3]]}), "I-80 closed, A to B")
 

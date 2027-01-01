@@ -8026,20 +8026,27 @@ def cc_shared(segs, least=2):
     return {k: v[0] for k, v in sorted(said.items(), reverse=True) if len(v) >= least and len(set(v)) == 1}
 
 
+def _shut_ways(rows):
+    """Per road, the directions it is closed in ('both' when none is named; two ways = both)."""
+    return {(r, frozenset(w) if len(w) == 1 else frozenset({"both"})) for r, w in rows}
+
+
 def area_shut_label(found, hw):
     """A California road page's closed headline from both of Caltrans's closure sources. The lane closure list's own label while
     the highway text names no other road ('SR 89 closed near Emerald Bay' is more exact); else every road either closes, in
     road_label()'s words: Lake Tahoe read 'SR 89 closed near Emerald Bay' on 2026-12-31 while Caltrans's highway text also had
     I-80, US 50 and SR 267 closed."""
     lcs, said = closures.road_label(found), ca_roads.road_label(hw)
+    if said and not lcs:  # the highway text alone: two roads each in its own words when they fit ('I-80 and SR 89 closed in places' otherwise)
+        hw_roads = list(dict.fromkeys(ca_roads.route(x["hwy"]) for x in hw["shut"]))
+        return (len(hw_roads) == 2 and area_road_labels({"now": []}, hw, hw_roads, _shut_ways)) or said
     if not lcs or not said:
         return lcs or said
     spots = {(x["road"], x["near"]) for x in found["now"] if x["rank"] == 0 and not closures.winter(x)}
     listed = [r for r, _ in sorted(spots)]
     said = [ca_roads.route(x["hwy"]) for x in hw["shut"]]
     roads = list(dict.fromkeys(listed + said))
-    def ways(rows):  # per road, the directions it is closed in ('both' when none is named)
-        return {(r, frozenset(w) if len(w) == 1 else frozenset({"both"})) for r, w in rows}  # two ways = both
+    ways = _shut_ways
     lane_ways = ways((x["road"], set(x["dirs"] or ())) for x in found["now"] if x["rank"] == 0 and not closures.winter(x))
     hw_ways = ways((ca_roads.route(x["hwy"]), {x["way"] or (w + "bound" if (w := ca_roads.said_way(x["said"])) else "")} - {""})
                    for x in hw["shut"])
@@ -8047,7 +8054,41 @@ def area_shut_label(found, hw):
         return lcs  # likely the same closures: the lane list's places are more exact
     if len(roads) == 1:  # the highway text has more closures on that road than the lane list (Luther Pass besides Emerald Bay)
         return f"{roads[0]} closed in places"
+    if len(roads) == 2 and (each := area_road_labels(found, hw, roads, ways)):
+        return each
     return (" and ".join(roads) if len(roads) == 2 else f"{len(roads)} roads") + " closed in places"
+
+
+AREA_LABEL_MAX = 90  # letters: two roads' own closure words side by side, else 'A and B closed in places' (one road's stretch alone may reach ~110)
+
+
+def area_road_labels(found, hw, roads, ways):
+    """'SR 89 closed near Emerald Bay; I-80 closed, Colfax to the Nevada State line' for two closed roads, each in its own source's words, or ''.
+    Lake Tahoe read 'SR 89 and I-80 closed in places' on 2026-12-31 while Caltrans's highway text had I-80 shut from Colfax to the
+    Nevada State line, the whole I-80 stretch that page covers. A road named by both sources takes the lane list's place only when the
+    highway text has no more closures on it, the same directions (as area_shut_label() does for one road), no from/to stretch of its
+    own (that wins) and the lane list's place in its words (reviewer: 'near Kingvale' must not stand for a Colfax to Nevada closure); any road that can't be said in one closure
+    with a place, or a label too long for a headline, gives '' (the caller keeps 'A and B closed in places')."""
+    out = []
+    for road in roads:
+        lane = [x for x in found["now"] if x["rank"] == 0 and not closures.winter(x) and x["road"] == road]
+        said = [x for x in hw["shut"] if ca_roads.route(x["hwy"]) == road]
+        lane_ways = ways((x["road"], set(x["dirs"] or ())) for x in lane)
+        hw_ways = ways((road, {x["way"] or (w + "bound" if (w := ca_roads.said_way(x["said"])) else "")} - {""}) for x in said)
+        spots = {x["near"] for x in lane}
+        if said and (lane and (len(said) > len(spots) or not hw_ways <= lane_ways) or len(said) > 1):
+            return ""  # more closures than one label can carry, or directions that disagree
+        if lane and said and (len(spots) != 1 or not (parts := [p for p in re.split(r"^near | to ", next(iter(spots))) if p]) or not all(
+                re.search(rf"\b{re.escape(p)}\b", said[0]["said"], re.I) for p in parts)):
+            return ""  # one place on the lane list, in Caltrans's own words for the closure, or it may be another closure (reviewer round 3)
+        # Caltrans's own from/to stretch wins over the lane list's point: 'near Kingvale' can be where traffic is turned back on a
+        # Kingvale to Nevada closure (reviewer round 2)
+        words = ca_roads.road_label({"shut": said}) if said and (not lane or ca_roads.stretch(said[0])) else closures.road_label({"now": lane})
+        if not words or re.fullmatch(rf"{re.escape(road)} closed(?: \w+bound)?", words) or " in " in words and words.endswith("places"):
+            return ""  # no place: 'SR 89 closed' beside a located road would read as all of SR 89
+        out.append(words)
+    label = "; ".join(out)
+    return label if len(label) <= AREA_LABEL_MAX else ""
 
 
 def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest=None, late=None, found=None, hw=None):
