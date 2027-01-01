@@ -3166,8 +3166,10 @@ def next_answers(nxt, rows):
             a, d = "On the road up", f"{said(chains, 'chains')} on the road up to the pass, below."
         elif q == "Chains?" and a not in NO_CHAIN_RULE and (more := [x for x in chains if chain_rank(chain_answer([x["chains"]])) > chain_rank(a)]):
             a, d = f"{a} at the pass; stricter on the road up", f"{d.rstrip('.')} at the pass. {said(more, 'chains')} on the road up to it, below."
-        elif q == "Snow on the road?" and snow and a == "None reported":
-            a, d = "On the road up", f"{d} at the pass. {said(snow, 'surface')} on the road up to it, below."
+        elif q == "Snow on the road?" and snow and a in ("None reported", "Not reported"):
+            # the agency's own words at the pass, then the road up; a sentence of ours ('This feed doesn't describe ...') is not repeated
+            a, d = "On the road up", (f"{d} at the pass. {said(snow, 'surface')} on the road up to it, below." if "\u201c" in d
+                                      else f"{said(snow, 'surface')} on the road up to the pass, below.")
         elif q == "Snow on the road?" and snow and a not in ("Yes", "In places", "Not reported", "Unknown", "Possible") and not a.startswith("Check "):
             d = f"{d} at the pass. {said(snow, 'surface')} on the road up to it, below."  # special_snow()
         out.append((q, a, d))
@@ -5137,6 +5139,28 @@ def chain_key(a):
     return "Advised" if a in ("Carry chains or traction tires", "Traction tires advised") else a
 
 
+CHAIN_LED_KEYS = ("Required", "Required for some vehicles", "Traction tires required")
+
+
+def chain_head(a):
+    """A chain answer as a headline: 'Chains or traction tires required', 'Chains required, except ...'."""
+    w = chain_words(a)
+    return w[:1].upper() + w[1:]
+
+
+def chain_led(st, level, ans, state):
+    """The headline of a snow-coloured report whose colour comes only from its chain rule: the rule ('Chains or traction tires
+    required'), never 'Snow or ice on the road' over a surface the report calls bare or wet ('None reported') or does not give
+    ('Not reported'): Willamette Pass 2027-01-01 11:03 PST headed 'Snow or ice on the road' while ODOT's surface was 'No Report'
+    and the answer below said 'Not reported'. None when the report has a label, names snow or ice, or is Caltrans's (its labels
+    are the chain controls)."""
+    if (level != "snowice" or not st or st.get("label") or state == "CA"
+            or ans.get("Snow on the road?") not in ("None reported", "Not reported")
+            or chain_key(ans.get("Chains?")) not in CHAIN_LED_KEYS):
+        return None
+    return chain_head(ans["Chains?"])
+
+
 def chain_words(a):
     """The chain answer inside a sentence: 'Required, except ...' -> 'chains required, except ...'."""
     low = a[:1].lower() + a[1:]
@@ -5970,7 +5994,8 @@ def history_html(rows, tz, dot, reads=None, thumb=None, official=True, now=None)
     items = []  # (time, html), newest first after sorting: official report spans and our camera reading runs together
     for i, (key, a, b, gaps) in enumerate(reversed(told if official else [])):
         lv, lb, op, ch, sn, wa = key
-        lb = b["lb"] if b.get("lb") == SNOW_IN_PLACES or lv == "closed" else lb  # hist_key() files it with "Snow or ice on the road" (or "I-80 closed" as "Closed"): show its own words
+        # hist_key() files it with "Snow or ice on the road" (or "I-80 closed" as "Closed"; a chain rule as the headline, chain_led_row()): show its own words
+        lb = b["lb"] if b.get("lb") == SNOW_IN_PLACES or lv == "closed" or chain_led_row(b) else lb
         when = f"Since {at(a['_t'])}" if i == 0 and not now else (
             at(a["_t"]) if hm(a["_t"]) == hm(b["_t"]) and r30(a["_t"]).date() == r30(b["_t"]).date()
             else f"{at(a['_t'])} to {hm(b['_t'])}")
@@ -6051,8 +6076,17 @@ def hist_key(r):
     reported" instead of when it closed (2026-12-19). A label naming the road counts as the plain one (closed_key)."""
     if r["lv"] == "closed" and closed_key(r["lb"]) == LEVELS["closed"][1]:
         return (r["lv"], LEVELS["closed"][1], r.get("op"), None, None, None)
-    lb = LEVELS["snowice"][1] if r["lb"] == SNOW_IN_PLACES else closed_key(r["lb"]) if r["lv"] == "closed" else r["lb"]  # its own "sn" ("In places") carries the change
+    # its own "sn" ("In places") carries the change; so do "sn" and "ch" for a chain rule as the headline (chain_led())
+    lb = (LEVELS["snowice"][1] if r["lb"] == SNOW_IN_PLACES or chain_led_row(r) else closed_key(r["lb"]) if r["lv"] == "closed"
+          else r["lb"])
     return (r["lv"], lb, r.get("op"), r.get("ch"), r.get("sn"), row_water(r))
+
+
+def chain_led_row(r):
+    """A snow-coloured history row headed by its own chain answer (chain_led()): the same report as 'Snow or ice on the road', so the
+    release that gave 'No Report' surfaces that headline (2027-01-01) is no change, and a real one shows in its snow or chain answer."""
+    return (r["lv"] == "snowice" and bool(r.get("cx")) and r.get("sn") in ("None reported", "Not reported")
+            and chain_key(r["cx"]) in CHAIN_LED_KEYS and r["lb"] == chain_head(r["cx"]))
 
 
 def row_water(r):
@@ -6258,6 +6292,8 @@ def chain_tag(st, level, state):
     uq = st.get("udot_q") or {}
     said = (chain_words(ans) if uq.get("way") else uq["restr"] if uq.get("restr") and len(uq["restr"]) <= 110
             else detail if len(detail) <= 110 else ans.lower())
+    if said.lower() == (st.get("label") or "").lower():  # the headline is the rule (chain_led()): not said twice
+        return ""
     return f'<span class="pass-row__chains">Chains and tires: {e(said)}</span>'
 
 
@@ -10155,9 +10191,8 @@ def build():
             st["label"] = odd
         if not st and p["state"] in NOT_CARRIED:
             ans = dict.fromkeys(ans, "Unknown")  # the history rows keep what they always said, so nothing reads as a change
-        if (level == "snowice" and not st.get("label") and st.get("road") and ans.get("Snow on the road?") == "None reported"
-                and chain_key(ans.get("Chains?")) in ("Required", "Required for some vehicles", "Traction tires required")):
-            st["label"] = chain_words(ans["Chains?"])[:1].upper() + chain_words(ans["Chains?"])[1:]  # the report says bare or wet: the chain rule sets the colour
+        if led := chain_led(st, level, ans, p["state"]):
+            st["label"] = led  # the report says bare or wet, or gives no surface: the chain rule sets the colour
         if in_places(st, level, ans, nxt):
             st["in_places"] = True  # not a label: the board row keeps the agency's words beside it ("Icy Patches")
         row = {"t": fetched.isoformat(), "p": p["slug"], "lv": level,
