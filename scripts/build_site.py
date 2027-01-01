@@ -4606,13 +4606,37 @@ LEVELS = {
 SNOW_IN_PLACES = "Snow or ice in places"
 
 
-def in_places(st, level, ans):
+def in_places(st, level, ans, nxt=None):
     """The headline (st["in_places"], own_label()) is SNOW_IN_PLACES: snow or ice is what sets the colour, the "Snow or ice on the road?" answer is "In places"
     ("Icy Patches", "Spots of ice"), nothing else names the road (a label of its own: a closure, a chain rule, words we don't
-    know), no Idaho 511 special condition names snow ("Drifting Snow" is no patch), no harsh words ("travel not advised") and the
-    report is not old (stale_worse() swaps only for a worse colour, so an old "Icy Patches" must not head a newer "Snow Covered" milder)."""
-    return bool(level == "snowice" and st and not st.get("label") and ans.get("Snow on the road?") == "In places"
-                and not special_snow(st) and not HARSH_WORDS.search(surface_of(st)) and not st.get("stale_h"))
+    know), no Idaho 511 special condition names snow ("Drifting Snow" is no patch), no harsh words ("travel not advised"), and, when the
+    report is old, no road-up report (nxt, road_next()) that may be newer says more (up_says_more(): a closure, snow or ice on all
+    of the road, harsh words). stale_worse() swaps only for a worse colour, so an old "Icy Patches" must not head a newer "Snow Covered"
+    milder. Until 2027-01-01 any old report lost the words: Lost Trail's box read "Snow or ice on the road" over its own answer "In
+    places" (Idaho 511 "Icy Patches", 13 h old, MDT "Icy Patches" on the road up) and its board row said it had changed to "in places".
+    An old report with no road up, or whose road-up feed is lost, keeps "in places": the box and board row still say "old report"."""
+    if not (level == "snowice" and st and not st.get("label") and ans.get("Snow on the road?") == "In places"
+            and not special_snow(st) and not HARSH_WORDS.search(surface_of(st))):
+        return False
+    # any road-up report not known to be older than the pass's own counts, an old or late one too: here it can only keep the fuller
+    # headline (stale_worse() skips those, as there they would make it harsher); a crash row (hot) is no road report
+    return not (st.get("stale_h") and any(up_says_more(x) for x in nxt or [] if not x.get("hot")
+                                          and not (x.get("updated") and st.get("updated") and x["updated"] <= st["updated"])))
+
+
+def up_says_more(x):
+    """A road-up report (road_next()) that says more than snow or ice in places: a closure, harsh words ("Severe Driving Conditions"
+    beside "Icy Patches" in one MDT section, Idaho 511 "Travel Not Advised", ODOT notes in "also"), a special condition that names snow ("Drifting Snow"),
+    or snow or ice on all of the road ("Snow Covered"); at the snow level, words we can't read that way count as the whole road."""
+    if x.get("lv") == "closed":
+        return True
+    texts = [w for w in [x.get("word"), x.get("surface"), x.get("special"), *(x.get("words") or [])] if w]
+    if any(HARSH_WORDS.search(w) for w in texts + [x.get("also") or ""]) or special_snow({"restrictions": [("Special conditions", x["special"])]} if x.get("special") else None):
+        return True
+    snowy = [w for w in texts if SNOW_WORDS.search(w)]
+    if x.get("lv") == "snowice":
+        return not snowy or any(snow_spread(w) != "In places" for w in snowy)
+    return any(snow_spread(w) == "Yes" for w in snowy)
 
 # States whose official road report we do not carry at all (Teton Pass: WYDOT publishes no feed and no reuse terms, OWNER D25).
 # "No current report" would blame the agency for our gap: on 2026-12-16 the page said it while WYDOT had chain law on WY 22.
@@ -7326,16 +7350,20 @@ def open_line(st, level, state, name, nxt=None):
     return f"Is {name} open? {a}" + ("." if sure else f": {d.rstrip('.')}.")
 
 
+def newer_up(st, nxt):
+    """The road-up reports (road_next()) newer than the pass's own: not a crash (hot), not an old report, not one from a feed that did
+    not load this check (late_t: MDT gives no report time), not updated at or before the pass's own report."""
+    return [x for x in nxt or [] if not x.get("hot") and not x.get("old_h") and not x.get("late_t")
+            and not (x.get("updated") and (st or {}).get("updated") and x["updated"] <= st["updated"])]
+
+
 def stale_worse(st, level, nxt):
     """(level, headline) when the pass's own report is old (stale_h) and a newer report on the road up to it is worse, else None.
     An old report must not set a milder headline than a newer worse one: Lolo Pass's top said 'Wet road, take care' from Idaho 511's
     report of 5:16 AM PST Dec 28 (~25 h old) while MDT had 'Icy Patches' on the way up at this check (owner check 2026-12-29)."""
     if not st or isinstance(st, NotLoaded) or not st.get("stale_h") or level == "closed":
         return None
-    # not a crash (hot), not an old report, not one from a feed that did not load this check (late_t: MDT gives no report time)
-    fresh = [x for x in nxt or [] if not x.get("hot") and not x.get("old_h") and not x.get("late_t") and x.get("lv") in ("closed", "snowice")
-             and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level)
-             and not (x.get("updated") and st.get("updated") and x["updated"] <= st["updated"])]
+    fresh = [x for x in newer_up(st, nxt) if x.get("lv") in ("closed", "snowice") and LEVEL_ORDER.index(x["lv"]) < LEVEL_ORDER.index(level)]
     if not fresh:
         return None
     lv = min((x["lv"] for x in fresh), key=LEVEL_ORDER.index)
@@ -10095,7 +10123,7 @@ def build():
         if (level == "snowice" and not st.get("label") and st.get("road") and ans.get("Snow on the road?") == "None reported"
                 and chain_key(ans.get("Chains?")) in ("Required", "Required for some vehicles", "Traction tires required")):
             st["label"] = chain_words(ans["Chains?"])[:1].upper() + chain_words(ans["Chains?"])[1:]  # the report says bare or wet: the chain rule sets the colour
-        if in_places(st, level, ans):
+        if in_places(st, level, ans, nxt):
             st["in_places"] = True  # not a label: the board row keeps the agency's words beside it ("Icy Patches")
         row = {"t": fetched.isoformat(), "p": p["slug"], "lv": level,
                "lb": (st or {}).get("label") or own_label(st, level),

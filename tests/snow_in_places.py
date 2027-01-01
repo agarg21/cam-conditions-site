@@ -2,7 +2,7 @@
 """A report with snow or ice on part of the road heads its page and board row "Snow or ice in places", never "Snow or ice on the
 road" (Lost Trail 2026-12-30: Idaho 511 "Icy Patches" under a headline that read as the whole road, answer "In places" below it).
 The history rows keep comparing alike, so the new words alone never read as a change (no network).
-Run after touching in_places(), own_label(), status_label(), hist_key() or snow_spread()."""
+Run after touching in_places(), newer_up(), stale_worse(), own_label(), status_label(), hist_key() or snow_spread()."""
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -44,11 +44,58 @@ for state, road, restr, want in CASES:
     want_label = b.SNOW_IN_PLACES if want else b.LEVELS[lv][1]
     check(label == want_label, f"{road!r}: label {label!r}, not {want_label!r}")
 
-# Harsh words, or an old report (stale_worse() swaps only for a worse colour), keep the full headline
+# Harsh words keep the full headline
 st = {"road": "Icy patches; travel not advised", "restrictions": []}
 check(not b.in_places(st, "snowice", {"Snow on the road?": "In places"}), "harsh words got 'in places'")
-st = {"road": "Icy Patches", "restrictions": [], "stale_h": 14.0}
-check(not b.in_places(st, "snowice", {"Snow on the road?": "In places"}), "an old report got 'in places'")
+
+# An old report keeps "in places" unless a newer report on the road up has snow or ice on all of the road, or a closure
+# (stale_worse() swaps only for a worse colour). Lost Trail 2027-01-01 09:10Z: Idaho 511 "Icy Patches" 13 h old, MDT "Icy Patches"
+# on the road up (MDT gives no report time): the box read "Snow or ice on the road" over its own answer "In places".
+IP = {"Snow on the road?": "In places"}
+up = datetime(2027, 1, 1, 9, 0, tzinfo=timezone.utc)
+st = {"road": "Icy Patches", "restrictions": [], "stale_h": 13.3, "updated": up - timedelta(hours=13.3)}
+mdt = {"where": "Lost Trail Pass to Sula", "dot": "MDT", "own": False, "words": ["Icy Patches"], "lv": "snowice", "word": "Icy Patches", "surface": "Icy Patches"}
+check(b.in_places(st, "snowice", IP), "an old report with nothing newer lost 'in places'")
+check(b.in_places(st, "snowice", IP, [mdt]), "Lost Trail: old 'Icy Patches' + MDT 'Icy Patches' on the road up lost 'in places'")
+check(b.in_places(st, "snowice", IP, [dict(mdt, words=["Packed Snow Patches", "Icy Patches"], word="Packed Snow Patches", surface="Packed Snow Patches")]),
+      "road up with patches only lost 'in places'")
+check(b.in_places(st, "snowice", IP, [dict(mdt, words=["Wet"], lv="caution", word="Wet", surface="Wet")]), "a wet road up lost 'in places'")
+whole = dict(mdt, words=["Icy Patches", "Snow Covered"], word="Snow Covered", surface="Snow Covered")
+check(not b.in_places(st, "snowice", IP, [whole]), "an old 'Icy Patches' headed a newer 'Snow Covered' on the road up milder")
+check(not b.in_places(st, "snowice", IP, [dict(mdt, words=["Icy Patches", "Snow Covered"])]), "a whole-road word among the words was missed")
+check(not b.in_places(st, "snowice", IP, [dict(mdt, lv="closed", word="Closed", words=["Closed"], surface="")]), "a newer closure on the road up")
+check(not b.in_places(st, "snowice", IP, [dict(mdt, lv="snowice", word="Drifting", words=["Drifting"], surface="")]), "snow-level words we can't read count as the whole road")
+# ... but a road-up report that is older than the pass's own, old itself, a crash, or from a feed that did not load is no newer report
+idr = {"where": "Salmon", "dot": "Idaho 511", "own": True, "words": ["Snow Covered"], "lv": "snowice", "word": "Snow Covered", "surface": "Snow Covered"}
+check(b.in_places(st, "snowice", IP, [dict(idr, updated=st["updated"] - timedelta(hours=1))]), "an older road-up report took 'in places' away")
+check(b.in_places(st, "snowice", IP, [dict(whole, hot=True)]), "a crash row took 'in places' away")
+check(b.in_places(st, "snowice", IP, [{"where": "", "dot": "MDT", "own": False, "lost": True, "words": [], "also": "", "lv": "unknown", "word": ""}]),
+      "a lost road-up feed took 'in places' away")
+check(b.in_places(st, "snowice", IP, [{"dot": "Idaho 511", "own": False, "lv": "unknown", "word": "", "surface": "", "line": "No closure listed"}]),
+      "an event-list line took 'in places' away")
+# ... an old road-up report newer than the pass's own, or a late feed's last answer, still keeps the fuller headline (reviewer 2027-01-01)
+check(not b.in_places(st, "snowice", IP, [dict(idr, updated=st["updated"] + timedelta(hours=6), old_h=7.3)]),
+      "an old road-up 'Snow Covered' newer than the pass's own report was skipped")
+check(not b.in_places(st, "snowice", IP, [dict(whole, late_t=up)]), "a late MDT feed's last 'Snow Covered' was skipped")
+# ... harsh words or snow in Idaho 511's special conditions on the road up say more than patches
+severe = dict(mdt, words=["Severe Driving Conditions", "Icy Patches"], word="Severe Driving Conditions", surface="Severe Driving Conditions")
+check(not b.in_places(st, "snowice", IP, [severe]), "MDT 'Severe Driving Conditions' beside 'Icy Patches' read as patches")
+check(not b.in_places(st, "snowice", IP, [dict(idr, updated=up, words=["Icy Patches"], word="Icy Patches", surface="Icy Patches", special="Drifting Snow")]),
+      "Idaho 511 'Drifting Snow' on the road up read as patches")
+check(not b.in_places(st, "snowice", IP, [dict(idr, updated=up, words=["Icy Patches"], word="Icy Patches", surface="Icy Patches", special="Travel Not Advised")]),
+      "Idaho 511 'Travel Not Advised' on the road up read as patches")
+check(b.in_places(st, "snowice", IP, [dict(idr, updated=up, words=["Icy Patches"], word="Icy Patches", surface="Icy Patches", special="Animals on Roadway, Rock Fall")]),
+      "Lost Trail's own kind of special conditions took 'in places' away")
+check(not b.in_places(st, "snowice", IP, [{"where": "x", "dot": "ODOT", "own": False, "words": ["Icy patches"], "lv": "snowice", "word": "Icy patches",
+                                            "surface": "Icy patches", "also": "Travel not advised"}]), "ODOT notes 'Travel not advised' on the road up missed")
+# ... a fresh report keeps "in places" whatever the road up says (stale_worse() and the road-up lines speak for it there)
+fresh = {"road": "Icy Patches", "restrictions": [], "updated": up}
+check(b.in_places(fresh, "snowice", IP, [whole]), "a fresh report lost 'in places' to the road up")
+check(not b.in_places(st, "snowice", IP, [dict(idr, updated=up)]), "a newer Idaho 511 'Snow Covered' on the road up was missed")
+# stale_worse() reads the same newer reports as before
+check(b.stale_worse(dict(st, road="Wet"), "caution", [whole]) == ("snowice", "Snow Covered on the road up"), "stale_worse changed")
+check(b.stale_worse(dict(st, road="Wet"), "caution", [dict(idr, updated=st["updated"] - timedelta(hours=1))]) is None, "stale_worse took an older report")
+check(b.stale_worse(st, "snowice", [whole]) is None, "stale_worse swapped for the same colour")
 
 # A label of its own wins (a closure, a chain rule, words we don't know): never replaced by "in places"
 st = {"road": "Icy Patches", "restrictions": [], "label": "Closed eastbound"}
