@@ -16,4 +16,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2027-01-01T00:18-01:0xZ live board check: Lake Tahoe/I-80 CA 'Closed to some vehicles' row said 'names no closure to other traffic' under I-80's full closure; now 'Full closures are listed above; these statements are about those vehicles only.' (wording only; QA green).
+last_run: 2027-01-01T00:18-00:4xZ board check: Lake Tahoe/I-80 CA 'Closed to some vehicles' row under I-80's full closure said 'names no closure to other traffic'; now 'Full closures are listed above; ...'. LIVE ~00:4xZ (e248d8a).
