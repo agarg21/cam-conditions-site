@@ -48,14 +48,49 @@ jobs:
         if: always()
         run: |
           git config user.name "conditionsnow-bot"; git config user.email "hello@conditionsnow.com"
+          # Push with retries. A clash with another writer's edit of these files keeps this run's lines where they clash
+          # (the squash and hold rows decide later squashes, D67a) and says so; the report is never dropped (on
+          # 2027-01-01 13:48Z a clash on archive-squash.md's top lines lost the whole night's report). A push that
+          # still fails turns the step red.
+          # -X ours can drop rows another writer appended where this run appended too: archive_rows.py puts every dated
+          # row of main's copy back (a hand-restored 'squashed' or hold row must survive). Only the squash report: it is
+          # append-only and decides later squashes; the others are rewritten from HF each night (one table keyed by day,
+          # or several tables), where putting old rows back would duplicate or mix them.
+          REPORTS="docs/plan/archive-squash.md"
+          keep_rows() {  # after a -X ours pull: main's squash-report rows back in, committed; red if that fails
+            out=$(python3 scripts/archive_rows.py FETCH_HEAD $REPORTS) || { echo "::error::archive_rows.py failed"; return 1; }
+            if [ -n "$out" ]; then
+              for f in $REPORTS; do [ -f "$f" ] && git add "$f"; done
+              git commit -q -m "Archive: rows from main kept after a clash" || { echo "::error::rows from main not committed"; return 1; }
+            fi
+          }
+          push_report() {
+            for i in 1 2 3; do
+              if ! git pull --no-rebase -q; then
+                git merge --abort 2>/dev/null || true
+                echo "::warning::archive report pull failed (a clash with main, or the network); retrying, this run's lines win where they clash, main's rows are kept"
+                if ! git pull --no-rebase -q -X ours; then git merge --abort 2>/dev/null || true; sleep 15; continue; fi
+                keep_rows || return 1
+              fi
+              if git push -q; then return 0; fi
+              sleep 15
+            done
+            echo "::error::archive report not pushed after 3 tries"
+            return 1
+          }
+          rc=0
           for f in docs/plan/archive-measure.md docs/plan/archive-pack.md docs/plan/archive-thin.md docs/plan/archive-squash.md ops/archive-request.json; do [ -f "$f" ] && git add "$f"; done
-          if git commit -m "Archive measurement"; then git pull --no-rebase -q && git push; fi
+          if git commit -q -m "Archive measurement"; then push_report || rc=1; fi
           # a failed squash check: tell ops/NEXT.md only after the report (with its hold rows) is pushed (D67a)
           if [ -s "$NEXT_LINE_FILE" ]; then
-            git pull --no-rebase -q
+            if ! git pull --no-rebase -q; then
+              git merge --abort 2>/dev/null || true
+              if git pull --no-rebase -q -X ours; then keep_rows || rc=1; else git merge --abort 2>/dev/null || true; fi
+            fi
             python3 scripts/archive_squash.py --apply-next
             git add ops/NEXT.md
-            git commit -m "Archive: squash check failed (ops/NEXT.md)" && git pull --no-rebase -q && git push
+            if git commit -q -m "Archive: squash check failed (ops/NEXT.md)"; then push_report || rc=1; fi
           fi
+          exit $rc
         env:
           NEXT_LINE_FILE: ${{ runner.temp }}/next-line.txt

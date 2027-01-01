@@ -4,7 +4,7 @@ run does it by itself only once used storage reaches 75 GB (OWNER D67a, 2027-01-
 "squash": {"go": true}; either at most once in 7 days (D67a; was 25, D16b), only when history holds enough old copies to
 matter, and the nightly run never again after a squash whose check failed (held()). The 12-26 pack was refused on
 2026-12-28 with 'Private storage limit reached'. Run after touching decide(), held(), last_squash(), outlook(),
-tell_next() or one_shard()."""
+tell_next(), one_shard(), history_start() or history_gap()."""
 import os
 import sys
 from datetime import date
@@ -156,6 +156,45 @@ def main():
         ("automatic squash row counts for the 7-day rule", s.last_squash(base + sq + "\n") == date(2027, 1, 4)),
         ("a failed squash is no squash for the 7-day rule", s.last_squash(base + "| 2027-01-04 05:00Z | 76.0 GB | 52.0 GB "
                                                                           "| 1.46 | none | squash failed: X | |\n") == date(2026, 12, 28)),
+    ]
+    # history_gap()/history_start(): the 7-day rule read from HF's own history too (the 2027-01-01 13:48Z report
+    # commit was lost to a merge clash; a lost 'squashed' row must not allow a second squash the next night)
+    from datetime import datetime, timezone, timedelta
+    auto = (True, "squash (automatic: used 80.0 GB >= 75 GB, D67a)")
+
+    class C:
+        def __init__(self, when):
+            self.created_at = when
+
+    class Api:
+        def __init__(self, commits=None, fail=False):
+            self.commits, self.fail = commits or [], fail
+
+        def list_repo_commits(self, repo, repo_type=None):
+            if self.fail:
+                raise OSError("down")
+            return self.commits
+
+    j4 = date(2027, 1, 4)
+    sq_at = datetime(2027, 1, 4, 5, 0, tzinfo=timezone.utc)
+    hist = [C(sq_at + timedelta(hours=h)) for h in (30, 20, 0)]  # newest first, as HF lists them
+    checks += [
+        ("HF history start = its oldest commit (the squash)", s.history_start(Api(hist)) == j4),
+        ("HF history start in UTC (a -08:00 stamp late on Jan 3 is Jan 4 UTC)",
+         s.history_start(Api([C(datetime(2027, 1, 3, 21, 0, tzinfo=timezone(timedelta(hours=-8))))])) == j4),
+        ("HF history not read -> None", s.history_start(Api(fail=True)) is None),
+        ("no commits -> None", s.history_start(Api([])) is None),
+        ("report row lost: HF history from yesterday stops the squash",
+         s.history_gap(*auto, date(2027, 1, 4), date(2027, 1, 5)) == (False, "not squashed: HF history starts "
+                                                                      "2027-01-04 (a squash then; < 7 days)")),
+        ("HF history 6 days back stops it", not s.history_gap(*auto, date(2026, 12, 29), date(2027, 1, 4))[0]),
+        ("HF history 7 days back lets it go", s.history_gap(*auto, date(2026, 12, 28), date(2027, 1, 4)) == auto),
+        ("HF history not read: no squash", "HF history not read" in s.history_gap(*auto, None, date(2027, 1, 4))[1]
+         and not s.history_gap(*auto, None, date(2027, 1, 4))[0]),
+        ("a pushed request is held to HF's history too", not s.history_gap(True, "squash (pushed request)",
+                                                                          date(2027, 1, 3), date(2027, 1, 4))[0]),
+        ("no squash decided: reason kept, history not needed", s.history_gap(False, "measure only", None, j4)
+         == (False, "measure only")),
     ]
     # tell_next(): one line at the top of 'Waiting on', once; other lines kept
     nx = os.path.join(d, "NEXT.md")

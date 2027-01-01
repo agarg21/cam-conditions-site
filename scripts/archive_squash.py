@@ -17,7 +17,9 @@ Squash only when ALL hold:
     2027-01-01: "by itself, at most once a week, when space runs low") and automatic squashes are not held (below),
     OR the workflow was started by a push of ops/archive-request.json whose "squash" object has "go": true
     (after such a squash "go" is set back to false in the same Actions commit, so a later push cannot reuse it);
-  - no squash in the last MIN_GAP_DAYS days (D67a: 7; was 25, D16b monthly), read from the report's own rows;
+  - no squash in the last MIN_GAP_DAYS days (D67a: 7; was 25, D16b monthly), read from the report's own rows AND from
+    HF's history (its oldest commit is the newest squash), so a report commit that never reached GitHub cannot
+    allow a second squash;
   - used storage and main's size were both read, and used is at least MIN_RATIO x main (else little to reclaim).
 Held: automatic squashes stop while the newest squash has no 'checked after' row, or that row re-read fewer frames
 than it sampled (or none), or could not read the storage figures, or the squash call itself failed. To lift a hold after
@@ -201,6 +203,31 @@ def decide(req, event, used, main, last, today, hold=None):
     return True, f"squash (automatic: used {used / 1e9:.1f} GB >= {AUTO_AT / 1e9:.0f} GB, D67a)"
 
 
+def history_start(api):
+    """UTC date of the oldest commit on the dataset's main, or None when HF does not answer. A squash leaves one new
+    commit at the bottom of history, so this is the newest squash's date (or the repo's first commit if none ever ran).
+    It comes from HF itself, so the 7-day rule holds even when the report's 'squashed' row never reached GitHub (the
+    2027-01-01 13:48Z report commit was lost to a merge clash)."""
+    try:
+        commits = api.list_repo_commits(REPO, repo_type="dataset")
+        return min(c.created_at for c in commits).astimezone(timezone.utc).date() if commits else None
+    except Exception as e:  # noqa: BLE001
+        print("HF history not read:", type(e).__name__)
+        return None
+
+
+def history_gap(go, why, start, today):
+    """(squash?, reason) after decide(): no squash unless HF's own history reaches MIN_GAP_DAYS back (start = its oldest
+    commit's date; None = not read, so no squash)."""
+    if not go:
+        return go, why
+    if start is None:
+        return False, "not squashed: HF history not read (the 7-day rule is checked there too)"
+    if (today - start).days < MIN_GAP_DAYS:
+        return False, f"not squashed: HF history starts {start.isoformat()} (a squash then; < {MIN_GAP_DAYS} days)"
+    return go, why
+
+
 def refs_line(refs):
     out = []
     for kind in ("branches", "converts", "tags", "pull_requests"):
@@ -327,6 +354,8 @@ def main():
     text = open(REPORT).read() if os.path.exists(REPORT) else HEAD
     last = last_squash(text)
     go, why = decide(req, os.environ.get("GITHUB_EVENT_NAME", "manual"), used, main_size, last, now.date(), held(text))
+    if go:
+        go, why = history_gap(go, why, history_start(api), now.date())
     ratio = f"{used / main_size:.2f}" if used and main_size else "?"
     print(f"used {gb(used)}, main {gb(main_size)}, ratio {ratio}, refs besides main: {refs_line(refs)}; {why}")
     stamp = now.strftime('%Y-%m-%d %H:%MZ')
