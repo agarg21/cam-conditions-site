@@ -148,7 +148,15 @@ check("Washington" in body and "Utah" not in body.split("How we counted")[0], "s
 check("Oregon 2" not in body and "cameras fill the gap" not in body, "no age section without the .md table")
 check(r.md_meta("Made x by scripts/month_report.py, 2026-12-01 to 2026-12-29 (UTC days).\nCalendar hours in the window: 696.\n"
                 "## Age of the official report\n\n| state | n | median |\n|---|---:|---:|\n| OR | 5 | 2.4 |\n\n## Next")
-      == {"days": ("2026-12-01", "2026-12-29"), "calendar_h": 696, "made": None, "age": {"OR": 2.4}}, "md_meta")
+      == {"days": ("2026-12-01", "2026-12-29"), "calendar_h": 696, "made": None, "age": {"OR": 2.4}, "window": None}, "md_meta")
+# A file with a 'Window (UTC)' line (Pacific month, 2027-01-01) ends there, and the page says it in Pacific time.
+mw = r.md_meta("Made 2027-01-01 15:00Z by scripts/month_report.py, 2026-12-01 to 2027-01-01 (UTC days).\n"
+               "Window (UTC): 2026-12-01T08:00Z to 2027-01-01T08:00Z (the calendar month in Pacific time).\nCalendar hours in the window: 744.\n")
+check(mw["window"] == ("2026-12-01T08:00:00+00:00", "2027-01-01T08:00:00+00:00"), f"window line {mw}")
+check(r.window_end(mw).isoformat() == "2027-01-01T08:00:00+00:00", f"window end {r.window_end(mw)}")
+mw2 = r.md_meta("Made 2026-12-16 03:00Z by scripts/month_report.py, 2026-12-01 to 2026-12-16 (UTC days).\n"
+                "Window (UTC): 2026-12-01T08:00Z to 2027-01-01T08:00Z (the calendar month in Pacific time; read UTC day files x).\n")
+check(r.window_end(mw2).isoformat() == "2026-12-16T03:00:00+00:00", "a mid-month run ends when it was made")
 # The window ends when the .md was made (a mid-day run), else at the end of its last UTC day.
 m = r.md_meta("Made 2026-12-29 16:17Z by scripts/month_report.py, 2026-12-01 to 2026-12-29 (UTC days).")
 check(r.window_end(m).isoformat() == "2026-12-29T16:17:00+00:00", "window ends at the made time")

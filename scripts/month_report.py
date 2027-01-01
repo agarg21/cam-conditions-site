@@ -15,10 +15,12 @@ import re
 import sys
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import drift  # noqa: E402
 import bakeoff as b  # noqa: E402
+import ca_roads  # noqa: E402  (the pages' some-vehicles rule, for checkpoint sentences)
 import reports_page as rp  # noqa: E402  (stdlib-only: the leave_out rule the report page uses too)
 
 GAP = timedelta(minutes=45)
@@ -27,6 +29,39 @@ MUST = re.compile(r"required|\bR-?[123]\b|held for chains", re.I)
 MILES_AWAY = re.compile(r"\b\d+ mi (north|south|east|west) of\b")  # the same pattern as reports_page.MILES_AWAY
 LEVELS = ("closed", "closed_away", "closed_out", "snowice", "clear", "caution", "unknown")
 NOCHAIN = re.compile(r"no chain|not reported|none reported|no restriction|unknown|not in this feed", re.I)
+PT = ZoneInfo("America/Los_Angeles")  # the report counts the calendar month in Pacific time (Claude in chat 2027-01-01 12:5xZ)
+CC_SHUT = re.compile(r"\bclosed\b|closure", re.I)  # build_site.cc_read(): a checkpoint sentence that closes the road
+
+
+def month_window(y, m):
+    """The calendar month in Pacific time, as UTC datetimes: December = Dec 1 08:00Z to Jan 1 08:00Z."""
+    a = datetime(y, m, 1, tzinfo=PT)
+    z = datetime(y + m // 12, m % 12 + 1, 1, tzinfo=PT)
+    return a.astimezone(timezone.utc), z.astimezone(timezone.utc)
+
+
+def in_window(v, a, z):
+    """Checks from a (inclusive) to z (exclusive), sorted."""
+    return sorted((r for r in v if a <= r["_t"] < z), key=lambda r: r["_t"])
+
+
+def checkpoints(r):
+    """What Caltrans's chain-control checkpoints said at one check, from the row's stored road words (build_site.caltrans_status()
+    joins each active checkpoint's sentence). Independent of the highway text whose truck rules we misread until 2026-12-31:
+    'closed' = some checkpoint sentence closed the road to all traffic; 'trucks' = every closed sentence is closed to a class of
+    vehicles only (ca_roads.some(), the pages' own rule: 'closed to traffic due to an overturned truck' is a full closure);
+    'rule' = chain controls or other checkpoint words, no closure; 'none' = no checkpoint words stored."""
+    w = str(r.get("road") or "").strip()
+    if not w:
+        return "none"
+    shut = [x for x in re.split(r"(?<=\.)\s+", w) if CC_SHUT.search(x)]
+    if not shut:
+        return "rule"
+    def said(x):  # checkpoint words say 'Closed to ...' or 'Highway closed to ...': read from 'closed' as Caltrans's 'Is closed to ...'
+        k = x.lower().find("closed")
+        return x if ca_roads.SOME_TO.match(x) or k < 0 else "Is " + x[k:]
+    full = [x for x in shut if not ca_roads.some({"said": said(x)})]
+    return "closed" if full else "trucks"
 
 
 def hrs(td):
@@ -60,7 +95,7 @@ def closure_runs(v):
     return shut
 
 
-def tally(v, left_out=()):
+def tally(v, left_out=(), end=None):
     """One pass's checks (sorted by time) -> hours per state, episodes (times each began) and closures.
     A closure miles away counts as 'closed_away', never 'closed': the pass's own closed hours are only closures at the pass.
     left_out = this pass's config/reports.json leave_out entries ({"from": '2026-12-21T11:54'[, "to": ...]}, or the bare 'from'
@@ -77,6 +112,8 @@ def tally(v, left_out=()):
     h, ep, prev = Counter(), Counter(), {}
     for i, r in enumerate(v):
         dt = min(GAP, v[i + 1]["_t"] - r["_t"]) if i + 1 < len(v) else timedelta(minutes=15)
+        if end is not None:  # the last check's time never runs past the window's end (Pacific month end)
+            dt = max(timedelta(0), min(dt, end - r["_t"]))
         lv, txt = r.get("lv") or "unknown", " ".join(str(r.get(k) or "") for k in ("lb", "cx", "ch"))
         if i in out_i:
             lv = "closed_out"
@@ -97,6 +134,24 @@ def tally(v, left_out=()):
     return h, ep, shut
 
 
+def cc_breakdown(rows, v, idx, end):
+    """One California closure's checks -> hours per checkpoints() kind, and runs of checks with the same stored words
+    (from, to, n, kind, the checkpoint words, the chains answer, our label). Hours use tally()'s rule (to the next check, capped
+    at GAP and at the window's end)."""
+    h, runs = Counter(), []
+    for i, r in zip(idx, rows):
+        dt = min(GAP, v[i + 1]["_t"] - r["_t"]) if i + 1 < len(v) else timedelta(minutes=15)
+        dt = max(timedelta(0), min(dt, end - r["_t"]))
+        k = checkpoints(r)
+        h[k] += hrs(dt)
+        key = (k, str(r.get("road") or ""), str(r.get("cx") or ""), str(r.get("lb") or ""))
+        if runs and runs[-1]["key"] == key:
+            runs[-1]["z"], runs[-1]["n"] = r["_t"], runs[-1]["n"] + 1
+        else:
+            runs.append({"key": key, "kind": k, "road": key[1], "cx": key[2], "lb": key[3], "a": r["_t"], "z": r["_t"], "n": 1})
+    return {"h": {k: round(h[k], 1) for k in ("closed", "trucks", "rule", "none")}, "runs": runs}
+
+
 def unmatched(entries, closures):
     """config leave_out entries that name no closure in this month's data (closures: pass -> closure_runs()): they leave
     nothing out, so the report says so instead of silently counting the closure they meant (a mistyped minute)."""
@@ -107,8 +162,10 @@ def unmatched(entries, closures):
 def main():
     req = json.load(open(os.path.join(drift.ROOT, "ops", "month-request.json")))
     y, m = map(int, req["month"].split("-"))
-    a = date(y, m, 1)
-    z = min(date(y + m // 12, m % 12 + 1, 1) - timedelta(days=1), datetime.now(timezone.utc).date())
+    wa, wfull = month_window(y, m)
+    wz = min(wfull, datetime.now(timezone.utc).replace(second=0, microsecond=0))  # a run before the month ends counts to now;
+    # the Window line keeps the whole month, so the page's window_end() = min(Made, window end) says '(to <date>)' for it
+    a, z = wa.date(), (wz - timedelta(microseconds=1)).date()
     ds = [(a + timedelta(days=i)).isoformat() for i in range((z - a).days + 1)]
     drift.pull(ds)
     cfg = json.load(open(os.path.join(drift.ROOT, "config", "passes.json")))
@@ -120,10 +177,10 @@ def main():
     st, seen = defaultdict(list), set()
     for d in ds:
         for r in drift.rows(os.path.join(drift.HDIR, f"{d}.jsonl")):
-            if (r["t"], r.get("p")) not in seen:
+            if (r["t"], r.get("p")) not in seen and wa <= r["_t"] < wz:
                 seen.add((r["t"], r.get("p")))
                 st[r.get("p")].append(r)
-    span = hrs(datetime.combine(z + timedelta(days=1), datetime.min.time(), timezone.utc) - datetime.combine(a, datetime.min.time(), timezone.utc))
+    span = hrs(wz - wa)
     out, lbs, cxs, closures = {}, Counter(), Counter(), {}
     age_by_state = defaultdict(list)
     for p, v in st.items():
@@ -134,16 +191,19 @@ def main():
             up = drift.up_time(r)
             if up:
                 age_by_state[P.get(p, {}).get("state")].append(max(0, hrs(r["_t"] - up)))
-        h, ep, shut = tally(v, [x for x in OUT if x["pass"] == p])
+        h, ep, shut = tally(v, [x for x in OUT if x["pass"] == p], end=wz)
         closures[p] = shut
+        if P.get(p, {}).get("state") == "CA":
+            for x in shut:
+                x["cc"] = cc_breakdown([v[i] for i in x["i"]], v, x["i"], wz)
         out[p] = {"state": P.get(p, {}).get("state"), "name": P.get(p, {}).get("name"), "route": P.get(p, {}).get("route"), "checks": len(v),
                   "first": v[0]["t"], "hours": {k: round(x, 1) for k, x in h.items()}, "episodes": {k: ep[k] for k in ("closed", "closed_away", "closed_out", "chains", "must", "snowice")},
                   "closures": [{"from": x["a"].astimezone(timezone.utc).isoformat(), "last_seen": x["z"].astimezone(timezone.utc).isoformat(), "hours": round(hrs(x["z"] - x["a"]), 1), "said": x["w"],
-                                "away": x["away"], "left_out": x["out"]} for x in shut]}
+                                "away": x["away"], "left_out": x["out"], **({"checkpoints_h": x["cc"]["h"]} if x.get("cc") else {})} for x in shut]}
     # camera v report
     cam = {"by_state": defaultdict(Counter), "by_pass": defaultdict(Counter), "runs": Counter()}
     streak = defaultdict(list)
-    reads = [r for d in ds for r in drift.rows(os.path.join(drift.RDIR, f"{d}.jsonl"))]
+    reads = [r for d in ds for r in drift.rows(os.path.join(drift.RDIR, f"{d}.jsonl")) if wa <= r["_t"] < wz]
     reads.sort(key=lambda r: r["_t"])
     for r in reads:
         we, k = b.collapse_v2(r.get("s")), float(r.get("k") or 0)
@@ -186,7 +246,18 @@ def main():
         if x.get("to"):
             n = sum(rp.leave_out_hit(x, c["a"].astimezone(timezone.utc).isoformat()) for c in closures.get(x["pass"], []))
             L += ["", f"Left out by one config/reports.json window ({x['pass']} {x['from']} to {x['to']}): {n} closures."]
-    L += ["", f"Calendar hours in the window: {span:.0f}.", "", "## Age of the official report at each check (hours since its own update time)", "", "| state | checks with a time | median | 75% | 90% | over 6 h | over 12 h |", "|---|---:|---:|---:|---:|---:|---:|"]
+    cc_lines = [f"- {p} closure from {x['a']:%m-%d %H:%M}{' (left out)' if x['out'] else ''}: "
+                + "; ".join(f"{k} {hh:.1f} h" for k, hh in x["cc"]["h"].items() if hh) + "\n"
+                + "\n".join(f"  - {s['a']:%m-%d %H:%M} to {s['z']:%m-%d %H:%M} ({s['n']} checks): {s['kind']}; checkpoints: {s['road'] or '(none stored)'}; "
+                             f"chains answer: {s['cx']}; our label: {s['lb']}" for s in x["cc"]["runs"])
+                for p, sh in closures.items() for x in sh if x.get("cc")]
+    if cc_lines:  # evidence for splitting Donner's uncertain hours (Q47): what the checkpoint feed said beside each closed check
+        L += ["", "## California closures: what Caltrans's chain-control checkpoints said at each closed check (UTC)", "",
+              "closed = a checkpoint closed the road to all traffic; trucks = closed to trucks only; rule = chain controls or other "
+              "checkpoint words, no closure; none = no checkpoint words stored. Our label came from Caltrans's highway text.", ""] + cc_lines
+    L += ["", f"Window (UTC): {wa:%Y-%m-%dT%H:%MZ} to {wfull:%Y-%m-%dT%H:%MZ} (the calendar month in Pacific time; read UTC day files "
+          f"{ds[0]} to {ds[-1]}).",
+          "", f"Calendar hours in the window: {span:.0f}.", "", "## Age of the official report at each check (hours since its own update time)", "", "| state | checks with a time | median | 75% | 90% | over 6 h | over 12 h |", "|---|---:|---:|---:|---:|---:|---:|"]
     for s, v in sorted(age_by_state.items(), key=lambda q: str(q[0])):
         v.sort(); n = len(v)
         L.append(f"| {s} | {n} | {v[n//2]:.1f} | {v[n*3//4]:.1f} | {v[n*9//10]:.1f} | {sum(x > 6 for x in v)/n:.0%} | {sum(x > 12 for x in v)/n:.0%} |")

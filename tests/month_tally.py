@@ -107,5 +107,36 @@ ents = [{"pass": "a", "from": "2026-12-21T10:00", "why": "x"}, {"pass": "a", "fr
 miss = m.unmatched(ents, {"a": m.closure_runs(split)})
 check([x["why"] for x in miss] == ["y", "z"], f"unmatched names the mistyped minute and the pass with no data {miss}")
 
+# Pacific month (Claude in chat 2027-01-01): December = Dec 1 08:00Z to Jan 1 08:00Z; DST months use -07:00; 744 h.
+wa, wz = m.month_window(2026, 12)
+check((wa.isoformat(), wz.isoformat()) == ("2026-12-01T08:00:00+00:00", "2027-01-01T08:00:00+00:00"), f"December window {wa} {wz}")
+ja, jz = m.month_window(2026, 7)
+check((ja.isoformat(), jz.isoformat()) == ("2026-07-01T07:00:00+00:00", "2026-08-01T07:00:00+00:00"), f"July window (PDT) {ja} {jz}")
+check(round(m.hrs(wz - wa)) == 744, "744 calendar hours in December")
+edge = [{"_t": datetime(2026, 12, 1, 7, 59, tzinfo=timezone.utc)}, {"_t": datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)},
+        {"_t": datetime(2027, 1, 1, 7, 59, tzinfo=timezone.utc)}, {"_t": datetime(2027, 1, 1, 8, 0, tzinfo=timezone.utc)}]
+check([r["_t"].minute for r in m.in_window(edge, wa, wz)] == [0, 59], "window keeps its start, drops its end")
+# the last check's time never runs past the window's end (a check 10 min before the end counts 10 min, not 15 or 45)
+endv = rows((0, "closed", "Closed"), (20, "closed", "Closed"))
+hz, _, _ = m.tally(endv, end=T0 + timedelta(minutes=30))
+check(abs(hz["closed"] - 0.5) < 1e-9, f"end clip {dict(hz)}")
+hz2, _, _ = m.tally(endv)
+check(abs(hz2["closed"] - (20 + 15) / 60) < 1e-9, f"no end: old rule {dict(hz2)}")
+# what Caltrans's checkpoints said beside a closed check (the stored road words, not the highway text we misread)
+check(m.checkpoints({"road": "Closed to traffic. Chain controls R-2"}) == "closed", "checkpoint closed")
+check(m.checkpoints({"road": "Chains are required on all vehicles except 4WD with snow tires."}) == "rule", "chain rule, no closure")
+check(m.checkpoints({"road": "Highway closed to all trucks."}) == "trucks", "closed to trucks only")
+check(m.checkpoints({"road": ""}) == "none" and m.checkpoints({}) == "none", "no checkpoint words")
+# reviewer 2027-01-01: a truck that caused a full closure is not the class it is closed to; any full sentence wins
+for said in ("Closed to traffic due to an overturned truck.", "Closed to all vehicles due to a jackknifed tractor-semitrailer.",
+             "Closed to traffic, trucks are being turned around.", "Closed to all trucks. Closed to traffic."):
+    check(m.checkpoints({"road": said}) == "closed", f"full closure: {said}")
+check(m.checkpoints({"road": "Closed to all tractor-semitrailer combinations. Chain controls R-2"}) == "trucks", "trucks only beside R-2")
+ccv = rows((0, "closed", "I-80 closed"), (15, "closed", "I-80 closed"), (30, "closed", "I-80 closed"), (45, "clear", "Open"))
+ccv[0]["road"], ccv[1]["road"], ccv[2]["road"] = "Chain controls R-2", "Chain controls R-2", "Closed to traffic."
+br = m.cc_breakdown(ccv[:3], ccv, [0, 1, 2], T0 + timedelta(hours=5))
+check(br["h"] == {"closed": 0.2, "trucks": 0.0, "rule": 0.5, "none": 0.0} and [x["n"] for x in br["runs"]] == [2, 1],
+      f"breakdown {br['h']} {[x['n'] for x in br['runs']]}")
+
 print("month_tally:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)

@@ -65,13 +65,16 @@ def leave_out_hit(x, start):
 
 def md_meta(md_text):
     """Window, calendar hours and report age by state from month_report.py's .md (its own output, not typed)."""
-    out = {"days": None, "calendar_h": None, "made": None, "age": {}}
+    out = {"days": None, "calendar_h": None, "made": None, "age": {}, "window": None}
     m = re.search(r"Made (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})Z by scripts/month_report", md_text)
     if m:
         out["made"] = f"{m.group(1)}T{m.group(2)}:00+00:00"
     m = re.search(r"by scripts/month_report\.py, (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2}) \(UTC days\)", md_text)
     if m:
         out["days"] = (m.group(1), m.group(2))
+    m = re.search(r"Window \(UTC\): (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z to (\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z", md_text)
+    if m:  # since 2027-01-01 the month is counted in Pacific time: Dec 1 08:00Z to Jan 1 08:00Z
+        out["window"] = (m.group(1) + ":00+00:00", m.group(2) + ":00+00:00")
     m = re.search(r"Calendar hours in the window: (\d+)", md_text)
     if m:
         out["calendar_h"] = int(m.group(1))
@@ -86,8 +89,10 @@ def md_meta(md_text):
 
 def window_end(meta):
     """The window ends when the .md was made, or at the end of its last UTC day if made later (the final whole-month run).
-    month_report.py's 'Calendar hours' count the whole last day, which overstates what a mid-day run could see."""
-    d1 = datetime.fromisoformat(meta["days"][1] + "T00:00:00+00:00") + timedelta(days=1)
+    month_report.py's 'Calendar hours' count the whole last day, which overstates what a mid-day run could see.
+    A file with a 'Window (UTC)' line (the Pacific month) ends at that window's end."""
+    d1 = (datetime.fromisoformat(meta["window"][1]) if meta.get("window")
+          else datetime.fromisoformat(meta["days"][1] + "T00:00:00+00:00") + timedelta(days=1))
     made = datetime.fromisoformat(meta["made"]) if meta.get("made") else d1
     return min(made, d1)
 
@@ -331,11 +336,12 @@ def page_body(cfg, f, state_names, crumbs_html):
     st_words = names_join([state_names[s] for s in f["states"]])
     days, cal = f["meta"]["days"], None
     if days:
-        d0 = datetime.fromisoformat(days[0] + "T00:00:00+00:00")
+        win = f["meta"].get("window")
+        d0 = datetime.fromisoformat(win[0] if win else days[0] + "T00:00:00+00:00")
         end = window_end(f["meta"])
         cal = round((end - d0).total_seconds() / 3600)
-        last = datetime.fromisoformat(days[1] + "T00:00:00+00:00") + timedelta(days=1)
-        # UTC days, said in Pacific time: December 1 UTC starts Nov 30, 4:00 PM Pacific (reviewer 2026-12-30)
+        last = datetime.fromisoformat(win[1]) if win else datetime.fromisoformat(days[1] + "T00:00:00+00:00") + timedelta(days=1)
+        # said in Pacific time: an old file's UTC days start Nov 30, 4:00 PM Pacific; a 'Window' file's month starts Dec 1, 12:00 AM
         window = f"from {pt_time(d0.isoformat())} to {pt_time(end.isoformat())} Pacific"
         upto = "" if end == last else f" (to {pt_time(end.isoformat()).split(',')[0]})"
     else:
