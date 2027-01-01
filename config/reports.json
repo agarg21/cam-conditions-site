@@ -1,5 +1,5 @@
 {
- "_note": "Q47 Reports section (OWNER D65). Built only with CN_REPORTS=1 (scripts/reports_page.py). Figures come from 'data' and the .md beside it; leave_out = closures not shown, each with its reason (matched by pass and 'from', the closure's first check as a full UTC minute like 2026-12-21T11:54; optional 'to', also a full minute, leaves out every closure of that pass starting from 'from' to 'to'; reports_page.leave_out_hit()). settled = closures once listed in leave_out whose place is now settled from the agency's own words (kept, counted). unsure: true = the left-out hours may hold real closure hours, so a 'longest' claim they could overturn says 'of the closures we could confirm'.",
+ "_note": "Q47 Reports section (OWNER D65). Built only with CN_REPORTS=1 (scripts/reports_page.py). Figures come from 'data' and the .md beside it; leave_out = closures not shown, each with its reason (matched by pass and 'from', the closure's first check as a full UTC minute like 2026-12-21T11:54; optional 'to', also a full minute, leaves out every closure of that pass starting from 'from' to 'to'; reports_page.leave_out_hit()). settled = closures once listed in leave_out whose place is now settled from the agency's own words (kept, counted). unsure: true (none since 2027-01-01: Donner's Dec 30 hours settled from Caltrans's checkpoint words) = the left-out hours may hold real closure hours, so a 'longest' claim they could overturn says 'of the closures we could confirm'.",
  "month": "2026-12",
  "slug": "mountain-passes-december-2026",
  "data": "docs/research/month-2026-12.json",
@@ -32,8 +32,8 @@
   {
    "pass": "donner-pass",
    "from": "2026-12-30T01:44",
-   "why": "until a Dec 31 fix our pages read Caltrans’s ‘closed eastbound/westbound to’ truck rules as I-80 closed, and a news report citing Caltrans’s early Dec 30 report had cars open under chain controls with trucks closed; these 26 hours may also hold real full closures we can’t separate, so none are counted",
-   "unsure": true
+   "why": "our pages read Caltrans’s truck-only closures as I-80 closed (fixed Dec 31); at all 128 checks Caltrans’s own checkpoints showed chain controls for cars, never ‘Closed to traffic’ as in the two full closures we confirmed",
+   "evidence": "docs/research/month-2026-12.md, 'California closures: what Caltrans's chain-control checkpoints said' (run 2027-01-01 14:24Z)"
   },
   {
    "pass": "donner-pass",

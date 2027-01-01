@@ -280,9 +280,12 @@ _cfg2 = dict(_cfg, leave_out=[dict(_cfg["leave_out"][0], unsure=False)])
 _f2 = r.figures({"a": _mk(_a), "b": _mk(_b)}, _cfg2, "", _names)
 check(_f2["most_sure"] and _f2["longest_sure"], "a known misread (not unsure) leaves the winner sure")
 _real = r.render(_names, lambda xs: "")
-check("Of the closures we could confirm, " in _real[4] and "closure we could confirm was" in _real[4]
-      and "26 hours from Dec 29, 5:44 PM are uncertain" in _real[4] and "closed the longest of the closures we could confirm" in _real[6],
-      "December page and /reports/ qualify Echo Summit as the longest confirmed closure")
+# 2027-01-01: Donner's Dec 29-30 hours settled from Caltrans's checkpoint words (trucks only), so nothing is 'unsure' any more:
+# the real page says plainly that Echo Summit was closed the longest, and names the checkpoint evidence in the left-out fold
+check("could confirm" not in _real[4] and "uncertain" not in _real[4] and "could confirm" not in _real[6]
+      and 'echo-summit/">Echo Summit</a> was closed the longest in December' in _real[4] and "never ‘Closed to traffic’" in _real[4]
+      and "from Dec 1, 12:00 AM to Jan 1, 12:00 AM Pacific" in _real[4],
+      "December page: Echo Summit closed the longest, no 'uncertain' wording, Pacific calendar month")
 
 print("reports_hidden:", "all right" if not bad else f"{bad} wrong")
 sys.exit(1 if bad else 0)
