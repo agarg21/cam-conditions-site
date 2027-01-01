@@ -8506,6 +8506,21 @@ def top_shows(alerts, r):
 ROAD_TOP_MAX, ROAD_ALERTS_OPEN = 3, 6  # alerts in a road page's verdict; with more alerts than this, road work is folded
 
 
+def patches_only(worst_segs):
+    """True when every snow-coloured report on a road puts snow or ice on only part of it ('Packed Snow Patches', 'Icy Patches',
+    'Spots of ice'): the road page's headline is then SNOW_IN_PLACES, as on the pass pages (in_places()), not 'Snow or ice on the
+    road' (I-90 Montana 2027-01-01 said that over 6 sections that were all patches). Every published word counts (kind and cond:
+    MDT's and NDDOT's kind is only the top word, Idaho 511's leaves out a special condition when the surface already sets the colour),
+    so not when any of them names a chain rule, harsh words ('Travel Not Advised') or snow on all of the road ('Icy Patches; Slush',
+    Idaho 511's 'Drifting Snow')."""
+    def words(s):
+        return "; ".join(x for x in (s.get("kind"), s.get("cond")) if x)
+    return bool(worst_segs) and all(
+        not s.get("chains") and snow_spread(words(s)) == "In places" and not HARSH_WORDS.search(words(s))
+        and not re.search(r"\bchains?\b|\btraction (?:tires|devices)\b|\br-[123]\b", words(s), re.I)
+        for s in worst_segs)
+
+
 def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late=None, late_alerts=None):
     """A report-list road page (Q20a): every official report on the route, wording as published, plus the agency's cameras
     along it. ODOT TripCheck road & weather reports (/roads/i-84-oregon/; "order": west-east for US 26, south-north for
@@ -8520,6 +8535,8 @@ def build_report_corridor(c, segs, cams, fetched, alerts=(), manifest=None, late
     worst = min((s["lv"] for s in segs), key=order.index) if segs else "unknown"
     kinds = list(dict.fromkeys(s["kind"] for s in segs if s["lv"] == worst))
     label = kinds[0] if len(kinds) == 1 and worst != "unknown" else LEVELS[worst][1]
+    if worst == "snowice" and len(kinds) > 1 and patches_only([s for s in segs if s["lv"] == worst]):
+        label = SNOW_IN_PLACES  # MDT 'Packed Snow Patches' + 'Icy Patches' read 'Snow or ice on the road' (I-90 Montana 2027-01-01)
     if worst == "closed" and all(hot_rank(s) == 1 for s in segs if s["lv"] == "closed"):
         label = "No travel advised"  # NDDOT: not a closure, so never call it one
     elif worst == "closed" and label == "Closed":
