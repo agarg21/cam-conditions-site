@@ -170,5 +170,21 @@ check(a._ROUTE_WORD["I-40"].search("Interstate 40 closed at Flagstaff") and not 
       "Interstate 40; I-40 BUSINESS is not I-40")
 check(a.way_word("SB") == "southbound" and a.way_word("Northbound") == "northbound", "NB/SB and Northbound")
 check(a._num("51.8") == 51.8 and a._num("28 °F") == 28.0 and a._num("") is None and a._num("n/a") is None, "temperatures sent as text")
+# ADOT leaves a space before a full stop ('from MP 269 to MP 271 . Width Restriction: 16ft  12/28/2026', live 2027-01-01):
+# shown without it, in the list and in the status box; ADOT's words and decimals ('MP 271.5', '.5 mile') unchanged
+sp = {"desc": "Construction work on I-40 Eastbound from MP 269 to MP 271 . Width Restriction: 16ft  12/28/2026 5:00 AM to 1/29/2027 6:00 PM",
+      "kind": "work"}
+check(b.az_said(sp) == "Construction work on I-40 Eastbound from MP 269 to MP 271. Width Restriction: 16ft 12/28/2026 5:00 AM to 1/29/2027 6:00 PM",
+      f"space before ADOT's full stop: {b.az_said(sp)}")
+check(b.az_said({"desc": "Right lane closed at MP 271.5 , then .5 mile of work ."}) == "Right lane closed at MP 271.5, then .5 mile of work.",
+      "decimals kept, comma and end stop tidied")
+check(b.az_said({"sub": "Crash", "way_words": "eastbound"}) == "Crash eastbound" and b.az_said({}) == "ADOT event", "no sentence")
+check(" . " not in b.az_event_li(dict(sp, t_start=None, t_end=None, t_upd=None), b.az511.AZ_TZ, NOW), "list row tidied")
+sb = a.road({"n": 2200, "events": [{"id": 9, "route": "I-40", "way": "East", "desc": sp["desc"], "type": "accidentsAndIncidents",
+                                     "sub": "Crash", "full": False, "start": ts(timedelta(hours=-1)), "end": ts(timedelta(hours=2)),
+                                     "updated": ts(timedelta(minutes=-5)), "lat": 35.2, "lon": -111.2}]}, None, None, NOW, I40)
+pb, *_ = b.az_road_page(I40, sb, [], NOW, {"cams": []})
+check("MP 271. Width" in pb and "MP 271 . Width" not in pb, "status box and list show ADOT's sentence tidied")
+check(b.az_said({"desc": "Ratio 3 : 1 ."}) == "Ratio 3 : 1.", "a spaced colon is left as ADOT wrote it")
 print(f"az511: {bad} wrong" if bad else "az511: all right")
 sys.exit(1 if bad else 0)

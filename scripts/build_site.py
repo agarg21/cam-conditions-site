@@ -2565,9 +2565,16 @@ def ohgo_road_page(c, sw, cams, fetched, manifest):
 AZ_LINK, AZ_SITE = "https://az511.com/", "az511.com"
 
 
+def az_said(r):
+    """ADOT's sentence for one event as shown: its words unchanged, only the space ADOT leaves before . , ; ! or ?
+    dropped ('from MP 269 to MP 271 . Width Restriction', live 2027-01-01) and runs of spaces made one."""
+    said = r.get("desc") or " ".join(x for x in (r.get("sub"), r.get("way_words")) if x) or "ADOT event"
+    return re.sub(r"\s+([.,;!?])(?=\s|$)", r"\1", " ".join(said.split()))
+
+
 def az_event_li(r, tz, now):
     """One ADOT event in ADOT's own sentence, with its direction when the sentence lacks it, and ADOT's update time."""
-    said = r.get("desc") or " ".join(x for x in (r.get("sub"), r.get("way_words")) if x) or "ADOT event"
+    said = az_said(r)
     tag = {"closed": "Closed", "ramp": "Ramp closed", "crash": "Crash", "incident": "Incident", "work": "Road work",
            "hours": "Closure at set hours"}.get(r["kind"], "")
     when = []
@@ -2681,7 +2688,7 @@ def az_road_page(c, sw, cams, fetched, manifest):
         try:
             n_top, n_st = len(top_rows), len((sw or {}).get("stations") or [])
             if top_rows:  # review 2026-12-29: where the closure or crash is, in ADOT's sentence, in the box
-                box_list = ('<ul class="checklist">' + "".join(f'<li>ADOT: “{e(r.get("desc") or " ".join(x for x in (r.get("sub"), r.get("way_words")) if x) or "ADOT event")}”</li>' for r in top_rows[:2])
+                box_list = ('<ul class="checklist">' + "".join(f'<li>ADOT: “{e(az_said(r))}”</li>' for r in top_rows[:2])
                             + (f'<li><a href="#alerts">{n_top - 2} more</a> in ADOT’s list below</li>' if n_top > 2 else "") + "</ul>")
                 verdict = verdict.replace('<p class="verdict__meta">', box_list + '<p class="verdict__meta">', 1)
             body = simple_road_body(
