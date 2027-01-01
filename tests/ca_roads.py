@@ -505,7 +505,9 @@ def lane(road, near="near Emerald Bay", rank=0):
 lanes = {"now": [lane("SR 89")], "ok": True}
 hw4 = {"shut": [{"hwy": h, "way": "", "said": "Is closed from A to B"} for h in ("US 50", "SR 89", "SR 267", "I 80")]}
 check("area: lane list + 3 more roads", b.area_shut_label(lanes, hw4), "4 roads closed in places")
-check("area: same road in both keeps the lane list's place", b.area_shut_label(lanes, {"shut": [hw4["shut"][1]]}), "SR 89 closed near Emerald Bay")
+check("area: same road in both, a stretch without the lane list's place", b.area_shut_label(lanes, {"shut": [hw4["shut"][1]]}), "SR 89 closed in places")
+check("area: same road in both, no stretch, keeps the lane list's place", b.area_shut_label(lanes, {"shut": [dict(hw4["shut"][1], said="Is closed at Emerald Bay")]}),
+      "SR 89 closed near Emerald Bay")
 check("area: one more road, each in its own words", b.area_shut_label(lanes, {"shut": [hw4["shut"][3]]}), "SR 89 closed near Emerald Bay; I-80 closed, A to B")
 # Lake Tahoe 2026-12-31 8:09 PM: 'SR 89 and I-80 closed in places' while I-80 was shut from Colfax to the Nevada State line
 TAHOE = {"shut": [{"hwy": "I 80", "way": "", "said": "Is closed from Colfax (Placer Co) to the Nevada State line at 1332 hrs on 12/31/26 - Due to spinouts - "
@@ -581,9 +583,40 @@ eb = dict(lane("I-80", "near Kingvale"), dirs=["eastbound"])
 check("area: lane eastbound, highway text westbound", b.area_shut_label({"now": [eb], "ok": True},
       {"shut": [{"hwy": "I 80", "way": "", "said": "Westbound I-80 is closed from Colfax to Truckee"}]}), "I-80 closed in places")
 check("area: lane eastbound, highway text eastbound", b.area_shut_label({"now": [eb], "ok": True},
-      {"shut": [{"hwy": "I 80", "way": "eastbound", "said": "Is closed from Colfax to Truckee"}]}), "I-80 closed eastbound near Kingvale")
+      {"shut": [{"hwy": "I 80", "way": "eastbound", "said": "Is closed near Kingvale"}]}), "I-80 closed eastbound near Kingvale")
+check("area: lane eastbound, highway text eastbound stretch without it", b.area_shut_label({"now": [eb], "ok": True},
+      {"shut": [{"hwy": "I 80", "way": "eastbound", "said": "Is closed from Colfax to Truckee"}]}), "I-80 closed in places")
 check("area: lane both ways = highway text without a direction", b.area_shut_label(
-    {"now": [dict(lane("SR 89"), dirs=["northbound", "southbound"])], "ok": True}, {"shut": [hw4["shut"][1]]}), "SR 89 closed near Emerald Bay")
+    {"now": [dict(lane("SR 89"), dirs=["northbound", "southbound"])], "ok": True}, {"shut": [dict(hw4["shut"][1], said="Is closed at Emerald Bay")]}),
+      "SR 89 closed near Emerald Bay")
+# Highway 89 2027-01-01 05:20Z: 'SR 89 closed near Emerald Bay' while Lake Tahoe, from the same two rows, read 'SR 89 closed, Emerald
+# Bay to Bliss Park': one road named by both sources takes Caltrans's stretch when the lane list's place is in its words, as two roads do
+check("one road: Caltrans's stretch with the lane place in it", b.area_shut_label(lanes, {"shut": [TAHOE["shut"][1]]}),
+      "SR 89 closed, Emerald Bay to Bliss Park")
+check("one road: both ways = stretch", b.area_shut_label({"now": [dict(lane("SR 89"), dirs=["northbound", "southbound"])], "ok": True},
+      {"shut": [TAHOE["shut"][1]]}), "SR 89 closed, Emerald Bay to Bliss Park")
+check("one road: lane point at one end of the stretch", b.area_shut_label({"now": [lane("I-80", "near Kingvale")], "ok": True},
+      {"shut": [dict(TAHOE["shut"][0], said="Is closed from Kingvale to the Nevada State line - Due to snow")]}), "I-80 closed, Kingvale to the Nevada State line")
+check("one road: one way in both keeps it", b.area_shut_label({"now": [eb], "ok": True},
+      {"shut": [{"hwy": "I 80", "way": "eastbound", "said": "Is closed from Kingvale to Truckee"}]}), "I-80 closed eastbound, Kingvale to Truckee")
+check("one road: lane place not in the stretch never stands for it", b.area_shut_label({"now": [lane("I-80", "near Kingvale")], "ok": True},
+      {"shut": [TAHOE["shut"][0]]}), "I-80 closed in places")
+check("one road: highway text without a stretch keeps the lane list", b.area_shut_label(lanes,
+      {"shut": [dict(TAHOE["shut"][1], said="Is closed at Emerald Bay (El Dorado Co) - Due to snow")]}), "SR 89 closed near Emerald Bay")
+check("one road: 2 lane spots, 1 stretch keeps the lane list", b.area_shut_label({"now": [lane("SR 89"), lane("SR 89", "near Bliss Park")], "ok": True},
+      {"shut": [TAHOE["shut"][1]]}), "SR 89 closed in 2 places")
+check("one road: a long stretch is not cut to 'in places'", b.area_shut_label({"now": [lane("SR 89", "near Emerald Bay")], "ok": True},
+      {"shut": [dict(TAHOE["shut"][1], said="Is closed from Emerald Bay to the far north end of D. L. Bliss State Park near Rubicon Point (El Dorado Co) - Due to snow")]}),
+      "SR 89 closed, Emerald Bay to the far north end of D. L. Bliss State Park near Rubicon Point")
+check("one road: lane row without a place beside a stretch", b.area_shut_label({"now": [lane("SR 89", "")], "ok": True}, {"shut": [TAHOE["shut"][1]]}),
+      "SR 89 closed in places")
+check("one road: lane place only in Caltrans's reason, not its stretch", b.area_shut_label({"now": [lane("SR 89", "near Tahoma")], "ok": True},
+      {"shut": [dict(TAHOE["shut"][1], said="Is closed from Emerald Bay to Bliss Park - Traffic is being turned around at Tahoma")]}), "SR 89 closed in places")
+check("two roads: lane place only in Caltrans's reason", b.area_shut_label({"now": [lane("SR 89", "near Tahoma")], "ok": True},
+      {"shut": [dict(TAHOE["shut"][1], said="Is closed from Emerald Bay to Bliss Park - Traffic is being turned around at Tahoma"), TAHOE["shut"][0]]}),
+      "SR 89 and I-80 closed in places")
+check("one road: two lane rows at one place", b.area_shut_label({"now": [lane("SR 89"), lane("SR 89")], "ok": True}, {"shut": [TAHOE["shut"][1]]}),
+      "SR 89 closed, Emerald Bay to Bliss Park")
 for said, want in [("Is closed from Kyburz to Strawberry at 1140 hrs on 12/31/26, 2 mi east of Kyburz", True),
                    ("Is closed from A to B at 1140 hrs on 12/31/26 - 2 hour delays expected", True),
                    ("Is closed from A to B at 2200 hrs on 12/30/26 - 12/31/26", False)]:
