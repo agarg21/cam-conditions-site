@@ -101,6 +101,41 @@ def inside(r, road, km):
     return False
 
 
+def said_mps(msg, route):
+    """UDOT's own mileposts for the pass's route in an event's sentence: 'SR-210 MP 4 - 13' -> (4.0, 13.0), 'US-40 at MP 34' ->
+    (34.0, 34.0), or None. The row's map point is only where the stretch starts: Little Cottonwood 2026-12-31 20:02 MST, 'Traction
+    Devices Required [For All Vehicles] SR-210 MP 4 - 13' sat at MP 4, 8 mi below Alta, and the page said 'Do I need chains? Unknown'."""
+    got = re.match(r"([A-Z]+)\s*-?\s*(\d+)", route or "")
+    if not got:
+        return None
+    kind, num = got.groups()
+    kind = {"I": r"(?:I|Interstate)", "US": r"(?:US|U\.S\.)", "SR": r"(?:SR|State Route)"}.get(kind, kind)
+    # no other route between ('SR-210 at SR-209 MP 12' is SR 209's milepost) and no lane count after ('MP 145 - 2 Lanes Blocked')
+    gap = r"(?:(?!\b(?:I|US|SR|State Route)[- ]?\d)[^.;()]){0,20}?"
+    m = re.search(rf"\b{kind}[- ]?{num}\b(?![.\d]){gap}\bM[MP]\s*(\d+(?:\.\d+)?)"
+                  rf"(?:\s*(?:-|\u2013|to)\s*(?:M[MP]\s*)?(\d+(?:\.\d+)?)\b(?!\.?\d)(?!\s*(?:(?:left|right|center|middle|inside|outside|shoulder)\s+)?lanes?\b))?", msg or "", re.I)
+    if not m:
+        return None
+    a, b = float(m[1]), float(m[2] or m[1])
+    return (min(a, b), max(a, b))
+
+
+def mp_where(m, top, sides):
+    """Where a row placed by its own mileposts is, from the summit camera's milepost (the page's 'at the summit'); the side as on the
+    camera captions (build_site.mp_words(): a lower milepost is on sides[0])."""
+    a, b = m
+    if a < b and a <= top <= b:
+        return f"mileposts {a:g} to {b:g}, over the summit at MP {top:g}"
+    end = b if b < top else a
+    d = end - top
+    if abs(d) <= 0.5 and a == b:
+        return f"at the summit, milepost {a:g}"
+    far = f"{abs(d):.1f} mi {sides[0] if d < 0 else sides[1]} of the summit"
+    if a == b:
+        return f"milepost {a:g}, {far}"
+    return f"mileposts {a:g} to {b:g}, {'ending' if b < top else 'starting'} {far}"
+
+
 def on_pass(p, data, now, road, km, tz):
     """id_events.on_pass() for one Utah pass (config udot_events: from, to, sides, anchor, names)."""
     mine = [dict(r, RoadwayName=p["route"], Description=r.get("Description") or r.get("EventCategory") or "")
@@ -115,4 +150,18 @@ def on_pass(p, data, now, road, km, tz):
             r["cat"] = cats[r["msg"]][:1].upper() + cats[r["msg"]][1:].lower()
     spec = p["udot_events"]
     got = id_events.on_pass(dict(p, idaho_road=spec), found, road, now, km, lambda a, b: True)
-    return dict(got, dot="UDOT", name=spec.get("anchor") or got["name"])
+    # the summit camera's milepost (the page's 'at the summit', build_site.mp_words()), for events placed by their own mileposts
+    cams, lead = p.get("cams") or [], (p.get("webcam") or {}).get("lead", 0)
+    top = cams[lead].get("mp") if lead < len(cams) else None
+    # a row UDOT maps at the start of its stretch whose own mileposts take in the summit (Little Cottonwood 2026-12-31 20:02 MST:
+    # 'Traction Devices Required [For All Vehicles] SR-210 MP 4 - 13' at MP 4 read '8 mi west of Alta' and 'Do I need chains?
+    # Unknown'): said_mp marks it for build_site.alert_chains(), said_where words it for wa_alerts.where() everywhere on the page.
+    # Closures keep their map placement (the "open?" answer reads it).
+    sides = tuple((p.get("webcam") or {}).get("sides") or got["sides"])
+    for r in got["rows"] if top is not None else []:
+        a, b = r["mp"]
+        if r["closed"] or (a - got["ref"] <= 1 and b - got["ref"] >= -1) or not (said := said_mps(r["msg"], p["route"])):
+            continue
+        if said[0] - 1 <= top <= said[1] + 1:
+            r.update(said_mp=said, said_where=mp_where(said, top, sides))
+    return dict(got, dot="UDOT", name=spec.get("anchor") or got["name"], summit_mp=top)

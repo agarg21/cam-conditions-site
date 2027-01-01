@@ -371,6 +371,8 @@ def where(r, found):
     """'at the summit', 'over the summit', 'around Lebec', '22 mi east of the summit'."""
     if r.get("place"):  # filed under the road this one joins (or_incidents.on_pass)
         return r["place"]
+    if r.get("said_where"):  # UDOT: placed by its own mileposts, not its map point (ut_events.on_pass)
+        return r["said_where"]
     a, b = r.get("reach") or r["mp"]  # "mp" can be cut to our stretch of the road (or_incidents.on_pass)
     lo, hi = a - found["ref"], b - found["ref"]
     past = r.get("past") or ("", "")  # Idaho 511 (id_events.on_pass): the place at the end of our stretch it runs on past

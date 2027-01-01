@@ -83,7 +83,7 @@ check("both: strictest", a, "Traction devices required")
 check("both: both quoted", ALL in d and SEMI in d, True)
 
 # only further down the canyon: not the summit's rule -> Unknown as before
-far = no_report([event(SEMI, *WEST9, way="EB")])
+far = no_report([event(SEMI.replace("MP 27-35", "MP 18-26"), *WEST9, way="EB")])
 check("9 mi west is on the page's list", [r["mp"] for r in far.alerts["rows"]], [(-8.4, -8.4)])
 check("9 mi west only", chains(far)[0], "Unknown")
 # an event that is no chain rule (road work, a crash) -> Unknown
@@ -118,6 +118,61 @@ nl = b.NotLoaded()
 nl.alerts = found([event(ALL, *TOP)])
 a, d = chains(nl)
 check("not loaded, event list loaded", (a, d.startswith("UDOT\u2019s road report did not load, but its event list")), ("Traction devices required", True))
+
+# UDOT places a rule's row at the start of its stretch; its own mileposts decide whether it takes in the summit camera.
+# Little Cottonwood 2026-12-31 20:02 MST: 'SR-210 MP 4 - 13' sat at MP 4 ('8 mi west of Alta'), the page said 'Unknown'.
+LCC = P["little-cottonwood-canyon"]
+LCC_MSG = "Road Restrictions, Traction Devices Required [For All Vehicles] SR-210 MP 4 - 13 (Little Cottonwood Canyon). No Lanes Blocked"
+MOUTH = tuple(ROADS["little-cottonwood-canyon"][0][1:])  # the canyon mouth, 7.6 mi west of Alta
+
+
+def lcc(msg, where=MOUTH, **more):
+    st = b.NoReport()
+    st.alerts = dict(u.on_pass(LCC, u.slim([event(msg, *where, way="EB", RoadwayName="SR-210", **more)]), NOW,
+                               ROADS["little-cottonwood-canyon"], b.km, TZ), t=NOW, tz=TZ)
+    return st
+
+
+st_l = lcc(LCC_MSG)
+check("LCC row is on the page at the mouth", [r["mp"][1] <= -7 for r in st_l.alerts["rows"]], [True])
+a, d = chains(st_l)
+check("LCC: mileposts 4 to 13 take in Alta (MP 12.16)", a, "Traction devices required (eastbound)")
+check("LCC: detail says the mileposts, not '8 mi west'", ("(eastbound, mileposts 4 to 13, over the summit at MP 12.16, updated" in d, "mi west of Alta" in d), (True, False))
+# the same words wherever the page places the row (top line, alert list): wa_alerts.where()
+check("LCC: where() everywhere", [b.wa_alerts.where(r, st_l.alerts) for r in st_l.alerts["rows"]], ["mileposts 4 to 13, over the summit at MP 12.16"])
+check("LCC: alert_meta", b.alert_meta(st_l.alerts["rows"][0], st_l.alerts).startswith("eastbound, mileposts 4 to 13, over the summit"), True)
+check("LCC: quote kept", LCC_MSG in d, True)
+check("LCC: history keeps Unknown", {q: a for q, a, _ in b.answers(st_l, "unknown", "UT")[0]}["Chains?"], "Unknown")
+# mileposts short of the summit camera (more than a mile): no answer
+check("LCC: MP 4 - 10 stops short of Alta", chains(lcc(LCC_MSG.replace("MP 4 - 13", "MP 4 - 10")))[0], "Unknown")
+short = lcc(LCC_MSG.replace("MP 4 - 13", "MP 4 - 11.2"))
+check("LCC: MP 4 - 11.2 within a mile of Alta", chains(short)[0], "Traction devices required (eastbound)")
+check("LCC: MP 4 - 11.2 says where it ends", b.wa_alerts.where(short.alerts["rows"][0], short.alerts), "mileposts 4 to 11.2, ending 1.0 mi west of the summit")
+check("mp_where single / past", [u.mp_where(m, 12.16, ("west", "east")) for m in [(12.0, 12.0), (13.0, 13.0), (12.9, 20.0)]],
+      ["at the summit, milepost 12", "milepost 13, 0.8 mi east of the summit", "mileposts 12.9 to 20, starting 0.7 mi east of the summit"])
+# a crash mapped at the mouth whose mileposts are far from Alta keeps its map place
+far_crash = lcc("Crash, EB SR-210 at MP 5. No Lanes Blocked", kind="accidentsAndIncidents")
+check("LCC: crash at MP 5 keeps '8 mi west'", "mi west of Alta" in b.wa_alerts.where(far_crash.alerts["rows"][0], far_crash.alerts), True)
+# mileposts of another route in the sentence: not this pass's
+check("LCC: another route's mileposts", chains(lcc(LCC_MSG.replace("SR-210 MP 4 - 13", "SR-190 MP 4 - 13")))[0], "Unknown")
+# no mileposts in the sentence: the map point decides, as before
+check("LCC: no mileposts, point at the mouth", chains(lcc(LCC_MSG.replace(" SR-210 MP 4 - 13", "")))[0], "Unknown")
+# a closure with mileposts over the summit stays the "open?" answer's, and a planned one is left out
+check("LCC: full closure", chains(lcc(LCC_MSG, kind="closures", full=True))[0], "Unknown")
+check("LCC: not started yet", chains(lcc(LCC_MSG, start_h=5))[0], "Unknown")
+check("LCC: old", chains(lcc(LCC_MSG, hours=60))[0], "Unknown")
+check("said_mps", [u.said_mps(m, r) for m, r in [(LCC_MSG, "SR 210"), ("Crash, WB US-189 at MP 18 (Wasatch County)", "US 189"),
+                                                 ("Traction devices required SR-2100 MP 4 - 13", "SR 210"), ("EB I-80 MP 129.5 to 145", "I-80"),
+                                                 ("Traction devices required on US-40", "US 40"),
+                                                 ("Traction Devices Required I-80 EB MP 145 - 2 Lanes Blocked", "I-80"),
+                                                 ("Traction Devices Required SR-210 at SR-209 MP 12", "SR 210"),
+                                                 ("Traction Devices Required SR-210 Both Directions MP 4 \u2013 13", "SR 210"),
+                                                 ("SR-210 MP 4 to MP 13", "SR 210"),
+                                                 ("Traction Devices Required SR-210 MP 4 - 13. No Lanes Blocked", "SR 210"),
+                                                 ("Traction Devices Required I-80 EB MP 145 - 2 Left Lanes Blocked", "I-80"),
+                                                 ("Traction Devices Required SR-210 MP 4 - 13 No Lanes Blocked", "SR 210")]],
+      [(4.0, 13.0), (18.0, 18.0), None, (129.5, 145.0), None, (145.0, 145.0), None, (4.0, 13.0), (4.0, 13.0), (4.0, 13.0), (145.0, 145.0), (4.0, 13.0)])
+check("summit_mp from the lead camera", (st_l.alerts["summit_mp"], found([event(ALL, *TOP)])["summit_mp"]), (12.16, 34.21))
 
 # the page: the full answers block says it; the stored history keeps 'Unknown' (no board change note)
 html = b.verdict(st, "unknown", "UT", TZ, "Daniels Summit")

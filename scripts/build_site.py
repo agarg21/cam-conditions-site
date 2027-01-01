@@ -5691,13 +5691,16 @@ def alert_chains(found):
     or None. Daniels Summit 2026-12-31 18:04 MST: UDOT's road report was past UDOT_MAX_AGE, so 'Do I need chains?' said 'Unknown'
     while UDOT's event list, checked that minute, had 'Road Restrictions, Traction Devices Required [All Vehicles] Both Directions
     US-40 MP 27-35' at the summit. Only events now (not old, later or planned), not closures (the "open?" answer has those), whose
-    stretch reaches within a mile of the summit (wa_alerts.where()'s 'at/over/around'); the strictest rule of them, as for a report."""
+    stretch reaches within a mile of the summit (wa_alerts.where()'s 'at/over/around'), by its map points or, for UDOT, by the
+    mileposts in its own sentence (said_mp); the strictest rule of them, as for a report."""
     rows = []
     for r in (found or {}).get("rows", []):
         if r.get("old") or r.get("later") or r.get("planned") or r.get("closed") or r.get("place"):
             continue
         a, b = r.get("reach") or r.get("mp") or (None, None)
-        if a is None or not (a - found["ref"] <= 1 and b - found["ref"] >= -1):
+        # UDOT: or its sentence's own mileposts take in the summit camera's (ut_events.on_pass said_mp: 'SR-210 MP 4 - 13' mapped
+        # at MP 4, Alta camera MP 12.16: Little Cottonwood 2026-12-31 20:02 MST)
+        if not r.get("said_mp") and (a is None or not (a - found["ref"] <= 1 and b - found["ref"] >= -1)):
             continue
         if chain_answer([r["msg"]]):
             rows.append(r)
