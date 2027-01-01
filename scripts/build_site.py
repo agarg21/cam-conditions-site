@@ -2041,6 +2041,26 @@ def midwest_sw(run_dir, st, fetched):
     return midwest.statewide(load_run_json(run_dir, cfg["file"]) if run_dir else None, st, fetched, meta.get("edited"))
 
 
+def midwest_home_note(sw, st, fetched):
+    """What the home board's line for a Midwest hub adds after its link: '' while the hub has any current report; else that it
+    has none, and whose copy stopped since when, as the hub says it: Iowa DOT's copy (Kansas from 2026-12-23; never 'KDOT
+    stopped': kandrive.gov may be current) or, for a layer with the agency's own edit time (Illinois, meta_file), that layer.
+    A time that is ours (Missouri's read time) is never a 'since'. The link alone read as live conditions while the hub said
+    'No current KDOT report' (live 01-01; review P2: name the copy)."""
+    if not sw or sw.get("reports"):
+        return ""
+    cfg = midwest.STATES[st]
+    try:
+        t = datetime.fromisoformat(sw["read"]) if sw.get("read") else None
+    except (TypeError, ValueError):
+        t = None
+    if t and sw.get("stalled") and not cfg.get("via"):
+        return f": no current report (Iowa DOT’s copy not updated since {old_time(t, fetched, CORRIDOR_TZ)})"
+    if t and cfg.get("via") and cfg.get("meta_file"):
+        return f": no current report ({cfg['agency']}’s map data not updated since {old_time(t, fetched, CORRIDOR_TZ)})"
+    return ": no current report"
+
+
 def midwest_copy(st):
     """Whose data a midwest hub shows: Iowa DOT's CC BY copy of the state's report, or the state DOT's own layer (Illinois)."""
     cfg = midwest.STATES[st]
@@ -10495,9 +10515,10 @@ def build():
                                + (f'<p class="board__cams"><a href="{cam_pages["OH"][0]}">{oh_cams_words(cam_pages)}</a></p>'
                                   if "OH" in cam_pages else "")
                                + (f'<ul>{corridor_rows["OH"]}</ul>' if corridor_rows.get("OH") else ""))
-            elif midwest_sw(run_dir, st, fetched):
+            elif (mw_sw := midwest_sw(run_dir, st, fetched)):
                 groups += (f'<h2><a href="/states/{hub_slug(st)}/">{STATE_NAMES[st]}</a></h2><p class="board__cams">'
-                           f'<a href="/states/{hub_slug(st)}/">Statewide road conditions from {e(DOT_NAMES[st][0])}</a></p>')
+                           f'<a href="/states/{hub_slug(st)}/">Statewide road conditions from {e(DOT_NAMES[st][0])}</a>'
+                           f'{e(midwest_home_note(mw_sw, st, fetched))}</p>')
     except Exception as ex:
         print(f"home: midwest hubs line failed: {type(ex).__name__}: {ex}")
     home = f"""
