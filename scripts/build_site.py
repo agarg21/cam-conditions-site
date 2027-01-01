@@ -5190,7 +5190,7 @@ def closures_html(st):
     lcs = (st or {}).get("lcs")
     if not lcs:
         return ""
-    now = [x for x in lcs["now"] if x["rank"]]
+    now = [x for x in lcs["now"] if x["rank"] or not lcs_shut(st)]  # a full closure miles away under the highway text's closure: listed here
     li = [f"<li><strong>{e(closures.words(x)[0])}</strong>, {e(closure_line(x, lcs, False))}</li>" for x in now[:CLOSURES_MAX]]
     if len(now) > CLOSURES_MAX:
         li.append(f'<li>{len(now) - CLOSURES_MAX} more on <a href="{DOT_NAMES["CA"][1]}">QuickMap</a></li>')
@@ -5373,7 +5373,8 @@ def pass_closures(p, lists, now):
         return None
     web, spec = p.get("webcam") or {}, p["lcs"]
     return dict(lcs, ref=p["cams"][web.get("lead", 0)].get("mp"), sides=tuple(web.get("sides", ("west", "east"))),
-                anchor=web.get("anchor") or "the summit", road=f'{p["route"]} between {spec["from"]} and {spec["to"]}')
+                anchor=web.get("anchor") or "the summit", road=f'{p["route"]} between {spec["from"]} and {spec["to"]}',
+                route=p["route"], name=p["name"].split(" (")[0])  # closures.label(): 'US 395 closed 11 to 37 mi south of Deadman Summit'
 
 
 def wsdot_road_alerts(run_dir, p, points):
@@ -5646,7 +5647,7 @@ def answers(st, level, state):
     other = [(d, t) for d, t in restr if (d, t) not in chains]
 
     road = (st.get("road") or "").strip()
-    if (lcs := st.get("lcs")) and (shut := closures.label(lcs)):  # Caltrans's lane closure list (closures.py), before the chain codes
+    if (lcs := st.get("lcs")) and (shut := closures.label(lcs)) and lcs_shut(st):  # Caltrans's lane closure list (closures.py), before the chain codes
         opened = (shut, "Caltrans\u2019s lane closure list, " + list_time(lcs) + ": " + shut_words(st))
     elif "alerts" in st:
         opened = alerts_open(st["alerts"], level, road, state, said=st.get("said"), uq=st)
@@ -7296,15 +7297,22 @@ def shut_words(st, brief=False):
     if (said := (st or {}).get("said")) and said["closed"]:
         return said_quote(said["shut"], 160)
     lcs = (st or {}).get("lcs")
-    full = [x for x in (lcs or {}).get("now", []) if x["rank"] == 0]
+    full = [x for x in (lcs or {}).get("now", []) if x["rank"] == 0] if lcs_shut(st) else []
     if not full and (hw := (st or {}).get("hw")) and hw["shut"]:
         return ". ".join(hw_said(x, 160) for x in hw["shut"][:2])
     return ". Also ".join(closure_line(x, lcs, not (brief and len(full) == 1)) for x in full)
 
 
+def lcs_shut(st):
+    """Does the lane closure list give this pass's closure? Yes for a full closure at the pass (closures.at_pass), and for one miles
+    away unless Caltrans's highway text names a closure (that one heads the page: build_pages)."""
+    lcs, hw = (st or {}).get("lcs"), (st or {}).get("hw")
+    return bool(closures.label(lcs)) and (closures.at_pass(lcs) or not (hw and hw["shut"]))
+
+
 def shut_src(st):
     """Which Caltrans list the closure in shut_words() comes from: 'lcs' (lane closure list) or 'hw' (highway text)."""
-    return "lcs" if any(x["rank"] == 0 for x in ((st or {}).get("lcs") or {}).get("now", [])) else "hw"
+    return "lcs" if lcs_shut(st) else "hw"
 
 
 def dropped_words(gone):
@@ -10072,7 +10080,7 @@ def build():
             for x in hw["said"]:
                 if re.search(r"\bclosed\b", x["said"], re.I) and x not in hw["shut"]:
                     print(f"caltrans highways: {p['slug']}: not read as a closure now: {x['said'][:160]}")
-            if (shut := ca_roads.label(hw, p["route"])) and not (lcs and closures.label(lcs)):
+            if (shut := ca_roads.label(hw, p["route"])) and not closures.at_pass(lcs):  # a lane-list closure miles away yields to one at the pass
                 print(f"caltrans highways: {p['slug']}: {shut}")
                 if not st:  # the chain-control list is missing: a closure Caltrans wrote is still said
                     st = {"road": "", "weather": "", "temp": "", "restrictions": [], "updated": None, "chain_points": 0, "cc_lost": True}

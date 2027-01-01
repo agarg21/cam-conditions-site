@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 MAINLINE = {"Mainline", "Conventional Hwy"}  # not ramps, connectors, rest areas, side streets or carpool lanes
 OLD_LIST = timedelta(hours=2)    # Caltrans writes a new list every 5 minutes: one this old is not "now"
 DIRS = {"North": "northbound", "South": "southbound", "East": "eastbound", "West": "westbound"}
+SUMMIT_MI = 10  # = wa_alerts.SUMMIT_MI: a full closure this near the summit closes the pass; further out the label says where
 
 
 def _num(x):
@@ -117,6 +118,7 @@ def on_pass(p, lists, now, km):
         x["lanes"] |= kind[1] if kind[0] == 2 else set()
         x["of"] = max(x["of"], int(_num(r["totalExistingLanes"]) or 0))
         x["mp"] += [m for m in (_num(r["beginMilepost"]), _num(r["endMilepost"])) if m is not None]
+        x["mp_gap"] = x.get("mp_gap", False) or None in (_num(r["beginMilepost"]), _num(r["endMilepost"]))  # an end placed by map point: off() unknown
         x["end"] = None if x["end"] is None or end is None else max(x["end"], end)
         x["delay"], x["shifts"] = max(x["delay"], delay), x["shifts"] or r["typeOfClosure"] in ("Alternating Lanes", "Moving")
     return {"ok": len(good) == len(p["lcs"]["districts"]), "t": min(_time(d["t"]) for d in good),
@@ -124,13 +126,34 @@ def on_pass(p, lists, now, km):
             "planned": sorted(planned.values(), key=lambda x: x["start"])}
 
 
+def off(x, ref):
+    """Miles from the summit's milepost to the nearer end of this closure: 0 when it reaches over the summit (where()'s half-mile
+    margin), None when an entry of it lacks a milepost or there is no summit milepost (nobody knows how far: it counts as at the pass)."""
+    if not x["mp"] or x.get("mp_gap") or ref is None:  # one end without a milepost can reach the summit (_touches by map point)
+        return None
+    lo, hi = min(x["mp"]) - ref, max(x["mp"]) - ref
+    return 0.0 if lo <= 0.5 and hi >= -0.5 else min(abs(lo), abs(hi))
+
+
+def at_pass(found):
+    """Is a running full closure on this list within SUMMIT_MI of the summit (or at an unknown distance)? False without one."""
+    full = [x for x in (found or {}).get("now", []) if x["rank"] == 0]
+    return any((o := off(x, found.get("ref"))) is None or o <= SUMMIT_MI for x in full)
+
+
 def label(found):
-    """'Closed' or 'Closed eastbound' when Caltrans has a full closure running on this road, else None."""
+    """'Closed' or 'Closed eastbound' when Caltrans has a full closure running on this road near the summit; 'US 395 closed 11 to 37 mi
+    south of Deadman Summit' when every one is more than SUMMIT_MI away (the pass itself is not closed: wa_alerts.label()'s rule, and
+    month_report's 'miles away'); else None. A pass without "route"/"name" (or a summit milepost) keeps the plain label."""
     full = [x for x in (found or {}).get("now", []) if x["rank"] == 0]
     if not full:
         return None
     dirs = {d for x in full for d in x["dirs"]}
-    return f"Closed {min(dirs)}" if len(dirs) == 1 and all(x["dirs"] for x in full) else "Closed"
+    way = f" {min(dirs)}" if len(dirs) == 1 and all(x["dirs"] for x in full) else ""
+    if at_pass(found) or not (found.get("route") and found.get("name") and found.get("sides")):
+        return f"Closed{way}"
+    x = min(full, key=lambda x: off(x, found["ref"]))
+    return f"{found['route']} closed{way} {where(dict(x, **{'from': '', 'to': ''}), found['ref'], found['sides'], found['name'])}"
 
 
 def on_road(c, places, lists, now, km):
