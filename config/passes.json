@@ -652,7 +652,8 @@
    "elev_ft": 4144,
    "route": "I-5",
    "cc_route": "I-5", "lcs": {"districts": [6, 7], "mp": [184.0, 220.8], "km": 25, "from": "Templin Highway", "to": "Highway 99"},
-   "ca_roads": {"hwy": "I 5", "words": ["Grapevine", "Gorman", "Lebec", "Frazier Park", "Tejon", "Castaic", "Templin", "Pyramid Lake", "Wheeler Ridge", "Jct of SR 99", "Jct of SR 138", "Parker Rd"]},
+   "ca_roads": {"hwy": "I 5", "words": ["Grapevine", "Gorman", "Lebec", "Frazier Park", "Tejon", "Castaic", "Templin", "Pyramid Lake", "Wheeler Ridge", "Jct of SR 99", "Jct of SR 138", "Parker Rd"],
+               "sides": [["Lake Hughes Rd", "Santa Clarita", "Valencia", "Stevenson Ranch", "Jct of SR 126", "Jct of SR 14"], ["Jct of SR 223", "Jct of SR 119", "Jct of SR 46"]]},
    "cc_km": 25,
    "between": "Santa Clarita and Bakersfield",
    "read_cams": [
@@ -690,7 +691,7 @@
    "elev_ft": 8047,
    "route": "US 395",
    "cc_route": "US-395", "lcs": {"districts": [9], "mp": [259.0, 285.5], "km": 15, "from": "Mammoth Lakes", "to": "Lee Vining"},
-   "ca_roads": {"hwy": "US 395", "words": ["Mammoth", "Jct of SR 203", "Crestview", "Deadman", "June Lake", "SR 158", "Lee Vining", "Mono Lake"],
+   "ca_roads": {"hwy": "US 395", "words": ["Mammoth", "Jct of SR 203", "Crestview", "Deadman", "June Lake", "SR 158", "Lee Vining", "Mono Lake", "Jct of SR 120"],
                "sides": [["Bishop", "Big Pine", "Independence", "Lone Pine", "Olancha"], ["Bridgeport", "Jct of SR 182", "Jct of SR 108", "Walker", "Coleville", "Topaz", "Nevada State Line"]]},
    "cc_km": 15,
    "between": "Mammoth Lakes and Lee Vining",
@@ -796,7 +797,8 @@
    "elev_ft": 3945,
    "route": "I-5",
    "cc_route": "I-5", "lcs": {"districts": [2], "mp": [727.6, 748.0], "km": 10, "from": "Dunsmuir", "to": "Weed"},
-   "ca_roads": {"hwy": "I 5", "words": ["Dunsmuir", "Mt Shasta", "Mount Shasta", "Weed", "Black Butte", "Jct of SR 89", "Castella"]},
+   "ca_roads": {"hwy": "I 5", "words": ["Dunsmuir", "Mt Shasta", "Mount Shasta", "Weed", "Black Butte", "Jct of SR 89", "Castella"],
+               "sides": [["Lakehead", "Shasta Lake", "Redding", "Anderson", "Red Bluff", "Jct of SR 151", "Jct of SR 299", "Jct of SR 44", "Jct of SR 273", "Jct of SR 36"], ["Grenada", "Yreka", "Hornbrook", "Hilt", "Oregon State Line", "Jct of SR 3", "Jct of SR 263", "Jct of SR 96"]]},
    "cc_km": 5,
    "between": "Mount Shasta and Weed",
    "read_cams": [
@@ -852,7 +854,8 @@
    "elev_ft": 4325,
    "route": "SR 299",
    "cc_route": "SR-299", "lcs": {"districts": [2], "mp": [171.0, 189.0], "km": 15, "from": "Montgomery Creek", "to": "Burney"},
-   "ca_roads": {"hwy": "SR 299", "words": ["Montgomery Creek", "Burney", "Hatchet", "Round Mountain", "Big Bend"]},
+   "ca_roads": {"hwy": "SR 299", "words": ["Montgomery Creek", "Burney", "Hatchet", "Round Mountain", "Big Bend"],
+               "sides": [["Bella Vista", "Redding", "Jct of I 5", "Whiskeytown", "Weaverville"], ["Fall River Mills", "McArthur", "Bieber", "Adin", "Canby", "Alturas", "Jct of SR 139", "Jct of US 395"]]},
    "cc_km": 6,
    "between": "Redding and Burney",
    "webcam": {

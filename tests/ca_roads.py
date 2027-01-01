@@ -674,5 +674,43 @@ for said, want in [("Is closed from Bishop to Walker - Due to snow", True),
     check(f"span: {said[:60]}", c.spans({"said": said}, S), want)
 check("span: no sides in config", c.spans({"said": "Is closed from Bishop to Walker"}, None), False)
 
+# 'sides' from config for the other passes whose storm closures can start and end beyond their own places (queued 2027-01-01):
+# Black Butte (I 5: Redding ... / Yreka ... Oregon State Line), Tejon (I 5: Santa Clarita ... / SR 223 ...), Hatchet (SR 299: Redding
+# ... / Fall River Mills ... Alturas). Every side place is over SIDE_MI along the road from the summit, so a short offset keeps its side.
+import json  # noqa: E402
+CFG = {p["slug"]: p["ca_roads"] for p in json.load(open(os.path.join(os.path.dirname(__file__), "..", "config", "passes.json")))["ready"]
+       if p.get("ca_roads")}
+for slug, spec in CFG.items():
+    sides = spec.get("sides")
+    if not sides:
+        continue
+    flat = [w for s in sides for w in s]
+    check(f"sides config {slug}: two lists, no place twice, none of its own words",
+          (len(sides), len(flat) == len(set(flat)), sorted(set(flat) & set(spec["words"]))), (2, True, []))
+BB, TJ, HM = CFG["black-butte-summit"]["sides"], CFG["tejon-pass"]["sides"], CFG["hatchet-mountain-pass"]["sides"]
+for sides, said, want in [
+        (BB, "Is closed from Redding to the Oregon State Line - Due to snow", True),
+        (BB, "Is closed from the Jct of SR 299 in Redding (Shasta Co) to Yreka (Siskiyou Co) - Due to snow", True),
+        (BB, "Is closed from 10 mi north of Redding to 5 mi south of Yreka", True),
+        (BB, "Is closed from Redding to Anderson - Due to a crash", False),           # both ends south of the summit
+        (BB, "Is closed from Yreka to the Oregon State Line", False),               # both ends north
+        (BB, "Is closed from Lakehead to Dunsmuir", False),                         # Dunsmuir is a word: names() already has it
+        (BB, "Is closed from Jct of SR 36 to Jct of SR 3", True),                   # SR 3 is not SR 36 (word ends)
+        (BB, "Is closed from Castaic to Grapevine", False),                         # the same I 5, Tejon's places
+        (BB, "Is closed from Cottonwood Creek to the Oregon State Line", False),    # the creek near Hornbrook, north (reviewer P3)
+        (TJ, "Is closed from Santa Clarita to the Jct of SR 223 (Kern Co) - Due to snow", True),
+        (TJ, "Is closed from Lake Hughes Rd to the Jct of SR 119", True),
+        (TJ, "Is closed from Redding to the Oregon State Line", False),             # Black Butte's places
+        (HM, "Is closed from Bella Vista to Fall River Mills - Due to snow", True),
+        (HM, "Is closed from the Jct of I 5 in Redding to the Jct of US 395 /in Alturas/", True),
+        (HM, "Is closed from Fall River Mills to Alturas", False),
+        (HM, "Is closed from Weaverville to Redding", False)]:
+    check(f"span config: {said[:60]}", c.spans({"said": said}, sides), want)
+# Deadman: Caltrans names Lee Vining's junction 'Jct of SR 120' (reviewer P3 2027-01-01)
+JCT120 = US395.replace("Is closed from 11 mi north of Bishop (Inyo Co) to the Jct of SR 182 /in Bridgeport/ (Mono Co)",
+                       "Is closed at the Jct of SR 120 (Mono Co)")
+f = c.on_pass(c.parse(page(JCT120, "Friday, January 1st, 2027 at 2:06 PM"), TZ), CFG["deadman-summit"], NOW395)
+check("Deadman config: a closure at the Jct of SR 120 is on the pass", (c.label(f, "US 395"), len(f["elsewhere"])), ("US 395 closed", 0))
+
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)
