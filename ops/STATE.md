@@ -16,4 +16,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2027-01-01T12:2x-12:5xZ ODOT exit closures: exit-to-exit stretches read as the highway (were 'No closure reported'), a closed exit with a direction quoted not headlined; live check no defect.
+last_run: 2027-01-01T12:16-12:4xZ ODOT exit closures: exit-to-exit stretches read as the highway (were 'No closure reported'), a closed exit with a direction quoted not headlined; live check no defect.
