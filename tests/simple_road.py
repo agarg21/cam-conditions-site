@@ -266,6 +266,20 @@ check("Caltrans two cameras: 'Both Caltrans cameras.'", "Both Caltrans cameras. 
 h0c, _, _ = ca_page(0, calm)
 check("Caltrans no image: no strip, no camera fold, the page still builds, the camera note kept",
       'class="camstrip"' not in h0c and 'id="cams"' not in h0c and 'class="folds"' in h0c and "Donner Summit cameras are on the Donner Pass page" in h0c)
+# the truck note names the highway, never our route group (live Highway 89 CA 2027-01-01: 'Trucks at SR 89 Luther Pass to Lake Tahoe and
+# Sierraville Sierraville (northbound)'); one highway and direction once ('US 50 eastbound at A, B and C')
+TURN = "All truck trailer combinations are being turned around at the chain control camper due to traction problems over Donner Summit."
+tk = [{"route": "SR 89 Luther Pass to Lake Tahoe and Sierraville", "where": "Sierraville", "dir": "northbound", "cond": TURN}] + \
+     [{"route": "US 50", "where": w, "dir": d, "cond": "All trucks must stop at the chain check point."}
+      for w, d in [("Sand Flat", "eastbound"), ("Strawberry", "eastbound"), ("Meyers", "westbound")]]
+cs_t = [dict(cam(i, slug="cc-test"), title=f"I-80 at Spot {i}", url=f"https://example.org/{i}.jpg") for i in range(3)]
+ht_ = b.build_caltrans_area(dict(CA, cams=[{} for _ in cs_t]), calm + [cc("R-2", "Kingvale")], cs_t, NOW, RULES, trucks=tk,
+                            manifest={"cams": cs_t}, found={"ok": True, "t": NOW, "now": [], "planned": []})[0]
+check("Caltrans truck note: 'Trucks on SR 89 northbound at Sierraville', no route group, no place twice",
+      "Trucks on SR 89 northbound at Sierraville:" in ht_ and "Sierraville Sierraville" not in ht_ and "Luther Pass to Lake Tahoe" not in ht_)
+check("Caltrans truck note: one highway and direction once",
+      "Trucks on US 50 eastbound at Sand Flat and Strawberry; US 50 westbound at Meyers:" in ht_ and "Trucks at" not in ht_)
+check("Caltrans truck line in the box still counts checkpoints", "Caltrans truck rules at 4 checkpoints" in outside_folds(ht_))
 hn, _, _ = ca_page(3, [])
 check("Caltrans no report: 'No current report' in the fold, box says unknown", "No current report" in hn and 'class="verdict is-unknown' in hn)
 

@@ -7781,6 +7781,19 @@ def cc_truck_spots(route, rows):
     return f"{route}{' ' + way if way else ''} at {len(rows)} checkpoints" + (f", from {names[0]} to {names[-1]}" if len(names) > 1 else f", all at {names[0]}")
 
 
+def cc_truck_where(rows):
+    """Where one truck wording is posted, for the note in the checkpoints fold: by highway, then direction, in Caltrans's order.
+    'SR 89 northbound at Sierraville'; 'US 50 eastbound at Sand Flat, Strawberry and Twin Bridges; US 50 westbound at Twin Bridges and
+    Meyers'. Never our route group's name (live 2027-01-01: 'Trucks at SR 89 Luther Pass to Lake Tahoe and Sierraville Sierraville')."""
+    groups = {}
+    for t in rows:
+        groups.setdefault((cc_highway(t) or t["route"], t["dir"] or ""), []).append(t["where"])
+    def listed(names):
+        names = list(dict.fromkeys(names))
+        return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return "; ".join(f"{hw}{' ' + way if way else ''} at {listed(names)}" for (hw, way), names in groups.items())
+
+
 def caltrans_segments(cc_rows, c):
     """In-service Caltrans chain-control points on the area's routes (optional box s,w,n,e), by route then postmile.
     A truck-screening row ("TS") loses to the car row Caltrans lists beside it; caltrans_truck_screens() lists them."""
@@ -8306,12 +8319,12 @@ def build_caltrans_area(c, segs, cams, fetched, chain_rules, trucks=(), manifest
     truck_now = truck_html = ""
     if trucks:  # Caltrans truck screening (TS): trucks stop and must carry chains; the car rows above still apply
         by_text, by_road = {}, {}  # Caltrans posts the same wording at each screening point: one line and one note per wording
-        for t in trucks:
-            by_road.setdefault(t["cond"], {}).setdefault(t["route"], []).append(t)
-            by_text.setdefault(t["cond"], []).append(f'{t["route"]} {t["where"]}{" (" + t["dir"] + ")" if t["dir"] else ""}')
-        truck_now = "".join(f'<li><strong>Trucks</strong> {e("; ".join(cc_truck_spots(r, t) for r, t in roads.items()))}: {e(cond.split(".")[0].strip())}.</li>' for cond, roads in by_road.items())
+        for t in trucks:  # by highway, not our route group ("SR 89 Luther Pass to Lake Tahoe and Sierraville Sierraville", live 2027-01-01)
+            by_road.setdefault(t["cond"], {}).setdefault((cc_highway(t) or t["route"], t["route"]), []).append(t)  # one entry per group
+            by_text.setdefault(t["cond"], []).append(t)
+        truck_now = "".join(f'<li><strong>Trucks</strong> {e("; ".join(cc_truck_spots(r[0], t) for r, t in roads.items()))}: {e(cond.split(".")[0].strip())}.</li>' for cond, roads in by_road.items())
         truck_now = f'<ul class="checklist">{truck_now}</ul>'
-        truck_html = "".join(f'<p class="note"><strong>Trucks at {e(" and ".join(w))}:</strong> {e(cond)}</p>'
+        truck_html = "".join(f'<p class="note"><strong>Trucks on {e(cc_truck_where(w))}:</strong> {e(cond)}</p>'
                              for cond, w in by_text.items())
     # Q37 (SERP 2026-12-09): chain-control searches ("chain control on highway 50") get the question answered first,
     # yes or no, with the Caltrans check time. The board/hub label (returned) keeps its short form.

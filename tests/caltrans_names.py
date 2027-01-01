@@ -104,6 +104,21 @@ check("the same on I-80", b.cc_truck_words(WORDS["MAX"], "I-80"), WORDS["MAX"])
 spot = [{"where": w, "dir": d} for w, d in [("Alta", "westbound"), ("Nyack", "eastbound"), ("Truckee", "westbound"), ("Nevada state line - Gold Ranch", "westbound")]]
 check("many truck signs", b.cc_truck_spots("I-80", spot), "I-80 at 4 checkpoints, from Alta to the Nevada state line")
 check("few truck signs", b.cc_truck_spots("I-80", spot[:2]), "I-80 Alta (westbound); I-80 Nyack (eastbound)")
+# the truck note in the checkpoints fold names the highway, never our route group (live Highway 89 CA 2027-01-01: 'Trucks at SR 89 Luther
+# Pass to Lake Tahoe and Sierraville Sierraville (northbound)'); by highway then direction (live US 50: 7 'US 50 X (eastbound) and' pieces)
+grp = "SR 89 Luther Pass to Lake Tahoe and Sierraville"
+check("truck note: highway, not the route group", b.cc_truck_where([{"route": grp, "where": "Sierraville", "dir": "northbound"}]),
+      "SR 89 northbound at Sierraville")
+us50 = [{"route": "US 50", "where": w, "dir": d} for w, d in [("Sand Flat", "eastbound"), ("Fred's Place", "eastbound"), ("Twin Bridges", "eastbound"),
+                                                              ("Twin Bridges", "westbound"), ("Meyers", "westbound")]]
+check("truck note: one highway, two directions", b.cc_truck_where(us50),
+      "US 50 eastbound at Sand Flat, Fred's Place and Twin Bridges; US 50 westbound at Twin Bridges and Meyers")
+check("truck note: no direction, two highways, a repeated place once",
+      b.cc_truck_where([{"route": "I-80", "where": "Applegate", "dir": ""}, {"route": "I-80", "where": "Applegate", "dir": ""},
+                        {"route": "SR 267 over Brockway Summit", "where": "Northstar Rd", "dir": "southbound"}]),
+      "I-80 at Applegate; SR 267 southbound at Northstar Rd")
+check("truck note: a route that names no highway keeps its name", b.cc_truck_where([{"route": "Tioga Road", "where": "Lee Vining", "dir": ""}]),
+      "Tioga Road at Lee Vining")
 # Donner at 00:16 PST on 2026-12-22: MAX at the summit signs, MIN only westbound at Eagle Lakes, screening at Applegate and Mogul. The page
 # listed "maximum" and "minimum" one under the other with no place.
 WORDS.update({"MIN": "Truck chain requirements are minimum for all trucks using Donner Summit.", "TS": "All trucks must stop at the chain check point."})
