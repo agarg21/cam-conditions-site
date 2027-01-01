@@ -58,6 +58,26 @@ CASES = [  # (row, what the page must do, its headline). ODOT's own words first:
     (row("OB", "290", "8", "Closure with Detour", "The highway is closed at MP 56 on US26 divert to NB Hwy 35. Follow detour"), CLOSED, "Closed"),  # NB is the detour
     (row("RW", "336", "6", "Conditional Closure", "Bridge work is occurring. The road is closed from 9 p.m. to 5 a.m."), SEE, None),
     (row("VH", "370", "4", "Closure", "A crash has closed westbound lanes. Eastbound traffic is slowed.", way="WB"), CLOSED, "Closed westbound"),
+    # 2026-12-31 17:08 PST, US 26 at Kelso Rd (MP 21.1): an empty direction field, one direction closed in ODOT's words; our road page said 'US 26 closed'
+    (row("VH", "370", "4", "Closure", "A crash has the WB lanes closed at Kelso Rd. Use an alternate route"), CLOSED, "Closed westbound"),
+    (row("VH", "370", "4", "Closure", "A crash has the WB lanes closed at Kelso Rd. Use an alternate route", mp=(30, None)), CLOSED, "US 26 closed westbound 24 mi west of Government Camp"),
+    (row("VH", "370", "4", "Closure", "Eastbound lanes are closed for a crash."), CLOSED, "Closed eastbound"),
+    (row("OB", "290", "4", "Closure", "The highway is closed westbound at MP 52. Use an alternate route"), CLOSED, "Closed westbound"),
+    (row("VH", "370", "4", "Closure", "A crash has the EB and WB lanes closed."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "A crash has the WB lanes closed. EB traffic is detoured via OR 211."), CLOSED, "Closed"),  # another direction named
+    (row("VH", "370", "4", "Closure", "A crash has the WB lanes closed at Kelso Rd.", way="BTH"), CLOSED, "Closed"),  # ODOT's field says both
+    (row("VH", "370", "7", "No to Minimum Delay", "The WB lanes closed earlier have reopened. Use caution"), NONE, None),  # not a closure row
+    # the road shut too, or less than a direction, or over: no direction from the words (review 2027-01-01)
+    (row("VH", "370", "4", "Closure", "US 26 is closed at MP 21 due to a crash. The WB lanes are closed at Kelso Rd."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "The highway is closed. Westbound traffic closed at Kelso Rd."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "A crash has closed the highway. WB lanes closed at the scene. Follow detour"), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "All lanes closed. WB closed at Kelso Rd."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "The left WB lane is closed for a crash."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "The WB lanes closed earlier have reopened."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "The highway is closed to WB traffic at MP 52."), CLOSED, "Closed westbound"),
+    (row("VH", "370", "4", "Closure", "A crash has US 26 closed at Kelso Rd. WB lanes closed."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "Closure at MP 21. WB lanes closed at Kelso."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "A crash has the WB lanes closed. Full closure at Sandy."), CLOSED, "Closed"),
     (row("VH", "370", "4", "Closure", "A crash has closed the road. Expect delays in both directions.", way="WB"), CLOSED, "Closed westbound"),
     (row("VH", "370", "4", "Closure", "Eastbound and westbound lanes are closed for a crash.", way="EB"), CLOSED, "Closed"),
     (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour.", way="EB"), CLOSED, "Closed eastbound"),
@@ -92,6 +112,13 @@ road = o.on_road({"route": "US 26"}, o.rows(CASES[9][0], NOW), NOW, lambda a, b:
 if (w.road_label(road, "US 26"), road[0]["at_words"]) != ("US 26 closed, 1 mile west of Government Camp", "MP 52, 1 mile west of Government Camp"):
     bad += 1
     print(f"WRONG road page: {w.road_label(road, 'US 26')!r}, {road[0]['at_words']!r}")
+# 2026-12-31: the Kelso Rd crash (westbound only in ODOT's words, no direction field) on the Highway 26 road page and its board row
+KELSO = next(c[0] for c in CASES if isinstance(c, tuple) and "Kelso" in c[0]["incidents"][0]["headline"])
+road = o.on_road({"route": "US 26"}, o.rows(KELSO, NOW), NOW, lambda a, b: True)
+CASES.append((KELSO, CLOSED, "road page"))
+if (w.road_label(road, "US 26"), road[0]["at_words"]) != ("US 26 closed westbound, 1 mile west of Government Camp", "westbound, MP 52, 1 mile west of Government Camp"):
+    bad += 1
+    print(f"WRONG road page, one direction in words: {w.road_label(road, 'US 26')!r}, {road[0]['at_words']!r}")
 # two closures on one road: ODOT's own words for US 26, 2026-12-20 23:59 PST. Until then the top of the page named only the nearest one.
 EAST = row("OB", "290", "4", "Closure", "The highway is closed due to downed trees. Use an alternate route", mp=(58, 85))
 WEST = row("OB", "290", "8", "Closure with Detour", "The highway is closed at MP 44 on US26 divert to NB Hwy 35. Follow detour", mp=(44, None))

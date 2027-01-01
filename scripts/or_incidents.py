@@ -50,6 +50,28 @@ _UNSURE = re.compile(r"\bunconfirmed\b", re.I)  # "An unconfirmed report of haza
 _LIMIT = re.compile(r"\bclosed to (?:\w+ )?(?:commercial|truck|semi|vehicles|traffic)|\blocal traffic\b[^.]*\bonly\b|\bonly local traffic\b", re.I)
 
 
+# ODOT's own words for one direction shut, in a row whose direction field is empty: "A crash has the WB lanes closed at Kelso Rd." (US 26,
+# MP 21.1, 2026-12-31 17:08 PST; our headline said 'US 26 closed' while eastbound stayed open). "Westbound lanes are closed", "closed eastbound".
+_W = r"(?:[NSEW]B|(?i:north|south|east|west)bound)"
+_WAY_SHUT = re.compile(rf"\b(?:the |all )?({_W})(?: (?i:travel |through )?(?i:lanes|traffic|side))?(?: (?i:is|are|has been|have been|remains?)(?: (?i:now|currently|fully|completely))*)? (?i:closed|blocked)\b"
+                       rf"|\b(?i:closed|closes|closing)(?: (?i:to|in the))? ({_W})\b")
+
+
+_SHUT_LEFT = re.compile(r"\b(?:clos(?:ed|es|ing|ures?)|block(?:s|ed|ing)?|shut)\b", re.I)
+_OVER_NOW = re.compile(r"\b(?:re-?opened|reopening|cleared|earlier|no longer)\b", re.I)
+
+
+def shut_way(msg):
+    """The one direction that ODOT's words say is closed, for a row that names none in its direction field; '' when the words name another
+    direction anywhere (a detour, the other side slowed), both directions, or no direction next to 'closed'."""
+    msg = msg or ""
+    found = {next(w for w in wa_alerts.WAYS if w[0] == m[0].lower()) for x in _WAY_SHUT.finditer(msg) for m in x.groups() if m}
+    if len(found) != 1 or wa_alerts._BOTH.search(msg) or len(wa_alerts._ways(msg)) != 1 or _OVER_NOW.search(msg):
+        return ""
+    # any other closure word: the road may be shut as well ("US 26 closed at MP 21. WB lanes closed at Kelso Rd." is 'Closed')
+    return "" if _SHUT_LEFT.search(_WAY_SHUT.sub(" ", msg)) else found.pop()
+
+
 def plain(s):
     """ODOT's free text without its markup, links, and any sentence that carries a phone number, an email address or a contact person."""
     s = re.sub(r"<!--.*?-->", " ", s or "", flags=re.S)
@@ -153,7 +175,7 @@ def rows(data, now):
         # the "Closed" headline. On 2026-12-21 Tollgate said 'Closed' while ODOT let passenger vehicles through.
         marked = closed and not planned and bool(_COND.search(desc) or _UNSURE.search(msg))
         way = str(loc.get("direction") or "").upper()  # "" = not stated (most rows), "BTH" = both
-        way = WAY.get(way, "") if way else wa_alerts.one_way(msg)
+        way = WAY.get(way, "") if way else wa_alerts.one_way(msg) or (shut_way(msg) if closed else "")
         out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed and not marked, "marked": marked,
                     # planned: quoted, never the headline. Also a closure that ODOT marks on the crossing street alone (US 20 at OR 99W, 2026-12-18)
                     "planned": planned,
