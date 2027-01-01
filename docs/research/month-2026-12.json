@@ -287,15 +287,16 @@
    "clear": 558.7,
    "snowice": 137.2,
    "must": 183.3,
-   "closed": 46.5,
+   "closed": 19.0,
    "unknown": 0.2,
    "chains": 101.1,
-   "caution": 0.2
+   "caution": 0.2,
+   "closed_out": 27.5
   },
   "episodes": {
-   "closed": 7,
+   "closed": 5,
    "closed_away": 0,
-   "closed_out": 0,
+   "closed_out": 2,
    "chains": 11,
    "must": 7,
    "snowice": 12
@@ -353,7 +354,7 @@
      "I-80 closed eastbound"
     ],
     "away": false,
-    "left_out": false
+    "left_out": true
    },
    {
     "from": "2026-12-31T19:20:46.374372+00:00",
@@ -363,7 +364,7 @@
      "I-80 closed"
     ],
     "away": false,
-    "left_out": false
+    "left_out": true
    },
    {
     "from": "2026-12-31T21:30:11.139559+00:00",
