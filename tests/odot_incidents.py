@@ -234,7 +234,7 @@ for text, desc, want in (("OR 204 is closed. Local freight and passenger vehicle
 # 2026-12-21 6:32 AM PST: the page went from "I-84 closed westbound, Pendleton to La Grande" to "I-84 closed in 2 places", eastbound open
 SNOW = "The highway is closed due to severe winter weather conditions. Use an alternate route"
 US30 = "US 30 closed. Local traffic only. I-84 is closed westbound due to weather conditiuons. No freeway access to I-84"
-for way, want in (("WB", "I-84 closed westbound in 2 places"), ("EB", "I-84 closed in 2 places"), ("BTH", "I-84 closed in 2 places")):
+for way, want in (("WB", "I-84 closed westbound, Pendleton to Baker City"), ("EB", "I-84 closed in 2 places"), ("BTH", "I-84 closed in 2 places")):
     one, two = row("OB", "290", "4", "Closure", SNOW, way="WB", mp=(224, 265)), row("OB", "290", "4", "Closure", US30, way=way, mp=(265, 302))
     one["incidents"][0]["location"].update({"where": "I84, Pendleton", "to": "I84, La Grande"})
     two["incidents"][0]["location"].update({"where": "I84, La Grande", "to": "I84, Baker City"})
@@ -243,6 +243,72 @@ for way, want in (("WB", "I-84 closed westbound in 2 places"), ("EB", "I-84 clos
     if got != want:
         bad += 1
         print(f"WRONG two closures, second {way}: {got!r}, not {want!r}")
+# one closure posted as two rows: ODOT's I-84 rows, 2027-01-01 8:24-8:30 PM PST. A crash closure eastbound at MP 369 inside the eastbound
+# closure MP 304 to 374; the page and board said 'I-84 closed eastbound in 2 places', not the 70 miles. Each row keeps its own place in the list.
+def i84(text, mp, where, to=None, way="EB"):
+    d = row("VH", "370", "4", "Closure", text, way=way, mp=mp)
+    d["incidents"][0]["location"].update({"where": where, "to": to})
+    return d
+LONG = i84("The highway is closed eastbound due to a crash. Use an alternate route", (304, 374), "I84, Intersection with ORE7", "I84, Ontario")
+INSIDE = i84("A crash has closed the road eastbound. Use an alternate route", (369, None), "I84, 8 miles West of Ontario")
+for data, want, words in (
+        ((LONG, INSIDE), "I-84 closed eastbound, the OR 7 junction to Ontario",
+         ["eastbound, MP 304 to 374, the OR 7 junction to Ontario", "eastbound, MP 369, 8 miles west of Ontario"]),
+        ((INSIDE, LONG), "I-84 closed eastbound, the OR 7 junction to Ontario", None),
+        # made up: pieces that overlap, none spanning both: the outer ends' own words
+        ((i84("The highway is closed.", (304, 340), "I84, Baker City", "I84, Huntington"), i84("The highway is closed.", (338, 374), "I84, Lime", "I84, Ontario")),
+         "I-84 closed eastbound, Baker City to Ontario", ["eastbound, MP 304 to 340, Baker City to Huntington", "eastbound, MP 338 to 374, Lime to Ontario"]),
+        # apart by more than a mile, or the other direction, or no direction given: two places, as before
+        ((LONG, i84("The highway is closed.", (376, None), "I84, Ontario")), "I-84 closed eastbound in 2 places", None),
+        ((LONG, i84("A crash has closed the road westbound.", (369, None), "I84, 8 miles West of Ontario", way="WB")), "I-84 closed in 2 places", None),
+        ((LONG, i84("A crash has closed the road.", (369, None), "I84, 8 miles West of Ontario", way="")), "I-84 closed in 2 places", None),
+        # a point where both rows start: one place, the long row's
+        ((LONG, i84("A crash has closed the road eastbound.", (304, None), "I84, Intersection with ORE7")), "I-84 closed eastbound, the OR 7 junction to Ontario", None)):
+    road = o.on_road({"route": "I-84"}, [r for d in data for r in o.rows(d, NOW)], NOW, lambda a, b: True)
+    got = (w.road_label(road, "I-84"), [r["at_words"] for r in road] if words else None)
+    CASES.append(want)
+    if got != (want, words):
+        bad += 1
+        print(f"WRONG one closure in pieces: {got!r}, not {(want, words)!r}")
+# review 2027-01-01: never one place when a row names only one of its ends, the rows are on two ODOT highway numbers (mileposts restart),
+# or they close opposite directions
+def hwy(d, n):
+    d["incidents"][0]["location"]["hwy-id"] = n
+    return d
+for data, want in (
+        ((i84("The highway is closed.", (304, 340), "I84, Baker City", "I84, Huntington"), i84("The highway is closed.", (338, 374), "I84, Lime")),
+         "I-84 closed eastbound in 2 places"),  # no 'to': 'Baker City to Lime' hid Lime to Ontario
+        ((i84("The highway is closed.", (374, 304), "I84, Ontario"), i84("The highway is closed.", (370, 380), "I84, X", "I84, Y")),
+         "I-84 closed eastbound in 2 places"),  # a far-end row without 'to' stays in ODOT's order
+        ((i84("The highway is closed.", (304, 374), "I84, Intersection with ORE7"), INSIDE), "I-84 closed eastbound in 2 places"),  # wide row names one end
+        ((hwy(i84("The highway is closed.", (50, 60), "US26, Rhododendron", "US26, Government Camp"), "026"),
+          hwy(i84("The highway is closed.", (52, 58), "US26, Mitchell", "US26, Dayville"), "041")), "I-84 closed eastbound in 2 places"),
+        ((LONG, i84("The highway is closed westbound.", (330, 374), "I84, Durkee", "I84, Ontario", way="WB")), "I-84 closed in 2 places")):
+    road = o.on_road({"route": "I-84"}, [r for d in data for r in o.rows(d, NOW)], NOW, lambda a, b: True)
+    CASES.append(want)
+    if w.road_label(road, "I-84") != want:
+        bad += 1
+        print(f"WRONG pieces that must stay apart: {w.road_label(road, 'I-84')!r}, not {want!r}")
+# a row cut to a shared route has no words of this road's for its end: places stay as they were (c["odot_shared"], made up)
+SH = {"route": "US 26", "odot_shared": [{"hwy": "004", "mp": [90, 100], "spot": "through Madras"}]}
+a = i84("The highway is closed.", (80, 92), "US26, Warm Springs", "US26, Madras")
+a["incidents"][0]["location"]["hwy-id"] = "004"
+b2 = i84("The highway is closed.", (91, 99), "US97, Madras", "US97, Culver")
+b2["incidents"][0]["location"]["hwy-id"] = "004"
+road = o.on_road(SH, o.rows(a, NOW) + o.rows(b2, NOW), NOW, lambda x, y: False)
+CASES.append("shared")
+if w.road_label(road, "US 26") != "US 26 closed eastbound, through Madras":
+    bad += 1
+    print(f"WRONG shared route pieces: {w.road_label(road, 'US 26')!r}")
+# a shared row inside a closure of the road's own (the 'wide' branch): the shared row keeps its place
+own = hwy(i84("The highway is closed.", (58, 102.5), "US26, Intersection with ORE35", "US26, Warm Springs"), "053")
+own["incidents"][0]["location"]["route-id"] = "US26"
+a["incidents"][0]["location"]["route-id"] = "US97"
+road = o.on_road(SH, o.rows(own, NOW) + o.rows(a, NOW), NOW, lambda x, y: x == "US26")
+CASES.append("shared wide")
+if sorted(r["spot"] for r in road) != ["the OR 35 junction to Warm Springs", "through Madras"]:
+    bad += 1
+    print(f"WRONG shared row inside a closure: {[r['spot'] for r in road]!r}")
 for dirs, want in ((("eastbound",), "US 50 closed eastbound in 2 places"), (("westbound",), "US 50 closed in 2 places")):  # Caltrans's list, made up
     found = {"now": [{"rank": 0, "work": "Slide", "road": "US 50", "near": n, "dirs": d} for n, d in (("near Meyers", ("eastbound",)), ("near Kyburz", dirs))]}
     CASES.append(dirs)

@@ -181,6 +181,7 @@ def rows(data, now):
                     "planned": planned,
                     "way": wa_alerts.way_said(way, msg), "hwy": int(hwy) if hwy is not None else None, "mps": (min(ms), max(ms)) if ms else None, "updated": up,
                     "route": loc.get("route-id") or "", "at": loc.get("at") or [None, None], "at2": loc.get("at2") or [None, None], "spot": place(*ends),
+                    "ends": ends,  # ODOT's place words, the lower milepost's first: join() names a closure posted in pieces by its outer ends
                     "calm": bool(_CALM.match(r.get("headline") or "")), "fresh": impact != INFO,
                     "impact": "" if impact in QUIET or not desc else "ODOT lists it as \u201c" + desc + "\u201d" if closed else desc[:1].lower() + desc[1:],
                     "limit": marked or bool(_LIMIT.search(msg)), "delay": delay_rank(desc)})
@@ -230,8 +231,43 @@ def shared(c, r):
             continue
         a, b = max(r["mps"][0], s["mp"][0]), min(r["mps"][1], s["mp"][1])
         if a < b or a == b and r["mps"][0] == r["mps"][1]:  # a work zone that ends where the shared part starts is not on it
-            return dict(r, mps=(a, b), spot=s["spot"])
+            return dict(r, mps=(a, b), spot=s["spot"], shared=True)
     return None
+
+
+def _whole(r):
+    """Whether ODOT's words name both ends of this row: a point with its place, or a stretch with its "where" and its "to" (a stretch
+    without a "to", or one rows() could not put in milepost order, names one end only)."""
+    e = r.get("ends") or [None, None]
+    return bool(e[0] and (e[1] or r["mps"][0] == r["mps"][1]))
+
+
+def join(out):
+    """One closure in the road page's headline (wa_alerts.road_label) when ODOT lists it as closures that overlap or touch on the same
+    ODOT highway number, the same direction (wa_alerts._joined, as Washington's pages do): each row keeps its own place in the list
+    (at_words), only "spot" changes. On 2027-01-01 ODOT had I-84 closed eastbound MP 304 to 374 (the OR 7 junction to Ontario) and a
+    crash closure eastbound at MP 369 inside it: the page and the home board said 'I-84 closed eastbound in 2 places', not the 70 miles.
+    A row that spans the whole group gives its place; else the outer ends' own words (place()). Only rows whose words name both their
+    ends take part (_whole); rows cut to a shared route (shared()) never do: their mileposts are another road's. Mileposts restart per
+    ODOT highway (US 26 is 026, 053, 041 ...), so rows of two highway numbers never join. Otherwise the places stay as they are."""
+    by = {}
+    for r in wa_alerts.shut({"rows": out}):
+        if r["mps"] and not r.get("shared") and r.get("hwy") is not None:
+            by.setdefault((r["hwy"], r["way"]), []).append(r)
+    for rows_ in by.values():
+        for group in wa_alerts._joined(rows_):
+            if len(group) < 2 or not all(map(_whole, group)):
+                continue
+            lo, hi = min(r["mps"][0] for r in group), max(r["mps"][1] for r in group)
+            wide = next((r for r in group if r["mps"][0] <= lo and r["mps"][1] >= hi), None)
+            if wide:
+                spot = wide["spot"]
+            else:
+                a, b = min(group, key=lambda r: r["mps"][0]), max(group, key=lambda r: r["mps"][1])
+                spot = place(a["ends"][0], b["ends"][1] or b["ends"][0])
+            if spot:
+                for r in group:
+                    r["spot"] = spot
 
 
 def on_road(c, found_rows, now, same):
@@ -245,5 +281,6 @@ def on_road(c, found_rows, now, same):
             mp = "" if not r["mps"] else f"MP {r['mps'][0]:g}" + (f" to {r['mps'][1]:g}" if r["mps"][1] != r["mps"][0] else "")
             out.append(dict(r, at_words=", ".join(t for t in (r["way"], mp, r["spot"]) if t),
                             old=not (r["fresh"] and r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
+    join(out)
     # by the end that comes first on the page: ODOT enters some stretches from the far end (US 26, MP 58 to 102.5, stood behind MP 95.8)
     return sorted(out, key=lambda r: min((x[i] for x in (r["at"], r["at2"]) if isinstance(x[i], (int, float)) and x[i]), default=0.0))
