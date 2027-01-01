@@ -91,6 +91,28 @@ CASES = [  # (row, what the page must do, its headline). ODOT's own words first:
     (row("VH", "370", "2", "Estimated delay of 20 minutes to 2 hours", "A crash has closed the right lane. Expect delays."), NONE, None),
     (row("VH", "370", "2", "Estimated delay of 20 minutes to 2 hours", "A crash has closed one lane."), NONE, None),
     (row("VH", "370", "8", "Closure with Detour", "The off-ramp is closed. Follow detour."), NONE, None),
+    # a closed exit with its direction may be the exit or the highway that way: quoted, never the headline (it read 'Closed westbound')
+    (row("VH", "370", "4", "Closure", "Exit 62 WB closed. Use an alternate route"), SEE, None),
+    (row("VH", "370", "4", "Closure", "Exit 62 westbound is closed for a crash."), SEE, None),
+    (row("VH", "370", "4", "Closure", "Exit 62 WB closed. Use detour."), SEE, None),
+    (row("VH", "370", "4", "Closure", "Exit 62 westbound closed. I-84 westbound closed."), CLOSED, "Closed westbound"),  # review 2027-01-01
+    (row("VH", "370", "4", "Closure", "Exit 62 EB closed. Freeway closed eastbound."), CLOSED, "Closed eastbound"),
+    (row("VH", "370", "4", "Closure", "I-84 closed at Exit 62 WB closed."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "Exit 62 and Exit 64 closed."), NONE, None),  # two exits, as before
+    (row("VH", "370", "4", "Closure", "Exit 62 and Exit 64 closed due to flooding."), NONE, None),
+    (row("VH", "370", "4", "Closure", "Exit 62 is closed. Use an alternate route", way="WB"), NONE, None),
+    (row("VH", "370", "4", "Closure", "Exit 62 WB has been closed. The highway is closed westbound."), CLOSED, "Closed westbound"),
+    # the far end of a stretch is not a closed exit: these were read as ramps, so a highway closure said 'No closure reported'
+    (row("WT", "430", "4", "Closure", "Exit 216 to Exit 265 closed due to snow. Use an alternate route"), CLOSED, "Closed"),
+    (row("WT", "430", "4", "Closure", "Exit 216 to Exit 265 EB closed due to snow."), CLOSED, "Closed eastbound"),
+    (row("WT", "430", "4", "Closure", "Between Exit 216 and Exit 265 closed due to snow."), CLOSED, "Closed"),
+    (row("WT", "430", "4", "Closure", "Exit 216 through Exit 265 closed."), CLOSED, "Closed"),
+    (row("WT", "430", "4", "Closure", "Exit 216-Exit 265 westbound closed."), CLOSED, "Closed westbound"),
+    (row("WT", "430", "4", "Closure", "Exit 216 - Exit 265 westbound closed."), CLOSED, "Closed westbound"),
+    (row("WT", "430", "4", "Closure", "Exit 216 - Exit 265 closed."), CLOSED, "Closed"),
+    (row("WT", "430", "4", "Closure", "Exit 216 \u2013 Exit 265 closed."), CLOSED, "Closed"),
+    (row("WT", "430", "4", "Closure", "Exits 216 to 265 closed."), CLOSED, "Closed"),
+    (row("VH", "370", "4", "Closure", "The highway is closed westbound at Exit 62. Use an alternate route"), CLOSED, "Closed westbound"),
     (row("RW", "336", "8", "Closure with Detour", "Bridge work is occurring. The road is closed from 9 p.m. to 5 a.m. Follow detour."), SEE, None),
     (row("VH", "370", "8", "Closure with Detour", "A crash has closed the road. Follow detour.", mp=(80, None)), NONE, None),  # past the stretch
     # 2026-12-21 22:36 PST, I-5 southbound MP 62.82 (the Manzanita rest area), marked "Closure": I-5 Oregon, Sexton, Stage Road and

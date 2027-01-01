@@ -44,6 +44,24 @@ KEEP = ("incident-id", "event-type-id", "event-subtype-id", "update-time", "crea
 
 _PRIVATE = re.compile(r"\(?\d{3}\)?[-. ]*\d{3}[-. ]\d{4}|\S+@\S+|\b[Cc]ontact(?:s|:| person| [A-Z][a-z]+ [A-Z])|(?i:\b(?:project|site|traffic) (?:manager|inspector|engineer|supervisor)\b|\bsuperintendent\b|\bforeman\b)")
 _RAMP = re.compile(r"\bramps?\b|\bexit \d+\w? (?:is |will be )?closed", re.I)
+# A closed exit with its direction ('Exit 62 WB closed', 'Exit 62 westbound is closed') read as 'Closed westbound' until 2027-01-01. It may be
+# the exit or the highway that way: quoted as ODOT's alert, never the headline, unless other words close the road ('I-84 westbound closed').
+_EXIT_WAY = re.compile(r"\bexit \d+\w? (?:[NSEW]B|(?:north|south|east|west)bound) (?:is |will be |has been |remains )?closed", re.I)
+# A stretch between two exits is the highway, never a closed exit: 'Exit 216 to Exit 265 closed' read as a ramp (No closure reported) until the
+# same day. 'Exit 62 and Exit 64 closed' (two exits) stays an exit closure; only 'between ... and ...' is a stretch.
+_STRETCH = re.compile(r"\bbetween exits? \d+\w? and (?:exit )?\d+\w?|\bexits? \d+\w? ?(?:to|through|thru|-|\u2013|\u2014) ?(?:exit )?\d+\w?", re.I)
+
+
+def exit_shut(msg):
+    """'ramp' for a closed ramp or exit (not the highway), 'way' for a closed exit with its direction and no other closure words, else ''."""
+    msg = _STRETCH.sub(" the stretch ", msg or "")
+    if _RAMP.search(msg):
+        return "ramp"
+    if _EXIT_WAY.search(msg) and not _SHUT_LEFT.search(_EXIT_WAY.sub(" ", msg)):
+        return "way"
+    return ""
+
+
 _CALM = re.compile(r"traffic impacts: no traffic impacts", re.I)  # long urban projects that ODOT itself says change nothing for drivers
 _COND = re.compile(r"\bconditional\b", re.I)  # "Conditional Closure" (OR 204, 2026-12-21): "Local freight and passenger vehicles only"
 _UNSURE = re.compile(r"\bunconfirmed\b", re.I)  # "An unconfirmed report of hazardous tree or vegetation has been received. Use caution"
@@ -168,12 +186,13 @@ def rows(data, now):
         msg = " ".join(re.sub(r"(?<![.!?])$", ".", t.strip()) for t in (r.get("headline"), r.get("comments")) if (t or "").strip())
         if wa_alerts.amenity_only(msg):  # 'The rest area is closed at this time', marked "Closure" (I-5 at MP 62.82, 2026-12-21): not the road
             continue
-        if closed and _RAMP.search(msg) and not wa_alerts.says_shut(msg):  # a closed ramp is not a closed highway
+        exit_ = exit_shut(msg) if closed and not wa_alerts.says_shut(msg) else ""
+        if exit_ == "ramp":  # a closed ramp is not a closed highway
             closed = False
         planned = kind in PLANNED or bool(closed and r.get("cross-street-only"))
         # ODOT marks a closure, but for some traffic only, or on a report it has not confirmed itself: quoted on the pages and boards, never
         # the "Closed" headline. On 2026-12-21 Tollgate said 'Closed' while ODOT let passenger vehicles through.
-        marked = closed and not planned and bool(_COND.search(desc) or _UNSURE.search(msg))
+        marked = closed and not planned and bool(_COND.search(desc) or _UNSURE.search(msg) or exit_ == "way")
         way = str(loc.get("direction") or "").upper()  # "" = not stated (most rows), "BTH" = both
         way = WAY.get(way, "") if way else wa_alerts.one_way(msg) or (shut_way(msg) if closed else "")
         out.append({"cat": SUBTYPES.get(sub) or TYPES.get(kind, "Alert"), "type": kind, "msg": msg, "closed": closed and not marked, "marked": marked,
