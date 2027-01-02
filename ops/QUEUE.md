@@ -1,6 +1,6 @@
 # Queue (top = next). Keep ≤15 items. Status: open | blocked (why) | NOT NOW.
 
-00e. **Q53 Pilot sections: park views, blooms, flower farms (OWNER D71, owner 2027-01-02 in chat).** BUILT 2027-01-02 by Claude in chat: scripts/pilots.py, config/pilots.json, 11 pages + 3 hubs + home block. LIVE 2027-01-02 18:09Z, all 14 URLs 200 at 390 px. Left:
+00e. **Q53 Pilot sections: park views, blooms, flower farms (OWNER D71, owner 2027-01-02 in chat).** BUILT 2027-01-02 by Claude in chat: scripts/pilots.py, config/pilots.json, 11 pages + 3 hubs + home block. LIVE 2027-01-02 18:09Z, all 14 URLs 200 at 390 px. OPERATOR LIVE READ 18:2x-18:4xZ: 14 URLs + home at 390 and 1280 px, 0 overflow, 0 console errors, 0 broken images; text read, no defect (P3 noted: 'Best 7 days' (rolling) 605 v 'best week' (calendar) 582 on Death Valley can read as two answers). Left:
    (1) Re-read config/pilots.json facts on their source pages and move `read` dates: farms weekly from 2027-02-01 (Texas opens mid-Feb), parks monthly, NPS Horsetail Fall page weekly from 01-15 (2027 plan, reservations).
    (2) Search Console per group on 2027-01-30 (4 weeks) and 2027-02-27 (8 weeks): keep and grow a group with >= 100 clicks a month, drop one Google barely shows. Firefall: judge at the end of February.
 
