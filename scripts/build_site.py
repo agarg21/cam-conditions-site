@@ -8219,6 +8219,55 @@ def area_shut_label(found, hw):
 AREA_LABEL_MAX = 90  # letters: two roads' own closure words side by side, else 'A and B closed in places' (one road's stretch alone may reach ~110)
 
 
+# a page place for a junction ('the SR 203 exit', 'the US 395 junction') and Caltrans's name for it ('the Jct of SR 203', 'Jct I 80')
+JCT_PLACE = re.compile(r"(?:the )?(I|US|SR)[- ](\d+) (?:exit|junction|interchange)", re.I)
+# (road, junction route) that meet only once on the page's stretch, so Caltrans's 'Jct of SR 203' can only be the page's 'the SR 203
+# exit': SR 203 is the Mammoth Lakes spur, leaving US 395 at one place. Not SR 89 and SR 70 (the Greenville Wye and Blairsden, ~45 km
+# apart: reviewer 2027-01-02). Add a pair only after checking the map.
+JCT_ONCE = {("US 395", "SR 203")}
+
+
+def _jct(place, road, words, full=False):
+    """Caltrans's 'Jct of <route>' for a page junction place on a road where that junction is one place (JCT_ONCE); full: the words are
+    only that name, with no 'N of', miles or 'near X' around it."""
+    m = JCT_PLACE.fullmatch(place)
+    if not m or (road, f"{m.group(1).upper()} {m.group(2)}") not in JCT_ONCE:
+        return False
+    pat = rf"(?:the )?(?:Jct|Junction) (?:of )?(?:{m.group(1)}[- ]?|Route |Rte ){m.group(2)}\b"
+    return bool(re.fullmatch(pat, words, re.I) if full else re.search(rf"\b{pat}", words, re.I))
+
+
+def place_in_words(place, words, road=""):
+    """A lane-list place in Caltrans's highway text: as a whole word ('Emerald Bay'), or a page junction place by Caltrans's 'Jct of'
+    name for it ('the SR 203 exit' in 'from the Jct of SR 203 (Inyo Co)', JCT_ONCE roads only). Never a bare route number: 'SR 203'
+    alone may be the road itself or any other mention of it."""
+    return bool(re.search(rf"\b{re.escape(place)}\b", words, re.I)) or _jct(place, road, words)
+
+
+def _end_is(place, side, road):
+    """One end of Caltrans's stretch is exactly this page place: 'Bridgeport', 'the Jct of SR 203' for 'the SR 203 exit' (JCT_ONCE), or
+    'the Jct of SR 182 (in Bridgeport)' for 'Bridgeport'. '5 mi S of Bridgeport', 'Bridgeport to Walker' or 'the Jct of SR 70 (near
+    Blairsden)' are not (reviewer 2027-01-02: each would give a longer, shorter or other stretch than Caltrans's)."""
+    m = re.fullmatch(r"(.+?)(?: \((in|near) ([^()]+)\))?", side.strip())
+    if not m:
+        return False  # an empty end (never from stretch(), but a crash here would stop the build)
+    core, how, where = m.group(1), m.group(2), m.group(3)
+    bare = lambda w: re.sub(r"^the ", "", w.strip(), flags=re.I).lower()
+    if how == "in" and bare(where) == bare(place) and re.fullmatch(r"(?:the )?(?:Jct|Junction) (?:of )?\S+ \d+", core, re.I):
+        return True  # 'the Jct of SR 182 (in Bridgeport)': the junction is in that town
+    return not how and (bare(core) == bare(place) or _jct(place, road, core, full=True))
+
+
+def ends_match(parts, at, road=""):
+    """Both lane-list ends ('the SR 203 exit', 'Bridgeport') are exactly Caltrans's two stretch ends ('the Jct of SR 203 to the Jct of
+    SR 182 (in Bridgeport)'), in either order."""
+    sides = at.split(" to ") if at else []
+    if len(sides) != 2 or len(parts) != 2:
+        return False
+    return (_end_is(parts[0], sides[0], road) and _end_is(parts[1], sides[1], road)) or (
+        _end_is(parts[0], sides[1], road) and _end_is(parts[1], sides[0], road))
+
+
 def area_road_labels(found, hw, roads, ways, most=AREA_LABEL_MAX):
     """'SR 89 closed near Emerald Bay; I-80 closed, Colfax to the Nevada State line' for two closed roads, each in its own source's words, or ''.
     Lake Tahoe read 'SR 89 and I-80 closed in places' on 2026-12-31 while Caltrans's highway text had I-80 shut from Colfax to the
@@ -8236,12 +8285,17 @@ def area_road_labels(found, hw, roads, ways, most=AREA_LABEL_MAX):
         if said and (lane and (len(said) > len(spots) or not hw_ways <= lane_ways) or len(said) > 1):
             return ""  # more closures than one label can carry, or directions that disagree
         if lane and said and (len(spots) != 1 or not (parts := [p for p in re.split(r"^near | to ", next(iter(spots))) if p]) or not all(
-                re.search(rf"\b{re.escape(p)}\b", ca_roads.stretch(said[0]) or said[0]["said"], re.I) for p in parts)):
+                place_in_words(p, ca_roads.stretch(said[0]) or said[0]["said"], road) for p in parts)):
             return ""  # one place on the lane list, in Caltrans's own words for the closure (its from/to stretch when it gives one, never
             # the reason: 'turned around at Tahoma'), or it may be another closure (reviewer round 3)
         # Caltrans's own from/to stretch wins over the lane list's point: 'near Kingvale' can be where traffic is turned back on a
-        # Kingvale to Nevada closure (reviewer round 2)
-        words = ca_roads.road_label({"shut": said}) if said and (not lane or ca_roads.stretch(said[0])) else closures.road_label({"now": lane})
+        # Kingvale to Nevada closure (reviewer round 2). A lane 'A to B' whose two ends are both Caltrans's stretch ends is the same
+        # closure: it keeps the page's own place names ('the SR 203 exit to Bridgeport', not 'the Jct of SR 203 to the Jct of SR 182
+        # (in Bridgeport)'); US 395 read 'closed in places' on 2027-01-02 for that one closure, as the two names did not match
+        # and the same directions exactly: a both-ways lane row beside a northbound one must not hide Caltrans's 'closed northbound'
+        both = bool(lane and said and len(parts) == 2 and hw_ways == lane_ways and ends_match(parts, ca_roads.stretch(said[0]), road))
+        words = (ca_roads.road_label({"shut": said}) if said and not both and (not lane or ca_roads.stretch(said[0]))
+                 else closures.road_label({"now": lane}))
         if not words or re.fullmatch(rf"{re.escape(road)} closed(?: \w+bound)?", words) or " in " in words and words.endswith("places"):
             return ""  # no place: 'SR 89 closed' beside a located road would read as all of SR 89
         out.append(words)

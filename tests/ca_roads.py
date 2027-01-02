@@ -572,6 +572,52 @@ check("area: 'A to B' lane spot with both ends in the highway text", b.area_shut
 check("area: 'A to B' lane spot with one end missing", b.area_shut_label({"now": [lane("SR 89", "Emerald Bay to Tahoma")], "ok": True},
       {"shut": [TAHOE["shut"][1], {"hwy": "US 50", "way": "", "said": "Is closed from Meyers to Echo Summit"}]}),
       "SR 89 and US 50 closed in places")
+# US 395 2027-01-02 10:11 PM PST: the lane list 'the SR 203 exit to Bridgeport', Caltrans's text 'from the Jct of SR 203 (Inyo Co) to the
+# Jct of SR 182 /in Bridgeport/' (one closure) headed 'US 395 closed in places'
+U395 = {"shut": [{"hwy": "US 395", "way": "", "said": "Is closed from the Jct of SR 203 (Inyo Co) to the Jct of SR 182 /in Bridgeport/ (Mono Co) - "
+                  "Due to snow - Motorists are advised to use an alternate route"}]}
+check("area: lane junction place matches Caltrans's 'Jct of', page names kept", b.area_shut_label({"now": [lane("US 395", "the SR 203 exit to Bridgeport")], "ok": True}, U395),
+      "US 395 closed, the SR 203 exit to Bridgeport")
+check("area: lane ends in the other order", b.area_shut_label({"now": [lane("US 395", "Bridgeport to the SR 203 exit")], "ok": True}, U395),
+      "US 395 closed, Bridgeport to the SR 203 exit")
+check("area: lane junction point keeps Caltrans's stretch", b.area_shut_label({"now": [lane("US 395", "near the SR 203 exit")], "ok": True}, U395),
+      "US 395 closed, the Jct of SR 203 to the Jct of SR 182 (in Bridgeport)")
+check("area: lane end not in Caltrans's stretch keeps 'in places'", b.area_shut_label({"now": [lane("US 395", "the SR 203 exit to Lee Vining")], "ok": True}, U395),
+      "US 395 closed in places")
+check("area: a junction place never matches a bare route number", b.area_shut_label({"now": [lane("US 395", "the SR 203 exit to Bridgeport")], "ok": True},
+      {"shut": [dict(U395["shut"][0], said="Is closed from SR 203 to Bridgeport - Due to snow")]}), "US 395 closed in places")
+check("area: both lane ends on one side of Caltrans's stretch keep Caltrans's words", b.area_shut_label({"now": [lane("US 395", "the SR 203 exit to Bridgeport")], "ok": True},
+      {"shut": [dict(U395["shut"][0], said="Is closed from the Jct of SR 203 near Bridgeport to Lee Vining - Due to snow")]}),
+      "US 395 closed, the Jct of SR 203 near Bridgeport to Lee Vining")
+L395 = {"now": [lane("US 395", "the SR 203 exit to Bridgeport")], "ok": True}
+def u395(said):
+    return {"shut": [dict(U395["shut"][0], said=said)]}
+# reviewer 2027-01-02: an end Caltrans qualifies is not the page's place; the stretch stays Caltrans's own
+check("area: 'mi S of' end keeps Caltrans's stretch", b.area_shut_label(L395, u395("Is closed from the Jct of SR 203 (Inyo Co) to 5 mi S of Bridgeport (Mono Co) - Due to snow")),
+      "US 395 closed, the Jct of SR 203 to 5 mi S of Bridgeport")
+check("area: 'N of the Jct' end keeps Caltrans's stretch", b.area_shut_label(L395, u395("Is closed from 10 mi N of the Jct of SR 203 (Inyo Co) to Bridgeport - Due to snow")),
+      "US 395 closed, 10 mi N of the Jct of SR 203 to Bridgeport")
+check("area: three-part stretch never shortened", b.area_shut_label(L395, u395("Is closed from the Jct of SR 203 (Inyo Co) to Bridgeport to Walker - Due to snow")),
+      "US 395 closed, the Jct of SR 203 to Bridgeport to Walker")
+check("area: plain town end matches", b.area_shut_label(L395, u395("Is closed from the Jct of SR 203 (Inyo Co) to Bridgeport (Mono Co) - Due to snow")),
+      "US 395 closed, the SR 203 exit to Bridgeport")
+# a junction the road meets twice: SR 89's 'the SR 70 junction' (Greenville Wye) is not Caltrans's 'Jct of SR 70 /near Blairsden/'
+check("area: SR 70 junction twice on SR 89 is never matched", b.area_shut_label({"now": [lane("SR 89", "the SR 70 junction to Greenville")], "ok": True},
+      {"shut": [{"hwy": "SR 89", "way": "", "said": "Is closed from the Jct of SR 70 /near Blairsden/ (Plumas Co) to Greenville - Due to snow"}]}), "SR 89 closed in places")
+check("area: SR 70 junction point is not Blairsden's", b.area_shut_label({"now": [lane("SR 89", "near the SR 70 junction")], "ok": True},
+      {"shut": [{"hwy": "SR 89", "way": "", "said": "Is closed from the Jct of SR 70 /near Blairsden/ (Plumas Co) to Sierraville - Due to snow"}]}), "SR 89 closed in places")
+check("area: junction end 'near' another town is not the page's", b.area_shut_label(L395, u395("Is closed from the Jct of SR 203 /near Lee Vining/ to Bridgeport - Due to snow")),
+      "US 395 closed, the Jct of SR 203 (near Lee Vining) to Bridgeport")
+check("area: mixed lane directions keep Caltrans's one-way words", b.area_shut_label({"now": [lane("US 395", "the SR 203 exit to Bridgeport"),
+      dict(lane("US 395", "the SR 203 exit to Bridgeport"), dirs=["northbound"])], "ok": True}, u395("Northbound traffic is closed from the Jct of SR 203 (Inyo Co) to the Jct of SR 182 /in Bridgeport/ - Due to snow")),
+      "US 395 closed northbound, the Jct of SR 203 to the Jct of SR 182 (in Bridgeport)")
+check("area: one-way on both sources keeps the page names", b.area_shut_label({"now": [dict(lane("US 395", "the SR 203 exit to Bridgeport"), dirs=["northbound"])], "ok": True},
+      u395("Northbound traffic is closed from the Jct of SR 203 (Inyo Co) to the Jct of SR 182 /in Bridgeport/ - Due to snow")),
+      "US 395 closed northbound, the SR 203 exit to Bridgeport")
+check("area: SR 203 junction in Caltrans's words on US 395", b.place_in_words("the SR 203 exit", "the Jct of SR 203 to Bridgeport", "US 395"), True)
+check("area: a junction not in JCT_ONCE is never matched by name", b.place_in_words("the I-80 junction", "the Jct of I 80 to Truckee", "SR 89"), False)
+check("area: another route's junction is not this one", b.place_in_words("the SR 203 exit", "the Jct of SR 2030 to Bridgeport", "US 395"), False)
+check("area: a bare number is not a junction", b.place_in_words("the SR 203 exit", "the Jct of 203 to Bridgeport", "US 395"), False)
 check("area: three roads stay counted", b.area_shut_label(lanes, {"shut": [TAHOE["shut"][0], {"hwy": "US 50", "way": "", "said": "Is closed from A to B"}]}),
       "3 roads closed in places")
 check("area: highway text only", b.area_shut_label({"now": [], "ok": True}, {"shut": [hw4["shut"][3]]}), "I-80 closed, A to B")
