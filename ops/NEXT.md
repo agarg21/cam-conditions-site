@@ -4,7 +4,7 @@
 - Full state camera pages: California, Ohio, Washington and Utah (2,097 UDOT cameras) built Dec 30; next: measure Google position for 'caltrans/ohgo/wsdot/udot cameras' 14 days after each crawl
 - Store only a sample of bare-road photos: on since Dec 30; first full day (Dec 31, stormy) kept 40% of photo MB (1.26 of 3.19 GB); archive history still grows ~5 GB/day, first automatic clean-up due Jan 4
 - December report published Jan 2 at /reports/; next: owner's OK on who to send it to
-- East: 7 states asked Dec 28; Virginia said yes in principle, camera agreement to sign; build whichever state gives access first
+- Rest of the US: 7 of the 22 states nobody has asked yet read Jan 2 (Indiana: no without permission; Texas, Michigan, Kentucky: ask in writing). East: 7 states asked Dec 28; Virginia said yes in principle, camera agreement to sign; build whichever state gives access first
 - Owner labels batch 3 (200 photos: storms, camera-v-report cases), loaded Dec 30 with a clear-day view and zoom; daily nudge. Batch 2's retrain (400 labels) was tested and not used: it missed more storm snow
 
 ## Waiting on
