@@ -792,6 +792,35 @@ try:
     check("undated: pass page Open? answer", (open12[1], "may be in effect now" in open12[2]), (b.UNDATED_HEAD, True))
 except Exception as ex:  # noqa: BLE001
     check(f"undated: pass page Open? answer ran ({ex!r})", False, True)
+# the pass page's Open? answer when the lane list did not load (Q48 LEFT 2027-01-02): Caltrans's highway text still speaks
+def open_row(st):
+    rows = b.answers(dict(st, restrictions=[], road=""), "unknown", "CA")[0]
+    return next(r for r in rows if r[0] == "Open?")
+for lost in (None, {"ok": False, "now": [], "planned": [], "t": NOW12, "road": "US 395"}):
+    try:
+        o = open_row({"hw": dict(f12, route="US 395"), "lcs": lost})
+        check(f"undated: lane list not loaded ({bool(lost)}): pass Open? head", o[1], b.UNDATED_HEAD)
+        check(f"undated: lane list not loaded ({bool(lost)}): says so, quotes it, may be in effect now",
+              ("did not load" in o[2], "1/127" in o[2], "may be in effect now" in o[2], "either" in o[2]), (True, True, True, False))
+    except Exception as ex:  # noqa: BLE001
+        check(f"undated: lane list not loaded Open? ran ({ex!r})", False, True)
+try:
+    calm_hw = c.on_pass(c.parse(page("<h3>US 395</h3>\n<p>\nChains or snow tires are required from 12 mi south of the Jct of SR 203 to "
+                                      "4.5 mi north of the Jct of SR 203 (Mono Co)\n</p>", "Friday, January 1st, 2027 at 7:10 PM"), TZ), DEADMAN, NOW12)
+    o = open_row({"hw": dict(calm_hw, route="US 395"), "lcs": None})
+    check("lane list not loaded, highway text calm: head stays 'Not reported'", o[1], "Not reported")
+    check("lane list not loaded, highway text calm: names no closure, no 'either'",
+          ("did not load" in o[2], "names no closure near this pass." in o[2], "either" in o[2]), (True, True, False))
+    some_hw = dict(calm_hw, route="US 395", some=list(calm_hw["said"][:1]))  # reviewer P3: the some-vehicles line without 'either'
+    o = open_row({"hw": some_hw, "lcs": None})
+    check("lane list not loaded, highway text some vehicles: no 'either'",
+          (o[1], "only to some vehicles" in o[2], "either" in o[2]), ("Not reported", True, False))
+    o = open_row({"lcs": None})
+    check("lane list and highway text both missing: unchanged", o[1:], ("Not reported", "Caltrans\u2019s lane closure list did not load at this check. Check QuickMap."))
+    o = open_row({"hw": dict(calm_hw, route="US 395"), "lcs": {"ok": True, "now": [], "planned": [], "t": NOW12, "road": "US 395"}})
+    check("lane list loaded, highway text calm: 'either' kept", (o[1], "names no closure near this pass either." in o[2]), ("No full closure listed", True))
+except Exception as ex:  # noqa: BLE001
+    check(f"lane list not loaded, calm Open? ran ({ex!r})", False, True)
 mix = dict(f12, route="US 395", elsewhere=[{"hwy": "US 395", "way": "", "said": "Is closed from Olancha to Little Lake - Due to flooding"}])
 check("undated: on the pass's stretch it comes before a closure elsewhere", "11 mi north of Bishop" in b.hw_none({"hw": mix}), True)
 check("undated: off the stretch it says elsewhere", "lists a closure elsewhere on US 395 with a start time" in
