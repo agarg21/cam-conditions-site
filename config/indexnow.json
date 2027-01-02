@@ -1,0 +1,7 @@
+{
+  "_": "Q51 (OWNER D69): IndexNow key. Public by design: the build serves it at https://conditionsnow.com/<key>.txt so search engines can check the pings are ours. Not a secret.",
+  "key": "67e5629e8df1adccf980f2a93adced4b",
+  "endpoint": "https://api.indexnow.org/indexnow",
+  "per_url_hours": 6,
+  "per_day": 200
+}

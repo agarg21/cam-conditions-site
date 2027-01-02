@@ -165,6 +165,32 @@ jobs:
       - id: deploy3
         if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
+      # Q51 (OWNER D69): IndexNow pings for new and really changed pages, only after a deploy went through; never fails the
+      # run. Its memory (indexnow/state.json: what was sent when) has its own cache, saved after the ping.
+      - name: Restore the IndexNow memory (Q51)
+        id: inx_restore
+        if: always() && (steps.deploy.outcome == 'success' || steps.deploy2.outcome == 'success' || steps.deploy3.outcome == 'success')
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/restore@v4
+        with:
+          path: indexnow
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-
+      - name: Tell IndexNow about new and changed pages (Q51)
+        id: inx
+        if: always() && (steps.deploy.outcome == 'success' || steps.deploy2.outcome == 'success' || steps.deploy3.outcome == 'success')
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python3 scripts/indexnow.py send
+      - name: Save the IndexNow memory (Q51)
+        if: always() && steps.inx.outcome != 'skipped' && hashFiles('indexnow/state.json') != ''
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/cache/save@v4
+        with:
+          path: indexnow
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
       # Q21 shadow: after the deploy, so it can never delay or break the site
       - name: Hand the read images to the shadow job
         if: always() && steps.shadow_stage.outputs.n != '' && steps.shadow_stage.outputs.n != '0'

@@ -37,6 +37,7 @@ import reports_page  # Q47: /reports/ only with CN_REPORTS=1
 import az511
 import or_incidents
 import ut_events
+import indexnow  # Q51: the key file only; pings go out after the deploy (collect.yml)
 import wa_alerts
 import history as hist
 import keep
@@ -10922,6 +10923,10 @@ or block cookies in your browser. The site works the same without them.</p>
         f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     with open(os.path.join(SITE, "CNAME"), "w") as f:
         f.write("conditionsnow.com\n")
+    try:  # Q51 (OWNER D69): IndexNow key file at the root; never stops the deploy
+        print("indexnow key file:", indexnow.write_key(SITE))
+    except Exception as ex:
+        print(f"indexnow key file failed: {type(ex).__name__}: {ex}")
     try:
         print(f"reports: {REPORTS.save()} official feeds kept for the next run")
     except Exception as ex:  # losing the copy must never stop the deploy
