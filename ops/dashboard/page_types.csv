@@ -1,7 +1,10 @@
 type,live,indexed,clicks_28d,impressions_28d,views_yday,real_yday
-Pass pages,66,64,357,16034,376,222
-Road pages,29,29,121,14236,98,65
-State camera pages,6,6,4,840,14,6
-State pages,16,12,46,5800,10,4
-Home,1,1,29,2789,7,6
-Other,1,1,0,25,,
+Pass pages,66,64,385,16407,259,167
+Road pages,29,29,126,14540,115,55
+State camera pages,6,6,4,979,7,2
+State pages,16,13,50,6192,7,4
+Park view pages,6,0,0,0,,
+Bloom pages,4,0,0,0,,
+Flower farm pages,4,0,0,0,,
+Home,1,1,29,2872,15,6
+Other,3,1,0,22,,

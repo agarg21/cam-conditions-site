@@ -1,11 +1,11 @@
 source,kind,sessions_yday,real_yday,sessions_to_date,real_to_date,from_date
-google,search,19,12,396,295,2026-12-22
-bing,search,7,6,114,88,2026-12-22
-yahoo,search,3,2,93,70,2026-12-22
-duckduckgo,search,4,3,89,71,2026-12-22
-ecosia,search,0,0,6,4,2026-12-22
-chatgpt.com,assistant,93,70,628,452,2026-12-22
+google,search,33,19,410,302,2026-12-22
+bing,search,9,7,116,89,2026-12-22
+yahoo,search,4,3,95,71,2026-12-22
+duckduckgo,search,5,4,90,72,2026-12-22
+ecosia,search,1,0,7,4,2026-12-22
+chatgpt.com,assistant,125,90,660,472,2026-12-22
 perplexity.ai,assistant,0,0,2,1,2026-12-22
-direct,direct,64,30,1508,763,2026-12-22
-(not set),other,20,0,24,0,2026-12-22
-other,other,1,1,5,4,2026-12-22
+direct,direct,128,66,1582,803,2026-12-22
+(not set),other,32,0,36,0,2026-12-22
+other,other,5,5,9,8,2026-12-22
