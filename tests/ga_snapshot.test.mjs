@@ -1,7 +1,7 @@
 // node --test tests/ga_snapshot.test.mjs  (no network): GA snapshot windows, custom names, public-safety filters.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { windows, customNames, rows, pageRows, validate, markdown, PROPERTY, pageKind, kindRows, shortSessions, scaledShort, sectionTotals, SECTION_CAP_S, histograms, BUCKETS, inAppRows, IN_APPS } from "../tools/ga-snapshot.mjs";
+import { windows, customNames, rows, pageRows, validate, markdown, PROPERTY, pageKind, kindRows, shortSessions, scaledShort, sectionTotals, SECTION_CAP_S, histograms, BUCKETS, inAppRows, IN_APPS, SOURCES, sourceName, sourceRows } from "../tools/ga-snapshot.mjs";
 import { readFileSync } from "node:fs";
 
 test("first day has no 'yesterday'; later days do; window starts at the tag date, at most 28 days", () => {
@@ -157,4 +157,36 @@ test("in-app browsers: Direct by app, unknown names summed, names match the tag 
   const py = readFileSync(new URL("../scripts/build_site.py", import.meta.url), "utf8");
   const names = [...py.match(/IN_APPS = \(([\s\S]*?)\)\n\n/)[1].matchAll(/\("([a-z_]+)", "/g)].map((m) => m[1]);
   assert.deepEqual([...names, "none"], IN_APPS);
+});
+
+test("sessions by source: search engines and assistants from a fixed list, every other referrer 'other' (Q50)", () => {
+  const want = { google: "google", "google.com": "google", "www.google.co.uk": "google", "news.google.com": "other",
+    bing: "bing", "cn.bing.com": "bing", "edgeservices.bing.com": "other", yahoo: "yahoo", "search.yahoo.com": "yahoo",
+    "us.search.yahoo.com": "yahoo", "mail.yahoo.com": "other", duckduckgo: "duckduckgo", "ecosia.org": "ecosia",
+    "chatgpt.com": "chatgpt.com", "chat.openai.com": "chatgpt.com", perplexity: "perplexity.ai", "www.perplexity.ai": "perplexity.ai",
+    "gemini.google.com": "gemini", "copilot.microsoft.com": "copilot", "copilot.com": "copilot", "meta.ai": "meta.ai",
+    "(direct)": "direct", "(not set)": "(not set)", "": "(not set)", "l.facebook.com": "other", "reddit.com": "other",
+    "someone.example/path?email=a@b.c": "other", "googlegroups.com": "other", "notbing.com": "other",
+    "r.search.yahoo.com": "yahoo", "uk.yahoo.com": "other", "html.duckduckgo.com": "duckduckgo", "lite.duckduckgo.com": "duckduckgo",
+    "com.google.android.googlequicksearchbox": "google", "google.com.au": "google", "google.xyz": "other", "google.com.xyz": "other" };
+  for (const [raw, name] of Object.entries(want)) assert.equal(sourceName(raw), name, raw);
+  const rep = { dimensionHeaders: [{ name: "sessionSource" }], metricHeaders: [{ name: "sessions" }, { name: "engagedSessions" }],
+    rows: [["google", 30, 20], ["bing", 9, 7], ["cn.bing.com", 1, 1], ["(direct)", 40, 10], ["l.facebook.com", 3, 1], ["reddit.com", 2, 2], ["chatgpt.com", 12, 9]]
+      .map(([s, n, e]) => ({ dimensionValues: [{ value: s }], metricValues: [{ value: String(n) }, { value: String(e) }] })) };
+  const src = sourceRows(rows(rep));
+  assert.deepEqual(src.map((r) => [r.source, r.kind, r.sessions, r.engagedSessions]),
+    [["direct", "direct", 40, 10], ["google", "search", 30, 20], ["chatgpt.com", "assistant", 12, 9], ["bing", "search", 10, 8], ["other", "other", 5, 3]]);
+  assert.equal(src.reduce((t, r) => t + r.sessions, 0), 97); // sums to GA's rows, nothing dropped
+  assert.ok(!JSON.stringify(src).includes("facebook") && !JSON.stringify(src).includes("reddit"));
+  for (const r of src) assert.equal(SOURCES[r.source], r.kind);
+  const snap = { visibility: "public-summary", property: PROPERTY, windows: { to_date: { sources: src } } };
+  assert.ok(validate(snap, new Set()));
+  assert.throws(() => validate({ ...snap, windows: { to_date: { sources: [{ source: "reddit.com", kind: "other", sessions: 1, engagedSessions: 0 }] } } }, new Set()), /source/);
+  assert.throws(() => validate({ ...snap, windows: { to_date: { sources: [{ source: "bing", kind: "assistant", sessions: 1, engagedSessions: 0 }] } } }, new Set()), /source/);
+  assert.throws(() => validate({ ...snap, windows: { to_date: { sources: [{ source: "other", kind: "other", raw: "reddit.com", sessions: 1, engagedSessions: 0 }] } } }, new Set()), /field/);
+  assert.throws(() => validate({ ...snap, windows: { to_date: { sources: [{ source: "bing", kind: "search", sessions: "9", engagedSessions: 0 }] } } }, new Set()), /sessions/);
+  const md = markdown({ collected_at: "2027-01-02T10:41:00Z", property: PROPERTY, custom: {}, custom_missing: [],
+    windows: { yesterday: { start: "2027-01-01", end: "2027-01-01", totals: { sessions: 97 }, sources: src }, to_date: { start: "2026-12-22", end: "2027-01-02", totals: {}, sources_skipped: "GA refused the query (400)" } } });
+  assert.match(md, /Sessions by source \(engaged; .*\): direct 40 \(10\), google 30 \(20\), chatgpt\.com 12 \(9\), bing 10 \(8\), other 5 \(3\)\./);
+  assert.match(md, /Sessions by source: not measured \(GA refused the query \(400\)\)\./);
 });

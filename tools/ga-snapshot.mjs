@@ -163,6 +163,42 @@ export function inAppRows(list, dim) {
 }
 const appLine = (list) => list.map((r) => `${r.in_app} ${r.sessions} (${r.engagedSessions} engaged)`).join(", ");
 
+// Sessions by source (Q50, owner asked about Bing 2027-01-01): GA's sessionSource mapped onto a fixed list of search engines
+// and assistants, with its kind. Anything else is 'other', so the public file never holds a raw referrer.
+export const SOURCES = { google: "search", bing: "search", yahoo: "search", duckduckgo: "search", ecosia: "search",
+  "chatgpt.com": "assistant", "perplexity.ai": "assistant", gemini: "assistant", copilot: "assistant", "meta.ai": "assistant",
+  direct: "direct", "(not set)": "other", other: "other" };
+const SOURCE_RULES = [
+  ["gemini", /^(gemini|bard)(\.google\.com)?$/],
+  // google, google.com, google.co.uk, google.com.au and the Google app; never news.google.com or other subdomains, never google.xyz
+  ["google", /^(google(\.com?)?(\.[a-z]{2})?|com\.google\.android\.googlequicksearchbox)$/],
+  ["copilot", /^copilot(\.microsoft\.com|\.cloud\.microsoft|\.com)?$/],
+  ["bing", /^([a-z]{1,2}\.)?bing(\.com)?$/], // bing, cn.bing.com, m.bing.com
+  ["yahoo", /^(yahoo|([a-z]{1,2}\.)?search\.yahoo\.(com|co\.[a-z]{2}|[a-z]{2}))$/], // yahoo, search.yahoo.com, r.search.yahoo.com; the portal (yahoo.com, uk.yahoo.com) is not search: 'other' on purpose
+  ["duckduckgo", /^((html|lite)\.)?duckduckgo(\.com)?$/],
+  ["ecosia", /^ecosia(\.org)?$/],
+  ["chatgpt.com", /^(chatgpt(\.com)?|chat\.openai\.com|openai)$/],
+  ["perplexity.ai", /^perplexity(\.ai)?$/],
+  ["meta.ai", /^meta\.ai$/],
+];
+export function sourceName(raw) {
+  const s = String(raw ?? "").trim().toLowerCase().replace(/^www\./, "");
+  if (!s || s === "(not set)") return "(not set)";
+  if (s === "(direct)") return "direct";
+  for (const [name, re] of SOURCE_RULES) if (re.test(s)) return name;
+  return "other";
+}
+export function sourceRows(list) {
+  const by = new Map();
+  for (const r of list) {
+    const name = sourceName(r.sessionSource);
+    const o = by.get(name) ?? { source: name, kind: SOURCES[name], sessions: 0, engagedSessions: 0 };
+    o.sessions += r.sessions ?? 0; o.engagedSessions += r.engagedSessions ?? 0;
+    by.set(name, o);
+  }
+  return [...by.values()].sort((a, b) => b.sessions - a.sessions || a.source.localeCompare(b.source));
+}
+
 // section_time capped at 600 s per section per page view (owner 2026-12-24: one /states/ board event was 7,858 s, a tab left
 // open). The tracker caps from the release that added CAP; older events are capped here: rows split finely (page, minute,
 // screen, city, browser, OS) so most hold one event, and a row's seconds count at most 600 x its events. Totals only leave.
@@ -216,6 +252,11 @@ export function validate(snapshot, allowedPaths) {
     for (const r of w.in_app ?? []) {
       if (!/^[A-Za-z ()-]{1,40}$/.test(r.channel)) throw new Error(`channel ${r.channel}`);
       if (![...IN_APPS, "(not set)", "(other)"].includes(r.in_app)) throw new Error(`in_app ${r.in_app}`);
+    }
+    for (const r of w.sources ?? []) {
+      if (!Object.hasOwn(SOURCES, r.source) || r.kind !== SOURCES[r.source]) throw new Error(`source ${r.source}`);
+      if (Object.keys(r).some((k) => !["source", "kind", "sessions", "engagedSessions"].includes(k))) throw new Error("source row field");
+      for (const k of ["sessions", "engagedSessions"]) if (!Number.isFinite(r[k]) || r[k] < 0) throw new Error(`source ${k}`);
     }
     for (const r of w.sections ?? []) for (const k of ["page_type", "section"]) if (!/^[a-z_()]{1,30}$/.test(r[k].replace(/ /g, ""))) throw new Error(`${k} ${r[k]}`);
   }
@@ -307,6 +348,13 @@ async function windowReport(tok, w, names, allowedPaths) {
       out.in_app_skipped = `GA refused the query (${code})`;
     }
   }
+  try {
+    out.sources = sourceRows(await runAll({ dimensions: [{ name: "sessionSource" }], metrics: [{ name: "sessions" }, { name: "engagedSessions" }] }));
+  } catch (err) {
+    const code = String(err.message).match(/returned (\d{3})/)?.[1] ?? "error";
+    console.log(`::warning::source query refused (${code}): ${String(err.message).slice(0, 300)}`);
+    out.sources_skipped = `GA refused the query (${code})`;
+  }
   out.outbound = names.link_domain ? await run({ dimensions: [{ name: names.link_domain }], metrics: [{ name: "eventCount" }], dimensionFilter: ev("outbound_link"),
     orderBys: [{ metric: { metricName: "eventCount" }, desc: true }] }) : null;
   return out;
@@ -363,6 +411,9 @@ export function markdown(s) {
       const all = inAppRows(w.in_app.map((r) => ({ sessionDefaultChannelGroup: "all", in_app: r.in_app, sessions: r.sessions, engagedSessions: r.engagedSessions, eventCount: r.views })), "in_app");
       L.push(`In-app browsers (in_app on page_view, from the 2026-12-26 release; '(not set)' = views before that release or before in_app was registered in GA; 'none' = no listed app (also apps we do not name); sessions (engaged), a session can count under two values): Direct: ${direct.length ? appLine(direct) : "no Direct sessions"}. All channels: ${appLine(all)}.`);
     }
+    if (w.sources_skipped) L.push(`Sessions by source: not measured (${w.sources_skipped}).`);
+    if (w.sources?.length) L.push(`Sessions by source (engaged; search engines and assistants from a fixed list, every other referrer summed as 'other'): ` +
+      `${w.sources.map((r) => `${r.source} ${r.sessions} (${r.engagedSessions})`).join(", ")}.`);
     if (w.outbound?.length) L.push(`Official-link taps by domain: ${w.outbound.map((r) => `${r[s.custom.link_domain]} ${r.eventCount}`).join(", ")}.`);
   }
   return `${L.join("\n")}\n`;

@@ -8,6 +8,7 @@ Writes small public-safe CSVs to ops/dashboard/ (aggregates only, like the snaps
   page_types.csv type, live, indexed, clicks_28d, impressions_28d, views_yday, real_yday
   top_pages.csv  top 10 pages by Search clicks (28 d)
   channels.csv   where yesterday's visits came from
+  sources.csv    sessions by search engine and assistant (Q50): yesterday and since the tag went live, GA's fixed source list
   model.csv      what our model answered yesterday + the latest test on the owner's labels (ops/model-eval.json)
   next.csv       ops/NEXT.md: next up and waiting on (kept current by the operator)
 Inputs: latest ops/ga-snapshots + ops/gsc-snapshots, https://conditionsnow.com/sitemap.xml, HF readings/<yesterday>.jsonl
@@ -82,6 +83,35 @@ def readings(day):
         return None
 
 
+SOURCE_KINDS = ("search", "assistant", "direct", "other")
+
+
+def source_rows(ga):
+    """Q50: one row per source in the GA snapshot's fixed list (tools/ga-snapshot.mjs SOURCES), yesterday and since the tag went
+    live. Only names the snapshot already validated; a snapshot from before Q50 gives no rows, never a guess."""
+    ws = ga.get("windows", {})
+    yd, td = ws.get("yesterday", {}), ws.get("to_date", {})
+    by = {}
+    for col, w in (("yday", yd), ("to_date", td)):
+        for r in w.get("sources") or []:
+            o = by.setdefault(r["source"], {"source": r["source"], "kind": r.get("kind", ""), "from_date": td.get("start", "")})
+            o[f"sessions_{col}"] = r.get("sessions", 0)
+            o[f"real_{col}"] = r.get("engagedSessions", 0)
+    if not by:
+        return []
+    # A source missing from a MEASURED window had no visit there (0); a window GA refused or that predates Q50 stays blank.
+    for col, w in (("yday", yd), ("to_date", td)):
+        for o in by.values():
+            for c in (f"sessions_{col}", f"real_{col}"):
+                o.setdefault(c, 0 if isinstance(w.get("sources"), list) else "")
+    order = {k: i for i, k in enumerate(SOURCE_KINDS)}
+    num = lambda v: v if isinstance(v, (int, float)) else -1  # noqa: E731
+    return sorted(by.values(), key=lambda o: (order.get(o["kind"], 9), -num(o["sessions_to_date"]), -num(o["sessions_yday"]), o["source"]))
+
+
+SOURCE_COLS = ["source", "kind", "sessions_yday", "real_yday", "sessions_to_date", "real_to_date", "from_date"]
+
+
 def answer(r):
     m = str(r.get("m") or "")
     who = "Our model" if m.startswith("student") else "Claude" if m else "Other"
@@ -145,6 +175,9 @@ def main():
     # channels
     write("channels.csv", [{"channel": c["sessionDefaultChannelGroup"], "sessions": c["sessions"],
                             "real": c["engagedSessions"]} for c in yd.get("channels", [])], ["channel", "sessions", "real"])
+
+    # sources (Q50)
+    write("sources.csv", source_rows(ga), SOURCE_COLS)
 
     # model
     rows = []
