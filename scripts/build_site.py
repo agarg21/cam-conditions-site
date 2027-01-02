@@ -5801,12 +5801,17 @@ def alert_chains(found):
     """The chain or traction rule in a Utah or Idaho 511 event at the summit, for a pass without a current road report: (answer, rows)
     or None. Daniels Summit 2026-12-31 18:04 MST: UDOT's road report was past UDOT_MAX_AGE, so 'Do I need chains?' said 'Unknown'
     while UDOT's event list, checked that minute, had 'Road Restrictions, Traction Devices Required [All Vehicles] Both Directions
-    US-40 MP 27-35' at the summit. Only events now (not old, later or planned), not closures (the "open?" answer has those), whose
+    US-40 MP 27-35' at the summit. Only events now (not later or planned), not closures (the "open?" answer has those), whose
     stretch reaches within a mile of the summit (wa_alerts.where()'s 'at/over/around'), by its map points or, for UDOT, by the
-    mileposts in its own sentence (said_mp); the strictest rule of them, as for a report."""
+    mileposts in its own sentence (said_mp); the strictest rule of them, as for a report. An 'old' row (untouched past TOP_HOURS)
+    counts too: the agency still lists it at our check, and its 'updated' time is quoted (Little Cottonwood 2027-01-02 07:03 MST,
+    10 to 16 in of snow forecast: UDOT still listed 'Traction Devices Required [For All Vehicles] SR-210 MP 4 - 13', updated Thu
+    2:42 AM, 52 h before, under 'UDOT alerts on this road', while 'Do I need chains?' said 'Unknown'). id_events.rows() already
+    drops a row past its own end, and a row without an end that the agency has not touched for PASSING_DAYS; a row with an end still
+    ahead stays as long as the agency lists it, its update date quoted."""
     rows = []
     for r in (found or {}).get("rows", []):
-        if r.get("old") or r.get("later") or r.get("planned") or r.get("closed") or r.get("place"):
+        if r.get("later") or r.get("planned") or r.get("closed") or r.get("place"):
             continue
         a, b = r.get("reach") or r.get("mp") or (None, None)
         # UDOT: or its sentence's own mileposts take in the summit camera's (ut_events.on_pass said_mp: 'SR-210 MP 4 - 13' mapped

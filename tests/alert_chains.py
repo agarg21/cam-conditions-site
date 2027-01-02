@@ -7,7 +7,7 @@ import json
 import os
 import sys
 import types
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -101,8 +101,19 @@ ido = b.NoReport()
 ido.alerts = idf
 a, d = chains(ido, "ID")
 check("Idaho rule at the summit", (a, d.startswith("No current road report, but Idaho 511\u2019s event list")), ("Required for some vehicles", True))
-# older than TOP_HOURS, or not started yet -> Unknown
-check("old event", chains(no_report([event(ALL, *TOP, hours=60)]))[0], "Unknown")
+# an Idaho 511 row untouched past TOP_HOURS but still listed: the same answer
+idf["rows"][0].update(old=True, updated=NOW - timedelta(hours=60))
+check("Idaho old row still listed", chains(ido, "ID")[0], "Required for some vehicles")
+# older than TOP_HOURS but still on the agency's list -> its rule, with the day it was last updated (Little Cottonwood 2027-01-02
+# 07:03 MST: 'updated Thu 2:42 AM', 52 h before, still listed, and the answer said 'Unknown'); untouched for PASSING_DAYS (3 days)
+# and without an end, id_events.rows() drops it -> Unknown. Not started yet -> Unknown.
+old_st = no_report([event(ALL, *TOP, hours=52)])
+check("old event is marked old", [r["old"] for r in old_st.alerts["rows"]], [True])
+a, d = chains(old_st)
+check("old event still listed: its rule", a, "Traction devices required")
+check("old event: detail says when UDOT last updated it", "updated Tue 2:04 PM MST" in d and d.startswith("No current road report, but UDOT\u2019s event list, checked 6:04 PM MST, has: "), True)
+check("old event: history keeps Unknown", {q: a for q, a, _ in b.answers(old_st, "unknown", "UT")[0]}["Chains?"], "Unknown")
+check("event untouched for 3+ days is dropped", chains(no_report([event(ALL, *TOP, hours=80)]))[0], "Unknown")
 check("not started yet", chains(no_report([event(ALL, *TOP, start_h=5)]))[0], "Unknown")
 # 'No Restrictions' style wording is no rule
 check("no restriction words", chains(no_report([event("Road Restrictions lifted. No traction devices required.", *TOP)]))[0], "Unknown")
@@ -160,7 +171,10 @@ check("LCC: no mileposts, point at the mouth", chains(lcc(LCC_MSG.replace(" SR-2
 # a closure with mileposts over the summit stays the "open?" answer's, and a planned one is left out
 check("LCC: full closure", chains(lcc(LCC_MSG, kind="closures", full=True))[0], "Unknown")
 check("LCC: not started yet", chains(lcc(LCC_MSG, start_h=5))[0], "Unknown")
-check("LCC: old", chains(lcc(LCC_MSG, hours=60))[0], "Unknown")
+# the live case of 2027-01-02: untouched 52 h, still on UDOT's list -> its rule; untouched 3+ days -> dropped, Unknown
+a, d = chains(lcc(LCC_MSG, hours=52))
+check("LCC: old but listed", (a, "over the summit at MP 12.16, updated Tue 2:04 PM MST" in d), ("Traction devices required (eastbound)", True))
+check("LCC: untouched 3+ days", chains(lcc(LCC_MSG, hours=80))[0], "Unknown")
 check("said_mps", [u.said_mps(m, r) for m, r in [(LCC_MSG, "SR 210"), ("Crash, WB US-189 at MP 18 (Wasatch County)", "US 189"),
                                                  ("Traction devices required SR-2100 MP 4 - 13", "SR 210"), ("EB I-80 MP 129.5 to 145", "I-80"),
                                                  ("Traction devices required on US-40", "US 40"),
