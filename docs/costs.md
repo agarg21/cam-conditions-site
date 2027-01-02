@@ -1,4 +1,4 @@
-# Anthropic API bill, Conditions Now (2027-01-01 11:23Z)
+# Anthropic API bill, Conditions Now (2027-01-02 10:34Z)
 
 Aggregates only. Live readings = our student model first, then Sonnet when it is unsure (D21); 1 camera per calm pass every
 3 h in daylight (Q21c; calm Sonnet reads go through the Message Batches API at half price), 2 cameras about hourly when snow is seen or a winter alert is up; Opus re-reads Sonnet's unsure
@@ -30,7 +30,6 @@ Readings stop for the month at the $40 cap (D11). Training labels and tests are 
 
 | day | passes read | Sonnet reads | of which batch (half price) | student alone (free) | Opus storm | Opus unsure snow | Opus audit | two agree (passes) | est. USD |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2026-12-18 | 0 | 0 | 0 | 182 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-19 | 0 | 0 | 0 | 146 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-20 | 0 | 0 | 0 | 168 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-21 | 0 | 0 | 0 | 188 | 0 | 0 | 0 | 0 (0) | 0.00 |
@@ -44,4 +43,5 @@ Readings stop for the month at the $40 cap (D11). Training labels and tests are 
 | 2026-12-29 | 0 | 0 | 0 | 215 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-30 | 0 | 0 | 0 | 231 | 0 | 0 | 0 | 0 (0) | 0.00 |
 | 2026-12-31 | 0 | 0 | 0 | 234 | 0 | 0 | 0 | 0 (0) | 0.00 |
-| 2027-01-01 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 (0) | 0.00 |
+| 2027-01-01 | 0 | 0 | 0 | 210 | 0 | 0 | 0 | 0 (0) | 0.00 |
+| 2027-01-02 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 (0) | 0.00 |
