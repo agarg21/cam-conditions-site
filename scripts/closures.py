@@ -50,10 +50,15 @@ def parse(text, routes):
     return {"t": t, "n": n, "routes": sorted(routes), "data": rows}
 
 
-def place(s):
-    """Caltrans's location name, or '' when it names no place ('Route 80', 'End Chain Control Area', nothing)."""
+def place(s, route=""):
+    """Caltrans's location name, or '' when it names no place ('Route 80' on I-80 itself, 'End Chain Control Area', nothing).
+    route: the closure's own route ('US-395'): another route's bare name is where the two meet, so it stays ('Route 182': US 395 read
+    'Gorge Road to Route 182' on 2027-01-02, a closure of ~77 miles that the pass pages showed as 'Gorge Road' alone)."""
     s = re.sub(r"\s+", " ", s or "").strip()
     s = re.sub(r"(?<=\w) ?\([^()]*\)$", "", s)  # 'Dutch Flat (Ridge Rd / Monte Vista)' -> 'Dutch Flat'
+    other = re.fullmatch(r"Route\s+(\d+)", s)
+    if other and (own := re.search(r"\d+", route or "")) and other.group(1) != own.group(0):
+        return f"Route {other.group(1)}"
     if re.fullmatch(r"(?:[\w ]+ Freeway, )?Route\s+\d+|.*chain control area.*|not reported|", s, re.I):
         return ""
     return re.sub(r", (Route \d+)$", r" (\1)", s).replace("MonoAlpine", "Mono/Alpine")  # no comma inside a name that goes into a list
@@ -107,7 +112,7 @@ def on_pass(p, lists, now, km):
         if not running and (kind[0] or not start or (end and end < now)):
             continue  # one still marked as running after its planned end stays: the page gives that time ("was due to end")
         flow = [DIRS[w] for w in DIRS if w in r["travelFlowDirection"]]
-        a, b = place(r["beginLocationName"]), place(r["endLocationName"])
+        a, b = place(r["beginLocationName"], r["beginRoute"]), place(r["endLocationName"], r["beginRoute"])
         # one job is often several entries (a lane from 7 PM, another from 8 PM): the same road, way and kind is one line
         key = (kind[0], tuple(flow), a, b) + (() if running else (start,)) + (() if a or b else (r["beginLatitude"], r["beginLongitude"]))
         delay = int(_num(r["estimatedDelay"]) or 0)
@@ -184,13 +189,25 @@ def near(x, places, km):
     if not ends or not places:
         return ""
 
-    def closest(a):
+    def closest(a, most=NEAR_KM):
         i = min(range(len(places)), key=lambda i: km(*a, *places[i][1:]))
-        return i if km(*a, *places[i][1:]) <= NEAR_KM else None
-    if len(ends) == 2 and km(*ends[0], *ends[1]) > LONG_KM:
-        i, j = map(closest, ends)
+        return i if most is None or km(*a, *places[i][1:]) <= most else None
+    if len(ends) == 2 and km(*ends[0], *ends[1]) > LONG_KM and "from" not in x:
+        # other feeds' rows (road_spot(), Idaho 511) carry only "at": both ends by page places, else the middle, as before
+        i, j = closest(ends[0]), closest(ends[1])
         if i is not None and j is not None and i != j:
             return " to ".join(_short(places[k][0]) for k in sorted((i, j)))
+    elif len(ends) == 2 and len(x["at"]) == 2 and km(*ends[0], *ends[1]) > LONG_KM:
+        # a long closure is named by its two ends: the page's place near an end, else Caltrans's own name for that end; never by the
+        # place nearest its middle (US 395 read 'closed near Crestview' on 2027-01-02 for Gorge Road, north of Bishop, to Bridgeport)
+        named = []
+        for n, (a, own) in enumerate(zip(ends, (x["from"], x["to"]))):
+            i = closest(a)
+            named.append((closest(a, None), n, _short(places[i][0]) if i is not None else own))
+        if len({w.lower() for *_, w in named}) == 2 and all(w for *_, w in named):
+            return " to ".join(w for *_, w in sorted(named))
+        if not all(w for *_, w in named):
+            return ""  # an end we can't name: no place at all beats a wrong one
     i = closest((sum(a[0] for a in ends) / len(ends), sum(a[1] for a in ends) / len(ends)))
     return f"near {_short(places[i][0])}" if i is not None else ""
 

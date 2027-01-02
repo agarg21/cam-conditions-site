@@ -5292,6 +5292,8 @@ def road_closure_li(c, x, lead, start=""):
     lead = lead.replace(": ", ", ")  # "One-way traffic: drivers take turns" after "US 50: "
     names = x["gate"] or closures.where(x, None, None, None)
     spot = "" if x["gate"] else x["near"] if x["near"].removeprefix("near ").lower() not in names.lower() else ""
+    if not x["gate"] and spot and not spot.startswith("near") and {n.lower() for n in names.split(" to ")} & {n.lower() for n in spot.split(" to ")}:
+        names = ""  # near() named the ends with one of Caltrans's own names: 'Gorge Road to Bridgeport', not 'Gorge Road to Route 182, between ...'
     if names and spot and not spot.startswith("near"):
         spot = f"between {spot.replace(' to ', ' and ', 1)}"
     if closures.winter(x):
