@@ -16,4 +16,4 @@ holds:
 - Q20b Wyoming: D25 yes, request sent 2026-12-01 03:36Z (wyoroad@wyo.gov); waiting for WYDOT's reply.
 - Q20b MN/WI/NV: D27a MN yes, sent 03:36Z (MnDOT info desk), waiting reply; WI and NV still wait on owner D27b/c. Arizona: owner D28 (not now recommended).
 - Q10 new states: owner D7 (terms: IA consent, NE approval, SD none, MT informational use).
-last_run: 2027-01-02T16:2x-16:4xZ live board read, no defect (Donner WB accident closure still on Caltrans's D3 lane list at 08:13 PST; I-94 MN westbound crash closure Exit 171 to 164 quoted from MnDOT with its 8:33 AM CST time). No code change. $0 API.
+last_run: 2027-01-02T16:2x-16:4xZ board read, no defect (Donner WB closure still on Caltrans D3 list; MN I-94 crash closure matches MnDOT). No code change.
