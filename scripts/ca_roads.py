@@ -129,6 +129,26 @@ def later(x, t):
     return bool(s and s - t > timedelta(minutes=10))
 
 
+# A start stamp whose date or time we cannot place (US 395, 2027-01-01 ~19:10 PST: 'Is closed from 11 mi north of Bishop (Inyo Co)
+# to the Jct of SR 182 /in Bridgeport/ (Mono Co) at 1530 hrs on 1/127 - Due to snow'): STARTED needs three date parts, so NOT_NOW read
+# '1530 hrs' as set hours and the US 395 road page never showed Caltrans's closure at all. It has the stamp's shape, not set hours,
+# but no start we can place: never 'closed now' from it (unknown beats a guess), never silence either: quoted as a closure whose
+# start time we can't read, like `later`.
+UNDATED = re.compile(r",?\s+(?:at|since|as of) \d{3,4} ?hrs,? on [\d/-]*\d", re.I)
+
+
+def undated(x):
+    """A closing statement whose one start stamp we cannot place ('at 1530 hrs on 1/127'); not one at set hours, a winter gate, or
+    one to some vehicles only."""
+    said = x["said"]
+    if _stamp(said) or winter(x) or shut(x):  # shut already ('at 1530hrs on 1/127' escapes NOT_NOW): never both (reviewer P2)
+        return False
+    found = list(UNDATED.finditer(said))
+    if len(found) != 1 or STAMP_MORE.match(said[found[0].end():]):
+        return False
+    return shut(dict(x, said=said[:found[0].start()] + said[found[0].end():]))
+
+
 def nums(hwys):
     """'I 80', 'US 50', 'SR 267' -> '80,50,267' for the request."""
     return ",".join(sorted({re.sub(r"\D", "", h) for h in hwys}, key=int))
@@ -257,7 +277,8 @@ def on_pass(d, spec, now):
             "chains": [x for x in said if chains(x) and not later(x, t)], "some": [x for x in said if some(x) and not later(x, t)],
             "elsewhere": [x for x in rows if shut(x) and not later(x, t) and not winter(x) and x not in said],
             # never "names no closure" while Caltrans lists one stamped later than its own time (reviewer P2 2026-12-31): quoted instead
-            "later": [x for x in rows if shut(x) and later(x, t) and not winter(x)]}
+            "later": [x for x in rows if shut(x) and later(x, t) and not winter(x)],
+            "undated": [x for x in rows if undated(x)]}  # start stamp we cannot place: quoted, never 'closed now' or 'none
 
 
 def on_road(d, specs, now):
@@ -270,7 +291,7 @@ def on_road(d, specs, now):
     closing = every("shut")
     return {"t": min(g["t"] for g in got), "said": every("said"), "hwys": [g["hwy"] for g in got],
             "shut": [x for x in closing if not winter(x)], "winter": [x for x in closing if winter(x)], "elsewhere": every("elsewhere"),
-            "some": every("some"), "later": every("later")}
+            "some": every("some"), "later": every("later"), "undated": every("undated")}
 
 
 def route(hwy):

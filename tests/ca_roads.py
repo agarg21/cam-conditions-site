@@ -735,5 +735,70 @@ for said, want in [
         ("Northbound traffic is closed at Parker Rd /in Castaic/ (LA Co) - Due to snow", ("", 0, 1))]:
     check(f"Tejon: {said[:60]}", tejon(said), want)
 
+# US 395 2027-01-01 ~19:10 PST (live): Caltrans stamped a storm closure 'at 1530 hrs on 1/127'. STARTED needs three date parts, so
+# NOT_NOW read '1530 hrs' as set hours: the US 395 road page showed only the lane list's 'Gorge Road, near Crestview', never Caltrans's
+# Bishop-to-Bridgeport closure. A stamp we cannot place is quoted as a closure with a start time we can't read, never 'closed now'.
+US395 = ("<h3>US 395</h3>\n<p>\n<strong>[IN THE CENTRAL CALIFORNIA AREA &amp; SIERRA NEVADA]</strong><br />\nIs closed from 11 mi north of Bishop "
+         "(Inyo Co) to the Jct of SR 182 /in Bridgeport/ (Mono Co) at 1530 hrs on 1/127 - Due to snow - Motorists are advised to use an "
+         "alternate route\n</p>\n<p>\nChains are required on all vehicles except 4-wheel-drive vehicles with snow tires on all 4 wheels from "
+         "8 mi north of the Jct of SR 203 to the South Jct of SR 158 (Mono Co)\n</p>")
+d12 = c.parse(page(US395, "Friday, January 1st, 2027 at 7:10 PM"), TZ)
+NOW12 = datetime(2027, 1, 2, 3, 12, tzinfo=timezone.utc)
+live = {"said": d12["roads"]["US 395"][0]["said"]}
+check("undated: the live statement is no closure now, and is undated", (c.shut(live), c.undated(live)), (False, True))
+for said, want in [("Is closed from A to B at 1530 hrs on 1/127 - Due to snow", True),
+                   ("Is closed from A to B at 1530 hrs on 1/1 - Due to snow", True),
+                   ("Is closed at 2475 hrs on 12/31/26", True),  # a time that does not exist: start unknown, quoted
+                   ("Is closed from A to B at 1332 hrs on 12/31/26 - Due to snow", False),  # placed: shut() decides
+                   ("Is closed from Kyburz to Strawberry at 2200 hrs on 12/30/26 and 12/31/26 - Due to avalanche control", False),
+                   ("Is closed from A to B at 2200 hrs on 12/30/26 - 12/31/26", False),
+                   ("Is closed from A to B from 2200 hrs to 0500 hrs - Due to construction", False),  # set hours
+                   ("Is closed to vehicles towing trailers from A to B at 1530 hrs on 1/127", False),  # some vehicles only
+                   ("Is closed for the winter from A to B at 1530 hrs on 1/127", False),  # winter gate
+                   ("Chains are required on all vehicles from A to B at 1530 hrs on 1/127", False)]:
+    check(f"undated({said[:70]})", c.undated({"said": said}), want)
+DEADMAN = next(p for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "passes.json")))["ready"]
+               if p["slug"] == "deadman-summit")["ca_roads"]
+f12 = c.on_pass(d12, DEADMAN, NOW12)
+check("undated: Deadman keeps it apart, never shut", (f12["shut"], len(f12["undated"]), len(f12["said"])), ([], 1, 2))
+got = b.hw_none({"hw": dict(f12, route="US 395")})
+check("undated: hw_none quotes it, never 'names no closure'", ("start time we can\u2019t read" in got, "names no" in got, "1/127" in got), (True, False, True))
+ES = next(x for x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config", "corridors.json")))["ready"]
+          if x["slug"] == "us-395-eastern-sierra")["ca_roads"]
+d12b = c.parse(page(US395 + "\n<h3>SR 203</h3>\n<p>\nIs closed for the winter from the winter closure gate to the Madera Co line\n</p>",
+                    "Friday, January 1st, 2027 at 7:10 PM"), TZ)
+r12 = c.on_road(d12b, ES, NOW12)
+check("undated: road page hw has it, no headline from it", (len(r12["undated"]), r12["shut"], c.road_label(r12)), (1, [], ""))
+full = {"now": [dict(lane("US 395", "near Crestview"), delay=None, gate=False, mp=None, to="", **{"from": "Gorge Road"})], "planned": [], "ok": True, "t": NOW12}
+top, rest = b.road_closures_html({"lcs": []}, full, False, r12)
+check("undated: beside a lane-list closure it is quoted with its note",
+      ("Caltrans highway report" in top, "Is closed from 11 mi north of Bishop" in top, "can\u2019t read when this closure started; it may be in effect now" in top), (True, True, True))
+calm12 = {"now": [], "planned": [], "ok": True, "t": NOW12}
+top, rest = b.road_closures_html({"lcs": []}, calm12, False, r12)
+check("undated: no lane-list closure: named, never 'none'", ("start time we can\u2019t read" in rest, "names none" in rest, "names no" in rest), (True, False, False))
+check("undated: no lane-list closure: the answer is not 'No full closure listed'", ("<strong>Caltrans lists a closure, start time unclear</strong>" in rest,
+      "No full closure listed" in rest), (True, False))
+top, rest = b.road_closures_html({"lcs": []}, None, False, r12)
+check("undated: lane list not loaded: the answer is not 'No closure listed'", ("<strong>Caltrans lists a closure, start time unclear</strong>" in rest,
+      "No closure listed" in rest, "start time we can\u2019t read" in rest), (True, False, True))
+for said in ["Is closed from A to B at 1530hrs on 1/127 - Due to snow", "Is closed from A to B at 930 hrs on 1/2/27"]:  # reviewer P2
+    check(f"undated: shut already, never both ({said[:40]})", (c.shut({"said": said}), c.undated({"said": said})), (True, False))
+# the pass page's Open? answer (lane list loaded, no full closure there) never leads with 'No full closure listed' beside it
+st12 = {"hw": dict(f12, route="US 395"), "lcs": {"ok": True, "now": [], "planned": [], "t": NOW12, "road": "US 395"}}
+check("undated: pass page hw_none says it may be in effect now", "may be in effect now" in b.hw_none(st12), True)
+try:
+    rows12 = b.answers(dict(st12, restrictions=[], road=""), "unknown", "CA")[0]
+    open12 = next(r for r in rows12 if r[0].startswith("Is ") or "open" in r[0].lower())
+    check("undated: pass page Open? answer", (open12[1], "may be in effect now" in open12[2]), (b.UNDATED_HEAD, True))
+except Exception as ex:  # noqa: BLE001
+    check(f"undated: pass page Open? answer ran ({ex!r})", False, True)
+mix = dict(f12, route="US 395", elsewhere=[{"hwy": "US 395", "way": "", "said": "Is closed from Olancha to Little Lake - Due to flooding"}])
+check("undated: on the pass's stretch it comes before a closure elsewhere", "11 mi north of Bishop" in b.hw_none({"hw": mix}), True)
+check("undated: off the stretch it says elsewhere", "lists a closure elsewhere on US 395 with a start time" in
+      b.hw_none({"hw": dict(f12, route="US 395", said=[])}), True)
+away12 = c.on_road(d12b, [{"hwy": "US 395", "words": ["Walker"]}], NOW12)
+top, rest = b.road_closures_html({"lcs": []}, full, False, away12)
+check("undated: off this page's stretch it is not listed beside the lane list", "Is closed from 11 mi" in top, False)
+
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)

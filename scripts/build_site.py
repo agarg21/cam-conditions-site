@@ -5192,17 +5192,31 @@ def closure_line(x, lcs, what=True):
 CLOSURES_MAX = 4
 
 
+UNDATED_HEAD = "Caltrans lists a closure, start time unclear"  # ca_roads.undated(): never a bare 'no' beside it
+
+
+def undated_here(hw):
+    """Closures on this page's own stretch whose start stamp we cannot place (ca_roads.undated(), 'at 1530 hrs on 1/127')."""
+    return [x for x in (hw or {}).get("undated") or [] if x in hw["said"]]
+
+
 def hw_none(st):
     """After 'the lane closure list has none': what Caltrans's highway text adds, or the QuickMap advice when it did not load."""
     hw = (st or {}).get("hw")
     if not hw:
         return "A sudden storm or crash closure may not be on it: check QuickMap."
+    if here := undated_here(hw):  # on this stretch, before one elsewhere or later (reviewer P3)
+        return (f"Caltrans\u2019s highway report, {hw_time(hw)}, lists a closure here with a start time we can\u2019t read, so it may be "
+                f"in effect now: {hw_said(here[0], 160)}. Check QuickMap right before you drive.")
     if hw["elsewhere"]:  # our place names could miss a closure: never say "none" while one stands on this highway
         return (f"Caltrans\u2019s highway report, {hw_time(hw)}, lists a closure elsewhere on {hw.get('route') or hw['hwy']}: {hw_said(hw['elsewhere'][0], 160)}. "
                 "Check QuickMap right before you drive.")
     if hw.get("later"):  # stamped after Caltrans's own time: not "closed now", never "none" either
         return (f"Caltrans\u2019s highway report, {hw_time(hw)}, lists a closure on {hw.get('route') or hw['hwy']} that starts later: "
                 f"{hw_said(hw['later'][0], 160)}. Check QuickMap right before you drive.")
+    if hw.get("undated"):  # a start stamp we cannot place ('at 1530 hrs on 1/127'), off this stretch: never "none" either
+        return (f"Caltrans\u2019s highway report, {hw_time(hw)}, lists a closure elsewhere on {hw.get('route') or hw['hwy']} with a start "
+                f"time we can\u2019t read: {hw_said(hw['undated'][0], 160)}. Check QuickMap right before you drive.")
     if any(x in hw.get("some", ()) for x in hw["said"][:HW_MAX]):  # quoted in highway_html() below  # 'Is closed eastbound to all tractor-semitrailer combinations ...' (I-80, 2026-12-31)
         return (f"Caltrans\u2019s highway report, {hw_time(hw)}, names no closure to all traffic near this pass either, only to some vehicles "
                 "(its words below). Check QuickMap right before you drive.")
@@ -5303,11 +5317,17 @@ def hw_road_none(hw, more, either=True):
     if not hw:
         return f" A sudden storm or crash closure may not be on it: check {more}."
     when = f"Caltrans\u2019s highway report, {hw_time(hw)}"
+    if here := undated_here(hw):  # on these roads, before one elsewhere or later (reviewer P3)
+        return (f" {e(when)}, lists a closure with a start time we can\u2019t read, so it may be in effect now: "
+                f"{e(hw_road_said(here[0], 160))}. Check {more} right before you drive.")
     if hw["elsewhere"]:  # our place names could miss a closure: never say "none" while one stands on these highways
         x = hw["elsewhere"][0]
         return f" {e(when)}, lists a closure elsewhere: {e(hw_road_said(x, 160))}. Check {more} right before you drive."
     if hw.get("later"):  # stamped after Caltrans's own time: not "closed now", never "none" either
         return f" {e(when)}, lists a closure that starts later: {e(hw_road_said(hw['later'][0], 160))}. Check {more} right before you drive."
+    if hw.get("undated"):  # a start stamp we cannot place ('at 1530 hrs on 1/127'), off these roads: never "none" either
+        return (f" {e(when)}, lists a closure elsewhere with a start time we can\u2019t read: {e(hw_road_said(hw['undated'][0], 160))}. "
+                f"Check {more} right before you drive.")
     besides = f" besides the winter closure{'s' if len(hw['winter']) > 1 else ''}" if hw["winter"] else ""
     full = " full" if hw.get("some") else ""  # closed to some vehicles only: listed under 'Closed to some vehicles'
     none = f"names no{full} closure either" if either and full else "names none either" if either else f"names no{full} closure on the roads this page covers"
@@ -5326,6 +5346,10 @@ def road_closures_html(c, found, cc_shut, hw=None):
         return f'<ul class="answers__list">{"".join(rows[:most])}{left}</ul>'
     hw_shut = [f"<li>{e(hw_road_said(x))}</li>" for x in (hw or {}).get("shut") or []]
     hw_when = f"Caltrans\u2019s highway report, {hw_time(hw)}; Caltrans\u2019s own words." if hw else ""
+    # a closure whose start stamp we cannot place (US 395 2027-01-01, 'at 1530 hrs on 1/127'): quoted beside a full closure, never dropped
+    hw_undated = [f"<li>{e(hw_road_said(x))}</li>" for x in undated_here(hw)]  # this page's stretch
+    undated_note = (f" We can\u2019t read when {'this closure' if len(hw_undated) == 1 else 'these closures'} started; "
+                    f"{'it' if len(hw_undated) == 1 else 'they'} may be in effect now.") if hw_undated else ""
     # closed to some vehicles only (trucks towing doubles at Mogul, I-80 2026-12-27): the road is open to the rest, never 'closed'
     hw_some = [f"<li>{e(hw_road_said(x))}</li>" for x in (hw or {}).get("some") or []]
 
@@ -5344,7 +5368,8 @@ def road_closures_html(c, found, cc_shut, hw=None):
             return (f'<dl class="answers"><dt>Road closed?</dt><dd><strong>Yes</strong>{ul(hw_shut, HOT_MAX)}<span class="verdict__quote">'
                     f'{e(hw_when)} Caltrans\u2019s lane closure list did not load at this check.</span></dd>{some_row("full")}</dl>'), ""
         some_dt = some_row("checkpoints" if cc_shut else "")
-        answer = "Yes, see the closed checkpoints above" if cc_shut else "No closure listed" if hw else "Not reported"
+        answer = ("Yes, see the closed checkpoints above" if cc_shut else UNDATED_HEAD if hw_undated
+                  else "No closure listed" if hw else "Not reported")
         tail = hw_road_none(hw, more, either=False) if hw else f" Check {more}."
         return "", (f'<dl class="answers"><dt>Road closed?</dt><dd><strong>{answer}</strong> '
                     f'<span class="verdict__quote">Caltrans\u2019s lane closure list did not load at this check.{tail}</span></dd>{some_dt}</dl>')
@@ -5357,10 +5382,10 @@ def road_closures_html(c, found, cc_shut, hw=None):
     extra = ""
     if full:
         body = f'<strong>Yes</strong>{ul([road_closure_li(c, x, closures.words(x)[0]) for x in full], HOT_MAX)}<span class="verdict__quote">{e(when)}.{part}</span>'
-        if hw_shut:  # both lists name a closure: Caltrans's own words from each
-            extra = f'<dt>Caltrans highway report</dt><dd>{ul(hw_shut, HOT_MAX)}<span class="verdict__quote">{e(hw_when)}</span></dd>'
+        if hw_shut or hw_undated:  # both lists name a closure: Caltrans's own words from each
+            extra = f'<dt>Caltrans highway report</dt><dd>{ul(hw_shut + hw_undated, HOT_MAX)}<span class="verdict__quote">{e(hw_when)}{e(undated_note)}</span></dd>'
     elif hw_shut:
-        body = (f'<strong>Yes</strong>{ul(hw_shut, HOT_MAX)}<span class="verdict__quote">{e(hw_when)} {e(when)}, '
+        body = (f'<strong>Yes</strong>{ul(hw_shut + hw_undated, HOT_MAX)}<span class="verdict__quote">{e(hw_when)}{e(undated_note)} {e(when)}, '
                 f'has no {"other " if gates else ""}full closure on the roads this page covers.{part}</span>')
     elif cc_shut:  # before the winter gates: SR 89 read 'Only for the winter' (Monitor Pass) under 'Closed at Emerald Bay' (2026-12-28)
         besides = f" besides the winter closure{'s' if len(gates) > 1 else ''} below" if gates else ""
@@ -5371,7 +5396,8 @@ def road_closures_html(c, found, cc_shut, hw=None):
         body = (f'<strong>{"Only for the winter" if found["ok"] else "For the winter"}</strong>{ul([road_closure_li(c, x, "") for x in gates], HOT_MAX)}'
                 f'<span class="verdict__quote">{e(when)}{", has no other full closure on the roads this page covers" if found["ok"] else ""}.{part}{sudden}</span>')
     elif found["ok"]:
-        body = f'<strong>No full closure listed</strong> <span class="verdict__quote">{e(when)}, has none on the roads this page covers.{sudden}</span>'
+        head = UNDATED_HEAD if hw_undated else "No full closure listed"  # never a bare 'no' beside it
+        body = f'<strong>{head}</strong> <span class="verdict__quote">{e(when)}, has none on the roads this page covers.{sudden}</span>'
     else:
         body = f'<strong>Not reported</strong> <span class="verdict__quote">Part of Caltrans\u2019s lane closure list did not load at this check. Check {more}.</span>'
     first, out = "", f"<dt>Road closed?</dt><dd>{body}</dd>{extra}"
@@ -5689,7 +5715,7 @@ def answers(st, level, state):
     elif level == "closed":
         opened = udot_closed(st) or ("Closed", f"{dot}: \u201c{road.rstrip('.')}\u201d" if road else f"{dot} reports a closure.")
     elif chain_feed and lcs and lcs["ok"]:  # never "open": a sudden storm or crash closure may not be on the list
-        opened = ("No full closure listed", f"Caltrans\u2019s lane closure list, {list_time(lcs)}, has none on {lcs['road']}. " + hw_none(st))
+        opened = (UNDATED_HEAD if undated_here(st.get("hw")) else "No full closure listed", f"Caltrans\u2019s lane closure list, {list_time(lcs)}, has none on {lcs['road']}. " + hw_none(st))
     elif chain_feed:
         opened = ("Not reported", "Caltrans\u2019s lane closure list did not load at this check. Check QuickMap.")
     elif state == "UT":  # a Utah pass without config udot_events: UDOT's road report only, not its event list (closures, crashes)
