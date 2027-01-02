@@ -479,7 +479,8 @@ class Pages:
     def weather(self, lat, lon, tz, where):
         n = nws.bundle(lat, lon, self.now)
         if not n["periods"]:
-            return ""
+            return (f'<section aria-labelledby="fc-h"><h2 id="fc-h">{e(where)} forecast</h2><p>The forecast did not load at this check. '
+                    f'<a href="https://forecast.weather.gov/MapClick.php?lat={lat}&amp;lon={lon}">See it at weather.gov</a></p></section>')
         al = list(dict.fromkeys(f["properties"].get("event") for f in n["alerts"] or [] if f["properties"].get("event")))
         warn = f'<p><strong>NWS alerts here:</strong> {e(", ".join(al))}. <a href="https://forecast.weather.gov/MapClick.php?lat={lat}&amp;lon={lon}">Read them at weather.gov</a></p>' if al else ""
         return (f'<section aria-labelledby="fc-h"><h2 id="fc-h">{e(where)} forecast</h2>{warn}{self.bs.forecast_html(n["periods"][:10])}'
