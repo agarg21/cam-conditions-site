@@ -195,15 +195,20 @@ _MP = re.compile(r"\bM[MP] " + _NUM)
 # a stretch's second end written as a bare number: 'MP 157 to 190', 'MP 4 - 13', 'between MP 59 and 64.5'. Only when the number ends
 # the words ('.', ',', ';', ')', the end, or a direction / 'and' / 'near' ...), so never '- 2 miles', '- 3 days', '- 10 mph', '- 1/2 mile',
 # '170th', and never farther than BARE_MI from the first milepost ('through 2027').
-_END_OK = r"(?=\s*(?:$|[,;.)(]|(?i:(?:north|south|east|west)bound|both|and|near|from|between)\b))"
+# 'MP 140 to 142: Road closed' and 'MP 140 - 150 due to rockslide' end too ('5:30' is a time, not an end).
+_END_OK = r"(?=\s*(?:$|[,;.)(]|:(?!\d)|(?i:(?:north|south|east|west)bound|both|and|near|from|between|due)\b))"
 _BARE_END = re.compile(r"\bM[MP] \(?(\d+(?:\.\d+)?)\)?\s*(?:(?i:to|through|thru)\s|[-\u2013]\s*)(?:M[MP] )?" + _NUM + _END_OK)
 _BETWEEN_END = re.compile(r"\b(?i:between) M[MP] \(?(\d+(?:\.\d+)?)\)? (?i:and) (?:M[MP] )?" + _NUM + _END_OK)
 BARE_MI = 120
 # a milepost that is one end of a 'from A to B' / 'between A and B' stretch ('from MP 157 to Main St', 'from Riggins (MP 195) to ...')
 _AT_MP = r"(?:M[MP] \(?\d[\d.]*\)?|[^.]*?\(M[MP] [^)]*\))"
 _TIME = r"(?:\d{1,2}(?::\d\d)?\s*(?i:[ap]\.?m\b\.?)|(?i:noon|midnight))"
-_HOURS = re.compile(r"\b(?i:from|between)\s+" + _TIME + r"\s+(?i:to|through|until|and)\s+" + _TIME)  # night work 'from 7 PM to 6 AM (MP 140)'
-_STRETCH = re.compile(r"\b(?i:from|between)\s+(?:" + _AT_MP + r"\s+(?i:to|through|thru|and)\s+\S|[^.]*?\s(?i:to|through|thru|and)\s+" + _AT_MP + ")")
+_DAY = (r"(?i:(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?\b\.?(?!\s*(?-i:[A-Z]))|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may"
+        r"|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?(?:\s+\d{1,2}(?:st|nd|rd|th)?\b)?)|\d{1,2}/\d{1,2}(?:/\d{2,4})?\b")
+_WHEN = r"(?:" + _TIME + "|" + _DAY + ")"
+# night work 'from 7 PM to 6 AM (MP 140)', days 'from Monday through Friday (MP 140)', dates 'from Jan 5 to Jan 9 (MP 140)'
+_HOURS = re.compile(r"\b(?i:from|between)\s+" + _WHEN + r"\s+(?i:to|through|thru|until|and)\s+" + _WHEN)
+_STRETCH = re.compile(r"\b(?i:from|between)\s+(?:" + _AT_MP + r"\s+(?:(?i:to|through|thru|and)\s+\S|[-\u2013]\s*[A-Z])|[^.]*?\s(?i:to|through|thru|and)\s+" + _AT_MP + ")")
 
 
 def mileposts(where):
@@ -212,7 +217,8 @@ def mileposts(where):
     found = [m[1] for m in _MP.finditer(where)] + [m[2] for rx in (_BARE_END, _BETWEEN_END) for m in rx.finditer(where)
                                                     if abs(float(m[2]) - float(m[1])) <= BARE_MI]
     mps = sorted({float(x) for x in found})
-    return mps, len(mps) == 1 and bool(_STRETCH.search(_HOURS.sub(" ", where)))
+    # the hours or days keep their 'from': 'from Jan 5 to Jan 9 at Lucile (MP 203) to Riggins' is still a stretch
+    return mps, len(mps) == 1 and bool(_STRETCH.search(_HOURS.sub(" from ", where)))
 
 
 _GOES_ON = {"mon", "monday", "tue", "tues", "tuesday", "wed", "wednesday", "thu", "thur", "thurs", "thursday", "fri", "friday", "sat",

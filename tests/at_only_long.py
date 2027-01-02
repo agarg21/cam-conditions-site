@@ -167,6 +167,34 @@ check("Idaho: 'through Saturday' is not a stretch", idaho("Closure on US-95 thro
 check("Idaho: second end a street, placed points: page places, as before",
       idaho("Closure on US-95 from MP 150 to Main St. Road closed.", (44.83, -116.40), (45.11, -116.30)),
       ("Fort Hall Hill to Smokey Boulder", "Fort Hall Hill to Smokey Boulder"))
+# reviewer LEFT 2027-01-02 (bare milepost fix): 'due to' and ':' end a bare second milepost; a dash opens a stretch to a place;
+# days and dates are not a stretch ('from Monday through Friday (MP 140)' is at milepost 140)
+check("Idaho: 'MP 140 - 150 due to rockslide': both", idaho("Closure on US-95 MP 140 - 150 due to rockslide. Road closed.", FAR_S),
+      ("mileposts 140 to 150", ""))
+check("Idaho: 'MP 140 to 142: Road closed': both", idaho("Closure on US-95 Both Directions MP 140 to 142: Road closed.", FAR_S),
+      ("mileposts 140 to 142", ""))
+check("Idaho: 'MP 14 - 5:30 PM' is a time, not a second milepost",
+      idaho("Road work on US-95 at MP 14 - 5:30 PM. Lane closed.", FAR_S), ("at milepost 14", ""))
+check("Idaho: 'MP 140 - 3 days due to' is not a second milepost",
+      idaho("Road work on US-95 at MP 140 - 3 days due to paving. Lane closed.", FAR_S), ("at milepost 140", ""))
+check("Idaho: 'from MP 157 - Main St': no milepost (the sentence says where)",
+      idaho("Closure on US-95 from MP 157 - Main St. Road closed.", FAR_S), ("", ""))
+check("Idaho: 'from MP 157 \u2013 Main St': no milepost", idaho("Closure on US-95 from MP 157 \u2013 Main St. Road closed.", FAR_S), ("", ""))
+for when in ("from Monday through Friday", "from Mon to Fri", "from Jan 5 to Jan 9", "between January 5th and January 9th",
+             "from 1/5 to 1/9", "from Tuesday to Thursday", "from Sat to Sun"):
+    check(f"Idaho: '{when} (MP 140)' is at milepost 140", idaho(f"Road work on US-95 {when} (MP 140). Lane closed.", FAR_S),
+          ("at milepost 140", ""))
+check("Idaho: a place that starts like a day is not a day ('from Mon to Sunnyside (MP 140) to Main St')",
+      idaho("Closure on US-95 from Mon to Sunnyside (MP 140) to Main St. Road closed.", FAR_S), ("", ""))
+check("Idaho: 'Sun Valley' is not Sunday", idaho("Road work on US-95 from Tue to Sun Valley Rd (MP 140). Lane closed.", FAR_S), ("", ""))
+# reviewer 2027-01-02 P2: dates or hours before a stretch keep its 'from': one milepost of a stretch is never 'at milepost'
+for when in ("from Jan 5 to Jan 9", "from Wed to Sat", "from 7 PM to 6 AM", "from Dec 31 until Jan 2"):
+    check(f"Idaho: '{when} at Lucile (MP 203) to Riggins': no milepost",
+          idaho(f"Road work on US-95 {when} at Lucile (MP 203) to Riggins. Lane closed.", FAR_S), ("", ""))
+check("Idaho: 'from Monday through Friday (MP 140) to Main St': no milepost",
+      idaho("Road work on US-95 from Monday through Friday (MP 140) to Main St. Lane closed.", FAR_S), ("", ""))
+check("Idaho: 'from MP 140 - 150' is a stretch, as before", idaho("Closure on US-95 from MP 140 - 150. Road closed.", FAR_S),
+      ("mileposts 140 to 150", ""))
 check("Idaho road label: mileposts after a comma", b.wa_alerts.road_label(
     [{"spot": "mileposts 140 to 170", "way": "", "closed": True, "planned": False, "later": False, "old": False, "full": True,
       "msg": "Road closed.", "cat": "Closure"}], "US 95"), "US 95 closed, mileposts 140 to 170")
