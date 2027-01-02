@@ -7,7 +7,8 @@ long Caltrans row by its ends. Rows with only "at" points kept the old fallback:
 closures.near() named the middle, so a closure from 25 km south of Fort Hall Hill to Smokey Boulder read 'near Fort Hall Hill',
 and road_spot() without mileposts named where the FIRST end sits ('between A and B'). Now: no place from near(); road_spot()
 gives both mileposts of a stretch ('mileposts 140 to 147', not 'at milepost 140'), or nothing when it has none (the agency's
-sentence is quoted); Idaho 511 rows take both mileposts of their sentence. Run after touching closures.near(), road_spot() or
+sentence is quoted); Idaho 511 rows take both mileposts of their sentence (its location only: never a detour's milepost), and a
+long stretch beats an event's lone first point. Run after touching closures.near(), road_spot() or
 id_events.on_road()."""
 import json
 import os
@@ -100,6 +101,29 @@ check("Idaho: one point, no place, decimal milepost kept as Idaho 511 wrote it",
       idaho("Crash on US-95 Both Directions (MP 140.0). All lanes closed.", FAR_S), ("at milepost 140.0", ""))
 check("Idaho: two mileposts rounding alike: the first, as before",
       idaho("Crash on US-95 from MP 140.2 to MP 140.4. Road closed.", FAR_S), ("at milepost 140.2", ""))
+# a detour's milepost is on another road (reviewer 2027-01-02): only the sentence's own location counts
+check("Idaho: a detour's milepost is not an end", idaho("Closure on US-95 Both Directions near MP 140. Road closed. Detour via SH-55 (MP 5).", FAR_S),
+      ("at milepost 140", ""))
+check("Idaho: detour after a stretch: the stretch", idaho("Closure on US-95 Both Directions from MP 140 to MP 170. Road closed. Detour via SH-55 (MP 5).",
+                                                          FAR_S, SMOKEY), ("mileposts 140 to 170", ""))
+check("Idaho: 'use' another road's milepost: none", idaho("Closure on US-95 Northbound from Riggins to White Bird. Use US-12 (MP 3) instead.", FAR_S),
+      ("", ""))
+check("Idaho: a place with an abbreviation keeps both mileposts", idaho("Closure on US-95 Both Directions from St. Maries (MP 140) to Santa (MP 170). Road closed.",
+                                                                          FAR_S, SMOKEY), ("mileposts 140 to 170", ""))
+check("Idaho: MM in parentheses", idaho("Avalanche on US-95 Both Directions from MM (140) to MM (170). Road closed.", FAR_S, SMOKEY),
+      ("mileposts 140 to 170", ""))
+check("Idaho: an event that opens with 'Detour' keeps its own mileposts",
+      idaho("Detour on US-95 Both Directions from MP 140 to MP 170. Road closed.", (45.11, -116.30)), ("mileposts 140 to 170", ""))
+check("Idaho: another road's stretch in a second sentence is not this event's",
+      idaho("Crash on US-95 near Smokey Boulder. Traffic rerouted onto SH-55 from MP 100 to MP 130.", (45.11, -116.30)),
+      ("near Smokey Boulder", "near Smokey Boulder"))
+check("Idaho: ... also with two points", idaho("Crash on US-95 near Smokey Boulder. Traffic rerouted onto SH-55 from MP 100 to MP 130.",
+                                               FAR_S, SMOKEY), ("", ""))
+# only the first point, a long stretch in the sentence (reviewer 2027-01-02): the stretch, not 'near' that first point
+check("Idaho: first point only, long stretch: mileposts, not near the first point",
+      idaho("Closure on US-95 Both Directions from MP 157 to MP 190. Road closed.", (45.11, -116.30)), ("mileposts 157 to 190", ""))
+check("Idaho: first point only, short stretch: near the place, as before",
+      idaho("Closure on US-95 Both Directions from MP 157 to MP 160. Road closed.", (45.11, -116.30)), ("near Smokey Boulder", "near Smokey Boulder"))
 check("Idaho road label: mileposts after a comma", b.wa_alerts.road_label(
     [{"spot": "mileposts 140 to 170", "way": "", "closed": True, "planned": False, "later": False, "old": False, "full": True,
       "msg": "Road closed.", "cat": "Closure"}], "US 95"), "US 95 closed, mileposts 140 to 170")

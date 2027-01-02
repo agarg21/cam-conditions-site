@@ -17,6 +17,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+import closures
 import or_incidents
 import wa_alerts
 
@@ -185,6 +186,22 @@ def on_pass(p, found_rows, road, now, km, same):
             "road": f'{p["route"]} between {spec["from"]} and {spec["to"]}'}
 
 
+MI_KM = 1.609344
+_DOT = re.compile(r"(\w*)\.(?:\s|$)")
+_ABBR = {"st", "mt", "ft", "dr", "rd", "ave", "blvd", "jct", "hwy", "ln", "mi", "cr", "ck", "mtn", "pk", "n", "s", "e", "w"}  # 'St. Maries' goes on
+_POINTS_ELSEWHERE = re.compile(r"[\s(,;-]*\b(?:detour|alternate route|alternative route|use|via|rerouted|onto|bypass)\b", re.I)
+
+
+def located(msg):
+    """The part of Idaho 511's sentence that says where the event is: its first sentence ('... (MP 67)', not 'All lanes closed.' or a
+    second sentence about another road) and before any detour or other road it points to ('Detour via SH-55 (MP 5)' is not on the
+    closed road). A word that opens the sentence ('Detour on US-95 ...') is its kind, not a pointer elsewhere."""
+    msg = msg or ""
+    end = next((m.end(1) for m in _DOT.finditer(msg) if m[1].lower() not in _ABBR), len(msg))
+    cut = next((m.start() for m in _POINTS_ELSEWHERE.finditer(msg, 0, end) if msg[:m.start()].strip()), end)
+    return msg[:cut]
+
+
 def on_road(c, data, now, km, near, same):
     """Every event on a road page's route (corridors.json), matched by road name, in the page's order. near(points): 'near Caldwell',
     'Caldwell to Tuttle' or ''. US 95 crosses into Pacific time, so each event without a zone in its sentence gets the one of its place."""
@@ -193,11 +210,14 @@ def on_road(c, data, now, km, near, same):
         north = isinstance(one.get("Latitude"), (int, float)) and one["Latitude"] > PACIFIC_LAT
         for r in rows([one], now, ZoneInfo("America/Los_Angeles") if north else FEED_TZ):
             if same(r["road"], c["route"]):
-                mp = re.search(r"\bM[MP] \(?(\d[\d.]*)\b", r["msg"])
-                mps = sorted({float(m) for m in re.findall(r"\bM[MP] \(?(\d+(?:\.\d+)?)", r["msg"])})
-                # no page place: the mileposts Idaho 511's sentence gives, both ends of a stretch ('mileposts 334 to 340'), never the first alone
-                spot = near(r["pts"]) or (f"mileposts {math.floor(mps[0])} to {math.ceil(mps[-1])}" if len(mps) > 1 and round(mps[0]) != round(mps[-1]) else
-                                          f"at milepost {mp[1].rstrip('.')}" if mp else "")
+                where = located(r["msg"])
+                mp = re.search(r"\bM[MP] \(?(\d[\d.]*)\b", where)
+                mps = sorted({float(m) for m in re.findall(r"\bM[MP] \(?(\d+(?:\.\d+)?)", where)})
+                stretch = f"mileposts {math.floor(mps[0])} to {math.ceil(mps[-1])}" if len(mps) > 1 and round(mps[0]) != round(mps[-1]) else ""
+                # no page place: the mileposts Idaho 511's sentence gives, both ends of a stretch ('mileposts 334 to 340'), never the first
+                # alone. An event with only its first point but a long stretch in its sentence is named by the stretch, not that point.
+                one_end = len(r["pts"]) < 2 and len(mps) > 1 and (mps[-1] - mps[0]) * MI_KM > closures.LONG_KM
+                spot = (stretch if one_end else near(r["pts"])) or stretch or (f"at milepost {mp[1].rstrip('.')}" if mp else "")
                 out.append(dict(r, spot=spot, at_words=spot if not spot.startswith(("at milepost", "mileposts ")) else "",  # its sentence names the direction and mileposts
                                 old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
     return sorted(out, key=lambda r: min(q[i] for q in r["pts"]))
