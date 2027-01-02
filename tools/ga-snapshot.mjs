@@ -89,6 +89,9 @@ export function pageKind(path) {
   if (/^\/states\/[^/]+\/cameras\/?$/.test(p)) return "state_cameras";
   if (/^\/states\/[^/]+\/?$/.test(p)) return "state";
   if (/^\/sources\/?$/.test(p)) return "sources";
+  if (/^\/views\//.test(p)) return "view"; // Q53 pilots
+  if (/^\/blooms\//.test(p)) return "bloom";
+  if (/^\/flower-farms\//.test(p)) return "farm";
   return "other";
 }
 

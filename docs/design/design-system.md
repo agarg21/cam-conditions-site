@@ -83,3 +83,9 @@ Space `--s-1`…`--s-7`: 4, 8, 12, 16, 24, 32, 48 px. Radius: `--r-photo` 4px (c
 
 ## Quality floor
 Playwright screenshots at 390 and 1280 px for every changed template, no horizontal overflow, visible focus, alt text on every camera image, AA contrast (yellow status uses dark ink).
+
+## Pilot sections (Q53, 2027-01-02)
+- `.bloombars`: 26 weekly bars, this season (`--c-sign`) in front of last spring (`--c-line`); the same numbers in words in the caption and `aria-label`.
+- `.farms` / `.farm__now`: one farm per row, what its own site says first, facts, then address, read date and link.
+- `.pass-row--plain`: a board row without a road shield (hubs of the pilot sections, home 'Before you go').
+- `.pilot > h1`: page heading at `--t-status` size.

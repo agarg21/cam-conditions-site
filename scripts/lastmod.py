@@ -34,7 +34,7 @@ def frame(page):
         m = re.search(rx, page, re.S)
         return re.sub(r"\d[\d,]*", "#", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(1)))).strip() if m else ""
     return sha([one(r"<title>(.*?)</title>"), one(r'<meta name="description" content="([^"]*)"'), one(r"<h1[^>]*>(.*?)</h1>"),
-                sorted(set(re.findall(r'href="(/(?:passes|roads|states|sources)/[^"#?]*)', page)))])
+                sorted(set(re.findall(r'href="(/(?:passes|roads|states|sources|views|blooms|flower-farms)/[^"#?]*)', page)))])
 
 
 def load(path=PATH):

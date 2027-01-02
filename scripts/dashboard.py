@@ -39,13 +39,16 @@ def kind(path):
         return "State camera pages"
     if path.startswith("/states/"):
         return "State pages"
+    for prefix, name in (("/views/", "Park view pages"), ("/blooms/", "Bloom pages"), ("/flower-farms/", "Flower farm pages")):  # Q53 pilots
+        if path.startswith(prefix):
+            return name
     if path == "/":
         return "Home"
     return "Other"
 
 
 GA_KIND = {"pass": "Pass pages", "road": "Road pages", "state_cameras": "State camera pages", "state": "State pages",
-           "home": "Home"}
+           "home": "Home", "view": "Park view pages", "bloom": "Bloom pages", "farm": "Flower farm pages"}
 
 
 def write(name, rows, cols):
@@ -164,7 +167,7 @@ def main():
         t = types.setdefault(GA_KIND.get(k["kind"], "Other"), Counter())
         t["views_yday"] += k.get("screenPageViews", 0)
         t["real_yday"] += k.get("engagedSessions", 0)
-    order = ["Pass pages", "Road pages", "State camera pages", "State pages", "Home", "Other"]
+    order = ["Pass pages", "Road pages", "State camera pages", "State pages", "Park view pages", "Bloom pages", "Flower farm pages", "Home", "Other"]
     write("page_types.csv", [dict(type=k, **types[k]) for k in order if k in types],
           ["type", "live", "indexed", "clicks_28d", "impressions_28d", "views_yday", "real_yday"])
     top = sorted(perf.get("page_rows", []), key=lambda r: (-r["clicks"], -r["impressions"]))[:10]

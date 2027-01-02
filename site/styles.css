@@ -363,3 +363,27 @@ p, li { max-width: var(--w-read); }
 .allcams__faq { max-width: 48rem; }
 .allcams__faq h3 { margin: var(--s-5) 0 var(--s-1); font-size: var(--t-base); }
 .allcams__faq p { margin: 0; }
+
+/* Q53 pilot sections (scripts/pilots.py): weekly sightings bars, farm list, rows without a road shield */
+.bloombars { max-width: 40rem; margin: 0 0 var(--s-5); }
+.bloombars__plot { display: flex; gap: 2px; height: 9rem; align-items: stretch; border-bottom: 1px solid var(--c-asphalt-muted); }
+.bloombars__w { position: relative; flex: 1 1 0; }
+.bloombars__w i { position: absolute; bottom: 0; left: 0; right: 0; }
+.bloombars__last { background: var(--c-line); }
+.bloombars__now { background: var(--c-sign); left: 25% !important; right: 25% !important; }
+.bloombars__axis { display: flex; font-size: var(--t-xs); color: var(--c-asphalt-muted); }
+.bloombars__axis span { flex: 1 1 0; padding-top: var(--s-1); }
+.bloombars figcaption { margin-top: var(--s-2); font-size: var(--t-sm); }
+.bloombars figcaption .note { display: block; margin-top: var(--s-1); }
+.bloombars__key { margin-right: var(--s-3); font-weight: 600; }
+.bloombars__key::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: var(--s-1); background: var(--c-line); }
+.bloombars__key--now::before { background: var(--c-sign); }
+.farms { list-style: none; margin: 0; padding: 0; max-width: 40rem; border-top: 1px solid var(--c-line); }
+.farms > li { max-width: none; padding: var(--s-4) 0; border-bottom: 1px solid var(--c-line); }
+.farms p { margin: var(--s-1) 0 0; }
+.farms ul { margin: var(--s-2) 0; padding-left: var(--s-5); }
+.farm__now { font: 700 var(--t-base)/1.3 var(--f-display); }
+.pass-row--plain .pass-row__name, .pass-row--plain .pass-row__status { grid-column: 1 / span 2; }
+.pilot > h1 { font-size: var(--t-status); margin: var(--s-4) 0; }
+.pass-row--plain .pass-row__name { align-self: end; }
+.pass-row--plain .pass-row__status { align-self: start; }

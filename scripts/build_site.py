@@ -15,6 +15,7 @@ import os
 import re
 from decimal import Decimal, ROUND_DOWN
 import shutil
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 from collections import Counter
@@ -33,6 +34,7 @@ import oh_ohgo
 import oh_cams
 import wa_cams
 import ut_cams
+import pilots
 import reports_page  # Q47: /reports/ only with CN_REPORTS=1
 import az511
 import or_incidents
@@ -4932,7 +4934,7 @@ def page_type(path):
     """Coarse page kind sent with every analytics hit, so reports can compare passes, roads, states and camera pages."""
     if path == "/":
         return "home"
-    for prefix, kind in (("/passes/", "pass"), ("/roads/", "road"), ("/sources/", "sources"), ("/privacy/", "privacy"), ("/reports/", "report")):
+    for prefix, kind in (("/passes/", "pass"), ("/roads/", "road"), ("/sources/", "sources"), ("/privacy/", "privacy"), ("/reports/", "report"), ("/views/", "view"), ("/blooms/", "bloom"), ("/flower-farms/", "farm")):
         if path.startswith(prefix):
             return kind
     if path.startswith("/states/"):
@@ -10695,11 +10697,16 @@ def build():
                            f'{e(midwest_home_note(mw_sw, st, fetched))}</p>')
     except Exception as ex:
         print(f"home: midwest hubs line failed: {type(ex).__name__}: {ex}")
+    pilot_urls = []
+    try:  # Q53 (OWNER D71): /views/, /blooms/, /flower-farms/; never stops the deploy
+        pilot_urls = pilots.write(sys.modules[__name__], fetched)
+    except Exception as ex:
+        print(f"pilot sections failed: {type(ex).__name__}: {ex}")
     home = f"""
 <div class="board-intro"><h1>Mountain passes right now</h1>
 <p>Live DOT cameras and official road reports, checked about every 15 minutes. Last check {checked}.</p>
 <ul class="tally">{tally}</ul>{late_line(summary)}{changed_line}</div>
-<section class="board" id="passes">{groups}</section>
+<section class="board" id="passes">{groups}</section>{pilots.home_block(pilot_urls)}
 {odot_disclaimer() if any(q.get("source") == "odot-tripcheck" for q, *_ in summary) else ""}
 {udot_disclaimer() if any(q.get("source") == "udot-api" for q, *_ in summary) else ""}
 """
@@ -10977,6 +10984,9 @@ We download camera images about every 15 minutes and serve our own copies, credi
 <li><strong>Ohio:</strong> road closures, road-weather sensor readings and camera images (on our I-70, I-71 and I-75 pages), as published, from the Ohio Department of Transportation, via the <a href="https://publicapi.ohgo.com/">OHGO public API</a> (ODOT calls this data public domain); the full map and every camera at <a href="https://www.ohgo.com/">ohgo.com</a>.</li>
 <li><strong>Arizona:</strong> road closures, crashes, road work, road-weather station readings and camera images (on our I-17 and I-40 pages), as published, from the Arizona Department of Transportation, via the <a href="https://az511.com/developers/doc">AZ511 developer API</a>. ADOT publishes no road-conditions report, so those pages never say whether a road is snowy or clear. Our copies of ADOT camera images appear only when az511.com sends them to us; the full map and every camera at <a href="https://az511.com/">az511.com</a>.</li>
 <li><strong>Forecasts:</strong> the <a href="https://www.weather.gov/">National Weather Service</a>.</li>
+<li><strong>National park webcams</strong> (<a href="/views/">views pages</a>): the <a href="https://www.nps.gov/">National Park Service</a>. We copy and resize the images. Conditions Now is not affiliated with or endorsed by the National Park Service.</li>
+<li><strong>Wildflowers</strong> (<a href="/blooms/">bloom pages</a>): counts of public sightings from <a href="https://www.inaturalist.org/">iNaturalist</a>; rain totals from NOAA\u2019s Regional Climate Centers (<a href="https://www.rcc-acis.org/">ACIS</a>); satellite pictures contain modified Copernicus Sentinel data {fetched.year}.</li>
+<li><strong>Flower farms</strong> (<a href="/flower-farms/">farm pages</a>): each farm\u2019s own website, with the date we read it.</li>
 </ul>
 <p>Conditions change fast. Always check official closures and chain rules before you drive.</p>
 <h2>Oregon DOT (ODOT) data disclaimer</h2>
@@ -11004,6 +11014,7 @@ or block cookies in your browser. The site works the same without them.</p>
     os.makedirs(os.path.join(SITE, "privacy"), exist_ok=True)
     with open(os.path.join(SITE, "privacy", "index.html"), "w") as f:
         f.write(head("Privacy | Conditions Now", "How Conditions Now counts visits with Google Analytics.", "/privacy/") + privacy + FOOT)
+    urls += pilot_urls
     try:  # Q47 (OWNER D65): nothing at all unless CN_REPORTS=1; a report failing must never stop the deploy
         urls += reports_page.write(SITE, head, FOOT, crumbs_html, STATE_NAMES)
     except Exception as ex:

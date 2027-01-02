@@ -1,0 +1,622 @@
+{
+ "_about": "Pilot sections (Q53, OWNER D71): /views/, /blooms/, /flower-farms/. scripts/pilots.py builds them. Every fact here was read on its source page on the `read` date; re-read before changing. Text is plain text (escaped by the builder).",
+ "views": [
+  {
+   "slug": "mount-rainier",
+   "name": "Mount Rainier",
+   "tz": "America/Los_Angeles",
+   "lat": 46.7865,
+   "lon": -121.735,
+   "spot": "Paradise",
+   "title": "Mt Rainier Webcam: Is the Mountain Out Right Now? | Conditions Now",
+   "desc": "Is Mount Rainier out right now? The newest Paradise webcam photo, earlier photos from today, and the clearest hours in the cloud forecast for the next 3 days.",
+   "h1": "Is the mountain out? Mount Rainier right now",
+   "lead": "Look at the newest photo from Paradise. If you see only grey above the trees, the mountain is behind cloud.",
+   "caveat": "This is cloud over the whole sky. Mount Rainier can wear its own cloud on a mostly clear day.",
+   "cams": [
+    {
+     "id": "mountain",
+     "title": "Mount Rainier from Paradise",
+     "url": "https://www.nps.gov/webcams-mora/mountain.jpg",
+     "see": "Looks at the mountain itself from the Jackson Visitor Center"
+    },
+    {
+     "id": "tatoosh",
+     "title": "Tatoosh Range",
+     "url": "https://www.nps.gov/webcams-mora/tatoosh.jpg",
+     "see": "Looks south from Paradise"
+    },
+    {
+     "id": "east",
+     "title": "Paradise upper parking lot",
+     "url": "https://www.nps.gov/webcams-mora/east.jpg",
+     "see": "Looks east from the visitor center: how full and how snowy the lot is"
+    },
+    {
+     "id": "west",
+     "title": "Road at Paradise",
+     "url": "https://www.nps.gov/webcams-mora/west.jpg",
+     "see": "Looks west from the visitor center"
+    },
+    {
+     "id": "visitor-center",
+     "title": "Jackson Visitor Center",
+     "url": "https://www.nps.gov/webcams-mora/gh.jpg",
+     "see": "The visitor center at Paradise"
+    },
+    {
+     "id": "longmire",
+     "title": "Longmire",
+     "url": "https://www.nps.gov/webcams-mora/longmire.jpg",
+     "see": "Looks southwest toward the road into Longmire, lower down than Paradise"
+    }
+   ],
+   "page": "https://www.nps.gov/mora/learn/photosmultimedia/webcams.htm",
+   "know": [
+    "From November 1 to May 1 every vehicle must carry tire chains in the park, four-wheel drive included.",
+    "In winter the gate at Longmire, on the road up to Paradise, opens and closes with the weather. The park posts its status each day in the alerts on its website.",
+    "The two Sunrise webcams are down for the winter."
+   ],
+   "roads": {
+    "text": "Mount Rainier road status",
+    "url": "https://www.nps.gov/mora/planyourvisit/road-status.htm"
+   },
+   "read": "2027-01-02"
+  },
+  {
+   "slug": "crater-lake",
+   "name": "Crater Lake",
+   "tz": "America/Los_Angeles",
+   "lat": 42.9105,
+   "lon": -122.143,
+   "spot": "Rim Village",
+   "title": "Crater Lake Webcam: Can You See the Lake Right Now? | Conditions Now",
+   "desc": "Can you see Crater Lake right now? The newest photo from the rim, earlier photos from today, and the clearest hours in the cloud forecast for the next 3 days.",
+   "h1": "Can you see Crater Lake right now?",
+   "lead": "The newest photo from the rim. The National Park Service says cloud sometimes hides the lake, most of all in winter.",
+   "caveat": "This is cloud over the whole sky. Cloud can also sit inside the crater when the sky above is clear.",
+   "cams": [
+    {
+     "id": "lake",
+     "title": "Crater Lake from the rim",
+     "url": "https://www.nps.gov/webcams-crla/camerasinnott.jpg",
+     "see": "Looks north across the lake from the Sinnott overlook at Rim Village, 7,100 feet, with Wizard Island in view on a clear day"
+    },
+    {
+     "id": "headquarters",
+     "title": "Park headquarters",
+     "url": "https://www.nps.gov/webcams-crla/cameraHQ0.jpg",
+     "see": "Steel Information Center, 6,450 feet: how deep the snow is"
+    },
+    {
+     "id": "annie-spring",
+     "title": "Annie Spring entrance",
+     "url": "https://www.nps.gov/webcams-crla/southentrance.jpg",
+     "see": "Looks north along Munson Valley Road, 6,000 feet: is the road icy?"
+    },
+    {
+     "id": "highway-62",
+     "title": "Highway 62 junction",
+     "url": "https://www.nps.gov/webcams-crla/hwy62&munson.jpg",
+     "see": "Munson Valley Road and Oregon Route 62, 6,000 feet"
+    }
+   ],
+   "page": "https://www.nps.gov/crla/learn/photosmultimedia/webcams.htm",
+   "know": [
+    "When the park last updated its conditions page (December 29, 2026), the road from headquarters up to Rim Village was closed. Lake views are along the promenade at Rim Village when that road is open.",
+    "Rim Drive and the North Entrance Road are closed for the season.",
+    "The Cleetwood Cove Trail, the way down to the water, is closed for construction until 2029."
+   ],
+   "roads": {
+    "text": "Crater Lake current conditions",
+    "url": "https://www.nps.gov/crla/planyourvisit/conditions.htm"
+   },
+   "read": "2027-01-02"
+  },
+  {
+   "slug": "yellowstone",
+   "name": "Yellowstone",
+   "tz": "America/Denver",
+   "lat": 44.7977,
+   "lon": -110.4343,
+   "spot": "Mount Washburn",
+   "title": "Yellowstone Webcams: Live Park Views Right Now | Conditions Now",
+   "desc": "Nine Yellowstone webcams on one page: Mount Washburn, Mammoth Hot Springs, Electric Peak and the park entrances, with the time of each photo and the cloud forecast.",
+   "h1": "Yellowstone webcams right now",
+   "lead": "Every still webcam the park lists, each with the time of its photo.",
+   "caveat": "This is for Mount Washburn. Yellowstone is big, and the weather at Old Faithful or Mammoth can differ.",
+   "cams": [
+    {
+     "id": "washburn-south",
+     "title": "Mount Washburn, looking south",
+     "url": "https://www.nps.gov/webcams-yell/washburn_sw.jpg",
+     "see": "From 10,219 feet over the middle of the park. In summer, wildfire smoke shows here"
+    },
+    {
+     "id": "washburn-northeast",
+     "title": "Mount Washburn, looking northeast",
+     "url": "https://www.nps.gov/webcams-yell/washburn_ne.jpg",
+     "see": "From the fire lookout at 10,219 feet"
+    },
+    {
+     "id": "mammoth-terraces",
+     "title": "Mammoth Hot Springs terraces",
+     "url": "https://www.nps.gov/webcams-yell/mammoth_parade.jpg",
+     "see": "The travertine terraces"
+    },
+    {
+     "id": "electric-peak",
+     "title": "Electric Peak",
+     "url": "https://www.nps.gov/webcams-yell/mammoth_electric.jpg",
+     "see": "From the North Entrance. Elk, bison and pronghorn sometimes graze in view"
+    },
+    {
+     "id": "north-entrance",
+     "title": "North Entrance at Gardiner",
+     "url": "https://www.nps.gov/webcams-yell/mammoth_arch.jpg",
+     "see": "Road out of the park, Roosevelt Arch in the background"
+    },
+    {
+     "id": "west-entrance-out",
+     "title": "West Entrance gate",
+     "url": "https://www.nps.gov/webcams-yell/west_gate.jpg",
+     "see": "At West Yellowstone, Montana"
+    },
+    {
+     "id": "west-entrance-in",
+     "title": "West Entrance, into the park",
+     "url": "https://www.nps.gov/webcams-yell/west_into.jpg",
+     "see": "Road into the park from West Yellowstone"
+    },
+    {
+     "id": "east-entrance-in",
+     "title": "East Entrance, into the park",
+     "url": "https://www.nps.gov/webcams-yell/east_in.jpg",
+     "see": "Road into the park from the east"
+    },
+    {
+     "id": "east-entrance-out",
+     "title": "East Entrance, out of the park",
+     "url": "https://www.nps.gov/webcams-yell/east_out.jpg",
+     "see": "Road out of the park to the east"
+    }
+   ],
+   "page": "https://www.nps.gov/yell/learn/photosmultimedia/webcams.htm",
+   "know": [
+    "Looking for Old Faithful? We do not show that stream. The park links it from its webcam page.",
+    "The only road generally open to cars all year runs from the North Entrance at Gardiner, Montana, through the park to Cooke City, Montana.",
+    "Most park roads are closed to cars from early November to late April. Guided snowmobiles and snowcoaches run from mid-December to mid-March."
+   ],
+   "roads": {
+    "text": "Yellowstone road status",
+    "url": "https://www.nps.gov/yell/planyourvisit/parkroads.htm"
+   },
+   "read": "2027-01-02"
+  },
+  {
+   "slug": "smoky-mountains",
+   "name": "Smoky Mountains",
+   "tz": "America/New_York",
+   "lat": 35.5628,
+   "lon": -83.4985,
+   "spot": "Kuwohi",
+   "title": "Smoky Mountains Webcams: Kuwohi & Newfound Gap Now | Conditions Now",
+   "desc": "Can you see the Smokies right now? Newest webcam photos from Kuwohi (Clingmans Dome), Newfound Gap, Look Rock and Purchase Knob, and the clearest hours ahead.",
+   "h1": "Can you see the Smoky Mountains right now?",
+   "lead": "Newest photos from the high points. The top can sit in fog while the lower views are clear, so compare the four.",
+   "caveat": "This is cloud over the whole sky. Kuwohi can be inside a cloud when the valleys are clear.",
+   "cams": [
+    {
+     "id": "kuwohi",
+     "title": "Kuwohi (formerly Clingmans Dome)",
+     "url": "https://www.nps.gov/featurecontent/ard/webcams/images/grcdlarge.jpg",
+     "see": "Looks west from high in the center of the park"
+    },
+    {
+     "id": "newfound-gap",
+     "title": "Newfound Gap",
+     "url": "https://www.nps.gov/featurecontent/ard/webcams/images/gsnglarge.jpg",
+     "see": "Looks south from high in the center of the park"
+    },
+    {
+     "id": "look-rock",
+     "title": "Look Rock, Tennessee",
+     "url": "https://www.nps.gov/featurecontent/ard/webcams/images/grsmlarge.jpg",
+     "see": "The park's western edge"
+    },
+    {
+     "id": "purchase-knob",
+     "title": "Purchase Knob, North Carolina",
+     "url": "https://www.nps.gov/featurecontent/ard/webcams/images/grpklarge.jpg",
+     "see": "The park's eastern side"
+    }
+   ],
+   "page": "https://www.nps.gov/grsm/learn/photosmultimedia/webcams.htm",
+   "know": [
+    "Kuwohi Road is closed to cars in winter. Its 2027 season is April 1 to November 30.",
+    "Newfound Gap Road (US 441), Little River Road and Cades Cove Loop Road are open all year, weather permitting.",
+    "The park says these cameras update about every 15 minutes."
+   ],
+   "roads": {
+    "text": "Smoky Mountains seasonal road schedule",
+    "url": "https://www.nps.gov/grsm/planyourvisit/seasonalroads.htm"
+   },
+   "read": "2027-01-02"
+  }
+ ],
+ "firefall": {
+  "slug": "yosemite-firefall",
+  "name": "Yosemite Firefall",
+  "tz": "America/Los_Angeles",
+  "lat": 37.729,
+  "lon": -119.628,
+  "title": "Yosemite Firefall 2027: Dates, Sunset Times & Cloud Forecast | Conditions Now",
+  "desc": "When to see the 2027 Yosemite Firefall at Horsetail Fall: the usual February window, sunset time for each evening, rain so far, and the sunset cloud forecast once it starts.",
+  "h1": "Yosemite Firefall 2027: will it glow?",
+  "start": "2027-02-10",
+  "end": "2027-02-26",
+  "best": [
+   "2027-02-19",
+   "2027-02-23"
+  ],
+  "rain_sid": "049855",
+  "rain_name": "Yosemite Park Headquarters",
+  "cam": {
+   "id": "turtleback",
+   "title": "Sky over Yosemite, Turtleback Dome",
+   "url": "https://www.nps.gov/featurecontent/ard/webcams/images/yoselarge.jpg",
+   "see": "The park's air quality camera. It does not look at Horsetail Fall"
+  },
+  "official": "https://www.nps.gov/yose/planyourvisit/horsetailfall.htm",
+  "read": "2027-01-02"
+ },
+ "blooms": [
+  {
+   "slug": "death-valley",
+   "name": "Death Valley",
+   "tz": "America/Los_Angeles",
+   "lat": 36.25,
+   "lon": -116.85,
+   "radius": 50,
+   "taxa": "77248,72052,49347,50164",
+   "flowers": "desert gold, desert primroses, phacelia and sand verbena",
+   "title": "Is Death Valley Blooming? 2027 Wildflower & Superbloom Status | Conditions Now",
+   "desc": "Is Death Valley blooming right now? Flower sightings this week against the 2026 superbloom, rain since October against normal, and what the park says.",
+   "rain_sid": "042319",
+   "rain_name": "Furnace Creek",
+   "nws": [
+    36.4623,
+    -116.8672
+   ],
+   "nws_name": "Furnace Creek",
+   "when": "The park lists mid-February through early April as peak bloom. In 2026, scattered flowers began in late February, and by early to mid-March there were fields of desert gold and phacelia along Badwater Road.",
+   "know": [
+    "The park says superblooms average about once a decade. It lists 2026, 2016, 2005 and 1998 as the most recent.",
+    "The best blooms start with a winter-type rainstorm in September or October, then need more rain at even intervals, warmth, and no drying wind.",
+    "Do not pick flowers. Park fully off the travel lane, and check for deep sand before you pull over."
+   ],
+   "links": [
+    [
+     "Death Valley wildflowers, National Park Service",
+     "https://www.nps.gov/deva/learn/nature/wildflowers.htm"
+    ]
+   ],
+   "read": "2027-01-02"
+  },
+  {
+   "slug": "anza-borrego",
+   "name": "Anza-Borrego",
+   "tz": "America/Los_Angeles",
+   "lat": 33.27,
+   "lon": -116.33,
+   "radius": 18,
+   "taxa": "50164,77248,58222,49339",
+   "flowers": "sand verbena, desert sunflower, dune primrose and brittlebush",
+   "title": "Anza-Borrego Wildflowers 2027: Is It Blooming Now? | Conditions Now",
+   "desc": "Is Anza-Borrego blooming right now? Flower sightings near Borrego Springs this week against past springs, rain since October against normal, and the official outlook.",
+   "rain_sid": "040983",
+   "rain_name": "Borrego Desert Park",
+   "nws": [
+    33.2559,
+    -116.4036
+   ],
+   "nws_name": "Borrego Springs",
+   "when": "The Anza-Borrego Foundation calls the second week of March a typical peak, and says blooms can begin in winter. In 2026 the most sightings came in mid-February.",
+   "official": {
+    "text": "The Anza-Borrego Foundation’s December 16, 2026 update says unusually heavy October rain brought early flowers in the east of the park, toward Ocotillo Wells and Glamis. It calls conditions for 2027 encouraging, and says it is still too early to predict a superbloom.",
+    "url": "https://www.theabf.org/experience-anza-borrego/wildflowers/"
+   },
+   "know": [
+    "This page counts sightings within about 11 miles of Borrego Springs. The early flowers toward Glamis are outside that circle."
+   ],
+   "links": [
+    [
+     "Anza-Borrego Foundation wildflower updates",
+     "https://www.theabf.org/experience-anza-borrego/wildflowers/"
+    ]
+   ],
+   "read": "2027-01-02"
+  },
+  {
+   "slug": "antelope-valley-poppies",
+   "hist": "antelope-valley",
+   "name": "Antelope Valley poppies",
+   "tz": "America/Los_Angeles",
+   "lat": 34.7249,
+   "lon": -118.3967,
+   "radius": 8,
+   "taxa": "48225,50988,47121,49140",
+   "flowers": "California poppies, goldfields, lupines and fiddlenecks",
+   "title": "Antelope Valley Poppy Reserve: Are the Poppies Blooming? 2027 | Conditions Now",
+   "desc": "Are the poppies blooming at the Antelope Valley Poppy Reserve? Sightings this week against past springs, rain since October, and the latest satellite picture.",
+   "rain_sid": "044749",
+   "rain_name": "Lancaster",
+   "nws": [
+    34.7249,
+    -118.3967
+   ],
+   "nws_name": "the Poppy Reserve",
+   "satellite": {
+    "bbox": [
+     -118.45,
+     34.69,
+     -118.34,
+     34.77
+    ],
+    "what": "the Poppy Reserve and the hills around it, about 6 miles across"
+   },
+   "when": "California State Parks says the season generally runs from as early as mid-February through May. In our sightings count the best week ended April 5 in 2024, April 27 in 2025 and March 25 in 2026.",
+   "know": [
+    "The reserve is open sunrise to sunset all year. The listed vehicle day-use fee is $10, and special rates may apply in peak season.",
+    "It is 15 miles west of Highway 14 near Lancaster. Dogs are not allowed."
+   ],
+   "links": [
+    [
+     "Antelope Valley California Poppy Reserve, State Parks",
+     "https://www.parks.ca.gov/poppyreserve"
+    ]
+   ],
+   "read": "2027-01-02"
+  }
+ ],
+ "farms": [
+  {
+   "slug": "tulips-new-jersey",
+   "state": "New Jersey",
+   "tz": "America/New_York",
+   "title": "New Jersey Tulip Farms 2027: What’s Open and Opening Dates | Conditions Now",
+   "desc": "Where to pick tulips in New Jersey in 2027: Holland Ridge, Dalton, Arrowhead and VonThun farms, what each one says about its dates, and when they opened last year.",
+   "h1": "Tulip farms in New Jersey: what’s open now and 2027 dates",
+   "season": "Spring tulips here usually open in early to mid-April. In 2026, Holland Ridge opened on April 10 and expected its peak in the week of April 19.",
+   "season_url": [
+    "WPST, 2026",
+    "https://wpst.com/holland-ridge-farms-tulips-2026/"
+   ],
+   "farms": [
+    {
+     "name": "Holland Ridge Farms",
+     "town": "Cream Ridge",
+     "address": "108 Rues Road, Cream Ridge, NJ 08514",
+     "url": "https://www.hollandridgefarms.com/",
+     "pick": true,
+     "until": "2027-01-10",
+     "now": "Open now: Winter Wonderland tulips, until January 10, 2027",
+     "after": "Winter Wonderland ended January 10, 2027. Spring 2027 dates not posted when we read its site",
+     "facts": [
+      "Spring 2027 dates are not posted yet; the spring page says closed for the season.",
+      "Spring prices on its site: $20 weekdays, $25 weekends, age 2 and under free. Stems 50¢ on weekdays, $1 on weekends.",
+      "The farm says 8 million tulips. Tickets are sold by arrival time."
+     ],
+     "read": "2027-01-02"
+    },
+    {
+     "name": "Dalton Farms",
+     "town": "Swedesboro",
+     "address": "660 Oak Grove Road, Swedesboro, NJ 08085",
+     "url": "https://www.daltonfarms.com/",
+     "pick": true,
+     "now": "2027 dates to be announced",
+     "facts": [
+      "Its eighth pick-your-own tulip season, called the Tri State Tulip Festival, with daffodils too.",
+      "Live music, food vendors and a beer garden on weekends."
+     ],
+     "read": "2027-01-02"
+    },
+    {
+     "name": "Arrowhead Farmstead",
+     "town": "Manalapan",
+     "address": "135 Iron Ore Road, Manalapan, NJ",
+     "url": "",
+     "pick": true,
+     "now": "2027 dates not known: its site did not load for us",
+     "facts": [
+      "In 2026 its Dinosaur and Tulip Festival ran on select dates from April 9 to May 3, as listed by NJ Family."
+     ],
+     "more": [
+      "NJ Family list",
+      "https://www.njfamily.com/?p=193615"
+     ],
+     "read": "2027-01-02"
+    },
+    {
+     "name": "VonThun Farms",
+     "town": "Washington",
+     "address": "Washington, NJ",
+     "url": "https://vonthunfarms.com/",
+     "pick": false,
+     "now": "No tulip event on its site when we read it",
+     "facts": [
+      "In 2026 a local guide listed a tulip festival from April 18 to May 3, marked tentative."
+     ],
+     "more": [
+      "New Jersey Isn’t Boring guide",
+      "https://newjerseyisntboring.com/njibs-guide-to-new-jersey-tulips-festivals-events-u-pick/"
+     ],
+     "read": "2027-01-02"
+    }
+   ],
+   "nws": [
+    40.1387,
+    -74.5263
+   ],
+   "nws_name": "Cream Ridge"
+  },
+  {
+   "slug": "tulips-texas",
+   "state": "Texas",
+   "tz": "America/Chicago",
+   "title": "Texas Tulip Fields 2027: Opening Dates for Pick-Your-Own Farms | Conditions Now",
+   "desc": "Where to pick tulips in Texas in 2027: Texas-Tulips in Pilot Point, Tulipville in Terrell and Dallas Blooms, with opening dates and prices from their own sites.",
+   "h1": "Tulip fields in Texas: 2027 opening dates",
+   "season": "Fields here usually open in mid to late February and finish by early April, depending on the weather.",
+   "season_url": [
+    "Texas-Tulips",
+    "https://texas-tulips.com/"
+   ],
+   "farms": [
+    {
+     "name": "Texas-Tulips",
+     "town": "Pilot Point, north of Dallas",
+     "address": "10656 FM 2931, Pilot Point, TX 76258",
+     "url": "https://texas-tulips.com/",
+     "pick": true,
+     "now": "Estimated to open in February 2027",
+     "facts": [
+      "Entrance $5 per person on its site. You pay for the tulips you pick.",
+      "The farm expects over 1.5 million tulips in spring 2027, about 100 varieties.",
+      "The barn sells bulbs every day, 10 am to 8 pm, until January 5, 2027."
+     ],
+     "read": "2027-01-02"
+    },
+    {
+     "name": "Tulipville at Hemingway Hill",
+     "town": "Terrell, east of Dallas",
+     "address": "Terrell, TX",
+     "url": "https://www.hemingwayhill.com/",
+     "pick": true,
+     "opens": "2027-02-18",
+     "now": "Opens Thursday, February 18, 2027",
+     "after": "Opened February 18, 2027, by its own schedule",
+     "facts": [
+      "Open Thursday through Sunday. Admission is free on Thursdays.",
+      "Its third year of pick-your-own tulips."
+     ],
+     "read": "2027-01-02"
+    },
+    {
+     "name": "Dallas Blooms, Dallas Arboretum",
+     "town": "Dallas",
+     "address": "8525 Garland Road, Dallas, TX 75218",
+     "url": "https://www.dallasarboretum.org/events-activities/dallas-blooms/",
+     "pick": false,
+     "opens": "2027-02-20",
+     "until": "2027-04-04",
+     "now": "February 20 to April 4, 2027",
+     "after": "Ended April 4, 2027",
+     "facts": [
+      "A garden festival to look at, not a pick-your-own field.",
+      "The garden is open daily 9 am to 5 pm."
+     ],
+     "read": "2027-01-02"
+    }
+   ],
+   "gone": "Tulipalooza in Waxahachie was listed as closed for 2026, and its site did not load for us, so we do not know about 2027. The Texas-Tulips field at La Vernia, near San Antonio, is reported closed for good.",
+   "nws": [
+    33.3971,
+    -96.9606
+   ],
+   "nws_name": "Pilot Point",
+   "extra": [
+    [
+     "Tulipalooza closed for 2026, My Curly Adventures",
+     "https://mycurlyadventures.com/?p=42898"
+    ],
+    [
+     "La Vernia field closed, Only In Your State",
+     "https://www.onlyinyourstate.com/texas/neverending-tulip-field-tx"
+    ]
+   ]
+  },
+  {
+   "slug": "tulips-washington",
+   "state": "Washington",
+   "tz": "America/Los_Angeles",
+   "title": "Skagit Valley Tulips 2027: Bloom Status, Dates & Gardens | Conditions Now",
+   "desc": "Skagit Valley tulips 2027: bloom status now, the festival’s usual April 1 to 30 dates, when peak bloom falls, and the four gardens with last year’s prices.",
+   "h1": "Skagit Valley tulips 2027: bloom status and dates",
+   "season": "The Skagit Valley Tulip Festival usually runs April 1 to 30. It says tulips start to bloom around April 4 on average, and peak in the first two to three weeks of April. In 2026 warm weather brought them up to two weeks early.",
+   "season_url": [
+    "Skagit Valley Tulip Festival FAQ",
+    "https://tulipfestival.org/faqs/"
+   ],
+   "farms": [
+    {
+     "name": "RoozenGaarde",
+     "town": "Mount Vernon",
+     "address": "15867 Beaver Marsh Road, Mount Vernon, WA 98273",
+     "url": "https://tulipfestival.org/garden-tickets/",
+     "pick": false,
+     "now": "Tulips are over until spring. The gift shop is open all year",
+     "facts": [
+      "More than 50 acres of tulips and daffodils, plus a display garden.",
+      "2026 tickets: $19 to $23."
+     ],
+     "read": "2027-01-02"
+    },
+    {
+     "name": "Tulip Town",
+     "town": "Mount Vernon",
+     "address": "15002 Bradshaw Road, Mount Vernon, WA 98273",
+     "url": "https://tuliptown.com/",
+     "pick": false,
+     "now": "Closed until spring",
+     "facts": [
+      "Trolley rides through the fields, and a beer and wine garden.",
+      "2026 tickets: $18, or $10 for ages 6 to 11."
+     ],
+     "read": "2027-01-02"
+    },
+    {
+     "name": "Tulip Valley Farms",
+     "town": "Mount Vernon",
+     "address": "Mount Vernon, WA",
+     "url": "https://tulipfestival.org/garden-tickets/",
+     "pick": false,
+     "now": "Closed until spring",
+     "facts": [
+      "2026 tickets: $16 to $18, or $10 to $12 for ages 3 to 15."
+     ],
+     "read": "2027-01-02"
+    },
+    {
+     "name": "Garden Rosalyn",
+     "town": "Mount Vernon",
+     "address": "Mount Vernon, WA",
+     "url": "https://tulipfestival.org/garden-tickets/",
+     "pick": false,
+     "now": "Closed until spring",
+     "facts": [
+      "2026 tickets: $17 to $18, or $15 for children."
+     ],
+     "read": "2027-01-02"
+    }
+   ],
+   "gone": "Each garden sells its own ticket; there is no single festival ticket. The 2026 prices are from ParentMap’s festival listing.",
+   "extra": [
+    [
+     "Official bloom status",
+     "https://tulipfestival.org/bloom-status/"
+    ],
+    [
+     "ParentMap’s 2026 listing",
+     "https://www.parentmap.com/calendar/skagit-valley-tulip-festival/2026-03-26/"
+    ]
+   ],
+   "nws": [
+    48.4212,
+    -122.4
+   ],
+   "nws_name": "Mount Vernon"
+  }
+ ]
+}
