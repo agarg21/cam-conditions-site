@@ -12,6 +12,7 @@ as WSDOT's in wa_alerts.py, so the states share its rules and the same words on 
 
 The feed's `Comment` holds road crews' names and phone numbers: slim() drops it at collection and nothing here may read it.
 """
+import math
 import re
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -193,7 +194,10 @@ def on_road(c, data, now, km, near, same):
         for r in rows([one], now, ZoneInfo("America/Los_Angeles") if north else FEED_TZ):
             if same(r["road"], c["route"]):
                 mp = re.search(r"\bM[MP] \(?(\d[\d.]*)\b", r["msg"])
-                spot = near(r["pts"]) or (f"at milepost {mp[1].rstrip('.')}" if mp else "")
-                out.append(dict(r, spot=spot, at_words=spot if not spot.startswith("at milepost") else "",  # its sentence names the direction and mileposts
+                mps = sorted({float(m) for m in re.findall(r"\bM[MP] \(?(\d+(?:\.\d+)?)", r["msg"])})
+                # no page place: the mileposts Idaho 511's sentence gives, both ends of a stretch ('mileposts 334 to 340'), never the first alone
+                spot = near(r["pts"]) or (f"mileposts {math.floor(mps[0])} to {math.ceil(mps[-1])}" if len(mps) > 1 and round(mps[0]) != round(mps[-1]) else
+                                          f"at milepost {mp[1].rstrip('.')}" if mp else "")
+                out.append(dict(r, spot=spot, at_words=spot if not spot.startswith(("at milepost", "mileposts ")) else "",  # its sentence names the direction and mileposts
                                 old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
     return sorted(out, key=lambda r: min(q[i] for q in r["pts"]))

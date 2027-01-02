@@ -5480,10 +5480,12 @@ def road_spot(c, ends, spots):
         return words if " to " in words else f"mileposts {mps[0]:.0f} to {mps[1]:.0f}"
     if words := closures.near({"at": at}, spots, km):
         return words
+    if len(mps) == 2 and round(mps[0]) != round(mps[1]):  # a stretch, not its first milepost (ends rounded outward)
+        return f"mileposts {math.floor(mps[0])} to {math.ceil(mps[1])}"
+    if not at or (len(at) == 2 and km(*at[0], *at[1]) > closures.LONG_KM):
+        return ""  # a long one with an end we can't place: the agency's sentence says where, never one end's milepost or neighbours
     if mps:
         return f"at milepost {mps[0]:.0f}"
-    if not at:
-        return ""
     here = route_pos(c, {"lat": at[0][0], "lon": at[0][1]})
     back = [n for n, y, x in spots if route_pos(c, {"lat": y, "lon": x}) <= here]
     on = [n for n, y, x in spots if route_pos(c, {"lat": y, "lon": x}) > here]

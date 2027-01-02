@@ -59,7 +59,7 @@ check("short closure: near its middle, as before", closures.near(
     row("Gorge Road", "", ((37.751, -118.984), (37.76, -118.99)), ()), PLACES, b.km), "near Crestview")
 # other feeds' rows carry only "at" (build_site.road_spot() for WA/ND, Idaho 511): unchanged, never a KeyError
 check("at-only long, both ends placed", closures.near({"at": [(37.3757, -118.4083), (37.952, -119.1177)]}, PLACES, b.km), "Bishop to Lee Vining")
-check("at-only long, one end unplaced: middle as before", closures.near({"at": [GORGE, BRIDGEPORT]}, PLACES, b.km), "near Crestview")
+check("at-only long, one end unplaced: no place, never the middle (tests/at_only_long.py)", closures.near({"at": [GORGE, BRIDGEPORT]}, PLACES, b.km), "")
 check("at-only short", closures.near({"at": [(37.751, -118.984)]}, PLACES, b.km), "near Crestview")
 check("one end without coordinates: as before", closures.near(row("a", "b", ((37.751, -118.984), (None, None)), ()), PLACES, b.km), "near Crestview")
 

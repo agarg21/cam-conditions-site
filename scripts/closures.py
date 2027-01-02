@@ -193,10 +193,15 @@ def near(x, places, km):
         i = min(range(len(places)), key=lambda i: km(*a, *places[i][1:]))
         return i if most is None or km(*a, *places[i][1:]) <= most else None
     if len(ends) == 2 and km(*ends[0], *ends[1]) > LONG_KM and "from" not in x:
-        # other feeds' rows (road_spot(), Idaho 511) carry only "at": both ends by page places, else the middle, as before
+        # other feeds' rows (road_spot(), Idaho 511) carry only "at": both ends by page places; an end with no page place near it
+        # gives no place, never the middle (the same defect as US 395 'closed near Crestview', 2027-01-02): callers fall back to
+        # mileposts or the agency's own sentence
         i, j = closest(ends[0]), closest(ends[1])
-        if i is not None and j is not None and i != j:
+        if i is None or j is None:
+            return ""
+        if i != j:
             return " to ".join(_short(places[k][0]) for k in sorted((i, j)))
+        return f"near {_short(places[i][0])}"  # both ends near one place
     elif len(ends) == 2 and len(x["at"]) == 2 and km(*ends[0], *ends[1]) > LONG_KM:
         # a long closure is named by its two ends: the page's place near an end, else Caltrans's own name for that end; never by the
         # place nearest its middle (US 395 read 'closed near Crestview' on 2027-01-02 for Gorge Road, north of Bishop, to Bridgeport)
