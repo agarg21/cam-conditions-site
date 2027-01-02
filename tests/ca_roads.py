@@ -712,5 +712,28 @@ JCT120 = US395.replace("Is closed from 11 mi north of Bishop (Inyo Co) to the Jc
 f = c.on_pass(c.parse(page(JCT120, "Friday, January 1st, 2027 at 2:06 PM"), TZ), CFG["deadman-summit"], NOW395)
 check("Deadman config: a closure at the Jct of SR 120 is on the pass", (c.label(f, "US 395"), len(f["elsewhere"])), ("US 395 closed", 0))
 
+# Tejon: Castaic and Parker Rd (in Castaic) lie ~30 mi of I 5 south of the summit (reviewer P3 2027-01-01): a closure there alone is
+# 'elsewhere on I 5', never Tejon closed; a stretch from Castaic over the summit still is on the pass (by its words or its sides).
+TEJON = CFG["tejon-pass"]
+def tejon(said):
+    f = c.on_pass({"t": NOW395.timestamp(), "roads": {"I 5": [{"area": "", "way": "", "said": said}]}}, TEJON, NOW395)
+    return (c.label(f, "I-5"), len(f["shut"]), len(f["elsewhere"]))
+check("Tejon config: Castaic and Parker Rd are south-side places, not its own words",
+      (sorted({"Castaic", "Parker Rd"} & set(TEJON["words"])), {"Castaic", "Parker Rd"} <= set(TEJON["sides"][0])), ([], True))
+for said, want in [
+        ("Southbound traffic is closed at Parker Rd /in Castaic/ (LA Co) - Due to a crash", ("", 0, 1)),
+        ("Is closed at Castaic (LA Co) - Due to flooding", ("", 0, 1)),
+        ("Is closed from Parker Rd /in Castaic/ (LA Co) to Grapevine Rd (Kern Co) - Due to snow", ("I-5 closed", 1, 0)),
+        ("Is closed from Castaic (LA Co) to the Jct of SR 223 (Kern Co) - Due to snow", ("I-5 closed", 1, 0)),
+        ("Is closed from Parker Rd to Lake Hughes Rd /in Castaic/ - Due to a crash", ("", 0, 1)),
+        # from Castaic to a place on the pass that was no word before (reviewer P2 2027-01-02): still on the pass
+        ("Is closed from Castaic to the Kern/Los Angeles Co Line - Due to snow", ("I-5 closed", 1, 0)),
+        ("Is closed from Parker Rd /in Castaic/ (LA Co) to Hungry Valley Rd (LA Co) - Due to snow", ("I-5 closed", 1, 0)),
+        ("Is closed from Castaic (LA Co) to Frazier Mountain Park Rd (Kern Co) - Due to snow", ("I-5 closed", 1, 0)),
+        ("Is closed from Castaic to Bakersfield - Due to snow", ("I-5 closed", 1, 0)),
+        # accepted: a one-point hold at Castaic alone is quoted as a closure elsewhere on I 5, not Tejon closed (reviewer P3)
+        ("Northbound traffic is closed at Parker Rd /in Castaic/ (LA Co) - Due to snow", ("", 0, 1))]:
+    check(f"Tejon: {said[:60]}", tejon(said), want)
+
 print(f"ca_roads: {'all right' if not bad else f'{bad} wrong'}")
 sys.exit(1 if bad else 0)

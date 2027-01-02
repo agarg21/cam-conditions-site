@@ -652,8 +652,8 @@
    "elev_ft": 4144,
    "route": "I-5",
    "cc_route": "I-5", "lcs": {"districts": [6, 7], "mp": [184.0, 220.8], "km": 25, "from": "Templin Highway", "to": "Highway 99"},
-   "ca_roads": {"hwy": "I 5", "words": ["Grapevine", "Gorman", "Lebec", "Frazier Park", "Tejon", "Castaic", "Templin", "Pyramid Lake", "Wheeler Ridge", "Jct of SR 99", "Jct of SR 138", "Parker Rd"],
-               "sides": [["Lake Hughes Rd", "Santa Clarita", "Valencia", "Stevenson Ranch", "Jct of SR 126", "Jct of SR 14"], ["Jct of SR 223", "Jct of SR 119", "Jct of SR 46"]]},
+   "ca_roads": {"hwy": "I 5", "words": ["Grapevine", "Gorman", "Lebec", "Frazier Park", "Tejon", "Templin", "Pyramid Lake", "Wheeler Ridge", "Jct of SR 99", "Jct of SR 138", "Hungry Valley", "Frazier Mountain Park", "Kern/Los Angeles Co Line", "Los Angeles/Kern Co Line"],
+               "sides": [["Castaic", "Parker Rd", "Lake Hughes Rd", "Santa Clarita", "Valencia", "Stevenson Ranch", "Jct of SR 126", "Jct of SR 14"], ["Jct of SR 223", "Jct of SR 119", "Jct of SR 46", "Bakersfield"]]},
    "cc_km": 25,
    "between": "Santa Clarita and Bakersfield",
    "read_cams": [
