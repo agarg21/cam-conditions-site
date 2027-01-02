@@ -188,8 +188,46 @@ def on_pass(p, found_rows, road, now, km, same):
 
 MI_KM = 1.609344
 _DOT = re.compile(r"(\w*)\.(?:\s|$)")
-_ABBR = {"st", "mt", "ft", "dr", "rd", "ave", "blvd", "jct", "hwy", "ln", "mi", "cr", "ck", "mtn", "pk", "n", "s", "e", "w"}  # 'St. Maries' goes on
+_ABBR = {"st", "mt", "ft", "dr", "rd", "ave", "blvd", "jct", "hwy", "ln", "mi", "cr", "ck", "mtn", "pk", "n", "s", "e", "w", "m", "approx"}  # 'St. Maries', '7 p.m.' go on
 _POINTS_ELSEWHERE = re.compile(r"[\s(,;-]*\b(?:detour|alternate route|alternative route|use|via|rerouted|onto|bypass)\b", re.I)
+_NUM = r"\(?(\d+(?:\.\d+)?)\b(?!\.\d)\)?"
+_MP = re.compile(r"\bM[MP] " + _NUM)
+# a stretch's second end written as a bare number: 'MP 157 to 190', 'MP 4 - 13', 'between MP 59 and 64.5'. Only when the number ends
+# the words ('.', ',', ';', ')', the end, or a direction / 'and' / 'near' ...), so never '- 2 miles', '- 3 days', '- 10 mph', '- 1/2 mile',
+# '170th', and never farther than BARE_MI from the first milepost ('through 2027').
+_END_OK = r"(?=\s*(?:$|[,;.)(]|(?i:(?:north|south|east|west)bound|both|and|near|from|between)\b))"
+_BARE_END = re.compile(r"\bM[MP] \(?(\d+(?:\.\d+)?)\)?\s*(?:(?i:to|through|thru)\s|[-\u2013]\s*)(?:M[MP] )?" + _NUM + _END_OK)
+_BETWEEN_END = re.compile(r"\b(?i:between) M[MP] \(?(\d+(?:\.\d+)?)\)? (?i:and) (?:M[MP] )?" + _NUM + _END_OK)
+BARE_MI = 120
+# a milepost that is one end of a 'from A to B' / 'between A and B' stretch ('from MP 157 to Main St', 'from Riggins (MP 195) to ...')
+_AT_MP = r"(?:M[MP] \(?\d[\d.]*\)?|[^.]*?\(M[MP] [^)]*\))"
+_TIME = r"(?:\d{1,2}(?::\d\d)?\s*(?i:[ap]\.?m\b\.?)|(?i:noon|midnight))"
+_HOURS = re.compile(r"\b(?i:from|between)\s+" + _TIME + r"\s+(?i:to|through|until|and)\s+" + _TIME)  # night work 'from 7 PM to 6 AM (MP 140)'
+_STRETCH = re.compile(r"\b(?i:from|between)\s+(?:" + _AT_MP + r"\s+(?i:to|through|thru|and)\s+\S|[^.]*?\s(?i:to|through|thru|and)\s+" + _AT_MP + ")")
+
+
+def mileposts(where):
+    """Idaho 511's mileposts in the event's own location words, as sorted numbers, and whether they name a stretch whose other end
+    has no milepost ('from MP 157 to Main St'): then the one milepost is where it starts, not where it is."""
+    found = [m[1] for m in _MP.finditer(where)] + [m[2] for rx in (_BARE_END, _BETWEEN_END) for m in rx.finditer(where)
+                                                    if abs(float(m[2]) - float(m[1])) <= BARE_MI]
+    mps = sorted({float(x) for x in found})
+    return mps, len(mps) == 1 and bool(_STRETCH.search(_HOURS.sub(" ", where)))
+
+
+_GOES_ON = {"mon", "monday", "tue", "tues", "tuesday", "wed", "wednesday", "thu", "thur", "thurs", "thursday", "fri", "friday", "sat",
+            "saturday", "sun", "sunday", "jan", "january", "feb", "february", "mar", "march", "apr", "april", "may", "jun", "june", "jul",
+            "july", "aug", "august", "sep", "sept", "september", "oct", "october", "nov", "november", "dec", "december", "mp", "mm",
+            "northbound", "southbound", "eastbound", "westbound", "both", "to", "at", "from", "until", "through", "and"}
+
+
+def _time_ends(msg, m):
+    """'7 p.m.' goes on ('until 7 p.m. Monday', '7 p.m. (MP 140)') but ends the sentence before a new capitalised one ('until 7 p.m. Also
+    on SH-55 ...'), so another road's mileposts never join this event's."""
+    if m[1].lower() != "m":
+        return False
+    nxt = re.match(r"\s*([A-Z][A-Za-z]*)", msg[m.end(1) + 1:])
+    return bool(nxt) and nxt[1].lower() not in _GOES_ON
 
 
 def located(msg):
@@ -197,7 +235,7 @@ def located(msg):
     second sentence about another road) and before any detour or other road it points to ('Detour via SH-55 (MP 5)' is not on the
     closed road). A word that opens the sentence ('Detour on US-95 ...') is its kind, not a pointer elsewhere."""
     msg = msg or ""
-    end = next((m.end(1) for m in _DOT.finditer(msg) if m[1].lower() not in _ABBR), len(msg))
+    end = next((m.end(1) for m in _DOT.finditer(msg) if m[1].lower() not in _ABBR or _time_ends(msg, m)), len(msg))
     cut = next((m.start() for m in _POINTS_ELSEWHERE.finditer(msg, 0, end) if msg[:m.start()].strip()), end)
     return msg[:cut]
 
@@ -211,13 +249,14 @@ def on_road(c, data, now, km, near, same):
         for r in rows([one], now, ZoneInfo("America/Los_Angeles") if north else FEED_TZ):
             if same(r["road"], c["route"]):
                 where = located(r["msg"])
-                mp = re.search(r"\bM[MP] \(?(\d[\d.]*)\b", where)
-                mps = sorted({float(m) for m in re.findall(r"\bM[MP] \(?(\d+(?:\.\d+)?)", where)})
+                mp = _MP.search(where)
+                mps, open_end = mileposts(where)
                 stretch = f"mileposts {math.floor(mps[0])} to {math.ceil(mps[-1])}" if len(mps) > 1 and round(mps[0]) != round(mps[-1]) else ""
                 # no page place: the mileposts Idaho 511's sentence gives, both ends of a stretch ('mileposts 334 to 340'), never the first
                 # alone. An event with only its first point but a long stretch in its sentence is named by the stretch, not that point.
                 one_end = len(r["pts"]) < 2 and len(mps) > 1 and (mps[-1] - mps[0]) * MI_KM > closures.LONG_KM
-                spot = (stretch if one_end else near(r["pts"])) or stretch or (f"at milepost {mp[1].rstrip('.')}" if mp else "")
+                # a stretch with one milepost ('from MP 157 to Main St') is not 'at milepost 157': no place, the agency's sentence says where
+                spot = (stretch if one_end else near(r["pts"])) or stretch or (f"at milepost {mp[1]}" if mp and not open_end else "")
                 out.append(dict(r, spot=spot, at_words=spot if not spot.startswith(("at milepost", "mileposts ")) else "",  # its sentence names the direction and mileposts
                                 old=not (r["updated"] and now - r["updated"] <= timedelta(hours=TOP_HOURS))))
     return sorted(out, key=lambda r: min(q[i] for q in r["pts"]))

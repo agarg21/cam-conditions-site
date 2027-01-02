@@ -124,6 +124,49 @@ check("Idaho: first point only, long stretch: mileposts, not near the first poin
       idaho("Closure on US-95 Both Directions from MP 157 to MP 190. Road closed.", (45.11, -116.30)), ("mileposts 157 to 190", ""))
 check("Idaho: first point only, short stretch: near the place, as before",
       idaho("Closure on US-95 Both Directions from MP 157 to MP 160. Road closed.", (45.11, -116.30)), ("near Smokey Boulder", "near Smokey Boulder"))
+# a stretch's second end as a bare number or a place (reviewer LEFT 2027-01-02): both mileposts, or no milepost at all
+check("Idaho: second end a bare number, one point: both mileposts",
+      idaho("Closure on US-95 Both Directions from MP 157 to 190. Road closed.", (45.11, -116.30)), ("mileposts 157 to 190", ""))
+check("Idaho: 'MP 4 - 13' unplaced: both", idaho("Closure on US-95 Both Directions MP 4 - 13. Road closed.", FAR_S), ("mileposts 4 to 13", ""))
+check("Idaho: 'MP 140-170' unplaced: both", idaho("Closure on US-95 MP 140-170. Road closed.", FAR_S), ("mileposts 140 to 170", ""))
+check("Idaho: 'between MP 59 and 64.5': both, outward", idaho("Closure on US-95 between MP 59 and 64.5. Road closed.", FAR_S),
+      ("mileposts 59 to 65", ""))
+check("Idaho: second end a street, unplaced: no milepost (the sentence says where)",
+      idaho("Closure on US-95 Both Directions from MP 157 to Main St. Road closed.", FAR_S), ("", ""))
+check("Idaho: first end a place, unplaced: no milepost", idaho("Closure on US-95 from Riggins (MP 195) to White Bird. Road closed.", FAR_S),
+      ("", ""))
+check("Idaho: first end a street, second a milepost: no milepost", idaho("Closure on US-95 from Main St to MP 190. Road closed.", FAR_S), ("", ""))
+check("Idaho: '170th St' is not a milepost", idaho("Closure on US-95 from MP 140 to 170th St. Road closed.", FAR_S), ("", ""))
+check("Idaho: '- 2 miles' is not a second milepost", idaho("Crash on US-95 near MP 145 - 2 miles south of Riggins. All lanes closed.", FAR_S),
+      ("at milepost 145", ""))
+check("Idaho: '- 2 lanes closed' is not a second milepost", idaho("Road work on US-95 near MP 145 - 2 lanes closed. Expect delays.", FAR_S),
+      ("at milepost 145", ""))
+check("Idaho: '- 30 minute delays' is not a second milepost", idaho("Road work on US-95 at MP 145 - 30 minute delays. Lane closed.", FAR_S),
+      ("at milepost 145", ""))
+# reviewer 2027-01-02 P1/P2: quantities after a dash or 'through' are not a second milepost; another sentence after 'p.m.' stays out
+for tail in ("- 3 days", "- 10 mph speed limit", "- 45 MPH", "- 1/2 mile south of Riggins", "through 2027", "- 3 injured", "- 12' width",
+             "- 20-minute delays", "- 2 wide loads", "- 24/7", "- 12 junction"):
+    check(f"Idaho: 'MP 140 {tail}' is at milepost 140", idaho(f"Road work on US-95 at MP 140 {tail}. Lane closed.", FAR_S), ("at milepost 140", ""))
+check("Idaho: ... and near a page place: the place", idaho("Road work on US-95 at MP 157 - 3 days. Lane closed.", (45.11, -116.30)),
+      ("near Smokey Boulder", "near Smokey Boulder"))
+check("Idaho: 'between MP 140 and 2 miles south': no milepost", idaho("Closure on US-95 between MP 140 and 2 miles south. Road closed.", FAR_S),
+      ("", ""))
+check("Idaho: a new sentence after 'p.m.' is not this event's", idaho(
+    "Road work on US-95 Northbound at MP 140 until 7 p.m. Also on SH-55 Southbound at MP 12. Lane closed.", FAR_S), ("at milepost 140", ""))
+check("Idaho: 'p.m. Monday' goes on", idaho("Closure on US-95 until 7 p.m. Monday at MP 140. Road closed.", FAR_S), ("at milepost 140", ""))
+check("Idaho: '- 45 in work zone' is not a second milepost", idaho("Road work on US-95 at MP 140 - 45 in work zone. Lane closed.", FAR_S),
+      ("at milepost 140", ""))
+check("Idaho: capitals after 'P.M.' that go on", idaho("Road work on US-95 FROM 7 P.M. TO 6 A.M. AT MP 140. Lane closed.", FAR_S),
+      ("at milepost 140", ""))
+check("Idaho: night work hours are not a stretch", idaho("Road work on US-95 from 7 PM to 6 AM (MP 140). Lane closed.", FAR_S),
+      ("at milepost 140", ""))
+check("Idaho: 'p.m.' does not end the sentence", idaho("Road work on US-95 between 7:00 p.m. and 6 a.m. (MP 140). Lane closed.", FAR_S),
+      ("at milepost 140", ""))
+check("Idaho: 'through Saturday' is not a stretch", idaho("Closure on US-95 through Saturday (MP 140). Road closed.", FAR_S),
+      ("at milepost 140", ""))
+check("Idaho: second end a street, placed points: page places, as before",
+      idaho("Closure on US-95 from MP 150 to Main St. Road closed.", (44.83, -116.40), (45.11, -116.30)),
+      ("Fort Hall Hill to Smokey Boulder", "Fort Hall Hill to Smokey Boulder"))
 check("Idaho road label: mileposts after a comma", b.wa_alerts.road_label(
     [{"spot": "mileposts 140 to 170", "way": "", "closed": True, "planned": False, "later": False, "old": False, "full": True,
       "msg": "Road closed.", "cat": "Closure"}], "US 95"), "US 95 closed, mileposts 140 to 170")
