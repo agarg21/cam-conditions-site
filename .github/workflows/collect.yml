@@ -119,6 +119,7 @@ jobs:
         run: python3 scripts/student_shadow.py stage
       - name: Build site
         env:
+          CN_REPORTS: "1"  # Reports section public (OWNER D68a yes 2027-01-02)
           HF_TOKEN: ${{ secrets.HF_TOKEN }}   # only to download the camera pictures shown in "Last 24 hours" (Q17)
           OHGO_KEY: ${{ secrets.OHGO_KEY }}   # Q48: ODOT's camera list, at most every 6 h (reports.oh_cameras; header only)
           UDOT_KEY: ${{ secrets.UDOT_KEY }}   # Q48 step 4: UDOT's camera list, at most every 6 h (reports.ut_cameras; never printed)
