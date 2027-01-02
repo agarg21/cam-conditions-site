@@ -8,6 +8,7 @@
 - Owner labels batch 3 (200 photos: storms, camera-v-report cases), loaded Dec 30 with a clear-day view and zoom; daily nudge. Batch 2's retrain (400 labels) was tested and not used: it missed more storm snow
 
 ## Waiting on
+- Bing: IndexNow on since Jan 2 (119 pages sent, answer 202 'key check pending'); check Bing Webmaster Tools > IndexNow on Jan 3
 - Owner: D68, OK to publish the final December report (hidden now)
 - Owner: ads question D63 (fine for CA, OH, WA, OR, MO, NWS; ask AZ, ID, MT, UT, IA, MN, IL, KS)
 - Agencies: Idaho camera block (ITD's vendor); Virginia's three answers before the owner signs; NY, PA, MD, CT, WV, Alaska, WYDOT, MnDOT, WisDOT replies; Nevada 511 key
