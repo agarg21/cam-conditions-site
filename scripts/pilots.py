@@ -596,8 +596,11 @@ class Pages:
         cols = "".join(f'<span class="bloombars__w" title="Week of {(date(spring - 1, 12, 1) + timedelta(days=7 * i)).strftime("%b %-d")}: {cur[i] if i <= this_week else "not yet"} this season, {last[i]} last season">'
                        f'<i class="bloombars__last" style="height:{pct(last[i])}%"></i><i class="bloombars__now" style="height:{pct(cur[i])}%"></i></span>' for i in range(26))
         best = max(range(26), key=lambda i: last[i])
-        alt = (f"Sightings by week from December to May. This season so far: {sum(cur)}. Last season: {sum(last)}, best week the week of "
-               f'{(date(spring - 2, 12, 1) + timedelta(days=7 * best)).strftime("%B %-d")} with {last[best]}.')
+        # no count for the tallest bar: a chart week (from December 1) is not the box's best 7 days in a row, and two 'best'
+        # numbers read as two answers (Death Valley 2026: 582 v 605, operator live read 2027-01-02)
+        most = (f', most sightings in the week of {(date(spring - 2, 12, 1) + timedelta(days=7 * best)).strftime("%B %-d")}' if last[best]
+                else " in our record")  # an empty last season names no week (reviewer P3 2027-01-02)
+        alt = f"Sightings by week from December to May. This season so far: {sum(cur)}. Last season: {sum(last)}{most}."
         return (f'<figure class="bloombars"><div class="bloombars__plot" role="img" aria-label="{e(alt)}">{cols}</div>'
                 f'<div class="bloombars__axis" aria-hidden="true">{"".join(f"<span>{m}</span>" for m in MONTHS)}</div>'
                 f'<figcaption><span class="bloombars__key bloombars__key--now">This season</span> <span class="bloombars__key bloombars__key--last">Spring {spring - 1}</span> '

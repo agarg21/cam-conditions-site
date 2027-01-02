@@ -76,6 +76,12 @@ with tempfile.TemporaryDirectory() as d:
     for f in pg.cfg["farms"]:
         pg.farm(f)
     assert len(pg.urls) == 11
+    # the chart names last season's busiest chart week without a count: it is not the box's best 7 days in a row (605 here)
+    split = {"2026": {"2026-03-01": 300, "2026-03-03": 305, "2026-04-20": 7}}
+    assert pilots.best_week(split["2026"])[0] == 605
+    cap = pg.bars({}, split, 2027).split("<figcaption>")[1]
+    assert "Last season: 612, most sightings in the week of March 2.</span>" in cap and "305" not in cap, cap
+    assert "Last season: 0 in our record.</span>" in pg.bars({}, {}, 2028), "no week named when last season had none"
     page = open(os.path.join(d, "views", "mount-rainier", "index.html")).read()
     assert "did not load" in page and "has no current photo" in page and "state transportation departments" not in page
     for u in pg.urls:
